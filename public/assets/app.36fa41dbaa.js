@@ -8465,7 +8465,9 @@ const STEP_SENT = new Set();
 function stepEv(name){
   if (STEP_SENT.has(name) || !S.song || S.song.demo) return; STEP_SENT.add(name);
   let extra;
-  if (name === 'step_preview'){ const s = performance.now() / 1000; extra = { cat: s < 30 ? 's30' : s < 60 ? 's60' : s < 120 ? 's120' : s < 300 ? 's300' : 'slong' }; }
+  if (name === 'step_preview'){ const s = performance.now() / 1000; extra = { cat: s < 30 ? 's30' : s < 60 ? 's60' : s < 120 ? 's120' : s < 300 ? 's300' : 'slong', ms: Math.round(s * 1000) }; }
+  // (Chef, 26/11) the visit id: the server counts each step once per visit (step_visits, compte/activation)
+  if (VISIT_ID) extra = Object.assign({}, extra, { vid: VISIT_ID });
   acctEvent(name, extra);
 }
 function stepTakes(){ const n = S.takes.filter(t => !t.broll && !t.demoReal && t.kind !== 'demo').length; if (n >= 1) stepEv('step_take1'); if (n >= 3) stepEv('step_take3'); }
