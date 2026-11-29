@@ -1,4 +1,4 @@
-Statut : EN COURS
+Statut : PRÊT
 
 # Branche `app/sans-wow` — l'aperçu « wow » de 10 s retiré proprement
 
@@ -31,3 +31,4 @@ Partie de main `b9c7801`.
   - « Continuer » mène directement aux prises ;
   - il n'y a aucune prise d'exemple, aucune lecture et aucun `#wowBox` ;
   - `step_preview` n'est pas envoyé tant qu'il n'y a pas de prise à soi.
+- Tests voisins réussis : `refonte_mobile_ui` 102/102, `vente_ui` 63/63, `projet_local_ui` 76/76, `retour_arriere_ui` 10/10, `fin_export_ui` 98/98, `refonte_mobile3_ui` 93/93, `refonte_mobile4_ui` 81/81, serveur 149/149.
