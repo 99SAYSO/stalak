@@ -4,6 +4,7 @@
 > Dernière mise à jour : 30/10/2026 à 21 h (offre hybride fusionnée et en ligne : App, Comptes, Juridique, Marketing ; migration 0008 appliquée).
 
 ## Décisions récentes du propriétaire
+- 29/11 — Chef : passation pour une nouvelle conversation Chef dans `docs/handoff/chef-passation.md`.
 - 29/11 — **Décision du propriétaire : on arrête la série de vidéos en français, toutes les vidéos passent en anglais (marché US uniquement).** Les scripts `vendredi-fr-01` ne sont plus à fabriquer ; `vendredi-en-01` reste à valider.
 - 29/11 — Chef : **aperçu « wow » de 10 s désactivé** à la demande du propriétaire (« ça perturbe »), `WOW_ENABLED = false` dans `src/app.js`. Le code reste ; à App de le retirer proprement et d’adapter `activation_rapide_ui` (il attend encore la boîte wow).
 - 29/11 20 h 30 — **Mis en ligne avec l’accord du propriétaire (« oui », 20 h 18)** : `app/activation-rapide` (validée sur maquette le 26/11 à 17 h : le wow de 10 s sur prises d’exemple après le choix du son, « Reprendre ton snippet ? », écran avant la demande caméra, « Montages » vide qui guide, tuto en 3 écrans, évènements d’étape) — le Chef a branché le numéro de visite et les millisecondes pour le serveur de Comptes (`step_visits`, `wow_times`) — et `marketing/view-transition-retour`. Tests : serveur 149/149, activation_rapide 28/28 (2 écarts dus au nom du fichier de test), son_passage 86/86, retour_arriere 10/10, stats_tap 15/15, refonte_mobile4 81/81, pied_de_page 836/836, essai_pro 205/205. Décision du propriétaire : on vise maintenant **seulement le marché US**.
