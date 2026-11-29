@@ -5,10 +5,9 @@ test server (tests/ui/cloud-server.mjs) with a song beat.wav in its folder; iPho
 
 - the tutorial: 3 screens at most, each with one title and one sentence, « Passer » on the first ones;
 - « Montages » empty: the mascot, « Choisir mon son » and the example;
-- the wow: the song chosen, « Continuer »: 10 s of HER song on the example's takes, cut on the beat, with « Maintenant, filme les
-  tiennes »; then step 2 with no take (nothing of the example kept), once per song;
+- « Continuer » after the song: straight to the takes (29/11: the 10 s preview on the example's takes was taken away);
 - the camera: a Stalak screen before the phone's window; refused: how to allow it again, the import instead;
-- the steps sent once, anonymous: step_song, step_passage, step_preview (with the time as a bucket); never for the example;
+- the steps sent once, anonymous: step_song, step_passage; step_preview only with her own takes; never for the example;
 - « Reprendre ton snippet ? » after a reload, the song alone (no take yet), back at step 2."""
 import json, os, sys
 os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH', '/opt/pw-browsers')
@@ -51,23 +50,12 @@ def run(b, p, dev, lang):
     g = pg.evaluate("() => { const c = document.querySelector('#galStart'); return !!c && !c.hidden && c.offsetParent !== null ? [c.querySelector('#galSong').textContent, !!c.querySelector('img'), !!c.querySelector('#galEx')] : null; }")
     check(tag + ' : « Montages » vide : la mascotte, « %s » et l’exemple' % t['gs'], g == [t['gs'], True, True], g)
     pg.locator('#galSong').click(); pg.wait_for_timeout(1000); pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
-    # the song, then the wow
+    # the song, then « Continuer »
     pg.set_input_files('#songFile', SITE_SONG); pg.wait_for_function('() => __ev("!!S.song")', timeout=30000); pg.wait_for_timeout(1500)
-    t0 = pg.evaluate('performance.now()')
-    pg.locator('#next1').click()
-    pg.wait_for_function('() => { const b = document.querySelector("#wowBox"); return !!b && !b.hidden; }', timeout=60000); pg.wait_for_timeout(600)
-    w = ev(pg, "({ step: S.step, wow: S.takes.filter(t => t.wow).length, mine: S.takes.filter(t => !t.wow && !t.broll).length, cuts: S.cuts.length, playing: S.playing, kept: lpWorth() })")
-    check(tag + ' : le wow : « %s », ton son coupé sur les prises d’exemple, qui joue' % t['wow'], pg.locator('#wowT').inner_text() == t['wow'] and w['step'] == 4 and w['wow'] == 3 and w['mine'] == 0 and w['cuts'] > 4 and w['playing'], w)
-    check(tag + ' : pendant le wow, rien de l’exemple n’est gardé dans le téléphone', w['kept'] is False)
-    secs = (pg.evaluate('performance.now()') - t0) / 1000
-    check(tag + ' : le wow arrive vite après « Continuer » (%.1f s)' % secs, secs < 15, secs)
-    pg.wait_for_timeout(10800)
-    check(tag + ' : l’aperçu s’arrête après 10 s', not ev(pg, 'S.playing'))
-    pg.locator('#wowGo').click(); pg.wait_for_timeout(1000)
-    a = ev(pg, "({ step: S.step, n: S.takes.length })")
-    check(tag + ' : « %s » : l’étape des prises, sans aucune prise d’exemple' % t['go'], a == {'step': 2, 'n': 0} and pg.locator('#wowBox').is_hidden(), a)
-    ev(pg, 'go(1)'); pg.wait_for_timeout(500); pg.locator('#next1').click(); pg.wait_for_timeout(1500)
-    check(tag + ' : une seule fois par son', ev(pg, 'S.step') == 2 and pg.locator('#wowBox').is_hidden())
+    # 29/11 (owner: « ça perturbe »): no 10 s preview on the example's takes any more; « Continuer » goes straight to the takes
+    pg.locator('#next1').click(); pg.wait_for_timeout(2500)
+    a = ev(pg, "({ step: S.step, n: S.takes.length, ex: S.takes.some(t => t.demoReal), playing: S.playing })")
+    check(tag + ' : « Continuer » mène directement aux prises, sans aperçu sur les prises d’exemple', a == {'step': 2, 'n': 0, 'ex': False, 'playing': False} and pg.locator('#wowBox').count() == 0, a)
     # the camera
     pg.locator('#recOpen').click(); pg.wait_for_timeout(700)
     c = pg.evaluate("() => { const b = document.querySelector('#camPrep'); return b && !b.hidden ? [document.querySelector('#camPrepT').textContent, b.querySelectorAll('.cp-btns button').length] : null; }")
@@ -79,8 +67,7 @@ def run(b, p, dev, lang):
     pg.locator('#camPrep [data-v="no"]').click(); pg.wait_for_timeout(500)
     # the steps
     names = [e.get('name') for e in evs if str(e.get('name', '')).startswith('step_')]
-    pv = [e for e in evs if e.get('name') == 'step_preview']
-    check(tag + ' : les étapes envoyées une fois chacune (son, passage, wow avec sa durée)', names.count('step_song') == 1 and names.count('step_passage') == 1 and len(pv) == 1 and pv[0].get('cat') in ('s30', 's60', 's120', 's300', 'slong'), names)
+    check(tag + ' : les étapes envoyées une fois chacune (son, passage) ; « step_preview » attend le montage avec ses propres prises', names.count('step_song') == 1 and names.count('step_passage') == 1 and 'step_preview' not in names, names)
     # « Reprendre ton snippet ? »: the song alone, back at step 2
     pg.wait_for_function('() => __ev("LP.saved != null && !LP.running && LP.pending == null")', timeout=30000)
     pg.reload(); pg.wait_for_function('() => !!window.StalakM && !!window.__ev', timeout=30000)
