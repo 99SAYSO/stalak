@@ -1207,12 +1207,6 @@ const I18N_EN = /*@EN*/{
   "acct.e.subscription_ending": "Your subscription is ending: you can take a new plan once it has stopped.",
   "acct.e.change_at_renewal": "Going to monthly (or to a smaller plan billed differently) starts at the end of your current period: turn off the renewal in “Manage my subscription”, then pick the new plan when it ends.",
   "_bloc.app.audit": "App & montage : audit du 30/10 (projet gardé, mémoire, export, partage, offre Pro, erreurs)",
-  "wow.prep": "Your song on the beat, one second…",
-  "wow.tag": "Preview · 10 s",
-  "wow.t": "Your song, cut to the beat",
-  "wow.p": "Here with example takes. Now film yours: Stalak cuts them the same way.",
-  "wow.go": "Now film yours",
-  "wow.again": "Watch it again",
   "lp.t": "Pick up your snippet?",
   "lp.p": "“{name}”, {n} takes, {when}. It’s saved on this phone.",
   "lp.p1": "“{name}”, {when}. It’s saved on this phone.",
@@ -1979,12 +1973,6 @@ const I18N_FR = /*@FR*/{
   "acct.e.subscription_ending": "Ton abonnement s’arrête bientôt : tu pourras prendre une nouvelle formule une fois qu’il sera fini.",
   "acct.e.change_at_renewal": "Passer au mensuel (ou à une formule plus petite facturée autrement) commence à la fin de ta période : arrête le renouvellement dans « Gérer mon abonnement », puis choisis la nouvelle formule à la fin.",
   "_bloc.app.audit": "App & montage : audit du 30/10 (projet gardé, mémoire, export, partage, offre Pro, erreurs)",
-  "wow.prep": "Ton son sur le rythme, une seconde…",
-  "wow.tag": "Aperçu · 10 s",
-  "wow.t": "Ton son, coupé sur le rythme",
-  "wow.p": "Ici avec des prises d’exemple. Maintenant, filme les tiennes : Stalak les coupe pareil.",
-  "wow.go": "Maintenant, filme les tiennes",
-  "wow.again": "Revoir l’aperçu",
   "lp.t": "Reprendre ton snippet ?",
   "lp.p": "« {name} », {n} prises, {when}. Il est gardé dans ce téléphone.",
   "lp.p1": "« {name} », {when}. Il est gardé dans ce téléphone.",
@@ -8082,7 +8070,7 @@ function expRunClear(){ S.expMarked = null; try { localStorage.removeItem(EXP_RU
 addEventListener('pagehide', () => { if (!S.exporting || S.cancel) return; acctEvent('export_fail', { cat: 'closed', x: expX() }); expRunClear(); });
 // an export that failed is made again once by itself: for these reasons (a cancel or a browser that cannot export are not)
 function expRetryable(cat, e){ return ['hidden', 'decoder', 'encoder', 'memory', 'other'].includes(cat) && !String(e && e.message || '').includes(_t('exp.nosupport')); }
-function beginExport(again){ if (WOW.on) return; clearTimeout(ppTimer); ppTimer = 0; ppClose(); if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel' }); stepEv('step_export_start'); } S.expP = 0; S.expX = { t0: performance.now(), st: 'start', path: null }; expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
+function beginExport(again){ clearTimeout(ppTimer); ppTimer = 0; ppClose(); if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel' }); stepEv('step_export_start'); } S.expP = 0; S.expX = { t0: performance.now(), st: 'start', path: null }; expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
   resultPark();
   S.takes.forEach(t => { if (t.orig && !t.orig.parentNode) $('#vpool').append(t.orig); }); S.cancel = false; setBusy(true); progress(0); $('#cancelBtn').hidden = false; $('#result').hidden = true; }
 /* the video already made, during a new export: stopped and let go of (a video playing behind kept its sound going, and on
@@ -8944,8 +8932,6 @@ function renderModeUI(){
 const wordsKey = () => timedLines().map(l => l.t.toFixed(2)).join(',');
 function go(n){
   if (!canGo(n) || S.exporting) return;
-  // leaving the wow's preview another way than its button takes its example's takes away
-  if (WOW.on && n !== 4 && S.takes.some(t => t.wow)){ wowClear(); if (n !== 1 && !canGo(n)) n = 2; }
   stop(true); if (tapping){ tapping = false; } if (beatOn) beatTestEnd(); if (n !== 1 && tapT.taps.length) tapReset();
   if (n !== 2 && recStream) closeCamera();
   // which way the steps glide: forward from the right, back from the left (CSS only)
@@ -9244,8 +9230,7 @@ function styleChanged(){
 /* ---------- events ---------- */
 $$('#stepper button').forEach(b => b.onclick = () => go(+b.dataset.go));
 $$('[data-back]').forEach(b => b.onclick = () => go(+b.dataset.back));
-// « Continuer » after the song: the wow the first time (26/11)
-$('#next1').onclick = () => { if (S.step === 1 && canGo(2) && !S.exporting && wowShould()) wowStart(); else go(2); }; $('#next2').onclick = () => { if (window.StalakM3 && StalakM3.on()) go(3); else lyAsk(); }; $('#next3').onclick = () => go(4);   // (refonte mobile, lot 3) on a phone, step 3 is the question itself
+$('#next1').onclick = () => go(2); $('#next2').onclick = () => { if (window.StalakM3 && StalakM3.on()) go(3); else lyAsk(); }; $('#next3').onclick = () => go(4);   // (refonte mobile, lot 3) on a phone, step 3 is the question itself
 /* « Continuer » after the takes (owner, 06/11): « Tu veux ajouter les paroles à la vidéo ? » Oui: the Lyrics step; Non: straight
    to the edit. Lyrics already there (a project picked up): the Lyrics step, as before. Échap or a tap beside: nothing changes */
 function lyAsk(){
@@ -9535,14 +9520,12 @@ async function loadSongFile(f){
     if (S.song && S.song.demo){ for (const tk of S.takes.slice()) if (tk.demoReal) removeTake(tk); S.takes = []; S.lyrics.lines = []; }
     await setSong(buf, f.name.replace(/\.[^.]+$/, ''), false);
     S.song.file = f;   // kept for the online saving (Pro)
-    S.song.wowFresh = true;   // a song just picked by the person: the wow can show it (never a project brought back)
     S.takes.forEach(alignTake);
     const prevLines = S.lyrics.lines;
     const saved = store.get(lyricsKey()); S.lyrics.lines = Array.isArray(saved) && saved.length ? saved : prevLines.filter(l => l.text && l.text.trim()).map(l => ({ text: l.text, t: null }));
     $('#lyText').value = S.lyrics.lines.map(l => l.text).join('\n');
     $('#songBox').hidden = false; setT($('#songDrop').querySelector('strong'), 'song.change');
     rebuild(false); say('song.tempo', { bpm: S.song.bpm.toFixed(1) }); stepEv('step_song');
-    if (wowShould()) wowFiles().catch(() => {});   // the example's takes, ready for the wow
   } catch(err){ diag('son : ' + (err && err.message || err)); status(''); sayNear('#songNear', err && err.noSound ? 'song.nosound' : 'song.bad'); }
 }
 /* computer: the file can be dropped on the import square (it turns to ice while a file is over it) */
@@ -9579,63 +9562,12 @@ $('#brollFiles').onchange = async e => {
   { const n = files.length; say(() => tn('broll.added', n)); }
   e.target.value = '';
 };
-/* (26/11, « le wow en moins d'une minute », docs/handoff/chef-activation-rapide.md, n° 1) the wow before the effort: right
-   after the song and its passage, 10 s of HER song cut on the beat with the example's takes (demo/example, the same as the
-   example), then « Maintenant, filme les tiennes ». Once per song; the takes of the example go away before step 2 and are never
-   kept (lpWorth) nor exported. The rest of the way does not change. */
-const WOW = { files: null, done: new WeakSet(), on: false, t: 0, box: null };
-// the buttons of the 3 cards of 26/11 (the wow, the camera, « Montages » empty): Stalak's blue button, a white one, a link
-{ const st = document.createElement('style'); st.textContent = '.wowbox .btn,.camprep .btn,.gal-start .btn{display:flex;align-items:center;justify-content:center;text-align:center;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);font:800 16px/1.15 var(--body);padding:8px 16px;background:#fff;color:var(--ink)}'
-  + '.wowbox .btn.primary,.camprep .btn.primary,.gal-start .btn.primary{background:#1f6fd6;color:#fff}'
-  + '.wowbox .btn::before,.wowbox .btn::after,.camprep .btn::before,.camprep .btn::after,.gal-start .btn::before,.gal-start .btn::after{display:none !important}'
-  + '.wowbox .linkbtn,.camprep .linkbtn,.gal-start .linkbtn{display:inline-flex;align-items:center;justify-content:center;width:auto;background:none;border:0;box-shadow:none;padding:0 10px;color:#1f6fd6;font:700 14.5px/1 var(--body);text-decoration:underline;text-underline-offset:3px}';
+// the buttons of the cards of 26/11 (the camera, « Montages » empty): Stalak's blue button, a white one, a link
+{ const st = document.createElement('style'); st.textContent = '.camprep .btn,.gal-start .btn{display:flex;align-items:center;justify-content:center;text-align:center;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);font:800 16px/1.15 var(--body);padding:8px 16px;background:#fff;color:var(--ink)}'
+  + '.camprep .btn.primary,.gal-start .btn.primary{background:#1f6fd6;color:#fff}'
+  + '.camprep .btn::before,.camprep .btn::after,.gal-start .btn::before,.gal-start .btn::after{display:none !important}'
+  + '.camprep .linkbtn,.gal-start .linkbtn{display:inline-flex;align-items:center;justify-content:center;width:auto;background:none;border:0;box-shadow:none;padding:0 10px;color:#1f6fd6;font:700 14.5px/1 var(--body);text-decoration:underline;text-underline-offset:3px}';
   document.head.appendChild(st); }
-// 29/11: the owner asked to remove the 10 s wow (« ça perturbe ») — switched off here; the code stays for App
-const WOW_ENABLED = false;
-function wowShould(){ return WOW_ENABLED && !!S.song && !S.song.demo && !!S.song.wowFresh && !LP.applying && HELP_SITE && !window.claude && !WOW.on && !WOW.done.has(S.song) && !S.takes.some(t => !t.broll); }
-function wowFiles(){ if (!WOW.files) WOW.files = demoRealFiles().catch(e => { WOW.files = null; throw e; }); return WOW.files; }
-function wowBox(){
-  if (WOW.box) return WOW.box;
-  const b = document.createElement('div'); b.className = 'wowbox'; b.id = 'wowBox'; b.hidden = true; b.setAttribute('role', 'dialog'); b.setAttribute('aria-labelledby', 'wowT');
-  b.innerHTML = '<div class="card"><span class="wow-tag"></span><h2 id="wowT"></h2><p class="wow-p"></p><button class="btn primary" type="button" id="wowGo"></button><button class="linkbtn" type="button" id="wowAgain"></button></div>';
-  const st = document.createElement('style');
-  st.textContent = '.wowbox{position:fixed;left:0;right:0;bottom:0;z-index:70;padding:0 12px max(12px,env(safe-area-inset-bottom,0px));pointer-events:none}.wowbox[hidden]{display:none}'
-    + '.wowbox .card{pointer-events:auto;max-width:520px;margin:0 auto;text-align:center;animation:mo-dialog var(--dur-3) var(--ease-out) both}'
-    + '.wow-tag{display:inline-block;margin:0 0 6px;padding:4px 10px;border:2px solid var(--ink);border-radius:999px;background:#ffd23f;font:800 12.5px/1 var(--body);color:var(--ink)}'
-    + '.wowbox .card{padding:14px 16px 10px}.wowbox h2{margin:0 0 4px;font-size:22px}.wowbox .wow-p{margin:0 0 10px;font-size:14.5px;line-height:1.35}.wowbox .btn{width:100%;min-height:54px}.wowbox .linkbtn{min-height:44px;margin-top:4px}'
-    + 'body.wowon #expFab,body.wowon .m3-bar,body.wowon .m3-tools,body.wowon #m3Bar{visibility:hidden}';
-  b.appendChild(st); document.body.appendChild(b);
-  $('#wowGo', b).onclick = () => wowEnd(true);
-  $('#wowAgain', b).onclick = () => wowPlay();
-  return (WOW.box = b);
-}
-function wowPlay(){ clearTimeout(WOW.t); play(S.segStart); WOW.t = setTimeout(() => { if (WOW.on) stop(true); }, 10000); }
-async function wowStart(){
-  WOW.on = true; const song = S.song; say('wow.prep');
-  let R = null; try { R = await wowFiles(); } catch(e){ diag('aperçu sur l’exemple : indisponible (' + (e && e.message || e) + ')'); }
-  if (!R || S.song !== song || S.takes.some(t => !t.broll)){ WOW.on = false; WOW.done.add(song); status(''); go(2); return; }
-  for (let i = 0; i < R.takes.length; i++){
-    await addVideo(R.takes[i]); const tk = S.takes[S.takes.length - 1]; if (!tk) continue;
-    // the example's take placed at the start of the passage: its picture runs along the person's song
-    tk.demoReal = true; tk.wow = true; tk.name = _t('demo.takeN', { n: i + 1 }); tk.offset = S.segStart; tk.status = 'ok'; tk.cands = null;
-  }
-  if (S.song !== song){ wowClear(); return; }
-  renderTakes(); rebuild(false);
-  if (!canGo(4)){ wowClear(); WOW.done.add(song); go(2); return; }
-  go(4); status('');
-  const b = wowBox(); setT($('.wow-tag', b), 'wow.tag'); setT('#wowT', 'wow.t'); setT($('.wow-p', b), 'wow.p'); setT('#wowGo', 'wow.go'); setT('#wowAgain', 'wow.again');
-  b.hidden = false; document.body.classList.add('wowon'); try { $('#wowGo').focus({ preventScroll: true }); } catch(e){}
-  stepEv('step_preview');
-  wowPlay();
-}
-// the example's takes go away (nothing of them is kept)
-function wowClear(){
-  clearTimeout(WOW.t); try { stop(true); } catch(e){}
-  for (const tk of S.takes.slice()) if (tk.wow) removeTake(tk);
-  if (WOW.box) WOW.box.hidden = true; document.body.classList.remove('wowon');
-  if (S.song) WOW.done.add(S.song); WOW.on = false; rebuild(false); renderTakes();
-}
-function wowEnd(toTakes){ wowClear(); if (toTakes) go(2); }
 let demoLoading = false;
 $('#demoBtn').onclick = async () => {
   if (S.exporting || demoLoading) return;
@@ -10417,7 +10349,8 @@ const WHY_FEATURE = { lyrics: 'lyrics', pack: 'pack5', pack5: 'pack5', pack10: '
    Nothing about the person or the video; never fails, works signed out (account.js event()). */
 /* (26/11, « le wow en moins d'une minute », docs/handoff/chef-activation-rapide.md, n° 5) the steps of one visit, each once,
    anonymous (POST /api/event, closed list of Comptes): step_song, step_passage, step_take1, step_take3, step_preview (the
-   activation: the first time the person sees her song cut on the beat; with the time since she arrived, as a bucket),
+   activation: the first time the person sees her song cut on the beat with her own takes; with the time since she arrived, as
+   a bucket; 29/11: the 10 s preview on the example's takes was taken away, « ça perturbe »),
    step_lyrics, step_export_start, step_export_ok. Never with the example alone. */
 const STEP_SENT = new Set();
 function stepEv(name){
@@ -11919,7 +11852,7 @@ async function lpFp(f){ let id = LP.fp.get(f); if (!id){ id = 'f' + Date.now().t
 // worth keeping: a song and at least one take of the person (the example alone is not kept)
 // (26/11, « le wow en moins d'une minute », n° 2) a song of the person is worth keeping already, before any take: she finds it
 // again with its passage after a call or a step back
-function lpWorth(){ return !!S.song && !S.song.demo && !demoOnly() && !WOW.on && !S.takes.some(t => t.demoReal || t.wow || t.kind === 'demo'); }   // never during the wow (its example's takes come in one by one)
+function lpWorth(){ return !!S.song && !S.song.demo && !demoOnly() && !S.takes.some(t => t.demoReal || t.kind === 'demo'); }
 // a quick look at what makes the edit (read at once, when the page is about to go)
 function lpQuick(){
   try { return JSON.stringify([S.step, S.kind, S.fmt, S.filter, S.segStart, S.segEnd, S.seed, S.version, S.pace, S.mode, S.brollAmt, S.fxLevel, S.fxUser,
