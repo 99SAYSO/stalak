@@ -7634,7 +7634,9 @@ const WOW = { files: null, done: new WeakSet(), on: false, t: 0, box: null };
   + '.wowbox .btn::before,.wowbox .btn::after,.camprep .btn::before,.camprep .btn::after,.gal-start .btn::before,.gal-start .btn::after{display:none !important}'
   + '.wowbox .linkbtn,.camprep .linkbtn,.gal-start .linkbtn{display:inline-flex;align-items:center;justify-content:center;width:auto;background:none;border:0;box-shadow:none;padding:0 10px;color:#1f6fd6;font:700 14.5px/1 var(--body);text-decoration:underline;text-underline-offset:3px}';
   document.head.appendChild(st); }
-function wowShould(){ return !!S.song && !S.song.demo && !!S.song.wowFresh && !LP.applying && HELP_SITE && !window.claude && !WOW.on && !WOW.done.has(S.song) && !S.takes.some(t => !t.broll); }
+// 29/11: the owner asked to remove the 10 s wow (« ça perturbe ») — switched off here; the code stays for App
+const WOW_ENABLED = false;
+function wowShould(){ return WOW_ENABLED && !!S.song && !S.song.demo && !!S.song.wowFresh && !LP.applying && HELP_SITE && !window.claude && !WOW.on && !WOW.done.has(S.song) && !S.takes.some(t => !t.broll); }
 function wowFiles(){ if (!WOW.files) WOW.files = demoRealFiles().catch(e => { WOW.files = null; throw e; }); return WOW.files; }
 function wowBox(){
   if (WOW.box) return WOW.box;
