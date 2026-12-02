@@ -3236,6 +3236,39 @@ test('Turnstile: off without keys; with keys, sign-up and forgot password need a
   } finally { extraFetch = null; }
 });
 
+test('home screen steps (2/12): home_* accepted, once per visit and per device, every tap counted, unknown names refused', async () => {
+  const env = makeEnv(ADMIN_ENV);
+  const iphone = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1' };
+  const vid = 'v_home_steps_0000000001';
+  for (const name of ['home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none', 'home_song']) {
+    const r = await call(env, 'POST', '/api/event', { body: { name, vid }, ip: '10.62.0.1', headers: iphone });
+    assert.equal(r.status, 200, name + JSON.stringify(r.data));
+  }
+  let r = await call(env, 'POST', '/api/event', { body: { name: 'home_song' }, ip: '10.62.0.2' });   // no visit id: counted
+  assert.equal(r.status, 200);
+  r = await call(env, 'POST', '/api/event', { body: { name: 'home_evil', vid }, ip: '10.62.0.1' });
+  assert.equal(r.status, 400);
+  const n = (k) => (env.DB.raw.prepare('SELECT SUM(n) AS n FROM daily_counts WHERE name = ?').get(k) || {}).n || 0;
+  assert.equal(n('ev_home_song'), 3, 'every tap'); assert.equal(n('st:home_song:ios'), 1, 'once per visit'); assert.equal(n('st:home_song:desktop'), 1);
+  assert.equal(n('st:home_src_gallery:ios'), 1); assert.equal(n('st:home_pick_none:ios'), 1);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM step_visits WHERE step LIKE 'home_%'").get().n, 8);
+  assert.equal(n('st:step_song:ios'), 0, 'the steps of the editor are not touched');
+});
+
+test('A/B test of the home screen (2/12): ab:<step>:<a|b> once per visit, for home_* and step_*, known versions only', async () => {
+  const env = makeEnv(ADMIN_ENV);
+  const post = (name, vid, ab) => call(env, 'POST', '/api/event', { body: { name, vid, ab }, ip: '10.63.0.1' });
+  for (const [name, vid, ab] of [['home_view', 'v_ab_test_00000000001', 'a'], ['home_view', 'v_ab_test_00000000002', 'b'], ['home_view', 'v_ab_test_00000000002', 'b'],
+    ['home_song', 'v_ab_test_00000000002', 'b'], ['step_song', 'v_ab_test_00000000002', 'b'], ['step_export_ok', 'v_ab_test_00000000002', 'b'], ['home_song', 'v_ab_test_00000000003', 'evil'], ['step_song', 'v_ab_test_00000000001', undefined]]) {
+    const r = await post(name, vid, ab); assert.equal(r.status, 200, name);
+  }
+  const n = (k) => (env.DB.raw.prepare('SELECT SUM(n) AS n FROM daily_counts WHERE name = ?').get(k) || {}).n || 0;
+  assert.equal(n('ab:home_view:a'), 1); assert.equal(n('ab:home_view:b'), 1, 'once per visit'); assert.equal(n('ab:home_song:b'), 1);
+  assert.equal(n('ab:step_song:b'), 1); assert.equal(n('ab:step_export_ok:b'), 1); assert.equal(n('ab:step_song:a'), 0);
+  const names = env.DB.raw.prepare("SELECT DISTINCT name FROM daily_counts WHERE name LIKE 'ab:%'").all().map((x) => x.name);
+  assert.ok(names.every((x) => /:(a|b)$/.test(x)), names);
+});
+
 test('steps of a visit (26/11): step_* accepted, per device, the time to the wow as a bucket only', async () => {
   const env = makeEnv(ADMIN_ENV);
   const iphone = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1' };
