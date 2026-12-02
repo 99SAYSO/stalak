@@ -5,7 +5,7 @@ Playwright (chromium) on the test server:
     python3 /abs/path/tests/ui/connexion_vivante_ui.py http://127.0.0.1:8801 [folder for screenshots]
 
 Checked on an iPhone 12, in French and in English:
-- someone never signed in on this phone lands on « Créer un compte »: the title « Crée ton compte, garde tes badges », the
+- someone never signed in on this phone lands on « Créer un compte »: the title « Crée ton compte, c'est gratuit », the
   three lines, « Continuer » inside the screen; someone who already had an account: « Content de te revoir »;
 - the scene lives: six badges turn around the mascot (some in front of it, some behind), the snow falls;
 - a tap in the field: only the scene, the field and the button stay, the bubble listens, the badges slow down; an address
@@ -23,9 +23,9 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1].rstrip('/')
 SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
 results = []
-T = {'fr': {'up': 'Crée ton compte, garde tes badges', 'in': 'Content de te revoir', 'w': ['Tes montages sur tous tes appareils', 'Les badges que tu drop, gardés', 'Ton historique d’exports'],
+T = {'fr': {'up': 'Crée ton compte, c’est gratuit', 'in': 'Content de te revoir', 'w': ['7 jours de Pro offerts pour essayer', 'Un badge drop ? 24 h pour le garder', 'Ton profil d’artiste sur tous tes appareils'],
             'listen': 'Je t’écoute…', 'at': 'Il manque le @', 'ok': 'Parfait !', 'go': 'C’est parti !'},
-     'en': {'up': 'Sign up, keep your badges', 'in': 'Good to see you again', 'w': ['Your edits on all your devices', 'The badges you drop, kept', 'Your export history'],
+     'en': {'up': 'Sign up, it’s free', 'in': 'Good to see you again', 'w': ['Try Pro free for 7 days', 'Dropped a badge? 24 h to keep it', 'Your artist profile on every device'],
             'listen': 'I’m listening…', 'at': 'The @ is missing', 'ok': 'Perfect!', 'go': 'Let’s go!'}}
 BD = "() => [...document.querySelectorAll('.lg-bd')].map(b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, +getComputedStyle(b).zIndex, +getComputedStyle(b).opacity]; })"
 

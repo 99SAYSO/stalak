@@ -18,10 +18,10 @@ function play(build){ return M.play(build); }
 /* ---- words ---------------------------------------------------------------------------------------------------------- */
 var TX = {
 fr: {
-  'lg.in': 'Content de te <b>revoir</b>', 'lg.inS': 'Retrouve tes montages et tes badges.', 'lg.up': 'Crée ton compte, <b>garde tes badges</b>', 'lg.code': 'Regarde <b>tes e-mails</b>', 'lg.forgot': 'Mot de passe <b>oublié ?</b>', 'lg.newpw': 'Nouveau <b>mot de passe</b>',
+  'lg.in': 'Content de te <b>revoir</b>', 'lg.inS': 'Retrouve tes montages et tes badges.', 'lg.up': 'Crée ton compte, <b>c’est gratuit</b>', 'lg.code': 'Regarde <b>tes e-mails</b>', 'lg.forgot': 'Mot de passe <b>oublié ?</b>', 'lg.newpw': 'Nouveau <b>mot de passe</b>',
   'lg.bIn': 'Content de te voir !', 'lg.bUp': 'Bienvenue !', 'lg.bCode': 'Presque fini !', 'lg.bPw': 'Ça arrive à tout le monde',
   'lg.cont': 'Continuer', 'lg.mailPh': 'Ton e-mail', 'lg.close': 'Fermer',
-  'lg.bListen': 'Je t’écoute…', 'lg.bAt': 'Il manque le @', 'lg.bOk': 'Parfait !', 'lg.bGo': 'C’est parti !', 'lg.w1': 'Tes montages sur tous tes appareils', 'lg.w2': 'Les badges que tu drop, gardés', 'lg.w3': 'Ton historique d’exports', 'lg.vids': 'déjà {n} vidéos montées avec Stalak',
+  'lg.bListen': 'Je t’écoute…', 'lg.bAt': 'Il manque le @', 'lg.bOk': 'Parfait !', 'lg.bGo': 'C’est parti !', 'lg.w1': '7 jours de Pro offerts pour essayer', 'lg.w2': 'Un badge drop ? 24 h pour le garder', 'lg.w3': 'Ton profil d’artiste sur tous tes appareils', 'lg.vids': 'déjà {n} vidéos montées avec Stalak',
   'pf.set': 'Réglages du compte', 'pf.back': 'Retour', 'pf.plan': 'Ma formule', 'pf.free': 'Gratuit', 'pf.plans': 'Voir les formules', 'pf.tt': 'TikTok', 'pf.ttNo': 'Pas relié', 'pf.ttLink': 'Relier', 'pf.ttStats': 'Mes stats',
   'pf.gal': 'Mes montages', 'pf.lang': 'Langue', 'pf.help': 'Aide', 'pf.legal': 'Infos légales et guides', 'pf.acct': 'Photo, pseudo, mot de passe', 'pf.out': 'Se déconnecter', 'pf.setT': 'Réglages du compte',
   'lgl.t': 'Infos légales et guides', 'lgl.x': 'Fermer',
@@ -47,10 +47,10 @@ fr: {
   'and': ' et '
 },
 en: {
-  'lg.in': 'Good to see you <b>again</b>', 'lg.inS': 'Find your edits and your badges.', 'lg.up': 'Sign up, <b>keep your badges</b>', 'lg.code': 'Check <b>your e-mail</b>', 'lg.forgot': 'Forgot your <b>password?</b>', 'lg.newpw': 'New <b>password</b>',
+  'lg.in': 'Good to see you <b>again</b>', 'lg.inS': 'Find your edits and your badges.', 'lg.up': 'Sign up, <b>it’s free</b>', 'lg.code': 'Check <b>your e-mail</b>', 'lg.forgot': 'Forgot your <b>password?</b>', 'lg.newpw': 'New <b>password</b>',
   'lg.bIn': 'Good to see you!', 'lg.bUp': 'Welcome!', 'lg.bCode': 'Almost done!', 'lg.bPw': 'Happens to everyone',
   'lg.cont': 'Continue', 'lg.mailPh': 'Your e-mail', 'lg.close': 'Close',
-  'lg.bListen': 'I’m listening…', 'lg.bAt': 'The @ is missing', 'lg.bOk': 'Perfect!', 'lg.bGo': 'Let’s go!', 'lg.w1': 'Your edits on all your devices', 'lg.w2': 'The badges you drop, kept', 'lg.w3': 'Your export history', 'lg.vids': '{n} videos already made with Stalak',
+  'lg.bListen': 'I’m listening…', 'lg.bAt': 'The @ is missing', 'lg.bOk': 'Perfect!', 'lg.bGo': 'Let’s go!', 'lg.w1': 'Try Pro free for 7 days', 'lg.w2': 'Dropped a badge? 24 h to keep it', 'lg.w3': 'Your artist profile on every device', 'lg.vids': '{n} videos already made with Stalak',
   'pf.set': 'Account settings', 'pf.back': 'Back', 'pf.plan': 'My plan', 'pf.free': 'Free', 'pf.plans': 'See the plans', 'pf.tt': 'TikTok', 'pf.ttNo': 'Not linked', 'pf.ttLink': 'Link', 'pf.ttStats': 'My stats',
   'pf.gal': 'My edits', 'pf.lang': 'Language', 'pf.help': 'Help', 'pf.legal': 'Legal info and guides', 'pf.acct': 'Photo, name, password', 'pf.out': 'Sign out', 'pf.setT': 'Account settings',
   'lgl.t': 'Legal info and guides', 'lgl.x': 'Close',
@@ -245,7 +245,7 @@ var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path 
 var lgScene, lgT, lgS, lgBub, lgBubT, lgFace, lgWhy, lgTr, lgRv, e1 = true, lgKey = '';
 var LG = { h: 300, a: 0, grow: 0, pop: 1, bd: [], loops: [], spin: null, typing: false, off: 0, feel: '', feelT: 0, rv: [], rvI: 0, rvT: 0, tot: 0 };
 var LG_BADGES = ['glace', 'dollars', 'lunettes', 'spirale', 'couronne', 'grillz'];
-var LG_WHY = ['<rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="#0a0d14" stroke-width="2.8"/>', '<path d="M12 2l3 6 6 1-4.5 4.3 1 6.2L12 16.6 6.5 19.5l1-6.2L3 9l6-1z" fill="#ffd23f" stroke="#0a0d14" stroke-width="2.2" stroke-linejoin="round"/>', '<circle cx="12" cy="12" r="9" fill="none" stroke="#0a0d14" stroke-width="2.8"/><path d="M12 7v5l3 2" fill="none" stroke="#0a0d14" stroke-width="2.8" stroke-linecap="round"/>'];
+var LG_WHY = ['<path d="M12 2l3 6 6 1-4.5 4.3 1 6.2L12 16.6 6.5 19.5l1-6.2L3 9l6-1z" fill="#ffd23f" stroke="#0a0d14" stroke-width="2.2" stroke-linejoin="round"/>', '<circle cx="12" cy="12" r="9" fill="none" stroke="#0a0d14" stroke-width="2.8"/><path d="M12 7v5l3 2" fill="none" stroke="#0a0d14" stroke-width="2.8" stroke-linecap="round"/>', '<rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="#0a0d14" stroke-width="2.8"/>'];   // (2/12 21 h, owner) the 3 lines: Pro to try (star), 24 h to keep a badge (clock), every device (phone)
 function lgBaseH(){ return Math.round(Math.max(200, Math.min(320, W.innerHeight * 0.36))); }
 function lgSetH(h, now){ h = Math.round(h); if (h === LG.h && !now) return;
   var tw = !now && play(function(g){ var o = { h: LG.h }; return g.to(o, { h: h, duration: 0.3, ease: 'power3.inOut', onUpdate: function(){ LG.h = o.h; lgScene.style.setProperty('--lgH', o.h + 'px'); lgPlace(); } }); });

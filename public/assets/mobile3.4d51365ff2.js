@@ -541,9 +541,11 @@ var SON_CSS = '@media (max-width:899px){'
 + '@media (max-height:700px){.m3-son .tp img{width:44px;height:44px}.m3-son h2{font-size:23px}.m3-son .tp p,.m3-son .op small{display:none}.m3-son .op{min-height:52px;margin-bottom:8px}.m3-son .ic{width:38px;height:38px;font-size:19px}.m3-son .or{margin:8px 0}.m3-son .dm{padding:8px 10px}.m3-son .dm img{width:44px;height:44px}.m3-son .gr{margin-bottom:8px}.m3-son .go{min-height:52px;margin-top:8px}}'
 + '@media (prefers-reduced-motion:reduce){.m3-son .sh,.m3-son .sv{animation:none}.m3-son .pg i{animation:none;width:100%}}'
 + '}';
+function hev(n){ try { if (M.homeEv) M.homeEv(n); } catch(e){} }   // (2/12) the home screen's counters (src/app.js homeEv)
 function sonPick(accept){
   // an input of its own: the video one shows the gallery right away on an iPhone
   var i = D.createElement('input'); i.type = 'file'; i.accept = accept; i.style.display = 'none'; D.body.appendChild(i);
+  i.addEventListener('cancel', function(){ i.remove(); hev('home_pick_none'); });
   i.onchange = function(){ var f = i.files && i.files[0]; i.remove(); if (!f) return;
     if (/^video\//.test(f.type) || /\.(mp4|mov|m4v)$/i.test(f.name)) sonVideo(f); else { sonClose(); E.loadSong(f); } };
   i.click();
@@ -564,11 +566,11 @@ function sonHome(){
   $('h2', son).textContent = t('sonT'); $('.tp p', son).textContent = t('sonP');
   [['fi', 'sonFi', 'sonFiP'], ['wa', 'sonWa', 'sonWaP'], ['vi', 'sonVi', 'sonViP'], ['vo', 'sonVo', 'sonVoP']].forEach(function(x){ var b = $('.op[data-k="' + x[0] + '"]', son); $('b', b).textContent = t(x[1]); $('small', b).textContent = t(x[2]); });
   $('.or', son).textContent = t('sonOr'); $('.dm b', son).textContent = t('sonDemoT'); $('.dm small', son).textContent = t('sonDemoP'); $('.go', son).textContent = t('sonDemo');
-  $('.op[data-k="fi"]', son).onclick = function(){ sonClose(); E.pickFile(); };
-  $('.op[data-k="vi"]', son).onclick = function(){ sonPick('video/*'); };
-  $('.op[data-k="wa"]', son).onclick = function(){ sonHelp('wa'); };
-  $('.op[data-k="vo"]', son).onclick = function(){ sonHelp('vo'); };
-  $('.go', son).onclick = function(){ sonClose(); E.demo(); };
+  $('.op[data-k="fi"]', son).onclick = function(){ hev('home_src_files'); sonClose(); E.pickFile(); };
+  $('.op[data-k="vi"]', son).onclick = function(){ hev('home_src_gallery'); sonPick('video/*'); };
+  $('.op[data-k="wa"]', son).onclick = function(){ hev('home_src_msg'); sonHelp('wa'); };
+  $('.op[data-k="vo"]', son).onclick = function(){ hev('home_src_voice'); sonHelp('vo'); };
+  $('.go', son).onclick = function(){ hev('home_src_demo'); sonClose(); E.demo(); };
   var f = $('.op', son); if (f) try { f.focus({ preventScroll: true }); } catch(e){}
 }
 function sonHelp(k, tab){

@@ -16,17 +16,22 @@ Démo validée par le propriétaire (« ok », 2/12 18 h 36) : `docs/audit/maque
 7. **Titres** : « Crée ton compte, garde tes badges » avec ses 3 lignes pour créer un compte ; « Content de te revoir » pour se connecter.
 8. **« Réduire les animations »** : rien ne bouge, les badges sont posés autour de la mascotte, la bulle répond quand même, pas d'éclat.
 
-## 5 points à connaître avant la mise en ligne
+## Décisions du propriétaire (2/12, 21 h 05)
+- **Titre** : « Crée ton compte, c'est gratuit » / « Sign up, it's free ».
+- **Les 3 lignes** (vraies pour un compte gratuit, vérifiées dans le code) : « 7 jours de Pro offerts pour essayer » / « Try Pro free for 7 days » ; « Un badge drop ? 24 h pour le garder » / « Dropped a badge? 24 h to keep it » ; « Ton profil d'artiste sur tous tes appareils » / « Your artist profile on every device ». Icônes : étoile, horloge, téléphone.
+- L'ancienne ligne « Tes auditeurs Spotify suivis chaque semaine » a été écartée : **le suivi Spotify n'a jamais tourné** (aucun relevé dans `spotify_snapshots`, `spotify_releases`, `spotify_sync`). À Comptes de regarder. Le plan de l'onboarding dit encore « Tes auditeurs suivis chaque semaine dans « Stats » » : faux tant que le suivi ne tourne pas.
 
-1. **Les 3 lignes promettent plus que le compte gratuit.** « Tes montages sur tous tes appareils » = sauvegarde en ligne, qui est dans Creator Plus. « Les badges que tu drop, gardés » = Pro (en gratuit : 24 h pour passer Pro). « Ton historique d'exports » : je n'ai pas trouvé cette fonction dans l'app. Ce sont les textes de la demande, je les ai gardés tels quels, mais **le propriétaire et Marketing doivent les confirmer ou les changer** (Juridique à prévenir). Pour compenser un peu, la phrase « Pas besoin de compte pour faire tes vidéos… » revient dès que le mot de passe s'affiche.
-2. **Quelqu'un qui n'a jamais eu de compte sur son téléphone arrive maintenant sur « Créer un compte »** (avant : « Se connecter »). C'est l'écran de la démo validée. Quelqu'un qui a déjà eu un compte ici arrive sur « Se connecter ». Une ligne dans `apGo` (`src/app.js`), téléphone seulement.
-3. **Après « Continuer », c'est le mot de passe qui arrive**, pas le code par e-mail comme dans la démo : les règles des comptes ne changent pas (le code vient après « Créer mon compte »).
-4. **Les 3 images de la mascotte en entier** (elle regarde le champ, pouce levé, choquée) ne sont pas encore faites : en attendant, l'expression est dans la bulle.
-5. **Pas vérifié sur un vrai iPhone.** Le clavier est imité dans le test par un écran court. À essayer sur l'aperçu avant la mise en ligne : `https://app-connexion-vivante.stalak-site.pages.dev`.
+## 4 points à connaître avant la mise en ligne
+1. **À mettre en ligne après les 4 branches badges** (la ligne 2 parle des drops de badges).
+2. **Quelqu'un qui n'a jamais eu de compte sur son téléphone arrive sur « Créer un compte »** (avant : « Se connecter »). Celui qui a déjà eu un compte ici arrive sur « Content de te revoir ». Une ligne dans `apGo` (`src/app.js`), téléphone seulement.
+3. **Après « Continuer », c'est le mot de passe qui arrive** (pas le code par e-mail) : les règles des comptes ne changent pas.
+4. **Pas vérifié sur un vrai iPhone** (clavier imité par un écran court). Les 3 images de la mascotte en entier restent à faire (expression dans la bulle en attendant).
+
+**main fusionné dans la branche le 2/12 à 21 h 30** (export Android, test A/B de l'accueil, compteurs) : un seul conflit, réglé (les fonctions `badges`/`proof` et `homeEv` de `StalakM` gardées toutes les deux).
 
 ## Textes nouveaux ou changés (à relire par Marketing, FR et EN)
 
-Dans `src/mobile2.js` : `lg.up` (« Crée ton compte, garde tes badges » / « Sign up, keep your badges »), `lg.in` (« Content de te revoir » / « Good to see you again »), `lg.inS` (« Retrouve tes montages et tes badges. » / « Find your edits and your badges. »), `lg.w1` à `lg.w3` (les 3 lignes), `lg.bListen`, `lg.bAt`, `lg.bOk`, `lg.bGo` (bulles), `lg.vids`.
+Dans `src/mobile2.js` : `lg.up` (« Crée ton compte, c'est gratuit » / « Sign up, it's free »), `lg.in` (« Content de te revoir » / « Good to see you again »), `lg.inS` (« Retrouve tes montages et tes badges. » / « Find your edits and your badges. »), `lg.w1` à `lg.w3` (les 3 lignes), `lg.bListen`, `lg.bAt`, `lg.bOk`, `lg.bGo` (bulles), `lg.vids`.
 
 ## Fichiers
 

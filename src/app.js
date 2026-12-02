@@ -1086,6 +1086,7 @@ const I18N_EN = /*@EN*/{
   "hero.vids": "{n} videos made",
   "hero.s": "Film a few takes of your song. Stalak cuts them on the beat, lips in sync: your snippet is ready to post tonight.",
   "hero.v": "Example: a video Stalak edited from three takes",
+  "hb.bub": "Tap here to make your first snippet!", "hb.tag": "From 3 takes",
   "hero.clip": "<b>Music video mode</b>: your whole song in 16:9, for subscribers",
   "hero.song": "Choose my song",
   "hero.demo": "See an example",
@@ -2022,6 +2023,7 @@ const I18N_FR = /*@FR*/{
   "exp.mem0": "Cette vidéo est trop longue pour la mémoire de cet appareil : la page risquerait de se fermer en route. Exporte-la sur un ordinateur.",
   "exp.fab": "Exporter",
   "ws.n": " · {a} sur {b}",
+  "hb.bub": "Appuie ici pour créer ton premier snippet !", "hb.tag": "Fait avec 3 prises",
   "hero.note": "{n}/5",
   "hero.vids": "{n} vidéos montées",
   "fab.takes": "{n} prise",
@@ -7598,6 +7600,15 @@ async function pickVideoConfig(){
 const IOS_DEV = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 // a phone or a tablet (export: « Partager » first, owner 05/11); a computer keeps the download
 const PHONE_DEV = IOS_DEV || /Android/i.test(navigator.userAgent);
+/* (2/12 19 h, urgent: 4 exports on Android, 0 made, the tab closed in the pictures with WebCodecs on 4 GB phones) on Android,
+   once WebCodecs has broken an export on this device (the tab closed by the browser, or an encoder / decoder / memory error),
+   the next exports take the way of before by themselves: the passage played and recorded off the screen (MediaRecorder,
+   light in memory). Kept 14 days on this device (a browser update may mend WebCodecs); if that way breaks too, WebCodecs comes
+   back, with the lighter settings. */
+const ANDROID_DEV = /Android/i.test(navigator.userAgent), WC_BAD = 'stalak:wcBad', WC_BAD_DAYS = 14;
+function wcBadOn(){ if (!ANDROID_DEV) return false; try { const t = +localStorage.getItem(WC_BAD); return t > 0 && Date.now() - t < WC_BAD_DAYS * 864e5; } catch(e){ return false; } }
+function wcBadSet(on){ try { if (on) localStorage.setItem(WC_BAD, String(Date.now())); else localStorage.removeItem(WC_BAD); } catch(e){} }
+function rtCan(){ return !!(window.MediaRecorder && view.captureStream); }
 function memBudget(){
   if (S.memMB) return S.memMB;
   if (IOS_DEV) return 380;
@@ -8682,12 +8693,13 @@ async function exportOne(again){
   // 70 s: +500 MB in the first 5 s of the pictures the usual way (every take open at once), against a slow climb, 300 MB
   // lower at its top, the safe way (and no slower)
   const longPhone = PHONE_DEV && S.segEnd - S.segStart > 45;
+  const rtWay = wcBadOn() && rtCan();   // Android after a WebCodecs crash: the way of before
   const safe = !!again || !!S.lightNext || longPhone, light = again === 'memory' || again === 'crash' || S.lightNext === 'crash';
   const keep = { noTiles: S.noTiles, noGl: S.noGl }; let retry = null, made = false;
   if (safe){ S.noTiles = true; S.noGl = true; diag('export : réglages plus sûrs' + (again ? ' (nouvel essai après « ' + again + ' »)' : S.lightNext ? ' (après un onglet fermé pendant l’export)' : ' (longue vidéo sur téléphone)')); }
   // (7/11, Clip mode, before n° 1) a video too long for this device's memory even at the lowest bitrate is not started (the
   // browser would close the tab in the middle): said, with the longest passage that fits, as for a pack
-  { const v0 = await pickVideoConfig(); if (v0){ const mp = memPlan(1, light ? Math.max(3e6, v0.bitrate * 0.6) : v0.bitrate);
+  if (!rtWay){ const v0 = await pickVideoConfig(); if (v0){ const mp = memPlan(1, light ? Math.max(3e6, v0.bitrate * 0.6) : v0.bitrate);
     if (!mp.ok){ S.noTiles = keep.noTiles; S.noGl = keep.noGl; const secs = Math.round(S.segEnd - S.segStart);
       diag('mémoire : ' + Math.round(mp.need) + ' Mo pour ' + mp.budget + ' Mo sur cet appareil, export refusé (' + secs + ' s, jusqu’à ' + mp.sMax + ' s)');
       sayNear(expNearAt(), mp.sMax ? 'exp.mem' : 'exp.mem0', { s: secs, smax: mp.sMax }); acctEvent('export_refused', { cat: 'memory' }); return; } } }
@@ -8697,8 +8709,9 @@ async function exportOne(again){
   S.packN = 1; S.wm = wmOn(); S.wmB = wmMark(); beginExport(!!again); const TX = performance.now(); await fontsReady();
   if (again){ setT('#expRetry', 'exp.retry'); $('#expRetry').hidden = false; }
   try {
-    let vcfg = await pickVideoConfig(); const acfg = vcfg && await pickAudioConfig(S.song.buffer.sampleRate);
+    let vcfg = rtWay ? null : await pickVideoConfig(); const acfg = vcfg && await pickAudioConfig(S.song.buffer.sampleRate);
     if (S.expX){ S.expX.st = null; S.expX.path = vcfg && acfg ? (acfg.rec ? 'wr' : 'wc') : window.MediaRecorder && view.captureStream ? 'rt' : 'none'; }
+    if (rtWay) diag('export : Android, la méthode d’avant (WebCodecs a planté sur cet appareil)');
     // (a long video on a phone keeps its encoder: only the drawing is made the safe way)
     if (vcfg && (again || S.lightNextWas)){ vcfg = plainCfg(vcfg); if (light) vcfg.bitrate = Math.max(3e6, Math.round(vcfg.bitrate * 0.6 / 1e5) * 1e5); }
     if (vcfg){ const mp = memPlan(1, vcfg.bitrate);
@@ -8725,12 +8738,13 @@ async function exportOne(again){
     say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel' }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again });
     wmUI();
     // (the example's videos do not count: the offer is for the first video of the person's own)
-    if (!S.lastDemo){ S.okCount = (S.okCount || 0) + 1; if (S.okCount === 1) S.okFirst = lastBlob; } proOfferUi();
+    if (!S.lastDemo){ try { localStorage.setItem('stalak:snips', '1'); } catch(e){} S.okCount = (S.okCount || 0) + 1; if (S.okCount === 1) S.okFirst = lastBlob; } proOfferUi();
     made = true;
   } catch(e){
     diag('export : ' + (e && e.message || e)); resultBack();
     const cat = expFailCat(e);
     // (made again only an export that really began: S.expX is set by beginExport and cleared by endExport)
+    if (ANDROID_DEV && S.expX && S.expX.path === 'wc' && ['decoder', 'encoder', 'memory', 'other'].includes(cat) && rtCan()){ wcBadSet(true); diag('export : WebCodecs a échoué sur Android, la méthode d’avant pour la suite'); }
     if (!again && S.expX && expRetryable(cat, e)){ retry = cat; acctEvent('export_retry', { cat, x: expX() }); diag('export : nouvel essai automatique (' + cat + ')'); }
     else { acctEvent('export_fail', { cat, x: expX() }); expFailSay(e, 'exp.cancelled', 'exp.fail'); }
   }
@@ -9881,11 +9895,13 @@ async function songFromFile(f){
 }
 /* (22/11, audit mobile n° 1) the first screen's two buttons: the song's file choice, and the example */
 /* (25/11) on a phone, « Où est ton son ? » first (mobile3.js); elsewhere the file picker */
-const songPick = () => { if (window.StalakM3 && window.StalakM3.son && window.StalakM3.son()) return; $('#songFile').click(); };
+const songPick = () => { homeEv('home_song'); if (window.StalakM3 && window.StalakM3.son && window.StalakM3.son()) return; $('#songFile').click(); };
+// (2/12) the file chooser closed with nothing picked (browsers that tell it: « cancel »)
+$('#songFile').addEventListener('cancel', () => homeEv('home_pick_none'));
 $('#heroSong').onclick = songPick;
-$('#songDrop').addEventListener('click', e => { if (window.StalakM3 && MOB.matches && window.StalakM3.son && window.StalakM3.son()) e.preventDefault(); });
+$('#songDrop').addEventListener('click', e => { homeEv('home_song'); if (window.StalakM3 && MOB.matches && window.StalakM3.son && window.StalakM3.son()) e.preventDefault(); });
 if ($('#heroClip')) $('#heroClip').onclick = () => kindPick('clip');
-$('#heroDemo').onclick = () => $('#demoBtn').click();
+$('#heroDemo').onclick = () => { homeEv('home_demo'); $('#demoBtn').click(); };
 /* (23/11, maquette A) the pill under them: the average note of the customer reviews (written in the page by build_site.py from
    site_src/avis.json) and the real number of videos made (/api/stats/exports, asked once). The number missing: the note
    alone; neither: no pill. Written again when the language changes. */
@@ -10044,6 +10060,7 @@ setRes(PREV); renderTakes(); drawEmpty(); updateNav(); go(1);
 // once, said, and the next export is made lighter (kept for this device until it is done)
 { let run = null; try { run = JSON.parse(localStorage.getItem(EXP_RUN) || 'null'); localStorage.removeItem(EXP_RUN); if (localStorage.getItem('stalak:expLight')) S.lightNext = 'crash'; } catch(e){}
   // (sent once the whole app has started: acctEvent reads names set further down)
+  if (run && typeof run === 'object' && ANDROID_DEV && !run.left){ if (run.path === 'wc' || run.path === 'wr') wcBadSet(true); else if (run.path === 'rt') wcBadSet(false); }
   if (run && typeof run === 'object'){ const { left, ...x } = run; setTimeout(() => acctEvent('export_fail', { cat: 'crash', x }), 0); S.lightNext = 'crash'; try { localStorage.setItem('stalak:expLight', '1'); } catch(e){}
     diag('export précédent jamais fini (onglet fermé par le navigateur' + (left ? ', après avoir quitté Stalak' : '') + ') : le prochain sera plus léger'); setTimeout(() => say('exp.crashed'), 800); } }
 { let t = null; try { t = sessionStorage.getItem('stalak:trySong'); sessionStorage.removeItem('stalak:trySong'); } catch(e){}
@@ -10749,12 +10766,66 @@ const WHY_FEATURE = { lyrics: 'lyrics', pack: 'pack5', pack5: 'pack5', pack10: '
    a bucket; 29/11: the 10 s preview on the example's takes was taken away, « ça perturbe »),
    step_lyrics, step_export_start, step_export_ok. Never with the example alone. */
 const STEP_SENT = new Set();
+/* (2/12, owner's « ok ») what happens on the home screen before a song is there, each once per page: « Choisir mon son »
+   tapped, the example opened, the choice in « Où est ton son ? », the file chooser closed with nothing. With the visit id, so
+   the server counts each once per visit (functions/_lib/metrics.js HOME_STEPS). Nothing about the person or the file. */
+const HOME_SENT = new Set();
+function homeEv(name){
+  if (HOME_SENT.has(name) || (S.song && !S.song.demo)) return; HOME_SENT.add(name);
+  const x = {}; if (VISIT_ID) x.vid = VISIT_ID; if (HOME_AB) x.ab = HOME_AB;
+  acctEvent(name, x.vid || x.ab ? x : undefined);
+}
+/* ---- (2/12, owner's « ok » on the demo docs/audit/maquettes/parcours-2026-12-02/accueil-v5.mp4) the A/B test of the phone's
+   home screen. Each phone draws a version once and keeps it (on this device only): « a » = the screen of before, « b » = a
+   real snippet playing in place of the big mascot (the example video of the site), the note on it, and, for someone who has
+   never made a video here, the mascot's bubble pointing at « Choisir mon son », whose outline is yellow. The version goes
+   with the home_* and step_* counters (body.ab), nothing else. Under test (navigator.webdriver): « a », unless the test asks
+   (window.__stalakHomeAB). Computers: not in the test. ---- */
+const HOME_AB = (() => { try {
+  if (!window.matchMedia || !matchMedia('(max-width:899px)').matches) return null;
+  if (window.__stalakHomeAB === 'a' || window.__stalakHomeAB === 'b') return window.__stalakHomeAB;
+  if (navigator.webdriver) return null;
+  let v = localStorage.getItem('stalak:homeAB');
+  if (v !== 'a' && v !== 'b'){ v = Math.random() < 0.5 ? 'a' : 'b'; localStorage.setItem('stalak:homeAB', v); }
+  return v; } catch(e){ return null; } })();
+const snipMade = () => { try { return !!localStorage.getItem('stalak:snips'); } catch(e){ return false; } };
+let hbBuilt = false, hbLoops = [];
+function homeAbUi(){
+  const root = document.documentElement, b = HOME_AB === 'b';
+  root.classList.toggle('home-b', b); root.classList.toggle('home-b1', b && !snipMade());
+  if (!b || hbBuilt) return; const v = $('#heroPitch .hero-v'), song = $('#heroSong'); if (!v || !song) return; hbBuilt = true;
+  const w = document.createElement('div'); w.className = 'hb-hero'; v.parentNode.insertBefore(w, v);
+  const sc = v.nextElementSibling && v.nextElementSibling.tagName === 'SCRIPT' ? v.nextElementSibling : null; w.append(v); if (sc) sc.remove();
+  const tag = document.createElement('span'); tag.className = 'hb-tag'; tag.innerHTML = '<span></span><b></b>'; setT(tag.firstChild, 'hb.tag');
+  const mean = parseFloat(($('#heroProof') || {}).dataset ? $('#heroProof').dataset.mean : NaN); if (mean >= 1 && mean <= 5) tag.lastChild.textContent = ' · ★ ' + mean.toLocaleString(LANG === 'en' ? 'en-US' : 'fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const mini = document.createElement('i'); mini.className = 'hb-mini'; mini.setAttribute('aria-hidden', 'true'); w.append(tag, mini);
+  const bub = document.createElement('p'); bub.className = 'hb-bub'; bub.id = 'hbBub'; bub.innerHTML = '<img src="/emoji/hello.webp?v=2" alt="" width="40" height="40"><span></span><i aria-hidden="true"></i>'; setT(bub.children[1], 'hb.bub');
+  song.parentNode.insertBefore(bub, song);
+  try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch(e){}
+}
+// the bubble bobs and the outline beats only while the home screen is shown (nothing with « reduce motion »)
+function homeAbLive(on){
+  hbLoops.forEach(t => { try { t.kill(); } catch(e){} }); hbLoops = [];
+  if (HOME_AB) { if (on) homeEv('home_view'); } if (HOME_AB !== 'b') return;
+  homeAbUi(); if (!on) return;
+  const first = !homeAbLive.seen; homeAbLive.seen = true;
+  mobGsap().then(g => { if (!g || hbLoops.length || !mobHome()) return; mobPlay(g => {
+    const bub = $('#hbBub'), b1 = document.documentElement.classList.contains('home-b1');
+    if (first){ g.fromTo('.hb-hero .hero-v', { opacity: 0, scale: 0.8, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: 'back.out(1.8)', clearProps: 'opacity,transform' });
+      g.fromTo('.hb-mini', { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.4, delay: 0.3, ease: 'back.out(2)' });
+      if (b1 && bub) g.fromTo(bub, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.4, delay: 0.9, ease: 'back.out(2.5)', transformOrigin: '50% 100%' }); }
+    hbLoops.push(g.timeline({ repeat: -1, repeatDelay: 2.6, delay: 0.8 }).to('.hb-mini', { rotation: 6, duration: 0.3, ease: 'sine.inOut', yoyo: true, repeat: 5 }));
+    if (b1 && bub){ hbLoops.push(g.to(bub, { y: -6, duration: 0.45, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: first ? 1.4 : 0 }));
+      hbLoops.push(g.fromTo('#heroSong', { boxShadow: '0 0 0 5px #ffd23f, 0 7px 0 5px #0a0d14' }, { boxShadow: '0 0 0 8px #ffd23f, 0 7px 0 8px #0a0d14', duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: first ? 1.6 : 0 })); }
+    return hbLoops[0]; }); });
+}
 function stepEv(name){
   if (STEP_SENT.has(name) || !S.song || S.song.demo) return; STEP_SENT.add(name);
   let extra;
   if (name === 'step_preview'){ const s = performance.now() / 1000; extra = { cat: s < 30 ? 's30' : s < 60 ? 's60' : s < 120 ? 's120' : s < 300 ? 's300' : 'slong', ms: Math.round(s * 1000) }; }
   // (Chef, 26/11) the visit id: the server counts each step once per visit (step_visits, compte/activation)
   if (VISIT_ID) extra = Object.assign({}, extra, { vid: VISIT_ID });
+  if (HOME_AB) extra = Object.assign({}, extra, { ab: HOME_AB });   // (2/12) the version of the home screen this phone drew
   acctEvent(name, extra);
 }
 function stepTakes(){ const n = S.takes.filter(t => !t.broll && !t.demoReal && t.kind !== 'demo').length; if (n >= 1) stepEv('step_take1'); if (n >= 3) stepEv('step_take3'); }
@@ -12427,6 +12498,7 @@ function mobUi(){
   const page = ACCT && isShown($('#acctPage')) ? apView : null, keep = page === 'gallery' || page === 'account';
   const state = !home ? 'edit' : keep ? 'page:' + page : page ? 'full' : 'home';
   const was = mobState; mobState = state;
+  if (was !== state || !homeAbLive.did){ homeAbLive.did = true; homeAbLive(state === 'home' && !u); }   // (2/12) the A/B test of the signed-out home screen
   root.classList.toggle('medit', !home); root.classList.toggle('mpage', home && keep); root.classList.toggle('mfull', home && !!page && !keep);
   root.classList.toggle('mnoacct', !ACCT); root.classList.toggle('msigned', !!u);
   // the bar: which tab is the current one
@@ -12496,7 +12568,7 @@ function mobInit(){
   window.__stalakTabs = 1;
   if (window.__tabQ){ const k = window.__tabQ; window.__tabQ = null; $$('#tabBar [aria-busy]').forEach(b => b.removeAttribute('aria-busy')); setTimeout(() => mobTab(k), 0); }
   $('#mhNew').onclick = songPick;
-  $('#mhEx').onclick = () => $('#demoBtn').click();
+  $('#mhEx').onclick = () => { homeEv('home_demo'); $('#demoBtn').click(); };
   $('#mhPill').onclick = () => { if (S.exporting || askDone || !ACCT) return; if (acctPaid()) apGo('account'); else apGo('pro', { from: 'menu' }); };
   // what changes the state: a step, the song, the end screen, a page of the account, the person signed in
   const mo = new MutationObserver(() => mobUi());
@@ -12510,7 +12582,7 @@ function mobInit(){
   window.StalakM = Object.freeze({ lang: () => LANG, t: (k, v) => _t(k, v), acct: ACCT, view: () => (ACCT && isShown($('#acctPage')) ? apView : null), mode: () => apMode, step: () => apStep,
     go: (v, o) => apGo(v, o), hide: () => apHide(), plan: () => acctPlan(), paid: () => acctPaid(), name: u => acctName(u), calm: () => calmMotion(), gsap: () => mobGsap(), play: b => mobPlay(b),
     badges: () => BADGES.map(b => ({ id: b.id, src: b.src })), proof: () => { const p = $('#heroProof'); return { mean: p ? parseFloat(p.dataset.mean) : NaN, total: heroTotal || 0 }; },
-    phone: () => MOB.matches, home: () => mobHome(), ttStats: () => { const am = $('#acctMenu [data-am="tiktok"]'); if (ACCT && ACCT.state.user && am && !am.hidden){ apHide(); am.click(); return true; } return false; }, cloud: () => (typeof CL !== 'undefined' ? CL : null), reload: () => clLoadList(), on: f => { mobSubs.push(f); },
+    homeEv: n => homeEv(n), phone: () => MOB.matches, home: () => mobHome(), ttStats: () => { const am = $('#acctMenu [data-am="tiktok"]'); if (ACCT && ACCT.state.user && am && !am.hidden){ apHide(); am.click(); return true; } return false; }, cloud: () => (typeof CL !== 'undefined' ? CL : null), reload: () => clLoadList(), on: f => { mobSubs.push(f); },
     // (refonte mobile, lot 3) the editor: its step, its takes, the camera; nothing here changes a setting
     ed: Object.freeze({ step: () => S.step, go: n => go(n), done: () => document.body.classList.contains('isdone'), song: () => !!S.song, kind: () => S.kind,
       can: f => can(f), playing: () => !!S.playing, lyr: () => S.lyrics.mode, exporting: () => !!S.exporting,

@@ -26,11 +26,11 @@ BASE = sys.argv[1].rstrip('/')
 SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
 results = []
 T = {'fr': {'in': 'Content de te revoir', 'inS': 'Retrouve tes montages et tes badges.', 'hint': 'On s’en sert pour suivre tes écoutes', 'ln': 'Rap et drill : coupes calées sur des tempos rapides',
-            'plan5': ['Rap et drill, sur TikTok et Reels', 'De 100-1 000 à 10 000 auditeurs par mois', '3 vidéos par semaine, coupées sur le rythme', 'Tes auditeurs suivis chaque semaine dans « Stats »', 'Ta 1re vidéo en 1 minute'], 'up': 'Crée ton compte, garde tes badges', 'cont': 'Continuer', 'plan': 'Ma formule', 'free': 'Gratuit', 'out': 'Se déconnecter', 'gal': 'Mes montages',
+            'plan5': ['Rap et drill, sur TikTok et Reels', 'De 100-1 000 à 10 000 auditeurs par mois', '3 vidéos par semaine, coupées sur le rythme', 'Tes auditeurs suivis chaque semaine dans « Stats »', 'Ta 1re vidéo en 1 minute'], 'up': 'Crée ton compte, c’est gratuit', 'cont': 'Continuer', 'plan': 'Ma formule', 'free': 'Gratuit', 'out': 'Se déconnecter', 'gal': 'Mes montages',
             'legal': ['/fr/conditions', '/fr/confidentialite', '/fr/remboursement'], 'q0': 'Ton nom d’artiste ?', 'skip': 'Passer', 'go': 'Faire ma 1re vidéo', 'ready': 'Ton plan est prêt, T-Crazy !',
             'readyN': 'Ton plan est prêt !', 'from': '100 à 1 000', 'to': '10 000', 'who': 'Rap et Drill, sur TikTok et Reels', 'temps': 'Stalak coupe tes prises sur le rythme à ta place', 'aud': 'auditeurs'},
      'en': {'in': 'Good to see you again', 'inS': 'Find your edits and your badges.', 'hint': 'We use them to track your streams', 'ln': 'Rap and drill: cuts set to fast tempos',
-            'plan5': ['Rap and drill, on TikTok and Reels', 'From 100-1,000 to 10,000 monthly listeners', '3 videos a week, cut to the beat', 'Your listeners tracked every week in “Stats”', 'Your 1st video in 1 minute'], 'up': 'Sign up, keep your badges', 'cont': 'Continue', 'plan': 'My plan', 'free': 'Free', 'out': 'Sign out', 'gal': 'My edits',
+            'plan5': ['Rap and drill, on TikTok and Reels', 'From 100-1,000 to 10,000 monthly listeners', '3 videos a week, cut to the beat', 'Your listeners tracked every week in “Stats”', 'Your 1st video in 1 minute'], 'up': 'Sign up, it’s free', 'cont': 'Continue', 'plan': 'My plan', 'free': 'Free', 'out': 'Sign out', 'gal': 'My edits',
             'legal': ['/terms', '/privacy', '/refunds'], 'q0': 'Your artist name?', 'skip': 'Skip', 'go': 'Make my first video', 'ready': 'Your plan is ready, T-Crazy!',
             'readyN': 'Your plan is ready!', 'from': '100 to 1,000', 'to': '10,000', 'who': 'Rap and Drill, on TikTok and Reels', 'temps': 'Stalak cuts your takes to the beat for you', 'aud': 'listeners'}}
 

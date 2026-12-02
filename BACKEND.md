@@ -1001,3 +1001,7 @@ Demande : `docs/handoff/chef-stats-analyse.md`. Contrat avec App : `docs/contrat
 - **Rappel avant le prélèvement** : inchangé et éteint (`TRIAL_REMINDER_EMAIL`).
 ## « Pro offert » (2/12)
 - Secret `COMP_EMAILS` (adresses séparées par des virgules, jamais dans le dépôt) : `entitlements.js compListed` → Creator Plus dans `planFor`, pour une adresse **vérifiée** et exacte. Aucune ligne `subscriptions`, donc jamais compté comme payant au tableau de bord. `/api/me` → `entitlements.offered`. Un plan payé plus grand n'est jamais baissé.
+
+## E-mails de l'essai : déclenchement (2/12, 19 h 05)
+- `GET /api/me` → `trialmail.js maybeTrialMails` : `trialMails` au plus 1 fois par heure (`cron:trialmails`), jamais sur une maquette, après la réponse.
+- Worker `workers/cloud-cleanup` (pas encore déployé au 2/12) : `TRIAL_EMAILS` et prix des essais dans son wrangler.toml ; secrets `AUTH_SECRET` (même valeur que le site), `RESEND_API_KEY`, `PADDLE_API_KEY` (facultatif) dans Workers & Pages → stalak-cloud-cleanup → Settings → Variables and Secrets.

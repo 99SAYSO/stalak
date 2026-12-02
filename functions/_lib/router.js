@@ -17,7 +17,7 @@ import { tiktok } from './tiktok.js';   // Réseaux sociaux: « Publier sur TikT
 import { clarityDaily } from './clarity.js';
 import { saveHeard } from './heard.js';
 import { saveTips, emailsStop, projectNudges } from './activation.js';
-import { trialMails, answerWhy, answerWhyAccount, whyPage, cancelAsk } from './trialmail.js';
+import { trialMails, maybeTrialMails, answerWhy, answerWhyAccount, whyPage, cancelAsk } from './trialmail.js';
 import { projectCover, coverUrl, COVER_TYPES, projectFiles, storageInfo, checkProjectFiles, dropUnusedFiles, readyFiles, deleteProjectMedia, deleteUserMedia, maybeCleanup, cleanupCloud, cloudAvailable } from './cloud.js';
 import { timingSafeEqual, sha256Hex } from './crypto.js';
 import { limit } from './ratelimit.js';
@@ -409,6 +409,8 @@ async function dispatch(request, env, ctx) {
           const u = await currentUser(request, env);
           // 26/11 (« Essais Pro »): the app opened while signed in, once more today for this account (a counter, nothing else)
           if (u) await bumpUserDay(env, u.id, 'open');
+          // 2/12 (owner, 19 h 05): the e-mails of the trial, at most once an hour, never from a branch preview (trialmail.js)
+          if (!isPreviewHost(url.hostname)) await maybeTrialMails(env, ctx);
           return meResponse(env, u);
         }
         if (method !== 'PATCH') break;
