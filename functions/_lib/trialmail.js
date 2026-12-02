@@ -9,7 +9,8 @@
 //    The 1 € offer gets the same e-mail with its own words (the conditions promise this confirmation).
 // 2. Around day 3: ONE e-mail « Make your first video without the watermark », only if the account made no video without the
 //    watermark since the start (user_day_counts « export_nowm »), never after a cancel, never to an account that unsubscribed
-//    from the tips e-mails (users.email_tips = 0); one-click unsubscribe in it.
+//    from the tips e-mails (users.email_tips = 0). No unsubscribe link in it (owner's decision of 2/12: one e-mail, once, tied to the
+//    trial the person started; to be checked by Juridique).
 // 3. The reminder before the first payment: NOT here and not turned on (trial.js trialReminders, TRIAL_REMINDER_EMAIL).
 // 4. « Why are you stopping? »: when a trial or a subscription is cancelled (Paddle webhook, or the link of trial.js), ONE optional
 //    question: in the app if the person comes back from « Manage my subscription » (src/account.js, /api/me « cancelAsk »),
@@ -23,7 +24,6 @@ import { payEnv, intervalOf, planOfPrice } from './entitlements.js';
 import { bump, today } from './metrics.js';
 import { timingSafeEqual } from './crypto.js';
 import { TRIAL_DAYS, isOffer1, cancelLink, nextAmount, dayOf, whyToken, whyLink, trialReminderEmail } from './trial.js';
-import { nudgeStopLink } from './activation.js';
 import { THANKS_FROM, THANKS_REPLY_TO } from './thanks.js';
 
 const H = 3600e3, DAY = 864e5;
@@ -195,20 +195,18 @@ export function welcomeEmail(env, lang, { kind = 'trial', interval = 'month', en
   });
 }
 
-export function midTrialEmail(env, lang, { endsAt, cancel, stop }) {
+export function midTrialEmail(env, lang, { endsAt, cancel }) {
   const fr = lang === 'fr', when = dayOf(endsAt, fr), app = appLink(env, fr ? 'fr' : 'en', 'essai-j3');
   const blocks = fr ? [
     { p: 'Tu as Stalak Pro depuis 2 jours, mais tu n’as pas encore sorti de vidéo sans filigrane. C’est le meilleur de l’essai, alors voici le chemin le plus court :' },
     { steps: ['Ouvre Stalak, choisis ton son et le passage.', 'Filme 2 ou 3 prises de ce passage.', 'Exporte : sans filigrane, prêt à poster.'] },
     { button: { href: app, label: 'Faire ma vidéo' } },
     { small: `Ton essai se termine le ${when}. Pour l’arrêter avant : ${cancel}` },
-    { small: `Tu ne veux plus de conseils de Stalak par e-mail ? Me désinscrire : ${stop}` },
   ] : [
     { p: 'You’ve had Stalak Pro for 2 days, but you haven’t made a video without the watermark yet. That’s the best part of the trial, so here’s the quickest way:' },
     { steps: ['Open Stalak, pick your song and the part.', 'Film 2 or 3 takes of that part.', 'Export: no watermark, ready to post.'] },
     { button: { href: app, label: 'Make my video' } },
     { small: `Your trial ends on ${when}. To stop it before then: ${cancel}` },
-    { small: `No more tips from Stalak by email? Unsubscribe: ${stop}` },
   ];
   return mail({
     lang: fr ? 'fr' : 'en', site: appOrigin(env),
@@ -245,13 +243,12 @@ export function whyEmail(env, lang, { trial, plan = 'pro', until = null, links }
   });
 }
 
-async function sendTrialMail(env, to, msg, stop) {
+async function sendTrialMail(env, to, msg) {
   if (!env.RESEND_API_KEY) {
     if (isDev(env)) { console.log(`[stalak dev] trial mail for ${to}: ${msg.subject}`); return true; }
     return false;
   }
   const body = { from: THANKS_FROM, to: [to], reply_to: THANKS_REPLY_TO, subject: msg.subject, text: msg.text, html: msg.html };
-  if (stop) body.headers = { 'List-Unsubscribe': `<${stop}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };
   try {
     const res = await fetch('https://api.resend.com/emails', { method: 'POST', signal: AbortSignal.timeout(10000),
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -259,11 +256,11 @@ async function sendTrialMail(env, to, msg, stop) {
   } catch { return false; }
 }
 // a claim (column of the subscription set only if empty), the e-mail, and the claim taken back if it did not leave
-async function claimAndSend(env, subId, col, now, to, build, stop) {
+async function claimAndSend(env, subId, col, now, to, build) {
   const c = await env.DB.prepare(`UPDATE subscriptions SET ${col} = ?2 WHERE id = ?1 AND ${col} IS NULL`).bind(subId, now).run();
   if (!(c.meta && c.meta.changes === 1)) return false;
   let ok = false;
-  try { ok = await sendTrialMail(env, to, await build(), stop); } catch { ok = false; }
+  try { ok = await sendTrialMail(env, to, await build()); } catch { ok = false; }
   if (!ok) await env.DB.prepare(`UPDATE subscriptions SET ${col} = NULL WHERE id = ?1 AND ${col} = ?2`).bind(subId, now).run().catch(() => {});
   return ok;
 }
@@ -307,10 +304,8 @@ export async function trialMails(env, now = Date.now(), { max = 20 } = {}) {
      LIMIT ?5`).bind(pe, now - MID_AFTER_MS, now - MID_UNTIL_MS, now + 12 * H, max).all();
   for (const s of m.results) {
     const lang = s.lang === 'fr' ? 'fr' : 'en';
-    let stop;
-    try { stop = await nudgeStopLink(env, s.user_id); } catch { continue; }   // no secret: no e-mail one cannot leave
     const ok = await claimAndSend(env, s.id, 'trial_midmail_at', now, s.email,
-      async () => midTrialEmail(env, lang, { endsAt: s.trial_ends_at, cancel: await cancelLink(env, s.id, lang), stop }), stop);
+      async () => midTrialEmail(env, lang, { endsAt: s.trial_ends_at, cancel: await cancelLink(env, s.id, lang) }));
     if (ok) { out.mid++; await bump(env, 'trialmail_mid').catch(() => {}); }
   }
   // 3. « why are you stopping? »: 2 h to 3 days after the cancel, not answered (in the app or on the trial page), the account
@@ -422,7 +417,7 @@ export async function cancelStats(env, now = Date.now()) {
 export const PREVIEW_KEYS = ['welcome', 'welcome-year', 'welcome-offer1', 'welcome-noamount', 'midtrial', 'why-trial', 'why-paid', 'reminder', 'page-why'];
 export async function trialMailPreview(env, key, lang, now = Date.now()) {
   const fr = lang === 'fr', site = appOrigin(env), ends = now + TRIAL_DAYS * DAY, fake = 'sub_01demo0000000000000000';
-  const cancel = `${site}/api/trial/cancel?s=${fake}&t=…&l=${fr ? 'fr' : 'en'}`, stop = `${site}/api/emails/stop?u=u_demo&t=…`;
+  const cancel = `${site}/api/trial/cancel?s=${fake}&t=…&l=${fr ? 'fr' : 'en'}`;
   const amount = fr ? '7,99 $US' : '$7.99', year = fr ? '49,99 $US' : '$49.99';
   const links = Object.fromEntries(REASONS.map((r) => [r, `${site}/api/cancel-why?s=${fake}&t=…&l=${fr ? 'fr' : 'en'}&r=${r}`]));
   switch (key) {
@@ -430,7 +425,7 @@ export async function trialMailPreview(env, key, lang, now = Date.now()) {
     case 'welcome-year': return welcomeEmail(env, lang, { kind: 'trial', interval: 'year', endsAt: ends, amount: year, cancel });
     case 'welcome-offer1': return welcomeEmail(env, lang, { kind: 'offer1', interval: 'month', endsAt: ends, amount, cancel });
     case 'welcome-noamount': return welcomeEmail(env, lang, { kind: 'trial', interval: 'month', endsAt: ends, amount: null, cancel });
-    case 'midtrial': return midTrialEmail(env, lang, { endsAt: now + 5 * DAY, cancel, stop });
+    case 'midtrial': return midTrialEmail(env, lang, { endsAt: now + 5 * DAY, cancel });
     case 'why-trial': return whyEmail(env, lang, { trial: true, until: now + 6 * DAY, links });
     case 'why-paid': return whyEmail(env, lang, { trial: false, plan: 'pro', until: now + 21 * DAY, links });
     case 'reminder': return trialReminderEmail(env, lang, { endsAt: now + 2 * DAY, amount, interval: 'month', link: cancel });

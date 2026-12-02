@@ -5430,7 +5430,7 @@ test('trial mails 2/12: welcome once when a trial really starts, in the account 
   } finally { extraFetch = null; }
 });
 
-test('trial mails 2/12: day 3 « first video without the watermark », only without such a video, never after a cancel nor an unsubscribe; one-click unsubscribe', async () => {
+test('trial mails 2/12: day 3 « first video without the watermark », only without such a video, never after a cancel nor an unsubscribe; no unsubscribe link (owner, 2/12)', async () => {
   const env = makeEnv(TM_ENV), db = env.DB.raw, now = Date.now(), calls = [];
   extraFetch = paddleFake(calls);
   try {
@@ -5449,7 +5449,7 @@ test('trial mails 2/12: day 3 « first video without the watermark », only with
     assert.equal(r.trialMails.mid, 1, JSON.stringify(r));
     const m = mailsTo('mid-none@example.com', from);
     assert.equal(m.length, 1); assert.equal(m[0].body.subject, 'Your first video without the watermark');
-    assert.match(m[0].body.headers['List-Unsubscribe'], /^<https:\/\/stalak\.app\/api\/emails\/stop\?u=/); assert.equal(m[0].body.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
+    assert.equal(m[0].body.headers, undefined); assert.doesNotMatch(m[0].body.text, /emails\/stop|Unsubscribe/);
     for (const e of ['mid-made@example.com', 'mid-unsub@example.com', 'mid-cancel@example.com', 'mid-fresh@example.com']) assert.equal(mailsTo(e, from).filter((x) => /watermark/.test(x.body.subject)).length, 0, e);
     // once
     await trialMails(env, now + 3600e3);
