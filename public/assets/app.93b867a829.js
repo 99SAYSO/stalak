@@ -5427,12 +5427,131 @@ const plainCfg = cfg => { const c = Object.assign({}, cfg); delete c.hardwareAcc
 // 256, else the 192 of before (some encoders refuse the highest rates)
 const AUDIO_BR = [384000, 320000, 256000, 192000];
 async function pickAudioConfig(sr){
-  if (!window.AudioEncoder) return null;
+  // no audio encoder (iPhone before iOS 26): the sound recorded once (recordAudio), the pictures the usual way
+  const rec = () => !S.recAudioBad && recAudioMime() ? { codec: 'rec', rec: true, sampleRate: sr, numberOfChannels: 2 } : null;
+  if (!window.AudioEncoder) return rec();
   for (const bitrate of AUDIO_BR){
     const cfg = { codec:'mp4a.40.2', sampleRate:sr, numberOfChannels:2, bitrate };
     try { const r = await AudioEncoder.isConfigSupported(cfg); if (r.supported) return cfg; } catch(e){}
   }
-  return null;
+  return rec();
+}
+/* ---- (2/12, docs/handoff/chef-exports-par-visite.md) the sound without an audio encoder. iPhones before iOS 26 (and Safari
+   before 26 on a Mac) have the video encoder but no AudioEncoder: their exports went the « real time » way (the takes played
+   and filmed off the screen), which closed the tab on long passages (1/12: 8 exports out of 10 failed that way, all > 60 s).
+   Now they take the usual way for the pictures, and only the sound is recorded in real time (sound only: light), by the
+   browser's own recorder, in AAC; its pieces are copied into the MP4 as they are. A short noise (a marker) is played before
+   the passage: found again in the recording, it says where the passage starts (within half an AAC frame, ±12 ms). ---- */
+const REC_LEAD_S = 0.3, REC_MARK_S = 0.06, REC_GAP_S = 0.25, REC_TAIL_S = 0.5;
+function recAudioMime(){
+  if (!window.MediaRecorder || !window.MP4Box || !window.Mp4Muxer) return '';
+  return ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4'].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch(e){ return false; } }) || '';
+}
+// the marker: a 60 ms sweep from 300 to 3000 Hz, edges softened. Sound encoders (AAC, Opus) keep such a sound almost
+// intact (a white noise is not: they rebuild it, its shape is lost), and its correlation has one sharp peak
+function recMark(sr){
+  const n = Math.round(REC_MARK_S * sr), m = new Float32Array(n), f0 = 300, f1 = 3000, T = n / sr;
+  for (let i=0; i<n; i++){ const t = i / sr, w = Math.min(1, i / (0.005 * sr), (n - 1 - i) / (0.005 * sr)); m[i] = 0.5 * w * Math.sin(2 * Math.PI * (f0 * t + (f1 - f0) * t * t / (2 * T))); }
+  return m;
+}
+// where the marker is in the recording (samples of mono), or -1: the loudness says roughly where, the noise itself exactly
+function recFindMark(mono, sr){
+  const mk = recMark(sr), B = 64, lim = Math.min(mono.length - mk.length, Math.round((REC_LEAD_S + 2.5) * sr));
+  if (lim <= 0) return -1;
+  let mx = 0; const nb = Math.floor(lim / B), en = new Float32Array(nb);
+  for (let b=0; b<nb; b++){ let e = 0; for (let i=b*B; i<(b+1)*B; i++) e += mono[i] * mono[i]; en[b] = e; if (e > mx) mx = e; }
+  if (!mx) return -1;
+  const b0 = en.findIndex(e => e > 0.2 * mx), c0 = b0 * B;
+  let best = -Infinity, at = -1, mE = 0; for (const v of mk) mE += v * v;
+  for (let lag = Math.max(0, c0 - 1500); lag <= Math.min(lim, c0 + 1500); lag++){
+    let d = 0; for (let i=0; i<mk.length; i++) d += mk[i] * mono[lag + i];
+    if (d > best){ best = d; at = lag; }
+  }
+  let yE = 0; for (let i=0; i<mk.length; i++) yE += mono[at + i] * mono[at + i];
+  const conf = best / Math.sqrt(mE * yE || 1);
+  diag('son enregistré : repère à ' + (at / sr).toFixed(3) + ' s (ressemblance ' + conf.toFixed(2) + ')');
+  return conf > 0.5 ? at : -1;
+}
+// samples (at 48 kHz) in one Opus packet, from its first byte (RFC 6716, 3.1)
+function opusLen(d){
+  if (!d || !d.length) return 960;
+  const toc = d[0], cfg = toc >> 3, c = toc & 3;
+  const fs = cfg < 12 ? [480, 960, 1920, 2880][cfg & 3] : cfg < 16 ? [480, 960][cfg & 1] : [120, 240, 480, 960][cfg & 3];
+  return fs * (c === 0 ? 1 : c === 3 ? ((d[1] || 0) & 63) || 1 : 2);
+}
+// waits for the recorded sound, the progress going on with it (the pictures are often made before the sound is over)
+async function recWait(p, onP){
+  const iv = setInterval(() => { if (S.recFrac != null) onP(Math.min(1, S.recFrac)); }, 300);
+  try { return await p; } finally { clearInterval(iv); }
+}
+// the sound of the export (passage, then the ending's sound when there is one), recorded once: { chunks, meta, aac, sr }
+async function recordAudio(total){
+  // recorded once per export: a pack, or the safe way after the fast one, reuse it (each gets its own list of pieces)
+  const key = [S.segStart, S.segEnd, total, outroOn(), S.expX && S.expX.t0].join('|');
+  if (S.recCache && S.recCache.key === key){ const a = await S.recCache.p; return Object.assign({}, a, { chunks: a.chunks.slice() }); }
+  const p = recordAudio0(total); S.recCache = { key, p }; p.catch(() => { if (S.recCache && S.recCache.p === p) S.recCache = null; });
+  const a = await p; return Object.assign({}, a, { chunks: a.chunks.slice() });
+}
+async function recordAudio0(total){
+  try { return await recordAudio1(total); }
+  catch(e){
+    // a recording that cannot work on this device: the next try goes the real-time way, as before
+    if (/encodeur/.test(String(e && e.message))){ S.recAudioBad = true; diag('son enregistré : ' + e.message + ' → prochain essai en temps réel'); }
+    throw e;
+  } finally { S.recFrac = null; }
+}
+async function recordAudio1(total){
+  if (outroOn()) await iceReady(S.song.buffer.sampleRate);
+  const mime = recAudioMime(); if (!mime) throw new Error(_t('exp.nosupport'));
+  const T0 = performance.now(), sp = exportAudioSpan(total), sr = S.song.buffer.sampleRate, len = sp.a1 - sp.a0;
+  const lead = Math.round(REC_LEAD_S * sr), mk = recMark(sr), head = lead + mk.length + Math.round(REC_GAP_S * sr), tail = Math.round(REC_TAIL_S * sr);
+  const c = audio(); await c.resume();
+  const buf = c.createBuffer(2, head + len + tail, sr), L = buf.getChannelData(0), R = buf.getChannelData(1);
+  L.set(mk, lead); R.set(mk, lead);
+  for (let p=0; p<len; p+=4096){ const n = Math.min(4096, len - p), d = exportAudioData(sp, sp.a0 + p, n); L.set(d.subarray(0, n), head + p); R.set(d.subarray(n, 2 * n), head + p); }
+  const dest = c.createMediaStreamDestination(), src = c.createBufferSource(); src.buffer = buf; src.connect(dest);
+  const rec = new MediaRecorder(dest.stream, { mimeType: mime, audioBitsPerSecond: 256000 });
+  const parts = []; rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+  const stopped = new Promise(r => { rec.onstop = r; });
+  let why = null;
+  try {
+    rec.start(1000); src.start(c.currentTime + 0.05);
+    const t0 = performance.now(), need = buf.duration * 1000; S.recFrac = 0;
+    await new Promise(res => { src.onended = res;
+      const iv = setInterval(() => { S.recFrac = (performance.now() - t0) / need;
+        if (S.cancel) why = 'annulé';
+        else if (document.hidden || c.state !== 'running') why = 'son : enregistrement arrêté (page quittée)';
+        else if (performance.now() - t0 > need * 1.5 + 8000) why = 'son : enregistrement bloqué';
+        if (why){ clearInterval(iv); res(); } }, 200);
+      src.addEventListener('ended', () => clearInterval(iv)); });
+  } finally { try { src.stop(); } catch(e){} src.disconnect(); await sleep(250); try { rec.stop(); } catch(e){} await stopped; dest.stream.getTracks().forEach(t => t.stop()); }
+  if (why) throw new Error(why);
+  const file = new File(parts, 'son.mp4', { type: 'audio/mp4' });
+  const r = await readMp4(file, { audio: true });
+  if (!r || !r.at || !r.aS.length) throw new Error('son : enregistrement illisible (encodeur)');
+  const acod = r.at.codec || '', aac = /^mp4a/i.test(acod);
+  if (!aac && !/^opus$/i.test(acod)) throw new Error('son : ' + acod + ' non pris en charge (encodeur)');
+  if (aac && !r.asc) throw new Error('son : réglages AAC absents (encodeur)');
+  const fsr = r.at.audio.sample_rate, ch = r.at.audio.channel_count || 2;
+  const dec = await trackAudio(r, { songSrc: true });
+  const at = dec ? recFindMark(dec.mono, dec.sr) : -1;
+  if (at < 0) throw new Error('son : repère introuvable dans l’enregistrement (encodeur)');
+  const P = (at + mk.length) / dec.sr + REC_GAP_S, D = len / sr;
+  // each piece's time counted from the sound it really holds (AAC: 1024 samples; Opus: said by its first byte), not from the
+  // times the recorder wrote: these follow the moment each piece was captured and wander (measured: 52 to 69 ms for pieces of
+  // 60 ms), while the decoded sound, where the marker was found, is the pieces put end to end. The encoder's silent start is
+  // left out, as the file says. The first piece kept is the one starting nearest to the passage, then all until its end.
+  const n = x => aac ? 1024 : opusLen(x.data);
+  const tk = []; let cum = 0; for (const x of r.aS){ tk.push(cum / fsr - r.aPriming); cum += n(x); }
+  let k0 = 0; for (let k=0; k<tk.length; k++) if (Math.abs(tk[k] - P) < Math.abs(tk[k0] - P)) k0 = k;
+  const t0 = tk[k0], chunks = [];
+  for (let k=k0; k<r.aS.length; k++){
+    if (tk[k] - t0 >= D - 1e-4) break;
+    chunks.push({ data: r.aS[k].data, type: 'key', ts: Math.round((tk[k] - t0) * 1e6), dur: Math.round(n(r.aS[k]) * 1e6 / fsr) });
+  }
+  const meta = { decoderConfig: Object.assign({ codec: aac ? acod : 'opus', sampleRate: fsr, numberOfChannels: ch }, aac ? { description: r.asc } : {}) };
+  diag('son enregistré : ' + acod + ' ' + fsr + ' Hz, ' + chunks.length + ' morceaux, début à ' + P.toFixed(3) + ' s (écart ' + Math.round((t0 - P) * 1000) + ' ms), ' + ((performance.now() - T0) / 1000).toFixed(1) + ' s');
+  return { chunks, meta, aac, sr: fsr, ch };
 }
 async function fontsReady(){
   const F = FONTS[S.lyrics.style.font] || FONTS.tiktok;
@@ -5577,23 +5696,30 @@ async function renderMp4(vcfg, acfg, onProg, cutsIn){
   // a clip with effects: the shots really drawn (P.R), and the frames with effects drawn by drawComposite
   const P = (cutsIn && cutsIn.fxp) || null;
   const cuts = (P ? P.R : (cutsIn || S.cuts)).slice(), seg0 = S.segStart, seg1 = S.segEnd, cutOf = t => { for (let i=0; i<cuts.length; i++) if (t < cuts[i].t1) return cuts[i]; return cuts[cuts.length-1]; };
-  const sr = S.song.buffer.sampleRate, aac = acfg.codec.startsWith('mp4a');
-  const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video:{ codec:'avc', width:W, height:H, frameRate:OUT_FPS },
-    audio:{ codec: aac ? 'aac' : 'opus', numberOfChannels:2, sampleRate:sr }, fastStart:'in-memory', firstTimestampBehavior:'offset' });
-  let err = null, aFirst = true;
-  const venc = new VideoEncoder({ output:(ch, meta) => muxer.addVideoChunk(ch, meta), error:e => err = e }); venc.configure(vcfg);
-  // AAC settings written by hand: some browsers describe their own AAC output wrongly
-  const aenc = new AudioEncoder({ output:(ch, meta) => {
-      if (aFirst){ aFirst = false; if (aac) meta = { decoderConfig: { codec:'mp4a.40.2', sampleRate: sr, numberOfChannels: 2, description: makeAsc(2, AAC_FREQ.indexOf(sr), 2) } }; }
-      muxer.addAudioChunk(ch, meta); }, error:e => err = e });
-  aenc.configure(acfg);
+  const sr = S.song.buffer.sampleRate, aac = acfg.codec.startsWith('mp4a'), late = !!acfg.rec;
   // the passage, then (free videos) the Stalak ending
   const total = Math.round((seg1 - seg0) * OUT_FPS), totalV = total + (outroOn() ? OUTRO_N : 0);
-  const sp = exportAudioSpan(total), a0 = sp.a0, a1 = sp.a1;
-  for (let p=a0; p<a1; p+=4096){
-    const len = Math.min(4096, a1-p), data = exportAudioData(sp, p, len);
-    const ad = new AudioData({ format:'f32-planar', sampleRate:sr, numberOfFrames:len, numberOfChannels:2, timestamp:Math.round((p-a0)/sr*1e6), data });
-    aenc.encode(ad); ad.close();
+  // (2/12) sound recorded (no audio encoder): recorded while the pictures are made, the file put together at the end
+  const recP = late ? recordAudio(total) : null; if (recP) recP.catch(() => {});
+  const muxer = late ? null : new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video:{ codec:'avc', width:W, height:H, frameRate:OUT_FPS },
+    audio:{ codec: aac ? 'aac' : 'opus', numberOfChannels:2, sampleRate:sr }, fastStart:'in-memory', firstTimestampBehavior:'offset' });
+  let err = null, aFirst = true; const vOut = [];
+  const venc = new VideoEncoder({ output:(ch, meta) => {
+      if (!late){ muxer.addVideoChunk(ch, meta); return; }
+      const data = new Uint8Array(ch.byteLength); ch.copyTo(data); vOut.push({ data, type: ch.type, ts: ch.timestamp, dur: ch.duration || 0, meta }); },
+    error:e => err = e }); venc.configure(vcfg);
+  // AAC settings written by hand: some browsers describe their own AAC output wrongly
+  const aenc = late ? null : new AudioEncoder({ output:(ch, meta) => {
+      if (aFirst){ aFirst = false; if (aac) meta = { decoderConfig: { codec:'mp4a.40.2', sampleRate: sr, numberOfChannels: 2, description: makeAsc(2, AAC_FREQ.indexOf(sr), 2) } }; }
+      muxer.addAudioChunk(ch, meta); }, error:e => err = e });
+  if (aenc){
+    aenc.configure(acfg);
+    const sp = exportAudioSpan(total), a0 = sp.a0, a1 = sp.a1;
+    for (let p=a0; p<a1; p+=4096){
+      const len = Math.min(4096, a1-p), data = exportAudioData(sp, p, len);
+      const ad = new AudioData({ format:'f32-planar', sampleRate:sr, numberOfFrames:len, numberOfChannels:2, timestamp:Math.round((p-a0)/sr*1e6), data });
+      aenc.encode(ad); ad.close();
+    }
   }
   // one decoder per file: a b-roll clip used several times (through its views) shares it
   const used = [...new Set(cuts.map(c => baseOf(c.take)))].filter(t => t.kind === 'video');
@@ -5652,10 +5778,19 @@ async function renderMp4(vcfg, acfg, onProg, cutsIn){
       while (venc.encodeQueueSize > 8) await drained(venc);
       if (f % 6 === 0){ onProg(f/totalV); movePlayhead(t); await nextFrame(); }
     }
-    await venc.flush(); await aenc.flush(); if (err) throw err;
-  } finally { srcs.forEach(fs => fs && fs.close()); try { venc.close(); } catch(e){} try { aenc.close(); } catch(e){} setRes(PREV); }
+    await venc.flush(); if (aenc) await aenc.flush(); if (err) throw err;
+  } finally { srcs.forEach(fs => fs && fs.close()); try { venc.close(); } catch(e){} try { if (aenc) aenc.close(); } catch(e){} setRes(PREV); }
   const T2 = performance.now();
   diag('rendu : préparation ' + ((T1 - T0) / 1000).toFixed(1) + ' s, ' + totalV + ' images en ' + ((T2 - T1) / 1000).toFixed(1) + ' s (' + Math.round(totalV / Math.max(0.001, (T2 - T1) / 1000)) + ' i/s)' + (totalV > total ? ', fin Stalak comprise' : '') + (slow ? ', ' + slow + ' images par le lecteur vidéo' : ''));
+  if (late){
+    const a = await recWait(recP, p => onProg(0.95 + 0.05 * p));
+    const mx = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video:{ codec:'avc', width:W, height:H, frameRate:OUT_FPS },
+      audio:{ codec: a.aac ? 'aac' : 'opus', numberOfChannels: a.ch || 2, sampleRate: a.sr }, fastStart:'in-memory', firstTimestampBehavior:'offset' });
+    a.chunks.forEach((c, i) => mx.addAudioChunkRaw(c.data, c.type, c.ts, c.dur, i === 0 ? a.meta : undefined));
+    for (const c of vOut) mx.addVideoChunkRaw(c.data, c.type, c.ts, c.dur, c.meta);
+    vOut.length = 0; mx.finalize();
+    return mx.target.buffer;
+  }
   muxer.finalize();
   return muxer.target.buffer;
 }
@@ -5667,6 +5802,7 @@ async function renderMp4(vcfg, acfg, onProg, cutsIn){
    The frame shown at each moment is chosen exactly as renderMp4 does (same time, same take, same picture of the take). */
 let tilesBad = null;
 async function encodeAudio(acfg, total){
+  if (acfg.rec) return recordAudio(total);
   if (outroOn()) await iceReady(S.song.buffer.sampleRate);
   const sr = S.song.buffer.sampleRate, aac = acfg.codec.startsWith('mp4a'), out = []; let meta = null, err = null;
   const aenc = new AudioEncoder({ output:(ch, m) => {
@@ -5985,7 +6121,7 @@ function muxEdit(plan, k, total, audio, last){
   const u = plan.use[k], byView = new Map(plan.streams.map(s => [s.view, s])); if (plan.outroHost) byView.set(OUTRO_VIEW, plan.outroHost);
   const dur = Math.round(1e6/OUT_FPS);
   const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video:{ codec:'avc', width:W, height:H, frameRate:OUT_FPS },
-    audio:{ codec: audio.aac ? 'aac' : 'opus', numberOfChannels:2, sampleRate:audio.sr }, fastStart:'in-memory', firstTimestampBehavior:'offset' });
+    audio:{ codec: audio.aac ? 'aac' : 'opus', numberOfChannels: audio.ch || 2, sampleRate:audio.sr }, fastStart:'in-memory', firstTimestampBehavior:'offset' });
   audio.chunks.forEach((c, i) => muxer.addAudioChunkRaw(c.data, c.type, c.ts, c.dur, i === 0 ? audio.meta : undefined));
   for (let f=0; f<total; f++){
     const s = byView.get(u[f]), c = s.chunks[f];
@@ -6035,7 +6171,7 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
         for (const s of plan.streams){ s.restarted = false; await encodeStream(s, plainCfg(vcfg), job); }
       }
       if (failed) throw failed;
-      audio = await aP;
+      audio = acfg.rec ? await recWait(aP, p => onProg(0.92 + 0.07 * p, 'images')) : await aP;
     } finally { setRes(PREV); if (job.gl) job.gl.close(); }
     const T1 = performance.now();
     why = tilesCheck(plan, all);
@@ -6360,7 +6496,7 @@ async function exportOne(again){
   if (again){ setT('#expRetry', 'exp.retry'); $('#expRetry').hidden = false; }
   try {
     let vcfg = await pickVideoConfig(); const acfg = vcfg && await pickAudioConfig(S.song.buffer.sampleRate);
-    if (S.expX){ S.expX.st = null; S.expX.path = vcfg && acfg ? 'wc' : window.MediaRecorder && view.captureStream ? 'rt' : 'none'; }
+    if (S.expX){ S.expX.st = null; S.expX.path = vcfg && acfg ? (acfg.rec ? 'wr' : 'wc') : window.MediaRecorder && view.captureStream ? 'rt' : 'none'; }
     // (a long video on a phone keeps its encoder: only the drawing is made the safe way)
     if (vcfg && (again || S.lightNextWas)){ vcfg = plainCfg(vcfg); if (light) vcfg.bitrate = Math.max(3e6, Math.round(vcfg.bitrate * 0.6 / 1e5) * 1e5); }
     if (vcfg){ const mp = memPlan(1, vcfg.bitrate);
