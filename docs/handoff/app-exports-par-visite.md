@@ -1,4 +1,4 @@
-Statut : EN COURS (maquette à valider par le propriétaire)
+Statut : PRÊT
 
 # Branche `app/exports-par-visite` : les exports par visite (demande `docs/handoff/chef-exports-par-visite.md`)
 
@@ -85,8 +85,11 @@ Fichier : `src/mobile3.js` (fichier du téléphone : le bouton, le mot sous le b
 - voisins : `exports_rates_ui` 80/80, `fin_export_ui` 98/98, `refonte_mobile3_ui` 93/93, `refonte_mobile4_ui` 81/81, `export_igloo_ui` 21/21, `fin_export_belle_ui` 49/49, `vente_ui` 63/63 ;
 - serveur : 149/149.
 
+## Validation
+- **Maquette validée par le propriétaire le 2/12 à 6 h 18 (« ok »).**
+
 ## Ce qu'il reste au propriétaire
-- Ouvrir la maquette sur son iPhone : faire un montage, puis toucher « Exporter ma vidéo ». L'export doit partir tout de suite. Dire « ok » ou ce qu'il faut changer.
+- Rien pour la mise en ligne. Si possible, un essai d'export sur un iPhone sous iOS 18 (partie A).
 - Pour la partie A, rien à faire.
 
 ## Skills utilisés
