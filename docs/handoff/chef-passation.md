@@ -12,6 +12,8 @@
   6. Vérifier le déploiement : `gh api repos/99SAYSO/stalak/commits/<sha>/check-runs`.
 - **Mettre en ligne :** jamais sans un « oui » clair du propriétaire.
 - **Messages aux agents :** je les écris, c'est le propriétaire qui les copie.
+- **Faire à la place du propriétaire (règle du 2/12) :** tout ce que le Chef peut faire lui-même dans le navigateur (Cloudflare, Search Console, Paddle, réglages, vérifications…), il le fait, sans lui demander de le faire. Le propriétaire n'intervient que pour ce que Claude ne peut pas faire : mots de passe, codes, paiements, accepter des conditions, créer un compte, et le « oui » avant une action importante (mise en ligne, envoi, publication).
+- **Questions en attente (règle du propriétaire du 2/12) :** quand le propriétaire n'a pas répondu à une question d'un agent ou du Chef (pas vu, oublié), le Chef la lui repose **sous forme de questions à choix, en un clic** (outil de questions interactives), par groupes de 4 au plus. Et le Chef fait **souvent un point** : il relit les conversations des agents (« … v2 ») et la liste « à faire » pour repérer ce que le propriétaire a oublié, et le lui repose de la même façon.
 - **Base D1** `fc4c8647-2357-4f7e-821c-e360c861a712` (outil Cloudflare). J'applique une migration seulement après le « oui » du propriétaire.
 - **Le dépôt est public :** aucun e-mail ni aucune donnée personnelle dans le dépôt.
 - **Vidéos et visuels :** skill `stalak-da`, page Studio `https://claude.ai/artifact/UEFPPVbewDG4ATF9nLwJbx` (collections `videos` et `da` = Mes goûts).

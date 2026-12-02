@@ -70,6 +70,10 @@ PAIRS = [('/fr/', '/'), ('/fr/tarifs', '/pricing'), ('/fr/conditions', '/terms')
          ('/fr/confidentialite', '/privacy'), ('/fr/mentions-legales', '/legal-notice'), ('/fr/alternative-triller', '/triller-alternative'),
          ('/fr/clip', '/music-video')]
 PAIRS += [('/fr/' + fr, '/' + en) for fr, en, _, _ in AIDE]
+# Marketing & croissance (02/12, relevé AEO du 2/12) : les pages « réponses » de site_drafts/make_aeo.py : (page FR ou None, page EN).
+# Dans le plan du site (build_site.py) et pour le lien Français / English ; pas dans les colonnes du pied de page.
+AEO = [(None, 'how-to-promote-your-rap-song-on-tiktok'), ('appli-playback-plusieurs-prises', 'lip-sync-video-editor-for-rappers')]
+PAIRS += [('/fr/' + fr, '/' + en) for fr, en in AEO if fr]
 # Marketing & croissance (02/12) : la 2e page comparative (site_drafts/make_compare.py), permise par le propriétaire le 2/12 :
 # (page FR, page EN). Dans le plan du site et pour le lien Français / English ; liée de nulle part ailleurs, comme /triller-alternative.
 COMPARE = [('meilleures-applis-clip-rap-plusieurs-prises', 'best-apps-for-rap-snippet-videos')]
