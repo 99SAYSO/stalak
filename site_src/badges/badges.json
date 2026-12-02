@@ -1,6 +1,20 @@
-[
-  {"id": "glace", "file": "glace.png", "fr": "Glace", "en": "Ice", "rarete": "commun", "gratuit": true},
-  {"id": "dollars", "file": "dollars.png", "fr": "Dollars", "en": "Dollars", "rarete": "commun", "gratuit": true},
-  {"id": "spirale", "file": "spirale.png", "fr": "Spirale", "en": "Spiral", "rarete": "commun", "gratuit": true},
-  {"id": "gun", "file": "gun.png", "fr": "Gun", "en": "Gun", "rarete": "commun", "gratuit": false}
-]
+{
+  "_note": "Les filigranes (badges) de Stalak : décision du propriétaire du 02/12/2026 (docs/marque/filigranes/badges.json, docs/handoff/chef-badges-drops.md). Source unique pour l'app (tools/badges.py → src/app.js) et pour le serveur (tirage du drop, Comptes). 'depart' = donnés d'office aux abonnés, jamais en drop. Drop : dropChance par export réussi ; rareté tirée selon rarityWeights, puis un badge au hasard dans cette rareté. 'plan': 'creator' = exclusif Creator Plus (aucun pour l'instant). Ajouter un badge : son PNG ici + une ligne.",
+  "dropChance": 0.3333,
+  "rarityWeights": { "commun": 0.65, "rare": 0.25, "epique": 0.08, "legendaire": 0.02 },
+  "freeRandomPool": ["glace", "dollars", "spirale"],
+  "badges": [
+    { "id": "glace",    "file": "glace.png",    "fr": "Pistolet à glace",  "en": "Ice gun",      "rarete": "depart" },
+    { "id": "gun",      "file": "gun.png",      "fr": "Faux gun",          "en": "Fake gun",     "rarete": "depart" },
+    { "id": "dollars",  "file": "dollars.png",  "fr": "Dollars",           "en": "Dollars",      "rarete": "depart" },
+    { "id": "spirale",  "file": "spirale.png",  "fr": "Spirale",           "en": "Spiral",       "rarete": "depart" },
+    { "id": "lunettes", "file": "lunettes.png", "fr": "Lunettes",          "en": "Shades",       "rarete": "commun" },
+    { "id": "peace",    "file": "peace.png",    "fr": "Peace",             "en": "Peace",        "rarete": "commun" },
+    { "id": "choque",   "file": "choque.png",   "fr": "Choqué",            "en": "Shocked",      "rarete": "commun" },
+    { "id": "micro",    "file": "micro.png",    "fr": "Micro",             "en": "Mic",          "rarete": "commun" },
+    { "id": "grillz",   "file": "grillz.png",   "fr": "Grillz de glace",   "en": "Iced grillz",  "rarete": "rare" },
+    { "id": "vener",    "file": "vener.png",    "fr": "Vénère",            "en": "Mad",          "rarete": "rare" },
+    { "id": "chaine",   "file": "chaine.png",   "fr": "Chaîne de glace",   "en": "Iced chain",   "rarete": "epique" },
+    { "id": "couronne", "file": "couronne.png", "fr": "Couronne de glace", "en": "Ice crown",    "rarete": "legendaire" }
+  ]
+}

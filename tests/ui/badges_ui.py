@@ -2,7 +2,7 @@
 
     python3 /abs/path/tests/ui/badges_ui.py <built public/ folder>
 
-1. The list: 4 badges (glace, dollars, spirale, gun); the free draw = glace, dollars, spirale (never gun for now).
+1. The list: 4 départ badges (glace, dollars, spirale, gun; the 8 to drop: badges_drops_ui.py); the free draw = glace, dollars, spirale (never gun for now).
 2. Free: a badge of the free draw in the preview and in the export, about 13 % of the width (owner, 2/12: a little smaller), jumping corner to corner;
    after a successful export another one is drawn for the next video; the badge buttons open Pro.
 3. Pro: none by default (nothing drawn, export without mark); « Glace » chosen at the Montage step: drawn fixed in the top
@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 PUBLIC = os.path.abspath(sys.argv[1])
 results = []
 OPUS = "pickAudioConfig = async sr => ({ codec: 'opus', sampleRate: sr, numberOfChannels: 2, bitrate: 128000 })"
-SPY = "window.__wm = [], (() => { const d = wmDraw; wmDraw = function(c, t, lw, lh){ const m = S.exporting ? wmExpMark() : wmMark(); window.__wm.push({ id: m && m.id, fixed: !!(m && m.fixed), t, lw, lh }); return d.apply(this, arguments); }; })(), 0"
+SPY = "badgeRollHere = () => null, window.__wm = [], (() => { const d = wmDraw; wmDraw = function(c, t, lw, lh){ const m = S.exporting ? wmExpMark() : wmMark(); window.__wm.push({ id: m && m.id, fixed: !!(m && m.fixed), t, lw, lh }); return d.apply(this, arguments); }; })(), 0"
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -60,8 +60,8 @@ def export(pg):
 def run(b, base, lang, phone, PW):
     tag = ('iPhone ' if phone else 'ordinateur ') + lang
     ctx, pg, errs = open_demo(b, base, lang, phone, PW)
-    ids = ev(pg, 'BADGES.map(x => x.id)'); free = ev(pg, 'badgeFreeIds()')
-    check(tag + ' : 4 badges, tirage gratuit = glace, dollars, spirale (pas gun)', sorted(ids) == ['dollars', 'glace', 'gun', 'spirale'] and sorted(free) == ['dollars', 'glace', 'spirale'], (ids, free))
+    ids = ev(pg, "BADGES.filter(x => x.rare === 'depart').map(x => x.id)"); free = ev(pg, 'badgeFreeIds()')
+    check(tag + ' : 4 badges de départ, tirage gratuit = glace, dollars, spirale (pas gun)', sorted(ids) == ['dollars', 'glace', 'gun', 'spirale'] and sorted(free) == ['dollars', 'glace', 'spirale'], (ids, free))
     # free
     a, c = drawn_at(pg, 1), drawn_at(pg, 6)
     check(tag + ' gratuit : un badge du tirage dans l’aperçu, qui change de coin', a and a['id'] in free and not a['fixed'] and c and c['id'] == a['id'], (a, c))
