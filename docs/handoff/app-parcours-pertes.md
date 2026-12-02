@@ -25,3 +25,9 @@ Demande du Chef (2/12 19 h 05, point 4). Sources : base D1 (`step_visits` par vi
 - **B. Compter ce qui manque** (App + Comptes, liste fermée côté serveur) : appui sur « Choisir mon son », choix dans « Où est ton son ? », sélecteur fermé sans fichier, « Voir un exemple ». Sans ça, on devine.
 - **C. Passage de plus de 60 s sur téléphone** : avant l'export, proposer de le couper à 30–45 s (« TikTok garde mieux 30 s »), en gardant le choix. Moins de plantages, et des vidéos plus courtes. Maquette à faire si le propriétaire est d'accord.
 - **D. Mesurer le chemin des exports réussis** (`path` aussi sur `export_ok`, Comptes) pour vérifier que les corrections iPhone et Android tiennent.
+
+## Suite (2/12, 20 h 30) — retours du propriétaire
+- **B est fait** : branche `app/compteurs-accueil` (PRÊT).
+- Le propriétaire veut **essayer plusieurs écrans d'accueil et garder celui qui convertit le mieux**. Ses idées : la mascotte qui pointe « Choose my song » avec une bulle (« clique ici pour créer ton premier snippet ») ; l'idée A, mais avec **son propre dernier snippet** à la place de la vidéo d'exemple dès qu'il en a fait un.
+- 5 maquettes (croquis sur le vrai écran, iPhone 12, anglais) : `docs/audit/maquettes/parcours-2026-12-02/accueils-5-maquettes.png`. 1 la mascotte guide ; 2 un vrai snippet (1re visite) ; 3 ton dernier snippet (retour) ; 4 avant / après (3 prises → 1 snippet) ; 5 snippet + mascotte qui guide.
+- Pour comparer : un test A/B (chaque visiteur voit une version au hasard, toujours la même), mesuré avec `home_song` puis `step_song`. Avec ~95 visites par jour, 2 versions à la fois, environ 2 semaines. Rien n'est codé : choix du propriétaire d'abord, puis démo HyperFrames.
