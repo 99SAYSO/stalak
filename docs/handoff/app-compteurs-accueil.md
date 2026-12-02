@@ -21,4 +21,4 @@ Seulement tant qu'aucun son à soi n'est chargé. Compteurs : `ev_home_*` (chaqu
 J'ai ajouté ces 8 noms à `EVENTS` et une liste `HOME_STEPS` dans `functions/_lib/metrics.js` (même mécanique que les `step_*`, sans toucher à `STEPS` ni au tableau de bord). **À toi de voir si tu veux une carte « Accueil » dans le tableau de bord** : visites → `home_song` → `step_song`.
 
 ## Tests
-Serveur 156/156 (1 test ajouté). `compteurs_accueil_ui` 5/5 (nouveau), `ou_est_ton_son_ui` 23/23, `activation_rapide_ui` réussi. `public/index.html` : 373 353 octets.
+Serveur 156/156 (1 test ajouté). `compteurs_accueil_ui` 5/5 (nouveau), `ou_est_ton_son_ui` 23/23, `activation_rapide_ui` 16/18, pareil sur main (2 vérifications « Reprendre » qui dépendent du fichier de son du test, pas de cette branche). `public/index.html` : 373 353 octets.
