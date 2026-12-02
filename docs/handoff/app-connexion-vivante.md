@@ -38,3 +38,15 @@ Ce qu'on voit :
 - `motion-design` (ease-out pour ce qui arrive, transform et opacity) ;
 - `planche-contact` (planche relue : 30 images, rien de coupé ni de masqué) ;
 - HyperFrames (rendu).
+
+## Version 2 de la démo (2/12, 18 h 30) — retours du propriétaire
+
+Fichier : `docs/audit/maquettes/connexion-vivante-2026-12-02/connexion-vivante-v2.mp4` (source dans `src/index.html`).
+
+Ses trois remarques sur la version 1, et ce qui a changé :
+
+1. « Les filigranes sont juste autour sans bouger » → les 6 badges tournent en permanence autour de la mascotte, comme un manège : ils passent devant elle en bas et derrière elle en haut. Ils ralentissent pendant la saisie et font un tour rapide quand la glace éclate.
+2. « Quand on écrit, la page monte et rétrécit, ça laisse du vide bleu » → la scène ne rétrécit plus : elle garde toute la largeur. Seuls le champ et le bouton montent juste sous la scène, au-dessus du clavier.
+3. « Ça se touche, c'est mal espacé » (liste collée au champ e-mail) → mise en page refaite : 46 px entre la liste et le champ, des écarts réguliers partout, et une place réservée pour le message d'erreur (le bouton ne saute plus).
+
+Toujours en attente du « ok » du propriétaire avant de coder.
