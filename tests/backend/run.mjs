@@ -5613,6 +5613,88 @@ test('pro offert 2/12: COMP_EMAILS gives Creator Plus to a verified listed addre
   assert.equal((await me(env, a)).entitlements.plan, 'free');
 });
 
+
+// ---- 2/12: badges à collectionner (drops, functions/_lib/badges.js) ----
+import { rollDrop, dropBadge, BADGES, DROP_CHANCE, RARITY_WEIGHTS, STARTER, dropStats, DROP_DAY_MAX } from '../../functions/_lib/badges.js';
+import { seedDrops } from '../fixtures/drops-seed.mjs';
+import { readFileSync as readBadgesJson } from 'node:fs';
+
+test('badges 2/12: the list and the odds are those of docs/marque/filigranes/badges.json; the draw follows them', async () => {
+  const j = JSON.parse(readBadgesJson(new URL('../../docs/marque/filigranes/badges.json', import.meta.url), 'utf8'));
+  assert.deepEqual(BADGES.map((b) => b.id + ':' + b.rarity), j.badges.map((b) => b.id + ':' + b.rarete));
+  assert.ok(Math.abs(DROP_CHANCE - j.dropChance) < 0.001); assert.deepEqual(RARITY_WEIGHTS, j.rarityWeights);
+  assert.deepEqual(STARTER, ['glace', 'gun', 'dollars', 'spirale']);
+  // a seeded random source: 300 000 draws close to the published rates; never a starter badge
+  let seed = 7; const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };   // mulberry32
+  const n = 300000, got = {};
+  for (let i = 0; i < n; i++) { const d = rollDrop('pro', r); if (d) got[d.id] = (got[d.id] || 0) + 1; }
+  for (const id of STARTER) assert.equal(got[id], undefined);
+  const near = (id, p) => assert.ok(Math.abs(got[id] / n - p) < p * 0.08, id + ' ' + (got[id] / n) + ' vs ' + p);
+  near('lunettes', (1 / 3) * 0.65 / 4); near('grillz', (1 / 3) * 0.25 / 2); near('chaine', (1 / 3) * 0.08); near('couronne', (1 / 3) * 0.02);
+  // forced values: no drop at the edge, each rarity
+  assert.equal(rollDrop('free', () => 0.34), null);
+  const seq = (...v) => { let i = 0; return () => v[i++]; };
+  assert.deepEqual(rollDrop('free', seq(0.1, 0.995, 0)), { id: 'couronne', rarity: 'legendaire' });
+  assert.deepEqual(rollDrop('free', seq(0.1, 0.0, 0.99)), { id: 'micro', rarity: 'commun' });
+});
+
+test('badges 2/12: POST /api/badges/drop — drawn on the server, kept for subscribers only, once per export, limited per day; /api/me gives the collection; deleted with the account', async () => {
+  const env = makeEnv({ ...ADMIN_ENV }), db = env.DB.raw;
+  // signed out: refused (the app draws by itself)
+  let r = await call(env, 'POST', '/api/badges/drop', { body: { exportId: 'exp_00000001' } }); assert.equal(r.status, 401);
+  const free = await login(env, 'drop-free@example.com', 'en');
+  let d = await me(env, free);
+  assert.deepEqual(d.badges, { starter: [], owned: [], keep: false });
+  r = await call(env, 'POST', '/api/badges/drop', { cookie: free.cookie, body: { exportId: 'bad id!' } }); assert.equal(r.status, 400);
+  // many exports (the gap of 15 s and the day limit are moved aside by changing the clock through separate accounts below)
+  let dropsFree = 0;
+  for (let i = 0; i < 40; i++) {
+    db.prepare("DELETE FROM rate_limits WHERE key LIKE 'drop:gap:%' OR key LIKE 'drop:day:%'").run();
+    r = await call(env, 'POST', '/api/badges/drop', { cookie: free.cookie, body: { exportId: 'exp_free_' + i } });
+    assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.keep, false);
+    if (r.data.drop) { dropsFree++; assert.equal(r.data.drop.kept, false); assert.equal(r.data.drop.isNew, false); assert.ok(!STARTER.includes(r.data.drop.id)); }
+  }
+  assert.ok(dropsFree > 3 && dropsFree < 28, String(dropsFree));
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badges').get().n, 0);   // nothing kept for a free account
+  // the same export twice: one draw only
+  db.prepare("DELETE FROM rate_limits WHERE key LIKE 'drop:gap:%'").run();
+  r = await call(env, 'POST', '/api/badges/drop', { cookie: free.cookie, body: { exportId: 'exp_free_3' } }); assert.equal(r.data.repeat, true); assert.equal(r.data.drop, null);
+  // two draws within 15 s: the second gets nothing
+  r = await call(env, 'POST', '/api/badges/drop', { cookie: free.cookie, body: { exportId: 'exp_free_gap1' } });
+  r = await call(env, 'POST', '/api/badges/drop', { cookie: free.cookie, body: { exportId: 'exp_free_gap2' } }); assert.equal(r.data.limited, true); assert.equal(r.data.drop, null);
+  // the day limit
+  const lim = await login(env, 'drop-limit@example.com', 'en');
+  for (let i = 0; i < DROP_DAY_MAX; i++) { db.prepare("DELETE FROM rate_limits WHERE key LIKE 'drop:gap:%'").run(); await call(env, 'POST', '/api/badges/drop', { cookie: lim.cookie, body: { exportId: 'exp_lim_' + i } }); }
+  db.prepare("DELETE FROM rate_limits WHERE key LIKE 'drop:gap:%'").run();
+  r = await call(env, 'POST', '/api/badges/drop', { cookie: lim.cookie, body: { exportId: 'exp_lim_last' } }); assert.equal(r.data.limited, true);
+  // a subscriber keeps what drops; /api/me lists it with the 4 starter badges
+  const pro = await proUser(env, 'drop-pro@example.com', 'pro');
+  const kept = new Set();
+  for (let i = 0; i < 60; i++) {
+    db.prepare("DELETE FROM rate_limits WHERE key LIKE 'drop:gap:%' OR key LIKE 'drop:day:%'").run();
+    r = await call(env, 'POST', '/api/badges/drop', { cookie: pro.cookie, body: { exportId: 'exp_pro_' + i } });
+    if (r.data.drop) { assert.equal(r.data.drop.kept, true); assert.equal(r.data.drop.isNew, !kept.has(r.data.drop.id)); kept.add(r.data.drop.id); }
+  }
+  assert.ok(kept.size >= 3, String(kept.size));
+  d = await me(env, pro);
+  assert.deepEqual(d.badges.starter, STARTER); assert.equal(d.badges.keep, true); assert.deepEqual(new Set(d.badges.owned), kept);
+  // the dashboard: counted without the person
+  const st = await dropStats(env);
+  assert.ok(st.d7.roll >= 100); assert.equal(st.d7.drops, st.d7.kept + st.d7.lost); assert.equal(st.d7.new, kept.size); assert.equal(st.collectors, 1);
+  const ad = await adminCall(env, 'GET', '/api/admin/drops', { token: await accessToken() }); assert.equal(ad.status, 200); assert.equal(ad.data.collectors, 1);
+  // on a branch preview (shared database): drawn, nothing written nor counted
+  const before = db.prepare("SELECT COALESCE(SUM(n), 0) AS n FROM daily_counts WHERE name = 'drop_roll'").get().n;
+  const urow = db.prepare('SELECT * FROM users WHERE id = ?').get(pro.user.id);
+  const pv = await dropBadge(env, urow, { exportId: 'exp_preview_1' }, { preview: true, r: () => 0 });
+  assert.equal(pv.preview, true); assert.deepEqual(pv.drop, { id: 'lunettes', rarity: 'commun', isNew: true, kept: true });
+  assert.equal(db.prepare("SELECT COALESCE(SUM(n), 0) AS n FROM daily_counts WHERE name = 'drop_roll'").get().n, before);
+  // deleted with the account
+  const del = await call(env, 'DELETE', '/api/account', { cookie: pro.cookie, body: { confirm: true } });
+  assert.equal(del.status, 200, JSON.stringify(del.data)); assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badges').get().n, 0);
+  // the demo card
+  assert.ok(DEMO_DATA.drops && DEMO_DATA.drops.d30.drops === DEMO_DATA.drops.d30.kept + DEMO_DATA.drops.d30.lost);
+});
+
 // ---- runner --------------------------------------------------------------------------
 let failed = 0;
 for (const t of tests) {

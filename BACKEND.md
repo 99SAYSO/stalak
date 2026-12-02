@@ -1001,3 +1001,8 @@ Demande : `docs/handoff/chef-stats-analyse.md`. Contrat avec App : `docs/contrat
 - **Rappel avant le prélèvement** : inchangé et éteint (`TRIAL_REMINDER_EMAIL`).
 ## « Pro offert » (2/12)
 - Secret `COMP_EMAILS` (adresses séparées par des virgules, jamais dans le dépôt) : `entitlements.js compListed` → Creator Plus dans `planFor`, pour une adresse **vérifiée** et exacte. Aucune ligne `subscriptions`, donc jamais compté comme payant au tableau de bord. `/api/me` → `entitlements.offered`. Un plan payé plus grand n'est jamais baissé.
+
+## Badges à collectionner (2/12)
+- `functions/_lib/badges.js`, migration **0028** (`user_badges`). Liste = `docs/marque/filigranes/badges.json` (test).
+- `POST /api/badges/drop {exportId}` (connecté) : tirage sur le serveur (`crypto`), 1 par export, 1 / 15 s, 30 / jour / compte. Abonné → `user_badges` ; gratuit → rien ; maquette → tiré, rien écrit. Compteurs `daily_counts` `drop_roll`, `drop_<rareté>`, `drop_kept`, `drop_lost`, `drop_new`.
+- `/api/me` → `badges {starter, owned, keep}`. `src/account.js` → `dropBadge(exportId)`. Tableau de bord : `GET /api/admin/drops`, carte « Drops de badges ».
