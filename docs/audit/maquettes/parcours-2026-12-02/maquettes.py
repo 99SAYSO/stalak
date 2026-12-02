@@ -15,7 +15,7 @@ JS = r"""(v) => {
     b.innerHTML = `<img src="/emoji/hello.webp" width="40" height="40" style="flex:none"><span>${txt}</span><i style="position:absolute;left:50%;bottom:-12px;width:16px;height:16px;margin-left:-8px;background:#fff;border-right:3.5px solid ${INK};border-bottom:3.5px solid ${INK};transform:rotate(45deg)"></i>`; return b; };
   const hero = (label) => { const w = document.createElement('div'); w.style.cssText = 'position:relative;width:124px;margin:0 auto 22px';
     const c = card(124, 220, '/demo/edit.jpg'); c.append(tag(label, 'left:50%;transform:translateX(-50%);bottom:8px')); w.append(c, mini('left:-58px;bottom:-4px')); return w; };
-  if (v === 1){ btn.parentNode.insertBefore(bubble('Tap here to make<br>your first snippet!'), btn); proof.style.display = 'none'; btn.style.boxShadow = '0 0 0 5px #ffd23f, 0 7px 0 5px ' + INK; }
+  if (v === 1){ btn.parentNode.insertBefore(bubble('Tap here to make<br>your first snippet!'), btn); proof.style.display = 'none'; btn.style.boxShadow = '0 0 0 5px #ffd23f, 0 7px 0 5px ' + INK; btn.style.width = 'calc(100% - 14px)'; btn.style.marginLeft = btn.style.marginRight = '7px'; btn.style.boxSizing = 'border-box'; }
   if (v === 2){ m.style.display = 'none'; proof.style.display = 'none'; m.parentNode.insertBefore(hero('From 3 takes · ★ 4.7'), m); }
   if (v === 3){ m.style.display = 'none'; proof.style.display = 'none'; m.parentNode.insertBefore(hero('Your last snippet'), m);
     h1.innerHTML = 'Welcome back!<br>Ready for the next one?'; if (sub) sub.textContent = 'Your last snippet plays here. Tap it to share it again.';
@@ -29,14 +29,14 @@ JS = r"""(v) => {
     const res = document.createElement('div'); res.style.cssText = 'position:relative;flex:none'; const c = card(104, 184, '/demo/edit.jpg'); res.append(c, tag('1 snippet, on the beat', 'left:50%;transform:translateX(-50%);bottom:-12px'));
     row.append(st, ar, res); m.parentNode.insertBefore(row, m); row.style.marginBottom = '30px'; }
   if (v === 5){ m.style.display = 'none'; proof.style.display = 'none'; const hh = hero('From 3 takes · ★ 4.7'); hh.style.transform = 'scale(.84)'; hh.style.transformOrigin = '50% 100%'; hh.style.marginTop = '-34px'; hh.style.marginBottom = '14px'; m.parentNode.insertBefore(hh, m); if (sub) sub.style.display = 'none';
-    btn.parentNode.insertBefore(bubble('Tap here to make<br>your first snippet!'), btn); btn.style.boxShadow = '0 0 0 5px #ffd23f, 0 7px 0 5px ' + INK; }
+    btn.parentNode.insertBefore(bubble('Tap here to make<br>your first snippet!'), btn); btn.style.boxShadow = '0 0 0 5px #ffd23f, 0 7px 0 5px ' + INK; btn.style.width = 'calc(100% - 14px)'; btn.style.marginLeft = btn.style.marginRight = '7px'; btn.style.boxSizing = 'border-box'; }
   return [!!m, !!btn, !!h1, sub && sub.tagName];
 }"""
 with sync_playwright() as PW:
     b = PW.chromium.launch()
     for v in (0, 1, 2, 3, 4, 5):
         ctx = b.new_context(**PW.devices['iPhone 12'], locale='en-US'); pg = ctx.new_page()
-        pg.goto('http://127.0.0.1:8841/', wait_until='load'); pg.wait_for_timeout(3500)
+        pg.goto('http://127.0.0.1:8851/', wait_until='load'); pg.wait_for_timeout(3500)
         if v: print(v, pg.evaluate(JS, v))
         pg.wait_for_timeout(700); pg.screenshot(path='/tmp/cv/acc/v%d.png' % v); ctx.close()
     b.close()
