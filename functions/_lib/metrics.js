@@ -20,7 +20,13 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   'consent_yes', 'consent_no',   // 23/11: the cookie banner answered (consent.js): « Accepter » / « Refuser », nothing else
   // 26/11 (« le wow en moins d'une minute », docs/handoff/chef-activation-rapide.md n°5-6): the steps of the editor, each once per
   // visit (vid); step_preview = the « wow » (1st preview of the edit), with the seconds since the arrival ({ms})
-  'step_song', 'step_passage', 'step_take1', 'step_take3', 'step_preview', 'step_lyrics', 'step_export_start', 'step_export_ok'];
+  'step_song', 'step_passage', 'step_take1', 'step_take3', 'step_preview', 'step_lyrics', 'step_export_start', 'step_export_ok',
+  // 2/12 (App, owner's « ok »: 770 visits, 97 editors opened, and nothing counted in between): the home screen, each once per
+  // visit (vid). home_song: « Choisir mon son » tapped; home_demo: « Voir un exemple »; home_src_*: the choice in « Où est ton
+  // son ? » (files, a video of the gallery, a message app, a voice note, the example); home_pick_none: the file chooser closed
+  // with nothing picked. Nothing about the person, the song or the file.
+  'home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none'];
+export const HOME_STEPS = ['home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none'];
 export const STEPS = ['step_song', 'step_passage', 'step_take1', 'step_take3', 'step_preview', 'step_lyrics', 'step_export_start', 'step_export_ok'];
 export const DEVICES = ['ios', 'android', 'desktop'];
 // the time from the arrival to step_preview (cat), a bucket only (app/activation-rapide); the exact seconds go in wow_times ({ms})
@@ -158,6 +164,16 @@ export async function event(request, env, excluded = null, who = null) {
       const u = await who().catch(() => null);
       if (u && u.id) await bumpUserDay(env, u.id, name === 'step_take3' ? 'takes3' : 'takes');
     }
+  }
+  // 2/12: the home screen's steps, once per visit and per device (st:home_*:<device>); ev_home_* counts every tap
+  if (HOME_STEPS.includes(name)) {
+    let first = true;
+    if (typeof body.vid === 'string' && VID.test(body.vid)) {
+      const w = await env.DB.prepare('INSERT OR IGNORE INTO step_visits (day, vid, step) VALUES (?1, ?2, ?3)').bind(today(), body.vid, name).run().catch(() => null);
+      first = !!(w && w.meta && w.meta.changes === 1);
+    }
+    if (!first) return json({ ok: true, again: true });
+    await bump(env, 'st:' + name + ':' + (deviceOf(request) || 'desktop'));
   }
   // 26/11 (« Essais Pro »): a finished video of a signed-in account (the session goes with it, account.js), per account and day.
   // Without the watermark: what the page says (wm: false), else what the account may do (no watermark for Pro and the trial).

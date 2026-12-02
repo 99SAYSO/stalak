@@ -7677,11 +7677,13 @@ async function songFromFile(f){
 }
 /* (22/11, audit mobile n° 1) the first screen's two buttons: the song's file choice, and the example */
 /* (25/11) on a phone, « Où est ton son ? » first (mobile3.js); elsewhere the file picker */
-const songPick = () => { if (window.StalakM3 && window.StalakM3.son && window.StalakM3.son()) return; $('#songFile').click(); };
+const songPick = () => { homeEv('home_song'); if (window.StalakM3 && window.StalakM3.son && window.StalakM3.son()) return; $('#songFile').click(); };
+// (2/12) the file chooser closed with nothing picked (browsers that tell it: « cancel »)
+$('#songFile').addEventListener('cancel', () => homeEv('home_pick_none'));
 $('#heroSong').onclick = songPick;
-$('#songDrop').addEventListener('click', e => { if (window.StalakM3 && MOB.matches && window.StalakM3.son && window.StalakM3.son()) e.preventDefault(); });
+$('#songDrop').addEventListener('click', e => { homeEv('home_song'); if (window.StalakM3 && MOB.matches && window.StalakM3.son && window.StalakM3.son()) e.preventDefault(); });
 if ($('#heroClip')) $('#heroClip').onclick = () => kindPick('clip');
-$('#heroDemo').onclick = () => $('#demoBtn').click();
+$('#heroDemo').onclick = () => { homeEv('home_demo'); $('#demoBtn').click(); };
 /* (23/11, maquette A) the pill under them: the average note of the customer reviews (written in the page by build_site.py from
    site_src/avis.json) and the real number of videos made (/api/stats/exports, asked once). The number missing: the note
    alone; neither: no pill. Written again when the language changes. */
@@ -8545,6 +8547,14 @@ const WHY_FEATURE = { lyrics: 'lyrics', pack: 'pack5', pack5: 'pack5', pack10: '
    a bucket; 29/11: the 10 s preview on the example's takes was taken away, « ça perturbe »),
    step_lyrics, step_export_start, step_export_ok. Never with the example alone. */
 const STEP_SENT = new Set();
+/* (2/12, owner's « ok ») what happens on the home screen before a song is there, each once per page: « Choisir mon son »
+   tapped, the example opened, the choice in « Où est ton son ? », the file chooser closed with nothing. With the visit id, so
+   the server counts each once per visit (functions/_lib/metrics.js HOME_STEPS). Nothing about the person or the file. */
+const HOME_SENT = new Set();
+function homeEv(name){
+  if (HOME_SENT.has(name) || (S.song && !S.song.demo)) return; HOME_SENT.add(name);
+  acctEvent(name, VISIT_ID ? { vid: VISIT_ID } : undefined);
+}
 function stepEv(name){
   if (STEP_SENT.has(name) || !S.song || S.song.demo) return; STEP_SENT.add(name);
   let extra;
@@ -10292,7 +10302,7 @@ function mobInit(){
   window.__stalakTabs = 1;
   if (window.__tabQ){ const k = window.__tabQ; window.__tabQ = null; $$('#tabBar [aria-busy]').forEach(b => b.removeAttribute('aria-busy')); setTimeout(() => mobTab(k), 0); }
   $('#mhNew').onclick = songPick;
-  $('#mhEx').onclick = () => $('#demoBtn').click();
+  $('#mhEx').onclick = () => { homeEv('home_demo'); $('#demoBtn').click(); };
   $('#mhPill').onclick = () => { if (S.exporting || askDone || !ACCT) return; if (acctPaid()) apGo('account'); else apGo('pro', { from: 'menu' }); };
   // what changes the state: a step, the song, the end screen, a page of the account, the person signed in
   const mo = new MutationObserver(() => mobUi());
@@ -10305,7 +10315,7 @@ function mobInit(){
   // lot 2: on a phone of stalak.app, the dressed screens come in their own file, after the app
   window.StalakM = Object.freeze({ lang: () => LANG, t: (k, v) => _t(k, v), acct: ACCT, view: () => (ACCT && isShown($('#acctPage')) ? apView : null), mode: () => apMode, step: () => apStep,
     go: (v, o) => apGo(v, o), hide: () => apHide(), plan: () => acctPlan(), paid: () => acctPaid(), name: u => acctName(u), calm: () => calmMotion(), gsap: () => mobGsap(), play: b => mobPlay(b),
-    phone: () => MOB.matches, home: () => mobHome(), ttStats: () => { const am = $('#acctMenu [data-am="tiktok"]'); if (ACCT && ACCT.state.user && am && !am.hidden){ apHide(); am.click(); return true; } return false; }, cloud: () => (typeof CL !== 'undefined' ? CL : null), reload: () => clLoadList(), on: f => { mobSubs.push(f); },
+    homeEv: n => homeEv(n), phone: () => MOB.matches, home: () => mobHome(), ttStats: () => { const am = $('#acctMenu [data-am="tiktok"]'); if (ACCT && ACCT.state.user && am && !am.hidden){ apHide(); am.click(); return true; } return false; }, cloud: () => (typeof CL !== 'undefined' ? CL : null), reload: () => clLoadList(), on: f => { mobSubs.push(f); },
     // (refonte mobile, lot 3) the editor: its step, its takes, the camera; nothing here changes a setting
     ed: Object.freeze({ step: () => S.step, go: n => go(n), done: () => document.body.classList.contains('isdone'), song: () => !!S.song, kind: () => S.kind,
       can: f => can(f), playing: () => !!S.playing, lyr: () => S.lyrics.mode, exporting: () => !!S.exporting,
