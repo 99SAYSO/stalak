@@ -3,7 +3,7 @@
     python3 /abs/path/tests/ui/badges_ui.py <built public/ folder>
 
 1. The list: 4 badges (glace, dollars, spirale, gun); the free draw = glace, dollars, spirale (never gun for now).
-2. Free: a badge of the free draw in the preview and in the export, about 15 % of the width, jumping corner to corner;
+2. Free: a badge of the free draw in the preview and in the export, about 13 % of the width (owner, 2/12: a little smaller), jumping corner to corner;
    after a successful export another one is drawn for the next video; the badge buttons open Pro.
 3. Pro: none by default (nothing drawn, export without mark); « Glace » chosen at the Montage step: drawn fixed in the top
    left corner (same place at 1 s and 6 s), in the export too; kept on the device; « Aucun » again: nothing.
@@ -66,7 +66,7 @@ def run(b, base, lang, phone, PW):
     a, c = drawn_at(pg, 1), drawn_at(pg, 6)
     check(tag + ' gratuit : un badge du tirage dans l’aperçu, qui change de coin', a and a['id'] in free and not a['fixed'] and c and c['id'] == a['id'], (a, c))
     pos = ev(pg, "(() => { const w = Math.round(Math.min(W, H) * BADGE_W); return [wmPos(1, W, H, w, w), wmPos(6, W, H, w, w), w / Math.min(W, H)]; })()")
-    check(tag + ' gratuit : environ 15 % de la largeur, deux coins différents à 1 s et 6 s', abs(pos[2] - 0.15) < 0.01 and pos[0] != pos[1], pos)
+    check(tag + ' gratuit : environ 13 % de la largeur, deux coins différents à 1 s et 6 s', abs(pos[2] - 0.13) < 0.005 and pos[0] != pos[1], pos)
     seen = set()
     for k in range(6):
         e = export(pg); seen.add(e[0]['id'] if e else None)
@@ -80,10 +80,14 @@ def run(b, base, lang, phone, PW):
         seg.evaluate('e => e.scrollIntoView({ block: "center" })'); pg.wait_for_timeout(300)
     ev(pg, "window.__lock = null, (() => { const l = lockOpen; lockOpen = w => { window.__lock = w; }; })(), 0")
     seg.locator('button[data-v="gun"]').click(); pg.wait_for_timeout(200)
+    lk = pg.evaluate("() => [...document.querySelectorAll('#badgeSeg button')].map(b => getComputedStyle(b.querySelector('.blk')).display)")
+    check(tag + ' gratuit : un petit cadenas sur chaque case (réservé à Pro)', lk and all(d == 'grid' for d in lk), lk)
     check(tag + ' gratuit : toucher un badge ouvre Pro (pas de choix)', ev(pg, 'window.__lock') == 'nowm' and ev(pg, 'S.badge') in (None, 'none'))
     # Pro
     ev(pg, "can = f => true, wmUI(), 0")
     a = drawn_at(pg, 1)
+    lk = pg.evaluate("() => [...document.querySelectorAll('#badgeSeg button')].map(b => getComputedStyle(b.querySelector('.blk')).display)")
+    check(tag + ' Pro : plus de cadenas', lk and all(d == 'none' for d in lk), lk)
     check(tag + ' Pro : aucun badge par défaut', a is None and seg.locator('button[data-v="none"]').get_attribute('aria-pressed') == 'true', a)
     seg.locator('button[data-v="glace"]').click(); pg.wait_for_timeout(300)
     a, c = drawn_at(pg, 1), drawn_at(pg, 6)
