@@ -38,7 +38,7 @@ export const EXPORT_X = {
   st: ['start', 'prepare', 'frames', 'assemble', 'file', 'realtime'],
   fmt: ['916', '45', '11', '169'],
   kind: ['one', 'pack'],
-  path: ['wc', 'rt', 'none'],
+  path: ['wc', 'wr', 'rt', 'none'],   // wr (2/12, App): pictures by WebCodecs, sound recorded (no AudioEncoder: iPhone before iOS 26)
   dur: ['d15', 'd30', 'd60', 'dlong'],
   took: ['t10', 't30', 't60', 't180', 'tlong'],
   mem: ['m1', 'm2', 'm4', 'm8', 'unk'],

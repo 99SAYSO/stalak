@@ -35,7 +35,7 @@ T = {
     'en': {'retry': 'Stalak is making it again with safer settings', 'back': 'It starts again by itself as soon as you’re back', 'fail': 'The export didn’t work',
            'crash': 'Your last export stopped halfway'},
 }
-X_KEYS = {'st': ['start', 'prepare', 'frames', 'assemble', 'file', 'realtime'], 'fmt': ['916', '45', '11', '169'], 'kind': ['one', 'pack'], 'path': ['wc', 'rt', 'none'],
+X_KEYS = {'st': ['start', 'prepare', 'frames', 'assemble', 'file', 'realtime'], 'fmt': ['916', '45', '11', '169'], 'kind': ['one', 'pack'], 'path': ['wc', 'wr', 'rt', 'none'],
           'dur': ['d15', 'd30', 'd60', 'dlong'], 'took': ['t10', 't30', 't60', 't180', 'tlong'], 'mem': ['m1', 'm2', 'm4', 'm8', 'unk']}
 
 
