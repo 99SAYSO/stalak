@@ -9172,7 +9172,7 @@ function apGo(view, o = {}){
   if (view === 'signup'){ view = 'login'; o.mode = o.mode || 'up'; }   // #inscription
   const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);
   // Stalak Pro asked while signed out: « Créer un compte » first for someone never signed in on this browser
-  if (v === 'login' && !o.mode && apView !== 'login' && view !== 'login') o.mode = (apWhyK || view === 'pro') && !store.get('stalak:hadAcct') ? 'up' : apMode;
+  if (v === 'login' && !o.mode && apView !== 'login' && view !== 'login') o.mode = (apWhyK || view === 'pro' || (window.matchMedia && matchMedia('(max-width:899px)').matches)) && !store.get('stalak:hadAcct') ? 'up' : apMode;   // (2/12) on a phone, someone never signed in here lands on « Créer un compte »
   acctMenu(false);
   if (first){
     apBack = document.activeElement; layerIn(page); modalOn(true); $('#acctBtn').setAttribute('aria-expanded', 'true');
@@ -10516,6 +10516,7 @@ function mobInit(){
   // lot 2: on a phone of stalak.app, the dressed screens come in their own file, after the app
   window.StalakM = Object.freeze({ lang: () => LANG, t: (k, v) => _t(k, v), acct: ACCT, view: () => (ACCT && isShown($('#acctPage')) ? apView : null), mode: () => apMode, step: () => apStep,
     go: (v, o) => apGo(v, o), hide: () => apHide(), plan: () => acctPlan(), paid: () => acctPaid(), name: u => acctName(u), calm: () => calmMotion(), gsap: () => mobGsap(), play: b => mobPlay(b),
+    badges: () => BADGES.map(b => ({ id: b.id, src: b.src })), proof: () => { const p = $('#heroProof'); return { mean: p ? parseFloat(p.dataset.mean) : NaN, total: heroTotal || 0 }; },
     phone: () => MOB.matches, home: () => mobHome(), ttStats: () => { const am = $('#acctMenu [data-am="tiktok"]'); if (ACCT && ACCT.state.user && am && !am.hidden){ apHide(); am.click(); return true; } return false; }, cloud: () => (typeof CL !== 'undefined' ? CL : null), reload: () => clLoadList(), on: f => { mobSubs.push(f); },
     // (refonte mobile, lot 3) the editor: its step, its takes, the camera; nothing here changes a setting
     ed: Object.freeze({ step: () => S.step, go: n => go(n), done: () => document.body.classList.contains('isdone'), song: () => !!S.song, kind: () => S.kind,
