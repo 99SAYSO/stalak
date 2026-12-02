@@ -5398,6 +5398,15 @@ async function pickVideoConfig(){
 const IOS_DEV = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 // a phone or a tablet (export: « Partager » first, owner 05/11); a computer keeps the download
 const PHONE_DEV = IOS_DEV || /Android/i.test(navigator.userAgent);
+/* (2/12 19 h, urgent: 4 exports on Android, 0 made, the tab closed in the pictures with WebCodecs on 4 GB phones) on Android,
+   once WebCodecs has broken an export on this device (the tab closed by the browser, or an encoder / decoder / memory error),
+   the next exports take the way of before by themselves: the passage played and recorded off the screen (MediaRecorder,
+   light in memory). Kept 14 days on this device (a browser update may mend WebCodecs); if that way breaks too, WebCodecs comes
+   back, with the lighter settings. */
+const ANDROID_DEV = /Android/i.test(navigator.userAgent), WC_BAD = 'stalak:wcBad', WC_BAD_DAYS = 14;
+function wcBadOn(){ if (!ANDROID_DEV) return false; try { const t = +localStorage.getItem(WC_BAD); return t > 0 && Date.now() - t < WC_BAD_DAYS * 864e5; } catch(e){ return false; } }
+function wcBadSet(on){ try { if (on) localStorage.setItem(WC_BAD, String(Date.now())); else localStorage.removeItem(WC_BAD); } catch(e){} }
+function rtCan(){ return !!(window.MediaRecorder && view.captureStream); }
 function memBudget(){
   if (S.memMB) return S.memMB;
   if (IOS_DEV) return 380;
@@ -6482,12 +6491,13 @@ async function exportOne(again){
   // 70 s: +500 MB in the first 5 s of the pictures the usual way (every take open at once), against a slow climb, 300 MB
   // lower at its top, the safe way (and no slower)
   const longPhone = PHONE_DEV && S.segEnd - S.segStart > 45;
+  const rtWay = wcBadOn() && rtCan();   // Android after a WebCodecs crash: the way of before
   const safe = !!again || !!S.lightNext || longPhone, light = again === 'memory' || again === 'crash' || S.lightNext === 'crash';
   const keep = { noTiles: S.noTiles, noGl: S.noGl }; let retry = null, made = false;
   if (safe){ S.noTiles = true; S.noGl = true; diag('export : réglages plus sûrs' + (again ? ' (nouvel essai après « ' + again + ' »)' : S.lightNext ? ' (après un onglet fermé pendant l’export)' : ' (longue vidéo sur téléphone)')); }
   // (7/11, Clip mode, before n° 1) a video too long for this device's memory even at the lowest bitrate is not started (the
   // browser would close the tab in the middle): said, with the longest passage that fits, as for a pack
-  { const v0 = await pickVideoConfig(); if (v0){ const mp = memPlan(1, light ? Math.max(3e6, v0.bitrate * 0.6) : v0.bitrate);
+  if (!rtWay){ const v0 = await pickVideoConfig(); if (v0){ const mp = memPlan(1, light ? Math.max(3e6, v0.bitrate * 0.6) : v0.bitrate);
     if (!mp.ok){ S.noTiles = keep.noTiles; S.noGl = keep.noGl; const secs = Math.round(S.segEnd - S.segStart);
       diag('mémoire : ' + Math.round(mp.need) + ' Mo pour ' + mp.budget + ' Mo sur cet appareil, export refusé (' + secs + ' s, jusqu’à ' + mp.sMax + ' s)');
       sayNear(expNearAt(), mp.sMax ? 'exp.mem' : 'exp.mem0', { s: secs, smax: mp.sMax }); acctEvent('export_refused', { cat: 'memory' }); return; } } }
@@ -6495,8 +6505,9 @@ async function exportOne(again){
   S.packN = 1; S.wm = wmOn(); beginExport(!!again); const TX = performance.now(); await fontsReady();
   if (again){ setT('#expRetry', 'exp.retry'); $('#expRetry').hidden = false; }
   try {
-    let vcfg = await pickVideoConfig(); const acfg = vcfg && await pickAudioConfig(S.song.buffer.sampleRate);
+    let vcfg = rtWay ? null : await pickVideoConfig(); const acfg = vcfg && await pickAudioConfig(S.song.buffer.sampleRate);
     if (S.expX){ S.expX.st = null; S.expX.path = vcfg && acfg ? (acfg.rec ? 'wr' : 'wc') : window.MediaRecorder && view.captureStream ? 'rt' : 'none'; }
+    if (rtWay) diag('export : Android, la méthode d’avant (WebCodecs a planté sur cet appareil)');
     // (a long video on a phone keeps its encoder: only the drawing is made the safe way)
     if (vcfg && (again || S.lightNextWas)){ vcfg = plainCfg(vcfg); if (light) vcfg.bitrate = Math.max(3e6, Math.round(vcfg.bitrate * 0.6 / 1e5) * 1e5); }
     if (vcfg){ const mp = memPlan(1, vcfg.bitrate);
@@ -6528,6 +6539,7 @@ async function exportOne(again){
     diag('export : ' + (e && e.message || e)); resultBack();
     const cat = expFailCat(e);
     // (made again only an export that really began: S.expX is set by beginExport and cleared by endExport)
+    if (ANDROID_DEV && S.expX && S.expX.path === 'wc' && ['decoder', 'encoder', 'memory', 'other'].includes(cat) && rtCan()){ wcBadSet(true); diag('export : WebCodecs a échoué sur Android, la méthode d’avant pour la suite'); }
     if (!again && S.expX && expRetryable(cat, e)){ retry = cat; acctEvent('export_retry', { cat, x: expX() }); diag('export : nouvel essai automatique (' + cat + ')'); }
     else { acctEvent('export_fail', { cat, x: expX() }); expFailSay(e, 'exp.cancelled', 'exp.fail'); }
   }
@@ -7840,6 +7852,7 @@ setRes(PREV); renderTakes(); drawEmpty(); updateNav(); go(1);
 // once, said, and the next export is made lighter (kept for this device until it is done)
 { let run = null; try { run = JSON.parse(localStorage.getItem(EXP_RUN) || 'null'); localStorage.removeItem(EXP_RUN); if (localStorage.getItem('stalak:expLight')) S.lightNext = 'crash'; } catch(e){}
   // (sent once the whole app has started: acctEvent reads names set further down)
+  if (run && typeof run === 'object' && ANDROID_DEV && !run.left){ if (run.path === 'wc' || run.path === 'wr') wcBadSet(true); else if (run.path === 'rt') wcBadSet(false); }
   if (run && typeof run === 'object'){ const { left, ...x } = run; setTimeout(() => acctEvent('export_fail', { cat: 'crash', x }), 0); S.lightNext = 'crash'; try { localStorage.setItem('stalak:expLight', '1'); } catch(e){}
     diag('export précédent jamais fini (onglet fermé par le navigateur' + (left ? ', après avoir quitté Stalak' : '') + ') : le prochain sera plus léger'); setTimeout(() => say('exp.crashed'), 800); } }
 { let t = null; try { t = sessionStorage.getItem('stalak:trySong'); sessionStorage.removeItem('stalak:trySong'); } catch(e){}
