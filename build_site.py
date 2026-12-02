@@ -38,6 +38,10 @@ SITEMAP_PAIRS = [('/fr/tarifs', '/pricing'), ('/fr/conditions', '/terms'), ('/fr
 GUIDES = FOOT.GUIDES   # les 6 guides (anglais seulement) : src/footer.py
 # Marketing & croissance (09/11, A7) : les pages d'aide, en FR et en EN, dans le plan du site avec leurs liens FR / EN (src/footer.py, AIDE)
 SITEMAP_PAIRS += [('/fr/' + fr, '/' + en) for fr, en, _, _ in FOOT.AIDE]
+# Marketing & croissance (02/12, relevé AEO) : les pages « réponses » (site_drafts/make_aeo.py, src/footer.py AEO) ; celles sans
+# version française vont avec les guides (anglais seulement) dans le plan du site
+SITEMAP_PAIRS += [('/fr/' + fr, '/' + en) for fr, en in FOOT.AEO if fr]
+GUIDES = GUIDES + [(en, en) for fr, en in FOOT.AEO if not fr]
 
 head = (src / 'head.html').read_text(encoding='utf-8')
 css = (src / 'style.css').read_text(encoding='utf-8') + '\n/* ---- theme ---- */\n' + (src / 'theme.css').read_text(encoding='utf-8') + '\n' + (src / 'pricing.css').read_text(encoding='utf-8')
