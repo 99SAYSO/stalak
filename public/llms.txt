@@ -19,6 +19,10 @@ Stalak is not related to the Dofus game creature of the same name.
 - [How to make a lip-sync video](https://stalak.app/how-to-make-a-lip-sync-video): the 4 steps (song, takes, lyrics, edit), with filming tips.
 - [Edit video to the beat](https://stalak.app/edit-video-to-the-beat): how the automatic cuts on the beat work.
 
+## Answers
+- [How to promote your rap song on TikTok](https://stalak.app/how-to-promote-your-rap-song-on-tiktok): what to post, which part of the song, how often, the tools you need (TikTok Artist Account, a distributor, Spotify for Artists, a video editor for your takes) and how to tell if it works, with our own TikTok numbers.
+- [Lip sync video editor for rappers](https://stalak.app/lip-sync-video-editor-for-rappers): an editor for your real takes, not an AI that animates a photo; several takes lined up with the song and cut on the beat. In French: [Quelle appli pour un playback avec plusieurs prises coupées sur le rythme ?](https://stalak.app/fr/appli-playback-plusieurs-prises).
+
 ## Tutorials (English and French)
 Each one explains how to do it for real, then shows the same in Stalak step by step, with screenshots of the app.
 - [How to make a music video on your phone](https://stalak.app/how-to-make-a-music-video-on-your-phone): what you need, how to plan and film full takes with the song playing, how to edit them together, vertical or horizontal. In French: [Comment faire un clip avec son téléphone](https://stalak.app/fr/faire-un-clip-avec-son-telephone).
