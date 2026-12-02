@@ -13,10 +13,17 @@ Partie de main `a1e77e3` (2/12). Rien n'est encore changé dans l'app.
   - Creator Plus : en plus, « Signature or » et « Néon glace ».
 - L'idée : un badge à son nom que l'artiste a envie de garder. Chaque vidéo repostée montre d'où elle vient et qu'elle a été faite avec Stalak.
 
-## Questions au propriétaire (avant de coder)
-1. Quels badges garder (et lesquels enlever) ?
-2. Le pseudo : celui du compte TikTok relié, ou un nom qu'il tape lui-même ?
-3. Où le choisir : dans la feuille « Format » de l'étape Montage (proposition), ou dans « Compte » une fois pour toutes ?
+## Réponses du propriétaire (2/12, 6 h 21)
+1. **Les badges, c'est lui qui les fait.** Claude ne les génère pas : les 4 badges de la maquette sont abandonnés. App prépare seulement de quoi les afficher et les choisir.
+2. **Pas de pseudo visible** sur un badge.
+3. **Le badge se choisit au moment du montage** (étape Montage), pas dans le compte.
+
+Ces trois points sont ajoutés dans « Mes goûts » (`badges-faits-par-le-proprietaire`, `badge-sans-pseudo`, `badge-choix-au-montage`).
+
+## Ce qu'App attend du propriétaire
+- Les fichiers des badges : **PNG à fond transparent (au moins 600 px de large) ou SVG**, un fichier par badge ;
+- pour chacun : son nom, et la formule qui y a droit (Pro, ou Creator Plus seulement) ;
+- s'il veut un endroit précis (sinon : en haut à gauche, fixe, dans la zone visible de TikTok et Instagram).
 
 ## Goûts appliqués (« Mes goûts », skill `stalak-da`)
 - Couleurs et polices de Stalak (bleu, encre, glace, Lilita One, DM Sans) ;
@@ -25,4 +32,6 @@ Partie de main `a1e77e3` (2/12). Rien n'est encore changé dans l'app.
 - rien d'imposé aux abonnés (Pro = sans filigrane).
 
 ## Suite
-Après son choix : un aperçu sur une vraie vidéo exportée (planche contact), puis le code (`wmDraw`, réglage gardé dans le compte), avec les tests, sur cette branche.
+Dès les fichiers reçus :
+1. maquette iPhone du choix dans l'étape Montage, avec ses badges ;
+2. après son « ok » : le code (`wmDraw`, badge choisi au montage), un aperçu sur une vraie vidéo exportée (planche contact), et les tests, sur cette branche.
