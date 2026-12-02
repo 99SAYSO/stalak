@@ -209,6 +209,16 @@ th{color:var(--text2);font-weight:600}
 .ptform input:focus-visible{outline:3px solid var(--sky);outline-offset:1px;border-color:var(--sky)}
 .ptbud{font-weight:700;margin:8px 0 0}.ptbud.over{color:var(--bad)}
 .ptrow-act{display:flex;gap:6px;justify-content:flex-end}.ptrow-act button{min-height:36px}
+/* 2/12 */ .sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* 2/12: « Pourquoi ils annulent » and « E-mails de l'essai » (trialmail.js) */
+.cxstate{font-weight:700;margin:8px 0 0}.cxstate.off{color:var(--text2)}
+.cxtexts{list-style:none;margin:8px 0 0;padding:0}.cxtexts li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.cxtexts small{color:var(--muted);margin-left:6px}
+.tmctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.tmctl select{font:inherit;font-size:16px;color:var(--text);background:var(--card,#fff);border:2px solid var(--line);border-radius:12px;padding:8px 10px;min-height:44px;max-width:100%}
+.tmframes{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;align-items:flex-start}
+.tmframes figure{margin:0}.tmframes figcaption{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+.tmframes iframe{border:2px solid var(--ink);border-radius:16px;background:#fff;height:720px;display:block}
+#tmPhone{width:390px;max-width:calc(100vw - 72px)}#tmDesk{width:700px;max-width:calc(100vw - 72px)}
 /* 26/11: « Essais Pro » */
 .tk3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
 .tk3>div{background:var(--sunk);border-radius:14px;padding:12px 14px}
@@ -500,6 +510,29 @@ __DEMO_BANNER__<header class="top"><div class="in">
       <h3 data-mt>Par semaine de début</h3>
       <div class="srcwrap"><table class="srct" id="trWeeks"><thead><tr><th scope="col">Semaine</th><th scope="col">Essais</th><th scope="col">Terminés</th><th scope="col">Payé</th><th scope="col">Résilié</th><th scope="col">Échec du paiement</th><th scope="col">Payant au 2e mois</th></tr></thead><tbody></tbody></table></div>
     </div>
+    <div class="card hq" id="cxCard" data-mt>
+      <div class="hbest"><span>🚪 Pourquoi ils annulent</span><span class="sp"></span><button class="q" type="button" aria-expanded="false" aria-label="Explication">?</button></div>
+      <p class="he">Chaque fois qu’un essai ou un abonnement est annulé, Stalak pose une seule question, facultative : « Pourquoi tu arrêtes ? ». Dans l’app si la personne revient de « Gérer mon abonnement », sinon par un seul e-mail court 2 h plus tard. Les réponses sont comptées sans la personne (ni compte ni e-mail) ; le petit texte libre est gardé à part 90 jours. Délai : entre le début de l’essai (ou de l’abonnement) et l’annulation.</p>
+      <p class="cxstate" id="cxState" role="status"></p>
+      <div class="row hctl"><div class="seg" role="group" aria-label="Période" id="cxPer"><button type="button" data-d="7" aria-pressed="false">7 j</button><button type="button" data-d="30" aria-pressed="true">30 j</button></div><span class="note" id="cxSum" role="status"></span></div>
+      <div class="tk3" id="cxK"></div>
+      <h3 data-mt>Les réponses</h3>
+      <div class="srcwrap"><table class="srct" id="cxTable"><thead><tr><th scope="col">Raison</th><th scope="col">Réponses</th><th scope="col">Moins d’1 h</th><th scope="col">Moins de 24 h</th><th scope="col">Plus tard</th><th scope="col">Essai gratuit</th><th scope="col">Offre 1 €</th><th scope="col">Payant</th></tr></thead><tbody></tbody></table></div>
+      <h3 data-mt>Ce qu’ils ont écrit (30 j)</h3>
+      <ul class="cxtexts" id="cxTexts"></ul>
+    </div>
+    <div class="card hq" id="tmCard" data-mt>
+      <div class="hbest"><span>✉️ E-mails de l’essai</span><span class="sp"></span><button class="q" type="button" aria-expanded="false" aria-label="Explication">?</button></div>
+      <p class="he">Aperçu des e-mails avec des données inventées : rien n’est envoyé. Bienvenue (au début de l’essai, une fois), 3e jour (seulement sans vidéo sans filigrane), « Pourquoi tu arrêtes ? » (après une annulation), et le rappel avant le prélèvement (prêt mais éteint, à décider avec Juridique). Ils partent seulement quand TRIAL_EMAILS = "1" dans wrangler.toml.</p>
+      <div class="tmctl"><label for="tmKey" class="sr">E-mail</label><select id="tmKey">
+        <option value="welcome">Bienvenue · essai mensuel</option><option value="welcome-year">Bienvenue · essai annuel</option><option value="welcome-offer1">Bienvenue · offre à 1 €</option><option value="welcome-noamount">Bienvenue · sans montant (Paddle muet)</option>
+        <option value="midtrial">3e jour · première vidéo sans filigrane</option><option value="why-trial">Pourquoi tu arrêtes ? · essai</option><option value="why-paid">Pourquoi tu arrêtes ? · abonnement payé</option>
+        <option value="page-why">Page de la réponse (lien de l’e-mail)</option><option value="reminder">Rappel avant le prélèvement (éteint)</option></select>
+        <div class="seg" role="group" aria-label="Langue" id="tmLang"><button type="button" data-l="en" aria-pressed="true">🇬🇧 EN</button><button type="button" data-l="fr" aria-pressed="false">🇫🇷 FR</button></div>
+        <a id="tmOpen" href="#" target="_blank" rel="noopener">Ouvrir en grand</a></div>
+      <div class="tmframes"><figure><figcaption>Téléphone (390 px)</figcaption><iframe id="tmPhone" title="Aperçu sur téléphone" sandbox="allow-same-origin" loading="lazy"></iframe></figure>
+        <figure><figcaption>Ordinateur</figcaption><iframe id="tmDesk" title="Aperçu sur ordinateur" sandbox="allow-same-origin" loading="lazy"></iframe></figure></div>
+    </div>
     <div class="card hq" id="stCard" data-mt>
       <div class="hbest"><span>🪜 Du son au wow</span><span class="sp"></span><button class="q" type="button" aria-expanded="false" aria-label="Explication">?</button></div>
       <p class="he">Les étapes de l’éditeur, chacune comptée une fois par visite (sans rien sur la personne) : arrivée, son choisi, passage, 1re et 3e prise, montage vu (le « wow » : la 1re prévisualisation de son son monté), paroles (facultatif), export lancé, vidéo exportée. Le % compare à l’étape d’avant ; « Export lancé » est comparé à « Montage vu » (les paroles sont facultatives). En rouge : l’étape où l’on perd le plus de monde. Dessous : le temps entre l’arrivée et le wow (objectif : moins de 60 s).</p>
@@ -771,7 +804,7 @@ __DEMO_BANNER__<header class="top"><div class="in">
     if (name === 'home') home();
     if (name === 'signups' && !S.signupsLoaded) signups();
     if (name === 'hours') hours();
-    if (name === 'funnel') { vpp(); abLoad(); ptLoad(); trLoad(); stLoad(); }
+    if (name === 'funnel') { vpp(); abLoad(); ptLoad(); trLoad(); cxLoad(); tmShow(); stLoad(); }
     if (name === 'users') { langLoad(); hdLoad(); }
     if (name === 'analytics') analytics();
     if (name === 'users') globeStart(); else globeStop();
@@ -1252,6 +1285,42 @@ __DEMO_BANNER__<header class="top"><div class="in">
   }
   function trLoad() { api('GET', 'trials').then(function (d) { TRD = d; trRender(); }).catch(function (e) { set('#trSum', 'Impossible de charger : ' + e.message); }); }
   $('#trPer').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.trDays = b.dataset.d; if (TRD) trRender(); });
+  // ---- 2/12: « Pourquoi ils annulent » and « E-mails de l'essai » (trialmail.js) ----
+  S.cxDays = '30'; var CXD = null;
+  var CX_REASON = { too_expensive: 'Trop cher', just_trying: 'Voulait juste essayer / pas besoin maintenant', phone_issue: 'Marche mal sur son téléphone', missing_feature: 'Il manque quelque chose', found_other: 'A trouvé autre chose', other: 'Autre', skip: 'A fermé sans répondre (app)' };
+  function cxRender() {
+    var d = CXD, p = d['d' + S.cxDays]; if (!p) return;
+    $$('#cxPer button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.d === S.cxDays ? 'true' : 'false'); });
+    var st = $('#cxState'); st.className = 'cxstate' + (d.on ? '' : ' off');
+    st.textContent = d.on ? 'Allumé · e-mails partis en 30 j : ' + nf.format(d.mails30.welcome) + ' bienvenue, ' + nf.format(d.mails30.mid) + ' du 3e jour, ' + nf.format(d.mails30.why) + ' « pourquoi »'
+      : 'Éteint (TRIAL_EMAILS ≠ "1") : aucun e-mail ni question pour l’instant. Les annulations sont déjà comptées ci-dessous.';
+    set('#cxSum', pl(p.cancels, 'annulation') + ' sur ' + p.days + ' jours · ' + pl(p.answered, 'réponse') + (p.skipped ? ' · ' + nf.format(p.skipped) + ' fermé' + (p.skipped > 1 ? 's' : '') : ''));
+    var k = $('#cxK'); k.textContent = '';
+    k.append(trK('Annulations', nf.format(p.cancels), [nf.format(p.kinds.trial) + ' essai' + (p.kinds.trial > 1 ? 's' : '') + ' gratuit' + (p.kinds.trial > 1 ? 's' : '') + ' · ' + nf.format(p.kinds.offer1) + ' offre 1 € · ' + nf.format(p.kinds.paid) + ' payant' + (p.kinds.paid > 1 ? 's' : '')], false));
+    k.append(trK('Délai avant l’annulation', p.cancels ? pc(Math.round((p.delay.lt1h + p.delay.lt24h) * 1000 / p.cancels) / 10) : 'Pas encore', [
+      p.cancels ? 'dans les 24 premières heures' : 'Aucune annulation sur la période.',
+      p.cancels ? 'Moins d’1 h : ' + nf.format(p.delay.lt1h) + ' · moins de 24 h : ' + nf.format(p.delay.lt24h) + ' · plus tard : ' + nf.format(p.delay.more) : ''], !p.cancels));
+    k.append(trK('Ont répondu', p.cancels ? pc(Math.round(p.answered * 1000 / p.cancels) / 10) : '–', [nf.format(p.answered) + ' sur ' + nf.format(p.cancels) + ' · e-mails « pourquoi » envoyés : ' + nf.format(p.asked)], !p.cancels));
+    var tb = $('#cxTable tbody'); tb.textContent = '';
+    p.reasons.forEach(function (r) {
+      var tr = el('tr'); tr.append(el('td', null, CX_REASON[r.reason] || r.reason));
+      [r.n, r.lt1h, r.lt24h, r.more, r.trial, r.offer1, r.paid].forEach(function (v) { tr.append(el('td', null, nf.format(v || 0))); }); tb.append(tr);
+    });
+    if (!p.reasons.length) { var e0 = el('tr'), z = el('td', null, 'Aucune réponse sur la période.'); z.colSpan = 8; e0.append(z); tb.append(e0); }
+    var ul = $('#cxTexts'); ul.textContent = '';
+    d.texts.forEach(function (t) { var li = el('li', null, '« ' + t.text + ' »'); li.append(el('small', null, (CX_REASON[t.reason] || t.reason) + ' · ' + t.day.split('-').reverse().join('/'))); ul.append(li); });
+    if (!d.texts.length) ul.append(el('li', null, 'Rien d’écrit pour l’instant.'));
+  }
+  function cxLoad() { api('GET', 'cancels').then(function (d) { CXD = d; cxRender(); }).catch(function (e) { set('#cxSum', 'Impossible de charger : ' + e.message); }); }
+  $('#cxPer').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.cxDays = b.dataset.d; if (CXD) cxRender(); });
+  S.tmLang = 'en';
+  function tmShow() {
+    $$('#tmLang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === S.tmLang ? 'true' : 'false'); });
+    var u = (DEMO ? '/admin-demo' : '/admin') + '/emails/' + $('#tmKey').value + '-' + S.tmLang;
+    $('#tmPhone').src = u; $('#tmDesk').src = u; $('#tmOpen').href = u;
+  }
+  $('#tmKey').addEventListener('change', tmShow);
+  $('#tmLang').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.tmLang = b.dataset.l; tmShow(); });
   function sourceName(src) {
     if (!src) return 'Inconnue';
     var m = /^(ref|utm|dir|site|ai):(.+)$/.exec(src);
@@ -1893,6 +1962,7 @@ const DEMO_JS = String.raw`var DD = __DEMO_DATA__, DS = { avail: false, tickets:
     else if (p === 'paddle/abandoned') r = DD.abandoned[q.get('days') || '7'] || DD.abandoned['7'];
     else if (p === 'paid-tests') r = DD.paidTests;
     else if (p === 'trials') r = DD.trials;
+    else if (p === 'cancels') r = DD.cancels;
     else if (p === 'steps') r = DD.steps[(q.get('days') || '7') + ':' + (q.get('device') || 'all')] || DD.steps['7:all'];
     else if (p === 'heard') r = DD.heard;
     else if (p === 'analytics/live') r = DD.analyticsLive;

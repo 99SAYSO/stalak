@@ -4121,7 +4121,7 @@ test('audit 6/11 n°12: lyrics use 90 days and with the account, thank-you hashe
   db.prepare('INSERT INTO webhook_events (event_id, event_type, received_at) VALUES (?, ?, ?)').run('thanks:old', 'thanks', now - 3 * 365 * 864e5 - 864e5);
   db.prepare('INSERT INTO rate_limits (key, window_start, count) VALUES (?, ?, 1)').run('visit:ip:abc', now - 2 * 864e5);
   const r = await dailyRetention(env, now);
-  assert.deepEqual(r, { thanks: 1, trialMarks: 0, lyricsUsage: 1, rateLimits: true, optins: 0, userDays: 0 });
+  assert.deepEqual(r, { thanks: 1, trialMarks: 0, lyricsUsage: 1, rateLimits: true, optins: 0, userDays: 0, whyTexts: 0 });
   assert.deepEqual(db.prepare('SELECT day FROM lyrics_usage').all().map((x) => x.day), [day(10)]);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key = 'visit:ip:abc'").get().n, 0);
   assert.match(readFileSync(join(root, 'functions/_lib/cloud.js'), 'utf8'), /dailyRetention\(env, now\)/);
@@ -5367,6 +5367,250 @@ test('activation 26/11: the buttons of the « tips » e-mail pages (plain HTML f
   assert.equal(g.status, 403);
   g = await call(env, 'POST', '/api/optin/stop?t=' + token, { ct: 'text/plain', raw: '' });
   assert.equal(g.status, 415);
+});
+
+
+// ---- 2/12: e-mails of the trial and « Pourquoi tu arrêtes ? » (functions/_lib/trialmail.js) ----
+import { trialMails, cleanWhyText, cancelStats, trialMailPreview, PREVIEW_KEYS, REASONS } from '../../functions/_lib/trialmail.js';
+import { seedCancels } from '../fixtures/cancels-seed.mjs';
+const TM_ENV = { AUTH_SECRET: TRIAL_SECRET, PADDLE_ENV: 'production', TRIAL_EMAILS: '1' };
+const tick = () => new Promise((r) => setTimeout(r, 30));
+const mailsTo = (email, from = 0) => outbound.slice(from).filter((o) => o.url === 'https://api.resend.com/emails' && o.body.to[0] === email);
+
+test('trial mails 2/12: welcome once when a trial really starts, in the account language, with the real amount and the 2-tap cancel; off / sandbox: nothing', async () => {
+  const calls = []; extraFetch = paddleFake(calls, { amount: '959', currency: 'USD' });
+  try {
+    // off (no TRIAL_EMAILS) and sandbox: no e-mail
+    for (const extra of [{ AUTH_SECRET: TRIAL_SECRET, PADDLE_ENV: 'production' }, { AUTH_SECRET: TRIAL_SECRET, TRIAL_EMAILS: '1' }]) {
+      const env = makeEnv(extra), a = await login(env, 'tmoff' + Object.keys(extra).length + '@example.com', 'en'), from = outbound.length;
+      const r = await webhook(env, subEvent('subscription.created', trialSub(a.user.id))); await tick();
+      assert.equal(r.data.trial, 'started'); assert.equal(mailsTo(a.user.email, from).length, 0);
+    }
+    const env = makeEnv(TM_ENV), a = await login(env, 'tmwelcome@example.com', 'en'), from = outbound.length;
+    const ts = trialSub(a.user.id);
+    let r = await webhook(env, subEvent('subscription.created', ts)); await tick();
+    assert.equal(r.data.trial, 'started'); assert.equal(r.data.prevStatus, undefined);
+    let m = mailsTo(a.user.email, from);
+    assert.equal(m.length, 1);
+    assert.equal(m[0].body.subject, 'Your Stalak Pro trial is on'); assert.match(m[0].body.from, /99sayso de Stalak/); assert.equal(m[0].body.reply_to, 'contact@stalak.app');
+    assert.match(m[0].body.text, /Paddle \(our payment provider\) charges \$9\.59 that day, then \$9\.59 a month until you cancel/);
+    assert.match(m[0].body.text, new RegExp('Cancel my trial: https://stalak\\.app/api/trial/cancel\\?s=' + ts.id + '&t=[0-9a-f]{64}&l=en'));
+    assert.match(m[0].body.text, /Film 3 takes of the same part/); assert.doesNotMatch(m[0].body.text, /24\/7|24 h\/24/);
+    assert.ok(env.DB.raw.prepare('SELECT trial_welcomed_at FROM subscriptions WHERE id = ?').get(ts.id).trial_welcomed_at > 0);
+    // the same trial again (another Paddle message), then the daily jobs: no second e-mail
+    await webhook(env, subEvent('subscription.trialing', ts)); await tick();
+    await trialMails(env);
+    assert.equal(mailsTo(a.user.email, from).length, 1);
+    // French account, yearly trial, Paddle not answering: no amount, but the e-mail still says how it goes
+    extraFetch = paddleFake(calls, { amount: null });
+    const f = await login(env, 'tmfr@example.com', 'fr'), f0 = outbound.length;
+    const fy = trialSub(f.user.id, { items: [{ status: 'trialing', quantity: 1, price: { id: 'pri_pro_y_trial', product_id: 'pro_pro' }, trial_dates: ts.items[0].trial_dates }] });
+    await webhook(env, subEvent('subscription.created', fy)); await tick();
+    m = mailsTo(f.user.email, f0);
+    assert.equal(m.length, 1); assert.equal(m[0].body.subject, 'Ton essai Stalak Pro a commencé');
+    assert.match(m[0].body.text, /ton abonnement Stalak Pro annuel démarre ce jour-là, au prix affiché au paiement, puis se renouvelle par an/);
+    assert.match(m[0].body.text, /Rien ne sera prélevé, et tu gardes Pro jusqu’au/);
+    // the 1 € offer: its own words (the conditions promise this confirmation)
+    extraFetch = paddleFake(calls, { amount: '799' });
+    const o = await login(env, 'tmoffer@example.com', 'en'), o0 = outbound.length;
+    await webhook(env, subEvent('subscription.created', trialSub(o.user.id, { items: [{ status: 'trialing', quantity: 1, price: { id: 'pri_pro_offer1', product_id: 'pro_pro' }, trial_dates: ts.items[0].trial_dates }] })));
+    await tick();
+    m = mailsTo(o.user.email, o0);
+    assert.equal(m[0].body.subject, 'Your 7 days of Stalak Pro are on');
+    assert.match(m[0].body.text, /Then your monthly Stalak Pro starts: Paddle \(our payment provider\) charges \$7\.99 that day/);
+    // Resend down: the claim is taken back, the daily jobs send it later
+    const d = await login(env, 'tmdown@example.com', 'en');
+    extraFetch = async (url, init) => (url === 'https://api.resend.com/emails' && JSON.parse(init.body).to[0] === 'tmdown@example.com' ? new Response('down', { status: 500 }) : paddleFake(calls)(url, init));
+    const ds = trialSub(d.user.id);
+    await webhook(env, subEvent('subscription.created', ds)); await tick();
+    assert.equal(env.DB.raw.prepare('SELECT trial_welcomed_at FROM subscriptions WHERE id = ?').get(ds.id).trial_welcomed_at, null);
+    extraFetch = paddleFake(calls);
+    const d0 = outbound.length, out = await trialMails(env);
+    assert.equal(out.trialMails.welcome, 1); assert.equal(mailsTo(d.user.email, d0).length, 1);
+  } finally { extraFetch = null; }
+});
+
+test('trial mails 2/12: day 3 « first video without the watermark », only without such a video, never after a cancel nor an unsubscribe; no unsubscribe link (owner, 2/12)', async () => {
+  const env = makeEnv(TM_ENV), db = env.DB.raw, now = Date.now(), calls = [];
+  extraFetch = paddleFake(calls);
+  try {
+    const mk = async (email) => {
+      const a = await login(env, email, 'en'), ts = trialSub(a.user.id);
+      await webhook(env, subEvent('subscription.created', ts)); await tick();
+      db.prepare('UPDATE subscriptions SET trial_started_at = ? WHERE id = ?').run(now - 2.5 * 864e5, ts.id);
+      return { a, ts };
+    };
+    const none = await mk('mid-none@example.com'), made = await mk('mid-made@example.com'), unsub = await mk('mid-unsub@example.com'), canc = await mk('mid-cancel@example.com');
+    const fresh = await login(env, 'mid-fresh@example.com', 'en'); await webhook(env, subEvent('subscription.created', trialSub(fresh.user.id))); await tick();
+    db.prepare("INSERT INTO user_day_counts (user_id, day, name, n, first_at, last_at) VALUES (?, ?, 'export_nowm', 1, ?, ?)").run(made.a.user.id, new Date(now).toISOString().slice(0, 10), now - 864e5, now - 864e5);
+    db.prepare('UPDATE users SET email_tips = 0 WHERE id = ?').run(unsub.a.user.id);
+    await webhook(env, subEvent('subscription.updated', { ...canc.ts, scheduled_change: { action: 'cancel', effective_at: canc.ts.next_billed_at } }));
+    const from = outbound.length, r = await trialMails(env, now);
+    assert.equal(r.trialMails.mid, 1, JSON.stringify(r));
+    const m = mailsTo('mid-none@example.com', from);
+    assert.equal(m.length, 1); assert.equal(m[0].body.subject, 'Your first video without the watermark');
+    assert.equal(m[0].body.headers, undefined); assert.doesNotMatch(m[0].body.text, /emails\/stop|Unsubscribe/);
+    for (const e of ['mid-made@example.com', 'mid-unsub@example.com', 'mid-cancel@example.com', 'mid-fresh@example.com']) assert.equal(mailsTo(e, from).filter((x) => /watermark/.test(x.body.subject)).length, 0, e);
+    // once
+    await trialMails(env, now + 3600e3);
+    assert.equal(mailsTo('mid-none@example.com', from).filter((x) => /watermark/.test(x.body.subject)).length, 1);
+  } finally { extraFetch = null; }
+});
+
+test('trial mails 2/12: « why are you stopping? » — seen once at the cancel (not a failed payment, not a deleted account), asked in the app or by ONE e-mail, answered once, counted without the person', async () => {
+  const env = makeEnv(TM_ENV), db = env.DB.raw, calls = [];
+  extraFetch = paddleFake(calls);
+  try {
+    // 1. cancelled during the trial, from Paddle's page: /api/me asks, the card answers once
+    const a = await login(env, 'why-app@example.com', 'en'), ts = trialSub(a.user.id);
+    await webhook(env, subEvent('subscription.created', ts)); await tick();
+    assert.equal((await me(env, a)).cancelAsk, undefined);
+    let r = await webhook(env, subEvent('subscription.updated', { ...ts, scheduled_change: { action: 'cancel', effective_at: ts.next_billed_at } }));
+    assert.equal(r.data.cancel, 'seen');
+    let d = await me(env, a);
+    assert.deepEqual(d.cancelAsk.reasons, REASONS); assert.equal(d.cancelAsk.trial, true);
+    r = await call(env, 'POST', '/api/account/cancel-why', { cookie: a.cookie, body: { r: 'nope' } }); assert.equal(r.status, 400);
+    r = await call(env, 'POST', '/api/account/cancel-why', { cookie: a.cookie, body: { r: 'other', x: 'too slow, mail me at me@x.com or 06 12 34 56 78' } });
+    assert.deepEqual(r.data, { ok: true });
+    r = await call(env, 'POST', '/api/account/cancel-why', { cookie: a.cookie, body: { r: 'too_expensive' } }); assert.deepEqual(r.data, { ok: true, already: true });
+    assert.equal((await me(env, a)).cancelAsk, undefined);
+    assert.deepEqual(db.prepare('SELECT reason, kind, delay, n FROM cancel_reasons').all().map((x) => ({ ...x })), [{ reason: 'other', kind: 'trial', delay: 'lt1h', n: 1 }]);
+    assert.equal(db.prepare('SELECT text FROM cancel_texts').get().text, 'too slow, mail me at [e-mail] or […]');
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM cancel_texts WHERE text LIKE '%why-app%'").get().n, 0);
+    // no e-mail after an answer in the app
+    const from = outbound.length;
+    await trialMails(env, Date.now() + 3 * 3600e3);
+    assert.equal(mailsTo(a.user.email, from).length, 0);
+    // 2. a paid subscription cancelled, no answer in the app: ONE e-mail 2 h later, a signed link per answer
+    const b = await login(env, 'why-mail@example.com', 'fr');
+    const ps = sub(b.user.id, { id: 'sub_whymail00000001', items: [{ status: 'active', quantity: 1, price: { id: 'pri_pro_m', product_id: 'pro_1' } }], started_at: new Date(Date.now() - 40 * 864e5).toISOString() });
+    await webhook(env, subEvent('subscription.created', ps));
+    const until = Date.now() + 20 * 864e5;
+    await webhook(env, subEvent('subscription.updated', { ...ps, scheduled_change: { action: 'cancel', effective_at: new Date(until).toISOString() } }));
+    const b0 = outbound.length;
+    let out = await trialMails(env, Date.now() + 3600e3);   // 1 h: too early
+    assert.equal(out.trialMails.why, 0);
+    out = await trialMails(env, Date.now() + 2.5 * 3600e3);
+    assert.equal(out.trialMails.why, 1);
+    const m = mailsTo(b.user.email, b0);
+    assert.equal(m.length, 1); assert.equal(m[0].body.subject, 'Pourquoi tu arrêtes ? (1 clic)');
+    assert.match(m[0].body.text, /Ton abonnement Stalak Pro est arrêté : plus rien ne sera prélevé, et tu le gardes jusqu’au/);
+    assert.doesNotMatch(m[0].body.text, /why-mail@example\.com/);
+    const link = /https:\/\/stalak\.app\/api\/cancel-why\?s=(sub_\w+)&t=([0-9a-f]{64})&l=fr&r=phone_issue/.exec(m[0].body.text);
+    assert.ok(link, m[0].body.text);
+    assert.equal(mailsTo(b.user.email, b0).length, 1);
+    await trialMails(env, Date.now() + 5 * 3600e3);
+    assert.equal(mailsTo(b.user.email, b0).length, 1);   // never twice
+    // the page: GET writes nothing, the answer from the e-mail already ticked
+    let g = await call(env, 'GET', link[0].replace('https://stalak.app', ''));
+    assert.equal(g.status, 200); assert.match(g.data, /Pourquoi tu arrêtes/); assert.match(g.data, /value="phone_issue" checked/);
+    assert.match(g.headers.get('Content-Security-Policy'), /script-src 'nonce-/); assert.equal(db.prepare("SELECT COUNT(*) AS n FROM cancel_reasons WHERE reason = 'phone_issue'").get().n, 0);
+    // a wrong token, another subscription with this token, a token of the cancel link: refused, and nothing said about the account
+    for (const bad of [{ s: link[1], t: '0'.repeat(64) }, { s: ts.id, t: link[2] }]) {
+      r = await call(env, 'POST', '/api/cancel-why', { body: { ...bad, r: 'other' } }); assert.equal(r.status, 404); assert.doesNotMatch(JSON.stringify(r.data), /@/);
+    }
+    r = await call(env, 'POST', '/api/cancel-why', { body: { s: link[1], t: link[2], r: 'phone_issue' }, origin: 'https://evil.example' }); assert.equal(r.status, 403);
+    r = await call(env, 'POST', '/api/cancel-why', { body: { s: link[1], t: link[2], r: 'phone_issue' } }); assert.deepEqual(r.data, { ok: true });
+    r = await call(env, 'POST', '/api/cancel-why', { body: { s: link[1], t: link[2], r: 'too_expensive' } }); assert.deepEqual(r.data, { ok: true, already: true });
+    g = await call(env, 'GET', link[0].replace('https://stalak.app', '')); assert.match(g.data, /déjà notée/);
+    assert.equal(db.prepare("SELECT kind || ':' || delay AS k FROM cancel_reasons WHERE reason = 'phone_issue'").get().k, 'paid:more');
+    // 3. not asked: a payment that failed (past_due → canceled), a trial refused by the server, a cancel undone, a deleted account
+    const c = await login(env, 'why-failed@example.com', 'en'), cs = sub(c.user.id, { id: 'sub_whyfailed000001' });
+    await webhook(env, subEvent('subscription.created', cs)); await webhook(env, subEvent('subscription.past_due', { ...cs, status: 'past_due' }));
+    r = await webhook(env, subEvent('subscription.canceled', { ...cs, status: 'canceled' }));
+    assert.equal(r.data.cancel, undefined);
+    const e = await login(env, 'why-undo@example.com', 'en'), es = sub(e.user.id, { id: 'sub_whyundo00000001' });
+    await webhook(env, subEvent('subscription.created', es));
+    await webhook(env, subEvent('subscription.updated', { ...es, scheduled_change: { action: 'cancel', effective_at: new Date(until).toISOString() } }));
+    r = await webhook(env, subEvent('subscription.updated', { ...es, scheduled_change: null }));
+    assert.equal(r.data.cancel, 'undone'); assert.equal(db.prepare('SELECT cancel_seen_at FROM subscriptions WHERE id = ?').get(es.id).cancel_seen_at, null);
+    // 4. the trial page (link of the reminder): once cancelled, it offers the question
+    const t2 = await login(env, 'why-page@example.com', 'en'), tps = trialSub(t2.user.id);
+    await webhook(env, subEvent('subscription.created', tps)); await tick();
+    const tok = await hmacSha256Hex(TRIAL_SECRET, 'trialcancel:' + tps.id);
+    r = await call(env, 'POST', '/api/trial/cancel', { body: { s: tps.id, t: tok, l: 'en' } });
+    assert.equal(r.status, 200, JSON.stringify(r.data)); assert.match(r.data.why, /^https:\/\/stalak\.app\/api\/cancel-why\?s=sub_\w+&t=[0-9a-f]{64}&l=en$/);
+    // off: no question anywhere
+    const off = makeEnv({ AUTH_SECRET: TRIAL_SECRET, PADDLE_ENV: 'production' });
+    r = await call(off, 'POST', '/api/cancel-why', { body: { s: link[1], t: link[2], r: 'other' } }); assert.equal(r.status, 404);
+    assert.deepEqual(await trialMails(off), { trialMails: 'off' });
+    // the dashboard figures
+    const st = await cancelStats(env);
+    assert.equal(st.on, true); assert.ok(st.d7.cancels >= 3, JSON.stringify(st.d7)); assert.equal(st.d7.answered, 2); assert.equal(st.mails30.why, 1);
+    assert.deepEqual(st.texts.map((x) => x.text), ['too slow, mail me at [e-mail] or […]']);
+  } finally { extraFetch = null; }
+});
+
+test('trial mails 2/12: the free text is cleaned, texts erased after 90 days, previews of every e-mail (EN and FR) with made-up data, the dashboard card and its demo', async () => {
+  assert.equal(cleanWhyText('  hi\u0000 ‮ there  '), 'hi there');
+  assert.equal(cleanWhyText('x'.repeat(300)).length, 120);
+  const env = makeEnv(TM_ENV), db = env.DB.raw, now = Date.now();
+  db.prepare("INSERT INTO cancel_texts (day, reason, text, created_at) VALUES ('2026-01-01', 'other', 'old', ?), ('2026-01-01', 'other', 'new', ?)").run(now - 91 * 864e5, now - 864e5);
+  const r = await dailyRetention(env, now);
+  assert.equal(r.whyTexts, 1); assert.deepEqual(db.prepare('SELECT text FROM cancel_texts').all().map((x) => x.text), ['new']);
+  for (const k of PREVIEW_KEYS) for (const l of ['en', 'fr']) {
+    const m = await trialMailPreview(env, k, l, now);
+    assert.ok(m && m.html.length > 500, k + l); assert.doesNotMatch(m.html, /undefined|null|NaN/, k + l);
+  }
+  // the dashboard: its route, and the preview pages (only behind Access on the real dashboard; on previews in the demo)
+  const ad = makeEnv({ ...TM_ENV, ...ADMIN_ENV });
+  seedTrials(ad.DB.raw, now, 'production'); seedCancels(ad.DB.raw, now, 'production');
+  const c = await adminCall(ad, 'GET', '/api/admin/cancels', { token: await accessToken() });
+  assert.equal(c.status, 200, JSON.stringify(c.data)); assert.equal(c.data.d30.cancels, 8); assert.equal(c.data.d30.delay.lt1h, 1);
+  const demoReq = (p) => adminDemo({ request: new Request('https://compte-emails-essai.stalak-site.pages.dev' + p), env: {} });
+  let res = await demoReq('/admin-demo/emails/welcome-fr');
+  assert.equal(res.status, 200); assert.match(await res.text(), /Tes 7 jours de Pro commencent/);
+  assert.match(res.headers.get('Content-Security-Policy'), /frame-ancestors 'self'/); assert.equal(res.headers.get('X-Frame-Options'), 'SAMEORIGIN');
+  res = await demoReq('/admin-demo/emails/nope-en'); assert.match(await res.text(), /<!doctype html>/i);   // unknown: the dashboard page itself
+  res = await adminDemo({ request: new Request('https://stalak.app/admin-demo/emails/welcome-en'), env: {} }); assert.equal(res.status, 404);
+  assert.ok(DEMO_DATA.cancels && DEMO_DATA.cancels.d30.reasons.length >= 4);
+  // the real dashboard: behind Access only
+  let pv = await adminCall(ad, 'GET', '/admin/emails/why-trial-en', { token: await accessToken(), page: true });
+  assert.equal(pv.status, 200); assert.match(pv.data, /Why are you stopping\?/);
+  pv = await adminCall(ad, 'GET', '/admin/emails/why-trial-en', { page: true }); assert.equal(pv.status, 403); assert.doesNotMatch(pv.data, /Why are you/);
+  pv = await adminCall(ad, 'GET', '/admin/', { token: await accessToken(), page: true }); assert.match(pv.headers.get('Content-Security-Policy'), /frame-src 'self'/);
+});
+
+// ---- 2/12: « Pro offert » (COMP_EMAILS, entitlements.js compListed) ----
+test('pro offert 2/12: COMP_EMAILS gives Creator Plus to a verified listed address, no Paddle, never counted as a paying subscriber', async () => {
+  const env = makeEnv({ ...ADMIN_ENV, PADDLE_ENV: 'production', COMP_EMAILS: ' Comp@Example.com ,friend@example.com' });
+  const token = await accessToken();
+  const a = await login(env, 'comp@example.com', 'fr');
+  let d = await me(env, a);
+  assert.equal(d.entitlements.plan, 'creator'); assert.equal(d.entitlements.offered, true); assert.equal(d.subscription, null);
+  assert.ok(d.entitlements.features.includes('cloud') && d.entitlements.features.includes('nowm'));
+  assert.equal(d.entitlements.trialEligible, false); assert.equal(d.entitlements.offer1Eligible, false);
+  // the server checks too (online projects are Creator Plus)
+  let r = await call(env, 'GET', '/api/projects', { cookie: a.cookie });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  // nothing asked to Paddle, nothing written as a subscription
+  assert.equal(outbound.filter((o) => /paddle\.com/.test(o.url) && o.body && JSON.stringify(o.body).includes(a.user.id)).length, 0);
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM subscriptions WHERE user_id = ?').get(a.user.id).n, 0);
+  // not listed, other spellings: nothing (exact address only)
+  for (const e of ['comp+x@example.com', 'c.omp@example.com', 'other@example.com']) {
+    const b = await login(env, e, 'en'); d = await me(env, b);
+    assert.equal(d.entitlements.plan, 'free', e); assert.equal(d.entitlements.offered, undefined, e);
+    r = await call(env, 'GET', '/api/projects', { cookie: b.cookie }); assert.equal(r.status, 403, e);
+  }
+  // an address not verified (old account made before the codes): nothing
+  const legacy = await legacyUser(env, 'friend@example.com');
+  env.DB.raw.prepare('UPDATE users SET email_verified_at = NULL WHERE id = ?').run(legacy.id);
+  assert.equal((await call(env, 'GET', '/api/me', { cookie: legacy.cookie })).data.entitlements.plan, 'free');
+  // a paid Creator Plus stays as it is (subscription shown), and a paid Pro is not lowered but lifted to Creator Plus
+  const p = await proUser(env, 'friend2@example.com', 'pro');
+  env.COMP_EMAILS += ',friend2@example.com';
+  d = await me(env, p);
+  assert.equal(d.entitlements.plan, 'creator'); assert.equal(d.subscription.plan, 'pro');
+  // the dashboard: only the paid one is a subscriber
+  const st = (await adminCall(env, 'GET', '/api/admin/stats?days=7', { token })).data;
+  assert.equal(st.totals.pro.total, 1, JSON.stringify(st.totals.pro));
+  assert.equal(st.recentUsers.find((u) => u.email === 'comp@example.com').pro, false);
+  // removed from the list: back to free at once
+  env.COMP_EMAILS = 'friend@example.com';
+  assert.equal((await me(env, a)).entitlements.plan, 'free');
+  // no secret: nobody
+  delete env.COMP_EMAILS;
+  assert.equal((await me(env, a)).entitlements.plan, 'free');
 });
 
 // ---- runner --------------------------------------------------------------------------

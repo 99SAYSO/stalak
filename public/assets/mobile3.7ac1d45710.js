@@ -36,7 +36,7 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2:
   sonAd1: 'Accepte le son reçu par AirDrop : il va dans « Téléchargements », dans Fichiers.', sonAd2: 'Reviens ici et touche « Ouvrir Fichiers ».',
   sonVoT: 'Une note vocale', sonVoH: 'Ta note doit d’abord aller dans Fichiers.', sonVo1: 'Dans Dictaphone, touche ta note, puis « … ».', sonVo2: 'Touche « Enregistrer dans Fichiers ».', sonVo3: 'Reviens ici et touche « Ouvrir Fichiers ».',
   sonViT: 'On garde le son', sonViH: 'De ta vidéo, seul le son est utilisé.', sonViW: 'On récupère le son…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak construit ton igloo', igD: 'Igloo terminé ! Ta vidéo est prête',
-  cuts: 'Coupes', fx: 'Effets', filt: 'Filtres', ly: 'Paroles', mix: 'Remixer', fmt: 'Format', exp: 'Exporter ma vidéo',
+  cuts: 'Coupes', fx: 'Effets', filt: 'Filtres', ly: 'Paroles', mix: 'Remixer', fmt: 'Format', exp: 'Exporter ma vidéo', wmi: 'avec filigrane',
   lyEdit: 'Modifier les paroles', fxNo: 'Les effets se posent dans un clip 16:9 (mode Clip).', back: 'Retour', help: 'Aide', close: 'Fermer',
   done: 'Terminer', steps: 'Étapes', take: 'Prise {n}', timer: 'Minuteur', timerOff: 'Sans', takes: 'Tes prises', play: 'Lecture' },
 en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'The more you have, the more varied the edit.', h3: 'Lyrics on screen?',
@@ -51,7 +51,7 @@ en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'The mo
   sonAd1: 'Accept the song sent by AirDrop: it goes to “Downloads”, in Files.', sonAd2: 'Come back here and tap “Open Files”.',
   sonVoT: 'A voice memo', sonVoH: 'Your memo first has to go to Files.', sonVo1: 'In Voice Memos, tap your memo, then “…”.', sonVo2: 'Tap “Save to Files”.', sonVo3: 'Come back here and tap “Open Files”.',
   sonViT: 'We keep the sound', sonViH: 'From your video, only the sound is used.', sonViW: 'Getting the sound…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak is building your igloo', igD: 'Igloo finished! Your video is ready',
-  cuts: 'Cuts', fx: 'Effects', filt: 'Filters', ly: 'Lyrics', mix: 'Remix', fmt: 'Format', exp: 'Export my video',
+  cuts: 'Cuts', fx: 'Effects', filt: 'Filters', ly: 'Lyrics', mix: 'Remix', fmt: 'Format', exp: 'Export my video', wmi: 'with watermark',
   lyEdit: 'Edit the lyrics', fxNo: 'Effects are added in a 16:9 clip (Music video mode).', back: 'Back', help: 'Help', close: 'Close',
   done: 'Done', steps: 'Steps', take: 'Take {n}', timer: 'Timer', timerOff: 'Off', takes: 'Your takes', play: 'Play' }
 };
@@ -84,6 +84,7 @@ var CSS = '@media (max-width:899px){'
 + 'html.m3 #next1:active,html.m3 #next2:active,html.m3 #next3:active,html.m3 #expFab .expbar-go:active{transform:translateY(4px);box-shadow:0 2px 0 ' + INK + '}'
 + 'html.m3 #next1:disabled,html.m3 #next2:disabled{opacity:.45;box-shadow:0 6px 0 ' + INK + ';transform:none}'
 + 'html.m3 #expFab{position:fixed;z-index:55;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column-reverse;gap:6px;margin:0;padding:0;background:none;border:0;box-shadow:none}'
++ 'html.m3 #expFabI[data-wm]::after{content:" · " attr(data-wm)}'
 + 'html.m3 #expFab[hidden]{display:none}html.m3 #expFab .expbar-go > span{display:none}html.m3 #expFab .expbar-go > .m3-el{display:inline}'
 + 'html.m3 #expFab .expbar-i{align-self:center;white-space:nowrap;font:600 12.5px/1.2 var(--body);color:#3d4a63;text-shadow:none}html.m3 #expFab .expbar-i br{display:none}'
 /* cards without their chrome: the screen is the card */
@@ -336,6 +337,15 @@ function build(){
   $('.m3-rows', sheets.fx).appendChild(el('p', 'm3-note m3-fxno'));
   var lg = el('button', 'm3-go m3-lyedit'); lg.type = 'button'; lg.onclick = function(){ sheet(0); E.go(3); }; $('.m3-rows', sheets.ly).appendChild(lg);
   var eb = $('#expFab .expbar-go'); if (eb && !$('.m3-el', eb)) eb.appendChild(el('span', 'm3-el'));
+  /* (2/12, docs/handoff/chef-exports-par-visite.md) on a phone, « Exporter ma vidéo » exports. Before, it only scrolled down to
+     the computer's export card (under the analysis card, half hidden by the bottom of the screen) where a second button,
+     black, had to be found: since the editor in 4 steps (24/11), 4 people in 10 who saw their edit never started the export.
+     The same button as that card's (#exportBtn): Clip, Pro filters, the watermark and the 1 € offer stay exactly as they are. */
+  D.addEventListener('click', function(e){
+    if (!on || !e.target || !e.target.closest || !e.target.closest('#expFab .expbar-go')) return;
+    var b = $('#exportBtn'); if (!b || b.disabled || E.exporting()) return;
+    e.preventDefault(); e.stopPropagation(); b.click();
+  }, true);
   // what changes by itself: the takes, the camera, the lyrics' screens, the play button, the time of a take
   var mo = new MutationObserver(function(){ if (on) refresh(); });
   ['#takeList', '#recPanel', '#lyEdit', '#tapZone', '#playBtn', '#recTime', '#songBox', '#fxSeg', '#expFab', '#recGo'].forEach(function(s){ var n = $(s); if (n) mo.observe(n, { attributes: true, childList: true, characterData: true, subtree: s === '#takeList' || s === '#playBtn' || s === '#recTime' }); });
@@ -461,6 +471,8 @@ function refresh(){
   $$('button[data-tool]', tools).forEach(function(b){ $('span', b).textContent = t(b.dataset.tool); });
   if (playB){ var pl = E.playing(); playB.innerHTML = pl ? SVG_PAUSE : SVG_PLAY; playB.setAttribute('aria-label', $('#playBtn') ? $('#playBtn').textContent.trim() : t('play')); root.classList.toggle('m3playing', pl); }
   var el2 = $('#expFab .m3-el'); if (el2) el2.textContent = t('exp');
+  // under it, said before the tap: a free video carries the watermark (the same words as the export card's button)
+  var fi = $('#expFabI'), sub = $('#exportSub'); if (fi){ if (sub && !sub.hidden) fi.setAttribute('data-wm', t('wmi')); else fi.removeAttribute('data-wm'); }
   if (cur) sheetUi(cur);
   if (s !== 4 && cur) sheet(0);
 }
