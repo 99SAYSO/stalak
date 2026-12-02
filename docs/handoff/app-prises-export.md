@@ -20,3 +20,12 @@ Demande du Chef (2/12, 20 h 43, point 2). Source : base D1, `step_visits` du 25/
 - **P1. Un objectif clair : 3 prises** (`prises-avant-apres.png`). Trois ronds de progression (caméra et liste) ; après la 1re prise, la bulle de la mascotte « Belle prise ! Encore 2 et je coupe entre elles » avec un conseil (« un autre endroit ou un plan plus serré ») ; « Filmer la prise 2 » devient le bouton bleu, « Continuer avec 1 prise » un simple lien. Rien n'est bloqué. À 3 prises, « Continuer » redevient le bouton bleu.
 - **P2. Passage de plus de 60 s sur téléphone** (`export-long.png`) : avant l'export, une feuille « Ton snippet fait 72 s » propose « Exporter 30 s » (le meilleur moment, choisi par Stalak) ou « Exporter les 72 s ». Moins de plantages, et des vidéos plus courtes (mieux regardées sur TikTok). Le choix reste à la personne.
 - **P3. Compter le moment « 0 prise »** (comme les compteurs d'accueil) : caméra ouverte, caméra refusée, caméra fermée sans prise.
+
+## Décisions du propriétaire (2/12, 21 h 05)
+P1 (objectif 3 prises) et P3 (compter « aucune prise ») : démo d'abord. P2 (passage long) : pas pour l'instant.
+
+## Démo de P1 (2/12, 21 h 40)
+`docs/audit/maquettes/prises-export-2026-12-02/prises-3.mp4` (15 s, HyperFrames, source dans `demo-p1/`). Les prises 2 et 3 sont raccourcies (un appui = une prise) pour que la démo reste courte ; dans l'app on repasse par la caméra comme pour la 1re.
+
+## P3, invisible à l'écran (rien à montrer en démo)
+Compteurs une fois par visite, comme ceux de l'accueil : `take_cam_open` (caméra ouverte), `take_cam_denied` (caméra refusée ou impossible), `take_cam_none` (caméra fermée sans aucune prise), `take_import` (prise importée depuis la galerie). Ils diront pourquoi 24 personnes sur 115 choisissent leur passage sans jamais filmer. Comptes : 4 noms à ajouter côté serveur, comme `home_*`.
