@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<script src="assets/gsap-3.15.0.min.js"></script>
+<style>
+@font-face{font-family:"Lilita One";src:url('assets/lilitaone.ttf')}
+@font-face{font-family:"DM Sans";src:url('assets/dmsans.ttf');font-weight:100 1000}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0b2f73}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+#app{position:absolute;left:0;top:0;width:390px;height:693.4px;transform:scale(2.76923);transform-origin:0 0;overflow:hidden;font-family:"DM Sans";color:#0a0d14;
+  background:linear-gradient(180deg,#0e3f8f 0%,#1f6fd6 45%,#7db8ff 100%)}
+#halo{position:absolute;left:45px;top:20px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 68%)}
+.fl{position:absolute;top:-10px;border-radius:50%;background:#fff}
+#pill{position:absolute;right:26px;top:20px;height:44px;padding:0 18px;border-radius:99px;background:#fff;border:3.5px solid #0a0d14;box-shadow:0 4px 0 #0a0d14;display:flex;align-items:center;gap:7px;font:400 15px "Lilita One";color:#1f6fd6}
+#hero{position:absolute;left:140px;top:78px;width:110px;height:196px}
+#card{position:absolute;inset:0;border:4px solid #0a0d14;border-radius:20px;overflow:hidden;box-shadow:0 6px 0 #0a0d14;background:#000}
+#card img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#tag{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap;padding:3px 8px;border-radius:99px;background:#fff;border:2.5px solid #0a0d14;font:800 10px "DM Sans"}
+#mini{position:absolute;left:-52px;bottom:-4px;width:56px;transform-origin:50% 100%}
+#t{position:absolute;left:0;right:0;top:296px;text-align:center;font:400 34px/1.1 "Lilita One";color:#fff;-webkit-text-stroke:5px #0a0d14;paint-order:stroke fill}
+#bub{position:absolute;left:50%;top:386px;width:214px;margin-left:-107px;display:flex;align-items:center;gap:8px;padding:8px 12px 8px 8px;background:#fff;border:3.5px solid #0a0d14;border-radius:20px;box-shadow:0 5px 0 #0a0d14;font:400 16.5px/1.15 "Lilita One";transform-origin:50% 100%}
+#bub img{width:40px;height:40px;flex:none}
+#bub i{position:absolute;left:50%;bottom:-12px;width:16px;height:16px;margin-left:-8px;background:#fff;border-right:3.5px solid #0a0d14;border-bottom:3.5px solid #0a0d14;transform:rotate(45deg)}
+#ring{position:absolute;left:25px;top:465px;width:340px;height:68px;border-radius:25px;background:#ffd23f;border:3px solid #0a0d14;box-shadow:0 7px 0 #0a0d14}
+#btn{position:absolute;left:30px;top:470px;width:330px;height:58px;border-radius:20px;background:#1f6fd6;border:3.5px solid #0a0d14;display:flex;align-items:center;justify-content:center;gap:10px;font:400 22px "Lilita One";color:#fff;-webkit-text-stroke:2.5px #0a0d14;paint-order:stroke fill;overflow:hidden}
+#btn svg{width:22px;height:22px}
+#shine{position:absolute;top:-10px;left:-70px;width:44px;height:90px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg)}
+#ex{position:absolute;left:0;right:0;top:556px;display:flex;justify-content:center;align-items:center;gap:10px;font:700 16px "DM Sans";color:#fff;text-decoration:underline;text-underline-offset:4px}
+#ex u{width:26px;height:26px;border-radius:50%;background:#fff;border:2.5px solid #0a0d14;display:grid;place-items:center;text-decoration:none}
+#tab{position:absolute;left:0;bottom:0;width:390px;height:66px}
+#plus{position:absolute;left:163px;bottom:20px;width:64px;height:64px;border-radius:50%;background:#1f6fd6;border:3.5px solid #0a0d14;box-shadow:0 4px 0 #0a0d14;display:grid;place-items:center}
+#dim{position:absolute;inset:0;background:rgba(10,13,20,.5);opacity:0}
+#sheet{position:absolute;left:0;top:165.8px;width:390px;height:527.6px;border-radius:26px 26px 0 0;overflow:hidden}
+#sheet img{width:390px;display:block}
+#tap{position:absolute;width:44px;height:44px;border-radius:50%;background:rgba(10,13,20,.22);border:2px solid rgba(255,255,255,.85);opacity:0}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1080" data-height="1920">
+ <div id="app" data-start="0" data-duration="8" data-track-index="0">
+  <div id="halo"></div><div id="snow"></div>
+  <div id="pill"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17" stroke="#1f6fd6" stroke-width="2.8" stroke-linecap="round"/></svg>Stalak Pro</div>
+  <div id="hero"><img id="mini" src="assets/mascot.png"><div id="card"><span id="frames"></span><span id="tag">From 3 takes · ★ 4.7</span></div></div>
+  <div id="t">Your song is done.<br>Where’s the snippet?</div>
+  <div id="ring"></div>
+  <div id="btn"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="17" cy="16" r="3" fill="none" stroke="#fff" stroke-width="2.6"/></svg>Choose my song<i id="shine"></i></div>
+  <div id="bub"><img src="assets/hello.png"><span>Tap here to make<br>your first snippet!</span><i></i></div>
+  <div id="ex"><u><svg viewBox="0 0 24 24" width="12" height="12"><path d="M7 4l13 8-13 8z" fill="#0a0d14"/></svg></u>See an example</div>
+  <img id="tab" src="assets/tabbar.png">
+  <div id="plus"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 4v16M4 12h16" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></div>
+  <div id="dim"></div>
+  <div id="sheet"><img src="assets/sheet.png"></div>
+  <div id="tap"></div>
+ </div>
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true }), D = 8, $ = s => document.querySelector(s); let seed = 5; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// the snow falls all the time
+for (let i = 0; i < 42; i++){ const f = document.createElement('i'); f.className = 'fl'; const z = 2.5 + R() * 4.5; f.style.width = f.style.height = z + 'px'; f.style.left = (R() * 390) + 'px'; f.style.opacity = .45 + R() * .5; $('#snow').appendChild(f);
+  const sp = 5 + R() * 5, off = R() * sp; for (let t = -off; t < D; t += sp) tl.fromTo(f, { y: 0, x: 0 }, { y: 720, x: (R() - .5) * 40, duration: sp, ease: 'none', immediateRender: false }, Math.max(0, t)); }
+// the real snippet plays in a loop (15 pictures a second)
+const N = 92, fr = []; for (let i = 1; i <= N; i++){ const im = document.createElement('img'); im.src = 'assets/f/' + String(i).padStart(3, '0') + '.jpg'; $('#frames').appendChild(im); fr.push(im); }
+tl.set(fr[0], { opacity: 1 }, 0);
+for (let k = 1; k / 15 < D; k++){ tl.set(fr[(k - 1) % N], { opacity: 0 }, k / 15); tl.set(fr[k % N], { opacity: 1 }, k / 15); }
+// the screen comes in
+tl.fromTo('#pill', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: .3, ease: 'power3.out' }, .1);
+tl.fromTo('#card', { opacity: 0, scale: .8, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .45, ease: 'back.out(1.8)' }, .15);
+tl.fromTo('#mini', { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: .4, ease: 'back.out(2)' }, .45);
+tl.fromTo('#t', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .35, ease: 'power3.out' }, .3);
+tl.fromTo(['#ring', '#btn'], { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .35, ease: 'power3.out' }, .5);
+tl.fromTo('#ex', { opacity: 0 }, { opacity: 1, duration: .3 }, .7);
+tl.set('#ring', { opacity: 0 }, 0); tl.set('#sheet', { y: 540 }, 0);
+// the mascot waves, the bubble pops and points at the button, the button's yellow ring beats
+tl.to('#mini', { rotation: 6, duration: .3, ease: 'sine.inOut', yoyo: true, repeat: 5 }, .9);
+tl.to('#mini', { rotation: 6, duration: .3, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 3.6);
+tl.fromTo('#bub', { opacity: 0, scale: .4, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: .4, ease: 'back.out(2.5)' }, 1.1);
+tl.fromTo('#bub', { y: 0 }, { y: -6, duration: .45, ease: 'sine.inOut', yoyo: true, repeat: 7, immediateRender: false }, 1.6);
+tl.fromTo('#ring', { opacity: 0, scale: .96 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(2)', immediateRender: false }, 1.3);
+tl.fromTo('#ring', { scaleX: 1, scaleY: 1 }, { scaleX: 1.018, scaleY: 1.08, duration: .5, ease: 'sine.inOut', yoyo: true, repeat: 6, immediateRender: false }, 1.7);
+tl.fromTo('#shine', { x: 0 }, { x: 460, duration: .7, ease: 'power2.inOut' }, 2.6);
+// the tap: the button goes down, « Where's your song? » comes up
+const tT = 5.3;
+tl.set('#tap', { left: 180, top: 480 }, tT); tl.fromTo('#tap', { opacity: .9, scale: .6 }, { opacity: 0, scale: 1.4, duration: .45, immediateRender: false }, tT);
+tl.to(['#btn', '#ring'], { y: 4, duration: .08 }, tT); tl.to('#ring', { boxShadow: '0 3px 0 #0a0d14', duration: .08 }, tT);
+tl.to('#bub', { opacity: 0, scale: .8, duration: .2, ease: 'power2.in' }, tT + .1);
+tl.to('#dim', { opacity: 1, duration: .3 }, tT + .2);
+tl.to('#sheet', { y: 0, duration: .45, ease: 'power3.out' }, tT + .2);
+tl.to({}, { duration: .01 }, D - .01);
+window.__timelines['main'] = tl; tl.seek(0);
+</script></body></html>

@@ -31,3 +31,6 @@ Demande du Chef (2/12 19 h 05, point 4). Sources : base D1 (`step_visits` par vi
 - Le propriétaire veut **essayer plusieurs écrans d'accueil et garder celui qui convertit le mieux**. Ses idées : la mascotte qui pointe « Choose my song » avec une bulle (« clique ici pour créer ton premier snippet ») ; l'idée A, mais avec **son propre dernier snippet** à la place de la vidéo d'exemple dès qu'il en a fait un.
 - 5 maquettes (croquis sur le vrai écran, iPhone 12, anglais) : `docs/audit/maquettes/parcours-2026-12-02/accueils-5-maquettes.png`. 1 la mascotte guide ; 2 un vrai snippet (1re visite) ; 3 ton dernier snippet (retour) ; 4 avant / après (3 prises → 1 snippet) ; 5 snippet + mascotte qui guide.
 - Pour comparer : un test A/B (chaque visiteur voit une version au hasard, toujours la même), mesuré avec `home_song` puis `step_song`. Avec ~95 visites par jour, 2 versions à la fois, environ 2 semaines. Rien n'est codé : choix du propriétaire d'abord, puis démo HyperFrames.
+
+## Démo animée de la version 5 (2/12, 20 h 15)
+Le propriétaire a dit « oui » au test « version d'aujourd'hui contre la 5 ». Démo HyperFrames : `docs/audit/maquettes/parcours-2026-12-02/accueil-v5.mp4` (8 s, source dans `demo-v5/`, les images de la vidéo d'exemple viennent de `public/demo/edit.mp4`). En attente de son « ok » avant de coder la version 5 et le tirage A/B.
