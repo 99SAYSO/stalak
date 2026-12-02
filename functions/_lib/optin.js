@@ -15,26 +15,27 @@ import { sha256Hex, randomBytes, toHex, randomId } from './crypto.js';
 const randomHex = (n) => toHex(randomBytes(n));
 import { mail } from './mail-layout.js';
 
-export const OPTIN_CONSENT = 'v1-2026-11-07';
+// v2 (2/12, owner): no unsubscribe link in the e-mails any more; one replies « stop » (handled by hand, contact@stalak.app)
+export const OPTIN_CONSENT = 'v2-2026-12-02';
 export const OPTIN_CONFIRM_DAYS = 7;
 export const OPTIN_KEEP_MS = 3 * 365 * 864e5;
 const FROM = 'Stalak <login@stalak.app>';
 
 // the words of the box (the same in src/app.js « opt.* »): what is accepted, word for word, for the proof
 export const OPTIN_TEXT = {
-  fr: 'J’accepte de recevoir par e-mail des conseils pour mes vidéos et des nouvelles de Stalak (au plus 2 par mois). Je peux me désinscrire à tout moment avec le lien de chaque e-mail.',
-  en: 'I agree to get tips for my videos and Stalak news by e-mail (2 a month at most). I can unsubscribe at any time with the link in each e-mail.',
+  fr: 'J’accepte de recevoir par e-mail des conseils pour mes vidéos et des nouvelles de Stalak (au plus 2 par mois). Je peux me désinscrire à tout moment en répondant « stop » à un e-mail.',
+  en: 'I agree to get tips for my videos and Stalak news by e-mail (2 a month at most). I can unsubscribe at any time by replying “stop” to any e-mail.',
 };
 
 const T = {
   en: { subject: 'Confirm your e-mail for Stalak tips', pre: 'One tap to confirm', title: 'One tap to confirm',
     intro: 'You asked to get tips for your next videos by e-mail. Tap the button to confirm it is really you.',
     button: 'Yes, I confirm', ignore: 'If it was not you, ignore this e-mail: you will get nothing else from us.',
-    reason: 'This address was given on stalak.app to get tips by e-mail.', stop: 'Changed your mind?', stopLink: 'Unsubscribe' },
+    reason: 'This address was given on stalak.app to get tips by e-mail.', stop: 'Changed your mind? Just reply “stop” to this e-mail.' },
   fr: { subject: 'Confirme ton e-mail pour les conseils Stalak', pre: 'Une touche pour confirmer', title: 'Une touche pour confirmer',
     intro: 'Tu as demandé à recevoir des conseils pour tes prochaines vidéos par e-mail. Touche le bouton pour confirmer que c’est bien toi.',
     button: 'Oui, je confirme', ignore: 'Si ce n’est pas toi, ignore cet e-mail : tu ne recevras rien d’autre de notre part.',
-    reason: 'Cette adresse a été donnée sur stalak.app pour recevoir des conseils par e-mail.', stop: 'Tu as changé d’avis ?', stopLink: 'Me désinscrire' },
+    reason: 'Cette adresse a été donnée sur stalak.app pour recevoir des conseils par e-mail.', stop: 'Tu as changé d’avis ? Réponds simplement « stop » à cet e-mail.' },
 };
 
 export function optinEmail(lang, token, site) {
@@ -42,7 +43,7 @@ export function optinEmail(lang, token, site) {
   return mail({
     lang: fr ? 'fr' : 'en', site: base, subject: t.subject, preheader: t.pre, title: t.title, mascot: 'hello', reason: t.reason,
     blocks: [{ p: t.intro }, { button: { label: t.button, href: `${base}/api/optin/confirm?t=${token}` } }, { small: t.ignore },
-      { small: `${t.stop} ${t.stopLink} : ${base}/api/optin/stop?t=${token}` }],
+      { small: t.stop }],
   });
 }
 
@@ -67,7 +68,7 @@ export async function optinAsk(request, env) {
   }
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env.EMAIL_FROM || FROM, to: [email], subject: msg.subject, text: msg.text, html: msg.html }),
+    body: JSON.stringify({ from: env.EMAIL_FROM || FROM, to: [email], reply_to: 'contact@stalak.app', subject: msg.subject, text: msg.text, html: msg.html }),
   }).catch(() => null);
   if (!res || !res.ok) throw new HttpError(502, 'email_failed', 'Could not send the email, try again in a moment.');
   return json({ ok: true, state: 'check_mail' });
@@ -77,8 +78,8 @@ export async function optinAsk(request, env) {
 const PAGE = {
   confirm: { fr: ['Confirmer ton e-mail', 'Touche le bouton pour recevoir les conseils Stalak par e-mail.', 'Oui, je confirme'],
     en: ['Confirm your e-mail', 'Tap the button to get Stalak tips by e-mail.', 'Yes, I confirm'] },
-  confirmed: { fr: ['C’est confirmé ✅', 'Merci ! Tu recevras nos conseils par e-mail. Tu peux te désinscrire à tout moment avec le lien de chaque e-mail.'],
-    en: ['Confirmed ✅', 'Thanks! You will get our tips by e-mail. You can unsubscribe at any time with the link in each e-mail.'] },
+  confirmed: { fr: ['C’est confirmé ✅', 'Merci ! Tu recevras nos conseils par e-mail. Tu peux te désinscrire à tout moment en répondant « stop » à un e-mail.'],
+    en: ['Confirmed ✅', 'Thanks! You will get our tips by e-mail. You can unsubscribe at any time by replying “stop” to any e-mail.'] },
   stop: { fr: ['Te désinscrire', 'Touche le bouton : ton adresse sera effacée et tu ne recevras plus rien.', 'Me désinscrire'],
     en: ['Unsubscribe', 'Tap the button: your address will be erased and you will get nothing more.', 'Unsubscribe'] },
   stopped: { fr: ['C’est fait', 'Ton adresse est effacée. Tu ne recevras plus rien.'], en: ['Done', 'Your address is erased. You will get nothing more.'] },

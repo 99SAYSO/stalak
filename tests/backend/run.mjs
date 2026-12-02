@@ -4206,10 +4206,11 @@ test('7/11: a free user may leave an e-mail for tips: consent required, confirme
   assert.equal(mails.length, 1); assert.deepEqual(mails[0].body.to, ['fan@example.com']);
   assert.equal(mails[0].body.subject, 'Confirme ton e-mail pour les conseils Stalak');
   const token = /optin\/confirm\?t=([0-9a-f]{48})/.exec(mails[0].body.text)[1];
-  assert.match(mails[0].body.text, new RegExp('optin/stop\\?t=' + token));
+  // 2/12 (owner): no unsubscribe link in the e-mail any more, a reply « stop » to contact@stalak.app (the old links still work)
+  assert.doesNotMatch(mails[0].body.text, /optin\/stop/); assert.match(mails[0].body.text, /réponds simplement « stop »/i); assert.equal(mails[0].body.reply_to, 'contact@stalak.app');
   const row = db.prepare('SELECT * FROM email_optins').get();
   assert.deepEqual(Object.keys(row).sort(), ['confirmed_at', 'consent', 'created_at', 'email', 'id', 'lang', 'token_hash'], 'nothing else about the person');
-  assert.equal(row.confirmed_at, null); assert.equal(row.consent, 'v1-2026-11-07'); assert.notEqual(row.token_hash, token, 'only a hash of the link');
+  assert.equal(row.confirmed_at, null); assert.equal(row.consent, 'v2-2026-12-02'); assert.notEqual(row.token_hash, token, 'only a hash of the link');
   // a mail scanner opening the link confirms nothing; the button does
   let g = await call(env, 'GET', '/api/optin/confirm?t=' + token, {});
   assert.equal(g.status, 200); assert.match(g.data, /Oui, je confirme/); assert.match(g.headers.get('Content-Security-Policy'), /default-src 'none'/);
@@ -5327,8 +5328,8 @@ test('activation 26/11: the reminder of an unfinished project — consent only, 
   const m = mails.find((x) => x.body.to[0] === 'nudge-ok@example.com');
   assert.match(m.body.subject, /3 prises/); assert.match(m.body.text, /\?resume=1&utm_source=email&utm_medium=email&utm_campaign=relance-projet/);
   const stop = await nudgeStopLink(env, ok.user.id);
-  assert.equal(m.body.headers['List-Unsubscribe'], '<' + stop + '>'); assert.equal(m.body.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
-  assert.ok(m.body.text.includes(stop));
+  // 2/12 (owner): no unsubscribe link nor header; a reply « stop » (the signed /api/emails/stop links of older e-mails still work)
+  assert.equal(m.body.headers, undefined); assert.doesNotMatch(m.body.text, /emails\/stop/); assert.match(m.body.text, /« stop »/); assert.equal(m.body.reply_to, 'contact@stalak.app');
   // once only
   assert.equal((await projectNudges(env, now + H)).nudged, 0);
   // Resend down: not marked, tried the next day
