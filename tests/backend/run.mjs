@@ -5369,6 +5369,49 @@ test('activation 26/11: the buttons of the « tips » e-mail pages (plain HTML f
   assert.equal(g.status, 415);
 });
 
+
+// ---- 2/12: « Pro offert » (COMP_EMAILS, entitlements.js compListed) ----
+test('pro offert 2/12: COMP_EMAILS gives Creator Plus to a verified listed address, no Paddle, never counted as a paying subscriber', async () => {
+  const env = makeEnv({ ...ADMIN_ENV, PADDLE_ENV: 'production', COMP_EMAILS: ' Comp@Example.com ,friend@example.com' });
+  const token = await accessToken();
+  const a = await login(env, 'comp@example.com', 'fr');
+  let d = await me(env, a);
+  assert.equal(d.entitlements.plan, 'creator'); assert.equal(d.entitlements.offered, true); assert.equal(d.subscription, null);
+  assert.ok(d.entitlements.features.includes('cloud') && d.entitlements.features.includes('nowm'));
+  assert.equal(d.entitlements.trialEligible, false); assert.equal(d.entitlements.offer1Eligible, false);
+  // the server checks too (online projects are Creator Plus)
+  let r = await call(env, 'GET', '/api/projects', { cookie: a.cookie });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  // nothing asked to Paddle, nothing written as a subscription
+  assert.equal(outbound.filter((o) => /paddle\.com/.test(o.url) && o.body && JSON.stringify(o.body).includes(a.user.id)).length, 0);
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM subscriptions WHERE user_id = ?').get(a.user.id).n, 0);
+  // not listed, other spellings: nothing (exact address only)
+  for (const e of ['comp+x@example.com', 'c.omp@example.com', 'other@example.com']) {
+    const b = await login(env, e, 'en'); d = await me(env, b);
+    assert.equal(d.entitlements.plan, 'free', e); assert.equal(d.entitlements.offered, undefined, e);
+    r = await call(env, 'GET', '/api/projects', { cookie: b.cookie }); assert.equal(r.status, 403, e);
+  }
+  // an address not verified (old account made before the codes): nothing
+  const legacy = await legacyUser(env, 'friend@example.com');
+  env.DB.raw.prepare('UPDATE users SET email_verified_at = NULL WHERE id = ?').run(legacy.id);
+  assert.equal((await call(env, 'GET', '/api/me', { cookie: legacy.cookie })).data.entitlements.plan, 'free');
+  // a paid Creator Plus stays as it is (subscription shown), and a paid Pro is not lowered but lifted to Creator Plus
+  const p = await proUser(env, 'friend2@example.com', 'pro');
+  env.COMP_EMAILS += ',friend2@example.com';
+  d = await me(env, p);
+  assert.equal(d.entitlements.plan, 'creator'); assert.equal(d.subscription.plan, 'pro');
+  // the dashboard: only the paid one is a subscriber
+  const st = (await adminCall(env, 'GET', '/api/admin/stats?days=7', { token })).data;
+  assert.equal(st.totals.pro.total, 1, JSON.stringify(st.totals.pro));
+  assert.equal(st.recentUsers.find((u) => u.email === 'comp@example.com').pro, false);
+  // removed from the list: back to free at once
+  env.COMP_EMAILS = 'friend@example.com';
+  assert.equal((await me(env, a)).entitlements.plan, 'free');
+  // no secret: nobody
+  delete env.COMP_EMAILS;
+  assert.equal((await me(env, a)).entitlements.plan, 'free');
+});
+
 // ---- runner --------------------------------------------------------------------------
 let failed = 0;
 for (const t of tests) {

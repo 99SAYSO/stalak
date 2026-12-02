@@ -988,3 +988,6 @@ Demande : `docs/handoff/chef-stats-analyse.md`. Contrat avec App : `docs/contrat
 - **`GET|POST /api/emails/stop?u=&t=`** : t = HMAC(`AUTH_SECRET`, `nudge-stop:<id>`) 40 hex ; GET = page avec bouton, POST = `email_tips = 0` ; hors contrôle CSRF (les messageries postent sans Origin), la signature fait foi.
 - **« heard »** (`heard.js`) : `POST /api/account/heard {answer, text?}` une fois (`heard_at IS NULL`) ; `/api/me` → `heardAsked` ; `GET /api/admin/heard` (comptes / essais / premiers paiements par réponse, 7 et 30 j, textes « Autre ») ; `recentUsers` → `heard`, `heardText`.
 - **Formulaires e-mail** : `POST /api/optin/confirm|stop` acceptent `application/x-www-form-urlencoded` (Origin toujours vérifié).
+
+## « Pro offert » (2/12)
+- Secret `COMP_EMAILS` (adresses séparées par des virgules, jamais dans le dépôt) : `entitlements.js compListed` → Creator Plus dans `planFor`, pour une adresse **vérifiée** et exacte. Aucune ligne `subscriptions`, donc jamais compté comme payant au tableau de bord. `/api/me` → `entitlements.offered`. Un plan payé plus grand n'est jamais baissé.
