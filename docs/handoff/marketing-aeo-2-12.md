@@ -14,11 +14,15 @@ Les 3 actions Marketing du relevé AEO du 2/12 (`docs/audit/aeo-2026-12-02.md`).
    - `/lip-sync-video-editor-for-rappers` et sa version française `/fr/appli-playback-plusieurs-prises` : « tes vraies prises, pas une IA qui anime une photo ».
    Réponse de 40 à 60 mots sous chaque titre (le générateur le vérifie), FAQ + Article + fil d'Ariane en JSON-LD, nos chiffres (compteur public : 381 vidéos le 2/12 ; 30 avis réels, moyenne 4,7/5 ; nos stats TikTok du 24/11), aucun concurrent cité (TikTok for Artists et Spotify for Artists sont des outils des plateformes). Images de partage dans `site_src/og/`.
 
+4. **`/triller-alternative` renforcée** (et `/fr/alternative-triller`), demande du propriétaire du 2/12 (« être cité par l'aperçu IA de Google ») : réponse en 2 phrases tout en haut (encadré « Short answer » / « En bref »), titres en questions, « What happened to Triller? » qui répond d'abord (40-60 mots), FAQ de 5 à 8 questions (meilleure alternative en 2026, sur iPhone, pas d'IA qui truque la bouche), données structurées `WebApplication` avec les prix en plus de `Article` (avec `abstract`), `FAQPage` et `BreadcrumbList`. Faits sur Triller revérifiés le 2/12 (rien de nouveau depuis juin-juillet). Générateur : `site_drafts/make_triller.py` (il était en retard sur la page : boutons « Make my video, free » / « Monter ma vidéo, gratuit » remis comme en ligne).
+5. **Search Console** : `docs/audit/search-console-triller-2026-12-02.md`. 13 recherches « triller » (17 impressions, positions 1 à 4 sur « que s'est-il passé avec Triller », 11 à 44 sur « triller alternative / apps like triller »). Rapport « Generative AI features » : 11 clics et 219 impressions en 3 mois, dont 6 clics et 57 impressions pour `/triller-alternative`.
+
 ## Fichiers touchés
 - `site_src/_redirects`, `site_src/llms.txt` (section « Answers »)
 - `site_drafts/make_aeo.py` (nouveau), `site_src/how-to-promote-your-rap-song-on-tiktok.html`, `site_src/lip-sync-video-editor-for-rappers.html`, `site_src/fr/appli-playback-plusieurs-prises.html`, 3 images `site_src/og/…jpg`
 - `src/footer.py` : liste `AEO` (lien Français / English entre les 2 pages lip sync ; pas de nouvelle colonne dans le pied de page)
 - `build_site.py` : les pages `AEO` dans le plan du site (la page anglaise seule va avec les guides)
+- `site_drafts/make_triller.py`, `site_src/triller-alternative.html`, `site_src/fr/alternative-triller.html`, `docs/audit/search-console-triller-2026-12-02.md`
 - `public/` reconstruit ; `docs/STATUS.md`, `docs/marketing/ANNUAIRES_TRILLER_2026-12.md`
 
 Pas de migration SQL. Rien de modifié dans l'app (`src/app.js`, `markup.html`) : `public/index.html` est inchangé (399 660 octets).
@@ -38,4 +42,4 @@ Pas de migration SQL. Rien de modifié dans l'app (`src/app.js`, `markup.html`) 
 - Annuaires : créer les comptes et envoyer les fiches (voir le document). Refaire d'abord les 5 captures (celles du 1/11 datent d'avant la refonte). SourceForge : ne rien payer.
 - Product Hunt : valider ou non la date du 8/12 (plan « mentions ailleurs »).
 
-Skills utilisés : `ai-seo`, `directory-submissions`, `copywriting` (textes), `webapp-testing` (captures et contrôles Playwright).
+Skills utilisés : `ai-seo`, `seo-audit` (Search Console), `directory-submissions`, `copywriting` (textes), `webapp-testing` (captures et contrôles Playwright), `built-in-browser` puis `chrome-browser` (le navigateur intégré demandait une reconnexion Google ; Search Console lu dans Chrome, déjà connecté au compte Stalak).
