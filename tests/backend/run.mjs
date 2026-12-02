@@ -752,13 +752,14 @@ test('23/11 free trial: paid after 7 days, or 1st payment failed (Pro stops unti
 test('23/11 measure: config gives the Clarity / GA4 ids (not secrets) and whether TikTok is on, never the TikTok token; the banner answers are counted', async () => {
   let env = makeEnv();
   let r = await call(env, 'GET', '/api/config');
-  assert.deepEqual(r.data.measure, { clarity: null, ga4: null, tiktok: false });
+  assert.deepEqual(r.data.measure, { clarity: null, ga4: null, tiktok: null });
   // the free trial as the app reads it (app/essai-pro): { days, plans }
   assert.deepEqual(r.data.trial, { days: 7, plans: ['pro'] });
   assert.equal((await call(makeEnv({ PADDLE_PRICE_PRO_MONTH_TRIAL: '', PADDLE_PRICE_PRO_YEAR_TRIAL: '' }), 'GET', '/api/config')).data.trial, null);
-  env = makeEnv({ CLARITY_PROJECT_ID: 'abc123def4', GA4_MEASUREMENT_ID: 'G-TEST12345', TIKTOK_PIXEL_ID: 'CPIX123', TIKTOK_EVENTS_TOKEN: 'tt-secret-token-123', ...ADMIN_ENV });
+  env = makeEnv({ CLARITY_PROJECT_ID: 'abc123def4', GA4_MEASUREMENT_ID: 'G-TEST12345', TIKTOK_PIXEL_ID: 'CPIX1234567890ABCDEF', TIKTOK_EVENTS_TOKEN: 'tt-secret-token-123', ...ADMIN_ENV });
   r = await call(env, 'GET', '/api/config');
-  assert.deepEqual(r.data.measure, { clarity: 'abc123def4', ga4: 'G-TEST12345', tiktok: true });
+  // 25/11: the pixel's id itself (public), for the browser pixel after « Accepter »
+  assert.deepEqual(r.data.measure, { clarity: 'abc123def4', ga4: 'G-TEST12345', tiktok: 'CPIX1234567890ABCDEF' });
   assert.ok(!JSON.stringify(r.data).includes('tt-secret-token-123'));
   let n = 0;
   for (const name of ['consent_yes', 'consent_yes', 'consent_no']) assert.equal((await call(env, 'POST', '/api/event', { body: { name }, ip: '10.77.0.' + (++n) })).status, 200);
@@ -786,7 +787,7 @@ test('23/11 TikTok conversion API: a first payment, with consent only, e-mail ha
     assert.equal(sent[0].url, 'https://business-api.tiktok.com/open_api/v1.3/event/track/');
     assert.equal(sent[0].headers['Access-Token'], 'tt-secret-token-123');
     assert.equal(b.event_source, 'web'); assert.equal(b.event_source_id, 'CPIX123');
-    assert.equal(ev.event, 'CompletePayment'); assert.equal(ev.event_id, 'txn_tt0000001');
+    assert.equal(ev.event, 'Purchase'); assert.equal(ev.event_id, 'txn_tt0000001');
     const { sha256Hex } = await import('../../functions/_lib/crypto.js');
     assert.equal(ev.user.email, await sha256Hex('buyer.tt@example.com'));
     assert.equal(ev.user.external_id, await sha256Hex(a.user.id));
@@ -880,7 +881,7 @@ test('23/11 onboarding answers on the account: closed lists, links of their own 
   assert.equal(r.status, 200, JSON.stringify(r.data));
   const p = r.data.profile;
   assert.equal(p.artistName, 'T-Crazy'); assert.deepEqual(p.genres, ['rap', 'drill']); assert.equal(p.onPlatforms, true);
-  assert.deepEqual(p.links, { spotify: 'https://open.spotify.com/artist/7abc', appleMusic: '', soundcloud: '', instagram: 'https://www.instagram.com/t.crazy/' });
+  assert.deepEqual(p.links, { spotify: 'https://open.spotify.com/artist/7abc', appleMusic: '', soundcloud: '', instagram: 'https://www.instagram.com/t.crazy/', tiktok: '', youtube: '' });
   assert.equal(p.listenersNow, '100_1k'); assert.deepEqual(p.postsOn, ['tiktok', 'reels']); assert.deepEqual(p.blockers, ['few_views']);
   assert.equal(p.listenersGoal, '10k'); assert.deepEqual(p.goals, ['song_launch']); assert.ok(p.answeredAt);
   // a link of another site: refused, nothing changed
@@ -2233,6 +2234,27 @@ async function socialFinish(env, p, b, cookie, extra = {}) {
 const fragOf = (r) => r.headers.get('Location') && new URL(r.headers.get('Location')).hash.slice(1);
 const socialRow = (env, p) => env.DB.raw.prepare('SELECT * FROM social_accounts WHERE provider = ?').get(p);
 
+test('social: TikTok hidden while TIKTOK_PUBLIC = "0", except the test accounts (listed e-mail, or TikTok already linked)', async () => {
+  const env = makeEnv({ ...SOCIAL_ENV, TIKTOK_PUBLIC: '0', TIKTOK_TESTERS: ' Testeur@Example.com , autre@example.com' });
+  let r = await call(env, 'GET', '/api/config');
+  assert.deepEqual(r.data.features.social, ['instagram']);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  const someone = await login(env, 'quelquun@example.com');
+  r = await call(env, 'GET', '/api/config', { cookie: someone.cookie });
+  assert.deepEqual(r.data.features.social, ['instagram']);
+  const tester = await login(env, 'testeur@example.com');
+  r = await call(env, 'GET', '/api/config', { cookie: tester.cookie });
+  assert.deepEqual(r.data.features.social, ['tiktok', 'instagram']);
+  // an account that already linked TikTok (a Sandbox test account) keeps it
+  const me = someone.user;
+  await env.DB.prepare("INSERT INTO social_accounts (user_id, provider, account_id, access_token_enc, access_expires_at, created_at, updated_at) VALUES (?1, 'tiktok', 'acc-1', 'x', 1, 1, 1)").bind(me.id).run();
+  r = await call(env, 'GET', '/api/config', { cookie: someone.cookie });
+  assert.deepEqual(r.data.features.social, ['tiktok', 'instagram']);
+  // TIKTOK_PUBLIC = "1" (or absent): everyone again
+  r = await call(makeEnv({ ...SOCIAL_ENV, TIKTOK_PUBLIC: '1' }), 'GET', '/api/config');
+  assert.deepEqual(r.data.features.social, ['tiktok', 'instagram']);
+});
+
 test('social: off by default; /api/config lists only the networks whose keys are set', async () => {
   let r = await call(makeEnv(), 'GET', '/api/connect/tiktok/start');
   assert.equal(r.status, 404); assert.equal(r.data.error, 'not_enabled');
@@ -3214,6 +3236,21 @@ test('Turnstile: off without keys; with keys, sign-up and forgot password need a
   } finally { extraFetch = null; }
 });
 
+test('steps of a visit (26/11): step_* accepted, per device, the time to the wow as a bucket only', async () => {
+  const env = makeEnv(ADMIN_ENV);
+  const iphone = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1' };
+  for (const [name, extra, headers] of [['step_song', {}, iphone], ['step_passage', {}, iphone], ['step_take1', {}, {}], ['step_take3', {}, {}],
+    ['step_preview', { cat: 's60' }, iphone], ['step_preview', { cat: 'evil' }, {}], ['step_lyrics', {}, {}], ['step_export_start', {}, {}], ['step_export_ok', {}, iphone]]) {
+    const r = await call(env, 'POST', '/api/event', { body: { name, ...extra }, ip: '10.61.0.1', headers });
+    assert.equal(r.status, 200, name + JSON.stringify(r.data));
+  }
+  const n = (k) => (env.DB.raw.prepare('SELECT SUM(n) AS n FROM daily_counts WHERE name = ?').get(k) || {}).n || 0;
+  assert.equal(n('ev_step_preview'), 2); assert.equal(n('ev_step_preview_s60'), 1, 'a known bucket only');
+  assert.equal(n('ev_st_ios_step_song'), 1); assert.equal(n('ev_st_desktop_step_take1'), 1); assert.equal(n('ev_st_ios_step_export_ok'), 1);
+  const names = env.DB.raw.prepare('SELECT DISTINCT name FROM daily_counts').all().map((x) => x.name);
+  assert.ok(!names.some((x) => /evil/.test(x)), names);
+});
+
 test('funnel: /api/event takes only known names (no cookie needed), counted per day; the dashboard shows the funnel', async () => {
   const env = makeEnv(ADMIN_ENV), token = await accessToken();
   for (const [name, extra] of [['export_start', {}], ['export_ok', { ios: true }], ['export_ok', {}], ['export_fail', { cat: 'memory', ios: true }],
@@ -4084,7 +4121,7 @@ test('audit 6/11 n°12: lyrics use 90 days and with the account, thank-you hashe
   db.prepare('INSERT INTO webhook_events (event_id, event_type, received_at) VALUES (?, ?, ?)').run('thanks:old', 'thanks', now - 3 * 365 * 864e5 - 864e5);
   db.prepare('INSERT INTO rate_limits (key, window_start, count) VALUES (?, ?, 1)').run('visit:ip:abc', now - 2 * 864e5);
   const r = await dailyRetention(env, now);
-  assert.deepEqual(r, { thanks: 1, trialMarks: 0, lyricsUsage: 1, rateLimits: true, optins: 0 });
+  assert.deepEqual(r, { thanks: 1, trialMarks: 0, lyricsUsage: 1, rateLimits: true, optins: 0, userDays: 0 });
   assert.deepEqual(db.prepare('SELECT day FROM lyrics_usage').all().map((x) => x.day), [day(10)]);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key = 'visit:ip:abc'").get().n, 0);
   assert.match(readFileSync(join(root, 'functions/_lib/cloud.js'), 'utf8'), /dailyRetention\(env, now\)/);
@@ -4798,6 +4835,538 @@ test('clarity: the daily tasks take the snapshot (cron route and the 6-hour task
     const again = await adminCall(env, 'POST', '/api/admin/clarity/refresh', { token: await accessToken(), body: {} });
     assert.equal(again.data.clarity, 'done'); assert.equal(log.length, 6);
   } finally { extraFetch = null; }
+});
+
+// ---- 24/11: « Stats » and the artist's analysis (artist.js, spotify.js, stats.js) ---------------------------------------
+import { spotifyWeekly, spotifyResetCache, artistFigures } from '../../functions/_lib/spotify.js';
+const SP_ARTIST = '16DsE2FfUtuGnIBXcBjKuU', SP_REL = ['1AAAAAAAAAAAAAAAAAAAAA', '2BBBBBBBBBBBBBBBBBBBBB', '3CCCCCCCCCCCCCCCCCCCCC'];
+const SP_ENV = { APIFY_TOKEN: 'apify_api_test_0123456789', SPOTIFY_CLIENT_ID: 'cid', SPOTIFY_CLIENT_SECRET: 'csecret' };
+const dayIso = (t) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date(t));   // release days in France (25/11)
+// the answers of the Chef's test (docs/audit/test-apify-spotify-2026-11-24.md): 190 listeners, 58 followers, 0 = « < 1 000 »
+function spotifyFake(log, { apify = 200, spotify = 200, listeners = 190, now = Date.now() } = {}) {
+  const rel = [[SP_REL[0], 'cash only', dayIso(now - 40 * 864e5)], [SP_REL[1], 'backwoods', dayIso(now - 30 * 864e5)], [SP_REL[2], 'neva die', dayIso(now - 3 * 864e5)]];
+  return async (url, init = {}) => {
+    if (url === 'https://accounts.spotify.com/api/token') { log.push({ kind: 'sp_token', auth: init.headers.Authorization }); return spotify === 200 ? Response.json({ access_token: 'sp_tok', expires_in: 3600 }) : new Response('{}', { status: spotify }); }
+    if (url.startsWith('https://api.spotify.com/v1/artists/')) {
+      log.push({ kind: 'sp_albums', url, auth: init.headers.Authorization });
+      if (spotify !== 200) return new Response('{}', { status: spotify });
+      return Response.json({ items: rel.map(([id, name, d]) => ({ id, name, album_type: 'single', release_date: d, release_date_precision: 'day', total_tracks: 1 })).reverse(), next: null });
+    }
+    if (url.startsWith('https://api.apify.com/v2/acts/beatanalytics~spotify-play-count-scraper/run-sync-get-dataset-items')) {
+      const body = JSON.parse(init.body); log.push({ kind: 'apify', urls: body.urls.map((x) => x.url), auth: init.headers.Authorization, q: new URL(url).searchParams });
+      if (apify !== 200) return new Response('{"error":{}}', { status: apify });
+      return Response.json(body.urls.map(({ url: u }) => {
+        const id = u.split('/').pop();
+        if (u.includes('/artist/')) return { id, name: '99Sayso', followers: 58, monthlyListeners: listeners, worldRank: 0,
+          topCities: [{ city: 'Abidjan', country: 'CI', numberOfListeners: 14 }, { city: 'Paris', country: 'FR', numberOfListeners: 13 }] };
+        const r = rel.find((x) => x[0] === id);
+        return { id, name: r[1], type: 'single', releaseDate: r[2], tracks: [{ id: id.replace(/^./, 'T'), name: r[1], streamCount: r[1] === 'cash only' ? 2249 : 0 }] };
+      }));
+    }
+    return null;
+  };
+}
+const waitFor = async (fn, ms = 2000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await new Promise((r) => setTimeout(r, 20)); } return false; };
+
+test('stats 24/11: profile gets genreOther, TikTok and YouTube links (« @name »), same link checks', async () => {
+  const env = makeEnv(), a = await login(env, 'stats1@example.com');
+  let r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { genres: ['autre'], genreOther: '  beatmaker \u0007 et prod ', links: { tiktok: '@t.crazy', youtube: '@TCrazy-officiel' } } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.data.profile.genreOther, 'beatmaker et prod');
+  assert.equal(r.data.profile.links.tiktok, 'https://www.tiktok.com/@t.crazy'); assert.equal(r.data.profile.links.youtube, 'https://www.youtube.com/@TCrazy-officiel');
+  r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { tiktok: 'https://vm.tiktok.com/ZMabc/#x', youtube: 'youtu.be/abc' } } });
+  assert.equal(r.data.profile.links.tiktok, 'https://vm.tiktok.com/ZMabc/'); assert.equal(r.data.profile.links.youtube, 'https://youtu.be/abc');
+  for (const links of [{ tiktok: 'https://evil.example/@x' }, { tiktok: 'tcrazy' }, { youtube: 'https://www.tiktok.com/@x' }, { youtube: 'javascript:alert(1)' }]) {
+    r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links } });
+    assert.equal(r.status, 400, JSON.stringify(links)); assert.equal(r.data.error, 'bad_link');
+  }
+  r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { tiktok: '' }, genreOther: '' } });
+  assert.equal(r.data.profile.links.tiktok, ''); assert.equal(r.data.profile.genreOther, '');
+});
+
+test('stats 24/11: GET /api/stats — signed in only; what is missing said; a free account gets the summary, never the Pro part', async () => {
+  const env = makeEnv(), a = await login(env, 'stats2@example.com');
+  assert.equal((await call(env, 'GET', '/api/stats')).status, 401);
+  let r = await call(env, 'GET', '/api/stats', { cookie: a.cookie });
+  assert.equal(r.status, 200); assert.equal(r.data.ready, false); assert.equal(r.data.locked, true); assert.equal(r.data.pro, null);
+  await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { onPlatforms: true } });
+  r = await call(env, 'GET', '/api/stats', { cookie: a.cookie });
+  assert.deepEqual(r.data.missing, ['tiktok', 'spotify']); assert.equal(r.data.spotify.state, 'no_link');
+  assert.ok(r.data.summary.sentences.some((s) => s.includes('lien Spotify')) && r.data.summary.sentences.some((s) => s.includes('TikTok')));
+  // a song link, not the artist profile: said
+  await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: 'https://open.spotify.com/track/' + SP_REL[0], tiktok: '@stats2' } } });
+  r = await call(env, 'GET', '/api/stats?lang=en', { cookie: a.cookie });
+  assert.deepEqual(r.data.missing, []); assert.equal(r.data.spotify.state, 'not_artist_link');
+  assert.ok(r.data.summary.sentences[0].includes('artist profile'));
+  // no robot key: « off », and the figure the artist typed is used, said as his
+  await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: 'https://open.spotify.com/intl-fr/artist/' + SP_ARTIST + '?si=x' } } });
+  await call(env, 'PUT', '/api/artist/listeners', { cookie: a.cookie, body: { listeners: 150 } });
+  r = await call(env, 'GET', '/api/stats', { cookie: a.cookie });
+  assert.equal(r.data.spotify.state, 'off');
+  assert.deepEqual(r.data.summary.facts.listeners.source, 'artist');
+  assert.ok(r.data.summary.sentences[0].startsWith('Tu as 150 auditeurs mensuels sur Spotify (le chiffre que tu as donné)'), r.data.summary.sentences[0]);
+});
+
+test('stats 24/11: a new Spotify link → releases (official API) and figures (Apify) read at once; 0 plays shown as « < 1 000 »; Pro part for Pro', async () => {
+  spotifyResetCache();
+  const env = makeEnv(SP_ENV), log = []; extraFetch = spotifyFake(log);
+  try {
+    const a = await proUser(env, 'stats3@example.com', 'pro');
+    let r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { onPlatforms: true, links: { tiktok: '@sayso', spotify: 'https://open.spotify.com/artist/' + SP_ARTIST } } });
+    assert.equal(r.status, 200);
+    assert.ok(await waitFor(() => env.DB.raw.prepare('SELECT COUNT(*) AS n FROM spotify_track_counts').get().n === 3), JSON.stringify(log.map((x) => x.kind)));
+    // official API: client-credentials token, albums and singles, 10 at most a page, a market
+    assert.equal(log[0].auth, 'Basic ' + btoa('cid:csecret'));
+    const alb = log.find((x) => x.kind === 'sp_albums');
+    assert.ok(alb.url.includes('/artists/' + SP_ARTIST + '/albums?include_groups=album,single&market=FR&limit=10&offset=0')); assert.equal(alb.auth, 'Bearer sp_tok');
+    // robot: the artist alone (1 link), then the 3 releases; Bearer token, a cost cap, a short wait
+    const runs = log.filter((x) => x.kind === 'apify');
+    assert.deepEqual(runs.map((x) => x.urls.length), [1, 3]);
+    assert.equal(runs[0].urls[0], 'https://open.spotify.com/artist/' + SP_ARTIST); assert.equal(runs[0].auth, 'Bearer apify_api_test_0123456789');
+    assert.ok(Number(runs[0].q.get('maxTotalChargeUsd')) <= 0.05 && Number(runs[0].q.get('timeout')) <= 30);
+    r = await call(env, 'GET', '/api/stats', { cookie: a.cookie });
+    const s = r.data;
+    assert.equal(s.spotify.state, 'ok'); assert.equal(s.spotify.releasesState, 'ok'); assert.equal(s.locked, false); assert.equal(s.plan, 'pro');
+    assert.deepEqual(s.summary.facts.listeners.n, 190); assert.equal(s.summary.facts.followers, 58);
+    assert.equal(s.summary.facts.lastRelease.name, 'neva die'); assert.equal(s.summary.facts.lastRelease.daysAgo, 3);
+    assert.equal(s.summary.sentences.length, 3);
+    assert.ok(s.summary.sentences[0].startsWith('Tu as 190 auditeurs mensuels sur Spotify.'), s.summary.sentences[0]);
+    assert.ok(s.summary.sentences[1].includes('« neva die »') && s.summary.sentences[1].includes('il y a 3 jours'), s.summary.sentences[1]);
+    assert.ok(s.summary.sentences[2].includes('« cash only »') && s.summary.sentences[2].replace(/\u202f|\u00a0/g, ' ').includes('2 249') && s.summary.sentences[2].includes('écoutes'), s.summary.sentences[2]);
+    // the songs: 0 is « fewer than 1,000 », never 0
+    const songs = s.pro.songs;
+    assert.deepEqual(songs.map((x) => [x.name, x.streams, x.under1000]), [['cash only', 2249, false], ['backwoods', null, true], ['neva die', null, true]]);
+    assert.ok(!JSON.stringify(s).match(/"streams":0\b/));
+    assert.deepEqual(s.pro.weeks.map((w) => w.listeners), [190]); assert.equal(s.pro.cities[0].city, 'Abidjan');
+    assert.equal(s.pro.releases.length, 3); assert.equal(s.pro.rhythm.daysSinceLast, 3); assert.equal(s.pro.byMonth.length, 12);
+    // a free account with the same data would not get the Pro part
+    const f = await login(env, 'stats3b@example.com');
+    r = await call(env, 'GET', '/api/stats', { cookie: f.cookie });
+    assert.equal(r.data.pro, null); assert.equal(r.data.locked, true);
+    // the daily task the same week: nothing asked again (1 relevé a week, songs once a month)
+    const n = log.length;
+    await spotifyWeekly(env);
+    assert.equal(log.filter((x) => x.kind === 'apify').length, runs.length);
+    assert.ok(log.length === n);
+    // another artist link: the old figures go
+    await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: '' } } });
+    assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM spotify_snapshots').get().n, 0);
+    assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM spotify_releases').get().n, 0);
+    // gone with the account
+    await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: 'https://open.spotify.com/artist/' + SP_ARTIST } } });
+    assert.ok(await waitFor(() => env.DB.raw.prepare('SELECT COUNT(*) AS n FROM spotify_snapshots').get().n === 1));
+    assert.equal((await call(env, 'DELETE', '/api/account', { cookie: a.cookie, body: { confirm: true } })).status, 200);
+    for (const t of ['spotify_snapshots', 'spotify_releases', 'spotify_track_counts', 'spotify_sync']) assert.equal(env.DB.raw.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n, 0, t);
+  } finally { extraFetch = null; }
+});
+
+test('stats 25/11: « released N days ago » counts calendar days in France, the same in the morning and the evening', async () => {
+  const { statsFor, daysSince, parisDay } = await import('../../functions/_lib/stats.js');
+  // a song out on 22/11: on 25/11 it is « 3 days ago » at 08:00 and at 20:00 (Paris), also just after midnight
+  for (const [at, want] of [['2026-11-25T07:00:00Z', 3], ['2026-11-25T19:00:00Z', 3], ['2026-11-24T23:30:00Z', 3], ['2026-11-24T22:30:00Z', 2], ['2026-11-22T06:00:00Z', 0]])
+    assert.equal(daysSince('2026-11-22', Date.parse(at)), want, at);
+  assert.equal(parisDay(Date.parse('2026-11-24T23:30:00Z')), '2026-11-25');
+  const env = makeEnv(), a = await login(env, 'stats6@example.com');
+  env.DB.raw.prepare(`INSERT INTO spotify_releases (user_id, release_id, name, kind, release_date, date_precision, total_tracks, first_seen_at)
+    VALUES (?, ?, 'neva die', 'single', '2026-11-22', 'day', 1, 0)`).run(a.user.id, SP_REL[2]);
+  for (const at of ['2026-11-25T07:00:00Z', '2026-11-25T19:00:00Z']) {
+    const s = await statsFor(env, a.user, { now: Date.parse(at) });
+    assert.equal(s.summary.facts.lastRelease.daysAgo, 3, at);
+    assert.ok(s.summary.sentences.some((x) => x.includes('il y a 3 jours')), at + ' ' + s.summary.sentences.join(' | '));
+  }
+});
+
+test('stats 24/11: the weekly relevé fails → nothing overwritten, « not updated this week » said, owner alerted after 2 failures (once a day)', async () => {
+  spotifyResetCache();
+  const tg = [];
+  const env = makeEnv({ ...SP_ENV, TELEGRAM_BOT_TOKEN: TG_TOKEN }), log = [];
+  env.DB.raw.prepare("INSERT INTO admin_state (key, value, updated_at) VALUES ('telegram_chat', '424242', 0)").run();
+  const t0 = Date.now() - 7 * 864e5;
+  extraFetch = spotifyFake(log, { now: t0 });
+  try {
+    const a = await login(env, 'stats4@example.com');
+    await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { tiktok: '@x4', spotify: 'https://open.spotify.com/artist/' + SP_ARTIST } } });
+    await waitFor(() => env.DB.raw.prepare('SELECT COUNT(*) AS n FROM spotify_track_counts').get().n === 3);
+    // move last week's figures one week back (the snapshot was made « now »)
+    const { isoWeek } = await import('../../functions/_lib/artist.js');
+    env.DB.raw.prepare('UPDATE spotify_snapshots SET week = ?, fetched_at = ?').run(isoWeek(t0), t0);
+    // this week: the robot fails (2 days in a row)
+    extraFetch = async (u, i) => {
+      if (String(u).startsWith('https://api.telegram.org/')) { tg.push(JSON.parse(i.body).text); return Response.json({ ok: true, result: {} }); }
+      return spotifyFake(log, { apify: 500 })(u, i);
+    };
+    const H = 3600e3;
+    let r = await spotifyWeekly(env, Date.now() + 2 * H);
+    assert.equal(r.spotify, 'none', 'tried less than 20 h ago: not again');
+    r = await spotifyWeekly(env, Date.now() + 21 * H);
+    assert.equal(r.spotify, 'http_500'); assert.equal(r.failed, 1);
+    r = await call(env, 'GET', '/api/stats', { cookie: a.cookie });
+    assert.equal(r.data.spotify.state, 'stale');
+    assert.equal(r.data.summary.facts.listeners.n, 190, 'last week\'s real figure stays, not overwritten');
+    assert.equal(r.data.spotify.week, isoWeek(t0));
+    assert.equal(tg.length, 0, 'no alert after 1 failure');
+    await spotifyWeekly(env, Date.now() + 42 * H);   // the next day
+    assert.equal(tg.length, 1); assert.ok(tg[0].includes('relevé Spotify a raté 2 fois de suite'), tg[0]);
+    await spotifyWeekly(env, Date.now() + 63 * H);
+    assert.equal(tg.length, 1, 'once a day at most');
+    // an odd answer (no figure): refused the same way
+    assert.equal(artistFigures({ id: SP_ARTIST, name: 'x' }), null);
+    assert.equal(artistFigures({ monthlyListeners: '190' }), null);
+    // never estimated: a first relevé that fails → « failed », no figure
+    const b = await login(env, 'stats5@example.com');
+    await call(env, 'PUT', '/api/artist', { cookie: b.cookie, body: { links: { spotify: 'https://open.spotify.com/artist/' + 'Z'.repeat(22) } } });
+    await waitFor(() => env.DB.raw.prepare('SELECT artist_error FROM spotify_sync WHERE user_id = ?').get(b.user.id)?.artist_error);
+    r = await call(env, 'GET', '/api/stats', { cookie: b.cookie });
+    assert.equal(r.data.spotify.state, 'failed'); assert.equal(r.data.summary.facts.listeners, null);
+    assert.equal(r.data.summary.sentences[0], 'Tes chiffres Spotify n’ont pas pu être mis à jour cette semaine.');
+  } finally { extraFetch = null; }
+});
+
+// ---- 25/11: the AI assistants as a source, the visitors' language, the payments not paid (Paddle) -----------------------
+import { fakePaddleTransactions } from '../fixtures/paddle-abandoned-fake.mjs';
+test('sources 25/11: « ai:chatgpt » (and dots in ?ref= / utm) counted for visits, funnel, sign-up; one « ai » line with its detail', async () => {
+  const env = makeEnv(ADMIN_ENV), d = new Date().toISOString().slice(0, 10);
+  const n = (k) => (env.DB.raw.prepare('SELECT n FROM daily_counts WHERE day = ? AND name = ?').get(d, k) || {}).n || 0;
+  let i = 0;
+  for (const src of ['ai:chatgpt', 'ai:chatgpt', 'ai:perplexity', 'ref:chatgpt.com', 'ai:nope', 'ai']) {
+    const r = await call(env, 'POST', '/api/presence', { body: { vid: 'v_ai_' + String(i).padStart(18, 'x'), lang: 'en', src, ref: 'chatgpt.com' }, ip: '10.41.0.' + i++ });
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+  }
+  assert.equal(n('fs:visit:ai:chatgpt'), 2); assert.equal(n('fs:visit:ai:perplexity'), 1); assert.equal(n('fs:visit:ref:chatgpt.com'), 1);
+  assert.equal(n('fs:visit:ai'), 1); assert.equal(n('fs:visit:direct'), 1, 'an unknown assistant → direct, nothing made up');
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS c FROM visits WHERE source = 'chatgpt.com'").get().c, 6, 'the ref with a dot is kept');
+  await call(env, 'POST', '/api/event', { body: { name: 'checkout_open', src: 'ai:chatgpt' } });
+  assert.equal(n('fs:checkout_open:ai:chatgpt'), 1);
+  // the sign-up source
+  const u = await login(env, 'aisrc@example.com');
+  let r = await call(env, 'POST', '/api/account/source', { cookie: u.cookie, body: { source: 'ai:chatgpt' } });
+  assert.equal(r.data.saved, true);
+  const u2 = await login(env, 'aisrc2@example.com');
+  r = await call(env, 'POST', '/api/account/source', { cookie: u2.cookie, body: { source: 'utm:chatgpt.com' } });
+  assert.equal(r.data.saved, true);
+  r = await call(env, 'POST', '/api/account/source', { cookie: u2.cookie, body: { source: 'ai:evil' } });
+  assert.equal(r.status, 400);
+  // the dashboard: one « ai » line (2 ChatGPT + 1 Perplexity + 1 « ai » alone), its detail, never in « Autres »
+  const s = await adminCall(env, 'GET', '/api/admin/stats?days=7', { token: await accessToken() });
+  const fu = s.data.usage.funnel;
+  const ai = fu.bySource.find((x) => x.source === 'ai');
+  assert.equal(ai.visits, 4); assert.equal(ai.checkout, 1);
+  assert.deepEqual(ai.detail.map((x) => [x.source, x.visits]).sort(), [['ai:chatgpt', 2], ['ai:other', 1], ['ai:perplexity', 1]]);
+  assert.equal(ai.detail[0].source, 'ai:chatgpt', 'the biggest first');
+  assert.ok(!fu.bySource.some((x) => x.source.startsWith('ai:')));
+  assert.equal(s.data.recentUsers.find((x) => x.email === 'aisrc@example.com').source, 'ai:chatgpt');
+});
+
+test('sources 25/11: « Langue des visiteurs et des abonnés » — visits (5 min or more), accounts, first payments, subscribers, over 7 and 30 days', async () => {
+  const env = makeEnv(ADMIN_ENV), now = Date.now(), day = (k) => new Date(now - k * 864e5).toISOString().slice(0, 10);
+  const v = env.DB.raw.prepare('INSERT INTO visits (day, vid, first_at, last_at, lang) VALUES (?, ?, ?, ?, ?)');
+  v.run(day(0), 'a1', now, now + 600e3, 'en'); v.run(day(1), 'a2', now, now + 10e3, 'en'); v.run(day(2), 'a3', now, now + 400e3, 'fr'); v.run(day(20), 'a4', now, now, 'fr');
+  const a = await proUser(env, 'langen@example.com', 'pro');
+  env.DB.raw.prepare("UPDATE users SET lang = 'en' WHERE id = ?").run(a.user.id);
+  env.DB.raw.prepare("INSERT INTO payments (id, env, user_id, origin, currency, total, billed_at, created_at) VALUES ('t1', 'sandbox', ?, 'web', 'USD', 799, ?, ?)").run(a.user.id, now - 864e5, now - 864e5);
+  const r = await adminCall(env, 'GET', '/api/admin/languages', { token: await accessToken() });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.deepEqual(r.data.d7.visits, { en: 2, fr: 1 }); assert.deepEqual(r.data.d7.visits5, { en: 1, fr: 1 });
+  assert.deepEqual(r.data.d30.visits, { en: 2, fr: 2 });
+  assert.equal(r.data.d7.payments.en, 1); assert.equal(r.data.subscribers.en, 1);
+  assert.equal((await adminCall(env, 'GET', '/api/admin/languages')).status, 403);
+});
+
+test('payments 25/11: « Paiements abandonnés » read at Paddle (read-only): plan, trial, currency, country, how far, Paddle\'s reason; no person', async () => {
+  const env = makeEnv({ ...ADMIN_ENV, PADDLE_API_KEY: 'pdl_test_key', PADDLE_PRICE_PRO_MONTH: 'pri_pro_m', PADDLE_PRICE_PRO_YEAR: 'pri_pro_y', PADDLE_PRICE_PRO_MONTH_TRIAL: 'pri_pro_m_t', PADDLE_PRICE_PRO_OFFER1: 'pri_of1', PADDLE_PRICE_CREATOR_MONTH: 'pri_cr_m' });
+  const log = []; extraFetch = fakePaddleTransactions(Date.now(), log);
+  try {
+    let r = await adminCall(env, 'GET', '/api/admin/paddle/abandoned?days=7', { token: await accessToken() });
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    const d = r.data;
+    assert.equal(d.state, 'ok'); assert.equal(d.notPaid, 4); assert.equal(d.paid, 1);
+    assert.deepEqual(d.byStage, { price: 2, try: 2 });
+    assert.deepEqual(d.byKind, { trial: 2, normal: 1, offer1: 1 });
+    assert.deepEqual(d.byError, { authentication_failed: 1 });
+    assert.deepEqual(d.byCurrency, { USD: 2, EUR: 2 }); assert.deepEqual(d.byCountry, { US: 2, FR: 2 });
+    const of = d.rows.find((x) => x.kind === 'offer1');
+    assert.deepEqual([of.total, of.tax, of.currency, of.payments[0].method], [100, 17, 'EUR', 'apple_pay']);
+    const txt = JSON.stringify(d);
+    assert.ok(!/someone@example\.com|txn_|ctm_|add_|4242/.test(txt), 'no e-mail, no Paddle id, no card number');
+    // read-only, the transactions of the web checkout of the period, with the address
+    const q = new URL(log[0].url).searchParams;
+    assert.equal(log[0].auth, 'Bearer pdl_test_key'); assert.equal(q.get('origin'), 'web'); assert.equal(q.get('include'), 'address');
+    assert.ok(Math.abs(Date.parse(q.get('created_at[GTE]')) - (Date.now() - 7 * 864e5)) < 60e3);
+    r = await adminCall(env, 'GET', '/api/admin/paddle/abandoned?days=30', { token: await accessToken() });
+    assert.equal(r.data.notPaid, 6); assert.equal(r.data.byError.declined, 1);
+    // no key: said, no error
+    r = await adminCall(makeEnv({ ...ADMIN_ENV, PADDLE_API_KEY: '' }), 'GET', '/api/admin/paddle/abandoned', { token: await accessToken() });
+    assert.deepEqual(r.data, { state: 'off' });
+    assert.equal((await adminCall(env, 'GET', '/api/admin/paddle/abandoned')).status, 403);
+  } finally { extraFetch = null; }
+});
+
+// ---- 25/11: the first paid test (« Test payant »), the source of a payment, TikTok's « Purchase » --------------------------
+test('paid test 25/11: a payment keeps the link it came from (?ref=ttads); « Test payant » gives exports, subscribers, cost per export and per subscriber', async () => {
+  const env = makeEnv(ADMIN_ENV), token = await accessToken(), d = new Date().toISOString().slice(0, 10);
+  // the owner adds the links; a code that looks like a platform is refused with a clear message
+  let r = await adminCall(env, 'POST', '/api/admin/paid-tests', { token, body: { ref: 'ttads', label: 'Pubs TikTok US', spent: '42,50' } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  r = await adminCall(env, 'POST', '/api/admin/paid-tests', { token, body: { ref: 'igor', label: '@igor' } });
+  assert.equal(r.status, 400); assert.equal(r.data.error, 'ref_like_platform'); assert.ok(r.data.message.includes('inf-igor'));
+  for (const bad of [{ ref: 'a' }, { ref: 'ok-ref', spent: '-3' }, { ref: 'ok-ref', startedOn: '25/11/2026' }]) assert.equal((await adminCall(env, 'POST', '/api/admin/paid-tests', { token, body: bad })).status, 400, JSON.stringify(bad));
+  await adminCall(env, 'POST', '/api/admin/paid-tests', { token, body: { ref: '?ref=inf-lilbeat', label: '@lilbeat', spent: 30 } });
+  // visits and exports from the links (the page sends src « ref:ttads »)
+  let i = 0;
+  for (const [src, n] of [['ref:ttads', 5], ['ref:inf-lilbeat', 2]]) for (let k = 0; k < n; k++)
+    await call(env, 'POST', '/api/presence', { body: { vid: 'v_pt_' + String(i).padStart(18, 'x'), lang: 'en', src }, ip: '10.42.0.' + i++ });
+  for (let k = 0; k < 3; k++) await call(env, 'POST', '/api/event', { body: { name: 'export_ok', src: 'ref:ttads' }, ip: '10.43.0.' + k });
+  await call(env, 'POST', '/api/event', { body: { name: 'checkout_open', src: 'ref:ttads' }, ip: '10.43.1.1' });
+  // 2 payments: one with its source (customData.src), one whose account signed up from the link (signup_source)
+  const a = await login(env, 'pt1@example.com'), b = await login(env, 'pt2@example.com');
+  env.DB.raw.prepare("UPDATE users SET signup_source = 'ref:ttads' WHERE id = ?").run(b.user.id);
+  const tx = (id, user, sub, total, src) => subEvent('transaction.completed', { id, status: 'completed', customer_id: 'ctm_pt', subscription_id: sub, origin: 'web',
+    billed_at: new Date().toISOString(), currency_code: 'USD', custom_data: { user_id: user, ...(src ? { src } : {}) }, items: [{ price: { id: 'pri_pro_m' } }],
+    details: { totals: { total: String(total), tax: '0', grand_total: String(total), currency_code: 'USD' } } });
+  await webhook(env, tx('txn_pt1', a.user.id, 'sub_pt1', 799, 'ref:ttads'));
+  await webhook(env, tx('txn_pt2', b.user.id, 'sub_pt2', 799, null));
+  await webhook(env, tx('txn_pt3', a.user.id, 'sub_pt3', 0, 'ref:ttads'));          // a free trial
+  await webhook(env, tx('txn_pt4', a.user.id, 'sub_pt4', 799, '<script>'));         // a source that is not one: ignored
+  assert.equal(env.DB.raw.prepare("SELECT source FROM payments WHERE id = 'txn_pt1'").get().source, 'ref:ttads');
+  assert.equal(env.DB.raw.prepare("SELECT source FROM payments WHERE id = 'txn_pt4'").get().source, null);
+  r = await adminCall(env, 'GET', '/api/admin/paid-tests', { token });
+  const t = r.data.rows.find((x) => x.ref === 'ttads'), l = r.data.rows.find((x) => x.ref === 'inf-lilbeat');
+  assert.deepEqual([t.visits, t.exports, t.checkouts, t.trials, t.subscribers, t.revenue.USD, t.spentCents], [5, 3, 1, 1, 2, 1598, 4250]);
+  assert.equal(t.costPerExportCents, 1417); assert.equal(t.costPerSubscriberCents, 2125);
+  assert.deepEqual([l.visits, l.exports, l.subscribers, l.costPerSubscriberCents, l.costPerExportCents], [2, 0, 0, null, null]);
+  assert.equal(r.data.spentCents, 7250); assert.equal(r.data.overBudget, false); assert.equal(r.data.budgetCents, 15000);
+  assert.equal(t.startedOn, d);
+  // over the 150 € budget: said
+  r = await adminCall(env, 'POST', '/api/admin/paid-tests', { token, body: { ref: 'ttads', spent: 130 } });
+  assert.equal(r.data.overBudget, true); assert.equal(r.data.rows.find((x) => x.ref === 'ttads').label, 'Pubs TikTok US', 'the name stays');
+  // removed
+  r = await adminCall(env, 'POST', '/api/admin/paid-tests', { token, body: { ref: 'inf-lilbeat', remove: true } });
+  assert.deepEqual(r.data.rows.map((x) => x.ref), ['ttads']);
+  // owner only, and the write needs the JSON CSRF rule like the other admin writes
+  assert.equal((await adminCall(env, 'GET', '/api/admin/paid-tests')).status, 403);
+});
+
+// ---- 26/11: « Essais Pro » — exports and app openings per account and day, the 3 figures ---------------------------------
+import { seedTrials } from '../fixtures/trials-seed.mjs';
+import { trialStats } from '../../functions/_lib/trialstats.js';
+test('trials 26/11: a signed-in account\'s videos (with / without watermark) and app openings are counted per day; gone with the account', async () => {
+  const env = makeEnv(), a = await login(env, 'udc@example.com'), d = new Date().toISOString().slice(0, 10);
+  const get = (name) => env.DB.raw.prepare('SELECT n, first_at, last_at FROM user_day_counts WHERE user_id = ? AND day = ? AND name = ?').get(a.user.id, d, name);
+  await call(env, 'GET', '/api/me', { cookie: a.cookie }); await call(env, 'GET', '/api/me', { cookie: a.cookie });
+  assert.equal(get('open').n, 2);
+  // free account: a video with the watermark; the page says wm: true or nothing
+  await call(env, 'POST', '/api/event', { cookie: a.cookie, body: { name: 'export_ok', vid: 'v_' + 'u'.repeat(20) } });
+  await call(env, 'POST', '/api/event', { cookie: a.cookie, body: { name: 'export_ok', vid: 'v_' + 'u'.repeat(20), wm: true } });
+  assert.equal(get('export_ok').n, 2); assert.equal(get('export_nowm'), undefined);
+  // the page says it had no watermark
+  await call(env, 'POST', '/api/event', { cookie: a.cookie, body: { name: 'export_ok', vid: 'v_' + 'u'.repeat(20), wm: false } });
+  assert.equal(get('export_nowm').n, 1);
+  // a Pro account (the trial): without the watermark even if the page says nothing
+  const p = await proUser(env, 'udc-pro@example.com', 'pro');
+  await call(env, 'POST', '/api/event', { cookie: p.cookie, body: { name: 'export_ok', vid: 'v_' + 'p'.repeat(20) } });
+  assert.equal(env.DB.raw.prepare("SELECT n FROM user_day_counts WHERE user_id = ? AND name = 'export_nowm'").get(p.user.id).n, 1);
+  // signed out: nothing per account; another event: nothing
+  await call(env, 'POST', '/api/event', { body: { name: 'export_ok', vid: 'v_' + 'z'.repeat(20) } });
+  await call(env, 'POST', '/api/event', { cookie: a.cookie, body: { name: 'plans_open' } });
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS c FROM user_day_counts WHERE name LIKE 'export%'").get().c, 4);   // 2 accounts × (export_ok, export_nowm); nothing for the signed-out one
+  // nothing but counters: the table has no other column
+  assert.deepEqual(env.DB.raw.prepare('PRAGMA table_info(user_day_counts)').all().map((c) => c.name), ['user_id', 'day', 'name', 'n', 'first_at', 'last_at']);
+  assert.equal((await call(env, 'DELETE', '/api/account', { cookie: a.cookie, body: { confirm: true } })).status, 200);
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS c FROM user_day_counts WHERE user_id = ?').get(a.user.id).c, 0);
+});
+
+test('trials 26/11: « Essais Pro » — activation J1, conversion at the end (and 2nd month), active during the trial, trials running', async () => {
+  const env = makeEnv(ADMIN_ENV), now = Date.now();
+  seedTrials(env.DB.raw, now, 'sandbox');
+  const r = await adminCall(env, 'GET', '/api/admin/trials', { token: await accessToken() });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const { d7, d30, now: n, running, weeks } = r.data;
+  // 7 days: 5 running trials + 1 ended 6.4… (the seed: 0.3, 2.2, 3.5, 5.1, 6.4 days ago)
+  assert.equal(d7.started, 5);
+  assert.deepEqual([d7.activation.measured, d7.activation.nowm, d7.activation.any], [4, 2, 3], JSON.stringify(d7.activation));   // the 0.3-day one: not measured yet
+  assert.equal(d7.activation.nowmPct, 50);
+  // 30 days: ended 9, 10, 12, 13, 20, 24 days ago → paid 3, canceled 2, failed 1 (ended in the period)
+  assert.deepEqual([d30.conversion.ended, d30.conversion.paid, d30.conversion.canceled, d30.conversion.failed], [6, 3, 2, 1], JSON.stringify(d30.conversion));
+  assert.equal(d30.conversion.paidPct, 50);
+  // 2nd month: the 45 and 50 days ago (paid) are measurable; 1 paid twice
+  assert.deepEqual([d30.conversion.month2.measured, d30.conversion.month2.still], [2, 1]);
+  assert.equal(n.running, 5); assert.ok(n.active3 >= 3 && n.active3 <= 5, String(n.active3));
+  assert.deepEqual(running.map((t) => t.day), [1, 3, 4, 6, 7]);
+  assert.equal(running[3].canceled, true);
+  assert.deepEqual(running.map((t) => t.source), [null, 'ai:chatgpt', 'ref:ttads', null, 'tiktok']);
+  assert.ok(running.every((t) => /^t•••@demo\.stalak$/.test(t.email)), 'e-mails masked');
+  assert.ok(d30.usage.twoDays >= 1 && d30.usage.exportsAvg > 0);
+  assert.ok(weeks.length >= 3 && weeks[0].started >= 1);
+  assert.equal((await adminCall(env, 'GET', '/api/admin/trials')).status, 403);
+  // the J1 figure: a video without watermark in the 24 h, not after
+  const e2 = makeEnv(), t0 = now - 3 * 864e5, db = e2.DB.raw;
+  db.prepare("INSERT INTO users (id, email, created_at) VALUES ('u1', 'a@x.io', 0), ('u2', 'b@x.io', 0)").run();
+  db.prepare("INSERT INTO subscriptions (id, user_id, customer_id, status, env, trial_started_at, trial_ends_at, updated_at, last_event_at) VALUES ('s1', 'u1', 'c', 'trialing', 'sandbox', ?, ?, 0, 0), ('s2', 'u2', 'c', 'trialing', 'sandbox', ?, ?, 0, 0)").run(t0, t0 + 7 * 864e5, t0, t0 + 7 * 864e5);
+  const ins = db.prepare('INSERT INTO user_day_counts (user_id, day, name, n, first_at, last_at) VALUES (?, ?, ?, 1, ?, ?)'), dd = (t) => new Date(t).toISOString().slice(0, 10);
+  ins.run('u1', dd(t0 + 23 * 3600e3), 'export_nowm', t0 + 23 * 3600e3, t0 + 23 * 3600e3);
+  ins.run('u2', dd(t0 + 25 * 3600e3), 'export_nowm', t0 + 25 * 3600e3, t0 + 25 * 3600e3);
+  const s2 = await trialStats(e2, now);
+  assert.deepEqual([s2.d7.activation.measured, s2.d7.activation.nowm], [2, 1]);
+});
+
+// ---- 26/11: « le wow en moins d'une minute » — steps, time to the wow, « Comment tu as connu Stalak ? », the reminder ----
+import { stepsStats, projectNudges, nudgeStopLink, TIPS_CONSENT } from '../../functions/_lib/activation.js';
+import { seedActivation } from '../fixtures/activation-seed.mjs';
+const UA = { ios: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', android: 'Mozilla/5.0 (Linux; Android 15)', desktop: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)' };
+test('activation 26/11: the editor steps are counted once per visit and per device; the seconds to the wow; nothing about the person', async () => {
+  const env = makeEnv(ADMIN_ENV), vA = 'v_' + 'a'.repeat(20), vB = 'v_' + 'b'.repeat(20), d = new Date().toISOString().slice(0, 10);
+  const ev = (body, dev) => call(env, 'POST', '/api/event', { body, headers: { 'User-Agent': UA[dev] } });
+  for (const n of ['step_song', 'step_passage', 'step_take1']) assert.equal((await ev({ name: n, vid: vA }, 'ios')).status, 200);
+  let r = await ev({ name: 'step_song', vid: vA }, 'ios');
+  assert.equal(r.data.again, true, 'the same step twice in a visit counts once');
+  await ev({ name: 'step_song', vid: vB }, 'desktop');
+  await ev({ name: 'step_preview', vid: vA, ms: 47_400 }, 'ios');
+  await ev({ name: 'step_preview', vid: vA, ms: 10_000 }, 'ios');           // again: neither counted nor timed
+  await ev({ name: 'step_preview', vid: vB, ms: 9e9 }, 'desktop');           // absurd time: counted, not timed
+  await ev({ name: 'step_bogus', vid: vA }, 'ios');
+  const n = (name) => (env.DB.raw.prepare('SELECT n FROM daily_counts WHERE day = ? AND name = ?').get(d, name) || {}).n || 0;
+  assert.deepEqual([n('st:step_song:ios'), n('st:step_song:desktop'), n('st:step_preview:ios'), n('st:step_preview:desktop')], [1, 1, 1, 1]);
+  assert.deepEqual(env.DB.raw.prepare('SELECT device, secs FROM wow_times').all().map((x) => ({ ...x })), [{ device: 'ios', secs: 47 }]);
+  assert.deepEqual(env.DB.raw.prepare('PRAGMA table_info(step_visits)').all().map((c) => c.name), ['day', 'vid', 'step']);
+  // a signed-in account's takes: counted on the account (for the reminder), the steps stay anonymous
+  const a = await login(env, 'takes@example.com');
+  await call(env, 'POST', '/api/event', { cookie: a.cookie, body: { name: 'step_take1', vid: 'v_' + 'c'.repeat(20) } });
+  await call(env, 'POST', '/api/event', { cookie: a.cookie, body: { name: 'step_take3', vid: 'v_' + 'c'.repeat(20) } });
+  assert.deepEqual(env.DB.raw.prepare('SELECT name FROM user_day_counts WHERE user_id = ? ORDER BY name').all(a.user.id).map((x) => x.name).filter((x) => x.startsWith('takes')), ['takes', 'takes3']);
+  // dashboard: 7 / 30 days, per device; the step that loses the most; the median
+  const tok = await accessToken();
+  r = await adminCall(env, 'GET', '/api/admin/steps?days=7&device=ios', { token: tok });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.data.device, 'ios'); assert.equal(r.data.steps[0].step, 'visit');
+  assert.deepEqual(r.data.steps.map((s) => s.step).slice(1), ['step_song', 'step_passage', 'step_take1', 'step_take3', 'step_preview', 'step_lyrics', 'step_export_start', 'step_export_ok']);
+  assert.equal(r.data.wow.median, 47);
+  assert.equal((await adminCall(env, 'GET', '/api/admin/steps')).status, 403);
+  // made-up figures: percentages from the step before (exports from the preview), the worst step, quartiles
+  const e2 = makeEnv(), now = Date.now(), db = e2.DB.raw;
+  const vi = db.prepare('INSERT INTO visits (day, vid, first_at, last_at, device) VALUES (?, ?, ?, ?, ?)');
+  for (let i = 0; i < 100; i++) vi.run(d, 'v' + i, now, now, i < 60 ? 'ios' : 'desktop');
+  const b = db.prepare('INSERT INTO daily_counts (day, name, n) VALUES (?, ?, ?)');
+  for (const [s, k] of [['step_song', 50], ['step_passage', 40], ['step_take1', 10], ['step_take3', 8], ['step_preview', 8], ['step_lyrics', 2], ['step_export_start', 6], ['step_export_ok', 6]]) b.run(d, 'st:' + s + ':ios', k);
+  const wt = db.prepare("INSERT INTO wow_times (day, device, secs) VALUES (?, 'ios', ?)");
+  for (const s of [30, 40, 50, 70, 200]) wt.run(d, s);
+  const s7 = await stepsStats(e2, 7, 'ios', now);
+  assert.equal(s7.steps[0].n, 60);
+  const by = Object.fromEntries(s7.steps.map((s) => [s.step, s]));
+  assert.equal(by.step_take1.fromPrev, 25); assert.equal(by.step_take1.worst, true);
+  assert.equal(by.step_export_start.fromPrev, 75, 'compared with « montage vu », not with the optional lyrics');
+  assert.equal(by.step_lyrics.optional, true); assert.ok(!by.step_lyrics.worst);
+  assert.deepEqual(s7.wow, { count: 5, median: 50, p25: 40, p75: 70, under60: 3 });
+  assert.equal((await stepsStats(e2, 7, 'android', now)).steps[0].n, 0);
+  assert.equal((await stepsStats(e2, 30, 'all', now)).steps[0].n, 100);
+  // demo seed: shape only
+  const e3 = makeEnv(); seedActivation(e3.DB.raw); assert.ok((await stepsStats(e3, 30, 'all')).steps.length === 9);
+});
+
+test('activation 26/11: « Comment tu as connu Stalak ? » — once per account, 8 answers or « skip », « Other » text cleaned; card and « Derniers inscrits »', async () => {
+  const env = makeEnv(ADMIN_ENV), a = await login(env, 'heard@example.com');
+  let me = await call(env, 'GET', '/api/me', { cookie: a.cookie });
+  assert.equal(me.data.user.heardAsked, false);
+  assert.equal((await call(env, 'POST', '/api/account/heard', { body: { answer: 'chatgpt' } })).status, 401);
+  let r = await call(env, 'POST', '/api/account/heard', { cookie: a.cookie, body: { answer: 'myspace' } });
+  assert.equal(r.status, 400); assert.equal(r.data.error, 'bad_answer');
+  r = await call(env, 'POST', '/api/account/heard', { cookie: a.cookie, body: { answer: 'Other', text: '  <b>Un  pote</b> sur\nReddit ' + 'x'.repeat(80) } });
+  assert.equal(r.status, 200); assert.equal(r.data.saved, true);
+  const row = env.DB.raw.prepare('SELECT heard_from, heard_text, heard_at FROM users WHERE id = ?').get(a.user.id);
+  assert.equal(row.heard_from, 'other'); assert.ok(row.heard_text.length <= 60 && !/[<>\n]/.test(row.heard_text), row.heard_text);
+  assert.match(row.heard_text, /^b Un pote \/?b sur Reddit x/);
+  // a 2nd answer changes nothing
+  r = await call(env, 'POST', '/api/account/heard', { cookie: a.cookie, body: { answer: 'tiktok' } });
+  assert.equal(r.data.saved, false);
+  me = await call(env, 'GET', '/api/me', { cookie: a.cookie });
+  assert.equal(me.data.user.heardAsked, true);
+  // skip: never asked again, no answer; the text only goes with « Other »
+  const b = await login(env, 'heard2@example.com');
+  await call(env, 'POST', '/api/account/heard', { cookie: b.cookie, body: { answer: 'skip', text: 'ignored' } });
+  assert.deepEqual({ ...env.DB.raw.prepare('SELECT heard_from, heard_text FROM users WHERE id = ?').get(b.user.id) }, { heard_from: 'skip', heard_text: null });
+  const c = await login(env, 'heard3@example.com');
+  await call(env, 'POST', '/api/account/heard', { cookie: c.cookie, body: { answer: 'chatgpt', text: 'ignored too' } });
+  // dashboard
+  const tok = await accessToken();
+  r = await adminCall(env, 'GET', '/api/admin/heard', { token: tok });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.deepEqual(r.data.d7.rows.map((x) => [x.answer, x.accounts]).sort(), [['chatgpt', 1], ['other', 1], ['skip', 1]]);
+  assert.equal(r.data.d30.newAccounts, 3); assert.equal(r.data.d30.notAnswered, 0);
+  assert.equal(r.data.otherTexts.length, 1);
+  const st = await adminCall(env, 'GET', '/api/admin/stats?days=7', { token: tok });
+  const ru = st.data.recentUsers.find((x) => x.email === 'heard@example.com');
+  assert.equal(ru.heard, 'other'); assert.match(ru.heardText, /Reddit/);
+  assert.equal((await adminCall(env, 'GET', '/api/admin/heard')).status, 403);
+});
+
+test('activation 26/11: the reminder of an unfinished project — consent only, 24 h after the takes, no video since, once; unsubscribe signed', async () => {
+  const SECRET = 'n'.repeat(48), env = makeEnv({ ...ADMIN_ENV, AUTH_SECRET: SECRET, NUDGE_EMAIL: '1' }), db = env.DB.raw, now = Date.now(), H = 3600e3;
+  const takes = (id, at, three = false) => {
+    const day = new Date(at).toISOString().slice(0, 10);
+    db.prepare('INSERT INTO user_day_counts (user_id, day, name, n, first_at, last_at) VALUES (?, ?, ?, 1, ?, ?)').run(id, day, 'takes', at, at);
+    if (three) db.prepare('INSERT INTO user_day_counts (user_id, day, name, n, first_at, last_at) VALUES (?, ?, ?, 1, ?, ?)').run(id, day, 'takes3', at, at);
+  };
+  const ok = await login(env, 'nudge-ok@example.com', 'fr'), no = await login(env, 'nudge-no@example.com'), soon = await login(env, 'nudge-soon@example.com');
+  const done = await login(env, 'nudge-done@example.com'), optin = await login(env, 'nudge-optin@example.com', 'en'), old = await login(env, 'nudge-old@example.com');
+  // consent: the box (never ticked beforehand) or a confirmed « tips » e-mail of before
+  let r = await call(env, 'PUT', '/api/account/emails', { cookie: ok.cookie, body: { tips: 'yes' } });
+  assert.equal(r.status, 400);
+  for (const u of [ok, soon, done, old]) assert.equal((await call(env, 'PUT', '/api/account/emails', { cookie: u.cookie, body: { tips: true, lang: 'fr' } })).status, 200);
+  assert.equal(db.prepare('SELECT email_tips_text FROM users WHERE id = ?').get(ok.user.id).email_tips_text, TIPS_CONSENT + ':fr');
+  db.prepare("INSERT INTO email_optins (id, email, lang, consent, token_hash, created_at, confirmed_at) VALUES ('o1', 'nudge-optin@example.com', 'en', 'v1', 'h', 0, 1)").run();
+  takes(ok.user.id, now - 30 * H, true); takes(no.user.id, now - 30 * H); takes(soon.user.id, now - 5 * H);
+  takes(done.user.id, now - 30 * H); takes(optin.user.id, now - 26 * H); takes(old.user.id, now - 80 * H);
+  const dd = new Date(now - 29 * H).toISOString().slice(0, 10);
+  db.prepare("INSERT INTO user_day_counts (user_id, day, name, n, first_at, last_at) VALUES (?, ?, 'export_ok', 1, ?, ?)").run(done.user.id, dd, now - 29 * H, now - 29 * H);
+  // off until the owner turns it on
+  assert.deepEqual(await projectNudges({ ...env, NUDGE_EMAIL: undefined }, now), { nudged: 'off' });
+  const before = outbound.length;
+  r = await projectNudges(env, now);
+  assert.equal(r.nudged, 2, JSON.stringify(r));
+  const mails = outbound.slice(before).filter((o) => o.url === 'https://api.resend.com/emails');
+  assert.deepEqual(mails.map((m) => m.body.to[0]).sort(), ['nudge-ok@example.com', 'nudge-optin@example.com']);
+  const m = mails.find((x) => x.body.to[0] === 'nudge-ok@example.com');
+  assert.match(m.body.subject, /3 prises/); assert.match(m.body.text, /\?resume=1&utm_source=email&utm_medium=email&utm_campaign=relance-projet/);
+  const stop = await nudgeStopLink(env, ok.user.id);
+  assert.equal(m.body.headers['List-Unsubscribe'], '<' + stop + '>'); assert.equal(m.body.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
+  assert.ok(m.body.text.includes(stop));
+  // once only
+  assert.equal((await projectNudges(env, now + H)).nudged, 0);
+  // Resend down: not marked, tried the next day
+  const e2 = makeEnv({ AUTH_SECRET: SECRET, NUDGE_EMAIL: '1' }), x = await login(e2, 'nudge-down@example.com');
+  await call(e2, 'PUT', '/api/account/emails', { cookie: x.cookie, body: { tips: true } });
+  e2.DB.raw.prepare('INSERT INTO user_day_counts (user_id, day, name, n, first_at, last_at) VALUES (?, ?, ?, 1, ?, ?)').run(x.user.id, new Date(now - 30 * H).toISOString().slice(0, 10), 'takes', now - 30 * H, now - 30 * H);
+  extraFetch = (url) => (url === 'https://api.resend.com/emails' ? new Response('down', { status: 500 }) : null);
+  try { assert.equal((await projectNudges(e2, now)).nudged, 0); } finally { extraFetch = null; }
+  assert.equal(e2.DB.raw.prepare('SELECT nudged_at FROM users WHERE id = ?').get(x.user.id).nudged_at, null);
+  // unsubscribe: the page asks (a mail scanner changes nothing), the button / one-click POST stops; a wrong signature does nothing
+  const path = stop.replace(ORIGIN, '');
+  let g = await call(env, 'GET', path, {});
+  assert.equal(g.status, 200); assert.match(g.data, /Me désinscrire/); assert.match(g.headers.get('Content-Security-Policy'), /default-src 'none'/);
+  assert.equal(db.prepare('SELECT email_tips FROM users WHERE id = ?').get(ok.user.id).email_tips, 1);
+  g = await call(env, 'POST', path.replace(/t=[0-9a-f]{40}/, 't=' + '0'.repeat(40)), { origin: null, ct: 'application/x-www-form-urlencoded', raw: 'List-Unsubscribe=One-Click' });
+  assert.match(g.data, /no longer works|ne marche plus/i);
+  assert.equal(db.prepare('SELECT email_tips FROM users WHERE id = ?').get(ok.user.id).email_tips, 1);
+  g = await call(env, 'POST', path, { origin: null, ct: 'application/x-www-form-urlencoded', raw: 'List-Unsubscribe=One-Click' });
+  assert.equal(g.status, 200); assert.match(g.data, /C’est fait/);
+  assert.equal(db.prepare('SELECT email_tips FROM users WHERE id = ?').get(ok.user.id).email_tips, 0);
+  // no secret: no link (the task fails rather than send an e-mail one cannot leave)
+  await assert.rejects(nudgeStopLink({ ...env, AUTH_SECRET: '' }, ok.user.id));
+  // the account and /api/me tell the choice
+  const me = await call(env, 'GET', '/api/me', { cookie: soon.cookie });
+  assert.equal(me.data.user.emailTips, true);
+});
+
+test('activation 26/11: the buttons of the « tips » e-mail pages (plain HTML forms) are accepted again; another site still refused', async () => {
+  const env = makeEnv({ RESEND_API_KEY: 're_test' }), before = outbound.length;
+  await call(env, 'POST', '/api/optin', { body: { email: 'form@example.com', consent: true, lang: 'fr' } });
+  const mail = outbound.slice(before).find((o) => o.url === 'https://api.resend.com/emails');
+  const token = /optin\/confirm\?t=([0-9a-f]{48})/.exec(mail.body.text)[1];
+  let g = await call(env, 'POST', '/api/optin/confirm?t=' + token, { ct: 'application/x-www-form-urlencoded', raw: '' });
+  assert.equal(g.status, 200, String(g.data).slice(0, 200)); assert.match(g.data, /C’est confirmé/);
+  g = await call(env, 'POST', '/api/optin/stop?t=' + token, { ct: 'application/x-www-form-urlencoded', raw: '', origin: 'https://evil.example' });
+  assert.equal(g.status, 403);
+  g = await call(env, 'POST', '/api/optin/stop?t=' + token, { ct: 'text/plain', raw: '' });
+  assert.equal(g.status, 415);
 });
 
 // ---- runner --------------------------------------------------------------------------

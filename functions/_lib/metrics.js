@@ -17,7 +17,14 @@ export const METRICS = ['help_q', 'help_fail', 'cloud_save', 'ticket', 'ticket_m
 export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry', 'export_saved', 'export_refused', 'clip_ask', 'pro_offer', 'ad_offer', 'ad_shown', 'ad_ok', 'plans_open', 'checkout_open',
   'checkout_close', 'checkout_done',   // 7/11: the payment window closed without buying ({stage}), or paid
   'clip_open',    // audit of 13/11: the Clip mode opened (App sends it once per page, when the person chooses Clip)
-  'consent_yes', 'consent_no'];   // 23/11: the cookie banner answered (consent.js): « Accepter » / « Refuser », nothing else
+  'consent_yes', 'consent_no',   // 23/11: the cookie banner answered (consent.js): « Accepter » / « Refuser », nothing else
+  // 26/11 (« le wow en moins d'une minute », docs/handoff/chef-activation-rapide.md n°5-6): the steps of the editor, each once per
+  // visit (vid); step_preview = the « wow » (1st preview of the edit), with the seconds since the arrival ({ms})
+  'step_song', 'step_passage', 'step_take1', 'step_take3', 'step_preview', 'step_lyrics', 'step_export_start', 'step_export_ok'];
+export const STEPS = ['step_song', 'step_passage', 'step_take1', 'step_take3', 'step_preview', 'step_lyrics', 'step_export_start', 'step_export_ok'];
+export const DEVICES = ['ios', 'android', 'desktop'];
+// the time from the arrival to step_preview (cat), a bucket only (app/activation-rapide); the exact seconds go in wow_times ({ms})
+export const STEP_TOOK = ['s30', 's60', 's120', 's300', 'slong'];
 // why an export failed, as a category only (App sends it): nothing about the person or the video
 // (7/11) + encoder; closed: the page closed during the export; crash: an export that never ended, found at the next visit
 // (the browser closed the tab: usually out of memory on a phone)
@@ -91,15 +98,19 @@ export function deviceOf(request) {
   return ua ? 'desktop' : null;
 }
 // where the visit comes from (?ref=…, or the site that sent it, read by the page: src/app.js VISIT_REF)
-export const SOURCE = /^[a-z0-9_-]{1,24}$/;
+export const SOURCE = /^[a-z0-9._-]{1,40}$/;   // 25/11: dots allowed (« chatgpt.com »)
 
 // Report of 7/11, n°1 and 2: where the visits come from and how far each source goes, in ANONYMOUS totals per day
 // (daily_counts, like the other counters): « vs:<source>:<country> » for each new visit, « fs:<step>:<source> » for each
 // step of the funnel (visit, export_ok, plans_open, checkout_open, checkout_done). The source is worked out by the page
 // (src/app.js VISIT_SRC) from ?ref= / utm_source / the site that sent the visit, only for this tab; nothing ties it to a
 // person, an account or a visit number. A known platform, ref:<code>, site:<domain> or direct.
-export const SRC_PLATFORMS = ['tiktok', 'ig', 'yt', 'google', 'discord', 'triller', 'x', 'reddit', 'facebook', 'bing', 'direct', 'other'];
-export const VISIT_SRC = /^(?:ref:[a-z0-9_-]{1,32}|site:[a-z0-9.-]{3,48})$/;
+// 25/11 (Chef « sources et paiements »): the AI assistants. App sends « ai:<which> » (chatgpt.com / chat.openai.com,
+// perplexity.ai, claude.ai, gemini.google.com, copilot.microsoft.com, or utm_source=chatgpt.com…); « ai » alone is accepted too.
+// A ?ref= / utm code may now hold dots (« chatgpt.com »), 40 characters at most.
+export const AI_ASSISTANTS = ['chatgpt', 'perplexity', 'claude', 'gemini', 'copilot', 'other'];
+export const SRC_PLATFORMS = ['tiktok', 'ig', 'yt', 'google', 'discord', 'triller', 'x', 'reddit', 'facebook', 'bing', 'ai', 'direct', 'other'];
+export const VISIT_SRC = new RegExp('^(?:ref:[a-z0-9._-]{1,40}|site:[a-z0-9.-]{3,48}|ai:(?:' + AI_ASSISTANTS.join('|') + '))$');
 export const srcOf = (v) => (typeof v === 'string' && (SRC_PLATFORMS.includes(v) || VISIT_SRC.test(v)) ? v : null);
 export const FUNNEL_STEPS = ['export_ok', 'plans_open', 'checkout_open', 'checkout_done'];
 // where the payment window was closed without buying (24/11, account.js onPaddleEvent): only saw the price / changed their
@@ -108,9 +119,19 @@ export const FUNNEL_STEPS = ['export_ok', 'plans_open', 'checkout_open', 'checko
 export const CLOSE_STAGES = ['price', 'info', 'method', 'try'];
 export const CLOSE_STAGES_OLD = ['start', 'details', 'payment'];
 
+// 26/11 (« Essais Pro »): one counter per account and per day, no content (migration 0025): « open » (the app opened while
+// signed in, from GET /api/me), « export_ok » and « export_nowm » (a finished video, without the watermark). Never fails.
+export const USER_DAY = ['open', 'export_ok', 'export_nowm', 'takes', 'takes3'];   // 26/11: takes (step_take1 / step_take3), for the reminder of an unfinished project
+export async function bumpUserDay(env, userId, name, now = Date.now()) {
+  if (!userId || !USER_DAY.includes(name)) return;
+  await env.DB.prepare(`INSERT INTO user_day_counts (user_id, day, name, n, first_at, last_at) VALUES (?1, ?2, ?3, 1, ?4, ?4)
+    ON CONFLICT(user_id, day, name) DO UPDATE SET n = n + 1, last_at = ?4`).bind(userId, today(now), name, now).run()
+    .catch((e) => console.error('[stalak] user day', e && e.message ? String(e.message).slice(0, 120) : 'error'));
+}
+
 // POST /api/event {name, cat?, ios?, why?}: one step of the funnel. Unknown names are refused (400), so the table holds
 // only the names above. Limited per connection (hashed, like the visits).
-export async function event(request, env, excluded = null) {
+export async function event(request, env, excluded = null, who = null) {
   const body = await readJson(request, 512);
   const name = typeof body.name === 'string' && EVENTS.includes(body.name) ? body.name : null;
   if (!name) throw new HttpError(400, 'invalid_event', 'Unknown event name.');
@@ -118,6 +139,35 @@ export async function event(request, env, excluded = null) {
   await limit(env, `event:ip:${ipKey}`, EVENTS_PER_IP_HOUR, 3600e3);
   await bump(env, 'ev_' + name);
   if (name === 'export_ok') await bumpHour(env, 'export_ok');   // the hour of the export (« Heure par heure »)
+  // 26/11 (« le wow »): a step of the editor, once per visit (vid) when the page gives it; per device; the seconds to the wow
+  if (STEPS.includes(name)) {
+    const dev = deviceOf(request) || 'desktop';
+    let first = true;
+    if (typeof body.vid === 'string' && VID.test(body.vid)) {
+      const w = await env.DB.prepare('INSERT OR IGNORE INTO step_visits (day, vid, step) VALUES (?1, ?2, ?3)').bind(today(), body.vid, name).run().catch(() => null);
+      first = !!(w && w.meta && w.meta.changes === 1);
+    }
+    if (!first) return json({ ok: true, again: true });
+    await bump(env, 'st:' + name + ':' + dev);
+    const secs = Number(body.ms) / 1000;
+    if (name === 'step_preview' && Number.isFinite(secs) && secs >= 0 && secs <= 6 * 3600) {
+      await env.DB.prepare('INSERT INTO wow_times (day, device, secs) VALUES (?1, ?2, ?3)').bind(today(), dev, Math.round(secs)).run().catch(() => {});
+    }
+    // the takes of a signed-in account (the session goes with the steps, account.js): the reminder of an unfinished project
+    if ((name === 'step_take1' || name === 'step_take3') && who) {
+      const u = await who().catch(() => null);
+      if (u && u.id) await bumpUserDay(env, u.id, name === 'step_take3' ? 'takes3' : 'takes');
+    }
+  }
+  // 26/11 (« Essais Pro »): a finished video of a signed-in account (the session goes with it, account.js), per account and day.
+  // Without the watermark: what the page says (wm: false), else what the account may do (no watermark for Pro and the trial).
+  if (name === 'export_ok' && who) {
+    const u = await who().catch(() => null);
+    if (u && u.id) {
+      await bumpUserDay(env, u.id, 'export_ok');
+      if (body.wm === false || (body.wm !== true && u.nowm)) await bumpUserDay(env, u.id, 'export_nowm');
+    }
+  }
   if (body.ios === true) await bump(env, 'ios_' + name);   // the same step on an iPhone / iPad
   // « Combien de vidéos par personne » (5/11): the page's random visit number (vid) with the finished videos, per day; never
   // the account. The owner's and the test agents' accounts are left out (excluded(): read from the session, nothing kept).
@@ -146,6 +196,11 @@ export async function event(request, env, excluded = null) {
     await bump(env, p + (deviceOf(request) || 'desktop'));
     // (7/11, Clip mode) the kind of video: a 16:9 clip or a TikTok / Reels video
     if (body.cat === 'clip' || body.cat === 'reel') await bump(env, p + 'kind_' + body.cat);
+  }
+  // the steps: iPhone / Android / computer apart (ev_st_<device>_<step>), and the time to the activation (ev_step_preview_<bucket>)
+  if (name.startsWith('step_')) {
+    await bump(env, 'ev_st_' + (deviceOf(request) || 'desktop') + '_' + name);
+    if (name === 'step_preview' && STEP_TOOK.includes(body.cat)) await bump(env, 'ev_step_preview_' + body.cat);
   }
   if (name === 'clip_ask') await bump(env, 'ev_clip_ask_' + (['pro', 'reel', 'none'].includes(body.cat) ? body.cat : 'none'));
   if (name === 'plans_open' && typeof body.why === 'string') await bump(env, 'ev_plans_why_' + (EVENT_REASONS.includes(body.why) ? body.why : 'other'));

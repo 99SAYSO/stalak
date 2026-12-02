@@ -952,3 +952,39 @@ Demande : `docs/handoff/chef-dashboard-clarity-ga4.md`. Code : `functions/_lib/g
 - **Routes** (propriétaire seulement, Cloudflare Access) : `GET /api/admin/analytics?days=1|7|30`, `GET /api/admin/analytics/live`, `GET /api/admin/analytics/tiles`, `POST /api/admin/clarity/refresh {}`.
 - **Démo** (`/admin-demo/`) : réponses inventées de GA4 et Clarity (`tests/fixtures/analytics-fake.mjs`) passées dans le vrai code par `tools/admin_demo_data.mjs`.
 - Sources : [Clarity Data Export API](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api), [GA4 Data API, quotas](https://developers.google.com/analytics/devguides/reporting/data/v1/quotas), [GA4 Data API, comptes de service](https://developers.google.com/analytics/devguides/reporting/data/v1/quickstart-client-libraries).
+
+## « Stats » : analyse de l'artiste (24/11)
+
+Demande : `docs/handoff/chef-stats-analyse.md`. Contrat avec App : `docs/contrats/stats-analyse.md`. Code : `functions/_lib/artist.js` (profil), `functions/_lib/spotify.js` (sorties et relevés), `functions/_lib/stats.js` (`GET /api/stats`). **Migration 0023.**
+
+- **Profil** : `genreOther`, `links.tiktok`, `links.youtube` (+ les liens d'avant), même vérification de site.
+- **Sorties** : API officielle de Spotify (`/v1/artists/{id}/albums`, albums et singles, 10 par page, marché `SPOTIFY_MARKET`), avec un jeton d'application (`SPOTIFY_CLIENT_ID` + secret `SPOTIFY_CLIENT_SECRET`) ; lues une fois par semaine et à chaque nouveau lien.
+- **Relevé Apify** (`beatanalytics~spotify-play-count-scraper`, secret `APIFY_TOKEN`) : l'artiste **chaque semaine** (auditeurs mensuels, abonnés, villes), ses sons **une fois par mois** ou dès une nouvelle sortie. `streamCount = 0` veut dire « moins de 1 000 » : envoyé `under1000: true`, jamais « 0 ». Raté → rien n'est écrasé, l'écran le dit ; 2 ratés de suite → alerte au propriétaire (1 par jour au plus). Coût ≈ 0,004 $ par lien, plafonné par lancement.
+- **`GET /api/stats?lang=fr|en`** (connecté) : bilan gratuit en 3 phrases à partir de vraies données ; partie Pro (courbes, sons classés, sorties par mois, rythme, villes) envoyée seulement aux Pro / Creator Plus (`pro: null`, `locked: true` sinon).
+- Tables : `spotify_releases`, `spotify_snapshots`, `spotify_track_counts`, `spotify_sync`, `robot_state` ; effacées avec le compte, et à chaque changement d'artiste.
+- Sources : [Spotify, Get Artist's Albums](https://developer.spotify.com/documentation/web-api/reference/get-an-artists-albums), [Apify, run-sync-get-dataset-items](https://docs.apify.com/api/v2/act-run-sync-get-dataset-items-post), [robot Apify](https://apify.com/beatanalytics/spotify-play-count-scraper).
+
+## Sources IA, langues, paiements abandonnés (25/11)
+- Source `ai:chatgpt|perplexity|claude|gemini|copilot|other` (ou `ai`) acceptée pour les visites, l'entonnoir et l'inscription ; points permis dans `ref:` / `utm:` (40 caractères). Tableau de bord : une ligne « Assistants IA » avec son détail ; colonne Source dans « Derniers inscrits ».
+- `GET /api/admin/languages` : anglais / français sur 7 et 30 jours (visites, visites de 5 min ou plus, nouveaux comptes, premiers paiements) et abonnés payants.
+- `GET /api/admin/paddle/abandoned?days=7|30` (`functions/_lib/abandoned.js`) : les paiements ouverts et pas payés, lus chez Paddle (`GET /transactions`, origine web, avec l'adresse) : formule, essai, devise, montant, pays, étape, raison du refus. Aucune donnée personnelle renvoyée.
+
+## Test d'acquisition payante (25/11)
+- **Pixel TikTok** (`src/consent.js`), seulement après « Accepter » et si `TIKTOK_PIXEL_ID` est réglé : `page`, `Download` (export), `InitiateCheckout`, `Purchase` (event_id = transaction Paddle, comme le serveur) ou `StartTrial`. « Refuser » ensuite : `revokeConsent` et cookies effacés. `/api/config` → `measure.tiktok` = identifiant du pixel (public).
+- **API de conversion** (`conversions.js`) : évènement `Purchase` (nouveau nom de TikTok).
+- **Source du paiement** : la page envoie `customData.src` (1re source du navigateur, ex. `ref:ttads`) ; gardée dans `payments.source` (migration 0024).
+- **Carte « Test payant »** (`functions/_lib/paidtest.js`) : `GET/POST /api/admin/paid-tests` ; par lien suivi : visites, exports, paiements ouverts, essais, abonnés, reçu, dépensé (saisi), coût par export / par abonné ; budget 150 €. Les codes qui ressemblent à une plateforme sont refusés (proposer `inf-<nom>`).
+
+## Essais Pro (26/11)
+- **`user_day_counts`** (migration 0025) : par compte et par jour, `open` (GET /api/me connecté), `export_ok`, `export_nowm` (la page envoie `wm`, sinon déduit des droits du compte), avec `first_at` / `last_at`. Aucun contenu. Effacé avec le compte et après 120 jours (`retention.js`).
+- **`GET /api/admin/trials`** (`functions/_lib/trialstats.js`) : activation J1 (vidéo sans filigrane dans les 24 h), conversion des essais terminés (payé / résilié / échoué), encore payants au 2e mois (2e paiement, 32 jours après la fin), actifs (3 derniers jours, 2 jours différents, vidéos par essai), par semaine de début, et la liste des essais en cours (e-mail masqué, source, `heard_from` si la colonne existe).
+
+## Le « wow », la relance et « heard » (26/11)
+- **Migration 0026** : `users.heard_from` / `heard_text` / `heard_at`, `users.email_tips` / `email_tips_at` / `email_tips_text` / `nudged_at` ; tables anonymes `step_visits (day, vid, step)` et `wow_times (day, device, secs)`, effacées après 90 jours (`retention.js`).
+- **Étapes** (`metrics.js`, `STEPS`) : `POST /api/event` `step_*` → dédoublé par visite (`step_visits`), compteur `st:<étape>:<ios|android|desktop>` ; `step_preview` + `ms` → `wow_times` (0 à 6 h) ; `step_take1` / `step_take3` d'un compte connecté → `user_day_counts` `takes` / `takes3`.
+- **`GET /api/admin/steps?days=&device=`** (`activation.js stepsStats`) : visites puis étapes, part de l'étape d'avant (export lancé / montage vu), `worst`, `wow {count, median, p25, p75, under60}`.
+- **Consentement** : `PUT /api/account/emails {tips, lang}` (`TIPS_TEXT`, version `TIPS_CONSENT`) ; `/api/me` → `emailTips`.
+- **Relance** (`projectNudges`, tâches du jour : `cloud.js`, route cron, Worker) : seulement si `NUDGE_EMAIL = "1"` ; comptes `email_tips = 1` (ou `NULL` + `email_optins` confirmé), dernières prises entre 72 h et 24 h, pas d'`export_ok` depuis, `nudged_at` vide (réservé avant l'envoi, remis à vide si Resend échoue) ; 20 par passage ; lien `?resume=1&utm_campaign=relance-projet` ; `List-Unsubscribe` + `List-Unsubscribe-Post`.
+- **`GET|POST /api/emails/stop?u=&t=`** : t = HMAC(`AUTH_SECRET`, `nudge-stop:<id>`) 40 hex ; GET = page avec bouton, POST = `email_tips = 0` ; hors contrôle CSRF (les messageries postent sans Origin), la signature fait foi.
+- **« heard »** (`heard.js`) : `POST /api/account/heard {answer, text?}` une fois (`heard_at IS NULL`) ; `/api/me` → `heardAsked` ; `GET /api/admin/heard` (comptes / essais / premiers paiements par réponse, 7 et 30 j, textes « Autre ») ; `recentUsers` → `heard`, `heardText`.
+- **Formulaires e-mail** : `POST /api/optin/confirm|stop` acceptent `application/x-www-form-urlencoded` (Origin toujours vérifié).

@@ -8,11 +8,15 @@ import { alertOwner } from './alerts.js';
 import { turnstileSiteKey } from './turnstile.js';
 import { yearlyReminders } from './reminders.js';
 import { handleWebhook, portalLinks, cancelSubscriptionNow, changePlan } from './paddle.js';
-import { getArtist, putArtist, putListeners } from './artist.js';
+import { getArtist, putArtist, putListeners, spotifyArtistId } from './artist.js';
+import { statsFor } from './stats.js';
+import { spotifyNow, spotifyWeekly } from './spotify.js';
 import { trialPrices, trialMarkOnDelete, cancelTrial, cancelPage, trialReminders, TRIAL_DAYS } from './trial.js';
-import { social, socialWebhook, isSocialWebhook, socialProviders, deleteSocialAccounts } from './social.js';
+import { social, socialWebhook, isSocialWebhook, socialProviders, socialVisible, deleteSocialAccounts } from './social.js';
 import { tiktok } from './tiktok.js';   // Réseaux sociaux: « Publier sur TikTok », « Mes stats »
 import { clarityDaily } from './clarity.js';
+import { saveHeard } from './heard.js';
+import { saveTips, emailsStop, projectNudges } from './activation.js';
 import { projectCover, coverUrl, COVER_TYPES, projectFiles, storageInfo, checkProjectFiles, dropUnusedFiles, readyFiles, deleteProjectMedia, deleteUserMedia, maybeCleanup, cleanupCloud, cloudAvailable } from './cloud.js';
 import { timingSafeEqual, sha256Hex } from './crypto.js';
 import { limit } from './ratelimit.js';
@@ -22,7 +26,7 @@ import { admin } from './admin.js';
 import { support } from './support.js';
 import { cancelThanks } from './thanks.js';
 import { optinAsk, optinLink } from './optin.js';
-import { presence, bump, event, exportTotal } from './metrics.js';
+import { presence, bump, event, exportTotal, bumpUserDay } from './metrics.js';
 
 const PROJECT_MAX_BYTES = 256 * 1024; // ~200 KB of project JSON + envelope
 const PROJECT_MAX_COUNT = 200;
@@ -32,6 +36,8 @@ const STATE_CHANGING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 function publicUser(u) {
   return u ? {
     id: u.id, email: u.email, lang: u.lang, createdAt: new Date(u.created_at).toISOString(),
+    // 26/11: « Where did you hear about Stalak? » already answered (or skipped): never asked again; the tips e-mails box
+    heardAsked: !!u.heard_at, emailTips: u.email_tips == null ? null : u.email_tips === 1,
     displayName: u.display_name || null,
     avatarUrl: avatarUrl(u),
     hasPassword: !!u.password_hash,
@@ -55,14 +61,15 @@ async function meResponse(env, user, headers) {
   return json({ user: publicUser(user), session: publicSession(user), entitlements, subscription }, 200, headers);
 }
 
-function config(env) {
+function config(env, social) {
   return {
     // 23/11: the free trial as the app reads it (App, app/essai-pro: config.trial = {days, plans}); null without its prices
     trial: (trialPrices(env).month || trialPrices(env).year) ? { days: TRIAL_DAYS, plans: ['pro'] } : null,
     // 23/11 (owner): the measuring tools, loaded by src/consent.js only after « Accepter » (ids, not secrets; none = no banner)
     measure: {
       clarity: env.CLARITY_PROJECT_ID || null, ga4: env.GA4_MEASUREMENT_ID || null,
-      tiktok: !!(env.TIKTOK_PIXEL_ID && env.TIKTOK_EVENTS_TOKEN),
+      // 25/11: the TikTok pixel's id (public): the browser pixel after « Accepter » (visit, export, payment window, purchase)
+      tiktok: /^[A-Z0-9]{10,30}$/.test(String(env.TIKTOK_PIXEL_ID || '')) ? String(env.TIKTOK_PIXEL_ID) : null,
     },
     paddle: {
       environment: env.PADDLE_ENV === 'production' ? 'production' : 'sandbox',
@@ -91,7 +98,7 @@ function config(env) {
     planFeatures: FEATURES,
     planLimits: LIMITS,
     // social: the networks a person can link (TikTok / Instagram), only those whose keys are set (social.js)
-    features: { socialConnect: env.SOCIAL_CONNECT_ENABLED === '1', social: socialProviders(env), cloudSave: cloudAvailable(env) },
+    features: { socialConnect: env.SOCIAL_CONNECT_ENABLED === '1', social: social || socialProviders(env), cloudSave: cloudAvailable(env) },
     // sign-in with Google / Apple / Microsoft: only the providers whose keys are set (the buttons show only those)
     auth: { providers: enabledProviders(env), passwordMin: 8, turnstile: turnstileSiteKey(env) },
   };
@@ -184,7 +191,7 @@ function cronAuth(request, env) {
 }
 async function cronCleanup(request, env) {
   cronAuth(request, env);
-  return json({ ok: true, ...(await cleanupCloud(env)), ...(await yearlyReminders(env)), ...(await trialReminders(env)), ...(await clarityDaily(env)) });
+  return json({ ok: true, ...(await cleanupCloud(env)), ...(await yearlyReminders(env)), ...(await trialReminders(env)), ...(await clarityDaily(env)), ...(await spotifyWeekly(env)), ...(await projectNudges(env)) });
 }
 
 // Signed in: the session cookie (and the trusted-device cookie), then the same answer as GET /api/me.
@@ -240,6 +247,8 @@ async function deleteAccount(request, env) {
     // 23/11: the onboarding answers and the listeners given in « Stats »
     env.DB.prepare('DELETE FROM artist_profiles WHERE user_id = ?1').bind(user.id),
     env.DB.prepare('DELETE FROM listener_counts WHERE user_id = ?1').bind(user.id),
+    env.DB.prepare('DELETE FROM user_day_counts WHERE user_id = ?1').bind(user.id),
+    ...['spotify_snapshots', 'spotify_releases', 'spotify_track_counts', 'spotify_sync'].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?1`).bind(user.id)),
     env.DB.prepare('DELETE FROM identities WHERE user_id = ?1').bind(user.id),
     env.DB.prepare('DELETE FROM rate_limits WHERE key = ?1').bind(await failKey(user.email)),
     // « Parler à un humain »: the conversations of this account go too; payments stay (accounting) without the link
@@ -254,7 +263,8 @@ async function deleteAccount(request, env) {
 }
 
 // ref:<code> | utm:<source> | dir:<directory> | site:<domain> | a site kind (tiktok, ig, yt, google…) | direct
-export const SIGNUP_SOURCE = /^(?:(?:ref|utm|dir):[a-z0-9_-]{1,32}|site:[a-z0-9.-]{3,48}|[a-z0-9_-]{1,24})$/;
+// 25/11: « ai:chatgpt »… (AI assistants), and dots in ?ref= / utm codes (« utm:chatgpt.com »)
+export const SIGNUP_SOURCE = /^(?:(?:ref|utm|dir):[a-z0-9._-]{1,40}|site:[a-z0-9.-]{3,48}|ai:(?:chatgpt|perplexity|claude|gemini|copilot|other)|[a-z0-9_-]{1,24})$/;
 // <branch or id>.<project>.pages.dev = a preview deployment of Cloudflare Pages (the bare <project>.pages.dev is production)
 export const isPreviewHost = (h) => /^[^.]+\.[^.]+\.pages\.dev$/i.test(String(h || ''));
 const PREVIEW_BLOCKED = (route, parts, method) => route === 'paddle/webhook' || route.startsWith('cron/') || route === 'paddle/change' ||
@@ -309,6 +319,12 @@ async function dispatch(request, env, ctx) {
     if (isSocialWebhook(parts)) return socialWebhook(request, env, parts[1], parts[2], method);
     // the owner's dashboard (admin.js): admin host + Cloudflare Access token, its own Origin check; 404 anywhere else
     if (parts[0] === 'admin') return admin(request, env, method, parts.slice(1));
+    // 26/11: « Me désinscrire » of the reminder e-mails: the link is signed (HMAC), and mail apps send their one-click
+    // unsubscribe (List-Unsubscribe-Post) from their own servers, without Origin: no CSRF rule here, the signature is the check
+    if (route === 'emails/stop') {
+      if (method !== 'GET' && method !== 'POST') throw new HttpError(405, 'method_not_allowed', 'Method not allowed.');
+      return emailsStop(request, env);
+    }
     if (route === 'cron/cloud-cleanup') {
       if (method !== 'POST') throw new HttpError(405, 'method_not_allowed', 'Method not allowed.');
       return cronCleanup(request, env);
@@ -318,7 +334,10 @@ async function dispatch(request, env, ctx) {
     const coverUpload = method === 'PUT' && parts[0] === 'projects' && parts[2] === 'cover' && parts.length === 3;
     // Réseaux sociaux: a piece of a video sent to TikTok (/api/tiktok/publish/:id/chunk/:n), raw bytes too
     const ttChunk = method === 'PUT' && parts[0] === 'tiktok' && parts[1] === 'publish' && parts[3] === 'chunk' && parts.length === 5;
-    if (STATE_CHANGING.has(method)) checkCsrf(request, env, route === 'me/avatar' && method === 'PUT' ? AVATAR_TYPES : rawUpload || ttChunk ? ['application/octet-stream'] : coverUpload ? COVER_TYPES : []);
+    // (26/11) the buttons of the e-mail pages (optin.js: « Oui, je confirme », « Me désinscrire ») are plain HTML forms: they send
+    // application/x-www-form-urlencoded (they were refused before, 415); the Origin check stays
+    const formPage = method === 'POST' && (route === 'optin/confirm' || route === 'optin/stop');
+    if (STATE_CHANGING.has(method)) checkCsrf(request, env, route === 'me/avatar' && method === 'PUT' ? AVATAR_TYPES : rawUpload || ttChunk ? ['application/octet-stream'] : coverUpload ? COVER_TYPES : formPage ? ['application/x-www-form-urlencoded'] : []);
 
     switch (route) {
       case 'stats/exports':   // public: the total of videos exported (home page counter), cached 5 minutes
@@ -330,7 +349,27 @@ async function dispatch(request, env, ctx) {
         if (method === 'GET') return json(await getArtist(env, u), 200, { 'Cache-Control': 'no-store' });
         if (method !== 'PUT') break;
         await limit(env, `artist:${u.id}`, 120, 3600e3, 'Too many requests, try again later.');
-        return json(await putArtist(env, u, await readJson(request, 4096)));
+        const before = await env.DB.prepare('SELECT spotify_url FROM artist_profiles WHERE user_id = ?1').bind(u.id).first();
+        const res = await putArtist(env, u, await readJson(request, 4096));
+        // 24/11 (« Stats »): a new Spotify artist → the old artist's figures go, the new ones are read at once in the background
+        // (for the loading screen), at most 5 times a day per account (the robot costs money)
+        const was = spotifyArtistId(before && before.spotify_url), now = spotifyArtistId(res.profile && res.profile.links.spotify);
+        if (was !== now) {
+          await env.DB.batch(['spotify_snapshots', 'spotify_releases', 'spotify_track_counts', 'spotify_sync']
+            .map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?1`).bind(u.id)));
+          if (now && await limit(env, `spnow:${u.id}`, 5, 864e5, '').then(() => true, () => false)) {
+            const p = spotifyNow(env, u.id).catch((e) => console.warn('[stalak] spotify now', e && e.message));
+            if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p); else await p;
+          }
+        }
+        return json(res);
+      }
+      // 24/11: « Stats »: the free summary, and the Pro part (null + locked for a free account). ?lang=fr|en for the sentences
+      case 'stats': {
+        if (method !== 'GET') break;
+        const u = await requireUser(request, env);
+        await limit(env, `stats:${u.id}`, 120, 3600e3, 'Too many requests, try again later.');
+        return json(await statsFor(env, u, { lang: new URL(request.url).searchParams.get('lang') }), 200, { 'Cache-Control': 'no-store' });
       }
       case 'artist/listeners': {
         if (method !== 'PUT') break;
@@ -347,9 +386,15 @@ async function dispatch(request, env, ctx) {
         return json(await cancelTrial(env, await readJson(request, 1024), await currentUser(request, env).catch(() => null)));
       case 'config':
         if (method !== 'GET') break;
-        return json(config(env), 200, { 'Cache-Control': 'no-store' });
+        // 26/11: TikTok hidden while the app is in Sandbox, except for the test accounts (social.js, socialVisible)
+        return json(config(env, await socialVisible(env, await currentUser(request, env).catch(() => null))), 200, { 'Cache-Control': 'no-store' });
       case 'me':
-        if (method === 'GET') return meResponse(env, await currentUser(request, env));
+        if (method === 'GET') {
+          const u = await currentUser(request, env);
+          // 26/11 (« Essais Pro »): the app opened while signed in, once more today for this account (a counter, nothing else)
+          if (u) await bumpUserDay(env, u.id, 'open');
+          return meResponse(env, u);
+        }
         if (method !== 'PATCH') break;
         return meResponse(env, await updateProfile(env, await requireUser(request, env), await readJson(request)));
       case 'me/avatar':
@@ -402,6 +447,20 @@ async function dispatch(request, env, ctx) {
       case 'account':
         if (method !== 'DELETE') break;
         return deleteAccount(request, env);
+      // 26/11 (docs/handoff/chef-question-source.md): « Where did you hear about Stalak? », once per account
+      case 'account/heard': {
+        if (method !== 'POST') break;
+        const u = await requireUser(request, env);
+        await limit(env, `heard:${u.id}`, 20, 3600e3, 'Too many requests, try again later.');
+        return json(await saveHeard(env, u, await readJson(request, 512)));
+      }
+      // 26/11 (docs/handoff/chef-activation-rapide.md n°7): the tips / reminder e-mails box (never ticked beforehand)
+      case 'account/emails': {
+        if (method !== 'PUT') break;
+        const u = await requireUser(request, env);
+        await limit(env, `tips:${u.id}`, 30, 3600e3, 'Too many requests, try again later.');
+        return json(await saveTips(env, u, await readJson(request, 256)));
+      }
       case 'account/source': {
         // where a new account comes from (the page's first visit: ?ref=, utm, the site that sent it), for the owner's dashboard.
         // Written once, within the hour after sign-up (e-mail or Google alike); later calls change nothing.
@@ -430,12 +489,22 @@ async function dispatch(request, env, ctx) {
         // a step of the funnel (export, ad, plans page, payment window): anonymous counters for the dashboard
         if (method !== 'POST') break;
         // left out of « vidéos par personne »: the owner (ADMIN_EMAILS) and the test agents (STATS_EXCLUDE_EMAILS), by the session
-        return event(request, env, async () => {
-          const list = `${env.ADMIN_EMAILS || ''},${env.STATS_EXCLUDE_EMAILS || ''}`.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
-          if (!list.length) return false;
-          const u = await currentUser(request, env).catch(() => null);
-          return !!(u && list.includes(String(u.email).toLowerCase()));
-        });
+        {
+          let me;   // the session is read once
+          const cur = () => (me === undefined ? (me = currentUser(request, env).catch(() => null)) : me);
+          return event(request, env, async () => {
+            const list = `${env.ADMIN_EMAILS || ''},${env.STATS_EXCLUDE_EMAILS || ''}`.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+            if (!list.length) return false;
+            const u = await cur();
+            return !!(u && list.includes(String(u.email).toLowerCase()));
+          }, async () => {
+            // 26/11 (« Essais Pro »): the signed-in account of a finished video, and whether it exports without the watermark
+            const u = await cur();
+            if (!u) return null;
+            const r = await entitlementsFor(env, u).catch(() => null);
+            return { id: u.id, nowm: !!(r && r.entitlements && Array.isArray(r.entitlements.features) && r.entitlements.features.includes('nowm')) };
+          });
+        }
       // report of 7/11: e-mails given freely by free users at the end of a video (optin.js)
       case 'optin':
         if (method !== 'POST') break;

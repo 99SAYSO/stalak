@@ -41,6 +41,10 @@ SITEMAP_PAIRS += [('/fr/' + fr, '/' + en) for fr, en, _ in FOOT.GUIDES_FR] + [('
 GUIDES = [g for g in FOOT.GUIDES if g[0] not in {en for _, en, _ in FOOT.GUIDES_FR}]
 # Marketing & croissance (09/11, A7) : les pages d'aide, en FR et en EN, dans le plan du site avec leurs liens FR / EN (src/footer.py, AIDE)
 SITEMAP_PAIRS += [('/fr/' + fr, '/' + en) for fr, en, _, _ in FOOT.AIDE]
+# Marketing & croissance (02/12, relevé AEO) : les pages « réponses » (site_drafts/make_aeo.py, src/footer.py AEO) ; celles sans
+# version française vont avec les guides (anglais seulement) dans le plan du site
+SITEMAP_PAIRS += [('/fr/' + fr, '/' + en) for fr, en in FOOT.AEO if fr]
+GUIDES = GUIDES + [(en, en) for fr, en in FOOT.AEO if not fr]
 
 head = (src / 'head.html').read_text(encoding='utf-8')
 css = (src / 'style.css').read_text(encoding='utf-8') + '\n/* ---- theme ---- */\n' + (src / 'theme.css').read_text(encoding='utf-8') + '\n' + (src / 'pricing.css').read_text(encoding='utf-8')
@@ -258,8 +262,8 @@ for _i, _r in enumerate(AVIS):
     if _r.get('texte_en'): EN['rv.q.%d' % _i] = H.escape(_r['texte_en'])
 FR.update({'doc.title': PAGE['fr']['title']})
 
-TAG = re.compile(r'<(\w+)\b([^>]*?)\bdata-i18n="([^"]+)"([^>]*)>(.*?)</\1>', re.S)
-ATTR = re.compile(r'<\w+\b[^>]*\bdata-i18n-attr="([^"]+)"[^>]*>')
+TAG = re.compile(r'<([\w-]+)\b([^>]*?)\bdata-i18n="([^"]+)"([^>]*)>(.*?)</\1>', re.S)
+ATTR = re.compile(r'<[\w-]+\b[^>]*\bdata-i18n-attr="([^"]+)"[^>]*>')
 def static_fr(m):
     d = {}
     for t in TAG.finditer(m): d.setdefault(t.group(3), t.group(5))
@@ -316,6 +320,11 @@ def _css_x_h2(c):
         return sel if not extra else sel.rstrip() + ',' + ','.join(extra) + ' '
     return 'x-h2{display:block;font-size:1.5em;font-weight:bold;margin-block:.83em}\n' + re.sub(r'[^{}]+(?=\{)', fix, c)
 css = _css_x_h2(css)
+# Marketing & croissance (02/12, mise à jour de marketing/seo-aeo-percer) : the comments of the app's CSS (about 28 KB) are
+# notes for us, not for the browser: they leave the 2 app pages, which must stay under 400 KB (test audit611_ui). Strings are
+# kept as they are (one of them contains « /* »). src/*.css keep their comments.
+_CSS_TOK = re.compile(r'("(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\')|/\*.*?\*/', re.S)
+css = _CSS_TOK.sub(lambda m: m.group(1) or '', css)
 markup_en, n_en = localize(markup, EN)
 markup_en = markup_en.replace('data-lang="fr" lang="fr" aria-pressed="true"', 'data-lang="fr" lang="fr" aria-pressed="false"').replace('data-lang="en" lang="en" aria-pressed="false"', 'data-lang="en" lang="en" aria-pressed="true"')
 assert n_en == len(TAG.findall(markup)), 'some texts of the English page were not replaced'
@@ -412,7 +421,7 @@ def page(lang, body):
     h = meta(lang) + head.replace('<title>Stalak</title>', '<title>' + H.escape(PAGE[lang]['title']) + '</title>')
     # the banner and its script come first in the page: shown or not before the first paint, so nothing moves afterwards
     if lang == 'en': h, body = h + PWA_LANG_JS, FR_HINT_HTML + FR_HINT_JS + body
-    body = '<script>window.STALAK_M2=' + json.dumps('/assets/' + ASSETS['mobile2']) + ';window.STALAK_M3=' + json.dumps('/assets/' + ASSETS['mobile3']) + ';window.STALAK_M4=' + json.dumps('/assets/' + ASSETS['mobile4']) + ';' + SPLASH_BOOT % (json.dumps(GSAP_URL), json.dumps('/assets/' + ASSETS['splash'])) + '</script>\n' + body   # first in <body>: the curtain is there before the first picture
+    body = '<script>window.STALAK_M2=' + json.dumps('/assets/' + ASSETS['mobile2']) + ';window.STALAK_M3=' + json.dumps('/assets/' + ASSETS['mobile3']) + ';window.STALAK_M4=' + json.dumps('/assets/' + ASSETS['mobile4']) + ';window.STALAK_M5=' + json.dumps('/assets/' + ASSETS['mobile5']) + ';' + SPLASH_BOOT % (json.dumps(GSAP_URL), json.dumps('/assets/' + ASSETS['splash'])) + '</script>\n' + body   # first in <body>: the curtain is there before the first picture
     tail = ''
     # App & montage (audit 6/11, n° 10): the app's code is no longer written inside the page (860 KB downloaded again at every
     # visit, the page being « no-cache »): two files whose name carries their version (/assets/…), kept a year by the browser
@@ -452,7 +461,8 @@ ASSETS = {}
 for _k, _code in (('app', js), ('account', ACCOUNT_JS), ('tiktok', TIKTOK_JS), ('splash', (src / 'splash.js').read_text(encoding='utf-8')),
                   ('mobile2', (src / 'mobile2.js').read_text(encoding='utf-8')),   # refonte mobile, lot 2 (phones only, loaded by the app)
                   ('mobile3', (src / 'mobile3.js').read_text(encoding='utf-8')),   # refonte mobile, lot 3: the editor and the camera (phones only)
-                  ('mobile4', (src / 'mobile4.js').read_text(encoding='utf-8'))):   # refonte mobile, lot 4: tutorial, help, paywall, 1 € offer, thanks (phones only)
+                  ('mobile4', (src / 'mobile4.js').read_text(encoding='utf-8')),
+                  ('mobile5', (src / 'mobile5.js').read_text(encoding='utf-8'))):   # « Stats »: the analysis of the artist (phones only)   # refonte mobile, lot 4: tutorial, help, paywall, 1 € offer, thanks (phones only)
     _b = _code.encode('utf-8'); _n = _k + '.' + hashlib.sha1(_b).hexdigest()[:10] + '.js'
     (out / 'assets' / _n).write_bytes(_b); ASSETS[_k] = _n
 (out / 'index.html').write_text(page('en', markup_en), encoding='utf-8')
@@ -500,6 +510,19 @@ for _f in list(out.glob('*.html')) + list((out / 'fr').glob('*.html')) + list(ou
     # right after its first picture, first of the list (async = false keeps the order: it is there before the app)
     if 'var L=["' in _t: _f.write_text(_t.replace('var L=["', 'var L=["/assets/' + _cn + '", "', 1), encoding='utf-8'); continue
     _f.write_text(_t.replace('</head>', _ctag + '\n</head>', 1), encoding='utf-8')
+# Marketing & croissance (26/11, retour du Chef): the page transitions of the static pages (@view-transition in site.css). Going back
+# fast aborted a transition and the browser logged a « ViewTransition » error. So: no transition on back / forward (the page is
+# often restored as it was, an animation there only gets in the way), and a transition the browser aborts stays silent.
+# In <head> (it must be there before the page's first picture, for « pagereveal »), only on the pages that load site.css.
+VT_JS = ('<script>/* Marketing: page transitions, no animation on back/forward, aborted ones stay silent */'
+         '(function(){function q(t){if(t)["ready","finished","updateCallbackDone"].forEach(function(k){if(t[k])t[k].catch(function(){})})}'
+         'function trav(a){return !!(a&&a.navigationType==="traverse")}'
+         'addEventListener("pageswap",function(e){var t=e.viewTransition;q(t);if(t&&trav(e.activation))t.skipTransition()});'
+         'addEventListener("pagereveal",function(e){var t=e.viewTransition;q(t);if(t&&window.navigation&&trav(navigation.activation))t.skipTransition()})})();</script>')
+for _f in list(out.glob('*.html')) + list((out / 'fr').glob('*.html')) + list(out.glob('aide/**/*.html')) + list((out / 'fr').glob('aide/**/*.html')):
+    _t = _f.read_text(encoding='utf-8')
+    if '/site.css' not in _t or '</head>' not in _t or 'Marketing: page transitions' in _t or 'var L=["' in _t: continue   # not the 2 app pages (no transition there, and their HTML is kept under 400 KB)
+    _f.write_text(_t.replace('</head>', VT_JS + '\n</head>', 1), encoding='utf-8')
 (out / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n', encoding='utf-8')
 today = datetime.date.today().isoformat()
 # plan du site : l'anglais à la racine, le français dans /fr/ ; chaque page listée doit exister (pas de lien mort envoyé à Google)

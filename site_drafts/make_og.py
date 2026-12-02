@@ -26,9 +26,9 @@ GUIDES = [   # slug, title on the picture, the mascot
     ('videos-pour-chanteurs', 'Vidéos pour chanteurs', 'Plusieurs prises, une performance', 'love', 'Gratuit · dans ton navigateur · sans compte'),
     ('comment-faire-une-video-playback', 'Faire une vidéo playback', 'Son, prises, paroles, montage : 4 étapes', 'hello', 'Gratuit · dans ton navigateur · sans compte'),
     ('monter-une-video-sur-le-rythme', 'Monter sur le rythme', 'Des coupes qui tombent sur le temps', 'gg', 'Gratuit · dans ton navigateur · sans compte'),
-    # Marketing & croissance (07/11): the « Clip » page (Music video mode, a Pro export: « Try it free », not « Free »)
-    ('music-video', 'Music video mode', 'Your whole song as a YouTube music\u00a0video', 'cool', 'Try it free · in your browser · no sign-up'),
-    ('clip', 'Le mode Clip', 'Tout ton morceau en clip YouTube', 'cool', 'Essai gratuit · dans ton navigateur · sans compte'),
+    # Marketing & croissance (07/11): the « Clip » page (Music video mode). 24/11: reserved to subscribers, no free trial any more (owner's decision)
+    ('music-video', 'Music video mode', 'Your whole song as a YouTube music\u00a0video', 'cool', 'Stalak Pro · in your browser'),
+    ('clip', 'Le mode Clip', 'Tout ton morceau en clip YouTube', 'cool', 'Avec Stalak Pro · dans ton navigateur'),
     # Marketing & croissance (13/11, audit point 8): the legal pages, in their own language (the words of each page's description)
     ('terms', 'Terms', 'Plans, renewal, payment and refunds', 'think'),
     ('refunds', 'Refund policy', '14 days to change your mind, full refund', 'money'),

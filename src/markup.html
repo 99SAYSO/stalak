@@ -100,7 +100,7 @@
     </div>
     <h2 class="mh-lastT" id="mhLastT" hidden data-i18n="mh.last">Tes derniers montages</h2>
     <div class="card lpoffer" id="lpOffer" hidden role="region" aria-labelledby="lpOfferT">
-      <h2 id="lpOfferT" data-i18n="lp.t">Reprendre ton dernier montage ?</h2>
+      <h2 id="lpOfferT" data-i18n="lp.t">Reprendre ton snippet ?</h2>
       <p class="hint" id="lpOfferP"></p>
       <div class="row">
         <button class="btn primary" id="lpYes" type="button" data-i18n="lp.yes">Reprendre</button>
@@ -144,6 +144,12 @@
           <div class="wgrip l" id="gripL" hidden aria-hidden="true"></div>
           <div class="wgrip r" id="gripR" hidden aria-hidden="true"></div>
           <div class="wph" id="wph" aria-hidden="true"></div>
+        </div>
+        <!-- (Clarity 24/11) quick choices of the passage: 15 s, 30 s, the chorus -->
+        <div class="seg segquick" role="group" id="segQuick" aria-label="Choix rapides du passage" data-i18n-attr="aria-label:seg.quick" hidden>
+          <button type="button" data-q="15" aria-pressed="false">15 s</button>
+          <button type="button" data-q="30" aria-pressed="false">30 s</button>
+          <button type="button" data-q="ref" aria-pressed="false" data-i18n="seg.ref">Refrain</button>
         </div>
         <div class="row" style="margin-top:10px">
           <span class="label" data-i18n="p1.start">Début</span>
@@ -393,9 +399,10 @@
         <div class="card">
           <h2 data-i18n="p4.title">Ton montage</h2>
           <div class="grid2">
-            <!-- (7/11, Clip mode n° 6) the kind of video, changed here too without going back to step 1 -->
-            <span class="label" data-i18n="p4.kind">Vidéo</span>
-            <div class="seg kindseg" role="group" aria-label="Ce que tu fais" data-i18n-attr="aria-label:p1.kind.aria" id="kindSeg4">
+            <!-- (7/11, Clip mode n° 6) the kind of video was changed here too; (25/11, owner's rule) snippet or clip is chosen at
+                 step 1 only: this one stays hidden and does nothing -->
+            <span class="label" data-i18n="p4.kind" hidden style="display:none">Vidéo</span>
+            <div class="seg kindseg" role="group" aria-label="Ce que tu fais" data-i18n-attr="aria-label:p1.kind.aria" id="kindSeg4" hidden style="display:none">
               <button type="button" data-v="reel" aria-pressed="true">TikTok / Reels</button>
               <button type="button" data-v="clip" aria-pressed="false" data-i18n="kind.clip">Clip</button>
             </div>
@@ -438,7 +445,7 @@
               <button type="button" data-v="zoom" aria-pressed="false" title="Entre les deux : plus grande, centrée sur ton visage, un peu de flou sur les côtés" data-i18n="frame.zoom" data-i18n-attr="title:frame.zoom.tip">Zoom</button>
             </div>
             <span class="label" data-i18n="p4.takes">Prises</span>
-            <label class="chk best tip" for="bestChk" data-tip="Le site regarde tes prises (netteté, lumière, image qui saute, visage au centre) et met plus souvent la plus belle à chaque moment, en gardant de la variété. Les plans gardés ou exclus passent avant." data-i18n-attr="data-tip:best.tip"><input type="checkbox" id="bestChk" checked> <span data-i18n="best">Meilleure prise auto</span></label>
+            <label class="chk best tip" for="bestChk" data-tip="Le site regarde tes prises (netteté, lumière, image qui saute, visage au centre) et met plus souvent la plus belle à chaque moment, en gardant de la variété. Les plans gardés ou exclus passent avant." data-i18n-attr="data-tip:best.tip"><input type="checkbox" id="bestChk"> <span data-i18n="best">Meilleure prise auto</span> <span class="best-why" data-i18n="best.why">(choisit tes prises les plus réussies ; peut faire moins de coupes et laisser moins de place à tes autres prises)</span></label>
           </div>
           <div class="filtbox" id="filtBox">
             <span class="label" data-i18n="filt.title">Filtre</span>
@@ -596,6 +603,7 @@
     <div class="exppct" id="expPct">0 %</div>
     <p class="expmsg" id="expMsg" hidden></p>
     <div class="progress"><i id="expBar"></i></div>
+    <p class="expeta" id="expEta" aria-live="off" hidden></p>
     <!-- (22/11, audit vente n° 4) what Stalak is doing, the real steps of the export, ticked as they are done -->
     <ol class="ws-list xsteps" id="xSteps">
       <li data-x="0"><i aria-hidden="true"></i><span data-i18n="xs.0"><b>Je prépare tes prises</b> en pleine qualité</span></li>
@@ -1078,6 +1086,8 @@
   <button type="button" data-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/></svg><span data-i18n="tab.stats">Stats</span></button>
   <button type="button" data-tab="account"><i class="tab-av" id="tabAv" aria-hidden="true"></i><span data-i18n="tab.account">Compte</span></button>
 </nav>
+<script>/* (26/11, Clarity: a tap on « Stats » did nothing) the bar is there before the app has loaded on a slow phone: a tap is kept and done once the app is ready (app.js, mobInit) */
+(function(n){ if (n) n.addEventListener('click', function(e){ var b = !window.__stalakTabs && e.target.closest && e.target.closest('[data-tab]'); if (b){ window.__tabQ = b.dataset.tab; b.setAttribute('aria-busy', 'true'); } }); })(document.getElementById('tabBar'));</script>
 <div class="expbar" id="expFab" hidden><button class="btn expbar-go" type="button"><span data-i18n="exp.fab">Exporter</span> <span aria-hidden="true">↓</span></button><span class="expbar-i" id="expFabI"></span></div>
 <button class="help-cube" id="helpBtn" type="button" aria-label="Aide" data-i18n-attr="aria-label:help.aria" aria-expanded="false" aria-controls="helpPanel">
   <svg viewBox="0 0 64 64" focusable="false" aria-hidden="true">

@@ -39,10 +39,20 @@ TIKTOK_PIXEL_ID = ""                # TikTok Ads Manager → Events → Web even
 # It also needs 2 SECRETS typed by the owner in Cloudflare (never here): GA4_SA_KEY (the JSON key of the service account,
 # « Lecteur » of this property) and CLARITY_API_TOKEN (Clarity → Settings → Data Export). Without them the page says what to do.
 GA4_PROPERTY_ID = "565628578"         # Google Analytics → Admin → Property details → Property ID (digits only)
+# 24/11 « Stats » (functions/_lib/spotify.js): SECRETS typed by the owner in Cloudflare, never here: APIFY_TOKEN (the robot
+# that reads the public Spotify page, weekly), SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET (developer.spotify.com → the app's
+# settings; the official API for the releases). Without them « Stats » says the figures are not available, nothing made up.
+SPOTIFY_MARKET = "FR"                 # the country used to list releases (Spotify asks one with an app token)
 # Older prices of 30/10 (test subscriptions only), still recognised so their subscribers keep their price:
 # Basic and Pro in euros → pro, Max → creator. Format: id:plan:interval, comma between them.
 PADDLE_PRICES_OLD = ""
 SOCIAL_CONNECT_ENABLED = "1"
+# 26/11 (owner): « Publier sur TikTok » hidden from everyone until TikTok validates the app (Sandbox). Put "1" to show it to
+# everyone again. The test accounts still see it: the Stalak accounts whose e-mail is listed in TIKTOK_TESTERS (comma between
+# them) and those that already linked TikTok. The repository is public: TIKTOK_TESTERS is NOT written here (it holds an
+# e-mail). The owner adds it as an encrypted secret in Cloudflare → Workers & Pages → stalak-site → Settings → Variables
+# and Secrets (type « Secret »), then a new deployment picks it up.
+TIKTOK_PUBLIC = "0"
 # Audit of 30/10. All the code e-mails of a day together (sign-up, new device, forgotten password): above it they wait until
 # midnight UTC and the owner gets an e-mail (at 80 % too). Set it to the Resend plan's daily allowance (BACKEND.md, step 3).
 EMAIL_DAILY_MAX = "1000"

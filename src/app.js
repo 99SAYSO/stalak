@@ -20,7 +20,7 @@ const S = {
   step:1, song:null, takes:[], startBar:0, nBars:0, pace:'normal', mode:'auto', brollAmt:'peu', fmt:'916', seed:1, version:1,
   kind:'reel', clipEnd:null, listenAt:null, tlZoom:false,
   segA:null, segB:null,   // the passage chosen freely with the handles (seconds); null: the passage follows the bars
-  bestTake:true, cuts:[], locks:[], sel:-1, segStart:0, segEnd:0, playing:false, exporting:false, cancel:false, cursor:0, click:false,
+  bestTake:false, cuts:[], locks:[], sel:-1, segStart:0, segEnd:0, playing:false, exporting:false, cancel:false, cursor:0, click:false,
   lyrics:{ mode:'paste', lines:[], style:{ pos:'mid', font:'tiktok', color:'#ffffff', deco:'outline', size:'m', anim:'line', hl:'auto' } },
   // effects and transitions (Clip only): level, effects placed by the site, the user's own choices, the one selected
   fxLevel:'sobre', fxAuto:[], fxUser:[], fxSelT:null, fxVer:0, fxMusic:null, fx:[], frame:'fit', frameUser:false,
@@ -68,7 +68,7 @@ function evt(name, detail){
   } catch(e){}
 }
 let progMax = 0;
-const progress = p => { $('#prog').hidden = p == null; if (p != null){ if (p === 0) progMax = 0; p = Math.max(progMax, p); progMax = p; if (S.exporting){ S.expP = p; expRunMark(); } $('#progBar').style.width = Math.round(p*100) + '%'; expUpdate(p); } };
+const progress = p => { $('#prog').hidden = p == null; if (p != null){ if (p === 0) progMax = 0; p = Math.max(progMax, p); progMax = p; if (S.exporting){ S.expP = p; expRunMark(); expUpdate(p); } $('#progBar').style.width = Math.round(p*100) + '%'; } };
 function rng(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; }
 const pickW = (rnd, list) => { let x = rnd() * list.reduce((s,e)=>s+e[1],0); for (const e of list){ if ((x -= e[1]) <= 0) return e[0]; } return list[list.length-1][0]; };
 const yieldCh = new MessageChannel(), yieldQ = []; yieldCh.port1.onmessage = () => { const r = yieldQ.shift(); if (r) r(); };
@@ -122,6 +122,9 @@ const I18N_EN = /*@EN*/{
   "bars.12": "12 bars",
   "bars.end": "To the end",
   "wave.hint.reel": "Drag the handles to set exactly where the part starts and ends. Drag the red playhead to listen wherever you want.",
+  "seg.quick": "Quick picks for the part",
+  "seg.ref": "Chorus",
+  "seg.noRef": "No chorus found in this song",
   "wave.hint.clip": "Drag the handles to set exactly where the video starts and ends. Drag the red playhead to listen wherever you want.",
   "beat.sum": "Cuts not on the beat?",
   "beat.hint": "Tap <b>TAP</b> along with the music, starting on a strong beat.",
@@ -407,6 +410,9 @@ const I18N_EN = /*@EN*/{
   "filt.th.retro": "Retro",
   "filt.th.esth": "Aesthetic",
   "filt.th.col": "Colors",
+  "filt.th.tt": "Trending",
+  "filt.braise": "Ember", "filt.brume": "Mist", "filt.lilas": "Lilac", "filt.craie": "Chalk", "filt.minuit": "Midnight", "filt.rubis": "Ruby",
+  "filt.charbon": "Coal", "filt.webcam": "Webcam", "filt.ecran": "Screen", "filt.camescope": "Camcorder", "filt.coton": "Cotton", "filt.clarte": "Clarity",
   "filt.velours": "Velvet",
   "filt.soleil": "Sunny",
   "filt.cocon": "Cozy",
@@ -478,12 +484,21 @@ const I18N_EN = /*@EN*/{
   "cam.na": "This camera isn’t available.",
   "cam.nosupport": "Your browser can’t film here. Import your videos instead.",
   "cam.claude": "The camera isn’t available in this preview. It works on stalak.app. Meanwhile, film with your phone (song playing out loud) and import the videos.",
+  "cam.prepT": "Your camera and your mic",
+  "cam.prepP": "We need your camera and your microphone to film your takes. They stay on your phone: nothing is sent unless you ask.",
+  "cam.prepGo": "Allow the camera",
+  "cam.prepImport": "Import my videos instead",
+  "cam.prepDeniedT": "The camera is blocked",
+  "cam.prepDeniedP": "No problem: allow it again for Stalak, or import videos you already filmed.",
+  "cam.prepRetry": "Try again",
   "cam.blockedIos": "The camera is blocked for Stalak. In Safari, tap “aA” (or the icon left of the address) → Website Settings → Camera and Microphone: “Allow”, then reload the page.",
   "cam.blocked": "The camera is blocked for Stalak. Allow the camera and the microphone for this site in your browser (icon left of the address), then reload the page.",
   "cam.busy": "The camera is already used by another app. Close it, then try again.",
   "cam.fail": "The camera won’t open ({why}). Try again, or film with your phone (song playing out loud) and import the videos.",
   "rec.blocked": "The browser blocked the sound. Try again.",
   "rec.ready": "● ready",
+  "rec.left": "● {s} s left",
+  "cam.black": "The camera shows nothing. Close the other apps that use it (FaceTime, Instagram…), then open it again. You can also import a video filmed with your camera app.",
   "rec.none": "The take wasn’t recorded.",
   "rec.file": "take",
   "rec.saved": "Take recorded. You can film another one.",
@@ -574,6 +589,7 @@ const I18N_EN = /*@EN*/{
   "click.fail": "The click couldn’t be prepared.",
   "best.busy": "Auto best take: your takes are still being analyzed, the edit will adapt by itself.",
   "best.on": "Auto best take on.",
+  "best.why": "(picks your best-looking takes; can mean fewer cuts and less room for your other takes)",
   "best.off": "Auto best take off: all takes get the same chance.",
   "song.extract": "Getting the sound out of the video…",
   "song.analyse": "Analyzing the sound…",
@@ -1093,6 +1109,10 @@ const I18N_EN = /*@EN*/{
   "gal.lockFree": "With Stalak Creator Plus, every project (song, takes, lyrics, edit) saves itself here automatically, with its cover, and opens again on any device.",
   "gal.lockEx": "Your projects saved online are kept for 6 months after your subscription ends, and come back as soon as you take Creator Plus.",
   "gal.pro": "Discover Creator Plus",
+  "gal.startT": "Your first edit",
+  "gal.startP": "Pick your song: Stalak cuts it to the beat. Your edits show up here.",
+  "gal.startSong": "Choose my song",
+  "gal.startEx": "See an example",
   "gal.empty": "No project yet. Start an edit: it saves itself and shows up here with its cover.",
   "gal.moreA": "More for “{name}”: rename, delete",
   "_bloc.compte.sauvegarde": "Comptes, paiements & serveur : sauvegarde automatique (Creator Plus)",
@@ -1187,14 +1207,14 @@ const I18N_EN = /*@EN*/{
   "acct.e.subscription_ending": "Your subscription is ending: you can take a new plan once it has stopped.",
   "acct.e.change_at_renewal": "Going to monthly (or to a smaller plan billed differently) starts at the end of your current period: turn off the renewal in “Manage my subscription”, then pick the new plan when it ends.",
   "_bloc.app.audit": "App & montage : audit du 30/10 (projet gardé, mémoire, export, partage, offre Pro, erreurs)",
-  "lp.t": "Pick up your last edit?",
+  "lp.t": "Pick up your snippet?",
   "lp.p": "“{name}”, {n} takes, {when}. It’s saved on this phone.",
   "lp.p1": "“{name}”, {when}. It’s saved on this phone.",
   "lp.yes": "Pick it up",
   "lp.no": "No thanks",
   "lp.ok": "OK",
   "lp.restoring": "Bringing your edit back…",
-  "lp.done": "“{name}” is back, just as you left it.",
+  "lp.done": "“{name}” is back, right where you left it.",
   "lp.fail": "This edit can’t come back: one of its files is missing from this phone. Import your song and takes again.",
   "exp.left": "The export stopped because you left Stalak (another app or the screen locked). Try again and stay on this page until the end.",
   "exp.retry": "The export didn’t work the first time: Stalak is making it again with safer settings…",
@@ -1202,6 +1222,8 @@ const I18N_EN = /*@EN*/{
   "exp.crashed": "Your last export stopped halfway (the browser closed the page: the device ran out of memory). The next one will be made lighter.",
   "exp.failMem": "This video is too heavy for this device’s memory. Pick a shorter part of the song, then try again.",
   "exps.stay": "Stay on Stalak until it’s done: the screen stays on.",
+  "exps.eta": "About {s} s left",
+  "exps.etaM": "About {m} min {s} left",
   "pack.mem": "Too heavy for this device’s memory: {n} videos of {s} s. Pick a pack of {nmax} videos, or a shorter part (up to {smax} s).",
   "pack.mem1": "Too heavy for this device’s memory: {n} videos of {s} s. Pick a shorter part of the song (up to {smax} s).",
   "exp.mem": "This video of {s} s is too long for this device’s memory: it could close the page halfway. Pick a part of up to {smax} s (step 1), or export it on a computer.",
@@ -1261,6 +1283,7 @@ const I18N_EN = /*@EN*/{
   "tr.go": "Try Pro free for {n} days",
   "of1.go": "Remove the watermark for {p}",
   "of1.terms": "{p} today, then {m}/month in 7 days. Cancel anytime.",
+  "of1.no": "This account has already had a trial or the offer: the 1 € offer is no longer possible. You can save your video for free (with the watermark).",
   "tr.thenY": "Then {m}/month, billed {y} a year.",
   "tr.thenM": "Then {m}/month, billed monthly.",
   "tr.cancel": "Cancel anytime before the trial ends.",
@@ -1281,6 +1304,9 @@ const I18N_FR = /*@FR*/{
   "kind.hint.reel": "Une vidéo verticale 9:16, de tout le son ou de quelques mesures.",
   "kind.hint.clip": "Le morceau entier, en paysage 16:9 pour YouTube. Tu peux couper le début et la fin.",
   "wave.hint.reel": "Tire les poignées pour placer exactement le début et la fin du passage. Fais glisser le curseur rouge pour écouter où tu veux.",
+  "seg.quick": "Choix rapides du passage",
+  "seg.ref": "Refrain",
+  "seg.noRef": "Pas de refrain trouvé dans ce son",
   "wave.hint.clip": "Tire les poignées pour placer exactement le début et la fin du clip. Fais glisser le curseur rouge pour écouter où tu veux.",
   "exp.q": "Pleine qualité, à partir de tes vidéos originales.",
   "exp.q.clip": "Pleine qualité, à partir de tes vidéos originales. Un clip de quelques minutes prend quelques minutes à exporter.",
@@ -1393,6 +1419,9 @@ const I18N_FR = /*@FR*/{
   "filt.th.retro": "Rétro",
   "filt.th.esth": "Esthétique",
   "filt.th.col": "Couleurs",
+  "filt.th.tt": "Tendance",
+  "filt.braise": "Braise", "filt.brume": "Brume", "filt.lilas": "Lilas", "filt.craie": "Craie", "filt.minuit": "Minuit", "filt.rubis": "Rubis",
+  "filt.charbon": "Charbon", "filt.webcam": "Webcam", "filt.ecran": "Écran", "filt.camescope": "Caméscope", "filt.coton": "Coton", "filt.clarte": "Clarté",
   "filt.velours": "Velours",
   "filt.soleil": "Soleil",
   "filt.cocon": "Cocon",
@@ -1465,12 +1494,21 @@ const I18N_FR = /*@FR*/{
   "cam.na": "Cette caméra n’est pas disponible.",
   "cam.nosupport": "Ton navigateur ne permet pas de filmer ici. Importe tes vidéos à la place.",
   "cam.claude": "La caméra n’est pas accessible dans cet aperçu. Elle marche sur stalak.app. En attendant, filme avec ton téléphone (son en haut-parleur) et importe les vidéos.",
+  "cam.prepT": "Ta caméra et ton micro",
+  "cam.prepP": "On a besoin de ta caméra et de ton micro pour filmer tes prises. Elles restent sur ton téléphone : rien n’est envoyé sans que tu le demandes.",
+  "cam.prepGo": "Autoriser la caméra",
+  "cam.prepImport": "Plutôt importer mes vidéos",
+  "cam.prepDeniedT": "La caméra est bloquée",
+  "cam.prepDeniedP": "Pas de souci : autorise-la à nouveau pour Stalak, ou importe des vidéos que tu as déjà filmées.",
+  "cam.prepRetry": "Réessayer",
   "cam.blockedIos": "La caméra est bloquée pour Stalak. Dans Safari, touche « aA » (ou l’icône à gauche de l’adresse) → Réglages du site web → Caméra et Micro : « Autoriser », puis recharge la page.",
   "cam.blocked": "La caméra est bloquée pour Stalak. Autorise la caméra et le micro pour ce site dans ton navigateur (icône à gauche de l’adresse), puis recharge la page.",
   "cam.busy": "La caméra est déjà utilisée par une autre app. Ferme-la puis réessaie.",
   "cam.fail": "La caméra ne s’ouvre pas ({why}). Réessaie, ou filme avec ton téléphone (son en haut-parleur) et importe les vidéos.",
   "rec.blocked": "Le navigateur a bloqué le son. Réessaie.",
   "rec.ready": "● prêt",
+  "rec.left": "● encore {s} s",
+  "cam.black": "La caméra n’affiche rien. Ferme les autres applis qui l’utilisent (FaceTime, Instagram…), puis rouvre-la. Tu peux aussi importer une vidéo filmée avec l’appareil photo.",
   "rec.none": "La prise n’a pas été enregistrée.",
   "rec.file": "prise",
   "rec.saved": "Prise enregistrée. Tu peux en refaire une autre.",
@@ -1560,6 +1598,7 @@ const I18N_FR = /*@FR*/{
   "click.fail": "Le clic n’a pas pu être préparé.",
   "best.busy": "Meilleure prise auto : les prises sont encore en cours d’analyse, le montage s’adaptera tout seul.",
   "best.on": "Meilleure prise auto activée.",
+  "best.why": "(choisit tes prises les plus réussies ; peut faire moins de coupes et laisser moins de place à tes autres prises)",
   "best.off": "Meilleure prise auto désactivée : toutes les prises ont la même chance.",
   "song.extract": "Extraction du son de la vidéo…",
   "song.analyse": "Analyse du son…",
@@ -1879,6 +1918,10 @@ const I18N_FR = /*@FR*/{
   "am.manage": "Gérer mon abonnement",
   "gal.lockFree": "Avec Stalak Creator Plus, chaque projet (son, prises, paroles, montage) s’enregistre tout seul ici, avec sa couverture, et se rouvre sur n’importe quel appareil.",
   "gal.lockEx": "Tes projets sauvegardés en ligne sont gardés 6 mois après la fin de ton abonnement, et reviennent dès que tu reprends Creator Plus.",
+  "gal.startT": "Ton premier montage",
+  "gal.startP": "Choisis ton son : Stalak le coupe sur le rythme. Tes montages s’afficheront ici.",
+  "gal.startSong": "Choisir mon son",
+  "gal.startEx": "Voir un exemple",
   "gal.empty": "Aucun projet pour l’instant. Commence un montage : il s’enregistre tout seul et apparaîtra ici avec sa couverture.",
   "gal.moreA": "Plus pour « {name} » : renommer, supprimer",
   "_bloc.compte.sauvegarde": "Comptes, paiements & serveur : sauvegarde automatique (Creator Plus)",
@@ -1930,14 +1973,14 @@ const I18N_FR = /*@FR*/{
   "acct.e.subscription_ending": "Ton abonnement s’arrête bientôt : tu pourras prendre une nouvelle formule une fois qu’il sera fini.",
   "acct.e.change_at_renewal": "Passer au mensuel (ou à une formule plus petite facturée autrement) commence à la fin de ta période : arrête le renouvellement dans « Gérer mon abonnement », puis choisis la nouvelle formule à la fin.",
   "_bloc.app.audit": "App & montage : audit du 30/10 (projet gardé, mémoire, export, partage, offre Pro, erreurs)",
-  "lp.t": "Reprendre ton dernier montage ?",
+  "lp.t": "Reprendre ton snippet ?",
   "lp.p": "« {name} », {n} prises, {when}. Il est gardé dans ce téléphone.",
   "lp.p1": "« {name} », {when}. Il est gardé dans ce téléphone.",
   "lp.yes": "Reprendre",
   "lp.no": "Non merci",
   "lp.ok": "OK",
   "lp.restoring": "Ton montage revient…",
-  "lp.done": "« {name} » est revenu, comme tu l’avais laissé.",
+  "lp.done": "« {name} » est revenu, là où tu l’avais laissé.",
   "lp.fail": "Ce montage ne peut pas revenir : un de ses fichiers n’est plus dans ce téléphone. Importe à nouveau ton son et tes prises.",
   "exp.left": "L’export s’est arrêté parce que tu as quitté Stalak (autre appli ou écran verrouillé). Réessaie et reste sur cette page jusqu’à la fin.",
   "exp.retry": "L’export n’a pas marché du premier coup : Stalak le refait avec des réglages plus sûrs…",
@@ -1945,6 +1988,8 @@ const I18N_FR = /*@FR*/{
   "exp.crashed": "Ton dernier export s’est arrêté en route (le navigateur a fermé la page : l’appareil a manqué de mémoire). Le prochain sera fait plus léger.",
   "exp.failMem": "Cette vidéo est trop lourde pour la mémoire de cet appareil. Choisis un passage plus court du son, puis réessaie.",
   "exps.stay": "Reste sur Stalak jusqu’à la fin : l’écran reste allumé.",
+  "exps.eta": "Encore environ {s} s",
+  "exps.etaM": "Encore environ {m} min {s}",
   "pack.mem": "Trop lourd pour la mémoire de cet appareil : {n} vidéos de {s} s. Choisis un pack de {nmax} vidéos, ou un passage plus court (jusqu’à {smax} s).",
   "pack.mem1": "Trop lourd pour la mémoire de cet appareil : {n} vidéos de {s} s. Choisis un passage plus court du son (jusqu’à {smax} s).",
   "exp.mem": "Cette vidéo de {s} s est trop longue pour la mémoire de cet appareil : la page risquerait de se fermer en route. Choisis un passage de {smax} s au plus (étape 1), ou exporte-la sur un ordinateur.",
@@ -1986,6 +2031,7 @@ const I18N_FR = /*@FR*/{
   "tr.go": "Essayer Pro {n} jours gratuits",
   "of1.go": "Retire le filigrane pour {p}",
   "of1.terms": "{p} aujourd’hui, puis {m}/mois dans 7 jours. Annulable à tout moment.",
+  "of1.no": "Ce compte a déjà eu un essai ou l’offre : l’offre à 1 € n’est plus possible. Tu peux enregistrer ta vidéo gratuitement (avec le filigrane).",
   "tr.thenY": "Puis {m}/mois, facturé {y} par an.",
   "tr.thenM": "Puis {m}/mois, facturé chaque mois.",
   "tr.cancel": "Annulable à tout moment avant la fin de l’essai.",
@@ -3234,6 +3280,7 @@ function gridHalf(){ const sg=S.song; sg.lyr = null; if (sg.bpm < 60) return; co
 function gridDouble(){ const sg=S.song; sg.lyr = null; if (sg.bpm > 200) return; const nb = []; for (let i=0;i<sg.beats.length;i++){ nb.push(sg.beats[i]); if (i+1<sg.beats.length) nb.push((sg.beats[i]+sg.beats[i+1])/2); } sg.beats = nb; sg.down = (sg.down*2) % 4; sg.bpm *= 2; S.startBar = S.startBar*2; padGrid(sg); }
 function gridShift(){ const sg=S.song; sg.lyr = null; sg.down = (sg.down + 1) % 4; padGrid(sg); }
 function updateSegment(){
+  try { segQuickUi(); } catch(e){}
   const sg = S.song; S.startBar = Math.max(0, Math.min(S.startBar, maxStart()));
   const nb = barsInSnippet(), b0 = sg.down + 4*S.startBar, b1 = Math.min(sg.beats.length-1, b0 + 4*nb);
   S.segStart = Math.max(0, sg.beats[b0]); S.segEnd = Math.min(sg.duration, sg.beats[b1]);
@@ -3258,11 +3305,13 @@ function barsSync(){
 }
 
 /* ---------- takes ---------- */
+let liveGate = false;
 async function addVideo(file, hint){
   // mirror: filmed here with the selfie camera, drawn as the person saw it while filming (the file itself is left as it is)
   const tk = { id:++takeId, name:file.name, kind:'video', duration:0, offset:0, status:'pending', color:COLORS[S.takes.length % COLORS.length], excl:[], hint, mirror: !!(hint && hint.mirror) };
-  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline',''); v.preload = 'auto';
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline',''); v.preload = hint && hint.filmed && recStream ? 'metadata' : 'auto';
   v.src = URL.createObjectURL(file); tk.el = v; tk.file = file; $('#vpool').append(v); watchSeeks(tk, v);
+  if (hint && hint.thumb) tk.thumb = hint.thumb;
   S.takes.push(tk); renderTakes();
   // the browser's own player is only asked for the size and length; the page reads the file itself anyway
   await new Promise(r => { v.onloadedmetadata = r; v.onerror = r; setTimeout(r, 4000); });
@@ -3276,8 +3325,15 @@ async function addVideo(file, hint){
   if (res && !tk.duration) tk.duration = res.mono.length / res.sr;
   alignTake(tk);
   diagT(tk, tk.status === 'manual' ? 'non calée automatiquement' : 'calée à ' + tk.offset.toFixed(3) + ' s du son' + (tk.conf ? ' (fiabilité ' + tk.conf.toFixed(1) + ')' : ''));
+  // (25/11) a take filmed here: its pictures are decoded once the camera is closed, one take after the other (see proxyWorker)
+  if (hint && hint.filmed){
+    while (recStream || liveGate) await sleep(300);
+    if (!S.takes.includes(tk)) return;
+    liveGate = true; if (v.preload !== 'auto'){ v.preload = 'auto'; try { v.load(); } catch(e){} }
+  }
   // the preview decodes the original itself right away; a light copy follows in the background only if it helps
   let live = false; try { live = await withTimeout(liveOrig(tk), 45000, "préparation de l’aperçu"); } catch(e){ diagT(tk, 'aperçu direct : erreur ' + (e && e.message || e)); }
+  finally { if (hint && hint.filmed) liveGate = false; }
   if (!S.takes.includes(tk)) return;
   if (live){
     if (needProxy(tk.live.src)) queueProxy(tk);
@@ -3369,6 +3425,7 @@ function wsUi(){
 }
 setInterval(wsUi, 400);
 function renderTakes(){
+  try { stepTakes(); } catch(e){}
   try { frameUI(); } catch(e){}
   const ul = $('#takeList'); ul.innerHTML = '';
   renderBrolls();
@@ -5014,35 +5071,51 @@ function placeImg(c, img, sw, sh, rot, sc, mir, dy){
      the lyrics. This block uses nothing else from the app: the comparison page (tests/ui/filtres_comparaison.py) runs it as it is. */
 const FILTERS = [
   { id: 'none',     th: null,   free: true },
-  { id: 'givre',    th: 'cam',  free: true },
-  { id: 'la',       th: 'cam',  free: false },
-  { id: 'nuit',     th: 'cam',  free: false },
+  { id: 'givre',    th: 'cam',  free: true, old: true },
+  { id: 'la',       th: 'cam',  free: false, old: true },
+  { id: 'nuit',     th: 'cam',  free: false, old: true },
   { id: 'demon',    th: 'cam',  free: false },
   { id: 'hallo',    th: 'cam',  free: false },
   { id: 'vhs',      th: 'retro', free: false },
-  { id: 'film35',   th: 'retro', free: true },
-  { id: 'super8',   th: 'retro', free: false },
-  { id: 'nb',       th: 'retro', free: true },
+  { id: 'film35',   th: 'retro', free: true, old: true },
+  { id: 'super8',   th: 'retro', free: false, old: true },
+  { id: 'nb',       th: 'retro', free: true, old: true },
   { id: 'golden',   th: 'esth', free: false },
-  { id: 'reve',     th: 'esth', free: false },
-  { id: 'y2k',      th: 'esth', free: false },
-  { id: 'pastel',   th: 'esth', free: false },
+  { id: 'reve',     th: 'esth', free: false, old: true },
+  { id: 'y2k',      th: 'esth', free: false, old: true },
+  { id: 'pastel',   th: 'esth', free: false, old: true },
   // « Couleurs »: light colour retouches, in the spirit of the stories' colour filters (own names)
-  { id: 'velours',  th: 'col', free: false },
-  { id: 'soleil',   th: 'col', free: false },
-  { id: 'cocon',    th: 'col', free: false },
-  { id: 'lagon',    th: 'col', free: false },
-  { id: 'eclat',    th: 'col', free: false },
-  { id: 'miel',     th: 'col', free: false },
-  { id: 'dune',     th: 'col', free: false },
-  { id: 'souvenir', th: 'col', free: false },
-  { id: 'beton',    th: 'col', free: false },
-  { id: 'fuchsia',  th: 'col', free: false },
-  { id: 'safran',   th: 'col', free: false },
-  { id: 'mono',     th: 'col', free: false },
-  { id: 'tropique', th: 'col', free: false },
+  { id: 'velours',  th: 'col', free: false, old: true },
+  { id: 'soleil',   th: 'col', free: false, old: true },
+  { id: 'cocon',    th: 'col', free: false, old: true },
+  { id: 'lagon',    th: 'col', free: false, old: true },
+  { id: 'eclat',    th: 'col', free: false, old: true },
+  { id: 'miel',     th: 'col', free: false, old: true },
+  { id: 'dune',     th: 'col', free: false, old: true },
+  { id: 'souvenir', th: 'col', free: false, old: true },
+  { id: 'beton',    th: 'col', free: false, old: true },
+  { id: 'fuchsia',  th: 'col', free: false, old: true },
+  { id: 'safran',   th: 'col', free: false, old: true },
+  { id: 'mono',     th: 'col', free: false, old: true },
+  { id: 'tropique', th: 'col', free: false, old: true },
+  // (26/11, owner: « faut vraiment essayer de faire les mêmes ») « Tendance »: the looks of the filters rappers use in the TikTok
+  // camera (docs/audit/retours-2026-11-26/filtres-tiktok), our own names, colour only (no AR effect)
+  { id: 'braise',   th: 'tt', free: true },
+  { id: 'brume',    th: 'tt', free: false },
+  { id: 'lilas',    th: 'tt', free: false },
+  { id: 'craie',    th: 'tt', free: true },
+  { id: 'minuit',   th: 'tt', free: false },
+  { id: 'rubis',    th: 'tt', free: false },
+  { id: 'charbon',  th: 'tt', free: false },
+  { id: 'webcam',   th: 'tt', free: false },
+  { id: 'ecran',    th: 'tt', free: false },
+  { id: 'camescope', th: 'tt', free: false },
+  { id: 'coton',    th: 'tt', free: false },
+  { id: 'clarte',   th: 'tt', free: false },
 ];
-const FILT_THEMES = ['col', 'cam', 'retro', 'esth'];
+// (26/11, owner) only « Tendance » and 4 of the former filters are offered: Démon, Halloween, VHS, Golden hour. The others
+// (old: true) stay in the list so the index of each look in the shader does not move and an older project keeps its look.
+const FILT_THEMES = ['tt', 'cam', 'retro', 'esth'];
 const filtIdx = id => Math.max(0, FILTERS.findIndex(f => f.id === id));
 /* the filters that also draw text or shapes (filtOverlay) */
 const filtHasOverlay = i => { const f = FILTERS[i]; return !!f && (f.id === 'vhs' || f.id === 'y2k'); };
@@ -5245,6 +5318,86 @@ void main(){
     vec3 gr = q.y < 0.5 ? mix(gtop, gmid, q.y * 2.0) : mix(gmid, gbot, (q.y - 0.5) * 2.0);
     vec3 ov = mix(2.0 * c * gr, 1.0 - 2.0 * (1.0 - c) * (1.0 - gr), step(0.5, c));
     c = mix(c, ov, 0.45);
+  } else if (u_f == 27){ // Braise: warm and soft, faded colours, raised blacks, a light glow
+    c = src(q);
+    vec3 g = bright(blur(q, 16.0), 0.40);
+    c = sat(c, 0.78) * vec3(1.06, 1.0, 0.92);
+    c += g * vec3(0.30, 0.22, 0.15);
+    c = mix(vec3(0.08, 0.06, 0.05), vec3(0.97, 0.93, 0.88), clamp(c, 0.0, 1.0));
+    c = con(c, 0.95);
+  } else if (u_f == 28){ // Brume: cold blue-violet, low contrast, soft and dreamy, blue shadows
+    c = mix(src(q), blur(q, 4.0), 0.35);
+    c = sat(c, 0.70) * vec3(0.90, 0.92, 1.12);
+    c += (1.0 - lum(c)) * vec3(0.01, 0.02, 0.07);
+    c = mix(vec3(0.09, 0.09, 0.16), vec3(0.86, 0.86, 0.96), clamp(c, 0.0, 1.0));
+    c = con(c, 0.92);
+  } else if (u_f == 29){ // Lilas: a purple-magenta veil, washed-out picture (very raised blacks), a little blur, 2016 look
+    c = mix(src(q), blur(q, 5.0), 0.45);
+    c = sat(c, 0.65) * vec3(1.03, 0.90, 1.08);
+    c = mix(vec3(0.20, 0.12, 0.24), vec3(0.92, 0.84, 0.94), clamp(c, 0.0, 1.0));
+    c = con(c, 0.90);
+  } else if (u_f == 30){ // Craie: neutral and clean, a little desaturated, lighter greys, natural skin
+    c = src(q);
+    c = sat(c, 0.80);
+    c = pow(clamp(c, 0.0, 1.0), vec3(0.90));
+    c = mix(vec3(0.05), vec3(1.0), c);
+    c = con(c, 0.96);
+  } else if (u_f == 31){ // Minuit: dark and contrasted, crushed blacks, cold shadows, moody
+    c = src(q); float l = lum(c);
+    c = mix(c * vec3(0.84, 0.94, 1.10), c, smoothstep(0.15, 0.6, l)) * 0.97;
+    c = smoothstep(vec3(0.04), vec3(0.95), c);
+    c = sat(c, 0.78);
+    c = scurve(c, 0.35);
+    c *= 1.0 - vig(q) * 0.45;
+  } else if (u_f == 32){ // Rubis: warm, saturated reds, smoothed skin, vignette, fine grain
+    c = mix(src(q), blur(q, 3.0), 0.40);
+    float rr = smoothstep(0.08, 0.30, c.r - max(c.g, c.b) * 1.05);
+    c = sat(c, 1.05 + rr * 0.6) * mix(vec3(1.0, 0.95, 0.92), vec3(1.18, 0.82, 0.82), rr);
+    c = scurve(c * 0.90, 0.45);
+    c *= 1.0 - smoothstep(0.1, 1.0, vig(q) * 1.2) * 0.55;
+    c += grain(q, 1.5) * 0.035;
+  } else if (u_f == 33){ // Charbon: dark, strong grain, vignette
+    c = src(q) * 0.78;
+    c = sat(c, 0.78);
+    c = con(c, 1.12) - 0.02;
+    c += grain(q, 2.2) * 0.12;
+    c *= 1.0 - smoothstep(0.1, 1.0, vig(q) * 1.3) * 0.65;
+  } else if (u_f == 34){ // Webcam: lo-fi, dark, desaturated, a little blurred, vignette
+    c = mix(src(q), blur(q, 3.0), 0.75);
+    c = sat(c, 0.58) * vec3(0.97, 1.0, 1.03);
+    c = pow(clamp(c, 0.0, 1.0), vec3(1.18));
+    c = mix(vec3(0.04), vec3(0.90), c);
+    c *= 1.0 - smoothstep(0.1, 1.0, vig(q) * 1.25) * 0.6;
+    c += grain(q, 2.0) * 0.04;
+  } else if (u_f == 35){ // Écran: dark green, big grain and a screen's lines (VHS / CRT), colours slightly apart, strong contrast
+    vec2 px = vec2(2.6 / u_res.x, 0.0);
+    c = vec3(src(q - px).r, src(q).g, src(q + px).b);
+    float l = lum(c);
+    c = mix(vec3(l), c, 0.40) * vec3(0.86, 1.0, 0.86);
+    c = con(c, 1.30) - 0.02;
+    c *= 0.80 + 0.20 * step(0.5, fract(q.y * u_res.y / 4.0));
+    c += grain(q, 2.6) * 0.12;
+    c *= 1.0 - vig(q) * 0.35;
+  } else if (u_f == 36){ // Caméscope: green monochrome of an old camcorder at night, grain, lines
+    float l = lum(mix(src(q), blur(q, 2.0), 0.5));
+    l = pow(l, 1.05) * 1.05;
+    l *= 0.86 + 0.14 * step(0.5, fract(q.y * u_res.y / 3.0));
+    l += grain(q, 2.0) * 0.09;
+    c = vec3(0.50, 0.86, 0.56) * l + vec3(0.02, 0.05, 0.03);
+    c *= 1.0 - smoothstep(0.1, 1.0, vig(q) * 1.2) * 0.55;
+  } else if (u_f == 37){ // Coton: a soft, dreamy blur, blue shadows, low contrast, the picture « bleeds »
+    c = mix(src(q), blur(q, 9.0), 0.55);
+    c += bright(blur(q, 18.0), 0.45) * 0.35;
+    c = sat(c, 0.82);
+    c += (1.0 - lum(c)) * vec3(0.0, 0.015, 0.06);
+    c = mix(vec3(0.07, 0.07, 0.11), vec3(0.97, 0.97, 1.0), clamp(c, 0.0, 1.0));
+    c = con(c, 0.86);
+  } else if (u_f == 38){ // Clarté: warm and neutral, sharper (clarity), deep blacks, a light vignette
+    c = src(q);
+    c += (c - blur(q, 6.0)) * 0.9;
+    c = sat(scurve(c, 0.25), 0.85) * vec3(1.0, 1.0, 0.97);
+    c = pow(clamp(c, 0.0, 1.0), vec3(0.82));
+    c *= 1.0 - vig(q) * 0.30;
   } else {
     c = src(q);
   }
@@ -5442,6 +5595,9 @@ function thumbGrab(c){
 var thumbJob = 0, stepAt = 0;   // var: go() can run before this line at start-up
 function filtThumbs(){
   if (!thumbOk || S.playing || S.exporting) return;
+  // (25/11, owner: the thumbnails were black until a filter was touched, their sheet being closed when they were drawn)
+  // every thumbnail gets the picture right away, filtered or not; the filtered ones on screen follow
+  $$('#filtRow canvas').forEach(cv => { if (cv.dataset.t !== String(thumbT)){ try { cv.getContext('2d').drawImage(thumbSrc, 0, 0, cv.width, cv.height); cv.dataset.t = thumbT; } catch(e){} } });
   if (!thumbR){ thumbR = filtRunner(); if (!thumbR) return; }
   const list = $$('#filtRow canvas').filter(cv => cv.offsetParent !== null), id = ++thumbJob; let k = 0;
   const one = cv => {
@@ -5464,10 +5620,10 @@ function filtUI(){
     row.innerHTML = ''; row.dataset.shape = tw + 'x' + th; row.dataset.lang = LANG; row.dataset.pro = String(can('filters'));
     // without Pro (audit 30/10): the free filters first, then one tile « + N filtres PRO » that opens the others, grouped by
     // theme with one PRO tag per theme (instead of one on every filter)
-    const pro = can('filters'), locked = FILTERS.filter(f => !f.free).length;
-    const groups = pro ? [[null, [0]]].concat(FILT_THEMES.map(k => [k, FILTERS.map((f, i) => f.th === k ? i : -1).filter(i => i >= 0)]))
-      : [['free', FILTERS.map((f, i) => f.free || i === 0 ? i : -1).filter(i => i >= 0)], ['more', []]]
-        .concat(FILT_THEMES.map(k => [k, FILTERS.map((f, i) => f.th === k && !f.free && i ? i : -1).filter(i => i >= 0)]));
+    const pro = can('filters'), locked = FILTERS.filter(f => !f.free && !f.old).length;
+    const groups = pro ? [[null, [0]]].concat(FILT_THEMES.map(k => [k, FILTERS.map((f, i) => f.th === k && !f.old ? i : -1).filter(i => i >= 0)]))
+      : [['free', FILTERS.map((f, i) => (f.free && !f.old) || i === 0 ? i : -1).filter(i => i >= 0)], ['more', []]]
+        .concat(FILT_THEMES.map(k => [k, FILTERS.map((f, i) => f.th === k && !f.free && !f.old && i ? i : -1).filter(i => i >= 0)]));
     for (const [k, list] of groups){
       if (k === 'more'){
         const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'filtmore'; mb.id = 'filtMore';
@@ -6168,7 +6324,9 @@ function runProxies(){
 async function proxyWorker(){
   while (proxyQueue.length){
     const tk = proxyQueue.shift(); if (!S.takes.includes(tk)) continue;
-    while (S.exporting) await sleep(500);
+    // (25/11, crash at the 2nd take on an iPhone) nothing heavy while the camera films: its encoder and the decoders of the
+    // light copies together are more than an iPhone gives a page
+    while (S.exporting || recStream) await sleep(500);
     try { await makeProxy(tk); } catch(e){
       if (e && e.message === 'pause'){ tk.proxyState = 'wait'; proxyQueue.unshift(tk); continue; }
       tk.proxyState = 'none'; diagT(tk, 'copie légère impossible (' + (e && e.message || e) + ')' + (tk.live ? ', aperçu depuis l’original' : ', vidéo originale utilisée'));
@@ -6219,7 +6377,7 @@ async function makeProxy(tk){
   try {
     for (let i=0; i<total; i++){
       if (err) throw err;
-      if (S.exporting) throw new Error('pause');
+      if (S.exporting || recStream) throw new Error('pause');
       if (!S.takes.includes(tk)) throw new Error('prise retirée');
       // the preview comes first: nothing is made while it plays
       if (S.playing || liveRecent()){ const w0 = performance.now(); while ((S.playing || liveRecent()) && !S.exporting) await sleep(100); waitMs += performance.now() - w0; if (S.exporting) throw new Error('pause'); }
@@ -6436,7 +6594,7 @@ const QSTEP = 0.1, QBIN = 0.5, QLAP_FLOOR = 0.25;
 const qualQueue = []; let qualBusy = false, faceDet;
 const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
 function queueQual(tk){ if (!tk.live || tk.qual || qualQueue.includes(tk)) return; tk.qualPct = 0; qualQueue.push(tk); runQual(); }
-function qualIdle(){ return !S.playing && !S.exporting && !preparing && !tapping && !proxyBusy && !liveRecent() && !(recRec && recRec.state !== 'inactive'); }
+function qualIdle(){ return !S.playing && !S.exporting && !preparing && !tapping && !proxyBusy && !liveRecent() && !recStream; }
 function getFaceDet(){
   if (faceDet !== undefined) return faceDet;
   faceDet = null;
@@ -6840,7 +6998,7 @@ function finish(){ const hook = !!endHook; stop(true); if (!hook) showFrame(S.se
 
 /* ---------- recording on the site ---------- */
 let recStream = null, recRec = null, recTimer = 0, recStopReq = false;
-let camFacing = 'user';
+let camFacing = 'user', camWatch = 0;
 // (23/11, the owner: « un flash dans la caméra : oui ») the torch of the phone when the camera has one (back camera, Android
 // mostly); otherwise (front camera, iPhone) a bright white frame round the picture lights the face. Kept for the next takes
 let camFlash = store.get('stalak:camFlash') === 1;
@@ -6887,9 +7045,31 @@ function camSelfie(){
 }
 function camShow(){
   const v = $('#recVideo'); v.srcObject = recStream; v.play().catch(()=>{});
-  v.classList.toggle('mirror', camSelfie()); camZoomOut(); camFlashApply();
+  v.classList.toggle('mirror', camSelfie()); camZoomOut(); camFlashApply(); camTracks();
   const t = recStream.getVideoTracks()[0], st = t && t.getSettings ? t.getSettings() : {};
   diag('caméra : ' + (camFacing === 'user' ? 'selfie' : 'arrière') + (st.width ? ' · ' + st.width + '×' + st.height : '') + (st.frameRate ? ' · ' + Math.round(st.frameRate) + ' i/s' : '') + (camSelfie() ? ' · miroir' : ''));
+}
+/* (25/11, the owner: black screen at the 2nd take on an iPhone, nothing answered) the camera is checked after each take and
+   whenever the page comes back: a stream the phone stopped (track ended) is opened again, a picture that froze plays again */
+let camFixing = false;
+async function camCheck(why){
+  if (!recStream || camFixing) return;
+  const v = $('#recVideo'), dead = recStream.getTracks().some(t => t.readyState === 'ended');
+  if (!dead){ if (v.srcObject !== recStream) v.srcObject = recStream; if (v.paused) v.play().catch(() => {}); return; }
+  camFixing = true; diag('caméra : flux arrêté (' + why + '), rouvert');
+  try { recStream.getTracks().forEach(t => t.stop()); } catch(e){}
+  recStream = null;
+  try { recStream = await camStream(camFacing); camShow(); }
+  catch(e){ camFixing = false; closeCamera(); say('cam.dead'); return; }
+  camFixing = false;
+}
+function camTracks(){ if (recStream) recStream.getTracks().forEach(t => { t.onended = () => { if (!recRec || recRec.state === 'inactive') camCheck('piste arrêtée'); }; }); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && recStream) setTimeout(() => camCheck('retour sur la page'), 300); });
+/* a small picture of the take, from the camera (the take's own pictures are only decoded once the camera is closed) */
+function camThumb(mirror){
+  const v = $('#recVideo'); if (!v || !v.videoWidth) return null;
+  try { const c = document.createElement('canvas'); c.width = 180; c.height = 320; const g = c.getContext('2d'), r = Math.max(c.width / v.videoWidth, c.height / v.videoHeight), w = v.videoWidth * r, h = v.videoHeight * r;
+    if (mirror){ g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(v, (c.width - w) / 2, (c.height - h) / 2, w, h); return c; } catch(e){ return null; }
 }
 async function camFlip(){
   if (!recStream || recCd || (recRec && recRec.state !== 'inactive')) return;
@@ -6899,8 +7079,39 @@ async function camFlip(){
   catch(e){ try { recStream = await camStream(camFacing); } catch(e2){ closeCamera(); say('cam.dead'); return; } say('cam.na'); }
   camShow();
 }
-async function openCamera(){
+/* (26/11, « le wow en moins d'une minute », n° 3) before the iPhone's own window: a Stalak screen says why the camera and the
+   microphone are needed and that the takes stay on the phone; « Autoriser » then the system's window. Refused: how to allow it
+   again, and the import of videos instead. Once the camera has worked on this device, never again. */
+const CAM_OK_KEY = 'stalak:camOk';
+async function camGranted(){ try { if (store.get(CAM_OK_KEY)) return true; const q = navigator.permissions && await navigator.permissions.query({ name: 'camera' }); return !!q && q.state === 'granted'; } catch(e){ return false; } }
+function camPrep(denied){
+  return new Promise(res => {
+    let box = $('#camPrep');
+    if (!box){
+      box = document.createElement('div'); box.className = 'askbox camprep'; box.id = 'camPrep'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'camPrepT');
+      box.innerHTML = '<div class="card"><img class="cp-art" src="/emoji/hello.webp" alt="" width="96" height="96"><h2 id="camPrepT"></h2><p class="cp-p"></p><p class="cp-how hint"></p>'
+        + '<div class="cp-btns"><button class="btn primary" type="button" data-v="go"></button><button class="btn" type="button" data-v="import"></button><button class="linkbtn" type="button" data-v="no"></button></div></div>';
+      const st = document.createElement('style'); st.textContent = '.camprep .card{text-align:center}.camprep .cp-art{display:block;width:96px;height:96px;margin:0 auto 6px;object-fit:contain}.camprep h2{margin:0 0 8px}.camprep .cp-p{margin:0 0 10px;line-height:1.45}.camprep .cp-how{margin:0 0 12px;text-align:left}.camprep .cp-how:empty{display:none}.camprep .cp-btns{display:flex;flex-direction:column;gap:10px}.camprep .cp-btns .btn{width:100%;min-height:52px}.camprep .linkbtn{min-height:44px}';
+      box.appendChild(st); document.body.appendChild(box);
+    }
+    setT($('#camPrepT'), denied ? 'cam.prepDeniedT' : 'cam.prepT');
+    setT($('.cp-p', box), denied ? 'cam.prepDeniedP' : 'cam.prepP');
+    $('.cp-how', box).textContent = denied ? _t(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'cam.blockedIos' : 'cam.blocked') : '';
+    const [go, imp, no] = $$('.cp-btns button', box);
+    setT(go, denied ? 'cam.prepRetry' : 'cam.prepGo'); setT(imp, 'cam.prepImport'); setT(no, 'cancel');
+    box.hidden = false; modalOn(true); try { go.focus({ preventScroll: true }); } catch(e){}
+    const done = v => { box.hidden = true; modalOn(false); box.onkeydown = null; $$('.cp-btns button', box).forEach(b => b.onclick = null); res(v); };
+    // « Importer » opens the picker within the tap itself (iOS wants the tap for it)
+    $$('.cp-btns button', box).forEach(b => b.onclick = () => { if (b.dataset.v === 'import') $('#takeFiles').click(); done(b.dataset.v); });
+    box.onkeydown = e => { if (e.key === 'Escape'){ e.preventDefault(); done('no'); } };
+  });
+}
+async function openCamera(again){
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ say('cam.nosupport'); return; }
+  if (!window.claude && again !== true && !(await camGranted())){
+    const v = await camPrep(false);
+    if (v !== 'go') return;
+  }
   camWanted = true; soundAlways();
   try {
     recStream = await camStream(camFacing);
@@ -6909,12 +7120,20 @@ async function openCamera(){
     camWanted = false; soundAlways();
     diag('caméra refusée (' + why + ')');
     if (window.claude) say('cam.claude');
-    else if (why === 'NotAllowedError') say(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'cam.blockedIos' : 'cam.blocked');
+    else if (why === 'NotAllowedError'){
+      try { store.set(CAM_OK_KEY, false); } catch(e){}
+      say(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'cam.blockedIos' : 'cam.blocked');
+      // refused: how to allow it again, or the videos already on the phone instead
+      camPrep(true).then(v => { if (v === 'go') openCamera(true); });
+    }
     else if (why === 'NotReadableError') say('cam.busy');
     else say('cam.fail', { why });
     return;
   }
+  try { store.set(CAM_OK_KEY, true); } catch(e){}
   camShow(); recUi('idle'); recGoUi();
+  // (Clarity 24/11) a camera that is open but shows nothing (used by another app, iPhone in low power): said plainly after 4 s
+  clearTimeout(camWatch); camWatch = setTimeout(() => { const v = $('#recVideo'); if (recStream && v && !v.videoWidth){ diag('caméra : aucune image après 4 s'); say('cam.black'); } }, 4000);
   $('#recPanel').hidden = false; $('#takeChoices').hidden = true; status('');
 }
 function closeCamera(){
@@ -6985,7 +7204,8 @@ function recOptions(mime){
   return o;
 }
 function startTake(){
-  if (!recStream || !S.song || !songURL || (recRec && recRec.state !== 'inactive')) return;
+  if (!recStream || camFixing || !S.song || !songURL || (recRec && recRec.state !== 'inactive')) return;
+  if (recStream.getTracks().some(t => t.readyState === 'ended')){ camCheck('avant la prise'); return; }
   // MP4 first (Safari: H.264; Chrome: VP9 in MP4), which the page reads picture by picture; WebM only as a last resort
   const mime = ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1,opus','video/mp4;codecs=vp9,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
   const sg = S.song, spb = 60 / sg.bpm, from = recFrom(), endAt = Math.min(sg.duration, S.segEnd + 0.3);
@@ -7014,13 +7234,14 @@ function startTake(){
       $('#recCount').textContent = '';
       // song time minus video time, measured all along the take
       if (recRec.state === 'recording' && st > from + 0.25) samples.push(st - (performance.now() - recT0) / 1000);
-      $('#recTime').textContent = st < S.segStart ? _t('rec.ready') : '● ' + (st - S.segStart).toFixed(1) + ' s';
+      $('#recTime').textContent = st < S.segStart ? _t('rec.ready') : _t('rec.left', { s: Math.max(0, Math.ceil(S.segEnd - st)) });   // (Clarity 24/11) the time left; the take stops by itself at the end of the passage
     }
     if (!recStopReq && !player.ended && !(st != null && st >= endAt)){ recTimer = requestAnimationFrame(tick); return; }
     player.pause(); $('#recCount').textContent = '';
-    const dur = (performance.now() - recT0) / 1000;
+    const dur = (performance.now() - recT0) / 1000, thumb = camThumb(mirror);
     if (recRec.state !== 'inactive') recRec.stop(); await done;
-    $('#recTime').hidden = true; recUi('idle');
+    recRec.ondataavailable = recRec.onstop = recRec.onstart = null; recRec = null;
+    $('#recTime').hidden = true; recUi('idle'); camCheck('après la prise');
     if (!chunks.length || !recStream){ if (recStream) say('rec.none'); return; }
     samples.sort((a, b) => a - b); const est = samples.length ? samples[samples.length >> 1] : from;
     const type = (chunks[0] && chunks[0].type) || mime || 'video/webm', ext = /mp4/.test(type) ? 'mp4' : 'webm';
@@ -7029,7 +7250,7 @@ function startTake(){
     // a plain MP4 made from what the recorder wrote, without encoding again (see remuxTake); the recorder's file if that fails
     try { const r = await withTimeout(remuxTake(file), 20000, 'remise en ordre'); if (r){ file = new File([r.buf], name, { type: 'video/mp4' }); length = r.dur; } }
     catch(e){ diag('tournage : remise en ordre impossible (' + (e && e.message || e) + '), fichier de l’enregistreur gardé'); }
-    const p = addVideo(file, { offset: est, duration: length, mirror });
+    const p = addVideo(file, { offset: est, duration: length, mirror, filmed: true, thumb });
     recSaved(S.takes[S.takes.length - 1]);
     await p; rebuild(false);
   };
@@ -7040,6 +7261,7 @@ function recSaved(tk){
   recShot++; if (tk) tk.filmed = true;
   const n = Math.max(1, S.takes.filter(t => !t.broll).indexOf(tk) + 1);
   setT($('#recDoneT'), 'rec.done', { n, m: n + 1 }); $('#recDone').hidden = false;
+  clearTimeout(recSaved.t); if (window.StalakM3 && window.StalakM3.on()) recSaved.t = setTimeout(() => { $('#recDone').hidden = true; }, 3500);
   recGoUi();
   const b = $('#recGo'); b.classList.remove('again'); void b.offsetWidth; b.classList.add('again');
   // on a phone the button can sit below the screen: brought into view, the least scrolling possible
@@ -7848,7 +8070,7 @@ function expRunClear(){ S.expMarked = null; try { localStorage.removeItem(EXP_RU
 addEventListener('pagehide', () => { if (!S.exporting || S.cancel) return; acctEvent('export_fail', { cat: 'closed', x: expX() }); expRunClear(); });
 // an export that failed is made again once by itself: for these reasons (a cancel or a browser that cannot export are not)
 function expRetryable(cat, e){ return ['hidden', 'decoder', 'encoder', 'memory', 'other'].includes(cat) && !String(e && e.message || '').includes(_t('exp.nosupport')); }
-function beginExport(again){ clearTimeout(ppTimer); ppTimer = 0; ppClose(); if (!again) acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel' }); S.expP = 0; S.expX = { t0: performance.now(), st: 'start', path: null }; expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
+function beginExport(again){ clearTimeout(ppTimer); ppTimer = 0; ppClose(); if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel' }); stepEv('step_export_start'); } S.expP = 0; S.expX = { t0: performance.now(), st: 'start', path: null }; expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
   resultPark();
   S.takes.forEach(t => { if (t.orig && !t.orig.parentNode) $('#vpool').append(t.orig); }); S.cancel = false; setBusy(true); progress(0); $('#cancelBtn').hidden = false; $('#result').hidden = true; }
 /* the video already made, during a new export: stopped and let go of (a video playing behind kept its sound going, and on
@@ -7902,6 +8124,28 @@ function expNearAt(){ return S.done ? '#dvSlot' : '#expNear'; }
 function endExport(ok){ wakeOff(); expRunClear(); S.expX = null; S.realtime = false; expClose(ok === undefined ? !$('#result').hidden : !!ok);   /* (7/11) ok: this export made its video (a failed one after a good one must not show the end screen of the old video) */ S.exporting = false; proOfferUi(); if (RES !== PREV) setRes(PREV); if (S.rebuildLater){ S.rebuildLater = false; setTimeout(() => rebuild(false), 0); } specCache.clear(); S.takes.forEach(t => { if (t.orig && t.el !== t.orig) t.orig.remove(); }); S.takes.forEach(t => { if (t.proxyWaiting) applyProxy(t); }); setBusy(false); progress(null); $('#cancelBtn').hidden = true; showFrame(cursorIn()); }
 /* the export screen: the igloo gets one more block as the video advances; done, the mascot waves and the screen goes */
 let expBlocks = null, expShown = -1, expT = 0;
+/* (Clarity 24/11: a visitor tapped everywhere while the export went from 16 to 17 % in 5 s) what is shown moves on smoothly and
+   steadily: the real progress is the target, the bar glides to it and keeps creeping at the pace measured so far (never past
+   the real value by more than a little, never to 100 % before the end); the time left comes from that pace */
+const EXP_SM = { p: 0, target: 0, raf: 0, hist: [], eta: null };
+function expTick(){
+  const sm = EXP_SM; if ($('#expScreen').hidden || sm.target >= 1){ sm.raf = 0; if (sm.target >= 1) expDraw(1); return; }
+  const now = performance.now(), h = sm.hist;
+  // the measured pace (fraction a second) over the last 12 s
+  while (h.length > 2 && now - h[0][0] > 12000) h.shift();
+  const rate = h.length > 1 ? Math.max(0, (h[h.length-1][1] - h[0][1]) / Math.max(0.5, (h[h.length-1][0] - h[0][0]) / 1000)) : 0;
+  // below the real value: it glides to it; above: it creeps on more and more slowly towards a ceiling a little ahead
+  const ceil = Math.min(0.985, sm.target + Math.min(0.035, Math.max(0.008, rate * 3)));
+  if (sm.p < sm.target) sm.p += Math.max((sm.target - sm.p) * 0.12, 0.0004);
+  else if (ceil > sm.p) sm.p += (ceil - sm.p) * 0.015;
+  expDraw(sm.p);
+  // the time left: after 3 s and a few per cent, rounded (5 s steps over 20 s), shown only when the pace is known
+  const el = $('#expEta');
+  if (el){ const left = rate > 0 && now - expT > 3000 && sm.target > 0.03 ? (1 - sm.target) / rate : null;
+    if (left != null && isFinite(left) && left < 3600){ const r = left > 20 ? Math.ceil(left / 5) * 5 : Math.ceil(left), txt = r >= 60 ? _t('exps.etaM', { m: Math.floor(r / 60), s: String(r % 60).padStart(2, '0') }) : _t('exps.eta', { s: Math.max(1, r) });
+      if (el.textContent !== txt) el.textContent = txt; el.hidden = false; } else el.hidden = true; }
+  sm.raf = requestAnimationFrame(expTick);
+}
 function expBuild(){
   if (expBlocks) return; const NS = 'http://www.w3.org/2000/svg', gI = $('#expIgloo'); expBlocks = [];
   // a dome of ice blocks, row by row from the floe up, centred on x 420, base y 210, radius 112
@@ -7966,7 +8210,7 @@ document.addEventListener('keydown', e => {
   else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); }
 }, true);
 function expOpen(){
-  expBuild(); expShown = -1; expT = performance.now();
+  expBuild(); expShown = -1; expT = performance.now(); EXP_SM.p = 0; EXP_SM.target = 0; EXP_SM.hist = []; $('#expEta').hidden = true;
   expBlocks.forEach(b => b.classList.remove('on')); $('#expDoor').classList.remove('on'); $('#expFlag').classList.remove('on');
   $('#expRetry').hidden = true; $('#expMsg').hidden = true; setT('#expMsg', null); const sc = $('#expScreen'); sc.classList.remove('done'); sc.hidden = false; modalOn(true); expUpdate(0); $('#expCancel').disabled = false;
   $('#expTitle').textContent = S.packN > 1 ? _t('exps.many', { n: S.packN }) : _t('exps.one');
@@ -7976,12 +8220,22 @@ function expOpen(){
 function expUpdate(p){
   if (!expBlocks || $('#expScreen').hidden) return;
   p = Math.max(0, Math.min(1, p || 0));
+  const sm = EXP_SM, now = performance.now();
+  if (p < sm.target - 0.2 || !sm.hist.length){ sm.p = p; sm.hist = []; }   // a new export (or a new try)
+  sm.target = p; sm.hist.push([now, p]);
+  if (p >= 1){ sm.p = 1; expDraw(1); return; }
+  if (!sm.raf) sm.raf = requestAnimationFrame(expTick);
+}
+function expDraw(p){
   const k = Math.min(expBlocks.length, Math.floor(p * (expBlocks.length + 1)));
   if (k !== expShown){ for (let i=0; i<expBlocks.length; i++) expBlocks[i].classList.toggle('on', i < k); expShown = k; }
   $('#expDoor').classList.toggle('on', p >= 0.95);
   $('#expPct').textContent = pctT(Math.floor(p * 100)); $('#expBar').style.width = (p * 100).toFixed(1) + '%';
-  // (22/11) the steps: the files ready (the first picture made), the pictures, the sound put with them, the file written
-  const xs = S.expX, si = xs && xs.st === 'file' ? 3 : p >= 0.92 ? 2 : p > 0 ? 1 : 0;
+  // (22/11) the steps: the files ready (the first picture made), the pictures, the sound put with them, the file written;
+  // shown from the real progress, not the smoothed one
+  p = EXP_SM.target;
+  // (25/11) once the export is finished every step stays ticked: a last frame of the smoothing must not untick the end
+  const xs = S.expX, si = $('#expScreen').classList.contains('done') ? 4 : xs && xs.st === 'file' ? 3 : p >= 0.92 ? 2 : p > 0 ? 1 : 0;
   expSteps(si);
 }
 function expSteps(k){ $$('#xSteps li').forEach(li => { const i = +li.dataset.x, st = i < k ? 'done' : i === k ? 'now' : 'todo'; if (li.dataset.st !== st) li.dataset.st = st; }); }
@@ -8073,7 +8327,7 @@ async function exportOne(again){
     lastName = 'stalak-' + (isClip() ? 'clip-' : '') + 'v' + S.version + '-' + S.fmt + '.' + ext;
     const rv = $('#resultVideo'); rv.src = URL.createObjectURL(lastBlob); rv.hidden = false;
     $('#result').hidden = false; postShow(); setT('#saveNote', ext === 'mp4' ? (isClip() ? 'save.mp4clip' : 'save.mp4reel') : 'save.webm');
-    say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel' }); if (again) acctEvent('export_saved', { cat: again });
+    say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel' }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again });
     wmUI();
     // (the example's videos do not count: the offer is for the first video of the person's own)
     if (!S.lastDemo){ S.okCount = (S.okCount || 0) + 1; if (S.okCount === 1) S.okFirst = lastBlob; } proOfferUi();
@@ -8159,7 +8413,7 @@ async function exportPackRun(){
     diag('pack : ' + N + ' vidéos en ' + ((performance.now() - T0) / 1000).toFixed(1) + ' s');
     if (S.expX) S.expX.st = 'file'; lastBlob = makeZip(files); lastName = 'pack-' + N + '-videos.zip'; resultDone();
     { const rv = $('#resultVideo'); rv.removeAttribute('src'); rv.hidden = true; } $('#result').hidden = false; postShow(); setT('#saveNote', 'pack.zip', { n: N, mb: (lastBlob.size/1048576).toFixed(0) });
-    say('pack.ready', { n: N }); acctEvent('export_ok', { cat: 'reel' }); made = true;
+    say('pack.ready', { n: N }); acctEvent('export_ok', { cat: 'reel' }); stepEv('step_export_ok'); made = true;
   } catch(e){ diag('pack : ' + (e && e.message || e)); resultBack(); acctEvent('export_fail', { cat: expFailCat(e), x: expX() }); expFailSay(e, 'pack.cancelled', 'pack.fail'); }
   renderTimeline(); endExport(made);
 }
@@ -8265,6 +8519,7 @@ function doneShow(){
   const zip = /\.zip$/i.test(lastName);
   if (S.done) return doneUi();
   S.done = true; document.body.classList.add('isdone');
+  store.set(EXP_KEY, (+store.get(EXP_KEY) || 0) + 1);
   $('#dvSlot').append($('#result')); $('#doneView').hidden = false;
   doneUi(); expFabUi();
   window.scrollTo({ top: 0 });
@@ -8331,7 +8586,7 @@ async function cmpShots(){
   proOfferUi();
 }
 /* the logo: a new project, everything cleared (asked first when there is something to lose) */
-function homeGo(){ S.cancel = true; try { stop(true); } catch(e){} location.reload(); }
+function homeGo(){ S.cancel = true; try { LP.home = true; } catch(e){} try { stop(true); } catch(e){} location.reload(); }   // LP.home: going home on purpose, nothing comes back by itself (lpBackMark)
 /* the confirmation box: one question, « Annuler » or the action; resolves true or false */
 let askDone = null, askBack = null;
 function askSure(title, text, yes){
@@ -8682,6 +8937,9 @@ function go(n){
   // which way the steps glide: forward from the right, back from the left (CSS only)
   if (n !== S.step) $('.wrap').dataset.dir = n < S.step ? 'back' : 'fwd';
   if (n !== S.step) stepAt = performance.now();
+  if (n >= 2 && S.step === 1) stepEv('step_passage');
+  if (n === 3) stepEv('step_lyrics');
+  if (n === 4 && S.takes.some(t => !t.broll && !t.demoReal && t.kind !== 'demo')) stepEv('step_preview');
   S.step = n; setTimeout(() => expLookNow(), 0); $('#p1').hidden = n !== 1; $('#p2').hidden = n !== 2; $('#work').hidden = n < 3; $('#p3').hidden = n !== 3; $('#p4').hidden = n !== 4;
   $('#shuffleBtn').hidden = n !== 4;
   if (n === 3) lyricsView();
@@ -8855,7 +9113,10 @@ $('#waveBox').addEventListener('pointerdown', e => {
   const tol = Math.max(e.pointerType === 'touch' ? 26 : 14, r.width * 0.015), g = e.target.closest && e.target.closest('.wgrip');
   const xl = S.segStart / S.song.duration * r.width, xr = S.segEnd / S.song.duration * r.width;
   // the round red button at the top of the playhead is always the playhead, even when it sits on a handle (at the start)
-  const xp = (S.listenAt == null ? S.segStart : S.listenAt) / S.song.duration * r.width, knob = e.clientY - r.top < 12 && Math.abs(x - xp) <= tol;
+  // (26/11, regression of 25/11: since a handle let go plays the passage, the playhead moves while the song plays; its button is
+  // found where it is drawn, not where it was last put, or a finger on it took the start handle and moved the passage)
+  const phL = parseFloat($('#wph').style.left), xp = (isFinite(phL) ? phL / 100 : (S.listenAt == null ? S.segStart : S.listenAt) / S.song.duration) * r.width;
+  const knob = e.clientY - r.top < 12 && Math.abs(x - xp) <= tol;
   const side = knob ? null : g ? (g.id === 'gripL' ? 'l' : 'r') : Math.abs(x - xl) <= tol && Math.abs(x - xl) <= Math.abs(x - xr) ? 'l' : Math.abs(x - xr) <= tol ? 'r' : null;
   // anything else (the red playhead or the waveform): the playhead follows the finger, the song plays from where it is let go
   const ph = side ? null : 'ph';
@@ -8877,7 +9138,28 @@ const waveUp = e => {
   if (d.side === 'ph'){ if (e.type !== 'pointercancel') listenStart(S.listenAt); return; }
   if (d.moved) rebuild(false);
   S.listenAt = null; waveHead();
+  // (Clarity 24/11) the handle let go: the passage is heard from there (the end handle: its last 3 seconds)
+  if (d.moved && e.type !== 'pointercancel' && (d.side === 'l' || d.side === 'r')) listenStart(d.side === 'l' ? S.segStart : Math.max(S.segStart, S.segEnd - 3), true);
 };
+/* (Clarity 24/11) quick choices of the passage: 15 s or 30 s from its start, or the first chorus found in the song */
+function segChorus(){
+  const m = S.song && S.song.music, secs = m && m.sections && m.sections.length ? m.sections : [];
+  return secs.find(sc => sc.kind === 'refrain' && sc.t1 - sc.t0 >= 6) || null;
+}
+function segQuick(k){
+  if (!S.song || S.exporting) return;
+  const sg = S.song; let a = S.segStart, b;
+  if (k === 'ref'){ const c = segChorus(); if (!c) return; a = c.t0; b = Math.min(c.t1, c.t0 + 30); }
+  else { const len = +k; if (a + len > sg.duration) a = Math.max(0, sg.duration - len); b = Math.min(sg.duration, a + len); }
+  stop(true); S.segA = a; S.segB = b; segBars(a, b); S.locks = []; updateSegment(); renderWave(); rebuild(false);
+  segQuickUi(); listenStart(S.segStart, true);
+}
+function segQuickUi(){
+  const box = $('#segQuick'); if (!box) return; box.hidden = !S.song || isClip();
+  const r = $('#segQuick [data-q="ref"]'); if (r){ const c = segChorus(); r.disabled = !c; r.title = c ? '' : _t('seg.noRef'); }
+  $$('#segQuick button').forEach(b => { const on = b.dataset.q === 'ref' ? (() => { const c = segChorus(); return !!c && Math.abs(S.segStart - c.t0) < 0.05; })() : Math.abs((S.segEnd - S.segStart) - +b.dataset.q) < 0.05; b.setAttribute('aria-pressed', String(on)); });
+}
+$$('#segQuick button').forEach(b => { b.onclick = () => segQuick(b.dataset.q); });
 $('#waveBox').addEventListener('pointerup', waveUp); $('#waveBox').addEventListener('pointercancel', waveUp);
 /* « Écouter le passage »: the passage chosen, from its start, and it stops at its end */
 $('#segPlay').onclick = () => { if (!S.song) return; if (S.playing && listenSeg){ stop(true); return; } listenStart(S.segStart, true); };
@@ -8974,12 +9256,13 @@ $('#songPlay').onclick = listenToggle;
 // Comptes as one number (functions/_lib/metrics.js, ev_clip_open)
 let clipOpened = false;
 const kindPick = k => {
+  // (25/11, owner's rule) TikTok or Clip is chosen at step 1 only, never after
+  if (S.step !== 1){ kindUI(); return; }
   if (k === 'clip' && !clipOpened){ clipOpened = true; acctEvent('clip_open'); }
   if (k === 'clip' && !can('clip')){ kindUI(); lockOpen('clip'); return; }
   setKind(k);
 };
 bindSeg('#kindSeg', kindPick);
-bindSeg('#kindSeg4', kindPick);
 bindSeg('#frameSeg', v => { S.frame = v; S.frameUser = true; store.set('stalak:frame', v); stop(true); showFrame(cursorIn()); say('frame.st.' + v); });
 // the end of the passage, one bar earlier or later (both modes: the same as the end handle)
 $('#endPrev').onclick = () => { if (!S.song) return; if (segMove('r', segEndBar() - 1)){ stop(true); rebuild(false); } };
@@ -9120,7 +9403,7 @@ function tlRelease(e){
 $('#tl').addEventListener('pointerup', tlRelease);
 $('#tl').addEventListener('pointercancel', tlRelease);
 { // best take switch (on unless the user turned it off)
-  const saved = store.get('stalak:best'); S.bestTake = saved !== false; $('#bestChk').checked = S.bestTake;
+  const saved = store.get('stalak:best'); S.bestTake = saved === true;   // (26/11, owner) off unless the person turned it on $('#bestChk').checked = S.bestTake;
   $('#bestChk').onchange = e => { S.bestTake = e.target.checked; store.set('stalak:best', S.bestTake); const was = S.playing; stop(true); rebuild(false);
     const busy = S.takes.some(t => t.kind === 'video' && !t.qual && (t.qualPct != null || t.proxyState === 'run' || t.proxyState === 'wait'));
     say(S.bestTake ? (busy ? 'best.busy' : 'best.on') : 'best.off');
@@ -9144,7 +9427,7 @@ $('#fxRow').addEventListener('pointerdown', e => {
 });
 $('#fxRow').addEventListener('keydown', e => { const m = e.target.closest && e.target.closest('.fxm'); if (m && e.key === 'Enter'){ e.preventDefault(); selectFx(+m.dataset.t); } });
 $('#cutLock').onclick = () => { const c = S.cuts[S.sel]; if (!c) return; lockCut(c, !c.locked); renderTimeline(); renderCutBar(); };
-$('#recOpen').onclick = openCamera;
+$('#recOpen').onclick = () => openCamera();
 $('#recClose').onclick = closeCamera;
 $('#recFlip').onclick = camFlip;
 $('#recFlash').onclick = () => camFlashSet(!camFlash);
@@ -9201,7 +9484,10 @@ async function songFromFile(f){
   return buf;
 }
 /* (22/11, audit mobile n° 1) the first screen's two buttons: the song's file choice, and the example */
-$('#heroSong').onclick = () => $('#songFile').click();
+/* (25/11) on a phone, « Où est ton son ? » first (mobile3.js); elsewhere the file picker */
+const songPick = () => { if (window.StalakM3 && window.StalakM3.son && window.StalakM3.son()) return; $('#songFile').click(); };
+$('#heroSong').onclick = songPick;
+$('#songDrop').addEventListener('click', e => { if (window.StalakM3 && MOB.matches && window.StalakM3.son && window.StalakM3.son()) e.preventDefault(); });
 if ($('#heroClip')) $('#heroClip').onclick = () => kindPick('clip');
 $('#heroDemo').onclick = () => $('#demoBtn').click();
 /* (23/11, maquette A) the pill under them: the average note of the customer reviews (written in the page by build_site.py from
@@ -9239,7 +9525,7 @@ async function loadSongFile(f){
     const saved = store.get(lyricsKey()); S.lyrics.lines = Array.isArray(saved) && saved.length ? saved : prevLines.filter(l => l.text && l.text.trim()).map(l => ({ text: l.text, t: null }));
     $('#lyText').value = S.lyrics.lines.map(l => l.text).join('\n');
     $('#songBox').hidden = false; setT($('#songDrop').querySelector('strong'), 'song.change');
-    rebuild(false); say('song.tempo', { bpm: S.song.bpm.toFixed(1) });
+    rebuild(false); say('song.tempo', { bpm: S.song.bpm.toFixed(1) }); stepEv('step_song');
   } catch(err){ diag('son : ' + (err && err.message || err)); status(''); sayNear('#songNear', err && err.noSound ? 'song.nosound' : 'song.bad'); }
 }
 /* computer: the file can be dropped on the import square (it turns to ice while a file is over it) */
@@ -9276,6 +9562,12 @@ $('#brollFiles').onchange = async e => {
   { const n = files.length; say(() => tn('broll.added', n)); }
   e.target.value = '';
 };
+// the buttons of the cards of 26/11 (the camera, « Montages » empty): Stalak's blue button, a white one, a link
+{ const st = document.createElement('style'); st.textContent = '.camprep .btn,.gal-start .btn{display:flex;align-items:center;justify-content:center;text-align:center;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);font:800 16px/1.15 var(--body);padding:8px 16px;background:#fff;color:var(--ink)}'
+  + '.camprep .btn.primary,.gal-start .btn.primary{background:#1f6fd6;color:#fff}'
+  + '.camprep .btn::before,.camprep .btn::after,.gal-start .btn::before,.gal-start .btn::after{display:none !important}'
+  + '.camprep .linkbtn,.gal-start .linkbtn{display:inline-flex;align-items:center;justify-content:center;width:auto;background:none;border:0;box-shadow:none;padding:0 10px;color:#1f6fd6;font:700 14.5px/1 var(--body);text-decoration:underline;text-underline-offset:3px}';
+  document.head.appendChild(st); }
 let demoLoading = false;
 $('#demoBtn').onclick = async () => {
   if (S.exporting || demoLoading) return;
@@ -10055,6 +10347,21 @@ const WHY_FEATURE = { lyrics: 'lyrics', pack: 'pack5', pack5: 'pack5', pack10: '
    acctEvent('export_ok'), acctEvent('export_fail', {cat: 'memory'|'decoder'|'hidden'|'cancel'|'other'}), acctEvent('pro_offer') (the Pro
    offer after the 1st video, App), acctEvent('ad_offer'), acctEvent('ad_shown') (the ad really on screen, App), acctEvent('ad_ok')…
    Nothing about the person or the video; never fails, works signed out (account.js event()). */
+/* (26/11, « le wow en moins d'une minute », docs/handoff/chef-activation-rapide.md, n° 5) the steps of one visit, each once,
+   anonymous (POST /api/event, closed list of Comptes): step_song, step_passage, step_take1, step_take3, step_preview (the
+   activation: the first time the person sees her song cut on the beat with her own takes; with the time since she arrived, as
+   a bucket; 29/11: the 10 s preview on the example's takes was taken away, « ça perturbe »),
+   step_lyrics, step_export_start, step_export_ok. Never with the example alone. */
+const STEP_SENT = new Set();
+function stepEv(name){
+  if (STEP_SENT.has(name) || !S.song || S.song.demo) return; STEP_SENT.add(name);
+  let extra;
+  if (name === 'step_preview'){ const s = performance.now() / 1000; extra = { cat: s < 30 ? 's30' : s < 60 ? 's60' : s < 120 ? 's120' : s < 300 ? 's300' : 'slong', ms: Math.round(s * 1000) }; }
+  // (Chef, 26/11) the visit id: the server counts each step once per visit (step_visits, compte/activation)
+  if (VISIT_ID) extra = Object.assign({}, extra, { vid: VISIT_ID });
+  acctEvent(name, extra);
+}
+function stepTakes(){ const n = S.takes.filter(t => !t.broll && !t.demoReal && t.kind !== 'demo').length; if (n >= 1) stepEv('step_take1'); if (n >= 3) stepEv('step_take3'); }
 function acctEvent(name, extra){ try {
   if (VISIT_ID && (name === 'export_ok' || name === 'ad_ok')) extra = Object.assign({}, extra, { vid: VISIT_ID });
   if (ACCT && ACCT.event) ACCT.event(name, extra); } catch(e){} }
@@ -10217,11 +10524,16 @@ function trialLeft(){
    does not), 1 € and the Pro monthly price of the config. Once per person (entitlements.offer1Eligible, checked again by the
    server). After paying, the account is Pro and the end screen offers the same video again without the watermark. */
 let of1Prices = null, of1Asked = false, of1Tries = 0;
-function offer1On(){
+function offer1Right(){
   if (!ACCT || acctPaid() || !plCfg || !plCfg.paddle || !plCfg.paddle.prices || !plCfg.paddle.prices.proOffer1) return false;
   // signed out: shown (the right is checked once signed in, as for the free trial)
   const st = ACCT.state; return st.user ? !!(st.entitlements && st.entitlements.offer1Eligible === true) : true;
 }
+/* (25/11, owner's decision) the offer is not shown at every export: at the 1st, then the 10th, the 20th… (exports counted in
+   this browser, stalak:exports) */
+const EXP_KEY = 'stalak:exports';
+const of1Turn = () => { const n = +store.get(EXP_KEY) || 0; return n === 1 || (n > 0 && n % 10 === 0); };
+function offer1On(){ return offer1Right() && of1Turn(); }
 // 24/11: the two amounts come from Paddle, already short (« 1 € », « 7,99 € » ; « 1 $ », « 7,99 $ » in the United States),
 // ACCT.offerPrices. Until then (or if Paddle does not answer) the offer is not shown: never a guessed amount next to a payment
 // button (the end screen keeps its usual button meanwhile).
@@ -10229,9 +10541,22 @@ function offer1Text(){
   if (!of1Prices) return null;
   return { go: _t('of1.go', { p: of1Prices.today }), terms: _t('of1.terms', { p: of1Prices.today, m: of1Prices.then }) };
 }
+/* (25/11, owner: « Retirer pour 1 € » opened the plans: wrong) the button pays the 1 € offer itself, never the plans page.
+   Signed out: the account is created first (the video stays on screen), then the payment of the offer opens; if the account
+   has already had a trial or the offer, the server says no: it is said in one sentence, and the free save stays there. */
+let of1Pending = false;
 function offer1Go(){
-  acctEvent('plans_open', { why: 'wm' });
-  if (!ACCT.state.user){ lockOpen('nowm'); return; }   // sign in first; back on this screen the offer is there if the account has the right
+  acctEvent('plans_open', { why: 'offer1' });
+  if (!ACCT.state.user){ of1Pending = true; apAfter = 'offer1'; apGo('login', { mode: store.get('stalak:hadAcct') ? 'in' : 'up' }); return; }
+  of1Pay();
+}
+function of1Resume(){
+  if (!of1Pending || !ACCT || !ACCT.state.user || !ACCT.state.entitlements) return;
+  of1Pending = false; apHide();
+  if (offer1Right() && of1Prices) of1Pay(); else { say('of1.no'); trialUi(); }
+}
+if (ACCT) ACCT.onChange(() => { if (of1Pending) setTimeout(of1Resume, 0); });
+function of1Pay(){
   apRun(async () => { apSay('acct.paying'); diag('compte : offre 1 € (7 jours de Pro, puis Pro mensuel)'); await ACCT.checkout('pro', 'month', { kind: 'offer1' }); apSay(null); });
 }
 function offer1Ui(cmpGo){
@@ -10426,7 +10751,7 @@ function apResolve(v){
   const u = ACCT.state.user;
   // the Pro offer can be seen signed out (the buy buttons ask to sign in); the account page needs it
   if (!u && (v === 'account' || v === 'gallery')){ apAfter = v; return 'login'; }
-  if (u && v === 'login') return apAfter || 'account';
+  if (u && v === 'login') return apAfter && apAfter !== 'offer1' ? apAfter : 'account';
   return v;
 }
 function apHist(v, replace){
@@ -10654,6 +10979,7 @@ if (ACCT){
     const to = apAfter || 'account';
     apAfter = 'account'; apStep = 'form'; apResetCode = ''; apClearPw(); $('#apUpName').value = '';
     acctSync();
+    if (to === 'offer1'){ of1Resume(); return; }   // (25/11) back to the video, the offer's payment opens
     apGo(to, { replace: true, keepMsg: true });
     apSay(msgK || (acctPaid() ? 'acct.welcomePro' : 'acct.welcome'), acctPlanVars());
     if (to === 'pro') plResume(); else plTake();   // signed in from somewhere else: the old choice is dropped
@@ -10952,6 +11278,7 @@ function clSync(){
   // the Galerie: the grid for Pro; « Réservé à Stalak Pro » otherwise (an ex-Pro: his projects are kept 6 months)
   const locked = !!u && (!pro || !!CL.locked);
   $('#apProjects').hidden = !u || locked; $('#galLock').hidden = !locked;
+  galStartUi(locked);
   if (locked) setT('#galLockP', st.subscription ? 'gal.lockEx' : 'gal.lockFree');
   $('#clSoon').hidden = !soon; $('#clSoonP').hidden = !soon;
   const stg = CL.storage, q = $('#clQuota');
@@ -10981,13 +11308,33 @@ async function clLoadList(){
   } catch(e){ if (e && e.code === 'pro_required') CL.locked = true; else CL.listErr = true; diag('mes projets : ' + (e && (e.code || e.message))); }
   clSync(); clRenderList();
 }
+/* (26/11, « le wow en moins d'une minute », n° 4) « Montages » with nothing in it guides: the mascot, « Choisir mon son » and
+   the example. Shown when there is no project to show (no online saving, or an empty list). */
+function galStartUi(locked){
+  const gv = $('#apGallery'); if (!gv) return;
+  let c = $('#galStart');
+  if (!c){
+    c = document.createElement('div'); c.className = 'card ap-card gal-start'; c.id = 'galStart'; c.hidden = true;
+    c.innerHTML = '<img class="ap-emo" src="/emoji/hello.webp" alt="" width="104" height="104"><h3 class="gs-t"></h3><p class="hint gs-p"></p><div class="gs-btns"><button class="btn primary" type="button" id="galSong"></button><button class="linkbtn" type="button" id="galEx"></button></div>';
+    const st = document.createElement('style'); st.textContent = '.gal-start{text-align:center}.gal-start .ap-emo{display:block;margin:0 auto 6px}.gal-start .gs-t{margin:0 0 6px}.gal-start .gs-p{margin:0 0 14px}.gal-start .gs-btns{display:flex;flex-direction:column;align-items:center;gap:10px}.gal-start .btn{width:100%;min-height:52px}.gal-start .linkbtn{min-height:44px}';
+    c.appendChild(st);
+    const anchor = $('#galLock'); anchor.parentNode.insertBefore(c, anchor);
+    $('#galSong', c).onclick = () => { if (S.exporting) return; if (ACCT) apHide(); songPick(); };
+    $('#galEx', c).onclick = () => { if (S.exporting) return; if (ACCT) apHide(); $('#demoBtn').click(); };
+  }
+  setT($('.gs-t', c), 'gal.startT'); setT($('.gs-p', c), 'gal.startP'); setT('#galSong', 'gal.startSong'); setT('#galEx', 'gal.startEx');
+  const empty = !!CL && Array.isArray(CL.list) && !CL.list.length;
+  c.hidden = !(locked || empty || !(ACCT && ACCT.state.user));
+}
 function clRenderList(){
   if (!CL) return;
   const ul = $('#clList'), empty = $('#clEmpty'); ul.textContent = ''; galMenuClose();
   if (CL.avail === false){ empty.hidden = true; return; }
   if (CL.locked){ empty.hidden = true; return; }   // the « Réservé à Stalak Pro » card says it (clSync)
   const list = CL.list;
-  if (!list || !list.length){ empty.hidden = false; setT(empty, CL.listErr ? 'cl.listErr' : !list ? 'cl.loading' : 'gal.empty'); return; }
+  galStartUi(CL.locked);
+  // an empty list: the « Ton premier montage » card says it (galStartUi)
+  if (!list || !list.length){ empty.hidden = !!list && !CL.listErr; setT(empty, CL.listErr ? 'cl.listErr' : !list ? 'cl.loading' : 'gal.empty'); return; }
   empty.hidden = true;
   const mk = (tag, cls, key, vars) => { const e = document.createElement(tag); if (cls) e.className = cls; if (key) setT(e, key, vars); return e; };
   // most recent first (the server sorts them by last save)
@@ -11503,10 +11850,12 @@ const lpKeys = st => lpReq(st, 'readonly', o => o.getAllKeys());
 // a file's name in this store: given once per file of this visit (the files read back from the store keep theirs)
 async function lpFp(f){ let id = LP.fp.get(f); if (!id){ id = 'f' + Date.now().toString(36) + (++LP.n).toString(36) + Math.random().toString(36).slice(2, 6); LP.fp.set(f, id); } return id; }
 // worth keeping: a song and at least one take of the person (the example alone is not kept)
-function lpWorth(){ return !!S.song && S.takes.length > 0 && !demoOnly(); }
+// (26/11, « le wow en moins d'une minute », n° 2) a song of the person is worth keeping already, before any take: she finds it
+// again with its passage after a call or a step back
+function lpWorth(){ return !!S.song && !S.song.demo && !demoOnly() && !S.takes.some(t => t.demoReal || t.kind === 'demo'); }
 // a quick look at what makes the edit (read at once, when the page is about to go)
 function lpQuick(){
-  try { return JSON.stringify([S.kind, S.fmt, S.filter, S.segStart, S.segEnd, S.seed, S.version, S.pace, S.mode, S.brollAmt, S.fxLevel, S.fxUser,
+  try { return JSON.stringify([S.step, S.kind, S.fmt, S.filter, S.segStart, S.segEnd, S.seed, S.version, S.pace, S.mode, S.brollAmt, S.fxLevel, S.fxUser,
     S.cuts.map(c => [c.t0, c.t1, S.takes.indexOf(baseOf(c.take)), !!c.locked]), S.lyrics.mode, S.lyrics.lines, S.lyrics.style,
     S.takes.map(t => [t.name, t.offset, t.excl && t.excl.length, !!t.mirror])]); } catch(e){ return null; }
 }
@@ -11516,7 +11865,7 @@ async function lpSave(now){
   if (S.takes.some(t => t.status === 'pending')) return;
   const quick = lpQuick();
   let col; try { col = await clCollect(lpFp); } catch(e){ return; }
-  const sig = asSig(col.state);
+  const sig = asSig(col.state) + '|' + S.step;   // the step too (26/11): the person comes back where she was
   if (sig === LP.saved){ LP.pending = null; LP.quick = quick; return; }
   // changed: kept once it stays the same for one more look (now: the page is being hidden)
   if (!now && sig !== LP.pending){ LP.pending = sig; return; }
@@ -11525,7 +11874,7 @@ async function lpSave(now){
     const have = new Set(await lpKeys('media')), keep = new Set(col.media.map(m => m.id));
     for (const m of col.media){ if (have.has(m.id)) continue; if (S.exporting) throw new Error('export'); await lpPut('media', m.id, m.file); }
     await lpPut('kv', 'last', { state: col.state, files: col.media.map(m => ({ id: m.id, name: m.file.name || 'video', type: m.file.type || '', lastModified: m.file.lastModified || 0 })),
-      at: Date.now(), name: lpName(), takes: S.takes.filter(t => !t.broll).length });
+      at: Date.now(), name: lpName(), takes: S.takes.filter(t => !t.broll).length, step: S.step });
     for (const k of have) if (!keep.has(k)) await lpDel('media', k);
     LP.saved = sig; LP.pending = null; LP.quick = quick;
   } catch(e){
@@ -11546,7 +11895,19 @@ async function lpOffer(){
   let no; try { no = await lpGet('kv', 'declined'); } catch(e){}
   if (no && no === last.at) return;
   LP.offered = last; lpOfferUi();
+  // (26/11, Clarity: a visitor left the edit for a page of the site, came back with « back » and started all over again) the
+  // browser came back to this page with « back » and had to load it again (the Google app, many in-app browsers): the edit
+  // that was on screen when he left this tab comes back by itself, without asking. A reload still asks (decided 30/10).
+  if (lpBackNow(last)) lpResume();
 }
+const LP_BACK_KEY = 'stalak:lpBack';
+function lpBackNow(last){
+  let nav = ''; try { const e = performance.getEntriesByType('navigation')[0]; nav = e ? e.type : ''; } catch(e){}
+  let at = 0; try { at = +sessionStorage.getItem(LP_BACK_KEY) || 0; sessionStorage.removeItem(LP_BACK_KEY); } catch(e){}
+  return nav === 'back_forward' && at > 0 && Date.now() - at < 6 * 3600e3 && !!last && last.at >= at - 120e3;
+}
+// leaving the page with an edit on screen: remembered for this tab (not when going home on purpose, homeGo)
+function lpBackMark(){ try { if (!LP.home && lpWorth()) sessionStorage.setItem(LP_BACK_KEY, String(Date.now())); else sessionStorage.removeItem(LP_BACK_KEY); } catch(e){} }
 function lpOfferUi(){
   const box = $('#lpOffer'), last = LP.offered; if (!box) return;
   box.hidden = !last || !!S.song; if (box.hidden) return;
@@ -11567,8 +11928,10 @@ async function lpResume(){
       LP.fp.set(f, r.id); files.set(r.id, f);
     }
     const gated = await clApply(last.state, files);
+    // back at the step where the person was (26/11): the song, the takes or the edit
+    { const st = [1, 2, 3, 4].includes(last.step) ? last.step : 4; if (S.step !== st && canGo(st)) go(st); else if (!S.cuts.length && S.step === 4) go(S.takes.length ? 2 : 1); }
     LP.offered = null; $('#lpOffer').hidden = true;
-    LP.quick = lpQuick(); LP.saved = asSig((await clCollect(lpFp)).state);
+    LP.quick = lpQuick(); LP.saved = asSig((await clCollect(lpFp)).state) + '|' + S.step;
     say(gated ? 'cl.clipNoPro' : 'lp.done', { name: last.name });
     diag('projet dans le téléphone : repris (' + last.files.length + ' fichier(s))');
   } catch(e){
@@ -11583,7 +11946,7 @@ if (LP.ok){
   setInterval(() => { lpSave(false).catch(() => {}); if (LP.offered && S.song && !LP.applying) lpOfferUi(); }, 3000);
   // going to Photos, TikTok or the camera: kept at once
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') lpSave(true).catch(() => {}); });
-  window.addEventListener('pagehide', () => { lpSave(true).catch(() => {}); });
+  window.addEventListener('pagehide', () => { lpBackMark(); lpSave(true).catch(() => {}); });
   lpOffer();
 }
 // leaving the page: the browser asks first during an export, or while the project on screen is not kept in the phone yet
@@ -11715,11 +12078,13 @@ function mobTab(k){
   if (S.exporting || askDone) return;
   const u = ACCT ? ACCT.state.user : null;
   if (k === 'home'){ if (ACCT) apHide(); try { window.scrollTo({ top: 0, behavior: calmMotion() ? 'auto' : 'smooth' }); } catch(e){ window.scrollTo(0, 0); } }
-  else if (k === 'new'){ if (ACCT) apHide(); $('#songFile').click(); }
+  else if (k === 'new'){ if (ACCT) apHide(); songPick(); }
   else if (!ACCT) return;
   else if (k === 'gallery') apGo('gallery');
   else if (k === 'account') apGo('account');
   else if (k === 'stats'){
+    // (24/11, « Stats ») the questionnaire, then the analysis of the artist (src/mobile5.js)
+    if (window.StalakM5){ if (ACCT) apHide(); if (window.StalakM5.open()) return; }
     // « Mes stats » TikTok (Réseaux sociaux): its own entry of the account menu does it (link the account first if needed)
     const am = $('#acctMenu [data-am="tiktok"]');
     if (u && am && !am.hidden){ apHide(); am.click(); } else apGo('account');
@@ -11727,7 +12092,10 @@ function mobTab(k){
 }
 function mobInit(){
   $('#tabBar').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) mobTab(b.dataset.tab); });
-  $('#mhNew').onclick = () => $('#songFile').click();
+  // a tap made while the app was still loading (src/markup.html, right after the bar): done now
+  window.__stalakTabs = 1;
+  if (window.__tabQ){ const k = window.__tabQ; window.__tabQ = null; $$('#tabBar [aria-busy]').forEach(b => b.removeAttribute('aria-busy')); setTimeout(() => mobTab(k), 0); }
+  $('#mhNew').onclick = songPick;
   $('#mhEx').onclick = () => $('#demoBtn').click();
   $('#mhPill').onclick = () => { if (S.exporting || askDone || !ACCT) return; if (acctPaid()) apGo('account'); else apGo('pro', { from: 'menu' }); };
   // what changes the state: a step, the song, the end screen, a page of the account, the person signed in
@@ -11741,11 +12109,16 @@ function mobInit(){
   // lot 2: on a phone of stalak.app, the dressed screens come in their own file, after the app
   window.StalakM = Object.freeze({ lang: () => LANG, t: (k, v) => _t(k, v), acct: ACCT, view: () => (ACCT && isShown($('#acctPage')) ? apView : null), mode: () => apMode, step: () => apStep,
     go: (v, o) => apGo(v, o), hide: () => apHide(), plan: () => acctPlan(), paid: () => acctPaid(), name: u => acctName(u), calm: () => calmMotion(), gsap: () => mobGsap(), play: b => mobPlay(b),
-    phone: () => MOB.matches, home: () => mobHome(), cloud: () => (typeof CL !== 'undefined' ? CL : null), reload: () => clLoadList(), on: f => { mobSubs.push(f); },
+    phone: () => MOB.matches, home: () => mobHome(), ttStats: () => { const am = $('#acctMenu [data-am="tiktok"]'); if (ACCT && ACCT.state.user && am && !am.hidden){ apHide(); am.click(); return true; } return false; }, cloud: () => (typeof CL !== 'undefined' ? CL : null), reload: () => clLoadList(), on: f => { mobSubs.push(f); },
     // (refonte mobile, lot 3) the editor: its step, its takes, the camera; nothing here changes a setting
     ed: Object.freeze({ step: () => S.step, go: n => go(n), done: () => document.body.classList.contains('isdone'), song: () => !!S.song, kind: () => S.kind,
       can: f => can(f), playing: () => !!S.playing, lyr: () => S.lyrics.mode, exporting: () => !!S.exporting,
-      takes: () => S.takes.filter(t => !t.broll).map(t => ({ el: t.kind === 'video' ? t.el || null : null, demo: t.kind === 'demo', look: t.look || null, stars: t.qual ? qualSummary(t).stars : 0 })),
+      takes: () => S.takes.filter(t => !t.broll).map(t => ({ el: t.kind === 'video' ? t.el || null : null, thumb: t.thumb || (t.live && t.live.ts != null ? t.live.cv : null) || null, demo: t.kind === 'demo', look: t.look || null, stars: t.qual ? qualSummary(t).stars : 0 })),
+      filtThumbs: () => filtThumbs(),
+      // (26/11, owner) « Retour au menu principal » after the save: home at once (the video stays in « Montages »)
+      goHome: async () => { if (S.exporting) return; try { await lpSave(true); } catch(e){} homeGo(); },   // kept on the phone first (lpSave), then home
+      loadSong: f => loadSongFile(f), pickFile: () => $('#songFile').click(), demo: () => $('#demoBtn').click(),
+      desel: () => { S.sel = -1; S.selT = null; S.fxSelT = null; renderTimeline(); renderCutBar(); renderFxBar(); },
       cam: () => !!recStream, rec: () => (recRec && recRec.state !== 'inactive') ? 'rec' : recCd ? 'cd' : 'idle', timer: () => recDelay, timerSet: v => recTimerSet(v),
       take: () => S.takes.filter(t => !t.broll && t.kind !== 'demo').length + 1,
       recPos: () => { if (!S.song || !(recRec && recRec.state !== 'inactive')) return 0; const a = recFrom(), b = Math.min(S.song.duration, S.segEnd + 0.3); return Math.max(0, Math.min(1, (player.currentTime - a) / Math.max(0.1, b - a))); } }),
@@ -11762,6 +12135,9 @@ function mobInit(){
   // (refonte mobile, lot 4) the tutorial, the help, the paywall, the 1 € offer and the « thank you » on a phone
   const m4 = () => { if (!ACCT || !MOB.matches || !window.STALAK_M4 || m4.done) return; m4.done = true; const e = document.createElement('script'); e.src = window.STALAK_M4; e.async = false; document.head.appendChild(e); };
   m4(); try { MOB.addEventListener('change', m4); } catch(e){}
+  // (24/11) « Stats »: the analysis of the artist on a phone
+  const m5 = () => { if (!ACCT || !MOB.matches || !window.STALAK_M5 || m5.done) return; m5.done = true; const e = document.createElement('script'); e.src = window.STALAK_M5; e.async = false; document.head.appendChild(e); };
+  m5(); try { MOB.addEventListener('change', m5); } catch(e){}
 }
 mobInit();
 

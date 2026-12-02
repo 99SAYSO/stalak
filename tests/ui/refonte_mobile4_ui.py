@@ -15,10 +15,10 @@ SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
 results = []
 FAST_EXPORT = ("pickVideoConfig = async () => null, renderRealtime = async () => { await new Promise(r => setTimeout(r, 120)); "
                "return { blob: new Blob([new Uint8Array(4096)], { type: 'video/mp4' }), ext: 'mp4' }; }")
-T = {'fr': {'tt': ['Choisis ton son', 'Filme tes prises', 'Stalak coupe sur le rythme', 'Exporte et poste'], 'next': 'Suivant', 'go': 'C’est parti !', 'skip': 'Passer',
+T = {'fr': {'tt': ['Choisis ton son', 'Filme tes prises', 'Stalak coupe sur le rythme'], 'next': 'Suivant', 'go': 'C’est parti !', 'skip': 'Passer',
             'again': 'Revoir le tutoriel', 'hT': 'Le glaçon d’aide', 'hS': 'Répond tout de suite', 'pw': 'Fais décoller ton son', 'ts': 'ton son', 'or': 'ou', 'year': 'Pro · à l’année', 'month': 'Pro · au mois',
             'cr': 'Voir Creator Plus (packs, sauvegarde en ligne)', 'thx': 'Bienvenue dans Stalak', 'thxGo': 'Faire un montage', 'thxPlan': 'Voir ma formule'},
-     'en': {'tt': ['Pick your song', 'Film your takes', 'Stalak cuts to the beat', 'Export and post'], 'next': 'Next', 'go': 'Let’s go!', 'skip': 'Skip',
+     'en': {'tt': ['Pick your song', 'Film your takes', 'Stalak cuts to the beat'], 'next': 'Next', 'go': 'Let’s go!', 'skip': 'Skip',
             'again': 'See the tutorial again', 'hT': 'The help ice cube', 'hS': 'Answers right away', 'pw': 'Make your song take off', 'ts': 'your song', 'or': 'or', 'year': 'Pro · yearly', 'month': 'Pro · monthly',
             'cr': 'See Creator Plus (packs, online saving)', 'thx': 'Welcome to Stalak', 'thxGo': 'Make an edit', 'thxPlan': 'See my plan'}}
 
@@ -67,11 +67,11 @@ def run(b, PW, dev, lang):
     # the tutorial, at the first launch (the onboarding answered)
     pg.wait_for_selector('.m4-tu', timeout=10000); pg.wait_for_timeout(700)
     seen = []
-    for i in range(4):
+    for i in range(3):   # (26/11, Chef) 3 screens at most
         seen.append(pg.locator('.m4-s.on h2').inner_text().replace('\n', ' ').strip())
         if i == 0: shot(pg, 'm4-tuto-%s-%s' % (dev.replace(' ', ''), lang)); check(tag + ' : tutoriel : « %s » et « %s »' % (t['skip'], t['next']), pg.locator('.m4-skip').inner_text().strip() == t['skip'] and pg.locator('.m4-tu .m4-cta').inner_text().strip() == t['next'])
-        if i < 3: pg.locator('.m4-tu .m4-cta').click(); pg.wait_for_timeout(600)
-    check(tag + ' : tutoriel : les 4 écrans de la démo, dans l’ordre', seen == t['tt'], seen)
+        if i < 2: pg.locator('.m4-tu .m4-cta').click(); pg.wait_for_timeout(600)
+    check(tag + ' : tutoriel : 3 écrans au plus, dans l’ordre, chacun avec un seul message', seen == t['tt'], seen)
     check(tag + ' : tutoriel : « %s » au dernier, plus de « Passer »' % t['go'], pg.locator('.m4-tu .m4-cta').inner_text().strip() == t['go'] and not vis(pg, '.m4-skip'))
     bars = pg.evaluate("() => [...document.querySelectorAll('.m4-bars b')].map(b => getComputedStyle(b).transform)")
     check(tag + ' : tutoriel : la barre du haut est pleine', all(x in ('none', 'matrix(1, 0, 0, 1, 0, 0)') for x in bars), bars)
@@ -148,8 +148,28 @@ def run(b, PW, dev, lang):
     if on:
         check(tag + ' : « Retirer pour 1 € », les conditions en clair, « Enregistrer avec le filigrane » en petit', '1 €' in pg.locator('#dvCmpGo').inner_text() and vis(pg, '#dvOffer1') and '7,99 €' in pg.locator('#dvOffer1').inner_text() and vis(pg, '#saveBtn'))
         shot(pg, 'm4-offre1-%s-%s' % (dev.replace(' ', ''), lang))
+        # (25/11, owner) the free save is a real button, as wide as the blue one, just under it
+        sz = pg.evaluate("() => { const a = document.querySelector('#dvCmpGo').getBoundingClientRect(), b = document.querySelector('#saveBtn').getBoundingClientRect(); return [Math.round(a.width), Math.round(b.width), Math.round(b.height), Math.round(b.top - a.bottom), getComputedStyle(document.querySelector('#saveBtn')).borderTopWidth]; }")
+        check(tag + ' : « Enregistrer gratuitement (avec filigrane) » : un vrai bouton, même largeur que le bleu, juste dessous', abs(sz[0] - sz[1]) <= 2 and sz[2] >= 50 and 0 <= sz[3] <= 120 and sz[4] != '0px'
+              and ('gratuitement' in pg.locator('#saveBtn').inner_text() or 'for free' in pg.locator('#saveBtn').inner_text()), sz)
+        # (25/11, owner) no black void, no lost icon under the sheet: every block after it is a white card, one after the other
+        gap = pg.evaluate("() => { const r = [...document.querySelectorAll('#result > *')].filter(e => e.offsetParent && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 4).map(e => e.getBoundingClientRect()).sort((a, b) => a.top - b.top); let g = 0; for (let i = 1; i < r.length; i++) g = Math.max(g, r[i].top - r[i - 1].bottom); return Math.round(g); }")
+        cards = pg.evaluate("() => ['.capbox', '.optbox', '.post'].map(q => document.querySelector('#result > ' + q)).filter(e => e && e.offsetParent).every(e => getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)')")
+        check(tag + ' : sous l’offre, pas de vide noir (plus grand écart %d px), chaque bloc dans une carte blanche' % gap, gap <= 40 and cards, [gap, cards])
+        # (25/11, owner) « Retirer pour 1 € » pays the offer itself, never the plans page
+        ev(pg, "window.__co = null, ACCT.checkout = async (p, i, o) => { window.__co = [p, i, o && o.kind]; }, apRun = f => f()")
+        pg.locator('#dvCmpGo').click(force=True); pg.wait_for_timeout(600)
+        check(tag + ' : « Retirer pour 1 € » ouvre le paiement de l’offre, jamais les formules', pg.evaluate('() => window.__co') == ['pro', 'month', 'offer1'] and ev(pg, 'apView') != 'pro', [pg.evaluate('() => window.__co'), ev(pg, 'apView')])
+        ev(pg, 'apHide()'); pg.wait_for_timeout(300)
+        # (25/11, owner's decision) the offer at the 1st export, then the 10th, the 20th… never in between
+        turns = ev(pg, "[1,2,5,9,10,11,19,20].map(n => (store.set(EXP_KEY, n), of1Turn()))")
+        check(tag + ' : l’offre au 1er export, au 10e, au 20e, jamais du 2e au 9e', turns == [True, False, False, False, True, False, False, True], turns)
+        paid = ev(pg, "(acctPaid = () => true, offer1Right())")
+        check(tag + ' : jamais pour un abonné', paid is False)
+        ev(pg, "acctPaid = () => false")
         ev(pg, "offer1On = () => false, trialUi()"); pg.wait_for_timeout(600)
-        check(tag + ' : sans le droit à l’offre : l’écran de fin habituel revient, rien ne manque', not ev(pg, "document.documentElement.classList.contains('m4of1')") and pg.locator('.m4-of1s').count() == 0 and pg.evaluate("() => !!document.querySelector('#result #saveRow') && !!document.querySelector('#result #dvCmpGo')"))
+        check(tag + ' : sans l’offre cette fois : « Enregistrer » d’abord, et un petit lien « Retirer le filigrane »', ev(pg, "document.documentElement.classList.contains('m4wm')") and vis(pg, '#saveBtn') and pg.locator('#dvCmpGo .m4-rw').count() == 1 and not vis(pg, '#dvCmp .cmp-pro') and not vis(pg, '#dvCmpP'))
+        check(tag + ' : sans le droit à l’offre : l’écran de fin habituel revient, rien ne manque', not ev(pg, "document.documentElement.classList.contains('m4of1')") and (pg.locator('.m4-of1s').count() == 0 or pg.locator('.m4-of1s h3').inner_text().strip() == '') and pg.evaluate("() => !!document.querySelector('#result #saveRow') && !!document.querySelector('#result #dvCmpGo')"))
     check(tag + ' : aucune erreur dans la page', not errs, errs)
     ctx.close()
 
