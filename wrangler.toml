@@ -29,6 +29,10 @@ PADDLE_PRICE_PRO_YEAR_TRIAL = "pri_01m83yp2zyyfz76tnnz1f23ykn"    # Stalak Pro 4
 # 23/11 (evening): « Retire le filigrane pour 1 € » (end screen with the watermark): Stalak Pro monthly with 7 days at 1 € (a paid
 # trial). Made by hand in Paddle on 24/11 (7,99 € in 25 countries, 7,99 $ elsewhere, trial 1 € / 1 $). Empty = no offer.
 PADDLE_PRICE_PRO_OFFER1 = "pri_01m85jpx3p0vmnxevfyysgtj1h"
+# 2/12 (Comptes, functions/_lib/trialmail.js): the e-mails of the trial (welcome at the start, « first video without the
+# watermark » on day 3) and « Pourquoi tu arrêtes ? » (a card in the app, or one short e-mail, after a cancel). Real payments only.
+# "1" only after the owner's « oui » on the preview and migration 0027 applied; "0" = nothing sent, nothing asked.
+TRIAL_EMAILS = "0"
 # 23/11 (owner): the measuring tools, loaded by src/consent.js only after « Accepter » on the cookie banner. Not secrets.
 # Empty = no banner, nothing loaded. The TikTok conversion API also needs the SECRET TIKTOK_EVENTS_TOKEN (typed by the owner
 # in Cloudflare → Variables and secrets), and is on only when both are set.

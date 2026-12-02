@@ -17,6 +17,7 @@ import { getState, setState, isAvailable, messagesOf, deliverReply, catchUpRepli
 import { LIVE_MS, today } from './metrics.js';
 import { paidTests, savePaidTest } from './paidtest.js';
 import { trialStats } from './trialstats.js';
+import { cancelStats } from './trialmail.js';
 import { stepsStats } from './activation.js';
 import { heardStats } from './heard.js';
 import { notifyOwner, ntfyOn } from './notify.js';
@@ -662,6 +663,8 @@ export async function admin(request, env, method, rest) {
   }
   // 26/11: « Essais Pro » (activation J1, conversion at the end of the trial, active during the trial)
   if (route === 'trials' && method === 'GET') return json(await trialStats(env));
+  // 2/12: « Pourquoi ils annulent » (trialmail.js): cancels seen, the answers (counted without the person), the e-mails sent
+  if (route === 'cancels' && method === 'GET') return json(await cancelStats(env));
   // 26/11: « Du son au wow » (the editor's steps, anonymous) and « Comment ils nous ont connus »
   if (route === 'steps' && method === 'GET') return json(await stepsStats(env, Number.parseInt(url.searchParams.get('days') || '7', 10), url.searchParams.get('device') || 'all'));
   if (route === 'heard' && method === 'GET') return json(await heardStats(env));

@@ -3,6 +3,7 @@
 //       https://developer.paddle.com/api-reference/customer-portals/create-customer-portal-session
 import { tiktokPurchase, tiktokConversionsOn } from './conversions.js';
 import { trialAfterWebhook } from './trial.js';
+import { cancelAfterWebhook, trialWelcome } from './trialmail.js';
 import { HttpError, readText } from './http.js';
 import { hmacSha256Hex, timingSafeEqual } from './crypto.js';
 import { planOfPrice, normPlan, salePrices, priceTable, subscriptionActive, planOfSub, payEnv, intervalOf } from './entitlements.js';
@@ -70,7 +71,7 @@ async function linkCustomer(env, userId, customerId) {
 // subscription.created / updated / activated / canceled / past_due / paused / resumed / trialing
 async function applySubscription(env, data, occurredAt) {
   if (!data || !data.id) throw new HttpError(400, 'bad_event', 'Missing subscription data.');
-  const prev = await env.DB.prepare('SELECT last_event_at, user_id FROM subscriptions WHERE id = ?1').bind(data.id).first();
+  const prev = await env.DB.prepare('SELECT last_event_at, user_id, status FROM subscriptions WHERE id = ?1').bind(data.id).first();
   if (prev && prev.last_event_at > occurredAt) return { applied: false, reason: 'older_event' };
 
   const userId = (await findUserId(env, data)) || (prev && prev.user_id) || null;
@@ -101,7 +102,7 @@ async function applySubscription(env, data, occurredAt) {
   if (prev && w.meta && w.meta.changes === 0) return { applied: false, reason: 'older_event' };
   await linkCustomer(env, userId, data.customer_id);
   if (!userId) console.warn('[stalak] subscription without known user', data.id, data.customer_id);
-  return { applied: true, userId, plan, isNew: !prev };
+  return { applied: true, userId, plan, isNew: !prev, prevStatus: prev ? prev.status : null };
 }
 
 // transaction.completed: links the Paddle customer to the user (custom_data.user_id), and keeps the payment for the
@@ -236,6 +237,8 @@ export async function handleWebhook(request, env, ctx) {
       : type.startsWith('adjustment.') ? await applyAdjustment(env, event.data, occurredAt) : await applyTransaction(env, event.data);
     // 23/11: the free trial (trial.js): start (and the once-per-person check), cancelled, paid, first payment failed
     if (type.startsWith('subscription.')) Object.assign(r, (await trialAfterWebhook(env, event.data, r)) || {});
+    // 2/12 (trialmail.js): the moment a trial or a subscription is cancelled, for « Pourquoi tu arrêtes ? »
+    if (type.startsWith('subscription.')) Object.assign(r, (await cancelAfterWebhook(env, event.data, r)) || {});
     // the owner's phone (ntfy): new subscription or cancellation, after the answer to Paddle; it can never fail the webhook
     if (type.startsWith('subscription.') && r.applied) {
       const item = (event.data.items || []).find((i) => i && i.status !== 'inactive') || (event.data.items || [])[0];
@@ -248,6 +251,8 @@ export async function handleWebhook(request, env, ctx) {
         // 23/11, free trial: its own notices; the thank-you e-mail once it is paid (a trial is not a purchase yet)
         r.trial ? trialNotice(env, event.data, info, r.trial).catch(() => null) : null,
         r.trial === 'paid' ? thanksAfterPurchase(env, { ...info, live: !info.test }) : null,
+        // 2/12: the welcome e-mail of a trial that really started (off until TRIAL_EMAILS = "1", real payments only)
+        r.trial === 'started' ? trialWelcome(env, event.data.id) : null,
       ]);
       if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p); else await p;
     }
@@ -257,6 +262,7 @@ export async function handleWebhook(request, env, ctx) {
       const p = tiktokPurchase(env, c.data, c).catch(() => null);
       if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p); else await p;
     }
+    delete r.prevStatus;
     return { ok: true, ...r };
   } catch (e) {
     // Let Paddle retry: forget the event id so the retry is not seen as a duplicate.
