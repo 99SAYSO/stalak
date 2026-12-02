@@ -1,6 +1,6 @@
 # Compte rendu Comptes → Chef : e-mails d'essai et raison de l'annulation (02/12/2026)
 
-Statut : EN COURS (code fini et testé ; attend le « oui » du propriétaire sur les textes EN/FR de la maquette, puis passe PRÊT)
+Statut : PRÊT (textes EN/FR validés par le propriétaire sur la maquette : « oui », 02/12 à 6 h 08)
 Branche : `compte/emails-essai` (partie de `main` 34a8582)
 Demande : `docs/handoff/chef-emails-essai.md`
 Maquette : https://compte-emails-essai.stalak-site.pages.dev/admin-demo/ → onglet « Entonnoir », cartes « Pourquoi ils annulent » et « E-mails de l'essai » (aperçus EN/FR, téléphone et ordinateur). Aperçu direct d'un e-mail : `/admin-demo/emails/welcome-en` (clés : welcome, welcome-year, welcome-offer1, welcome-noamount, midtrial, why-trial, why-paid, page-why, reminder ; `-en` ou `-fr`).
@@ -50,5 +50,5 @@ Rien à faire : la carte est dans `src/account.js`. Contrat si App veut la place
 - Confidentialité, à ajouter : l'e-mail de bienvenue de l'essai (service, lié à l'achat) ; l'e-mail du 3e jour (conseil d'usage pendant l'essai, **sans lien de désinscription** par décision du propriétaire du 2/12 : confirmer qu'il peut passer pour un e-mail de service lié à l'essai, en France et aux États-Unis (CAN-SPAM)) ; l'e-mail et la carte « Pourquoi tu arrêtes ? » ; les données : heures d'envoi et d'annulation sur l'abonnement, compteurs des raisons sans compte, texte libre facultatif sans lien avec le compte, **effacé après 90 jours (à valider)**.
 
 ## Ce qui reste au propriétaire
-1. Regarder les textes sur la maquette et dire « oui » (ou ce qu'il faut changer).
-2. Après le « oui » : le Chef lance la migration 0027, fusionne, puis le propriétaire met `TRIAL_EMAILS = "1"` dans wrangler.toml (ce n'est pas un secret) quand Juridique a validé la confidentialité.
+1. ~~Regarder les textes sur la maquette~~ : « oui » le 02/12 à 6 h 08.
+2. Maintenant : le Chef lance la migration 0027, fusionne, puis le propriétaire met `TRIAL_EMAILS = "1"` dans wrangler.toml (ce n'est pas un secret) quand Juridique a validé la confidentialité.
