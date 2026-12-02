@@ -56,7 +56,7 @@ FR = {
   faq=[('Il faut un logiciel de montage ?', 'Non. Tout se passe dans ton navigateur, sur iPhone, Android ou ordinateur. Rien à installer.')]),
 }
 COMMON_FAQ_FR = [
-  ('Stalak est gratuit ?', 'Oui : vidéos illimitées, sans compte et sans pub. Les vidéos gratuites portent un petit filigrane (le visage de la mascotte et stalak.app) ; passe à Pro (7,99 $/mois ou 49,99 $/an) pour exporter sans.'),
+  ('Stalak est gratuit ?', 'Oui : vidéos illimitées, sans compte et sans pub. Les vidéos gratuites portent un petit filigrane (un badge de la mascotte au hasard, avec stalak.app) ; passe à Pro (7,99 $/mois ou 49,99 $/an) pour exporter sans.'),
   ('C’est un outil de playback par IA ?', 'Non. Stalak ne truque jamais ta bouche. Il monte tes vraies prises : tu performes le son, Stalak choisit les coupes et garde chaque prise calée sur l’audio.'),
   ('Mes vidéos sont envoyées en ligne ?', 'Non. Le montage se fait dans ton navigateur, sur ton appareil. Seules exceptions, si tu les utilises : les projets en ligne (Creator Plus, sauvegarde automatique) et le son envoyé pour les paroles automatiques (Pro).'),
 ]

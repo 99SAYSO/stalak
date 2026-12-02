@@ -18,7 +18,7 @@ TODAY = '2026-11-25'   # 25/11: French versions and FR / EN links (the English t
 # 13/11 audit: 3 titles cut to 60 characters at most for Google (the pages' text is unchanged, so the date stays)
 
 COMMON_FAQ = [
-  ('Is Stalak free?', 'Yes. Unlimited videos, no account and no ads. Free videos carry a small watermark (our mascot’s face and stalak.app); go Pro ($7.99/mo or $49.99/yr) to export without it.'),
+  ('Is Stalak free?', 'Yes. Unlimited videos, no account and no ads. Free videos carry a small watermark (a random badge of our mascot, with stalak.app); go Pro ($7.99/mo or $49.99/yr) to export without it.'),
   ('Is this an AI lip-sync tool?', 'No. Stalak never fakes your mouth. It edits your real takes: you perform the song, Stalak picks the cuts and keeps every take lined up with the audio.'),
   ('Do my videos get uploaded?', 'No. Editing happens in your browser, on your device. The only exceptions, if you use them: cloud projects (Creator Plus, saved automatically) and the audio sent for auto lyrics (Pro).'),
 ]

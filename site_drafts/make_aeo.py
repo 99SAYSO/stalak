@@ -113,7 +113,7 @@ PAGES = [
    ],
    faq=[('Can Stalak make my song blow up?', 'No, and no app can promise that. Stalak edits your takes on the beat for you, so a new video of the same song takes minutes instead of an evening. That makes it easier to post often, which is the part you control.'),
         ('Do I need a lot of followers to promote a song on TikTok?', 'No. TikTok says follower count is not a direct factor in its recommendations: each video is shown to a first group, and what they watch decides the rest.'),
-        ('Is Stalak free?', 'Yes. Unlimited videos, no account and no ads. Free videos carry a small watermark (our mascot’s face and stalak.app); Stalak Pro ($7.99/mo or $49.99/yr) exports without it.')])),
+        ('Is Stalak free?', 'Yes. Unlimited videos, no account and no ads. Free videos carry a small watermark (a random badge of our mascot, with stalak.app); Stalak Pro ($7.99/mo or $49.99/yr) exports without it.')])),
 
  dict(key='lipsync', en_slug='lip-sync-video-editor-for-rappers', fr_slug='appli-playback-plusieurs-prises', mascot='cool', ref='seo-aeo-lipsync',
   src=[],

@@ -49,15 +49,15 @@ PLANS = {
    '<strong>Creator Plus</strong> ($14.99/mo or $99.99/yr): everything in Pro, plus video packs, automatic cloud saving (100 GB) and “Talk to a human”.'],
    ('/pricing', 'See pricing')),
  'fr': ('Ce qui est gratuit, ce qui est Pro', [
-   '<strong>Gratuit</strong> : vidéos illimitées montées sur le rythme, paroles à l’écran en phrases entières, 3 filtres, vidéos 9:16, aucune pub. Un petit filigrane (le visage de la mascotte et stalak.app) sur chaque vidéo.',
+   '<strong>Gratuit</strong> : vidéos illimitées montées sur le rythme, paroles à l’écran en phrases entières, 3 filtres, vidéos 9:16, aucune pub. Un petit filigrane (un badge de la mascotte au hasard, avec stalak.app) sur chaque vidéo.',
    '<strong>Stalak Pro</strong> (7,99 $/mois ou 49,99 $/an) : sans filigrane, le mode Clip 16:9, paroles mot par mot et karaoké, paroles écrites pour toi à partir de ta voix, tous les filtres et les effets premium.',
    '<strong>Creator Plus</strong> (14,99 $/mois ou 99,99 $/an) : tout Pro, plus les packs de vidéos, la sauvegarde en ligne automatique (100 Go) et « Parler à un humain ».'],
    ('/fr/tarifs', 'Voir les tarifs')),
 }
 COMMON_FAQ = {
- 'en': [('Is Stalak free?', 'Yes. Unlimited videos, no account and no ads. Free videos carry a small watermark (our mascot’s face and stalak.app); go Pro ($7.99/mo or $49.99/yr) to export without it.'),
+ 'en': [('Is Stalak free?', 'Yes. Unlimited videos, no account and no ads. Free videos carry a small watermark (a random badge of our mascot, with stalak.app); go Pro ($7.99/mo or $49.99/yr) to export without it.'),
         ('Do my videos get uploaded?', 'No. Editing happens in your browser, on your device. The only exceptions, if you use them: cloud projects (Creator Plus, saved automatically) and the audio sent for auto lyrics (Pro).')],
- 'fr': [('Stalak est gratuit ?', 'Oui : vidéos illimitées, sans compte et sans pub. Les vidéos gratuites portent un petit filigrane (le visage de la mascotte et stalak.app) ; passe à Pro (7,99 $/mois ou 49,99 $/an) pour exporter sans.'),
+ 'fr': [('Stalak est gratuit ?', 'Oui : vidéos illimitées, sans compte et sans pub. Les vidéos gratuites portent un petit filigrane (un badge de la mascotte au hasard, avec stalak.app) ; passe à Pro (7,99 $/mois ou 49,99 $/an) pour exporter sans.'),
         ('Mes vidéos sont envoyées en ligne ?', 'Non. Le montage se fait dans ton navigateur, sur ton appareil. Seules exceptions, si tu les utilises : les projets en ligne (Creator Plus, sauvegarde automatique) et le son envoyé pour les paroles automatiques (Pro).')],
 }
 UI = {   # the words around the content, per language
