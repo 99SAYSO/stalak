@@ -6,20 +6,24 @@
 import { ADMIN_DEMO_HTML } from '../_lib/admin-page.js';
 import { isPreviewHost } from '../_lib/router.js';
 import { base64url } from '../_lib/crypto.js';
+import { previewResponse } from '../_lib/trialmail.js';
 
 const notFound = () => new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 const local = (h) => /^(localhost|127\.0\.0\.1)$/.test(h);
 
-export async function onRequest({ request }) {
+export async function onRequest({ request, env }) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return notFound();
   const url = new URL(request.url);
   if (!isPreviewHost(url.hostname) && !local(url.hostname)) return notFound();
+  // 2/12: the previews of the trial e-mails, with made-up data (/admin-demo/emails/<e-mail>-<en|fr>)
+  const pv = await previewResponse({ APP_ORIGIN: (env && env.APP_ORIGIN) || 'https://stalak.app' }, url);
+  if (pv) return pv;
   const nonce = base64url(crypto.getRandomValues(new Uint8Array(16)));
   return new Response(request.method === 'HEAD' ? null : ADMIN_DEMO_HTML.replaceAll('__NONCE__', nonce), {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
-      'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+      'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; font-src 'self'; img-src 'self' data:; connect-src 'none'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
       'X-Frame-Options': 'DENY',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',

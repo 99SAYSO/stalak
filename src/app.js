@@ -809,6 +809,7 @@ const I18N_EN = /*@EN*/{
   "ap.subRenew": "Stalak {plan} · renews on {d} ·",
   "ap.subEnds": "Stalak {plan} · until {d} ·",
   "ap.subPro": "Stalak {plan} ·",
+  "ap.subOffered": "Stalak {plan} · offered",
   "ap.manage": "Manage",
   "ap.nameSaved": "Name saved.",
   "ap.nameCleared": "Name removed.",
@@ -1750,6 +1751,7 @@ const I18N_FR = /*@FR*/{
   "ap.subRenew": "Stalak {plan} · renouvellement le {d} ·",
   "ap.subEnds": "Stalak {plan} · jusqu’au {d} ·",
   "ap.subPro": "Stalak {plan} ·",
+  "ap.subOffered": "Stalak {plan} · offert",
   "ap.manage": "Gérer",
   "ap.nameSaved": "Pseudo enregistré.",
   "ap.nameCleared": "Pseudo retiré.",
@@ -10549,6 +10551,10 @@ async function apRun(fn, ctx){
 }
 function apSubLine(){
   const st = ACCT.state, sub = st.subscription, pro = acctPaid(), tl = trialLeft();
+  // (2/12, Comptes) « Pro offert » (COMP_EMAILS): nothing to manage at Paddle, no « Gérer » button
+  const offered = !!(st.entitlements && st.entitlements.offered) && !sub;
+  $('#apSubGo').hidden = offered;
+  if (offered){ setT('#apSubT', 'ap.subOffered', acctPlanVars()); setT('#apSubGo', null); $('#apSubGo').textContent = ''; return; }
   // (23/11) the trial running: the days left, and the link to manage or cancel it
   if (tl){ setT('#apSubT', null); $('#apSubT').textContent = tn(tl.cancel ? 'tr.leftEnds' : 'tr.left', tl.n, { d: acctDate(tl.d) }); setT('#apSubGo', 'tr.manage'); return; }
   if (pro){

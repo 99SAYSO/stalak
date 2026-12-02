@@ -29,6 +29,10 @@ PADDLE_PRICE_PRO_YEAR_TRIAL = "pri_01m83yp2zyyfz76tnnz1f23ykn"    # Stalak Pro 4
 # 23/11 (evening): « Retire le filigrane pour 1 € » (end screen with the watermark): Stalak Pro monthly with 7 days at 1 € (a paid
 # trial). Made by hand in Paddle on 24/11 (7,99 € in 25 countries, 7,99 $ elsewhere, trial 1 € / 1 $). Empty = no offer.
 PADDLE_PRICE_PRO_OFFER1 = "pri_01m85jpx3p0vmnxevfyysgtj1h"
+# 2/12 (Comptes, functions/_lib/trialmail.js): the e-mails of the trial (welcome at the start, « first video without the
+# watermark » on day 3) and « Pourquoi tu arrêtes ? » (a card in the app, or one short e-mail, after a cancel). Real payments only.
+# "1" only after the owner's « oui » on the preview and migration 0027 applied; "0" = nothing sent, nothing asked.
+TRIAL_EMAILS = "0"
 # 23/11 (owner): the measuring tools, loaded by src/consent.js only after « Accepter » on the cookie banner. Not secrets.
 # Empty = no banner, nothing loaded. The TikTok conversion API also needs the SECRET TIKTOK_EVENTS_TOKEN (typed by the owner
 # in Cloudflare → Variables and secrets), and is on only when both are set.
@@ -53,6 +57,10 @@ SOCIAL_CONNECT_ENABLED = "1"
 # e-mail). The owner adds it as an encrypted secret in Cloudflare → Workers & Pages → stalak-site → Settings → Variables
 # and Secrets (type « Secret »), then a new deployment picks it up.
 TIKTOK_PUBLIC = "0"
+# 2/12 (owner): « Pro offert »: Creator Plus without payment for the Stalak accounts whose (verified) e-mail is in COMP_EMAILS
+# (comma between them). The repository is public: COMP_EMAILS is NOT written here (it holds e-mails). It is an encrypted secret
+# in Cloudflare → Workers & Pages → stalak-site → Settings → Variables and Secrets (type « Secret »), then a new deployment.
+# Not counted as a paying subscriber anywhere (no subscription row). Remove an address to take the plan back.
 # Audit of 30/10. All the code e-mails of a day together (sign-up, new device, forgotten password): above it they wait until
 # midnight UTC and the owner gets an e-mail (at 80 % too). Set it to the Resend plan's daily allowance (BACKEND.md, step 3).
 EMAIL_DAILY_MAX = "1000"
