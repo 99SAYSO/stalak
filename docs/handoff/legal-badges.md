@@ -11,9 +11,12 @@ Branche : legal/badges
 - Détail, lignes rouges (ne jamais vendre de chance) et 8 demandes à App/Comptes : `docs/juridique/BADGES.md`.
 
 ## À faire par les autres (résumé)
-- **App** : message aux gratuits vrai (« Passe Pro pour garder tes prochains badges », sauf si Comptes garde le dernier
-  badge 7 jours) ; lien « Drop rates » sur l'écran du drop et dans la collection ; pas de fausse urgence.
-- **Comptes** : tirage avec les valeurs de `badges.json` ; `"dropDailyLimit"` dans `badges.json` ; collection inutilisable
+- **Mise à jour 2/12, 9 h** : badge gratuit gardé si Pro / Creator Plus est pris dans les 24 h (conditions, page des taux,
+  confidentialité). Vérifié : ça ne rend pas le tirage payant (voir `BADGES.md`).
+- **App** : « Passe Pro dans les 24 h pour le garder » ; compte à rebours seulement s'il est exact (`pendingUntil`) et
+  sobre ; lien « Drop rates » sur l'écran du drop et dans la collection.
+- **Comptes** : l'essai gratuit et l'offre à 1 € comptent comme « abonnement pris » pour les 24 h (promis par les
+  conditions) ; badge en attente effacé à 24 h ; tirage avec les valeurs de `badges.json` ; `"dropDailyLimit"` dans `badges.json` ; collection inutilisable
   hors abonnement mais gardée.
 - **Marketing** : pas le « Faux gun » dans les pubs payantes ; la page peut servir la vidéo « drop rate ».
 
@@ -23,7 +26,7 @@ Branche : legal/badges
 `public/` reconstruit, `docs/juridique/BADGES.md`, `docs/STATUS.md`. Pas de migration.
 Conflit attendu, simple : la date « mise à jour » de la confidentialité avec `legal/compteurs-compte` (garder 2 décembre).
 
-## Tests
+## Tests (refaits après la mise à jour)
 `node tests/backend/run.mjs` 154/154 ; `node --check src/app.js` OK ; `build.py` OK ; 10 pages (légales + Taux de drop)
 à 390 et 1280 px : pas de défilement horizontal, aucune erreur, aucun `{{…}}`.
 

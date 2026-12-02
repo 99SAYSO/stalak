@@ -26,6 +26,17 @@ les chances sont les mêmes en gratuit et en Pro, et les badges n'ont aucune val
 3. rendre les badges échangeables, vendables ou transférables entre comptes ;
 4. une monnaie virtuelle qui s'achète et sert à tirer.
 
+## Le badge gardé 24 h rend-il le tirage payant ? Non, à 3 conditions
+Le tirage a lieu **avant** tout paiement, **gratuitement**, avec les **mêmes chances** pour tous ; quand la personne paie,
+le résultat est **déjà connu** : elle ne paie pas pour tenter sa chance, elle paie un abonnement, **au même prix qu'un
+badge soit tombé ou non**, qui garde de toute façon tous les badges. Il n'y a donc ni « sacrifice financier pour une
+espérance de gain » (France), ni « contrepartie payée pour une chance » (États-Unis). Les 3 conditions :
+1. le prix de Pro ne change jamais selon le badge tombé (pas de « 2,99 $ pour garder la couronne ») ;
+2. on ne vend jamais le fait de garder **un** badge à l'unité, ni un « relancer le tirage » ;
+3. le compte à rebours est vrai et sobre (règles contre les pratiques trompeuses : FTC, DGCCRF, et en Europe les
+   interfaces truquées).
+Le vrai risque n'est pas le jeu d'argent mais la **pression commerciale** : d'où le compte à rebours sobre.
+
 ## Conditions et confidentialité (faites, FR/EN)
 - Conditions, section 4 « Filigrane et badges » (`#badges`) : badge de départ au hasard en gratuit, drop gratuit à chaque
   export, mêmes chances partout, page Taux de drop, limite par jour, en gratuit posé sur la vidéo seulement, en Pro / Creator
@@ -37,10 +48,16 @@ les chances sont les mêmes en gratuit et en Pro, et les badges n'ont aucune val
   date) gardée avec le compte et effacée avec lui, compteur anonyme par rareté.
 
 ## Ce que je demande à App et Comptes (sinon les textes deviennent faux)
-1. **Le message aux gratuits « passe Pro pour le garder » doit être vrai.** Soit Comptes garde le dernier badge tombé
-   d'un compte gratuit connecté pendant 7 jours et l'ajoute à la collection s'il s'abonne (alors dites-le moi, j'ajoute la
-   phrase aux conditions) ; soit, plus simple, le message dit : FR « Tu as drop un badge Rare ! Passe Pro pour garder tes
-   prochains badges. » / EN “You dropped a Rare badge! Go Pro to keep the next ones.” Sans compte, seule la 2e version marche.
+1. **Badge gardé 24 h (décision du propriétaire du 2/12)** : un badge tombé en gratuit, sur un compte connecté, est gardé
+   si la personne prend Pro ou Creator Plus dans les 24 h ; sinon il est perdu. Les conditions, la page des taux et la
+   confidentialité le disent. Pour que ce soit vrai :
+   - **Comptes** : compte aussi le début d'un **essai gratuit** et de l'**offre à 1 €** comme « abonnement pris » (les
+     conditions le promettent ; si vous ne le faites pas, dites-le moi et je retire « essai gratuit et offre à 1 € compris ») ;
+     le badge en attente est effacé à 24 h (la confidentialité le dit) ;
+   - **App** : « Passe Pro dans les 24 h pour le garder » ; un compte à rebours seulement s'il est **exact** (calé sur
+     `pendingUntil` du serveur) et sans effet d'alarme (pas de rouge clignotant, pas de « dernière chance ») ; sans compte :
+     « Crée un compte pour pouvoir le garder la prochaine fois » (un drop tiré sans compte ne peut pas être gardé, puisque le
+     tirage n'a pas eu lieu sur le serveur).
 2. **Le serveur tire avec les valeurs de `badges.json`** (pas de chiffres recopiés ailleurs) : la page promet que ce sont
    les vraies chances. Un test qui compare serait idéal.
 3. **La limite par jour** : l'écrire dans `badges.json` (`"dropDailyLimit": N`) ; la page l'affiche toute seule.
