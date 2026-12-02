@@ -33,7 +33,7 @@ sys.path.insert(0, str(src)); import footer as FOOT
 SOCIAL = FOOT.SOCIAL
 # pages FR / EN du plan du site (en plus de l'accueil) ; l'anglais est à la racine, le français dans /fr/ (31/10).
 # Confidentialité et mentions légales n'y sont pas : elles sont en « noindex » (choix Juridique), Google ne doit pas les recevoir.
-SITEMAP_PAIRS = [('/fr/tarifs', '/pricing'), ('/fr/conditions', '/terms'), ('/fr/remboursement', '/refunds'),
+SITEMAP_PAIRS = [('/fr/tarifs', '/pricing'), ('/fr/conditions', '/terms'), ('/fr/remboursement', '/refunds'), ('/fr/taux-de-drop', '/drop-rates'),
                  ('/fr/alternative-triller', '/triller-alternative'), ('/fr/clip', '/music-video')]
 # (25/11, point SEO/AEO) les 6 guides existent aussi en français (src/footer.py, GUIDES_FR) : ils passent dans les paires FR / EN,
 # et GUIDES ne garde que les guides sans page française (aucun aujourd'hui) ; les pages « percer » aussi (src/footer.py, PERCER)
@@ -475,6 +475,37 @@ for _k, _code in (('app', js), ('account', ACCOUNT_JS), ('tiktok', TIKTOK_JS), (
 #    English at the root, French in fr/. Marketing & croissance : the example video of the guides only shows if
 #    site_src/demo/edit.mp4 exists (a real Stalak edit; 06/11: the before / after of the guides, audit point 13).
 DEMO = (extra / 'demo' / 'edit.mp4').exists()
+# Juridique & business (02/12): the "Drop rates" pages (site_src/drop-rates.html, fr/taux-de-drop.html) get their table from
+# docs/marque/filigranes/badges.json at build, so the odds shown are always the ones used. Badges with "plan" (Creator only)
+# or a rarity outside "rarityWeights" (starting badges) are not in the drops.
+def drop_table(lang):
+    B = json.loads((root / 'docs' / 'marque' / 'filigranes' / 'badges.json').read_text(encoding='utf-8'))
+    W, C = B['rarityWeights'], B['dropChance']
+    RN = {'fr': {'commun': 'Commun', 'rare': 'Rare', 'epique': 'Épique', 'legendaire': 'Légendaire'},
+          'en': {'commun': 'Common', 'rare': 'Rare', 'epique': 'Epic', 'legendaire': 'Legendary'}}[lang]
+    EN = {'lunettes': 'Shades', 'peace': 'Peace', 'choque': 'Shocked', 'micro': 'Mic', 'grillz': 'Ice grillz', 'vener': 'Mad',
+          'chaine': 'Ice chain', 'couronne': 'Ice crown'}
+    pool = [b for b in B['badges'] if b['rarete'] in W and not b.get('plan')]
+    assert abs(sum(W.values()) - 1) < 1e-6 and 0 < C <= 1 and all(any(b['rarete'] == r for b in pool) for r in W), 'badges.json: odds'
+    pct = lambda x: (f'{x * 100:.1f} %' if lang == 'fr' else f'{x * 100:.1f}%').replace('.', ',' if lang == 'fr' else '.')
+    one = lambda x: ('1 sur ' if lang == 'fr' else '1 in ') + str(round(1 / x))
+    rows = ''
+    for r, w in W.items():
+        n = [b for b in pool if b['rarete'] == r]
+        for b in n:
+            name = b.get('name_en') or EN.get(b['id']) or b['nom'] if lang == 'en' else b['nom']
+            rows += f'<tr><td>{H.escape(name)}</td><td>{RN[r]}</td><td>{pct(C * w / len(n))} ({one(C * w / len(n))})</td></tr>'
+    hd = ('Badge', 'Rareté', 'Chance à chaque export') if lang == 'fr' else ('Badge', 'Rarity', 'Chance at each export')
+    intro = (f'<p>Chance qu’un badge tombe à un export : <strong>{pct(C)}</strong> (environ {one(C)}). S’il tombe, sa rareté : '
+             if lang == 'fr' else f'<p>Chance that a badge drops at an export: <strong>{pct(C)}</strong> (about {one(C)}). If one drops, its rarity: ')
+    intro += ', '.join(f'{RN[r]} {pct(w)}' for r, w in W.items()) + '.</p>'
+    lim = B.get('dropDailyLimit')
+    lim = (f'<p>Pour éviter les abus : au plus <strong>{lim} drops</strong> par compte et par jour.</p>' if lang == 'fr' else
+           f'<p>To stop abuse: at most <strong>{lim} drops</strong> per account per day.</p>') if lim else ''
+    return (intro + '<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%"><thead><tr>' +
+            ''.join(f'<th style="text-align:left;border-bottom:2px solid #0a0d14;padding:6px 8px">{h}</th>' for h in hd) +
+            '</tr></thead><tbody>' + rows.replace('<td>', '<td style="padding:6px 8px;border-bottom:1px solid #cfe2f7">') +
+            '</tbody></table></div>' + lim)
 for p in [f for f in list(out.glob('*.html')) + list((out / 'fr').glob('*.html')) if f.name != 'index.html']:
     fr = p.parent.name == 'fr'
     seller = SELLER or ((BIZ['nom'] + (', entrepreneur individuel (EI)' if fr else ', sole proprietor (EI, France)')) if BIZ_ON else
@@ -493,6 +524,7 @@ for p in [f for f in list(out.glob('*.html')) + list((out / 'fr').glob('*.html')
     for _k in PLAN_NAME:
         _r = next((r for r in AVIS if r['formule'] == _k), None)
         t = t.replace('<!--AVIS:' + _k + '-->', rv_item(_r, 'fr' if fr else 'en', 'div', 'pr-rv') if _r else '')
+    if '<!--DROPRATES-->' in t: t = t.replace('<!--DROPRATES-->', drop_table('fr' if fr else 'en'))   # Juridique (02/12)
     assert '{{' not in t, 'a {{…}} is left in ' + str(p)
     # the footer: the same on every page (src/footer.py), in the page's language, with « Français / English » to the same page
     assert t.count('<footer>') == 1 and t.count('</footer>') == 1, 'one <footer> expected in ' + str(p)
