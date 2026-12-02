@@ -17,6 +17,7 @@ import { tiktok } from './tiktok.js';   // Réseaux sociaux: « Publier sur TikT
 import { clarityDaily } from './clarity.js';
 import { saveHeard } from './heard.js';
 import { saveTips, emailsStop, projectNudges } from './activation.js';
+import { trialMails, answerWhy, answerWhyAccount, whyPage, cancelAsk } from './trialmail.js';
 import { projectCover, coverUrl, COVER_TYPES, projectFiles, storageInfo, checkProjectFiles, dropUnusedFiles, readyFiles, deleteProjectMedia, deleteUserMedia, maybeCleanup, cleanupCloud, cloudAvailable } from './cloud.js';
 import { timingSafeEqual, sha256Hex } from './crypto.js';
 import { limit } from './ratelimit.js';
@@ -58,7 +59,9 @@ async function meResponse(env, user, headers) {
     const { results } = await env.DB.prepare('SELECT provider FROM identities WHERE user_id = ?1 ORDER BY created_at').bind(user.id).all();
     user.providers = results.map((r) => r.provider);
   }
-  return json({ user: publicUser(user), session: publicSession(user), entitlements, subscription }, 200, headers);
+  // 2/12 (trialmail.js): « Pourquoi tu arrêtes ? » to ask in the app (only while on, and only after a cancel not answered yet)
+  const ask = user ? await cancelAsk(env, user) : null;
+  return json({ user: publicUser(user), session: publicSession(user), entitlements, subscription, ...(ask ? { cancelAsk: ask } : {}) }, 200, headers);
 }
 
 function config(env, social) {
@@ -191,7 +194,7 @@ function cronAuth(request, env) {
 }
 async function cronCleanup(request, env) {
   cronAuth(request, env);
-  return json({ ok: true, ...(await cleanupCloud(env)), ...(await yearlyReminders(env)), ...(await trialReminders(env)), ...(await clarityDaily(env)), ...(await spotifyWeekly(env)), ...(await projectNudges(env)) });
+  return json({ ok: true, ...(await cleanupCloud(env)), ...(await yearlyReminders(env)), ...(await trialReminders(env)), ...(await clarityDaily(env)), ...(await spotifyWeekly(env)), ...(await projectNudges(env)), ...(await trialMails(env)) });
 }
 
 // Signed in: the session cookie (and the trusted-device cookie), then the same answer as GET /api/me.
@@ -268,7 +271,7 @@ export const SIGNUP_SOURCE = /^(?:(?:ref|utm|dir):[a-z0-9._-]{1,40}|site:[a-z0-9
 // <branch or id>.<project>.pages.dev = a preview deployment of Cloudflare Pages (the bare <project>.pages.dev is production)
 export const isPreviewHost = (h) => /^[^.]+\.[^.]+\.pages\.dev$/i.test(String(h || ''));
 const PREVIEW_BLOCKED = (route, parts, method) => route === 'paddle/webhook' || route.startsWith('cron/') || route === 'paddle/change' ||
-  (route === 'trial/cancel' && method === 'POST') ||
+  (route === 'trial/cancel' && method === 'POST') || ((route === 'cancel-why' || route === 'account/cancel-why') && method === 'POST') ||
   (route === 'account' && method === 'DELETE') || isSocialWebhook(parts);
 
 export async function handle(request, env, ctx) {
@@ -384,6 +387,19 @@ async function dispatch(request, env, ctx) {
         if (method !== 'POST') break;
         await limit(env, 'trialcancel:' + (await sha256Hex('ip:' + clientIp(request))).slice(0, 32), 20, 3600e3, 'Too many requests, try again later.');
         return json(await cancelTrial(env, await readJson(request, 1024), await currentUser(request, env).catch(() => null)));
+      // 2/12 (trialmail.js): « Pourquoi tu arrêtes ? » from the e-mail (GET: the page, nothing written; POST {s, t, r, x?}: the answer,
+      // taken once) and from the card of the app, signed in (POST {r, x?})
+      case 'cancel-why':
+        if (method === 'GET') return whyPage(env, new URL(request.url));
+        if (method !== 'POST') break;
+        await limit(env, 'cancelwhy:' + (await sha256Hex('ip:' + clientIp(request))).slice(0, 32), 20, 3600e3, 'Too many requests, try again later.');
+        return json(await answerWhy(env, await readJson(request, 1024)));
+      case 'account/cancel-why': {
+        if (method !== 'POST') break;
+        const u = await requireUser(request, env);
+        await limit(env, `cancelwhy:${u.id}`, 20, 3600e3, 'Too many requests, try again later.');
+        return json(await answerWhyAccount(env, u, await readJson(request, 1024)));
+      }
       case 'config':
         if (method !== 'GET') break;
         // 26/11: TikTok hidden while the app is in Sandbox, except for the test accounts (social.js, socialVisible)

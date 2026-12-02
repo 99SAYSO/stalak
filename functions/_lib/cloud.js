@@ -554,6 +554,7 @@ import { dailyRetention } from './retention.js';
 import { clarityDaily } from './clarity.js';
 import { spotifyWeekly } from './spotify.js';
 import { projectNudges } from './activation.js';
+import { trialMails } from './trialmail.js';
 export async function maybeCleanup(env, ctx, now = Date.now()) {
   try {
     const r = await hit(env, 'cron:cloud-cleanup', CLEANUP_EVERY_MS, now);
@@ -570,7 +571,9 @@ export async function maybeCleanup(env, ctx, now = Date.now()) {
       // 24/11 (« Stats »): the weekly Spotify figures of the artists (spotify.js; 10 artists per run at most)
       .then(() => spotifyWeekly(env, now)).catch((e) => console.error('[stalak] spotify', e && e.message ? e.message : e))
       // 26/11: the reminder of an unfinished project (activation.js; off until NUDGE_EMAIL = "1")
-      .then(() => projectNudges(env, now)).catch((e) => console.error('[stalak] nudges', e && e.message ? e.message : e));
+      .then(() => projectNudges(env, now)).catch((e) => console.error('[stalak] nudges', e && e.message ? e.message : e))
+      // 2/12: the e-mails of the trial and « Pourquoi tu arrêtes ? » (trialmail.js; off until TRIAL_EMAILS = "1")
+      .then(() => trialMails(env, now)).catch((e) => console.error('[stalak] trial mails', e && e.message ? e.message : e));
     if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p); else await p;
     return true;
   } catch (e) {

@@ -174,6 +174,17 @@ async function subForCancel(env, subId, token, user) {
 const trialState = (sub, now = Date.now()) => sub.status === 'trialing' && sub.trial_ends_at > now
   ? (sub.cancel_at ? 'canceled' : 'running') : 'over';
 
+// 2/12: the link of « Pourquoi tu arrêtes ? » (trialmail.js): signed with the server's secret, names only the subscription
+// (never the e-mail); its answer is taken once (subscriptions.cancel_answered_at). null without the secret or when the
+// question is off (TRIAL_EMAILS ≠ "1").
+export const whyToken = async (env, subId) => (env.AUTH_SECRET ? hmacSha256Hex(env.AUTH_SECRET, 'cancelwhy:' + subId) : null);
+export async function whyLink(env, subId, lang, reason) {
+  if (String(env.TRIAL_EMAILS || '') !== '1' || payEnv(env) !== 'production') return null;
+  const t = await whyToken(env, subId);
+  if (!t) return null;
+  return `${appOrigin(env)}/api/cancel-why?s=${encodeURIComponent(subId)}&t=${t}&l=${lang === 'fr' ? 'fr' : 'en'}${reason ? '&r=' + encodeURIComponent(reason) : ''}`;
+}
+
 // POST /api/trial/cancel {s, t}: Paddle cancels at the next billing date (the end of the trial): nothing billed, Pro until then
 export async function cancelTrial(env, body, user, now = Date.now()) {
   const sub = await subForCancel(env, body && body.s, body && body.t, user);
@@ -184,13 +195,16 @@ export async function cancelTrial(env, body, user, now = Date.now()) {
   // written now (the webhook confirms it): the page and the reminder see it at once
   await env.DB.prepare("UPDATE subscriptions SET cancel_at = COALESCE(cancel_at, ?2), trial_result = COALESCE(trial_result, 'canceled') WHERE id = ?1")
     .bind(sub.id, sub.trial_ends_at).run();
+  // 2/12 (« Pourquoi tu arrêtes ? », trialmail.js): the moment the cancel was seen; the page then asks the one question
+  await env.DB.prepare('UPDATE subscriptions SET cancel_seen_at = COALESCE(cancel_seen_at, ?2) WHERE id = ?1').bind(sub.id, now).run().catch(() => {});
+  const why = await whyLink(env, sub.id, body && body.l === 'fr' ? 'fr' : 'en');
   await bump(env, 'trial_cancel_link').catch(() => {});
-  return { ok: true, endsAt: new Date(sub.trial_ends_at).toISOString() };
+  return { ok: true, endsAt: new Date(sub.trial_ends_at).toISOString(), ...(why ? { why } : {}) };
 }
 
 // GET /api/trial/cancel?s&t&l: a small page with one button (no cancel on a GET: mail scanners open links)
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const dayOf = (t, fr) => new Date(t).toLocaleDateString(fr ? 'fr-FR' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+export const dayOf = (t, fr) => new Date(t).toLocaleDateString(fr ? 'fr-FR' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 export async function cancelPage(env, url, now = Date.now()) {
   const fr = url.searchParams.get('l') !== 'en';
   let sub = null;
@@ -201,11 +215,13 @@ export async function cancelPage(env, url, now = Date.now()) {
     btn: 'Annuler mon essai', done: 'C’est annulé. Rien ne sera prélevé, et tu gardes Pro jusqu’à la fin de l’essai.', canceled: 'Ton essai est déjà annulé : rien ne sera prélevé.',
     over: 'Cet essai est terminé. Pour gérer ton abonnement : Stalak → menu du compte → Gérer mon abonnement.', unknown: 'Ce lien ne marche pas (ou plus). Pour gérer ton abonnement : Stalak → menu du compte → Gérer mon abonnement.',
     err: 'Ça n’a pas marché. Réessaie dans un instant, ou écris à contact@stalak.app.', back: 'Retour à Stalak',
+    why: 'Une seule question, si tu veux : pourquoi tu arrêtes ? →',
   } : {
     title: 'Cancel your Stalak Pro trial', running: `If you cancel, <b>you won’t be charged</b>. You keep Stalak Pro until ${esc(dayOf(sub ? sub.trial_ends_at : now, false))}, then your account goes back to Free.`,
     btn: 'Cancel my trial', done: 'Done. You won’t be charged, and you keep Pro until the end of the trial.', canceled: 'Your trial is already cancelled: you won’t be charged.',
     over: 'This trial is over. To manage your subscription: Stalak → account menu → Manage my subscription.', unknown: 'This link doesn’t work (anymore). To manage your subscription: Stalak → account menu → Manage my subscription.',
     err: 'That didn’t work. Try again in a moment, or write to contact@stalak.app.', back: 'Back to Stalak',
+    why: 'One quick question, if you want: why are you stopping? →',
   };
   const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
   const msg = st === 'running' ? T.running : st === 'canceled' ? T.canceled : st === 'over' ? T.over : T.unknown;
@@ -215,13 +231,13 @@ export async function cancelPage(env, url, now = Date.now()) {
 body{margin:0;background:#d6ecff;font:17px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0a0d14}
 main{max-width:460px;margin:8vh auto;padding:0 16px}.card{background:#fff;border:3px solid #0a0d14;border-radius:18px;box-shadow:0 5px 0 #0a0d14;padding:24px}
 h1{font-size:24px;margin:0 0 12px}button{font:inherit;font-weight:800;background:#1f6fd6;color:#fff;border:3px solid #0a0d14;border-radius:14px;box-shadow:0 4px 0 #0a0d14;padding:12px 20px;width:100%;cursor:pointer;margin-top:12px}
-button[disabled]{opacity:.6}a{color:#0e3f8f}</style></head><body><main><div class="card"><h1>${esc(T.title)}</h1>
+button[disabled]{opacity:.6}a{color:#0e3f8f}a.why{display:block;font-weight:800;margin:4px 0 12px}</style></head><body><main><div class="card"><h1>${esc(T.title)}</h1>
 <p id="m">${msg}</p>${st === 'running' ? `<button id="b" type="button">${esc(T.btn)}</button>` : ''}<p><a href="${esc(home)}">${esc(T.back)}</a></p></div></main>
 ${st === 'running' ? `<script nonce="${nonce}">
 var b=document.getElementById('b'),m=document.getElementById('m');
 b.addEventListener('click',function(){b.disabled=true;fetch('/api/trial/cancel',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
-body:JSON.stringify({s:${JSON.stringify(sub.id)},t:${JSON.stringify(url.searchParams.get('t') || '')}})}).then(function(r){return r.json().then(function(d){return [r.ok,d];});})
-.then(function(x){if(x[0]){m.textContent=${JSON.stringify(T.done)};b.remove();}else{m.textContent=${JSON.stringify(T.err)};b.disabled=false;}})
+body:JSON.stringify({s:${JSON.stringify(sub.id)},t:${JSON.stringify(url.searchParams.get('t') || '')},l:${JSON.stringify(fr ? 'fr' : 'en')}})}).then(function(r){return r.json().then(function(d){return [r.ok,d];});})
+.then(function(x){if(x[0]){m.textContent=${JSON.stringify(T.done)};b.remove();if(x[1]&&typeof x[1].why==='string'&&x[1].why.indexOf(${JSON.stringify(appOrigin(env) + '/api/cancel-why?')})===0){var a=document.createElement('a');a.href=x[1].why;a.className='why';a.textContent=${JSON.stringify(T.why)};m.after(a);}}else{m.textContent=${JSON.stringify(T.err)};b.disabled=false;}})
 .catch(function(){m.textContent=${JSON.stringify(T.err)};b.disabled=false;});});
 </script>` : ''}</body></html>`;
   return new Response(html, { status: 200, headers: {
@@ -231,7 +247,7 @@ body:JSON.stringify({s:${JSON.stringify(sub.id)},t:${JSON.stringify(url.searchPa
 }
 
 // ---- the reminder, 2 days before the first payment ----
-function money(cents, currency, fr) {
+export function money(cents, currency, fr) {
   try {
     const f = new Intl.NumberFormat(fr ? 'fr-FR' : 'en-US', { style: 'currency', currency });
     const digits = f.resolvedOptions().maximumFractionDigits;
@@ -274,7 +290,7 @@ async function sendMail(env, to, msg) {
   return res.ok;
 }
 // the exact amount of the first payment (tax included), asked to Paddle: GET /subscriptions/{id}?include=next_transaction
-async function nextAmount(env, subId, fr) {
+export async function nextAmount(env, subId, fr) {
   const r = await paddleApi(env, 'GET', `/subscriptions/${encodeURIComponent(subId)}?include=next_transaction`);
   const nt = r && r.data && r.data.next_transaction, t = nt && nt.details && nt.details.totals;
   const cents = t && (t.grand_total != null ? t.grand_total : t.total);

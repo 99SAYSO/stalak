@@ -10,6 +10,11 @@
 /integrations                  /                         301
 /images/                       /                         301
 /images                        /                         301
+# relevé AEO du 2/12/2026 : ChatGPT donne stalak.app//feed/ (404) -> l'accueil français
+/feed                          /fr/                      301
+/feed/                         /fr/                      301
+//feed                         /fr/                      301
+//feed/                        /fr/                      301
 
 # anciennes pages anglaises (/en/…) -> la racine
 /en                            /                         301
