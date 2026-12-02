@@ -25,8 +25,12 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   // visit (vid). home_song: « Choisir mon son » tapped; home_demo: « Voir un exemple »; home_src_*: the choice in « Où est ton
   // son ? » (files, a video of the gallery, a message app, a voice note, the example); home_pick_none: the file chooser closed
   // with nothing picked. Nothing about the person, the song or the file.
-  'home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none'];
-export const HOME_STEPS = ['home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none'];
+  'home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none',
+  'home_view'];   // 2/12 (A/B test of the home screen, owner's « ok »): the home screen shown on a phone, once per visit
+// the A/B test of the phone's home screen (App draws a version per device and sends it as body.ab with home_* and step_*):
+// one counter per step and version, once per visit: ab:<step>:<a|b>. Nothing else is kept.
+export const AB = ['a', 'b'];
+export const HOME_STEPS = ['home_view', 'home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none'];
 export const STEPS = ['step_song', 'step_passage', 'step_take1', 'step_take3', 'step_preview', 'step_lyrics', 'step_export_start', 'step_export_ok'];
 export const DEVICES = ['ios', 'android', 'desktop'];
 // the time from the arrival to step_preview (cat), a bucket only (app/activation-rapide); the exact seconds go in wow_times ({ms})
@@ -155,6 +159,7 @@ export async function event(request, env, excluded = null, who = null) {
     }
     if (!first) return json({ ok: true, again: true });
     await bump(env, 'st:' + name + ':' + dev);
+    if (AB.includes(body.ab)) await bump(env, 'ab:' + name + ':' + body.ab);   // 2/12: the same step for the version of the home screen
     const secs = Number(body.ms) / 1000;
     if (name === 'step_preview' && Number.isFinite(secs) && secs >= 0 && secs <= 6 * 3600) {
       await env.DB.prepare('INSERT INTO wow_times (day, device, secs) VALUES (?1, ?2, ?3)').bind(today(), dev, Math.round(secs)).run().catch(() => {});
@@ -174,6 +179,7 @@ export async function event(request, env, excluded = null, who = null) {
     }
     if (!first) return json({ ok: true, again: true });
     await bump(env, 'st:' + name + ':' + (deviceOf(request) || 'desktop'));
+    if (AB.includes(body.ab)) await bump(env, 'ab:' + name + ':' + body.ab);
   }
   // 26/11 (« Essais Pro »): a finished video of a signed-in account (the session goes with it, account.js), per account and day.
   // Without the watermark: what the page says (wm: false), else what the account may do (no watermark for Pro and the trial).

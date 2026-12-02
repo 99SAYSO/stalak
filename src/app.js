@@ -1086,6 +1086,7 @@ const I18N_EN = /*@EN*/{
   "hero.vids": "{n} videos made",
   "hero.s": "Film a few takes of your song. Stalak cuts them on the beat, lips in sync: your snippet is ready to post tonight.",
   "hero.v": "Example: a video Stalak edited from three takes",
+  "hb.bub": "Tap here to make your first snippet!", "hb.tag": "From 3 takes",
   "hero.clip": "<b>Music video mode</b>: your whole song in 16:9, for subscribers",
   "hero.song": "Choose my song",
   "hero.demo": "See an example",
@@ -1998,6 +1999,7 @@ const I18N_FR = /*@FR*/{
   "exp.mem0": "Cette vidéo est trop longue pour la mémoire de cet appareil : la page risquerait de se fermer en route. Exporte-la sur un ordinateur.",
   "exp.fab": "Exporter",
   "ws.n": " · {a} sur {b}",
+  "hb.bub": "Appuie ici pour créer ton premier snippet !", "hb.tag": "Fait avec 3 prises",
   "hero.note": "{n}/5",
   "hero.vids": "{n} vidéos montées",
   "fab.takes": "{n} prise",
@@ -8468,7 +8470,7 @@ async function exportOne(again){
     say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel' }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again });
     wmUI();
     // (the example's videos do not count: the offer is for the first video of the person's own)
-    if (!S.lastDemo){ S.okCount = (S.okCount || 0) + 1; if (S.okCount === 1) S.okFirst = lastBlob; } proOfferUi();
+    if (!S.lastDemo){ try { localStorage.setItem('stalak:snips', '1'); } catch(e){} S.okCount = (S.okCount || 0) + 1; if (S.okCount === 1) S.okFirst = lastBlob; } proOfferUi();
     made = true;
   } catch(e){
     diag('export : ' + (e && e.message || e)); resultBack();
@@ -10499,7 +10501,52 @@ const STEP_SENT = new Set();
 const HOME_SENT = new Set();
 function homeEv(name){
   if (HOME_SENT.has(name) || (S.song && !S.song.demo)) return; HOME_SENT.add(name);
-  acctEvent(name, VISIT_ID ? { vid: VISIT_ID } : undefined);
+  const x = {}; if (VISIT_ID) x.vid = VISIT_ID; if (HOME_AB) x.ab = HOME_AB;
+  acctEvent(name, x.vid || x.ab ? x : undefined);
+}
+/* ---- (2/12, owner's « ok » on the demo docs/audit/maquettes/parcours-2026-12-02/accueil-v5.mp4) the A/B test of the phone's
+   home screen. Each phone draws a version once and keeps it (on this device only): « a » = the screen of before, « b » = a
+   real snippet playing in place of the big mascot (the example video of the site), the note on it, and, for someone who has
+   never made a video here, the mascot's bubble pointing at « Choisir mon son », whose outline is yellow. The version goes
+   with the home_* and step_* counters (body.ab), nothing else. Under test (navigator.webdriver): « a », unless the test asks
+   (window.__stalakHomeAB). Computers: not in the test. ---- */
+const HOME_AB = (() => { try {
+  if (!window.matchMedia || !matchMedia('(max-width:899px)').matches) return null;
+  if (window.__stalakHomeAB === 'a' || window.__stalakHomeAB === 'b') return window.__stalakHomeAB;
+  if (navigator.webdriver) return null;
+  let v = localStorage.getItem('stalak:homeAB');
+  if (v !== 'a' && v !== 'b'){ v = Math.random() < 0.5 ? 'a' : 'b'; localStorage.setItem('stalak:homeAB', v); }
+  return v; } catch(e){ return null; } })();
+const snipMade = () => { try { return !!localStorage.getItem('stalak:snips'); } catch(e){ return false; } };
+let hbBuilt = false, hbLoops = [];
+function homeAbUi(){
+  const root = document.documentElement, b = HOME_AB === 'b';
+  root.classList.toggle('home-b', b); root.classList.toggle('home-b1', b && !snipMade());
+  if (!b || hbBuilt) return; const v = $('#heroPitch .hero-v'), song = $('#heroSong'); if (!v || !song) return; hbBuilt = true;
+  const w = document.createElement('div'); w.className = 'hb-hero'; v.parentNode.insertBefore(w, v);
+  const sc = v.nextElementSibling && v.nextElementSibling.tagName === 'SCRIPT' ? v.nextElementSibling : null; w.append(v); if (sc) sc.remove();
+  const tag = document.createElement('span'); tag.className = 'hb-tag'; tag.innerHTML = '<span></span><b></b>'; setT(tag.firstChild, 'hb.tag');
+  const mean = parseFloat(($('#heroProof') || {}).dataset ? $('#heroProof').dataset.mean : NaN); if (mean >= 1 && mean <= 5) tag.lastChild.textContent = ' · ★ ' + mean.toLocaleString(LANG === 'en' ? 'en-US' : 'fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const mini = document.createElement('i'); mini.className = 'hb-mini'; mini.setAttribute('aria-hidden', 'true'); w.append(tag, mini);
+  const bub = document.createElement('p'); bub.className = 'hb-bub'; bub.id = 'hbBub'; bub.innerHTML = '<img src="/emoji/hello.webp?v=2" alt="" width="40" height="40"><span></span><i aria-hidden="true"></i>'; setT(bub.children[1], 'hb.bub');
+  song.parentNode.insertBefore(bub, song);
+  try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch(e){}
+}
+// the bubble bobs and the outline beats only while the home screen is shown (nothing with « reduce motion »)
+function homeAbLive(on){
+  hbLoops.forEach(t => { try { t.kill(); } catch(e){} }); hbLoops = [];
+  if (HOME_AB) { if (on) homeEv('home_view'); } if (HOME_AB !== 'b') return;
+  homeAbUi(); if (!on) return;
+  const first = !homeAbLive.seen; homeAbLive.seen = true;
+  mobGsap().then(g => { if (!g || hbLoops.length || !mobHome()) return; mobPlay(g => {
+    const bub = $('#hbBub'), b1 = document.documentElement.classList.contains('home-b1');
+    if (first){ g.fromTo('.hb-hero .hero-v', { opacity: 0, scale: 0.8, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: 'back.out(1.8)', clearProps: 'opacity,transform' });
+      g.fromTo('.hb-mini', { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.4, delay: 0.3, ease: 'back.out(2)' });
+      if (b1 && bub) g.fromTo(bub, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.4, delay: 0.9, ease: 'back.out(2.5)', transformOrigin: '50% 100%' }); }
+    hbLoops.push(g.timeline({ repeat: -1, repeatDelay: 2.6, delay: 0.8 }).to('.hb-mini', { rotation: 6, duration: 0.3, ease: 'sine.inOut', yoyo: true, repeat: 5 }));
+    if (b1 && bub){ hbLoops.push(g.to(bub, { y: -6, duration: 0.45, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: first ? 1.4 : 0 }));
+      hbLoops.push(g.fromTo('#heroSong', { boxShadow: '0 0 0 5px #ffd23f, 0 7px 0 5px #0a0d14' }, { boxShadow: '0 0 0 8px #ffd23f, 0 7px 0 8px #0a0d14', duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: first ? 1.6 : 0 })); }
+    return hbLoops[0]; }); });
 }
 function stepEv(name){
   if (STEP_SENT.has(name) || !S.song || S.song.demo) return; STEP_SENT.add(name);
@@ -10507,6 +10554,7 @@ function stepEv(name){
   if (name === 'step_preview'){ const s = performance.now() / 1000; extra = { cat: s < 30 ? 's30' : s < 60 ? 's60' : s < 120 ? 's120' : s < 300 ? 's300' : 'slong', ms: Math.round(s * 1000) }; }
   // (Chef, 26/11) the visit id: the server counts each step once per visit (step_visits, compte/activation)
   if (VISIT_ID) extra = Object.assign({}, extra, { vid: VISIT_ID });
+  if (HOME_AB) extra = Object.assign({}, extra, { ab: HOME_AB });   // (2/12) the version of the home screen this phone drew
   acctEvent(name, extra);
 }
 function stepTakes(){ const n = S.takes.filter(t => !t.broll && !t.demoReal && t.kind !== 'demo').length; if (n >= 1) stepEv('step_take1'); if (n >= 3) stepEv('step_take3'); }
@@ -12179,6 +12227,7 @@ function mobUi(){
   const page = ACCT && isShown($('#acctPage')) ? apView : null, keep = page === 'gallery' || page === 'account';
   const state = !home ? 'edit' : keep ? 'page:' + page : page ? 'full' : 'home';
   const was = mobState; mobState = state;
+  if (was !== state || !homeAbLive.did){ homeAbLive.did = true; homeAbLive(state === 'home' && !u); }   // (2/12) the A/B test of the signed-out home screen
   root.classList.toggle('medit', !home); root.classList.toggle('mpage', home && keep); root.classList.toggle('mfull', home && !!page && !keep);
   root.classList.toggle('mnoacct', !ACCT); root.classList.toggle('msigned', !!u);
   // the bar: which tab is the current one

@@ -284,6 +284,7 @@
       var b = { name: String(name) }; if (IOS) b.ios = true; if (visitSrc) b.src = visitSrc;
       if (extra && typeof extra === 'object') { if (extra.cat) b.cat = String(extra.cat); if (extra.why) b.why = String(extra.why); if (extra.vid) b.vid = String(extra.vid); if (extra.stage) b.stage = String(extra.stage);
         if (typeof extra.wm === 'boolean') b.wm = extra.wm;
+        if (extra.ab === 'a' || extra.ab === 'b') b.ab = extra.ab;   // 2/12 (App): the version of the phone's home screen (A/B test), nothing else
         if (typeof extra.ms === 'number' && isFinite(extra.ms) && extra.ms >= 0) b.ms = Math.round(extra.ms);   // 26/11: step_preview, ms since the arrival   // 26/11: the finished video has the watermark or not (« Essais Pro »)
         // (7/11) the details of a failed export: short words only (the server keeps the ones of its closed lists)
         if (extra.x && typeof extra.x === 'object') { b.x = {}; for (var k in extra.x) if (typeof extra.x[k] === 'string' && extra.x[k].length <= 12 && /^[a-z0-9]+$/.test(k)) b.x[k] = extra.x[k]; } }
