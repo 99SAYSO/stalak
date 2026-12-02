@@ -7,6 +7,7 @@ Release advice : on peut continuer.
 |---|---|---|---|---|
 | B1 | Faible / confirmé (limite connue) | badges.js `dropBadge` | Un abonné peut appeler la route sans exporter. Il gagne au plus 30 tirages par jour, un toutes les 15 s, un par `exportId` ; avec 1 chance sur 150 pour la Couronne, il faut ~5 jours de triche pour l'avoir. Aucun argent, aucune vente. | Accepté (badges décoratifs). Le tirage n'est jamais fait par le navigateur pour un compte, donc la rareté ne peut pas être choisie. Tests : même export deux fois, deux tirages en 15 s, 31e tirage du jour → rien. |
 | B2 | Faible / confirmé | badges.js | Les compteurs `drop_*` peuvent être gonflés par la même triche (B1), dans les mêmes limites par compte. | Accepté ; la carte montre aussi « attendu : 33 % ». |
+| B4 | Info / confirmé | badges.js `claimPending` | Un badge en attente ne passe dans la collection qu'au vrai paiement (abonnement actif, offre à 1 €, Pro offert) ; un essai gratuit le fait seulement attendre. Rien ne s'achète : les chances sont les mêmes pour tous. | Tests : récupéré, trop tard, essai. |
 | B3 | Info | router.js | Sur une maquette (base partagée), le tirage est fait mais rien n'est écrit ni compté. | Test `preview: true`. |
 
 | Contrôle | Statut | Méthode | Preuve |

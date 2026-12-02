@@ -523,7 +523,7 @@ __DEMO_BANNER__<header class="top"><div class="in">
     </div>
     <div class="card hq" id="drCard" data-mt>
       <div class="hbest"><span>🎲 Drops de badges</span><span class="sp"></span><button class="q" type="button" aria-expanded="false" aria-label="Explication">?</button></div>
-      <p class="he">À chaque export réussi d’un compte connecté, le serveur tire le drop : 1 chance sur 3 qu’un badge tombe, puis Commun 65 %, Rare 25 %, Épique 8 %, Légendaire 2 %. Un abonné le garde dans sa collection ; un compte gratuit le voit sur cette vidéo seulement. Comptés sans la personne. Sans compte, l’app tire elle-même et rien n’est compté ici.</p>
+      <p class="he">À chaque export réussi d’un compte connecté, le serveur tire le drop : 1 chance sur 3 qu’un badge tombe, puis Commun 65 %, Rare 25 %, Épique 8 %, Légendaire 2 %. Un abonné le garde dans sa collection ; un compte gratuit le voit sur sa vidéo, et le garde s’il passe Pro ou Creator Plus dans les 24 h. Comptés sans la personne. Sans compte, l’app tire elle-même et rien n’est compté ici.</p>
       <div class="row hctl"><div class="seg" role="group" aria-label="Période" id="drPer"><button type="button" data-d="7" aria-pressed="false">7 j</button><button type="button" data-d="30" aria-pressed="true">30 j</button></div><span class="note" id="drSum" role="status"></span></div>
       <div class="tk3" id="drK"></div>
       <h3 data-mt>Qui a quoi</h3>
@@ -1333,6 +1333,7 @@ __DEMO_BANNER__<header class="top"><div class="in">
     k.append(trK('Badges tombés', nf.format(p.drops), [p.roll ? pc(Math.round(p.drops * 1000 / p.roll) / 10) + ' des tirages (attendu : 33 %)' : 'Aucun tirage sur la période.'], !p.roll));
     k.append(trK('Par rareté', nf.format(p.commun) + ' · ' + nf.format(p.rare) + ' · ' + nf.format(p.epique) + ' · ' + nf.format(p.legendaire), ['Commun · Rare · Épique · Légendaire'], !p.drops));
     k.append(trK('Gardés / perdus', nf.format(p.kept) + ' / ' + nf.format(p.lost), ['gardés par des abonnés (dont ' + nf.format(p.new) + ' nouveaux) / tombés chez des gratuits', DRD.collectors + ' compte' + (DRD.collectors > 1 ? 's' : '') + ' avec une collection'], !p.drops));
+    k.append(trK('Récupérés en passant Pro', nf.format(p.claimed), [p.lost ? pc(Math.round(p.claimed * 1000 / p.lost) / 10) + ' des badges tombés chez des gratuits (24 h pour passer Pro)' : 'Aucun badge tombé chez un gratuit.', nf.format(DRD.waiting) + ' en attente en ce moment'], !p.lost));
     var tb = $('#drTable tbody'); tb.textContent = '';
     DRD.byBadge.forEach(function (r) { var tr = el('tr'); tr.append(el('td', null, DR_NAME[r.id] || r.id), el('td', null, DR_RAR[r.id] || ''), el('td', null, nf.format(r.owners))); tb.append(tr); });
     if (!DRD.byBadge.length) { var e0 = el('tr'), z = el('td', null, 'Personne n’a encore gagné de badge.'); z.colSpan = 3; e0.append(z); tb.append(e0); }

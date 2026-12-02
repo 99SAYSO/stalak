@@ -1004,5 +1004,5 @@ Demande : `docs/handoff/chef-stats-analyse.md`. Contrat avec App : `docs/contrat
 
 ## Badges à collectionner (2/12)
 - `functions/_lib/badges.js`, migration **0028** (`user_badges`). Liste = `docs/marque/filigranes/badges.json` (test).
-- `POST /api/badges/drop {exportId}` (connecté) : tirage sur le serveur (`crypto`), 1 par export, 1 / 15 s, 30 / jour / compte. Abonné → `user_badges` ; gratuit → rien ; maquette → tiré, rien écrit. Compteurs `daily_counts` `drop_roll`, `drop_<rareté>`, `drop_kept`, `drop_lost`, `drop_new`.
+- `POST /api/badges/drop {exportId}` (connecté) : tirage sur le serveur (`crypto`), 1 par export, 1 / 15 s, 30 / jour / compte. Abonné → `user_badges` ; gratuit → `user_badge_pending` 24 h (`pendingUntil`), récupéré par `claimPending` au premier paiement (webhook, `/api/me` ; pendant un essai : attente prolongée jusqu'à la fin), effacé par `purgePending` (retention.js) ; maquette → tiré, rien écrit. Compteur `drop_claimed`. Compteurs `daily_counts` `drop_roll`, `drop_<rareté>`, `drop_kept`, `drop_lost`, `drop_new`.
 - `/api/me` → `badges {starter, owned, keep}`. `src/account.js` → `dropBadge(exportId)`. Tableau de bord : `GET /api/admin/drops`, carte « Drops de badges ».

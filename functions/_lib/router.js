@@ -255,6 +255,7 @@ async function deleteAccount(request, env) {
     env.DB.prepare('DELETE FROM listener_counts WHERE user_id = ?1').bind(user.id),
     env.DB.prepare('DELETE FROM user_day_counts WHERE user_id = ?1').bind(user.id),
     env.DB.prepare('DELETE FROM user_badges WHERE user_id = ?1').bind(user.id),   // 2/12: the badge collection
+    env.DB.prepare('DELETE FROM user_badge_pending WHERE user_id = ?1').bind(user.id),
     ...['spotify_snapshots', 'spotify_releases', 'spotify_track_counts', 'spotify_sync'].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?1`).bind(user.id)),
     env.DB.prepare('DELETE FROM identities WHERE user_id = ?1').bind(user.id),
     env.DB.prepare('DELETE FROM rate_limits WHERE key = ?1').bind(await failKey(user.email)),

@@ -10,3 +10,16 @@ CREATE TABLE IF NOT EXISTS user_badges (
   n        INTEGER NOT NULL DEFAULT 1,
   PRIMARY KEY (user_id, badge_id)
 );
+
+-- Retours du propriétaire (2/12, 9 h 10, docs/handoff/chef-badges-retours-2-12.md) : un badge tombé chez un compte GRATUIT est
+-- « en attente » 24 h. S'il prend Pro ou Creator Plus dans ce délai (pendant un essai : jusqu'à la fin de l'essai, puis au
+-- premier paiement), le badge passe dans user_badges ; sinon il est effacé (tâches du jour). Une ligne par compte et par badge
+-- (pas de doublon : un nouveau drop du même badge repousse l'échéance).
+CREATE TABLE IF NOT EXISTS user_badge_pending (
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  badge_id   TEXT NOT NULL,
+  dropped_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, badge_id)
+);
+CREATE INDEX IF NOT EXISTS idx_badge_pending_expires ON user_badge_pending (expires_at);

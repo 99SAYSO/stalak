@@ -6,10 +6,12 @@ export function seedDrops(db, now = Date.now()) {
     .forEach(([ago, roll, commun, rare, epique, leg, kept, lost, nw]) => {
       const d = day(now - ago * D);
       c.run(d, 'drop_roll', roll); c.run(d, 'drop_commun', commun); c.run(d, 'drop_rare', rare); c.run(d, 'drop_epique', epique);
-      c.run(d, 'drop_legendaire', leg); c.run(d, 'drop_kept', kept); c.run(d, 'drop_lost', lost); c.run(d, 'drop_new', nw);
+      c.run(d, 'drop_legendaire', leg); c.run(d, 'drop_kept', kept); c.run(d, 'drop_lost', lost); c.run(d, 'drop_new', nw); c.run(d, 'drop_claimed', Math.round(lost / 6));
     });
   const users = db.prepare('SELECT id FROM users ORDER BY created_at LIMIT 6').all().map((u) => u.id);
   const b = db.prepare('INSERT OR IGNORE INTO user_badges (user_id, badge_id, first_at, last_at, n) VALUES (?, ?, ?, ?, 1)');
   const sets = [['lunettes', 'peace', 'grillz'], ['micro', 'choque'], ['lunettes', 'vener', 'chaine'], ['peace'], ['lunettes', 'micro', 'couronne'], ['choque']];
   users.forEach((u, i) => (sets[i] || []).forEach((id, j) => b.run(u, id, now - (10 - j) * D, now - j * D)));
+  const pend = db.prepare('INSERT OR IGNORE INTO user_badge_pending (user_id, badge_id, dropped_at, expires_at) VALUES (?, ?, ?, ?)');
+  users.slice(0, 2).forEach((u, i) => pend.run(u, i ? 'vener' : 'micro', now - (i + 2) * 3600e3, now + (22 - i) * 3600e3));
 }

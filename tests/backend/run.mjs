@@ -4121,7 +4121,7 @@ test('audit 6/11 n°12: lyrics use 90 days and with the account, thank-you hashe
   db.prepare('INSERT INTO webhook_events (event_id, event_type, received_at) VALUES (?, ?, ?)').run('thanks:old', 'thanks', now - 3 * 365 * 864e5 - 864e5);
   db.prepare('INSERT INTO rate_limits (key, window_start, count) VALUES (?, ?, 1)').run('visit:ip:abc', now - 2 * 864e5);
   const r = await dailyRetention(env, now);
-  assert.deepEqual(r, { thanks: 1, trialMarks: 0, lyricsUsage: 1, rateLimits: true, optins: 0, userDays: 0, whyTexts: 0 });
+  assert.deepEqual(r, { thanks: 1, trialMarks: 0, lyricsUsage: 1, rateLimits: true, optins: 0, userDays: 0, whyTexts: 0, badgesPending: 0 });
   assert.deepEqual(db.prepare('SELECT day FROM lyrics_usage').all().map((x) => x.day), [day(10)]);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key = 'visit:ip:abc'").get().n, 0);
   assert.match(readFileSync(join(root, 'functions/_lib/cloud.js'), 'utf8'), /dailyRetention\(env, now\)/);
@@ -5644,7 +5644,7 @@ test('badges 2/12: POST /api/badges/drop — drawn on the server, kept for subsc
   let r = await call(env, 'POST', '/api/badges/drop', { body: { exportId: 'exp_00000001' } }); assert.equal(r.status, 401);
   const free = await login(env, 'drop-free@example.com', 'en');
   let d = await me(env, free);
-  assert.deepEqual(d.badges, { starter: [], owned: [], keep: false });
+  assert.deepEqual(d.badges, { starter: [], owned: [], keep: false, pending: [] });
   r = await call(env, 'POST', '/api/badges/drop', { cookie: free.cookie, body: { exportId: 'bad id!' } }); assert.equal(r.status, 400);
   // many exports (the gap of 15 s and the day limit are moved aside by changing the clock through separate accounts below)
   let dropsFree = 0;
@@ -5652,10 +5652,40 @@ test('badges 2/12: POST /api/badges/drop — drawn on the server, kept for subsc
     db.prepare("DELETE FROM rate_limits WHERE key LIKE 'drop:gap:%' OR key LIKE 'drop:day:%'").run();
     r = await call(env, 'POST', '/api/badges/drop', { cookie: free.cookie, body: { exportId: 'exp_free_' + i } });
     assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.keep, false);
-    if (r.data.drop) { dropsFree++; assert.equal(r.data.drop.kept, false); assert.equal(r.data.drop.isNew, false); assert.ok(!STARTER.includes(r.data.drop.id)); }
+    if (r.data.drop) {
+      dropsFree++; assert.equal(r.data.drop.kept, false); assert.equal(r.data.drop.isNew, false); assert.ok(!STARTER.includes(r.data.drop.id));
+      assert.ok(Math.abs(Date.parse(r.data.drop.pendingUntil) - Date.now() - 24 * 3600e3) < 60e3);   // waits 24 h (owner, 2/12)
+    }
   }
   assert.ok(dropsFree > 3 && dropsFree < 28, String(dropsFree));
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badges').get().n, 0);   // nothing kept for a free account
+  // … but each badge dropped waits 24 h, once per badge (no duplicate)
+  const waiting = db.prepare('SELECT badge_id FROM user_badge_pending WHERE user_id = ?').all(free.user.id).map((x) => x.badge_id);
+  assert.ok(waiting.length >= 1 && waiting.length === new Set(waiting).size);
+  d = await me(env, free); assert.deepEqual(d.badges.pending.map((x) => x.id).sort(), [...waiting].sort());
+  // he takes Pro within 24 h: the waiting badges go into his collection (Paddle webhook), counted « récupérés »
+  let wr = await webhook(env, subEvent('subscription.created', sub(free.user.id, { id: 'sub_dropfree0000001' })));
+  assert.equal(wr.data.badgesClaimed, waiting.length);
+  assert.deepEqual(db.prepare('SELECT badge_id FROM user_badges WHERE user_id = ? ORDER BY badge_id').all(free.user.id).map((x) => x.badge_id), [...waiting].sort());
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badge_pending WHERE user_id = ?').get(free.user.id).n, 0);
+  d = await me(env, free); assert.deepEqual(new Set(d.badges.owned), new Set(waiting)); assert.deepEqual(d.badges.pending, []);
+  // too late (more than 24 h): nothing taken, erased by the daily jobs
+  const late = await login(env, 'drop-late@example.com', 'en');
+  db.prepare("INSERT INTO user_badge_pending (user_id, badge_id, dropped_at, expires_at) VALUES (?, 'couronne', ?, ?)").run(late.user.id, Date.now() - 25 * 3600e3, Date.now() - 3600e3);
+  wr = await webhook(env, subEvent('subscription.created', sub(late.user.id, { id: 'sub_droplate0000001' })));
+  assert.equal(wr.data.badgesClaimed, undefined); assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badges WHERE user_id = ?').get(late.user.id).n, 0);
+  // a free trial taken within 24 h: the badge waits until the trial ends, then is taken at the first payment
+  const tr = await login(env, 'drop-trial@example.com', 'en');
+  db.prepare("INSERT INTO user_badge_pending (user_id, badge_id, dropped_at, expires_at) VALUES (?, 'grillz', ?, ?)").run(tr.user.id, Date.now() - 3600e3, Date.now() + 23 * 3600e3);
+  const ts = trialSub(tr.user.id);
+  await webhook(env, subEvent('subscription.created', ts));
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badges WHERE user_id = ?').get(tr.user.id).n, 0);
+  assert.ok(db.prepare('SELECT expires_at FROM user_badge_pending WHERE user_id = ?').get(tr.user.id).expires_at > Date.now() + 6 * 864e5);
+  wr = await webhook(env, subEvent('subscription.updated', { ...ts, status: 'active', items: [{ ...ts.items[0], status: 'active' }] }));
+  assert.deepEqual(db.prepare('SELECT badge_id FROM user_badges WHERE user_id = ?').all(tr.user.id).map((x) => x.badge_id), ['grillz']);
+  // the daily jobs erase what no longer waits
+  db.prepare("INSERT INTO user_badge_pending (user_id, badge_id, dropped_at, expires_at) VALUES (?, 'micro', 1, 2)").run(late.user.id);
+  assert.ok((await dailyRetention(env)).badgesPending >= 1);
   // the same export twice: one draw only
   db.prepare("DELETE FROM rate_limits WHERE key LIKE 'drop:gap:%'").run();
   r = await call(env, 'POST', '/api/badges/drop', { cookie: free.cookie, body: { exportId: 'exp_free_3' } }); assert.equal(r.data.repeat, true); assert.equal(r.data.drop, null);
@@ -5680,8 +5710,9 @@ test('badges 2/12: POST /api/badges/drop — drawn on the server, kept for subsc
   assert.deepEqual(d.badges.starter, STARTER); assert.equal(d.badges.keep, true); assert.deepEqual(new Set(d.badges.owned), kept);
   // the dashboard: counted without the person
   const st = await dropStats(env);
-  assert.ok(st.d7.roll >= 100); assert.equal(st.d7.drops, st.d7.kept + st.d7.lost); assert.equal(st.d7.new, kept.size); assert.equal(st.collectors, 1);
-  const ad = await adminCall(env, 'GET', '/api/admin/drops', { token: await accessToken() }); assert.equal(ad.status, 200); assert.equal(ad.data.collectors, 1);
+  assert.ok(st.d7.roll >= 100); assert.equal(st.d7.drops, st.d7.kept + st.d7.lost); assert.equal(st.d7.new, kept.size); assert.equal(st.collectors, 3);
+  assert.equal(st.d7.claimed, waiting.length + 1);
+  const ad = await adminCall(env, 'GET', '/api/admin/drops', { token: await accessToken() }); assert.equal(ad.status, 200); assert.equal(ad.data.collectors, 3);
   // on a branch preview (shared database): drawn, nothing written nor counted
   const before = db.prepare("SELECT COALESCE(SUM(n), 0) AS n FROM daily_counts WHERE name = 'drop_roll'").get().n;
   const urow = db.prepare('SELECT * FROM users WHERE id = ?').get(pro.user.id);
@@ -5690,7 +5721,7 @@ test('badges 2/12: POST /api/badges/drop — drawn on the server, kept for subsc
   assert.equal(db.prepare("SELECT COALESCE(SUM(n), 0) AS n FROM daily_counts WHERE name = 'drop_roll'").get().n, before);
   // deleted with the account
   const del = await call(env, 'DELETE', '/api/account', { cookie: pro.cookie, body: { confirm: true } });
-  assert.equal(del.status, 200, JSON.stringify(del.data)); assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badges').get().n, 0);
+  assert.equal(del.status, 200, JSON.stringify(del.data)); assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badges WHERE user_id = ?').get(pro.user.id).n, 0);
   // the demo card
   assert.ok(DEMO_DATA.drops && DEMO_DATA.drops.d30.drops === DEMO_DATA.drops.d30.kept + DEMO_DATA.drops.d30.lost);
 });
