@@ -1,0 +1,6 @@
+[
+  {"id": "glace", "file": "glace.png", "fr": "Glace", "en": "Ice", "rarete": "commun", "gratuit": true},
+  {"id": "dollars", "file": "dollars.png", "fr": "Dollars", "en": "Dollars", "rarete": "commun", "gratuit": true},
+  {"id": "spirale", "file": "spirale.png", "fr": "Spirale", "en": "Spiral", "rarete": "commun", "gratuit": true},
+  {"id": "gun", "file": "gun.png", "fr": "Gun", "en": "Gun", "rarete": "commun", "gratuit": false}
+]

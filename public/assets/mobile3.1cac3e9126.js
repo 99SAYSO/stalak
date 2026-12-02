@@ -353,7 +353,7 @@ function place(){
   pair('#fxSeg', R('fx'), $('.m3-fxno', sheets.fx)); move($('#fxHint'), R('fx'), $('.m3-fxno', sheets.fx));
   move($('#filtBox'), R('filt'));
   move($('#lyStyle'), R('ly'), $('.m3-lyedit', sheets.ly));
-  pair('#kindSeg4', R('fmt')); pair('#fmtSeg', R('fmt')); pair('#frameSeg', R('fmt'));
+  pair('#kindSeg4', R('fmt')); pair('#fmtSeg', R('fmt')); pair('#frameSeg', R('fmt')); pair('#badgeBox', R('fmt'));   // (2/12) the badge, at the Montage step
   // what stays at the bottom of the screen, and the camera, leave their step: a step glides in with a transform, which
   // would hold them inside it; each one is shown only with its step (html.m3s1…)
   [['#p1 > .nav', 1], ['#p2 > .nav', 2], ['#p3 > .nav', 3]].forEach(function(x){ var n = $(x[0]); if (n){ n.dataset.m3 = String(x[1]); n.classList.add('m3-nav'); move(n, D.body); } });
