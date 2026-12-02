@@ -1252,7 +1252,7 @@ const I18N_EN = /*@EN*/{
   "cap.made": "made with stalak.app",
   "opt.t": "📩 Get tips for your next videos by e-mail",
   "opt.ph": "you@email.com",
-  "opt.ok": "I agree to get tips for my videos and Stalak news by e-mail (2 a month at most). I can unsubscribe at any time by replying “stop” to any e-mail.",
+  "opt.ok": "I agree to get tips for my videos and Stalak news by e-mail (2 a month at most). I can unsubscribe at any time with the link in each e-mail.",
   "opt.go": "Get the tips",
   "opt.legal": "Optional. We only keep your e-mail and your language. <a href=\"/privacy\">Privacy</a>",
   "opt.need": "Tick the box to agree first.",

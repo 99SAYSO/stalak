@@ -5,8 +5,7 @@
 // 7. The reminder of an unfinished project: an account that filmed takes and made no video in the next 24 hours gets ONE e-mail
 //    (« Tes 3 prises t'attendent ») with a link that reopens the project — only if it accepted the tips e-mails (box not ticked
 //    beforehand, users.email_tips = 1, or a confirmed address of the end-of-video form), and once per account (users.nudged_at).
-//    Off until NUDGE_EMAIL = "1" (wrangler.toml), after Juridique's check. No unsubscribe link (owner, 2/12): the box in the
-//    account, or a reply « stop » to contact@stalak.app (handled by hand). The old links (/api/emails/stop) keep working.
+//    Off until NUDGE_EMAIL = "1" (wrangler.toml), after Juridique's check. One-click unsubscribe in every e-mail.
 import { HttpError, appOrigin, isDev } from './http.js';
 import { STEPS, DEVICES, today } from './metrics.js';
 import { mail, homeOf } from './mail-layout.js';
@@ -16,11 +15,10 @@ const DAY = 864e5;
 export const NUDGE_AFTER_MS = 24 * 3600e3;    // 24 h after the last takes without a video
 export const NUDGE_WINDOW_MS = 72 * 3600e3;   // not for takes older than 3 days (never a late e-mail)
 // the words of the box (the same in src/app.js), kept with the answer as proof
-// v2 (2/12, owner): no unsubscribe link in the e-mails; one turns it off in the account or replies « stop »
-export const TIPS_CONSENT = 'v2-2026-12-02';
+export const TIPS_CONSENT = 'v1-2026-11-26';
 export const TIPS_TEXT = {
-  fr: 'M’envoyer un rappel si je laisse un montage pas fini, et des conseils pour mes vidéos (au plus 2 e-mails par mois). Je peux me désinscrire à tout moment depuis mon compte ou en répondant « stop » à un e-mail.',
-  en: 'Send me a reminder if I leave an edit unfinished, and tips for my videos (2 e-mails a month at most). I can unsubscribe at any time from my account or by replying “stop” to an e-mail.',
+  fr: 'M’envoyer un rappel si je laisse un montage pas fini, et des conseils pour mes vidéos (au plus 2 e-mails par mois). Je peux me désinscrire à tout moment.',
+  en: 'Send me a reminder if I leave an edit unfinished, and tips for my videos (2 e-mails a month at most). I can unsubscribe at any time.',
 };
 
 // ---- 6. the funnel per step ---------------------------------------------------------------------------------------------
@@ -95,18 +93,18 @@ button{font:inherit;font-weight:700;background:#1f6fd6;color:#fff;border:3px sol
 }
 
 // ---- 7. the reminder ----------------------------------------------------------------------------------------------------
-export function nudgeEmail(env, lang, { three, link }) {
+export function nudgeEmail(env, lang, { three, link, stop }) {
   const fr = lang === 'fr', site = appOrigin(env);
   const blocks = fr ? [
     { p: three ? 'Tu as filmé tes 3 prises hier. Ton snippet est à un clic : Stalak a déjà tout ce qu’il faut pour le monter sur ton son.' : 'Tu as commencé à filmer hier. Ton snippet est presque prêt : il reste à finir tes prises et Stalak le monte sur ton son.' },
     { p: 'Ouvre le lien sur le téléphone où tu as filmé : tes prises y sont gardées, rien n’a été envoyé.' },
     { button: { href: link, label: 'Reprendre mon snippet' } },
-    { small: 'C’est le seul rappel pour ce montage. Tu ne veux plus de rappels ni de conseils ? Réponds simplement « stop » à cet e-mail.' },
+    { small: 'C’est le seul rappel pour ce montage. Tu ne veux plus de rappels ni de conseils ? Me désinscrire : ' + stop },
   ] : [
     { p: three ? 'You filmed your 3 takes yesterday. Your snippet is one tap away: Stalak already has everything it needs to edit it to your song.' : 'You started filming yesterday. Your snippet is almost ready: finish your takes and Stalak edits it to your song.' },
     { p: 'Open the link on the phone you filmed with: your takes are kept there, nothing was uploaded.' },
     { button: { href: link, label: 'Finish my snippet' } },
-    { small: 'This is the only reminder for this edit. No more reminders or tips? Just reply “stop” to this email.' },
+    { small: 'This is the only reminder for this edit. No more reminders or tips? Unsubscribe: ' + stop },
   ];
   return mail({
     lang: fr ? 'fr' : 'en', site,
@@ -116,7 +114,7 @@ export function nudgeEmail(env, lang, { three, link }) {
     reason: fr ? 'Tu as accepté de recevoir un rappel si tu laisses un montage pas fini.' : 'You agreed to get a reminder if you leave an edit unfinished.',
   });
 }
-async function sendNudge(env, to, msg) {
+async function sendNudge(env, to, msg, stop) {
   if (!env.RESEND_API_KEY) {
     if (isDev(env)) { console.log(`[stalak dev] project reminder for ${to}: ${msg.subject}`); return true; }
     return false;
@@ -125,7 +123,8 @@ async function sendNudge(env, to, msg) {
     method: 'POST', signal: AbortSignal.timeout(10000),
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from: env.EMAIL_FROM || 'Stalak <login@stalak.app>', to: [to], reply_to: 'contact@stalak.app',
-      subject: msg.subject, text: msg.text, html: msg.html }),
+      subject: msg.subject, text: msg.text, html: msg.html,
+      headers: { 'List-Unsubscribe': `<${stop}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } }),
   });
   return res.ok;
 }
@@ -146,10 +145,10 @@ export async function projectNudges(env, now = Date.now(), { max = 20 } = {}) {
     // claimed before sending: two runs at once send one e-mail
     const c = await env.DB.prepare('UPDATE users SET nudged_at = ?2 WHERE id = ?1 AND nudged_at IS NULL').bind(r.id, now).run();
     if (!(c.meta && c.meta.changes === 1)) continue;
-    const lang = r.lang === 'fr' ? 'fr' : 'en';
+    const lang = r.lang === 'fr' ? 'fr' : 'en', stop = await nudgeStopLink(env, r.id);
     const link = homeOf(appOrigin(env), lang) + '?resume=1&utm_source=email&utm_medium=email&utm_campaign=relance-projet';
     let ok = false;
-    try { ok = await sendNudge(env, r.email, nudgeEmail(env, lang, { three: !!r.three, link })); } catch { ok = false; }
+    try { ok = await sendNudge(env, r.email, nudgeEmail(env, lang, { three: !!r.three, link, stop }), stop); } catch { ok = false; }
     if (!ok) { await env.DB.prepare('UPDATE users SET nudged_at = NULL WHERE id = ?1').bind(r.id).run(); continue; }
     out.nudged++;
   }
