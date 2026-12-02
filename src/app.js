@@ -1302,8 +1302,8 @@ const I18N_EN = /*@EN*/{
   "pp.later": "Maybe later",
   "_bloc.marketing.badges": "Marketing & croissance (02/12) : les badges à collectionner dans l'écran des formules (docs/handoff/chef-badges-drops.md)",
   "pl.f.keep": "<strong>Keep every badge you drop</strong>: your collection grows with every export",
-  "pl.f.excl": "<strong>Exclusive badges</strong> + artist collabs first (coming soon)",
-  "pl.f.drop": "1 export in 3 drops a badge (on that video only)"
+  "pl.f.excl": "<strong>Exclusive badges</strong> + artist collabs first",
+  "pl.f.drop": "1 export in 3 drops a badge: go Pro within 24 hours to keep it"
 }/*EN@*/;
 const I18N_FR = /*@FR*/{
   "kind.hint.reel": "Une vidéo verticale 9:16, de tout le son ou de quelques mesures.",
