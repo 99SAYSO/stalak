@@ -4,6 +4,7 @@
 > Dernière mise à jour : 30/10/2026 à 21 h (offre hybride fusionnée et en ligne : App, Comptes, Juridique, Marketing ; migration 0008 appliquée).
 
 ## Décisions récentes du propriétaire
+- 02/12 — Chef : relevé du lundi (23 au 29/11) ajouté dans `docs/marketing/SUIVI_ACCUEIL.md` : exports réussis 16,7 → 9,7 pour 100 visites, formules ouvertes 9,8 → 10,7. Pistes dans la base : nouveau chemin d'export « temps réel » qui rate (11 échecs contre 1), plantages iPhone doublés, 37 % d'échecs le 1/12. Demande à App : `docs/handoff/chef-exports-par-visite.md`. Relevé programmé chaque lundi à 10 h.
 - 29/11 23 h 30 — Chef (nouvelle conversation) : fiches de passation de Comptes, Marketing, Juridique et Réseaux sociaux intégrées dans main (documents seulement, site inchangé). Les nouveaux agents lisent `docs/handoff/<rôle>-passation.md`.
 - 29/11 — Chef : **fusion de `app/sans-wow`** (code du wow retiré proprement, test `activation_rapide_ui` adapté, passation App). Tests : serveur 149/149, activation_rapide 18/18, son_passage 86/86, mobile 81/81, retour 10/10, projet local 76/76.
 - 29/11 — Chef : passation pour une nouvelle conversation Chef dans `docs/handoff/chef-passation.md`.
