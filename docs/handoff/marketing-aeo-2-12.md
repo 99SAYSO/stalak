@@ -31,7 +31,7 @@ Pas de migration SQL. Rien de modifié dans l'app (`src/app.js`, `markup.html`) 
 
 ## À voir par le Chef
 - Conflit possible avec `marketing/seo-aeo-percer` (pas encore fusionnée) sur `src/footer.py`, `build_site.py` et `llms.txt` : deux ajouts côte à côte (`PERCER` et `AEO`), à garder tous les deux.
-- `//feed/` : vérifier sur la maquette que Cloudflare applique bien la règle à double barre (contrôlé à la mise en ligne de la maquette, voir plus bas).
+- Vérifié sur la maquette le 2/12 : `/feed`, `/feed/`, `//feed`, `//feed/` → 301 vers `/fr/` ; les 3 pages répondent en 200.
 
 ## Pour le propriétaire
 - Dire « ok » sur la maquette (les 3 pages).
