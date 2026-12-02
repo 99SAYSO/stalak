@@ -1,0 +1,20 @@
+{
+  "_note": "Liste des filigranes (badges) de Stalak, décidée par le propriétaire le 02/12/2026. 'depart' = donnés d'office à tous les abonnés, jamais en drop. Chance de drop : 1 export sur 3 ; si un badge tombe, rareté tirée selon 'rarityWeights', puis un badge au hasard dans cette rareté.",
+  "dropChance": 0.3333,
+  "rarityWeights": { "commun": 0.65, "rare": 0.25, "epique": 0.08, "legendaire": 0.02 },
+  "freeRandomPool": ["glace", "dollars", "spirale"],
+  "badges": [
+    { "id": "glace",    "nom": "Pistolet à glace",  "rarete": "depart" },
+    { "id": "gun",      "nom": "Faux gun",          "rarete": "depart", "noteFree": "jamais au hasard en gratuit (règles pubs TikTok/Meta à vérifier)" },
+    { "id": "dollars",  "nom": "Dollars",           "rarete": "depart" },
+    { "id": "spirale",  "nom": "Spirale",           "rarete": "depart" },
+    { "id": "lunettes", "nom": "Lunettes",          "rarete": "commun" },
+    { "id": "peace",    "nom": "Peace",             "rarete": "commun" },
+    { "id": "choque",   "nom": "Choqué",            "rarete": "commun" },
+    { "id": "micro",    "nom": "Micro",             "rarete": "commun" },
+    { "id": "grillz",   "nom": "Grillz de glace",   "rarete": "rare" },
+    { "id": "vener",    "nom": "Vénère",            "rarete": "rare" },
+    { "id": "chaine",   "nom": "Chaîne de glace",   "rarete": "epique" },
+    { "id": "couronne", "nom": "Couronne de glace", "rarete": "legendaire" }
+  ]
+}

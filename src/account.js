@@ -98,8 +98,83 @@
   }
 
   function me() {
-    return api('GET', 'me').then(setState).then(function (st) { sendSource(st); return st; });
+    return api('GET', 'me').then(function (d) { whyAsk = d && d.cancelAsk || null; return setState(d); })
+      .then(function (st) { sendSource(st); whyMaybe(); return st; });
   }
+
+  // ---- 2/12 (Comptes, functions/_lib/trialmail.js): « Pourquoi tu arrêtes ? » ----
+  // After a cancel not answered yet, /api/me gives cancelAsk. The card shows only when the person comes back to Stalak from
+  // « Gérer mon abonnement » (Paddle's page) within 2 hours: the cancel started from Stalak. Otherwise the server sends one
+  // short e-mail instead. One question, optional: closing it (×) counts as « skipped » and it is never asked again.
+  var whyAsk = null, whyShown = false, WHY_FLAG = 'stalak:portal';
+  var WHY_T = {
+    en: { title: 'Why are you stopping?', lead: 'One question, optional. Counted without your name or email.', more: 'Tell me more (optional)', send: 'Send', close: 'Close',
+      thanks: 'Thanks, got it. It really helps.', err: 'That didn’t work. Try again.',
+      r: { too_expensive: 'Too expensive', just_trying: 'I just wanted to try it / I don’t need it right now', phone_issue: 'It doesn’t work well on my phone',
+        missing_feature: 'Something is missing', found_other: 'I found something else', other: 'Other' } },
+    fr: { title: 'Pourquoi tu arrêtes ?', lead: 'Une seule question, facultative. Comptée sans ton nom ni ton e-mail.', more: 'Dis-m’en plus (facultatif)', send: 'Envoyer', close: 'Fermer',
+      thanks: 'Merci, c’est noté. Ça m’aide vraiment.', err: 'Ça n’a pas marché. Réessaie.',
+      r: { too_expensive: 'Trop cher', just_trying: 'Je voulais juste essayer / pas besoin maintenant', phone_issue: 'Ça ne marche pas bien sur mon téléphone',
+        missing_feature: 'Il manque quelque chose', found_other: 'J’ai trouvé autre chose', other: 'Autre' } }
+  };
+  function fromPortal() {
+    try { var t = Number(sessionStorage.getItem(WHY_FLAG) || 0); return t > 0 && Date.now() - t < 2 * 3600e3; } catch (e) { return false; }
+  }
+  function whyMaybe() {
+    if (!whyAsk || whyShown || !fromPortal() || !document.body) return;
+    whyShown = true;
+    try { sessionStorage.removeItem(WHY_FLAG); } catch (e) {}
+    whyCard(whyAsk);
+  }
+  function whyCard(ask) {
+    var T = WHY_T[lang()], chosen = null, d = document;
+    var ink = '#0a0d14', sky = '#1f6fd6', ice = '#eef7ff';
+    function el(tag, css, text) { var e = d.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; }
+    var box = el('div', 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));pointer-events:none');
+    var card = el('section', 'pointer-events:auto;position:relative;width:100%;max-width:440px;max-height:85vh;overflow:auto;box-sizing:border-box;background:#fff;color:' + ink + ';border:3px solid ' + ink + ';border-radius:20px;box-shadow:0 5px 0 ' + ink + ';padding:18px 18px 16px;font:16px/1.45 Rubik,system-ui,sans-serif');
+    card.setAttribute('role', 'dialog'); card.setAttribute('aria-labelledby', 'stalakWhyT');
+    var h = el('h2', 'margin:0 40px 4px 0;font:900 22px/1.15 "Lilita One",Rubik,system-ui,sans-serif', T.title); h.id = 'stalakWhyT';
+    var x = el('button', 'position:absolute;top:10px;right:10px;width:40px;height:40px;border:3px solid ' + ink + ';border-radius:50%;background:#fff;color:' + ink + ';font:700 20px/1 system-ui;cursor:pointer', '×');
+    x.type = 'button'; x.setAttribute('aria-label', T.close);
+    var lead = el('p', 'margin:0 0 12px;font-size:14px;color:#3f5170', T.lead), list = el('div', ''), more = el('div', 'display:none;margin:4px 0 0');
+    var lab = el('label', 'display:block;font-size:14px;font-weight:600;margin:0 0 4px', T.more), ta = el('textarea', 'width:100%;height:64px;min-height:0;max-height:none;resize:none;box-sizing:border-box;font:inherit;border:3px solid ' + ink + ';border-radius:12px;padding:8px 10px');
+    ta.rows = 2; ta.maxLength = ask.textMax || 120; ta.id = 'stalakWhyX'; lab.htmlFor = 'stalakWhyX'; more.append(lab, ta);
+    var send = el('button', 'display:block;width:100%;margin:10px 0 0;min-height:48px;font:800 17px/1 Rubik,system-ui;background:' + sky + ';color:#fff;border:3px solid ' + ink + ';border-radius:14px;box-shadow:0 4px 0 ' + ink + ';cursor:pointer;opacity:.5', T.send);
+    send.type = 'button'; send.disabled = true;
+    var msg = el('p', 'margin:8px 0 0;font-weight:700;min-height:1.2em'); msg.setAttribute('role', 'status');
+    var btns = [];
+    (ask.reasons || []).forEach(function (k) {
+      if (!T.r[k]) return;
+      var b = el('button', 'display:block;width:100%;text-align:left;margin:0 0 8px;min-height:46px;padding:10px 14px;font:700 15px/1.3 Rubik,system-ui;border:3px solid ' + ink + ';border-radius:14px;background:' + ice + ';color:' + ink + ';cursor:pointer', T.r[k]);
+      b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      b.onclick = function () {
+        chosen = k;
+        btns.forEach(function (o) { var on = o === b; o.setAttribute('aria-pressed', on ? 'true' : 'false'); o.style.background = on ? sky : ice; o.style.color = on ? '#fff' : ink; });
+        more.style.display = (ask.textFor || []).indexOf(k) >= 0 ? 'block' : 'none';
+        send.disabled = false; send.style.opacity = '1';
+      };
+      btns.push(b); list.append(b);
+    });
+    function done() { setTimeout(function () { box.remove(); }, 2200); }
+    send.onclick = function () {
+      if (!chosen) return;
+      send.disabled = true;
+      api('POST', 'account/cancel-why', { r: chosen, x: more.style.display === 'none' ? '' : ta.value })
+        .then(function () { whyAsk = null; card.replaceChildren(h, el('p', 'margin:6px 0 0;font-weight:700', T.thanks)); done(); })
+        .catch(function () { msg.textContent = T.err; send.disabled = false; });
+    };
+    x.onclick = function () { whyAsk = null; box.remove(); api('POST', 'account/cancel-why', { r: 'skip' }).catch(function () {}); };
+    card.append(x, h, lead, list, more, send, msg); box.append(card); d.body.append(box);
+    try { btns[0] && btns[0].focus({ preventScroll: true }); } catch (e) {}
+  }
+  // back from Paddle's page (another tab, or the same one): ask the server again; Paddle's message can take a few seconds
+  var whyChecks = 0;
+  function whyRecheck() {
+    if (whyShown || !fromPortal() || document.visibilityState === 'hidden' || ++whyChecks > 3) return;
+    me().catch(function () {});
+    setTimeout(function () { if (!whyShown) me().catch(function () {}); }, 6000);
+  }
+  try { document.addEventListener('visibilitychange', whyRecheck); window.addEventListener('pageshow', whyRecheck); } catch (e) {}
   // a new account (made less than an hour ago): where this browser first came from (src/app.js FIRST_SRC), sent once
   var sourceSent = false;
   function sendSource(st) {
@@ -506,7 +581,7 @@
     saveArtist: function (answers) { return api('PUT', 'artist', answers || {}); },
     saveListeners: function (n, week) { var b = { listeners: n }; if (week) b.week = week; return api('PUT', 'artist/listeners', b); },
     event: event, setSource: setSource,
-    portal: function () { return api('POST', 'paddle/portal'); },
+    portal: function () { try { sessionStorage.setItem(WHY_FLAG, String(Date.now())); } catch (e) {} return api('POST', 'paddle/portal'); },
     // a subscriber moves to another plan (same subscription, the difference billed now): then wait for the webhook
     changePlan: function (plan, interval, preview) {
       if (preview) return api('POST', 'paddle/change', { plan: plan, interval: interval, preview: true });
