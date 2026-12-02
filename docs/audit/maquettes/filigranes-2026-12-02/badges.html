@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Lilita;src:url(lilitaone.ttf)}
+@font-face{font-family:DM;src:url(dmsans.ttf);font-weight:100 900}
+:root{--ink:#0a0d14;--blue:#1f6fd6;--ice:#d6ecff;--night:#0e3f8f;--gold:#ffd23f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:390px;height:844px;overflow:hidden;font-family:DM;color:#fff;
+ background:linear-gradient(180deg,#0b2f6e 0%,#1f6fd6 55%,#9fd0ff 100%);position:relative}
+.snow{position:absolute;inset:0;background-image:radial-gradient(circle,#fff 1.4px,transparent 1.6px),radial-gradient(circle,#fff 1px,transparent 1.2px);
+ background-size:61px 67px,37px 41px;background-position:7px 11px,19px 3px;opacity:.55}
+h1{position:relative;font:400 30px/1.05 Lilita;text-align:center;margin:56px 0 4px;text-shadow:0 3px 0 var(--ink);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
+.sub{position:relative;text-align:center;font:600 14.5px/1.35 DM;margin:0 26px 14px}
+.grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:10px 9px;margin:0 14px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:5px}
+.ph{position:relative;width:114px;height:203px;border-radius:16px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);overflow:hidden;
+ background:url(frame.jpg) center/cover}
+.ph.sel{outline:3.5px solid var(--gold);outline-offset:2px}
+.tag{font:800 10.5px/1 DM;letter-spacing:.04em;text-transform:uppercase;padding:4px 7px;border-radius:99px;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.tag.pro{background:var(--blue);color:#fff}.tag.cp{background:var(--gold);color:var(--ink)}
+.name{font:800 13px/1.15 DM;text-align:center;text-shadow:0 1px 2px rgba(10,13,20,.5)}
+/* badges, drawn at the scale of a 114 px wide video (≈ 1080 px real) */
+.b{position:absolute}
+.free{width:16px;right:16px;top:20px}
+.free img{width:100%;opacity:.85;filter:drop-shadow(0 0 1px rgba(10,13,20,.6))}
+.free i{display:block;font:700 4px/1 Rubik,DM;text-align:center;color:#fff;opacity:.85;margin-top:1px}
+.logo{left:9px;top:16px;display:flex;align-items:center;gap:3px;background:#fff;border:1.5px solid var(--ink);border-radius:99px;padding:2px 6px 2px 2px;box-shadow:0 1.5px 0 var(--ink)}
+.logo img{width:13px;height:13px}
+.logo span{font:400 7.5px/1 Lilita;color:var(--ink)}
+.sig{left:9px;top:15px;text-align:left}
+.sig b{display:block;font:400 11px/1 Lilita;color:#fff;-webkit-text-stroke:1.6px var(--ink);paint-order:stroke fill;text-shadow:0 1.5px 0 var(--ink)}
+.sig small{display:flex;align-items:center;gap:2px;font:800 5px/1 DM;color:#fff;margin-top:2px;text-shadow:0 0 2px var(--ink)}
+.sig small img{width:6px;height:6px}
+.givre{left:50%;transform:translateX(-50%);bottom:44px;font:400 9px/1 Lilita;color:#fff;letter-spacing:.06em;opacity:.8;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill}
+.givre svg{display:block;margin:0 auto;width:30px;height:5px}
+.or{left:9px;top:15px;display:flex;align-items:center;gap:4px}
+.or .d{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#c9900a);border:1.5px solid var(--ink);display:grid;place-items:center;font:400 10px/1 Lilita;color:var(--ink);box-shadow:0 1.5px 0 var(--ink)}
+.or b{font:400 10px/1 Lilita;background:linear-gradient(180deg,#fff3b0,#ffd23f 55%,#d99a0b);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -0.5px 0 var(--ink)) drop-shadow(0.6px 0 0 var(--ink)) drop-shadow(-0.6px 0 0 var(--ink))}
+.neon{left:9px;top:15px;padding:3px 6px;border-radius:7px;border:1.3px solid #9ff3ff;box-shadow:0 0 5px #5fe8ff,inset 0 0 4px #5fe8ff;background:rgba(10,13,20,.35)}
+.neon b{display:block;font:400 9px/1 Lilita;color:#eaffff;text-shadow:0 0 4px #5fe8ff}
+.neon small{display:block;font:800 4.6px/1 DM;color:#bff8ff;margin-top:1.5px;letter-spacing:.06em}
+.foot{position:relative;margin:14px 18px 0;padding:11px 13px;border-radius:16px;background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:600 12.5px/1.35 DM}
+.foot b{font-weight:800}
+</style></head><body><div class="snow"></div>
+<h1>Ton badge</h1>
+<p class="sub">Gratuit : la mascotte qui change de coin. Abonné : rien par défaut, ou un badge à toi, toujours au même endroit.</p>
+<div class="grid">
+ <div class="cell"><div class="ph"><div class="b free"><img src="watermark.svg"></div></div><span class="tag">Gratuit</span><span class="name">Mascotte<br>(actuel)</span></div>
+ <div class="cell"><div class="ph sel"></div><span class="tag pro">Pro</span><span class="name">Aucun<br>(par défaut)</span></div>
+ <div class="cell"><div class="ph"><div class="b logo"><img src="icon.svg"><span>made with Stalak</span></div></div><span class="tag pro">Pro</span><span class="name">Logo glace</span></div>
+ <div class="cell"><div class="ph"><div class="b sig"><b>@99sayso</b><small><img src="icon.svg">via Stalak</small></div></div><span class="tag pro">Pro</span><span class="name">Ta signature</span></div>
+ <div class="cell"><div class="ph"><div class="b or"><span class="d">S</span><b>@99sayso</b></div></div><span class="tag cp">Creator Plus</span><span class="name">Signature or</span></div>
+ <div class="cell"><div class="ph"><div class="b neon"><b>@99sayso</b><small>❄ STALAK</small></div></div><span class="tag cp">Creator Plus</span><span class="name">Néon glace</span></div>
+</div>
+<div class="foot"><b>Ta signature</b> = ton pseudo TikTok à toi. Celui qui voit ta vidéo repostée sait qu'elle vient de toi, et qu'elle a été faite avec Stalak.</div>
+</body></html>
