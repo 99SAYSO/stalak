@@ -43,7 +43,16 @@ La tâche programmée n'est **pas** modifiée : la dernière tentative (24/11) a
 4. Passer une fiche en `publie` **seulement si TikTok ET Instagram sont publiés** (`zernioId` et `zernioIdInstagram`), et lister en haut du rapport les fiches marquées `aProgrammer`.
 5. Si rien n'a été publié de la semaine, **le dire au propriétaire** au lieu de s'arrêter en silence.
 
-## 4. Ce qui attend le propriétaire
+## 4. Décisions du propriétaire (02/12, 5 h 56)
+
+- Tâche du samedi : changements de la partie 3 acceptés ; nouvelle consigne dans `TACHE_SAMEDI.md`.
+- Les 4 vidéos FR (`bonne-idee-04` à `-06`, `histoire-son-01`) sont **abandonnées**.
+- L'offre « 1re vidéo sans filigrane » **n'existe plus** (retirée le 23/11, remplacée par l'essai Pro de 7 jours) : la branche `social/premiere-video` est abandonnée.
+- T-Crazy 10 à 12 ne sont **pas** remis sur Instagram.
+- Le compte **LEVELS est arrêté** : plus rien n'y est programmé.
+- Le propriétaire colle lui-même les bios anglaises.
+
+## 5. Ce qui attendait le propriétaire (02/12, 5 h 30)
 
 - Valider `vendredi-en-01` dans le Studio (script, puis images, puis vidéo) : sans elle, rien ne repart sur TikTok.
 - Coller les bios anglaises (partie 2).
