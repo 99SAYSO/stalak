@@ -999,3 +999,5 @@ Demande : `docs/handoff/chef-stats-analyse.md`. Contrat avec App : `docs/contrat
 - **Comptage** : `cancel_reasons (day, reason, kind, delay, n)` sans compte ; `cancel_texts` (« Autre », « Il manque quelque chose », 120 caractères, e-mails et numéros masqués) effacés à 90 jours (`retention.js`).
 - **Tableau de bord** : `GET /api/admin/cancels` → carte « Pourquoi ils annulent » (Entonnoir) ; carte « E-mails de l'essai » avec les aperçus `/admin/emails/<clé>-<en|fr>` (fausses données ; `/admin-demo/emails/…` sur les maquettes). Démo : `tests/fixtures/cancels-seed.mjs`.
 - **Rappel avant le prélèvement** : inchangé et éteint (`TRIAL_REMINDER_EMAIL`).
+## « Pro offert » (2/12)
+- Secret `COMP_EMAILS` (adresses séparées par des virgules, jamais dans le dépôt) : `entitlements.js compListed` → Creator Plus dans `planFor`, pour une adresse **vérifiée** et exacte. Aucune ligne `subscriptions`, donc jamais compté comme payant au tableau de bord. `/api/me` → `entitlements.offered`. Un plan payé plus grand n'est jamais baissé.

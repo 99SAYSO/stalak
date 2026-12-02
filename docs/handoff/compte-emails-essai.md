@@ -1,7 +1,7 @@
 # Compte rendu Comptes → Chef : e-mails d'essai et raison de l'annulation (02/12/2026)
 
 Statut : PRÊT (textes EN/FR validés par le propriétaire sur la maquette : « oui », 02/12 à 6 h 08)
-Branche : `compte/emails-essai` (partie de `main` 34a8582)
+Branche : `compte/emails-essai` (partie de `main` 34a8582 ; **contient `compte/pro-offert`**, à fusionner après elle)
 Demande : `docs/handoff/chef-emails-essai.md`
 Maquette : https://compte-emails-essai.stalak-site.pages.dev/admin-demo/ → onglet « Entonnoir », cartes « Pourquoi ils annulent » et « E-mails de l'essai » (aperçus EN/FR, téléphone et ordinateur). Aperçu direct d'un e-mail : `/admin-demo/emails/welcome-en` (clés : welcome, welcome-year, welcome-offer1, welcome-noamount, midtrial, why-trial, why-paid, page-why, reminder ; `-en` ou `-fr`).
 

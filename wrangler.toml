@@ -57,6 +57,10 @@ SOCIAL_CONNECT_ENABLED = "1"
 # e-mail). The owner adds it as an encrypted secret in Cloudflare → Workers & Pages → stalak-site → Settings → Variables
 # and Secrets (type « Secret »), then a new deployment picks it up.
 TIKTOK_PUBLIC = "0"
+# 2/12 (owner): « Pro offert »: Creator Plus without payment for the Stalak accounts whose (verified) e-mail is in COMP_EMAILS
+# (comma between them). The repository is public: COMP_EMAILS is NOT written here (it holds e-mails). It is an encrypted secret
+# in Cloudflare → Workers & Pages → stalak-site → Settings → Variables and Secrets (type « Secret »), then a new deployment.
+# Not counted as a paying subscriber anywhere (no subscription row). Remove an address to take the plan back.
 # Audit of 30/10. All the code e-mails of a day together (sign-up, new device, forgotten password): above it they wait until
 # midnight UTC and the owner gets an e-mail (at 80 % too). Set it to the Resend plan's daily allowance (BACKEND.md, step 3).
 EMAIL_DAILY_MAX = "1000"
