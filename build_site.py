@@ -45,6 +45,8 @@ SITEMAP_PAIRS += [('/fr/' + fr, '/' + en) for fr, en, _, _ in FOOT.AIDE]
 # version française vont avec les guides (anglais seulement) dans le plan du site
 SITEMAP_PAIRS += [('/fr/' + fr, '/' + en) for fr, en in FOOT.AEO if fr]
 GUIDES = GUIDES + [(en, en) for fr, en in FOOT.AEO if not fr]
+# Marketing & croissance (02/12) : la 2e page comparative (site_drafts/make_compare.py, src/footer.py COMPARE)
+SITEMAP_PAIRS += [('/fr/' + fr, '/' + en) for fr, en in FOOT.COMPARE]
 
 head = (src / 'head.html').read_text(encoding='utf-8')
 css = (src / 'style.css').read_text(encoding='utf-8') + '\n/* ---- theme ---- */\n' + (src / 'theme.css').read_text(encoding='utf-8') + '\n' + (src / 'pricing.css').read_text(encoding='utf-8')
