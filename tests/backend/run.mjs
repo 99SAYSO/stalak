@@ -5613,6 +5613,38 @@ test('pro offert 2/12: COMP_EMAILS gives Creator Plus to a verified listed addre
   assert.equal((await me(env, a)).entitlements.plan, 'free');
 });
 
+
+test('trial mails 2/12 (19 h 05): GET /api/me also runs the e-mails of the trial, at most once an hour, never when off', async () => {
+  const calls = []; extraFetch = paddleFake(calls);
+  try {
+    const env = makeEnv(TM_ENV), db = env.DB.raw;
+    const a = await login(env, 'tm-hourly@example.com', 'en'), ts = trialSub(a.user.id);
+    // a trial whose welcome could not leave (Resend down at the webhook)
+    extraFetch = async (url, init) => (url === 'https://api.resend.com/emails' ? new Response('down', { status: 500 }) : paddleFake(calls)(url, init));
+    await webhook(env, subEvent('subscription.created', ts)); await tick();
+    assert.equal(db.prepare('SELECT trial_welcomed_at FROM subscriptions WHERE id = ?').get(ts.id).trial_welcomed_at, null);
+    extraFetch = paddleFake(calls);
+    db.prepare("DELETE FROM rate_limits WHERE key = 'cron:trialmails'").run();
+    const from = outbound.length;
+    await me(env, a); await tick();
+    assert.equal(mailsTo(a.user.email, from).length, 1);
+    assert.ok(db.prepare('SELECT trial_welcomed_at FROM subscriptions WHERE id = ?').get(ts.id).trial_welcomed_at > 0);
+    // within the hour: not again (the claim column also prevents a second e-mail)
+    db.prepare('UPDATE subscriptions SET trial_welcomed_at = NULL WHERE id = ?').run(ts.id);
+    await me(env, a); await tick();
+    assert.equal(mailsTo(a.user.email, from).length, 1);
+    // a branch preview (shared database): never
+    db.prepare("DELETE FROM rate_limits WHERE key = 'cron:trialmails'").run();
+    const res = await onRequest({ request: new Request('https://compte-x.stalak-site.pages.dev/api/me', { headers: { Cookie: a.cookie } }), env, params: {}, waitUntil() {} });
+    assert.equal(res.status, 200); await tick();
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key = 'cron:trialmails'").get().n, 0);
+    // off: nothing, and no hour used
+    const off = makeEnv({ AUTH_SECRET: TRIAL_SECRET, PADDLE_ENV: 'production' }), b = await login(off, 'tm-hourly-off@example.com', 'en');
+    await me(off, b);
+    assert.equal(off.DB.raw.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key = 'cron:trialmails'").get().n, 0);
+  } finally { extraFetch = null; }
+});
+
 // ---- runner --------------------------------------------------------------------------
 let failed = 0;
 for (const t of tests) {

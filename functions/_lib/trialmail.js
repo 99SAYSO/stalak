@@ -23,6 +23,7 @@ import { mail, homeOf } from './mail-layout.js';
 import { payEnv, intervalOf, planOfPrice } from './entitlements.js';
 import { bump, today } from './metrics.js';
 import { timingSafeEqual } from './crypto.js';
+import { hit } from './ratelimit.js';
 import { TRIAL_DAYS, isOffer1, cancelLink, nextAmount, dayOf, whyToken, whyLink, trialReminderEmail } from './trial.js';
 import { THANKS_FROM, THANKS_REPLY_TO } from './thanks.js';
 
@@ -325,6 +326,21 @@ export async function trialMails(env, now = Date.now(), { max = 20 } = {}) {
     if (ok) { out.why++; await bump(env, 'trialmail_why').catch(() => {}); }
   }
   return { trialMails: out };
+}
+
+// 2/12 (owner, 19 h 05): the site's daily jobs run only with rare traffic (cloud.js maybeCleanup: on 2 % of the events, at most
+// every 6 h), and the night Worker (workers/cloud-cleanup) was never deployed. So the e-mails of the trial also leave from the
+// site, at most once an hour, from GET /api/me (the app opened while signed in; the trial users themselves open it). Never on a
+// branch preview (shared database: no real e-mail from a preview), and only while on. After the answer (waitUntil).
+export const TRIAL_MAILS_EVERY_MS = 3600e3;
+export async function maybeTrialMails(env, ctx, now = Date.now()) {
+  try {
+    if (!trialMailsOn(env)) return false;
+    if ((await hit(env, 'cron:trialmails', TRIAL_MAILS_EVERY_MS, now)).count !== 1) return false;
+    const p = trialMails(env, now).catch((e) => console.error('[stalak] trial mails', e && e.message ? e.message : e));
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p); else await p;
+    return true;
+  } catch { return false; }
 }
 
 // the optional texts after 90 days (retention.js)
