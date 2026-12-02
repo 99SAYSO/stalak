@@ -51,9 +51,11 @@ Le vrai risque n'est pas le jeu d'argent mais la **pression commerciale** : d'o�
 1. **Badge gardé 24 h (décision du propriétaire du 2/12)** : un badge tombé en gratuit, sur un compte connecté, est gardé
    si la personne prend Pro ou Creator Plus dans les 24 h ; sinon il est perdu. Les conditions, la page des taux et la
    confidentialité le disent. Pour que ce soit vrai :
-   - **Comptes** : compte aussi le début d'un **essai gratuit** et de l'**offre à 1 €** comme « abonnement pris » (les
-     conditions le promettent ; si vous ne le faites pas, dites-le moi et je retire « essai gratuit et offre à 1 € compris ») ;
-     le badge en attente est effacé à 24 h (la confidentialité le dit) ;
+   - **Comptes (précision du 2/12, 9 h 22, textes alignés)** : le badge est gardé au **premier vrai paiement** ; l'offre
+     à 1 € compte comme un paiement ; pendant un essai gratuit commencé dans les 24 h, le badge attend la fin de l'essai et
+     il est perdu si l'essai est annulé ; le badge en attente est effacé à 24 h, ou à la fin de l'essai s'il n'y a pas eu de
+     paiement (la confidentialité le dit). Ça ne change rien à l'analyse : le tirage reste gratuit et déjà connu au moment
+     de payer, et le prix ne dépend pas du badge.
    - **App** : « Passe Pro dans les 24 h pour le garder » ; un compte à rebours seulement s'il est **exact** (calé sur
      `pendingUntil` du serveur) et sans effet d'alarme (pas de rouge clignotant, pas de « dernière chance ») ; sans compte :
      « Crée un compte pour pouvoir le garder la prochaine fois » (un drop tiré sans compte ne peut pas être gardé, puisque le

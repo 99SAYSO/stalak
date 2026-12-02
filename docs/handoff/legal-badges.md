@@ -15,8 +15,9 @@ Branche : legal/badges
   confidentialité). Vérifié : ça ne rend pas le tirage payant (voir `BADGES.md`).
 - **App** : « Passe Pro dans les 24 h pour le garder » ; compte à rebours seulement s'il est exact (`pendingUntil`) et
   sobre ; lien « Drop rates » sur l'écran du drop et dans la collection.
-- **Comptes** : l'essai gratuit et l'offre à 1 € comptent comme « abonnement pris » pour les 24 h (promis par les
-  conditions) ; badge en attente effacé à 24 h ; tirage avec les valeurs de `badges.json` ; `"dropDailyLimit"` dans `badges.json` ; collection inutilisable
+- **Mise à jour 2/12, 9 h 30** : textes alignés sur Comptes : badge gardé au premier vrai paiement (offre à 1 € comprise),
+  attente pendant un essai commencé dans les 24 h, perdu si l'essai est annulé.
+- **Comptes** : badge en attente effacé à 24 h (ou à la fin d'un essai sans paiement) ; tirage avec les valeurs de `badges.json` ; `"dropDailyLimit"` dans `badges.json` ; collection inutilisable
   hors abonnement mais gardée.
 - **Marketing** : pas le « Faux gun » dans les pubs payantes ; la page peut servir la vidéo « drop rate ».
 
