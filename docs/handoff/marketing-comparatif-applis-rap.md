@@ -2,7 +2,7 @@
 
 Statut : PRÊT
 
-Maquette : https://marketing-comparatif-applis-rap.stalak-site.pages.dev/best-apps-for-rap-snippet-videos (et /fr/meilleures-applis-clip-rap-plusieurs-prises)
+Maquette : https://marketing-comparatif-applis.stalak-site.pages.dev/best-apps-for-rap-snippet-videos (et /fr/meilleures-applis-clip-rap-plusieurs-prises). Cloudflare coupe le nom de la branche à 28 caractères : l’adresse est « marketing-comparatif-applis », sans « -rap ».
 
 ## Résumé
 La **2e page comparative**, permise par le propriétaire le 2/12 (neutre et vraie ; la règle « aucun concurrent cité » reste valable partout ailleurs). Elle répond aux questions du relevé AEO du 2/12 où d'autres outils sont cités et pas nous (« best app for a rap snippet, several takes, cut on the beat » ; « appli pour un playback avec plusieurs prises coupées sur le rythme », où camrip est n° 1 sur ChatGPT).
