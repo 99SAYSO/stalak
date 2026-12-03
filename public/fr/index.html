@@ -2320,6 +2320,36 @@ html.splash-on #splash{display:block}
   html.home-b:not(.medit) .hb-tag{font-size:8.5px;padding:2px 6px;bottom:5px}
 }
 
+
+.hb2{display:none}
+@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px){
+  html.mh-back #mhEx,html.mh-back #lpOffer,html.mh-back #mhLastT,html.mh-back #mhList{display:none !important}
+  html.mh-back .hb2:not([hidden]){display:flex;flex-direction:column;gap:14px;margin:14px 0 8px}
+  .hb2-card{padding:16px;border:3px solid var(--ink);border-radius:22px;background:#fff;box-shadow:0 5px 0 var(--ink);color:var(--ink);text-align:left}
+  .hb2-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 12px;font:400 20px/1.1 var(--display);color:var(--ink)}
+  .hb2-all{border:0;background:none;padding:6px 0 6px 10px;font:700 14px/1 var(--body);color:#1f6fd6;cursor:pointer}
+  .hb2-n{font:700 14px/1 var(--body);color:#1f6fd6}
+  .hb2-strip{display:flex;gap:6px}.hb2-strip i{flex:1;min-width:0;max-width:33%;aspect-ratio:9/14;border-radius:10px;border:2.5px solid var(--ink);background:#0e3f8f center/cover no-repeat}
+  .hb2-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+  .hb2-meta p{margin:0;min-width:0}.hb2-meta b{display:block;font:700 16px/1.25 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hb2-meta small{display:block;font:500 13px/1.3 var(--body);color:#4b5872}
+  .hb2-go{flex:none;min-height:46px;padding:0 16px;border:3px solid var(--ink);border-radius:14px;background:#ffd23f;color:var(--ink);box-shadow:0 3px 0 var(--ink);font:400 17px/1 var(--display);cursor:pointer}
+  .hb2-go.w{background:#fff}.hb2-go:active,.hb2-try:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+  .hb2-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hb2-stats.one{grid-template-columns:1fr}
+  .hb2-st{display:block;padding:12px;border:2.5px solid var(--ink);border-radius:16px;background:#eef7ff;text-align:left;color:var(--ink)}
+  .hb2-st b{display:block;font:400 30px/1 var(--display)}.hb2-st span{display:block;margin-top:4px;font:600 13px/1.3 var(--body);color:#4b5872}
+  .hb2-st em{display:block;font-style:normal;font-weight:700;color:#11804a;white-space:nowrap}.hb2-st em.down{color:#b3261e}
+  .hb2-add{background:#fff;border-style:dashed;cursor:pointer}.hb2-add b{font-size:19px;line-height:1.15}
+  .hb2-bdg{display:flex;gap:8px;flex-wrap:wrap}.hb2-bdg i{width:54px;height:54px;border-radius:14px;border:2.5px solid var(--ink);background:#0e3f8f center/78% no-repeat}
+  .hb2-bdg i.wait{background-color:#5c6b85;outline:3px dashed #ffd23f;outline-offset:2px}
+  .hb2-timer{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:2.5px solid var(--ink);border-radius:14px;background:#fff7d6}
+  .hb2-timer > span{font-size:24px}.hb2-timer p{flex:1;margin:0;font:600 14px/1.3 var(--body)}.hb2-timer b{font:400 17px/1 var(--display)}
+  .hb2-idea{display:flex;gap:12px;align-items:flex-start}.hb2-idea > i{flex:none;width:56px;height:56px;background:url(/emoji/think.webp) center/contain no-repeat}
+  .hb2-idea p{margin:0;font:600 16px/1.35 var(--body)}.hb2-idea small{display:block;margin-top:6px;font:500 12.5px/1.3 var(--body);color:#4b5872}
+  .hb2-tag{display:inline-block;margin-bottom:6px;padding:3px 8px;border:2px solid var(--ink);border-radius:8px;background:#d6ecff;font:700 11px/1 var(--body);letter-spacing:.06em;text-transform:uppercase}
+  .hb2-try{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:14px;border:3px solid var(--ink);border-radius:18px;background:#1f6fd6;color:#fff;box-shadow:0 4px 0 var(--ink);font:400 18px/1 var(--display);cursor:pointer}
+}
+
 .about{font-size:15px;line-height:1.6}.about h2,.about x-h2 {font:400 24px/1.2 var(--display);margin:0 0 8px}.about p{margin:0 0 8px}.about ul{margin:0 0 8px;padding-left:20px}.about strong{font-weight:700}.about a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
 
 .frhint{display:flex;align-items:center;gap:2px;width:max-content;max-width:calc(100% - 32px);margin:0 auto 12px;background:#fff;color:var(--ink,#0a0d14);border:2px solid var(--ink,#0a0d14);border-radius:999px;box-shadow:0 3px 0 var(--ink,#0a0d14);font-size:14.5px;font-weight:600;line-height:1.2}.frhint[hidden]{display:none}.frhint a{color:inherit;text-decoration:none;padding:10px 4px 10px 16px}.frhint button{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:inherit;font:inherit;font-size:20px;line-height:1;cursor:pointer}
@@ -2360,7 +2390,7 @@ html.splash-on #splash{display:block}
 </style>
 </head>
 <body>
-<script>window.STALAK_M2="/assets/mobile2.a4f9c9f852.js";window.STALAK_M3="/assets/mobile3.78f1a47710.js";window.STALAK_M4="/assets/mobile4.66dd288939.js";window.STALAK_M5="/assets/mobile5.128d3e9866.js";(function(){var d=document,W=window,G=W.STALAK_GSAP="/vendor/gsap-3.15.0.min.js";try{if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(navigator.webdriver&&!W.__stalakSplash)return;if(location.hash&&location.hash.length>1)return;if(sessionStorage.getItem('stalak:splash')||sessionStorage.getItem('stalak:openProject'))return;sessionStorage.setItem('stalak:splash','1');}catch(e){return;}var sp=d.createElement('div'),r=d.documentElement;sp.id='splash';sp.setAttribute('aria-hidden','true');sp.innerHTML='<div class="sp-curtain"><div class="sp-bg"></div></div>';r.classList.add('splash-on');d.body.insertBefore(sp,d.body.firstChild);W.__stalakSplashT=Date.now();function bye(){if(W.__stalakSplashGo||!sp.parentNode)return;sp.style.transition='opacity .3s ease-out';sp.style.opacity='0';setTimeout(function(){r.classList.remove('splash-on');if(sp.parentNode)sp.parentNode.removeChild(sp);W.__stalakSplashDone=true;},320);}[G,"/assets/splash.5480163793.js"].forEach(function(u){var s=d.createElement('script');s.src=u;s.async=false;s.onerror=bye;d.head.appendChild(s);});setTimeout(bye,3000);})();</script>
+<script>window.STALAK_M2="/assets/mobile2.08f28c340d.js";window.STALAK_M3="/assets/mobile3.78f1a47710.js";window.STALAK_M4="/assets/mobile4.66dd288939.js";window.STALAK_M5="/assets/mobile5.128d3e9866.js";(function(){var d=document,W=window,G=W.STALAK_GSAP="/vendor/gsap-3.15.0.min.js";try{if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(navigator.webdriver&&!W.__stalakSplash)return;if(location.hash&&location.hash.length>1)return;if(sessionStorage.getItem('stalak:splash')||sessionStorage.getItem('stalak:openProject'))return;sessionStorage.setItem('stalak:splash','1');}catch(e){return;}var sp=d.createElement('div'),r=d.documentElement;sp.id='splash';sp.setAttribute('aria-hidden','true');sp.innerHTML='<div class="sp-curtain"><div class="sp-bg"></div></div>';r.classList.add('splash-on');d.body.insertBefore(sp,d.body.firstChild);W.__stalakSplashT=Date.now();function bye(){if(W.__stalakSplashGo||!sp.parentNode)return;sp.style.transition='opacity .3s ease-out';sp.style.opacity='0';setTimeout(function(){r.classList.remove('splash-on');if(sp.parentNode)sp.parentNode.removeChild(sp);W.__stalakSplashDone=true;},320);}[G,"/assets/splash.5480163793.js"].forEach(function(u){var s=d.createElement('script');s.src=u;s.async=false;s.onerror=bye;d.head.appendChild(s);});setTimeout(bye,3000);})();</script>
 
 
 <div class="wrap">
@@ -2415,6 +2445,9 @@ html.splash-on #splash{display:block}
     </div>
     <button class="mh-new" id="mhNew" type="button"><b data-i18n="mh.new">Nouveau montage</b><span class="mh-newP" data-i18n="mh.newP">Choisis ton son, on coupe sur le rythme.</span><span class="mh-go"><span data-i18n="hero.song">Choisir mon son</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><i aria-hidden="true"></i></button>
     <button class="hero-demo mh-ex" id="mhEx" type="button"><i aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5l12 7-12 7z"/></svg></i><span data-i18n="hero.demo">Voir un exemple</span></button>
+    <!-- 3/12 (owner's « ok » on docs/audit/maquettes/compte-accueil-2026-12-03/accueil.png): the home of an artist who already made
+         something: the last edit, the week's figures, the badges, the idea of the day (src/app.js hb2Ui; real data only) -->
+    <section class="hb2" id="hb2" hidden aria-label="Ton espace" data-i18n-attr="aria-label:hb2.res"></section>
     <div class="hero" id="heroPitch">
       <!-- (audit 13/11, n° 1) its picture first; it plays once the page has loaded (build_site.py app_loader; still for less motion) -->
       <video class="hero-v" src="/demo/edit.mp4" poster="/demo/edit.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Exemple : une vidéo montée par Stalak à partir de trois prises" data-i18n-attr="aria-label:hero.v"></video>
@@ -3534,6 +3567,6 @@ html.splash-on #splash{display:block}
   <button class="hp-human" id="helpHuman" type="button" data-i18n="help.human" hidden>Parler à un humain</button>
   <button class="hp-diag" id="helpDiag" type="button" data-i18n="help.diag">Copier les infos pour l’équipe</button>
 </section>
-<script>/* App & montage: the app after the first picture (audit 13/11) */(function(){var L=["/assets/consent.7500ff5c8c.js", "/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/account.7035afd330.js", "/assets/app.01400608b6.js", "/assets/tiktok.99701fa28b.js"];function go(){L.forEach(function(s){var e=document.createElement("script");e.src=s;e.async=false;document.body.appendChild(e);});}requestAnimationFrame(function(){setTimeout(go,0);});function vid(){var v=document.querySelector("video.hero-v");if(!v||!v.offsetParent)return;var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}if(calm)return;v.preload="auto";var p=v.play();if(p&&p.catch)p.catch(function(){});}if(document.readyState==="complete")setTimeout(vid,0);else addEventListener("load",function(){setTimeout(vid,0);});})();</script>
+<script>/* App & montage: the app after the first picture (audit 13/11) */(function(){var L=["/assets/consent.7500ff5c8c.js", "/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/account.7035afd330.js", "/assets/app.686bb8ff08.js", "/assets/tiktok.99701fa28b.js"];function go(){L.forEach(function(s){var e=document.createElement("script");e.src=s;e.async=false;document.body.appendChild(e);});}requestAnimationFrame(function(){setTimeout(go,0);});function vid(){var v=document.querySelector("video.hero-v");if(!v||!v.offsetParent)return;var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}if(calm)return;v.preload="auto";var p=v.play();if(p&&p.catch)p.catch(function(){});}if(document.readyState==="complete")setTimeout(vid,0);else addEventListener("load",function(){setTimeout(vid,0);});})();</script>
 <div class="rot-ask" role="alert" aria-live="polite" lang="fr"><i class="rot-m" aria-hidden="true"></i><div class="rot-t"><span class="rot-p"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="12" y="4" width="16" height="32" rx="3.5"/><path d="M18 31.5h4"/></svg></span><p class="rot-h">Tourne ton téléphone</p></div></div></body>
 </html>

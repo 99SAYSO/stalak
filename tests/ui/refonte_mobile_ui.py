@@ -200,7 +200,11 @@ def phone(b, PW, base, site, lang, dev):
     pg.wait_for_function('''() => document.querySelectorAll('#mhList li').length > 0''', timeout=15000); pg.wait_for_timeout(300)
     ls = pg.evaluate('''() => ({ t: (document.querySelector('#mhLastT').innerText || '').trim(), shown: !!document.querySelector('#mhLastT').offsetParent, names: [...document.querySelectorAll('#mhList b')].map(b => b.textContent),
         w: [...document.querySelectorAll('#mhList button')].map(b => Math.round(b.getBoundingClientRect().width)), pill: (document.querySelector('#mhPill').innerText || '').trim() })''')
-    check(tag + ' : « ' + t['last'] + ' » : les 3 derniers, côte à côte', ls['shown'] and ls['t'] == t['last'] and ls['names'] == ['Freestyle #3', 'Snippet love', 'Drill test'] and len(set(ls['w'])) == 1 and ls['w'][0] >= 80, ls)
+    # (3/12, accueil.png validated) an artist who already has edits gets the home « qui revient »: the latest edit online in
+    # « Reprends où tu t'es arrêté » with « Tout › » to all of them, instead of the row of the 3 latest
+    pg.wait_for_function("() => !!document.querySelector('#hb2 .hb2-meta b')", timeout=15000); pg.wait_for_timeout(300)
+    rs = pg.evaluate("() => ({ name: document.querySelector('#hb2 .hb2-meta b').textContent, all: !!document.querySelector('#hb2 .hb2-all'), go: !!document.querySelector('#hb2Go'), list: !!document.querySelector('#mhList').offsetParent })")
+    check(tag + ' : son dernier montage en ligne à reprendre (« Freestyle #3 »), « Tout › » vers les autres', rs['name'] == 'Freestyle #3' and rs['all'] and rs['go'] and not rs['list'], rs)
     check(tag + ' : la pastille dit la formule (Creator Plus)', ls['pill'] == 'Creator Plus', ls['pill'])
     w = wide(pg); check(tag + ' : rien de plus large que l’écran', w[0] <= w[1], w)
     shot(pg, 'rm1-accueil-creator-' + key)

@@ -1315,6 +1315,12 @@ const I18N_EN = /*@EN*/{
   "tr.menu_p": "Pro trial: {n} days left",
   "tab.aria": "Navigation", "tab.home": "Home", "tab.gallery": "Edits", "tab.stats": "Stats", "tab.account": "Account",
   "mh.hi": "Hey {name}", "mh.sub": "Ready for your next snippet?", "mh.pill": "Stalak Pro",
+  "hb2.sub": "Ready for today’s video?", "hb2.newP": "Pick a song, film 2 takes, Stalak cuts it on the beat",
+  "hb2.res": "Pick up where you left off", "hb2.all": "All", "hb2.go": "Continue", "hb2.here": "On this phone · {when}", "hb2.takes": "{n} takes · {when}", "hb2.take1": "1 take · {when}",
+  "hb2.week": "This week", "hb2.vids": "videos made", "hb2.vid1": "video made", "hb2.listen": "Spotify listeners", "hb2.ch": "{v} in 4 weeks",
+  "hb2.addSp": "Add your Spotify", "hb2.addSpP": "to see your listeners here",
+  "hb2.bdg": "Your badges", "hb2.of": "{n} of {t}", "hb2.wait": "{rar} badge « {name} » is waiting for you", "hb2.left": "{h} h left", "hb2.leftM": "{m} min left", "hb2.keepT": "to keep it", "hb2.keep": "Keep it",
+  "hb2.idea": "Video idea of the day", "hb2.ideaTag": "Idea", "hb2.ideaS": "An idea, not a rule: from Stalak’s list of video ideas.", "hb2.try": "Try this idea",
   "mh.new": "New edit", "mh.newP": "Pick your song, we cut on the beat.", "mh.last": "Your latest edits",
   "tr.left_p": "Pro trial: {n} days left · first payment on {d} ·",
   "tr.leftEnds_p": "Pro trial: {n} days left · ends on {d}, nothing will be charged ·",
@@ -2110,6 +2116,12 @@ const I18N_FR = /*@FR*/{
   "tr.menu": "Essai Pro : encore {n} jour",
   "tr.menu_p": "Essai Pro : encore {n} jours",
   "mh.hi": "Salut {name}", "mh.pill": "Stalak Pro",
+  "hb2.sub": "Prêt pour la vidéo du jour ?", "hb2.newP": "Choisis un son, filme 2 prises, Stalak coupe sur le rythme",
+  "hb2.res": "Reprends où tu t’es arrêté", "hb2.all": "Tout", "hb2.go": "Continuer", "hb2.here": "Sur ce téléphone · {when}", "hb2.takes": "{n} prises · {when}", "hb2.take1": "1 prise · {when}",
+  "hb2.week": "Cette semaine", "hb2.vids": "vidéos faites", "hb2.vid1": "vidéo faite", "hb2.listen": "auditeurs Spotify", "hb2.ch": "{v} en 4 semaines",
+  "hb2.addSp": "Ajoute ton Spotify", "hb2.addSpP": "pour voir tes auditeurs ici",
+  "hb2.bdg": "Tes badges", "hb2.of": "{n} sur {t}", "hb2.wait": "Le badge {rar} « {name} » t’attend", "hb2.left": "Encore {h} h", "hb2.leftM": "Encore {m} min", "hb2.keepT": "pour le garder", "hb2.keep": "Le garder",
+  "hb2.idea": "L’idée vidéo du jour", "hb2.ideaTag": "Idée", "hb2.ideaS": "Une idée, pas une règle : tirée de la liste d’idées de Stalak.", "hb2.try": "Essayer cette idée",
   "pp.later": "Plus tard",
   "_bloc.app.badges": "App & montage : badges du filigrane (2/12)",
   "p4.badge": "Badge",
@@ -12545,7 +12557,7 @@ async function lpOffer(){
   // « Non merci » (23/11, the owner: it came back at every visit): this project is not offered again; a new one will be
   let no; try { no = await lpGet('kv', 'declined'); } catch(e){}
   if (no && no === last.at) return;
-  LP.offered = last; lpOfferUi();
+  LP.offered = last; lpOfferUi(); if (typeof hb2Ui === 'function') hb2Ui();
   // (26/11, Clarity: a visitor left the edit for a page of the site, came back with « back » and started all over again) the
   // browser came back to this page with « back » and had to load it again (the Google app, many in-app browsers): the edit
   // that was on screen when he left this tab comes back by itself, without asking. A reload still asks (decided 30/10).
@@ -12581,7 +12593,7 @@ async function lpResume(){
     const gated = await clApply(last.state, files);
     // back at the step where the person was (26/11): the song, the takes or the edit
     { const st = [1, 2, 3, 4].includes(last.step) ? last.step : 4; if (S.step !== st && canGo(st)) go(st); else if (!S.cuts.length && S.step === 4) go(S.takes.length ? 2 : 1); }
-    LP.offered = null; $('#lpOffer').hidden = true;
+    LP.offered = null; $('#lpOffer').hidden = true; hb2Ui();
     LP.quick = lpQuick(); LP.saved = asSig((await clCollect(lpFp)).state) + '|' + S.step;
     say(gated ? 'cl.clipNoPro' : 'lp.done', { name: last.name });
     diag('projet dans le téléphone : repris (' + last.files.length + ' fichier(s))');
@@ -12592,7 +12604,7 @@ async function lpResume(){
 }
 if (LP.ok){
   $('#lpYes').onclick = lpResume;
-  $('#lpNo').onclick = () => { const l = LP.offered; LP.offered = null; $('#lpOffer').hidden = true;
+  $('#lpNo').onclick = () => { const l = LP.offered; LP.offered = null; $('#lpOffer').hidden = true; hb2Ui();
     if (l && l.at) lpPut('kv', 'declined', l.at).catch(() => {}); };
   setInterval(() => { lpSave(false).catch(() => {}); if (LP.offered && S.song && !LP.applying) lpOfferUi(); }, 3000);
   // going to Photos, TikTok or the camera: kept at once
@@ -12727,7 +12739,106 @@ function mobList(){
   }
   ul.hidden = !list.length;
   $('#mhLastT').hidden = !list.length && $('#lpOffer').hidden;
+  hb2Ui();
 }
+/* ---- (3/12, owner's « ok » on docs/audit/maquettes/compte-accueil-2026-12-03/accueil.png) the home of an artist who comes back:
+   signed in and already made something (a video, an edit kept here or online, a badge). Under « Nouveau montage »: the last
+   edit with pictures of its takes, the week's figures, the badges (and the one waiting 24 h), the idea of the day. Real data
+   only: a card with nothing true to show is not shown. A new account keeps the home it had. The A/B test of the home (HOME_AB,
+   read on 9/12) is about the signed-out home (#heroPitch) and is left as it is; this home ships after that reading (Chef). ---- */
+// the ideas of the day: Marketing's list, read by the owner (empty: the card is hidden). One a day, the same for everybody.
+const HOME_IDEAS = { fr: [], en: [] };
+// the videos made this week: Comptes gives the figure in /api/me (stats); the field's exact name comes from Comptes
+const HOME_WEEK_FIELD = 'videosWeek';
+let hb2Sp = null, hb2SpAsk = false, hb2Key = '', hb2Pics = { at: 0, urls: [] }, hb2Shown = false;
+function hb2Week(){ const st = ACCT && ACCT.state.stats, v = st ? st[HOME_WEEK_FIELD] : null; return typeof v === 'number' && v >= 0 ? Math.round(v) : null; }
+function hb2Badges(){
+  const b = (ACCT && ACCT.state.badges) || {}, paid = ACCT && acctPaid();
+  const own = [...new Set([...(paid ? BADGES.filter(x => x.rare === 'depart').map(x => x.id) : []), ...(b.owned || [])])].filter(badgeOk);
+  const now = Date.now(), wait = (b.pending || []).map(p => ({ id: p.id, until: typeof p.until === 'number' ? p.until : Date.parse(p.until) })).filter(p => badgeOk(p.id) && p.until > now && !own.includes(p.id));
+  return { own, wait, total: BADGES.length };
+}
+function hb2Back(){
+  const u = ACCT && ACCT.state.user; if (!u) return false;
+  const bd = hb2Badges();
+  return snipMade() || !!LP.offered || !!(CL && CL.list && CL.list.length) || bd.own.length > (acctPaid() ? 4 : 0) || bd.wait.length > 0 || (hb2Week() || 0) > 0;
+}
+function hb2When(at){ try { const m = Math.round((Date.now() - at) / 60000), rtf = new Intl.RelativeTimeFormat(LANG, { numeric: 'auto' });
+  return m < 60 ? rtf.format(-Math.max(1, m), 'minute') : m < 48 * 60 ? rtf.format(-Math.round(m / 60), 'hour') : rtf.format(-Math.round(m / 1440), 'day'); } catch(e){ return ''; } }
+/* the pictures of the edit kept on this phone: one frame of each take (5 at most), read from the phone's own copy */
+async function hb2Frames(last){
+  if (!last || hb2Pics.at === last.at) return; hb2Pics = { at: last.at, urls: [] };
+  const vids = (last.files || []).filter(r => /^video\//.test(r.type || '')).slice(0, 5), out = [];
+  for (const r of vids){
+    try {
+      const b = await lpGet('media', r.id); if (!b) continue;
+      const url = URL.createObjectURL(b), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+      await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; setTimeout(no, 6000); });
+      await new Promise(ok => { v.onseeked = ok; v.currentTime = Math.min(1, (v.duration || 2) / 2); setTimeout(ok, 2500); });
+      const c = document.createElement('canvas'), w = 180, h = Math.round(w * 14 / 9); c.width = w; c.height = h;
+      const g = c.getContext('2d'), vw = v.videoWidth || w, vh = v.videoHeight || h, k = Math.max(w / vw, h / vh);
+      g.drawImage(v, (w - vw * k) / 2, (h - vh * k) / 2, vw * k, vh * k);
+      out.push(c.toDataURL('image/jpeg', 0.7)); URL.revokeObjectURL(url); v.removeAttribute('src'); v.load();
+    } catch(e){}
+    if (hb2Pics.at !== last.at) return;
+  }
+  hb2Pics.urls = out; hb2Key = ''; hb2Ui();
+}
+/* Spotify's listeners: the same figures as « Stats » (GET /api/stats, docs/contrats/stats-analyse.md), asked once per visit */
+function hb2Spotify(){
+  if (hb2SpAsk) return; hb2SpAsk = true;
+  fetch('/api/stats?lang=' + (LANG === 'fr' ? 'fr' : 'en'), { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })
+    .then(r => r.ok ? r.json() : null).then(j => { hb2Sp = j || null; hb2Key = ''; hb2Ui(); }).catch(() => {});
+}
+function hb2Ui(){
+  const box = $('#hb2'); if (!box) return;
+  const on = MOB.matches && !!ACCT && hb2Back(), root = document.documentElement;
+  root.classList.toggle('mh-back', on); box.hidden = !on;
+  const sub = $('#mhHi p'), np = $('#mhNew .mh-newP');
+  for (const [el, k] of [[sub, on ? 'hb2.sub' : 'mh.sub'], [np, on ? 'hb2.newP' : 'mh.newP']]) if (el && el.dataset.i18n !== k){ el.dataset.i18n = k; el.textContent = _t(k); }
+  if (!on){ hb2Key = ''; return; }
+  hb2Spotify();
+  // the last edit: the one kept on this phone, else the latest saved online (Creator Plus)
+  const last = LP.offered, cl = CL && CL.list && CL.list.length ? CL.list[0] : null;
+  if (last) hb2Frames(last);
+  const res = last ? { name: last.name, meta: _t('hb2.here', { when: hb2When(last.at) }) + ' · ' + _t(last.takes > 1 ? 'hb2.takes' : 'hb2.take1', { n: last.takes, when: '' }).replace(/ · $/, ''), pics: hb2Pics.at === last.at ? hb2Pics.urls : [] }
+    : cl ? { name: cl.name || _t('cl.noName'), meta: cl.updatedAt ? hb2When(Date.parse(cl.updatedAt)) : '', pics: cl.coverUrl ? [cl.coverUrl] : [], cl: true } : null;
+  const wk = hb2Week(), f = hb2Sp && hb2Sp.summary && hb2Sp.summary.facts, sps = hb2Sp && hb2Sp.spotify ? hb2Sp.spotify.state : null;
+  const lis = f && f.listeners && f.listeners.source === 'spotify' && (sps === 'ok' || sps === 'stale') ? f.listeners : null;
+  const spAdd = !lis && (sps === 'no_link' || sps === 'not_artist_link');
+  const bd = hb2Badges(), idl = HOME_IDEAS[LANG === 'fr' ? 'fr' : 'en'] || [], idea = idl.length ? idl[Math.floor(Date.now() / 864e5) % idl.length] : null;
+  const key = JSON.stringify([LANG, res && [res.name, res.meta, res.pics.length], wk, lis && [lis.n, f.listenersChange4w], spAdd, bd.own, bd.wait.map(w => [w.id, Math.ceil((w.until - Date.now()) / 6e4)]), idea]);
+  if (key === hb2Key) return; hb2Key = key;
+  const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let h = '';
+  if (res) h += '<div class="hb2-card"><p class="hb2-h">' + esc(_t('hb2.res')) + (CL && CL.list && CL.list.length ? '<button type="button" class="hb2-all">' + esc(_t('hb2.all')) + ' ›</button>' : '') + '</p>'
+    + (res.pics.length ? '<div class="hb2-strip">' + res.pics.map(u => '<i style="background-image:url(&quot;' + esc(String(u).replace(/["\\\n]/g, '')) + '&quot;)"></i>').join('') + '</div>' : '')
+    + '<div class="hb2-meta"><p><b>' + esc(res.name) + '</b><small>' + esc(res.meta) + '</small></p><button type="button" class="hb2-go" id="hb2Go">' + esc(_t('hb2.go')) + '</button></div></div>';
+  const cells = [];
+  if (wk != null) cells.push('<div class="hb2-st"><b>' + esc(wk.toLocaleString(LANG)) + '</b><span>' + esc(_t(wk === 1 ? 'hb2.vid1' : 'hb2.vids')) + '</span></div>');
+  if (lis){ const ch = f.listenersChange4w; cells.push('<div class="hb2-st"><b>' + esc(Number(lis.n).toLocaleString(LANG)) + '</b><span>' + esc(_t('hb2.listen'))
+    + (typeof ch === 'number' && ch !== 0 ? '<em class="' + (ch > 0 ? 'up' : 'down') + '">' + esc(_t('hb2.ch', { v: (ch > 0 ? '+' : '−') + Math.abs(Math.round(ch)) + ' %' })) + '</em>' : '') + '</span></div>'); }
+  else if (spAdd) cells.push('<button type="button" class="hb2-st hb2-add" id="hb2Sp"><b>' + esc(_t('hb2.addSp')) + '</b><span>' + esc(_t('hb2.addSpP')) + '</span></button>');
+  if (cells.length) h += '<div class="hb2-card"><p class="hb2-h">' + esc(_t('hb2.week')) + '</p><div class="hb2-stats' + (cells.length === 1 ? ' one' : '') + '">' + cells.join('') + '</div></div>';
+  if (bd.own.length || bd.wait.length){
+    const w = bd.wait[0], img = id => (BADGES.find(x => x.id === id) || {}).src || '';
+    h += '<div class="hb2-card"><p class="hb2-h">' + esc(_t('hb2.bdg')) + '<span class="hb2-n">' + esc(_t('hb2.of', { n: bd.own.length, t: bd.total })) + '</span></p><div class="hb2-bdg">'
+      + bd.own.slice(0, w ? 4 : 5).map(id => '<i style="background-image:url(&quot;' + esc(img(id)) + '&quot;)"></i>').join('') + (w ? '<i class="wait" style="background-image:url(&quot;' + esc(img(w.id)) + '&quot;)"></i>' : '') + '</div>';
+    if (w){ const b = BADGES.find(x => x.id === w.id) || {}, ms = w.until - Date.now(), hh = Math.floor(ms / 36e5);
+      h += '<div class="hb2-timer"><span aria-hidden="true">⏳</span><p>' + esc(_t('hb2.wait', { rar: _t('rar.' + b.rare), name: b[LANG === 'fr' ? 'fr' : 'en'] || w.id })) + '<br><b>' + esc(hh >= 1 ? _t('hb2.left', { h: hh }) : _t('hb2.leftM', { m: Math.max(1, Math.round(ms / 6e4)) })) + '</b> ' + esc(_t('hb2.keepT')) + '</p><button type="button" class="hb2-go w" id="hb2Keep">' + esc(_t('hb2.keep')) + '</button></div>'; }
+    h += '</div>';
+  }
+  if (idea) h += '<div class="hb2-card"><p class="hb2-h">' + esc(_t('hb2.idea')) + '</p><div class="hb2-idea"><i aria-hidden="true"></i><div><span class="hb2-tag">' + esc(_t('hb2.ideaTag')) + '</span><p>' + esc(idea) + '</p><small>' + esc(_t('hb2.ideaS')) + '</small></div></div><button type="button" class="hb2-try" id="hb2Try">' + esc(_t('hb2.try')) + '</button></div>';
+  box.innerHTML = h;
+  const go = $('#hb2Go'); if (go) go.onclick = () => { if (S.exporting || askDone) return; if (res && res.cl) clOpenAsk(cl); else lpResume(); };
+  const al = $('.hb2-all', box); if (al) al.onclick = () => apGo('gallery');
+  const sp = $('#hb2Sp'); if (sp) sp.onclick = () => { if (window.StalakM2 && window.StalakM2.onboarding) window.StalakM2.onboarding({ from: 'home', start: 'links' }); else mobTab('stats'); };
+  const kp = $('#hb2Keep'); if (kp) kp.onclick = () => apGo('pro', { from: 'badge' });
+  const tr = $('#hb2Try'); if (tr) tr.onclick = () => mobTab('new');
+  if (!hb2Shown && mobHome()){ hb2Shown = true; mobPlay(g => g.fromTo($$('#hb2 > .hb2-card'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.34, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity,transform' })); }
+}
+if (ACCT) ACCT.onChange(() => { if (MOB.matches) hb2Ui(); });
+setInterval(() => { if (MOB.matches && !document.hidden && document.documentElement.classList.contains('mh-back')) hb2Ui(); }, 60000);
 function mobTab(k){
   if (S.exporting || askDone) return;
   const u = ACCT ? ACCT.state.user : null;
@@ -12762,6 +12873,9 @@ function mobInit(){
   if (MOB.matches) mobGsap();
   // lot 2: on a phone of stalak.app, the dressed screens come in their own file, after the app
   window.StalakM = Object.freeze({ lang: () => LANG, t: (k, v) => _t(k, v), acct: ACCT, view: () => (ACCT && isShown($('#acctPage')) ? apView : null), mode: () => apMode, step: () => apStep,
+    // (3/12, settings on a phone, src/mobile2.js) the price of the plan paid, as the plans page shows it (Paddle's figures)
+    planPrice: () => { if (!ACCT || !acctPaid()) return null; const p = plNorm(acctPlan()), a = plAmounts(p), sb = ACCT.state.subscription, i = sb && sb.interval === 'year' ? 'year' : 'month';
+      return { amt: plMoney(i === 'year' ? a.y : a.m, a.cur), int: i }; },
     go: (v, o) => apGo(v, o), hide: () => apHide(), plan: () => acctPlan(), paid: () => acctPaid(), name: u => acctName(u), calm: () => calmMotion(), gsap: () => mobGsap(), play: b => mobPlay(b),
     badges: () => BADGES.map(b => ({ id: b.id, src: b.src })), proof: () => { const p = $('#heroProof'); return { mean: p ? parseFloat(p.dataset.mean) : NaN, total: heroTotal || 0 }; },
     homeEv: n => homeEv(n), phone: () => MOB.matches, home: () => mobHome(), ttStats: () => { const am = $('#acctMenu [data-am="tiktok"]'); if (ACCT && ACCT.state.user && am && !am.hidden){ apHide(); am.click(); return true; } return false; }, cloud: () => (typeof CL !== 'undefined' ? CL : null), reload: () => clLoadList(), on: f => { mobSubs.push(f); },

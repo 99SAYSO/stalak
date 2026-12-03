@@ -42,6 +42,7 @@ def page(b, PW, base, name):
 
 
 def tap(pg, sel, dx=None):
+    pg.evaluate("s => document.querySelector(s).scrollIntoView({ block: 'center' })", sel); pg.wait_for_timeout(200)
     x, y = pg.evaluate("([s, dx]) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + (dx == null ? r.width / 2 : dx), r.top + r.height / 2]; }", [sel, dx])
     pg.mouse.click(x, y)
 
