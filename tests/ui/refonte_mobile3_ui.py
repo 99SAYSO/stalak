@@ -89,7 +89,8 @@ def run(b, base, lang, dev):
     check(tag + ' : étape 1 : « %s »' % t['h1'], head(pg) == [t['k'].replace('{n}', '1'), t['h1'], ''], head(pg))
     bb = bottom_button(pg, '#next1')
     check(tag + ' : un seul bouton en bas, bleu à contour encre', bb and bb[0] == 'rgb(31, 111, 214)' and bb[1] == 'rgb(10, 13, 20)' and bb[2] and bb[3] >= 56, bb)
-    check(tag + ' : la carte du son (onde, poignées, écoute) et TikTok / Clip', vis(pg, '#wave') and vis(pg, '#segPlay') and vis(pg, '#kindSeg'))
+    # (3/12, guided journey, step 1 validated by the owner) the frame in place of the handles, no « Écouter », no TikTok / Clip choice
+    check(tag + ' : la carte du son (onde, grand cadre) sans « Écouter » ni TikTok / Clip', vis(pg, '#wave') and vis(pg, '#wFrame') and not vis(pg, '#segPlay') and not vis(pg, '#kindSeg'))
     pg.locator('.m3-more > summary').click(); pg.wait_for_timeout(400)
     pg.locator('#barsSel').scroll_into_view_if_needed()
     check(tag + ' : « Début, durée et rythme » : les mesures, la durée et le rythme sont là', vis(pg, '#barsSel') and pg.evaluate("() => !!document.querySelector('.m3-more #barNext') && !!document.querySelector('.m3-more #beatFix')"))

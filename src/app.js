@@ -1,6 +1,15 @@
 
 (() => {
 const PHONE_MQ = '(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)';   // the phone version (see MOB)
+/* (3/12, owner's « oui » on docs/audit/maquettes/parcours-guide-2026-12-03) the guided journey of a phone: one strong button per
+   screen, which beats, and the mascot's blue bubble pointing at it, once per screen; no tutorial at the first launch, no « Voir
+   un exemple » on the home, TikTok format from the start, no lyrics step (3 steps), a nudge towards the export, a giant
+   « Nouveau montage » once signed in, Creator Plus alone after a free video. Under test (navigator.webdriver) it stays off
+   unless the test asks (window.__stalakGuideOn), so the older tests keep the screens they know. */
+const GUIDE = (() => { try { return !!window.matchMedia && (!navigator.webdriver || !!window.__stalakGuideOn); } catch(e){ return false; } })();
+const guideOn = () => GUIDE && matchMedia(PHONE_MQ).matches;
+const guideSeen = k => { try { return localStorage.getItem('stalak:gd:' + k) === '1'; } catch(e){ return false; } };
+const guideDone = k => { try { localStorage.setItem('stalak:gd:' + k, '1'); } catch(e){} };
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const FPS = 100, OUT_FPS = 30;
@@ -1088,6 +1097,8 @@ const I18N_EN = /*@EN*/{
   "hero.vids": "{n} videos made",
   "hero.s": "Film a few takes of your song. Stalak cuts them on the beat, lips in sync: your snippet is ready to post tonight.",
   "hero.v": "Example: a video Stalak edited from three takes",
+  "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.pro": "Just remove the logo — Pro",
+  "hero.make": "Make my video", "gd.home": "Tap here, pick your song", "gd.newP": "Your song + 2 takes → a TikTok",
   "hb.bub": "Tap here to make your first snippet!", "hb.tag": "From 3 takes",
   "hero.clip": "<b>Music video mode</b>: your whole song in 16:9, for subscribers",
   "hero.song": "Choose my song",
@@ -2067,6 +2078,8 @@ const I18N_FR = /*@FR*/{
   "exp.mem0": "Cette vidéo est trop longue pour la mémoire de cet appareil : la page risquerait de se fermer en route. Exporte-la sur un ordinateur.",
   "exp.fab": "Exporter",
   "ws.n": " · {a} sur {b}",
+  "gd.pp.t": "10 montages différents de ce son pour la semaine", "gd.pp.s": "Les mêmes prises, 10 nouvelles coupes à poster. Et plus de logo Stalak sur tes vidéos.", "gd.pp.go": "Passer à Creator Plus", "gd.pp.pro": "Juste enlever le logo — Pro",
+  "hero.make": "Créer ma vidéo", "gd.home": "Touche ici, choisis ton son", "gd.newP": "Ton son + 2 prises → un TikTok",
   "hb.bub": "Appuie ici pour créer ton premier snippet !", "hb.tag": "Fait avec 3 prises",
   "hero.note": "{n}/5",
   "hero.vids": "{n} vidéos montées",
@@ -9183,6 +9196,13 @@ function ppOpen(){
   $('#ppMonths').hidden = !(months > 0); if (months > 0) setT('#ppMonths', 'pl.months', { n: months });
   setT('#ppBill', 'pp.bill', { y: plMoney(a.y, a.cur) });
   trialUi();
+  // (3/12, guided journey) on a phone the window puts Creator Plus alone forward: 10 edits of this song for the week, no logo
+  // (it has it too); Pro is one discreet link at the bottom
+  if (guideOn()){ const c = plAmounts('creator'), cm = plMonths(c), box = $('#proPop'); box.classList.add('pp-gd');
+    setT('#proPopT', 'gd.pp.t'); setT(box.querySelector('.pp-s'), 'gd.pp.s'); setT('#proPopGo', 'gd.pp.go'); setT(box.querySelector('.pp-also'), 'gd.pp.pro');
+    box.querySelectorAll('.cmp-tag').forEach(e => { e.textContent = 'PLUS'; });
+    $('#ppAmt').textContent = plMoney(Math.round(c.y / 12 * 100) / 100, c.cur); $('#ppWas').textContent = plMoney(c.m, c.cur); $('#ppWas').hidden = !(cm > 0);
+    $('#ppMonths').hidden = !(cm > 0); if (cm > 0) setT('#ppMonths', 'pl.months', { n: cm }); setT('#ppBill', 'pp.bill', { y: plMoney(c.y, c.cur) }); }
   store.set(PP_KEY, Date.now());
   ppBack = document.activeElement;
   const box = $('#proPop'); box.hidden = false; box.classList.remove('pp-in'); void box.offsetWidth; box.classList.add('pp-in');
@@ -9206,7 +9226,8 @@ $('#proPop').addEventListener('keydown', e => {
   if (e.key === 'Tab'){ const f = [...$('#proPop').querySelectorAll('button')].filter(b => !b.hidden); const i = f.indexOf(document.activeElement);
     if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); } }
 });
-$('#proPopGo').onclick = () => { ppClose(); acctOpen('nowm', { plan: 'pro' }); };
+$('#proPopGo').onclick = () => { const gd = $('#proPop').classList.contains('pp-gd'); ppClose(); if (gd) acctOpen('pack10', { plan: 'creator' }); else acctOpen('nowm', { plan: 'pro' }); };
+{ const al = $('#proPop .pp-also'); if (al) al.onclick = () => { if (!$('#proPop').classList.contains('pp-gd')) return; ppClose(); acctOpen('nowm', { plan: 'pro' }); }; }
 $('#homeBtn').onclick = async () => { if (S.exporting || askDone) return; if (!S.song && !S.takes.length){ homeGo(); return; }
   if (await askSure(_t('home.askT'), _t('home.askP'), _t('home.title'))) homeGo(); };
 $('#homeNo').onclick = () => { if (askDone) askDone(false); };
@@ -9778,7 +9799,7 @@ function styleChanged(){
 /* ---------- events ---------- */
 $$('#stepper button').forEach(b => b.onclick = () => go(+b.dataset.go));
 $$('[data-back]').forEach(b => b.onclick = () => go(+b.dataset.back));
-$('#next1').onclick = () => go(2); $('#next2').onclick = () => { if (window.StalakM3 && StalakM3.on()) go(3); else lyAsk(); }; $('#next3').onclick = () => go(4);   // (refonte mobile, lot 3) on a phone, step 3 is the question itself
+$('#next1').onclick = () => go(2); $('#next2').onclick = () => { if (guideOn()) go(4); /* (3/12, guided journey) no lyrics step: they are set in the edit */ else if (window.StalakM3 && StalakM3.on()) go(3); else lyAsk(); }; $('#next3').onclick = () => go(4);   // (refonte mobile, lot 3) on a phone, step 3 is the question itself
 /* « Continuer » after the takes (owner, 06/11): « Tu veux ajouter les paroles à la vidéo ? » Oui: the Lyrics step; Non: straight
    to the edit. Lyrics already there (a project picked up): the Lyrics step, as before. Échap or a tap beside: nothing changes */
 function lyAsk(){
@@ -10040,7 +10061,7 @@ async function songFromFile(f){
 }
 /* (22/11, audit mobile n° 1) the first screen's two buttons: the song's file choice, and the example */
 /* (25/11) on a phone, « Où est ton son ? » first (mobile3.js); elsewhere the file picker */
-const songPick = () => { homeEv('home_song'); if (window.StalakM3 && window.StalakM3.son && window.StalakM3.son()) return; $('#songFile').click(); };
+const songPick = () => { homeEv('home_song'); if (guideOn()){ guideDone('home'); document.documentElement.classList.remove('gd-h1'); if (isClip() && !S.song) setKind('reel', true); } if (window.StalakM3 && window.StalakM3.son && window.StalakM3.son()) return; $('#songFile').click(); };
 // (2/12) the file chooser closed with nothing picked (browsers that tell it: « cancel »)
 $('#songFile').addEventListener('cancel', () => homeEv('home_pick_none'));
 $('#heroSong').onclick = songPick;
@@ -10213,7 +10234,7 @@ setRes(PREV); renderTakes(); drawEmpty(); updateNav(); go(1);
     diag('export précédent jamais fini (onglet fermé par le navigateur' + (left ? ', après avoir quitté Stalak' : '') + ') : le prochain sera plus léger'); setTimeout(() => say('exp.crashed'), 800); } }
 { let t = null; try { t = sessionStorage.getItem('stalak:trySong'); sessionStorage.removeItem('stalak:trySong'); } catch(e){}
   if (t){ const d = [$('#songDrop'), $('#mhNew'), $('#heroSong')].find(e => e && e.getClientRects().length) || $('#songDrop'); /* (refonte mobile) on a phone the import square is not on the home screen: its main button is put forward */ d.classList.add('try'); try { d.scrollIntoView({ block: 'center' }); (d.id === 'songDrop' ? $('#songFile') : d).focus({ preventScroll: true }); } catch(e){} say('dv.tryNow'); setTimeout(() => d.classList.remove('try'), 6000); } }
-if (store.get('stalak:kind') === 'clip' && !window.StalakAccount) setKind('clip', true); else kindUI();
+if (store.get('stalak:kind') === 'clip' && !window.StalakAccount && !guideOn()) setKind('clip', true); else kindUI();
 diag('navigateur : ' + navigator.userAgent);
 diag('WebCodecs : décodeur vidéo ' + (window.VideoDecoder ? 'oui' : 'non') + ', encodeur vidéo ' + (window.VideoEncoder ? 'oui' : 'non') + ', décodeur audio ' + (window.AudioDecoder ? 'oui' : 'non') + ', encodeur audio ' + (window.AudioEncoder ? 'oui' : 'non'));
 player.addEventListener('error', () => diag('lecteur audio : erreur ' + (player.error && player.error.code)));
@@ -10966,8 +10987,13 @@ const HOME_AB = (() => { try {
 const snipMade = () => { try { return !!localStorage.getItem('stalak:snips'); } catch(e){ return false; } };
 let hbBuilt = false, hbLoops = [];
 function homeAbUi(){
-  const root = document.documentElement, b = HOME_AB === 'b';
-  root.classList.toggle('home-b', b); root.classList.toggle('home-b1', b && !snipMade());
+  const root = document.documentElement, b = HOME_AB === 'b', gd = guideOn();
+  root.classList.toggle('home-b', b); root.classList.toggle('home-b1', b && !snipMade() && !gd);
+  // (3/12, guided journey) both versions: « Créer ma vidéo », the blue bubble the first time; only the example video tells them apart
+  root.classList.toggle('gd', gd); root.classList.toggle('gd-h1', gd && !snipMade() && !guideSeen('home'));
+  if (gd && !homeAbUi.gd){ homeAbUi.gd = true; const sg = $('#heroSong'), sp = sg && sg.querySelector('span'); if (sp) setT(sp, 'hero.make');
+    const np = $('#mhNew .mh-newP'); if (np) setT(np, 'gd.newP');
+    if (sg){ const bb = document.createElement('p'); bb.className = 'gd-bub'; bb.id = 'gdBub'; bb.innerHTML = '<img src="/emoji/hello.webp?v=2" alt="" width="40" height="40"><span></span><i aria-hidden="true"></i>'; setT(bb.children[1], 'gd.home'); sg.parentNode.insertBefore(bb, sg); } }
   if (!b || hbBuilt) return; const v = $('#heroPitch .hero-v'), song = $('#heroSong'); if (!v || !song) return; hbBuilt = true;
   const w = document.createElement('div'); w.className = 'hb-hero'; v.parentNode.insertBefore(w, v);
   const sc = v.nextElementSibling && v.nextElementSibling.tagName === 'SCRIPT' ? v.nextElementSibling : null; w.append(v); if (sc) sc.remove();
@@ -10981,8 +11007,8 @@ function homeAbUi(){
 // the bubble bobs and the outline beats only while the home screen is shown (nothing with « reduce motion »)
 function homeAbLive(on){
   hbLoops.forEach(t => { try { t.kill(); } catch(e){} }); hbLoops = [];
-  if (HOME_AB) { if (on) homeEv('home_view'); } if (HOME_AB !== 'b') return;
-  homeAbUi(); if (!on) return;
+  if (HOME_AB) { if (on) homeEv('home_view'); } homeAbUi(); if (HOME_AB !== 'b') return;
+  if (!on) return;
   const first = !homeAbLive.seen; homeAbLive.seen = true;
   mobGsap().then(g => { if (!g || hbLoops.length || !mobHome()) return; mobPlay(g => {
     const bub = $('#hbBub'), b1 = document.documentElement.classList.contains('home-b1');
@@ -11451,7 +11477,7 @@ function acctSync(){
   planTags();   // the padlocks of the plans (App & montage)
   textGate();
   if (S.done) doneUi();
-  if (pro && !acctWasPro && store.get('stalak:kind') === 'clip' && !isClip() && !S.song && !S.exporting) setKind('clip', true);
+  if (pro && !acctWasPro && !guideOn() && store.get('stalak:kind') === 'clip' && !isClip() && !S.song && !S.exporting) setKind('clip', true);
   if (pro) apWhyK = null;
   if (apWhyK && apWhyHas(apWhyK)) apWhyK = null;
   acctWasPro = pro;
@@ -12925,7 +12951,7 @@ function mobInit(){
   mobReady = true; mobUi();
   if (MOB.matches) mobGsap();
   // lot 2: on a phone of stalak.app, the dressed screens come in their own file, after the app
-  window.StalakM = Object.freeze({ lang: () => LANG, t: (k, v) => _t(k, v), acct: ACCT, view: () => (ACCT && isShown($('#acctPage')) ? apView : null), mode: () => apMode, step: () => apStep,
+  window.StalakM = Object.freeze({ guide: () => guideOn(), lang: () => LANG, t: (k, v) => _t(k, v), acct: ACCT, view: () => (ACCT && isShown($('#acctPage')) ? apView : null), mode: () => apMode, step: () => apStep,
     // (3/12, settings on a phone, src/mobile2.js) the price of the plan paid, as the plans page shows it (Paddle's figures)
     planPrice: () => { if (!ACCT || !acctPaid()) return null; const p = plNorm(acctPlan()), a = plAmounts(p), sb = ACCT.state.subscription, i = sb && sb.interval === 'year' ? 'year' : 'month';
       return { amt: plMoney(i === 'year' ? a.y : a.m, a.cur), int: i }; },

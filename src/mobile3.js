@@ -25,7 +25,7 @@ var store = { get: function(k){ try { return localStorage.getItem(k); } catch(e)
 /* ---- words (the demo's own, word for word in French) ------------------------------------------------------------------ */
 var TX = {
 fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2: 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', h3: 'Des paroles à l’écran ?',
-  tipR: 'On a choisi le refrain. Glisse pour le changer.', tipP: 'On a choisi un passage. Glisse pour le changer.', tip2: 'Filme le même passage sous plusieurs angles.',
+  kick3: 'Étape {n} sur 3', tipT: 'Appuie, rappe ton passage, appuie encore.', nudge: 'Ça rend bien. Exporte-la !', tipR: 'On a choisi le refrain. Glisse pour le changer.', tipP: 'On a choisi un passage. Glisse pour le changer.', tip2: 'Filme le même passage sous plusieurs angles.',
   lyA: 'Automatiques', lyAs: 'Stalak écoute ton son et écrit tout.', lyP: 'Je colle mon texte', lyPs: 'Puis tu tapes le rythme avec ton pouce.',
   lyN: 'Sans paroles', lyNs: 'Tu pourras en ajouter plus tard.', rec: 'Filmer une prise', add: 'Importer des vidéos', more: 'Plus de réglages',
   sonT: 'Où est ton son ?', sonP: 'Choisis où il se trouve, on t’aide à le retrouver.', sonFi: 'Dans Fichiers', sonFiP: 'MP3, WAV, M4A… sur ton iPhone ou iCloud',
@@ -46,7 +46,7 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2:
   fs: 'Plein écran', fsx: 'Quitter le plein écran', plan: 'Plan {n}', pause: 'Pause', seek: 'Position dans la vidéo',
   tkH: 'Plan {n} · {a} – {b} s', tkP: 'Choisis la prise de ce passage : l’aperçu change tout de suite.', tkUsedW: 'utilisée', tkOff: 'Pas à ce moment', tkMore: 'Plus de réglages' },
 en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'At least 2 takes: Stalak cuts between them on the beat.', h3: 'Lyrics on screen?',
-  tipR: 'We picked the chorus. Drag to change it.', tipP: 'We picked a part. Drag to change it.', tip2: 'Film the same part from several angles.',
+  kick3: 'Step {n} of 3', tipT: 'Tap, rap your part, tap again.', nudge: 'Looks fire. Export it!', tipR: 'We picked the chorus. Drag to change it.', tipP: 'We picked a part. Drag to change it.', tip2: 'Film the same part from several angles.',
   lyA: 'Automatic', lyAs: 'Stalak listens to your song and writes it all.', lyP: 'I paste my lyrics', lyPs: 'Then you tap the rhythm with your thumb.',
   lyN: 'No lyrics', lyNs: 'You can add some later.', rec: 'Film a take', add: 'Import videos', more: 'More settings',
   sonT: 'Where is your song?', sonP: 'Pick where it is, we’ll help you find it.', sonFi: 'In Files', sonFiP: 'MP3, WAV, M4A… on your iPhone or iCloud',
@@ -126,6 +126,7 @@ var CSS = '@media (max-width:899px){'
 + 'html.m3 .m3-more[open] > summary::after{transform:rotate(225deg)}html.m3 .m3-more[open]{padding-bottom:12px}html.m3 .m3-more .row{flex-wrap:wrap;row-gap:8px}'
 /* the mascot's yellow bubble */
 + 'html.m3 .m3-tip{display:flex;align-items:flex-end;gap:8px;margin:18px 0 0}'
++ 'html.gd.m3 #p2 .m3-tip{order:0;margin:0 0 14px}html.m3 .m3-nudge{position:fixed;z-index:56;right:14px;bottom:calc(98px + env(safe-area-inset-bottom,0px));margin:0;pointer-events:none}html.m3 .m3-nudge p{border-radius:16px 16px 4px 16px;font-size:15.5px}html.m3cam .m3-nudge{display:none}'
 + '.m3-tip i{flex:none;width:52px;height:60px;background:var(--mascot) center bottom/contain no-repeat}'
 + '.m3-tip p{margin:0 0 6px;max-width:230px;padding:10px 13px;border:3px solid ' + INK + ';border-radius:16px 16px 16px 4px;background:' + BLUE + ';box-shadow:0 4px 0 ' + INK + ';font:700 14.5px/1.3 var(--body);color:#fff}'
 /* 2. Prises */
@@ -442,7 +443,8 @@ function place(){
   move($('#takeChoices'), D.body); move($('#recPanel'), D.body); move($('#cutBar'), D.body); move($('#fxBar'), D.body);
 }
 function unplace(){ if (!placed) return; placed = false; moveBack(); if (addL) addL.classList.remove('m3-add'); $$('.m3-nav').forEach(function(n){ n.classList.remove('m3-nav'); }); }
-function backTap(){ var s = E.step(); if (s > 1) E.go(s - 1); else { var h = $('#homeBtn'); if (h) h.click(); } }
+function G(){ return !!(M.guide && M.guide()); }
+function backTap(){ var s = E.step(); if (G() && s >= 3){ E.go(s === 3 ? 4 : 2); return; } if (s > 1) E.go(s - 1); else { var h = $('#homeBtn'); if (h) h.click(); } }
 
 /* a sheet of the Montage step: k, or none (0) */
 function cutUi(){
@@ -503,12 +505,29 @@ function sheetUi(k){
   if (k === 'ly') $('.m3-lyedit', s).textContent = t('lyEdit');
 }
 
+/* ---- (3/12, guided journey) the nudge towards the export: 8 s without touching anything on the edit, « Exporter ma vidéo » beats
+   and the mascot says so (its bubble once per edit; the beat each time). Any touch takes it away and starts the wait again ---- */
+var ndT = 0, ndOn = false, ndSaid = false, ndB = null;
+function ndBtn(){ return $('#expFab .expbar-go'); }
+function nudgeOff(){ clearTimeout(ndT); ndT = 0; if (!ndOn) return; ndOn = false; var b = ndBtn(); if (b) b.classList.remove('gd-pulse'); if (ndB) ndB.remove(); }
+function nudgeOk(){ var f = $('#expFab'); return on && G() && E.step() === 4 && !E.exporting() && !!f && !f.hidden; }
+function nudgeShow(){
+  ndT = 0; if (!nudgeOk()) return; if (cur || fsAt){ ndT = setTimeout(nudgeShow, 2000); return; }
+  ndOn = true; var b = ndBtn(); if (b) b.classList.add('gd-pulse');
+  if (ndSaid) return; ndSaid = true;
+  if (!ndB){ ndB = el('div', 'm3-tip m3-nudge', '<p></p><i aria-hidden="true"></i>'); ndB.setAttribute('role', 'status'); }
+  $('p', ndB).textContent = t('nudge'); D.body.appendChild(ndB);
+  M.play(function(g){ return g.fromTo(ndB, { opacity: 0, y: 14, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(2)', clearProps: 'opacity,transform' }); });
+}
+function nudgeSync(){ if (!nudgeOk()){ nudgeOff(); if (!on || E.step() !== 4) ndSaid = false; return; } if (!ndT && !ndOn) ndT = setTimeout(nudgeShow, W.__stalakNudgeMs || 8000); }
+['pointerdown', 'keydown'].forEach(function(n){ D.addEventListener(n, function(){ if (ndT || ndOn){ nudgeOff(); nudgeSync(); } }, true); });
+
 /* ---- what is shown, step by step ----------------------------------------------------------------------------------------- */
 function seen(n){ return store.get('stalak:m3tip' + n) === '1'; }
 function tipAt(n, into, before){
   if (!into) return; if (before && before.parentNode !== into) before = null;
   if (seen(n)){ if (tip.parentNode) tip.remove(); return; }
-  $('p', tip).textContent = t(n === '1b' ? (E.segPick() === 'ref' ? 'tipR' : 'tipP') : 'tip' + n);
+  $('p', tip).textContent = t(n === '1b' ? (E.segPick() === 'ref' ? 'tipR' : 'tipP') : n === '2b' ? 'tipT' : 'tip' + n);
   if (tip.parentNode !== into || tip.dataset.n !== String(n)){ tip.dataset.n = String(n); if (before) into.insertBefore(tip, before); else into.appendChild(tip);
     M.play(function(g){ return g.fromTo(tip, { opacity: 0, y: 14, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(2)', clearProps: 'opacity,transform' }); }); }
   if (!tip.dataset.at || tip.dataset.n !== String(n)) tip.dataset.at = String(Date.now());
@@ -637,12 +656,14 @@ function refresh(){
   var s = E.step();
   root.classList.toggle('m3song', E.song());
   // the bar and the question of the step
-  $$('.m3-segs li', bar).forEach(function(li, i){ li.classList.toggle('on', i < s); });
-  $('.m3-segs', bar).setAttribute('aria-label', t('steps') + ' : ' + t('kick', { n: s }));
+  // (3/12, guided journey) 3 steps: song, takes, edit (the lyrics are a tool of the edit)
+  var gd = G(), sn = gd ? Math.min(s, 3) : s, kk = gd ? 'kick3' : 'kick';
+  $$('.m3-segs li', bar).forEach(function(li, i){ li.classList.toggle('on', i < sn); li.hidden = gd && i === 3; });
+  $('.m3-segs', bar).setAttribute('aria-label', t('steps') + ' : ' + t(kk, { n: sn }));
   $('.m3-back', bar).setAttribute('aria-label', t('back')); $('.m3-cube', bar).setAttribute('aria-label', t('help'));
   var into = s === 1 ? $('#p1 > .card:not(.lpoffer)') : s === 2 ? $('#p2 > .card') : s === 3 ? $('#p3') : $('#p4');
   if (s === 4){ if (head.parentNode) head.remove(); }
-  else if (into){ $('.m3-k', head).textContent = t('kick', { n: s }); $('.m3-h', head).textContent = t('h' + s); $('.m3-s', head).textContent = s === 2 ? t('s2') : '';
+  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = t('h' + s); $('.m3-s', head).textContent = s === 2 ? t('s2') : '';
     if (head.parentNode !== into) into.insertBefore(head, into.firstChild); }
   var sd = $('#songDrop'); if (sd && sd.parentNode) sd.parentNode.appendChild(sd);
   more.hidden = !E.song(); $('summary', more).textContent = t('more');
@@ -651,7 +672,13 @@ function refresh(){
   var wp = $('#wPart'); if (wp) wp.hidden = !E.song();
   if (s === 1 && E.song() && E.segPick()) tipAt('1b', $('#p1 > .card:not(.lpoffer)'), $('#songDrop'));
   else if (s === 1 && tip.dataset.n === '1b' && tip.parentNode){ store.set('stalak:m3tip1b', '1'); tip.remove(); }
-  else if (s === 2) tipAt(2, $('#p2 > .card'), null);
+  else if (s === 2 && gd && E.takes().length){ if (tip.parentNode && tip.dataset.n === '2b'){ store.set('stalak:m3tip2b', '1'); tip.remove(); } }
+  else if (s === 2) tipAt(gd ? '2b' : 2, $('#p2 > .card'), null);
+  // the one strong button of the screen beats (one at a time): « Continuer », « Filmer une prise » until 2 takes, the export after 8 s
+  var n1 = $('#next1'), n2 = $('#next2'), ro = $('#recOpen'), ok2 = !!(n2 && !n2.disabled);
+  var pu = !gd ? null : s === 1 ? (E.song() ? n1 : null) : s === 2 ? (ok2 ? n2 : ro) : null;
+  [n1, n2, ro].forEach(function(b){ if (b) b.classList.toggle('gd-pulse', b === pu); });
+  nudgeSync();
   var rl = $('#recOpen .m3-rl'); if (rl) rl.textContent = t('rec'); if (addL) addL.setAttribute('aria-label', t('add'));
   if (s === 2){ thumbs(); goalUi(); }
   // the camera
@@ -700,7 +727,7 @@ function sync(){
   var want = M.phone() && root.classList.contains('medit') && !E.done() && !M.view();
   if (want && !built) build();
   if (want) place();
-  if (want !== on){ on = want; root.classList.toggle('m3', on); if (!on){ sheet(0); fsClose(); root.classList.remove('m3cam', 'm3song', 'm3lyw', 'm3playing'); } }
+  if (want !== on){ on = want; root.classList.toggle('m3', on); if (!on){ sheet(0); fsClose(); nudgeOff(); root.classList.remove('m3cam', 'm3song', 'm3lyw', 'm3playing'); } }
   if (on){ ['m3s1', 'm3s2', 'm3s3', 'm3s4'].forEach(function(c, i){ root.classList.toggle(c, E.step() === i + 1); }); refresh(); cutUi(); }
   else root.classList.remove('m3cut');
   root.classList.toggle('m3fin', M.phone() && built && E.done());

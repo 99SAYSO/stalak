@@ -239,6 +239,7 @@ function tuOpen(again){
 // the first launch (24/11: the tutorial takes the questionnaire's place, which now opens from « Stats »), on the home screen,
 // never over an edit or a page
 function tuMaybe(){
+  if (M.guide && M.guide()) return;   // (3/12, guided journey) no tutorial at the first launch: the mascot guides on each screen (it stays in the profile)
   if (tu || store.get('stalak:tuto') || !M.phone() || !M.home() || M.view() || location.hash) return;
   if (root.classList.contains('splash-on') || root.classList.contains('m2-onb') || $('#m2Onb')){ setTimeout(tuMaybe, 500); return; }
   tuOpen(false);
