@@ -8572,6 +8572,14 @@ const STEP_SENT = new Set();
 /* (2/12, owner's « ok ») what happens on the home screen before a song is there, each once per page: « Choisir mon son »
    tapped, the example opened, the choice in « Où est ton son ? », the file chooser closed with nothing. With the visit id, so
    the server counts each once per visit (functions/_lib/metrics.js HOME_STEPS). Nothing about the person or the file. */
+/* (3/12, owner's « ok » on docs/audit/maquettes/import-montage-ios-2026-12-03) the editor's new gestures, each once per page, with
+   the visit id: the server counts each once per visit (functions/_lib/metrics.js EDIT_STEPS). edit_fullscreen: the full-screen
+   preview opened. Nothing about the person, the song or the video. */
+const EDIT_SENT = new Set();
+function editEv(name){
+  if (EDIT_SENT.has(name)) return; EDIT_SENT.add(name);
+  acctEvent(name, VISIT_ID ? { vid: VISIT_ID } : undefined);
+}
 const HOME_SENT = new Set();
 function homeEv(name){
   if (HOME_SENT.has(name) || (S.song && !S.song.demo)) return; HOME_SENT.add(name);
@@ -10390,6 +10398,11 @@ function mobInit(){
       can: f => can(f), playing: () => !!S.playing, lyr: () => S.lyrics.mode, exporting: () => !!S.exporting,
       takes: () => S.takes.filter(t => !t.broll).map(t => ({ el: t.kind === 'video' ? t.el || null : null, thumb: t.thumb || (t.live && t.live.ts != null ? t.live.cv : null) || null, demo: t.kind === 'demo', look: t.look || null, stars: t.qual ? qualSummary(t).stars : 0 })),
       filtThumbs: () => filtThumbs(),
+      // (3/12) the full-screen preview (src/mobile3.js): where the playhead is, in which shot and take, and moving it
+      pv: () => { if (!S.song) return null; const t = S.cursor, i = S.cuts.length ? cutAt(t) : -1, c = i >= 0 ? S.cuts[i] : null;
+        return { t, a: S.segStart, b: S.segEnd, plan: i + 1, take: c && c.take && !isBroll(c.take) ? takeNo(c.take) : 0 }; },
+      seek: t => { if (!S.song || S.playing || S.exporting) return; scrub(Math.max(S.segStart, Math.min(S.segEnd, t))); },
+      ev: n => editEv(n),
       // (26/11, owner) « Retour au menu principal » after the save: home at once (the video stays in « Montages »)
       goHome: async () => { if (S.exporting) return; try { await lpSave(true); } catch(e){} homeGo(); },   // kept on the phone first (lpSave), then home
       loadSong: f => loadSongFile(f), pickFile: () => $('#songFile').click(), demo: () => $('#demoBtn').click(),

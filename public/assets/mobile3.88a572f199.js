@@ -38,7 +38,8 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2:
   sonViT: 'On garde le son', sonViH: 'De ta vidéo, seul le son est utilisé.', sonViW: 'On récupère le son…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak construit ton igloo', igD: 'Igloo terminé ! Ta vidéo est prête',
   cuts: 'Coupes', fx: 'Effets', filt: 'Filtres', ly: 'Paroles', mix: 'Remixer', fmt: 'Format', exp: 'Exporter ma vidéo', wmi: 'avec filigrane',
   lyEdit: 'Modifier les paroles', fxNo: 'Les effets se posent dans un clip 16:9 (mode Clip).', back: 'Retour', help: 'Aide', close: 'Fermer',
-  done: 'Terminer', steps: 'Étapes', take: 'Prise {n}', timer: 'Minuteur', timerOff: 'Sans', takes: 'Tes prises', play: 'Lecture' },
+  done: 'Terminer', steps: 'Étapes', take: 'Prise {n}', timer: 'Minuteur', timerOff: 'Sans', takes: 'Tes prises', play: 'Lecture',
+  fs: 'Plein écran', fsx: 'Quitter le plein écran', plan: 'Plan {n}', pause: 'Pause', seek: 'Position dans la vidéo' },
 en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'The more you have, the more varied the edit.', h3: 'Lyrics on screen?',
   tip1: 'Drag the two handles to keep your best part.', tip2: 'Film the same part from several angles.',
   lyA: 'Automatic', lyAs: 'Stalak listens to your song and writes it all.', lyP: 'I paste my lyrics', lyPs: 'Then you tap the rhythm with your thumb.',
@@ -53,7 +54,8 @@ en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'The mo
   sonViT: 'We keep the sound', sonViH: 'From your video, only the sound is used.', sonViW: 'Getting the sound…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak is building your igloo', igD: 'Igloo finished! Your video is ready',
   cuts: 'Cuts', fx: 'Effects', filt: 'Filters', ly: 'Lyrics', mix: 'Remix', fmt: 'Format', exp: 'Export my video', wmi: 'with watermark',
   lyEdit: 'Edit the lyrics', fxNo: 'Effects are added in a 16:9 clip (Music video mode).', back: 'Back', help: 'Help', close: 'Close',
-  done: 'Done', steps: 'Steps', take: 'Take {n}', timer: 'Timer', timerOff: 'Off', takes: 'Your takes', play: 'Play' }
+  done: 'Done', steps: 'Steps', take: 'Take {n}', timer: 'Timer', timerOff: 'Off', takes: 'Your takes', play: 'Play',
+  fs: 'Full screen', fsx: 'Exit full screen', plan: 'Shot {n}', pause: 'Pause', seek: 'Position in the video' }
 };
 function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function t(k, v){ var s = (TX[M.lang()] || TX.en)[k] || TX.en[k] || k; if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
@@ -61,7 +63,7 @@ function t(k, v){ var s = (TX[M.lang()] || TX.en)[k] || TX.en[k] || k; if (v) fo
 /* ---- style: phones only, and only while this editor is on (html.m3) ---------------------------------------------------- */
 var INK = '#0a0d14', BLUE = '#1f6fd6';
 var CSS = '@media (max-width:899px){'
-+ '.m3-bar,.m3-head,.m3-fade,.m3-tools,.m3-ly,.m3-tip,.m3-play,.m3-cam,.m3-sheet,.m3-scrim,.m3-more > summary{display:none}'
++ '.m3-bar,.m3-head,.m3-fade,.m3-tools,.m3-ly,.m3-tip,.m3-play,.m3-fsb,.m3-fs,.m3-cam,.m3-sheet,.m3-scrim,.m3-more > summary{display:none}'
 + 'html.m3,html.m3 body{background:#d6ecff !important}html.m3 body{background-image:none !important}'
 + 'html.m3 .wrap > header,html.m3 .help-cube,html.m3 .nav [data-back],html.m3 #demoBtn,html.m3 .proof,html.m3 body > .ft,html.m3 body > .bands{display:none !important}'
 + 'html.m3 .wrap{padding-top:calc(70px + env(safe-area-inset-top,0px));padding-bottom:128px}'
@@ -174,10 +176,32 @@ var CSS = '@media (max-width:899px){'
 + '.m3-ly span{flex:1;min-width:0}.m3-ly b{display:block;font:400 19px/1.1 var(--display)}.m3-ly small{display:block;margin-top:4px;font:500 13.5px/1.35 var(--body);color:#3d4a63}'
 + '.m3-ly em{flex:none;align-self:center;padding:3px 7px;border-radius:7px;background:' + INK + ';color:#fff;font:800 10.5px/1 var(--body);font-style:normal;letter-spacing:.04em}'
 /* 4. Montage */
-+ 'html.m3.m3s4 #work .stage{position:relative;margin:0 auto 12px;text-align:center}html.m3.m3s4 #work .stage{background:none;border:0;box-shadow:none;padding:0}html.m3.m3s4 #tlHint,html.m3.m3s4 #pvNote{display:none}html.m3.m3s4 #view{max-height:34svh;width:auto !important;max-width:100%;border-radius:20px}'
++ 'html.m3.m3s4 #work .stage{position:relative;margin:0 auto 12px;text-align:center}html.m3.m3s4 #work .stage{background:none;border:0;box-shadow:none;padding:0}html.m3.m3s4 #tlHint,html.m3.m3s4 #pvNote{display:none}html.m3.m3s4 #view{max-height:clamp(27svh,calc(100svh - 362px),54svh);width:auto !important;max-width:100%;border-radius:20px}'
+// (3/12) the preview as big as the screen allows with the timeline still in sight above « Exporter » (a message at the top takes its place)
++ 'html.m3.m3s4:has(#status:not(:empty)) #view{max-height:clamp(27svh,calc(100svh - 472px),54svh)}'
++ 'html.m3.m3s4 #status:empty{display:none}html.m3.m3s4 #work{row-gap:18px}html.m3.m3s4 #work .stage{margin-bottom:4px}'
 + 'html.m3.m3s4 #work .transport{display:none}'
-+ 'html.m3.m3s4 .m3-play{display:grid;place-items:center;position:absolute;z-index:3;left:50%;top:calc(17svh - 32px);transform:translateX(-50%);width:64px;height:64px;margin:0;padding:0;border-radius:50%;border:3px solid ' + INK + ';background:#fff;box-shadow:0 4px 0 ' + INK + ';cursor:pointer;transition:opacity .2s ease}'
++ 'html.m3.m3s4 .m3-play{display:grid;place-items:center;position:absolute;z-index:3;left:50%;top:calc(var(--pvy,0px) + var(--pvh,34svh) / 2 - 32px);transform:translateX(-50%);width:64px;height:64px;margin:0;padding:0;border-radius:50%;border:3px solid ' + INK + ';background:#fff;box-shadow:0 4px 0 ' + INK + ';cursor:pointer;transition:opacity .2s ease}'
 + '.m3-play svg{width:24px;height:24px;fill:' + INK + '}html.m3.m3playing .m3-play{opacity:0}html.m3.m3playing .m3-play:focus-visible{opacity:1}'
+/* (3/12, owner's « ok » on docs/audit/maquettes/import-montage-ios-2026-12-03) the full-screen button in the preview's corner, and
+   the full screen: the preview's own drawing over the whole screen, ✕, play / pause in the middle, the bar to move in the video,
+   the shot and the take (skill motion-design: it opens with --ease-out-quart in 240 ms, the controls fade with ease in 150 ms) */
++ 'html.m3.m3s4 .m3-fsb{display:grid;place-items:center;position:absolute;z-index:3;left:calc(var(--pvx,0px) + var(--pvw,0px) - 52px);top:calc(var(--pvy,0px) + var(--pvh,0px) - 52px);width:44px;height:44px;margin:0;padding:0;border:2.5px solid #fff;border-radius:50%;background:rgba(10,13,20,.45);cursor:pointer;transition:opacity .15s ease}'
++ '.m3-fsb svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}html.m3.m3s4.m3playing .m3-fsb{opacity:.55}.m3-fsb:active{transform:scale(.94)}html.m3 .m3-fsb[hidden]{display:none !important}'
++ 'html.m3.m3fs{overflow:hidden}html.m3.m3fs .m3-fs{display:block;position:fixed;inset:0;z-index:400;background:#000;color:#fff;animation:m3fsIn .24s cubic-bezier(.165,.84,.44,1) both;touch-action:none;-webkit-user-select:none;user-select:none}'
++ '@keyframes m3fsIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}'
++ '.m3-fsv{position:absolute;left:0;right:0;bottom:0;top:calc(max(14px,env(safe-area-inset-top,0px)) + 56px)}html.m3.m3fs .m3-fsv #view{position:absolute;inset:0;width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;aspect-ratio:auto !important;margin:0;border:0 !important;border-radius:0 !important;box-shadow:none !important;object-fit:contain;background:#000}'
++ '.m3-fsx{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top,0px));left:14px;display:grid;place-items:center;width:46px;height:46px;margin:0;padding:0;border:2.5px solid #fff;border-radius:50%;background:rgba(10,13,20,.45);cursor:pointer}'
++ '.m3-fsx svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}'
++ '.m3-fsp{position:absolute;z-index:2;left:50%;top:50%;display:grid;place-items:center;width:84px;height:84px;margin:-42px 0 0 -42px;padding:0;border:3px solid #fff;border-radius:50%;background:rgba(10,13,20,.45);cursor:pointer;transition:opacity .15s ease}'
++ '.m3-fsp svg{width:32px;height:32px;fill:#fff}.m3-fs.pl .m3-fsp{opacity:0}.m3-fs.pl.show .m3-fsp,.m3-fsp:focus-visible{opacity:1}'
++ '.m3-fsc{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:44px 18px max(18px,env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(10,13,20,.6))}'
++ '.m3-fsl{display:inline-block;margin:0 0 12px;padding:6px 12px;border:2px solid #fff;border-radius:999px;background:rgba(10,13,20,.45);font:700 14px/1.1 var(--body)}.m3-fsl:empty{display:none}'
++ '.m3-fsr{position:relative;height:28px;cursor:pointer;touch-action:none}.m3-fsr::before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:4px;background:rgba(255,255,255,.35)}'
++ '.m3-fsr i{position:absolute;left:0;top:12px;height:4px;width:var(--p,0%);border-radius:4px;background:#fff}'
++ '.m3-fsr b{position:absolute;top:5px;left:calc(var(--p,0%) - 9px);width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px ' + INK + '}'
++ '.m3-fst{display:flex;justify-content:space-between;margin-top:4px;font:600 13.5px/1 var(--body);font-variant-numeric:tabular-nums}'
++ '@media (prefers-reduced-motion:reduce){html.m3.m3fs .m3-fs{animation:none}}'
 + 'html.m3 #p4 .grid2:not(:has(> *)){display:none}'
 + 'html.m3 .m3-tools button[hidden]{display:none !important}'
 + 'html.m3 .m3-tools{display:flex;gap:6px;justify-content:space-between;overflow-x:auto;scrollbar-width:none;margin:12px -4px 8px;padding:4px 4px 8px}html.m3 .m3-tools::-webkit-scrollbar{display:none}'
@@ -257,7 +281,7 @@ var CSS = '@media (max-width:899px){'
 + '.m3-cutveil{display:none}html.m3.m3s4.m3cut .m3-cutveil{display:block;position:fixed;inset:0;z-index:120;background:rgba(10,13,20,.4)}'
 + '@media (prefers-reduced-motion:reduce){html.m3 #cutBar,html.m3 #fxBar{animation:none !important}}'
 + 'html.m3.m3s4 .wrap{padding-top:calc(62px + env(safe-area-inset-top,0px))}html.m3.m3s4 #work{margin-top:0;padding-top:0}'
-+ '@media (max-height:700px){html.m3.m3s4 #view{max-height:27svh}html.m3.m3s4 .m3-play{top:calc(13.5svh - 28px);width:56px;height:56px}}'
++ '@media (max-height:600px){html.m3.m3s4 .m3-play{top:calc(var(--pvy,0px) + var(--pvh,27svh) / 2 - 28px);width:56px;height:56px}}'
 + '@media (prefers-reduced-motion:reduce){.m3-segs li,.m3-play,.m3-more > summary::after{transition:none}}'
 + '}';
 
@@ -265,8 +289,9 @@ var CSS = '@media (max-width:899px){'
 var SVG_BACK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>';
 var SVG_X = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var SVG_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>';
+var SVG_FS = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 var SVG_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
-var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, cur = 0, playB, cam, stack, pill, cprog, ctimer, grid, addL, more;
+var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more;
 /* a control moved somewhere else on a phone; put back where it was when the page becomes a computer's */
 function move(node, into, before){ if (!node) return; moved.push([node, node.parentNode, node.nextSibling]); if (before) into.insertBefore(node, before); else into.appendChild(node); }
 function moveBack(){ for (var i = moved.length - 1; i >= 0; i--){ var m = moved[i]; try { m[1].insertBefore(m[0], m[2] && m[2].parentNode === m[1] ? m[2] : null); } catch(e){} } moved = []; }
@@ -306,7 +331,10 @@ function build(){
   var lm = $('#lyrMode'); if (lm) lm.parentNode.insertBefore(lyBox, lm);
   $$('button', lyBox).forEach(function(b){ b.onclick = function(){ var o = $('#lyrMode button[data-mode="' + b.dataset.m + '"]'); if (o) o.click(); lyUi(); }; });
   // 4. the play button over the preview, the 6 tools and their sheets
-  var stage = $('#work .stage'); if (stage){ playB = el('button', 'm3-play'); playB.type = 'button'; stage.appendChild(playB); playB.onclick = function(){ var p = $('#playBtn'); if (p) p.click(); }; }
+  var stage = $('#work .stage'); if (stage){ playB = el('button', 'm3-play'); playB.type = 'button'; stage.appendChild(playB); playB.onclick = function(){ var p = $('#playBtn'); if (p) p.click(); };
+    fsB = el('button', 'm3-fsb', SVG_FS); fsB.type = 'button'; stage.appendChild(fsB); fsB.onclick = function(){ fsOpen(); };
+    var vw = $('#view'); if (vw && W.ResizeObserver) new ResizeObserver(pvPos).observe(vw); W.addEventListener('resize', pvPos); }
+  fsBuild();
   tools = el('div', 'm3-tools'); tools.setAttribute('role', 'toolbar');
   [['cuts', '✂️'], ['fx', '⚡'], ['filt', '🎨'], ['ly', '💬'], ['mix', '🔀'], ['fmt', '📐']].forEach(function(x){
     var b = el('button', null, '<i aria-hidden="true">' + x[1] + '</i><span></span>'); b.type = 'button'; b.dataset.tool = x[0];
@@ -349,7 +377,7 @@ function build(){
   // what changes by itself: the takes, the camera, the lyrics' screens, the play button, the time of a take
   var mo = new MutationObserver(function(){ if (on) refresh(); });
   ['#takeList', '#recPanel', '#lyEdit', '#tapZone', '#playBtn', '#recTime', '#songBox', '#fxSeg', '#expFab', '#recGo'].forEach(function(s){ var n = $(s); if (n) mo.observe(n, { attributes: true, childList: true, characterData: true, subtree: s === '#takeList' || s === '#playBtn' || s === '#recTime' }); });
-  D.addEventListener('keydown', function(e){ if (e.key === 'Escape' && cur){ e.stopPropagation(); sheet(0); } }, true);
+  D.addEventListener('keydown', function(e){ if (e.key === 'Escape' && fsAt){ e.stopPropagation(); fsClose(); return; } if (e.key === 'Escape' && cur){ e.stopPropagation(); sheet(0); } }, true);
 }
 /* the controls go to their phone places (and back to their own on a computer) */
 var placed = false;
@@ -441,6 +469,62 @@ function camUi(){
 }
 function camLoop(){ cancelAnimationFrame(camRaf); var go = function(){ if (!root.classList.contains('m3cam')) return; cprog.style.transform = 'scaleX(' + E.recPos() + ')'; camRaf = requestAnimationFrame(go); }; go(); }
 
+/* ---- (3/12) the full-screen preview ----------------------------------------------------------------------------------------
+   The preview's own canvas goes into a layer over the whole screen (the app keeps drawing in it, nothing is drawn twice) and
+   comes back to its place on ✕, Échap, or when the step changes. A tap on the video plays / pauses; the bar moves in the
+   passage (playing stops while the finger is on it and starts again from there). edit_fullscreen counted once per visit. */
+function pvPos(){
+  var v = $('#view'), st = $('#work .stage'); if (!v || !st || fsAt || v.parentNode !== st) return;
+  var a = v.getBoundingClientRect(), b = st.getBoundingClientRect(); if (!a.width) return;
+  st.style.setProperty('--pvx', (a.left - b.left) + 'px'); st.style.setProperty('--pvy', (a.top - b.top) + 'px');
+  st.style.setProperty('--pvw', a.width + 'px'); st.style.setProperty('--pvh', a.height + 'px');
+}
+function fsBuild(){
+  fs = el('div', 'm3-fs', '<div class="m3-fsv"></div><button type="button" class="m3-fsx">' + SVG_X + '</button><button type="button" class="m3-fsp"></button>'
+    + '<div class="m3-fsc"><span class="m3-fsl"></span><div class="m3-fsr" role="slider" tabindex="0" aria-valuemin="0"><i></i><b></b></div><div class="m3-fst"><span></span><span></span></div></div>');
+  fs.setAttribute('role', 'dialog'); fs.setAttribute('aria-modal', 'true'); fs.hidden = true; D.body.appendChild(fs);
+  $('.m3-fsx', fs).onclick = function(){ fsClose(); };
+  var toggle = function(){ var p = $('#playBtn'); if (p) p.click(); fs.classList.add('show'); clearTimeout(fsHide); fsHide = setTimeout(function(){ fs.classList.remove('show'); }, 700); };
+  $('.m3-fsp', fs).onclick = toggle; $('.m3-fsv', fs).onclick = toggle;
+  var r = $('.m3-fsr', fs);
+  var at = function(e){ var p = E.pv(), q = r.getBoundingClientRect(); if (!p || !q.width) return null; return p.a + Math.max(0, Math.min(1, (e.clientX - q.left) / q.width)) * (p.b - p.a); };
+  r.addEventListener('pointerdown', function(e){ var x = at(e); if (x == null) return; e.preventDefault();
+    fsDrag = { id: e.pointerId, was: E.playing() }; try { r.setPointerCapture(e.pointerId); } catch(err){}
+    if (fsDrag.was){ var p = $('#playBtn'); if (p) p.click(); } E.seek(x); fsUi(); });
+  r.addEventListener('pointermove', function(e){ if (!fsDrag || e.pointerId !== fsDrag.id) return; var x = at(e); if (x != null){ E.seek(x); fsUi(); } });
+  var up = function(e){ if (!fsDrag || e.pointerId !== fsDrag.id) return; var was = fsDrag.was; fsDrag = null; if (was && !E.playing()){ var p = $('#playBtn'); if (p) p.click(); } };
+  r.addEventListener('pointerup', up); r.addEventListener('pointercancel', up);
+  r.addEventListener('keydown', function(e){ var p = E.pv(); if (!p || E.playing()) return; var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); E.seek(p.t + d); fsUi(); });
+}
+function fsOpen(){
+  var v = $('#view'); if (!fs || fsAt || !v || E.step() !== 4 || E.exporting() || !E.song()) return;
+  fsAt = { parent: v.parentNode, next: v.nextSibling, focus: D.activeElement };
+  $('.m3-fsv', fs).appendChild(v); fs.hidden = false; root.classList.add('m3fs');
+  try { if (E.ev) E.ev('edit_fullscreen'); } catch(e){}
+  if (!E.playing()){ var p = $('#playBtn'); if (p) p.click(); }
+  fsUi(); fsLoop(); try { $('.m3-fsx', fs).focus({ preventScroll: true }); } catch(e){}
+}
+function fsClose(){
+  if (!fsAt) return; var a = fsAt, v = $('#view'); fsAt = null; fsDrag = null; cancelAnimationFrame(fsRaf);
+  if (v && a.parent){ if (a.next && a.next.parentNode === a.parent) a.parent.insertBefore(v, a.next); else a.parent.appendChild(v); }
+  fs.hidden = true; fs.classList.remove('show', 'pl'); root.classList.remove('m3fs'); pvPos();
+  try { if (a.focus && a.focus !== D.body && a.focus.focus) a.focus.focus({ preventScroll: true }); else if (fsB) fsB.focus({ preventScroll: true }); } catch(e){}
+}
+function fsLoop(){ cancelAnimationFrame(fsRaf); var go = function(){ if (!fsAt) return; fsUi(); fsRaf = requestAnimationFrame(go); }; go(); }
+function tm(x){ x = Math.max(0, x || 0); var m = Math.floor(x / 60), s = (x - m * 60).toFixed(1); if (+s >= 60){ m++; s = '0.0'; } s = (+s < 10 ? '0' : '') + s; return m + ':' + (M.lang() === 'fr' ? s.replace('.', ',') : s); }
+function fsUi(){
+  if (!fs || !fsAt) return; var p = E.pv(), pl = E.playing();
+  fs.setAttribute('aria-label', t('fs')); $('.m3-fsx', fs).setAttribute('aria-label', t('fsx'));
+  var pb = $('.m3-fsp', fs), want = pl ? SVG_PAUSE : SVG_PLAY; if (pb.dataset.k !== String(pl)){ pb.dataset.k = String(pl); pb.innerHTML = want; } pb.setAttribute('aria-label', pl ? t('pause') : t('play'));
+  fs.classList.toggle('pl', pl);
+  if (!p) return;
+  var L = Math.max(0.01, p.b - p.a), x = Math.max(0, Math.min(L, p.t - p.a)), r = $('.m3-fsr', fs);
+  r.style.setProperty('--p', (x / L * 100).toFixed(2) + '%');
+  r.setAttribute('aria-label', t('seek')); r.setAttribute('aria-valuemax', L.toFixed(1)); r.setAttribute('aria-valuenow', x.toFixed(1)); r.setAttribute('aria-valuetext', tm(x) + ' / ' + tm(L));
+  var ts = $$('.m3-fst span', fs); ts[0].textContent = tm(x); ts[1].textContent = tm(L);
+  var lab = p.plan > 0 ? t('plan', { n: p.plan }) + (p.take ? ' · ' + t('take', { n: p.take }) : '') : '', l = $('.m3-fsl', fs); if (l.textContent !== lab) l.textContent = lab;
+}
+
 function refresh(){
   // (26/11, owner) « Effets » only in Clip mode: a snippet has no effects button at all
   var fxb = tools && $('button[data-tool="fx"]', tools), clip = E.kind() === 'clip'; if (fxb && fxb.hidden === clip){ fxb.hidden = !clip; if (!clip && cur === 'fx') sheet(0); }
@@ -470,6 +554,8 @@ function refresh(){
   // Montage: the tools, the play button, the export button's words
   $$('button[data-tool]', tools).forEach(function(b){ $('span', b).textContent = t(b.dataset.tool); });
   if (playB){ var pl = E.playing(); playB.innerHTML = pl ? SVG_PAUSE : SVG_PLAY; playB.setAttribute('aria-label', $('#playBtn') ? $('#playBtn').textContent.trim() : t('play')); root.classList.toggle('m3playing', pl); }
+  if (fsB){ fsB.setAttribute('aria-label', t('fs')); fsB.hidden = E.exporting(); pvPos(); }
+  if (fsAt){ if (s !== 4 || E.exporting()) fsClose(); else fsUi(); }
   var el2 = $('#expFab .m3-el'); if (el2) el2.textContent = t('exp');
   // under it, said before the tap: a free video carries the watermark (the same words as the export card's button)
   var fi = $('#expFabI'), sub = $('#exportSub'); if (fi){ if (sub && !sub.hidden) fi.setAttribute('data-wm', t('wmi')); else fi.removeAttribute('data-wm'); }
@@ -506,7 +592,7 @@ function sync(){
   var want = M.phone() && root.classList.contains('medit') && !E.done() && !M.view();
   if (want && !built) build();
   if (want) place();
-  if (want !== on){ on = want; root.classList.toggle('m3', on); if (!on){ sheet(0); root.classList.remove('m3cam', 'm3song', 'm3lyw', 'm3playing'); } }
+  if (want !== on){ on = want; root.classList.toggle('m3', on); if (!on){ sheet(0); fsClose(); root.classList.remove('m3cam', 'm3song', 'm3lyw', 'm3playing'); } }
   if (on){ ['m3s1', 'm3s2', 'm3s3', 'm3s4'].forEach(function(c, i){ root.classList.toggle(c, E.step() === i + 1); }); refresh(); cutUi(); }
   else root.classList.remove('m3cut');
   root.classList.toggle('m3fin', M.phone() && built && E.done());

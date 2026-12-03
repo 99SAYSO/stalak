@@ -3255,6 +3255,17 @@ test('home screen steps (2/12): home_* accepted, once per visit and per device, 
   assert.equal(n('st:step_song:ios'), 0, 'the steps of the editor are not touched');
 });
 
+test('editor gestures (3/12): edit_fullscreen once per visit and per device, every tap counted', async () => {
+  const env = makeEnv(ADMIN_ENV);
+  const iphone = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1' };
+  for (const vid of ['v_edit_steps_000000001', 'v_edit_steps_000000001', 'v_edit_steps_000000002']) {
+    const r = await call(env, 'POST', '/api/event', { body: { name: 'edit_fullscreen', vid }, ip: '10.64.0.1', headers: iphone });
+    assert.equal(r.status, 200);
+  }
+  const n = (k) => (env.DB.raw.prepare('SELECT SUM(n) AS n FROM daily_counts WHERE name = ?').get(k) || {}).n || 0;
+  assert.equal(n('ev_edit_fullscreen'), 3, 'every tap'); assert.equal(n('st:edit_fullscreen:ios'), 2, 'once per visit');
+});
+
 test('A/B test of the home screen (2/12): ab:<step>:<a|b> once per visit, for home_* and step_*, known versions only', async () => {
   const env = makeEnv(ADMIN_ENV);
   const post = (name, vid, ab) => call(env, 'POST', '/api/event', { body: { name, vid, ab }, ip: '10.63.0.1' });

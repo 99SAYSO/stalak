@@ -27,11 +27,14 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   // son ? » (files, a video of the gallery, a message app, a voice note, the example); home_pick_none: the file chooser closed
   // with nothing picked. Nothing about the person, the song or the file.
   'home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none',
-  'home_view'];   // 2/12 (A/B test of the home screen, owner's « ok »): the home screen shown on a phone, once per visit
+  'home_view',   // 2/12 (A/B test of the home screen, owner's « ok »): the home screen shown on a phone, once per visit
+  // 3/12 (App, owner's « ok »): the editor's new gestures, once per visit (vid). edit_fullscreen: the full-screen preview opened
+  'edit_fullscreen'];
 // the A/B test of the phone's home screen (App draws a version per device and sends it as body.ab with home_* and step_*):
 // one counter per step and version, once per visit: ab:<step>:<a|b>. Nothing else is kept.
 export const AB = ['a', 'b'];
 export const HOME_STEPS = ['home_view', 'home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none'];
+export const EDIT_STEPS = ['edit_fullscreen'];
 export const STEPS = ['step_song', 'step_passage', 'step_take1', 'step_take3', 'step_preview', 'step_lyrics', 'step_export_start', 'step_export_ok'];
 export const DEVICES = ['ios', 'android', 'desktop'];
 // the time from the arrival to step_preview (cat), a bucket only (app/activation-rapide); the exact seconds go in wow_times ({ms})
@@ -177,7 +180,8 @@ export async function event(request, env, excluded = null, who = null) {
     }
   }
   // 2/12: the home screen's steps, once per visit and per device (st:home_*:<device>); ev_home_* counts every tap
-  if (HOME_STEPS.includes(name)) {
+  // 3/12: the same for the editor's gestures (st:edit_*:<device>)
+  if (HOME_STEPS.includes(name) || EDIT_STEPS.includes(name)) {
     let first = true;
     if (typeof body.vid === 'string' && VID.test(body.vid)) {
       const w = await env.DB.prepare('INSERT OR IGNORE INTO step_visits (day, vid, step) VALUES (?1, ?2, ?3)').bind(today(), body.vid, name).run().catch(() => null);
