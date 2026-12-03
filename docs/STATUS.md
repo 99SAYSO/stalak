@@ -762,6 +762,7 @@
 Ces montants sont avant TVA et frais. Réaliste : 10 000 € par mois en avril 2027.
 
 ### Juridique & business
+- **Fait (02/12, `legal/badges`, PRÊT, à fusionner avec la fonction badges)** : conditions et confidentialité FR/EN pour les badges, page publique « Drop rates » / « Taux de drop » calculée depuis `badges.json`. **Mise à jour 2/12 9 h** : badge gratuit gardé si l'abonnement est pris dans les 24 h, au premier vrai paiement (offre à 1 € comprise ; pendant un essai il attend, perdu si l'essai est annulé) ; ça ne rend pas le tirage payant. **App** : compte à rebours exact et sobre, lien vers la page. **Comptes** : tirage avec `badges.json`, `dropDailyLimit`. Jamais de chance vendue. Détail : `docs/juridique/BADGES.md`.
 - **Fait (02/12, 3 branches, PRÊT)** :
   - `legal/compteurs-compte` : confidentialité FR/EN, paragraphe « Activité de ton compte » (compteurs par compte de la migration 0025, faux depuis le 26/11 de dire « ni compte »). **À publier vite.**
   - `legal/relance-email` (sur la précédente) : vérification de l'e-mail de relance (`docs/juridique/RELANCE_EMAIL.md`) + section « Rappel d'un montage pas fini ». **Ne pas allumer `NUDGE_EMAIL`** : la case n'existe pas dans l'app (App), le repli sur la liste `email_optins` est à retirer (Comptes), adresse postale à mettre dans le pied des e-mails de conseils et de relance (CAN-SPAM ; Comptes + propriétaire). Fusionner seulement avec ces changements.
