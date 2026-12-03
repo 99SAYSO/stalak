@@ -68,3 +68,8 @@ Tant que ces noms ne sont pas en ligne, le serveur refuse ces deux événements 
 
 ## Tests
 - `apercu_prises_ui` 17/17 (nouveau, remplace `plein_ecran_ui`).
+- Tests voisins : `import_timeline_ui` 6/6, `fluidite_ui` 30/30, `compteurs_accueil_ui` 5/5, `ou_est_ton_son_ui` 23/23.
+- `refonte_mobile3_ui` : 92/93, avec le même échec que sur main (la carte du son sur iPhone SE en anglais).
+- `public/index.html` : sous 400 000 octets.
+
+**Avec `app/paysage-telephone`** : le plein écran est la seule chose qu'on peut regarder à l'horizontale (règle `html.m3fs .rot-ask` de cette branche-là). Les deux branches peuvent partir dans n'importe quel ordre.
