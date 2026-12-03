@@ -44,3 +44,6 @@
 - Juridique : e-mail de relance (`NUDGE_EMAIL` éteint) et texte sur la caméra.
 - Marketing : liste des créateurs-conseillers anglophones.
 - Rapport hebdo programmé lundi 30/11 à 10 h, et tâche AEO le 1/12.
+
+## Versions de Stalak (décision du propriétaire, 3/12)
+- À chaque grosse mise en ligne, le Chef donne un numéro de version (v7, v8…) : une ligne dans `releases` (date, titre, note) et dans `STATUS.md`. Le tableau de bord compare les versions (`docs/handoff/chef-dashboard-v2.md`).
