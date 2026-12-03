@@ -1,4 +1,4 @@
-Statut : PRÊT
+Statut : REMPLACÉE par `app/apercu-prises` (ne pas intégrer)
 
 # Aperçu plus grand et plein écran (App & montage, 3/12)
 
