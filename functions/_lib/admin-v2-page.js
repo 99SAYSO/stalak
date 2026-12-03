@@ -19,6 +19,7 @@ const EXTRA_CSS = `
 .load{padding:40px 0;text-align:center;color:var(--muted)}.err{color:var(--bad);font-weight:600}
 a{color:var(--s1)}.nf{color:var(--muted);font-size:12px;font-weight:600}
 #split{flex-wrap:wrap;margin-bottom:8px}
+.pf{grid-template-columns:110px 1fr 110px 1fr 120px auto}@media (max-width:860px){.pf{grid-template-columns:1fr 1fr}}
 .where-note{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:8px 12px;font-size:13px;margin:0 0 12px}`;
 
 const SCRIPT = String.raw`
@@ -56,8 +57,14 @@ function api(path){
     return r.json().catch(function(){ return {}; }).then(function(d){ if (!r.ok) throw new Error(d.message || ('Erreur ' + r.status)); return d; });
   });
 }
+function post(path, body){
+  if (DEMO) return DEMO_API('POST', path, body);
+  return fetch('/api/admin/' + path, { method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'manual', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(d){ if (!r.ok) throw new Error(d.message || ('Erreur ' + r.status)); return d; });
+  });
+}
 // the answers of the first dashboard's routes, asked once when a tab needs them
-var PATHS = { stats: 'stats?days=30', trials: 'trials', cancels: 'cancels', analytics: 'analytics?days=7', signups: 'signups?limit=30', tickets: 'tickets?status=open' };
+var PATHS = { partners: 'partners', stats: 'stats?days=30', trials: 'trials', cancels: 'cancels', analytics: 'analytics?days=7', signups: 'signups?limit=30', tickets: 'tickets?status=open' };
 function need(keys){
   var out = {}, wait = false, err = null;
   keys.forEach(function(k){
@@ -212,9 +219,31 @@ VIEW.acq = function(){
   var h = '<div class="grid">' + card('', 'D’où viennent les visiteurs' + filtNote(), top ? 'Première source : <b>' + esc(srcName(top.k)) + '</b> (' + pc(rate(top.vis, vis)) + ' des visiteurs).' : '', table(['Source', 'Visiteurs', 'Éditeur ouvert', 'Vidéo faite'], src.map(function(c){ return [esc(srcName(c.k)), nf.format(c.vis), pc(rate(c.ed, c.vis)), pc(rate(c.ok, c.vis))]; }))
       + '<p class="note">Source = le lien ?ref= ou le site qui a envoyé la visite. Les essais et l’argent par source : onglet Argent (« Argent par source »).</p>')
     + card('c4', 'Pays', '', bars('country', 10)) + card('c4', 'Appareils', '', bars('device')) + card('c4', 'Langues', '', bars('lang'))
-    + card('', 'Quand ils viennent (heure de ' + (S.tz === 'ny' ? 'New York' : 'Paris') + ')', 'Nouvelles visites, par jour de la semaine et heure, sur la période.', heat()) + '</div>';
+    + card('', 'Quand ils viennent (heure de ' + (S.tz === 'ny' ? 'New York' : 'Paris') + ')', 'Nouvelles visites, par jour de la semaine et heure, sur la période.', heat())
+    + partnersCard() + '</div>';
   return h;
 };
+// 3/12: « Partenaires » (serveurs Discord, créateurs): depuis le début, sans filtre (partners.js)
+function money(o){ var k = Object.keys(o || {}); if (!k.length) return '0 $'; return k.map(function(c){ try { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: c }).format(o[c]); } catch (e) { return o[c] + ' ' + c; } }).join(' + '); }
+function partnersCard(){
+  var got = need(['partners']);
+  if (!got || got._err) return card('', 'Partenaires', '', waiting(got));
+  var P = got.partners;
+  if (!P.on) return card('', 'Partenaires', '', '<p class="note">La migration 0030 n’est pas encore lancée.</p>');
+  var rate = function(x){ return x.rate.fixed ? x.rate.fixed + ' % (fixe)' : x.rateNow + ' %' + (x.subscribers < 25 ? ' <span class="note">(' + (x.subscribers < 10 ? 10 - x.subscribers + ' abonnés avant 35 %' : 25 - x.subscribers + ' avant 40 %') + ')</span>' : ''); };
+  var rows = P.partners.map(function(x){ return ['<b>' + esc(x.name) + '</b><br><span class="note">stalak.app' + esc(x.link) + '</span>' + (x.active ? '' : ' <span class="pill">arrêté</span>'),
+    x.code ? esc(x.code) + (x.ready ? ' <span class="pill good">prêt</span>' : ' <span class="pill warn">réduction Paddle à créer</span>') : '—',
+    nf.format(x.clicks), nf.format(x.accounts), nf.format(x.videos), nf.format(x.trials), nf.format(x.subscribers), money(x.cashed) + (x.pending ? ' <span class="note">(' + x.pending + ' en attente de Paddle)</span>' : ''),
+    '<b>' + money(x.commission) + '</b><br><span class="note">ce mois : ' + money(x.commissionMonth) + '</span>', rate(x)]; });
+  return card('', 'Partenaires', 'Depuis le début, tous visiteurs (sans filtre). Leurs membres ont −' + P.pct + ' % sur le 1er mois. Commission : 30 % de ce qu’on touche vraiment (après taxes et frais Paddle, remboursements enlevés) pendant 12 mois, 35 % dès 10 abonnés payants actifs, 40 % dès 25.',
+    table(['Serveur et lien', 'Code', 'Clics', 'Comptes', 'Vidéos', 'Essais', 'Abonnés', 'Encaissé', 'Commission due', 'Taux'], rows)
+    + '<p class="note">Clics = visites arrivées par le lien. Un compte compte pour le serveur de son code, sinon de son lien. « Abonnés » = payants actifs aujourd’hui.</p>'
+    + '<details><summary>Ajouter ou changer un partenaire (sans redéployer)</summary><form class="form pf" id="pForm" novalidate>'
+    + '<input name="ref" aria-label="Lien (ref)" placeholder="lien : coa" maxlength="24"><input name="name" aria-label="Nom" placeholder="Nom du serveur" maxlength="60">'
+    + '<input name="code" aria-label="Code" placeholder="CODE" maxlength="32"><input name="discount_id" aria-label="Réduction Paddle" placeholder="dsc_… (Paddle)" maxlength="44">'
+    + '<input name="rate_pct" aria-label="Commission fixe" placeholder="% fixe (vide = paliers)" maxlength="2" inputmode="numeric"><button class="btn" type="submit">Enregistrer</button><span class="note" id="pOut" role="status"></span></form>'
+    + '<p class="note">Même lien qu’un partenaire existant = on le change. Le lien marche tout de suite : stalak.app/?ref=&lt;lien&gt;.</p></details>');
+}
 function heat(){ var days = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'], M = D.heat, max = Math.max.apply(null, M.map(function(r){ return Math.max.apply(null, r); }).concat([1]));
   var h = '<div class="heat" role="img" aria-label="Visites par heure et jour"><div class="h"></div>';
   for (var x = 0; x < 24; x++) h += '<div class="h">' + (x % 3 ? '' : x) + '</div>';
@@ -294,6 +323,12 @@ $('#per').addEventListener('click', function(e){ var b = e.target.closest('butto
 [['cmp', 'cmp', 0], ['fCountry', 'country', 1], ['fDevice', 'device', 1], ['fLang', 'lang', 1], ['fSource', 'source', 1], ['fVer', 'ver', 0], ['tz', 'tz', 1]].forEach(function(x){
   $('#' + x[0]).addEventListener('change', function(e){ S[x[1]] = e.target.value; if (x[2]) load(); else render(); }); });
 $('#main').addEventListener('click', function(e){ var b = e.target.closest('#split button'); if (b) { S.split = b.dataset.s; render(); } });
+$('#main').addEventListener('submit', function(e){
+  if (e.target.id !== 'pForm') return; e.preventDefault();
+  var f = e.target, b = {}; ['ref', 'name', 'code', 'discount_id', 'rate_pct'].forEach(function(k){ var v = f.elements[k].value.trim(); if (v) b[k] = k === 'rate_pct' ? Number(v) : v; });
+  var out = $('#pOut'); out.textContent = 'Enregistrement…';
+  post('partners', b).then(function(d){ X.partners = { data: d }; render(); }, function(err){ out.textContent = '⚠ ' + err.message; });
+});
 $('#main').addEventListener('change', function(e){ if (e.target.id === 'vA' || e.target.id === 'vB') { S[e.target.id] = e.target.value; render(); } });
 document.addEventListener('pointermove', function(e){ var t = e.target.closest && e.target.closest('[data-tip]'); if (t) tipShow(e, t.dataset.tip); else if (!(e.target.closest && e.target.closest('.hit'))) tipHide(); });
 var rz; addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(render, 150); });
@@ -305,9 +340,13 @@ render(); load();
 
 // the demo of previews: /api/admin/* answered in the page by made-up figures (the real code on a fake database)
 const DEMO_JS = String.raw`var DD = __DEMO_DATA__;
-  function DEMO_API(method, path) {
+  function DEMO_API(method, path, body) {
     var p = path.split('?')[0], q = new URLSearchParams(path.split('?')[1] || ''), r = null;
     if (p === 'v2') { var n = Math.round((Date.parse(q.get('to')) - Date.parse(q.get('from'))) / 864e5) + 1; r = DD.v2[n <= 1 ? '1' : n <= 7 ? '7' : n <= 30 ? '30' : 'all']; r = JSON.parse(JSON.stringify(r)); r.filtered = !!(q.get('country') || q.get('device') || q.get('lang') || q.get('source')); r.demoFilters = true; }
+    else if (p === 'partners' && method === 'POST') { var x = DD.partners.partners.filter(function (y) { return y.ref === body.ref; })[0];
+      if (!x) { x = { ref: body.ref, name: body.name, link: '/?ref=' + body.ref, active: true, clicks: 0, accounts: 0, videos: 0, trials: 0, subscribers: 0, cashed: {}, net: {}, commission: {}, commissionMonth: {}, pending: 0, rateNow: 30, rate: { steps: [30, 35, 40] } }; DD.partners.partners.push(x); }
+      x.name = body.name || x.name; x.code = body.code || null; x.discountId = body.discount_id || null; x.ready = !!(x.code && x.discountId); if (body.rate_pct) { x.rate = { fixed: body.rate_pct }; x.rateNow = body.rate_pct; } r = DD.partners; }
+    else if (p === 'partners') r = DD.partners;
     else if (p === 'stats') r = DD.stats['30'];
     else if (p === 'trials') r = DD.trials;
     else if (p === 'cancels') r = DD.cancels;
@@ -324,7 +363,7 @@ const PAGE = HEAD + EXTRA_CSS + '\n</style></head><body>\n__BANNER__' + BAR.repl
 const fill = (demo) => PAGE
   .replace('__DEMO__', demo ? 'true' : 'false')
   .replace('__DEMO_JS__', () => (demo ? DEMO_JS.replace('__DEMO_DATA__', () => JSON.stringify({ v2: DEMO_DATA.v2, stats: { 30: DEMO_DATA.stats['30'] }, trials: DEMO_DATA.trials, cancels: DEMO_DATA.cancels,
-    analytics: { 7: DEMO_DATA.analytics['7'] }, signups: [DEMO_DATA.signups[0]] }).replace(/</g, '\\u003c')) : 'var DEMO_API = null;'))
+    analytics: { 7: DEMO_DATA.analytics['7'] }, signups: [DEMO_DATA.signups[0]], partners: DEMO_DATA.partners }).replace(/</g, '\\u003c')) : 'var DEMO_API = null;'))
   .replace('__BANNER__', demo ? '<div class="demo" role="note">DÉMO du tableau de bord v2 avec de fausses données (le vrai code sur une fausse base). Le vrai est sur admin.stalak.app/admin/.</div>\n' : '');
 export const ADMIN_V2_HTML = fill(false);
 export const ADMIN_V2_DEMO_HTML = fill(true);

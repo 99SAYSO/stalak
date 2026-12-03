@@ -354,6 +354,9 @@
     if (opts.trial === true && !opts.kind) opts.kind = 'trial';   // the app's call (app/essai-pro): { trial: true }
     if (plan === 'month' || plan === 'year') { interval = plan; plan = 'pro'; }   // the older call
     if (opts.kind === 'offer1') { plan = 'pro'; interval = 'month'; }
+    // 3/12 (Partenaires): opts.partner = a partner's code (« COA ») or link (« ref:coa »): −35 % on the first month of Pro or
+    // Creator Plus, monthly, never with the free trial; the server prepares the payment (POST /api/partner/checkout)
+    if (opts.partner) { interval = 'month'; opts.kind = 'partner'; }
     if (plan === 'basic') plan = 'pro'; else if (plan === 'max') plan = 'creator';   // names of the earlier offer
     if (PLANS.indexOf(plan) < 0 || (interval !== 'month' && interval !== 'year')) {
       return Promise.reject(Object.assign(new Error('plan: pro or creator; interval: month or year'), { code: 'invalid_plan' }));
@@ -363,7 +366,8 @@
       if (!st.user) throw Object.assign(new Error('Sign in first.'), { code: 'not_logged_in', status: 401 });
       var p = cfg.paddle.prices[plan], priceId = p && typeof p === 'object' ? p[interval] : null;
       // 23/11: the free trial and the 1 € offer have their own Paddle prices (the server checks the right to them again)
-      if (opts.kind === 'trial') priceId = plan === 'pro' && cfg.paddle.prices.proTrial ? cfg.paddle.prices.proTrial[interval] : null;
+      if (opts.kind === 'partner') priceId = 'partner';
+      else if (opts.kind === 'trial') priceId = plan === 'pro' && cfg.paddle.prices.proTrial ? cfg.paddle.prices.proTrial[interval] : null;
       else if (opts.kind === 'offer1') priceId = cfg.paddle.prices.proOffer1 || null;
       buying = plan; buyingInfo = { plan: plan, interval: interval, kind: opts.kind || 'normal' };
       if (!priceId) throw Object.assign(new Error('Payments are not configured yet.'), { code: 'not_configured' });
@@ -377,16 +381,28 @@
         // 25/11 (test payant): where this browser came from the first time (« ref:ttads »…), else this visit's source: the payment
         // is counted for that link on the dashboard (anonymous total; nothing about the person)
         try { var fs = localStorage.getItem('stalak:src') || visitSrc; if (fs && fs !== 'direct' && fs.length <= 60) cd.src = fs; } catch (e) { if (visitSrc && visitSrc !== 'direct') cd.src = visitSrc; }
-        var settings = { displayMode: 'overlay', locale: lang(), allowLogout: false };   // the page's language, not the one at sign-up
+        // 3/12: no « add a discount » field in Paddle's window: partner codes are typed on Stalak (checked once per account)
+        var settings = { displayMode: 'overlay', locale: lang(), allowLogout: false, showAddDiscounts: false };   // the page's language, not the one at sign-up
         if (Array.isArray(opts.methods) && opts.methods.length) settings.allowedPaymentMethods = opts.methods.map(String);
+        if (opts.kind === 'partner') {
+          var pc = String(opts.partner), pb = /^ref:/.test(pc) ? { ref: pc.slice(4) } : { code: pc.toUpperCase() };
+          pb.plan = plan; if (cd.src) pb.src = cd.src; if (cd.mc === 1 || cd.mc === 0) pb.mc = cd.mc; if (cd.ttclid) pb.ttclid = cd.ttclid;
+          return api('POST', 'partner/checkout', pb).then(function (d) {
+            P.Checkout.open({ transactionId: d.transactionId, customer: { email: st.user.email }, settings: settings });
+            return waitFrame();
+          }, function (e) { checkoutOpen = false; throw e; });
+        }
         P.Checkout.open({
           items: [{ priceId: priceId, quantity: 1 }],
           customer: { email: st.user.email },
           customData: cd,
           settings: settings
         });
-        // audit of 6/11, point 20: the window can be blocked (an ad blocker) after paddle.js loaded: no « checkout.loaded »
-        // and no Paddle frame on the page after a while → a clear message instead of nothing
+        return waitFrame();
+      });
+      // audit of 6/11, point 20: the window can be blocked (an ad blocker) after paddle.js loaded: no « checkout.loaded »
+      // and no Paddle frame on the page after a while → a clear message instead of nothing
+      function waitFrame() {
         return new Promise(function (resolve, reject) {
           var t = setTimeout(function () {
             loadedWait = null;
@@ -395,7 +411,7 @@
           }, CHECKOUT_WAIT_MS);
           loadedWait = function (ok, err) { clearTimeout(t); loadedWait = null; if (ok) resolve(); else reject(err); };
         });
-      });
+      }
     });
   }
 
@@ -580,6 +596,15 @@
     removeAvatar: function () { return api('DELETE', 'me/avatar').then(me); },
     logout: function () { return api('POST', 'auth/logout').then(function () { return setState({}); }); },
     checkout: checkout, offerPrices: offerPrices, offerMoney: offerMoney,
+    // 3/12 (Partenaires): partner(code) → { found, ref, name, code, pct: 35, available } for a typed code; partner() alone: the
+    // partner of the link this browser came from (« ref:<ref> »), or { found: false }. Then checkout(plan, 'month', { partner: code
+    // or 'ref:<ref>' }). A refusal comes back as code 'code_not_allowed' (data.reason: already_used | has_subscription | already_paid).
+    partner: function (code) {
+      var q = null;
+      if (code) q = 'code=' + encodeURIComponent(String(code).trim().toUpperCase());
+      else { try { var s = localStorage.getItem('stalak:src') || visitSrc; if (s && /^ref:[a-z0-9_-]{2,24}$/.test(s)) q = 'ref=' + encodeURIComponent(s.slice(4)); } catch (e) {} }
+      return q ? api('GET', 'partner?' + q) : Promise.resolve({ found: false });
+    },
     // 23/11: the onboarding answers (mobile redesign, point 13) and the monthly listeners given each week in « Stats ».
     // artist() → { profile, listeners: [{week, platform, listeners}], week, listenersDue }; saveArtist({artistName, genres,
     // onPlatforms, links: {spotify, appleMusic, soundcloud, instagram}, listenersNow, postsOn, blockers, listenersGoal, goals})

@@ -8,6 +8,7 @@
 // Missing settings = the dashboard is off (404). Changes (POST, DELETE) also need JSON and the dashboard's own Origin.
 // Docs: developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/
 import { dash2, readFilters } from './dash2.js';
+import { partnerStats, savePartner } from './partners.js';
 import { artistTotals } from './artist.js';
 import { trialCounts } from './trial.js';
 import { HttpError, json, readJson } from './http.js';
@@ -583,6 +584,9 @@ export async function admin(request, env, method, rest) {
   if (route === 'home' && method === 'GET') return json(await home(env));
   // 3/12: the dashboard v2 (dash2.js): days, cuts, versions, hours, with the common filters
   if (route === 'v2' && method === 'GET') return json(await dash2(env, readFilters(url)));
+  // 3/12: « Partenaires » (partners.js): one line per Discord server or creator, and add / change one without redeploying
+  if (route === 'partners' && method === 'GET') return json(await partnerStats(env));
+  if (route === 'partners' && method === 'POST') return json(await savePartner(env, await readJson(request, 1024)));
   if (route === 'videos' && method === 'GET') return json(await videosPerPerson(env, url.searchParams.get('period') || '7'));
   if (route === 'hours' && method === 'GET') return json(await hourly(env, url.searchParams.get('period') || 'today', url.searchParams.get('tz') || 'paris'));
   if (route === 'signups' && method === 'GET') {

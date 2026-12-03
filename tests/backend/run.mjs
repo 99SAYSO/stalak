@@ -5746,6 +5746,82 @@ test('dashboard v2 3/12: the version of the page with each visit and step, the d
   assert.equal(r.data.cuts.version.find((x) => x.k === versionOf(day)).vis, 4);
 });
 
+test('partenaires 3/12: codes typed on Stalak, the payment prepared by the server with the discount, once per account, never with the trial; who brought whom; commission on what Stalak gets', async () => {
+  const env = makeEnv({ ...ADMIN_ENV, PADDLE_ENV: 'production' }), token = await accessToken(), db = env.DB.raw;
+  // the 5 Discord servers and 12k are there (migration 0030); a code without its Paddle discount is not usable yet
+  let r = await call(env, 'GET', '/api/partner?code=coa');
+  assert.deepEqual(r.data, { found: true, ref: 'coa', name: 'COA Song Wars', code: 'COA', pct: 35, available: false });
+  r = await call(env, 'GET', '/api/partner?ref=ug808'); assert.equal(r.data.code, 'UG808');
+  r = await call(env, 'GET', '/api/partner?code=' + encodeURIComponent("COA' OR 1=1")); assert.deepEqual(r.data, { found: false });
+  const a = await login(env, 'disc-a@example.com', 'en');
+  r = await call(env, 'POST', '/api/partner/checkout', { cookie: a.cookie, body: { code: 'COA', plan: 'pro' } });
+  assert.equal(r.status, 409); assert.equal(r.data.error, 'code_not_ready');
+  // the owner adds the Paddle discount (dashboard, no redeploy); bad values refused
+  for (const bad of [{ ref: 'coa', name: 'x', discount_id: 'nope' }, { ref: 'A B', name: 'x' }, { ref: 'zz', name: 'x', rate_pct: 120 }, { ref: 'zz', name: 'x', code: 'COA' }]) {
+    r = await adminCall(env, 'POST', '/api/admin/partners', { token, body: bad }); assert.ok([400, 409].includes(r.status), JSON.stringify(bad));
+  }
+  r = await adminCall(env, 'POST', '/api/admin/partners', { token, body: { ref: 'coa', name: 'COA Song Wars', code: 'COA', discount_id: 'dsc_01coadiscount000000' } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  r = await adminCall(env, 'POST', '/api/admin/partners', { token, body: { ref: 'newsrv', name: 'New <b>Server</b>', code: 'NEW' } });
+  assert.equal(r.data.partners.find((x) => x.ref === 'newsrv').name, 'New bServer/b');
+  assert.equal((await call(env, 'GET', '/api/partner?code=COA')).data.available, true);
+  // the checkout: a Paddle transaction made by the server, normal monthly price (no trial), the discount, the partner
+  const calls = [];
+  extraFetch = async (url, init) => {
+    if (/paddle\.com\/transactions$/.test(url) && init.method === 'POST') { calls.push(JSON.parse(init.body)); return Response.json({ data: { id: 'txn_part' + calls.length } }, { status: 201 }); }
+    return null;
+  };
+  try {
+    r = await call(env, 'POST', '/api/partner/checkout', { cookie: a.cookie, body: { code: 'coa', plan: 'creator', src: 'ref:umh', mc: 1 } });
+    assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.transactionId, 'txn_part1');
+    assert.deepEqual(calls[0].items, [{ price_id: 'pri_creator_m', quantity: 1 }]); assert.equal(calls[0].discount_id, 'dsc_01coadiscount000000');
+    assert.deepEqual(calls[0].custom_data, { user_id: a.user.id, partner: 'coa', src: 'ref:umh', mc: 1 });
+    r = await call(env, 'POST', '/api/partner/checkout', { body: { code: 'COA', plan: 'pro' } }); assert.equal(r.status, 401);
+    r = await call(env, 'POST', '/api/partner/checkout', { cookie: a.cookie, body: { code: 'COA', plan: 'max' } }); assert.equal(r.status, 400);
+    // paid with the code: the payment keeps the discount, the account belongs to COA (even if it came from umh's link)
+    db.prepare("UPDATE users SET signup_source = 'ref:umh' WHERE id = ?").run(a.user.id);
+    await webhook(env, subEvent('subscription.created', sub(a.user.id, { id: 'sub_pa', customer_id: 'ctm_pa', items: [{ status: 'active', price: { id: 'pri_creator_m' } }] })));
+    const txn = (id, uid, total, earnings, extra = {}) => subEvent('transaction.completed', { id, status: 'completed', customer_id: 'ctm_pa', subscription_id: 'sub_pa', origin: 'web',
+      billed_at: new Date().toISOString(), currency_code: 'USD', custom_data: { user_id: uid }, items: [{ price: { id: 'pri_creator_m' } }],
+      details: { totals: { total: String(total), grand_total: String(total), tax: '0', earnings: String(earnings), currency_code: 'USD' } }, ...extra });
+    r = await webhook(env, txn('txn_pa1', a.user.id, 974, 800, { discount_id: 'dsc_01coadiscount000000', custom_data: { user_id: a.user.id, partner: 'coa' } }));
+    assert.equal(r.status, 200);
+    assert.equal(db.prepare('SELECT discount_id FROM payments WHERE id = ?').get('txn_pa1').discount_id, 'dsc_01coadiscount000000');
+    assert.equal(db.prepare('SELECT partner_ref FROM users WHERE id = ?').get(a.user.id).partner_ref, 'coa');
+    // once per account: no second code, nor a code for an account that already pays
+    r = await call(env, 'POST', '/api/partner/checkout', { cookie: a.cookie, body: { code: 'COA', plan: 'pro' } });
+    assert.equal(r.status, 409); assert.equal(r.data.error, 'code_not_allowed');
+    assert.equal(calls.length, 1, 'no Paddle transaction when refused');
+    // another account came by umh's link (no code): umh's; a renewal and a half refund
+    const b = await login(env, 'disc-b@example.com', 'en');
+    db.prepare("UPDATE users SET signup_source = 'ref:umh' WHERE id = ?").run(b.user.id);
+    await webhook(env, subEvent('subscription.created', sub(b.user.id, { id: 'sub_pb', customer_id: 'ctm_pb' })));
+    await webhook(env, txn('txn_pb1', b.user.id, 799, 600, { subscription_id: 'sub_pb', customer_id: 'ctm_pb' }));
+    await webhook(env, txn('txn_pb2', b.user.id, 799, 600, { subscription_id: 'sub_pb', customer_id: 'ctm_pb', origin: 'subscription_recurring' }));
+    db.prepare("INSERT INTO refunds (id, transaction_id, action, status, currency, total, last_event_at, created_at, env) VALUES ('adj_p1', 'txn_pb2', 'refund', 'approved', 'USD', 400, 0, 0, 'production')").run();
+    db.prepare("INSERT INTO daily_counts (day, name, n) VALUES ('2026-12-03', 'fs:visit:ref:umh', 40), ('2026-12-03', 'fs:export_ok:ref:umh', 7)").run();
+    r = await adminCall(env, 'GET', '/api/admin/partners', { token });
+    assert.equal(r.status, 200);
+    const coa = r.data.partners.find((x) => x.ref === 'coa'), umh = r.data.partners.find((x) => x.ref === 'umh'), k12 = r.data.partners.find((x) => x.ref === '12k');
+    assert.equal(coa.subscribers, 1); assert.equal(coa.codeUsers, 1); assert.deepEqual(coa.cashed, { USD: 9.74 }); assert.deepEqual(coa.commission, { USD: 2.4 });
+    assert.equal(umh.clicks, 40); assert.equal(umh.videos, 7); assert.equal(umh.subscribers, 1); assert.equal(umh.accounts, 1, 'a (code COA) no longer counts for umh');
+    assert.deepEqual(umh.cashed, { USD: 15.98 }); assert.deepEqual(umh.net, { USD: 9 });   // 6 + 6 × (1 − 4 / 7,99) ≈ 9
+    assert.deepEqual(umh.commission, { USD: 2.7 }); assert.equal(umh.rateNow, 30);
+    assert.deepEqual(k12.rate, { fixed: 50 }); assert.equal(k12.link, '/?ref=12k');
+    assert.ok(!JSON.stringify(r.data).includes('@'), 'no e-mail in the partners card');
+  } finally { extraFetch = null; }
+  // the Discord steps
+  const { stepRate } = await import('../../functions/_lib/partners.js');
+  assert.deepEqual([0, 9, 10, 24, 25, 99].map(stepRate), [30, 30, 35, 35, 40, 40]);
+  // before migration 0030: payments still written, the partner routes answer « nothing »
+  const old = makeEnv({ PADDLE_ENV: 'production' }), od = old.DB.raw, c = await login(old, 'disc-c@example.com', 'en');
+  od.prepare('DROP TABLE partners').run(); od.prepare('ALTER TABLE payments DROP COLUMN discount_id').run();
+  r = await webhook(old, subEvent('transaction.completed', { id: 'txn_old', customer_id: 'ctm_o', custom_data: { user_id: c.user.id }, discount_id: 'dsc_01coadiscount000000',
+    details: { totals: { total: '799', grand_total: '799', tax: '0', currency_code: 'USD' } } }));
+  assert.equal(r.status, 200); assert.equal(od.prepare("SELECT COUNT(*) AS n FROM payments WHERE id = 'txn_old'").get().n, 1);
+  assert.deepEqual((await call(old, 'GET', '/api/partner?code=COA')).data, { found: false });
+});
+
 // ---- 2/12: badges à collectionner (drops, functions/_lib/badges.js) ----
 import { rollDrop, dropBadge, BADGES, DROP_CHANCE, RARITY_WEIGHTS, STARTER, dropStats, DROP_DAY_MAX } from '../../functions/_lib/badges.js';
 import { seedDrops } from '../fixtures/drops-seed.mjs';

@@ -8,6 +8,7 @@ import { alertOwner } from './alerts.js';
 import { turnstileSiteKey } from './turnstile.js';
 import { yearlyReminders } from './reminders.js';
 import { handleWebhook, portalLinks, cancelSubscriptionNow, changePlan } from './paddle.js';
+import { partnerInfo, partnerCheckout } from './partners.js';
 import { getArtist, putArtist, putListeners, spotifyArtistId } from './artist.js';
 import { statsFor } from './stats.js';
 import { spotifyNow, spotifyWeekly, apifyOn } from './spotify.js';
@@ -466,6 +467,18 @@ async function dispatch(request, env, ctx) {
       case 'auth/logout':
         if (method !== 'POST') break;
         return json({ ok: true }, 200, { 'Set-Cookie': await logout(request, env) });
+      // 3/12 (Partenaires): what a partner's code or link gives (public), and the first month with its discount (prepared here)
+      case 'partner': {
+        if (method !== 'GET') break;
+        await limit(env, 'partner:ip:' + (await sha256Hex('ip:' + clientIp(request))).slice(0, 32), 60, 3600e3, 'Too many requests, try again later.');
+        return json(await partnerInfo(env, url));
+      }
+      case 'partner/checkout': {
+        if (method !== 'POST') break;
+        const u = await requireUser(request, env);
+        await limit(env, `partner-checkout:${u.id}`, 10, 3600e3, 'Too many tries, try again later.');
+        return json(await partnerCheckout(env, u, await readJson(request, 1024)));
+      }
       case 'paddle/portal':
         if (method !== 'POST') break;
         return json(await portalLinks(env, await requireUser(request, env)));
