@@ -9278,6 +9278,36 @@ function swapCut(){
   c.take = pick; lockCut(c, true); S.cuts = fixNeighbours(S.cuts); S.sel = S.cuts.indexOf(c);
   renderTimeline(); renderCutBar(); showFrame(cursorIn());
 }
+/* (3/12, owner's « parfait » on docs/audit/maquettes/import-montage-ios-2026-12-03, screens 3-4) the takes of the chosen shot as
+   big pictures on a phone (src/mobile3.js): each take at the same moment of the song (where the shot was tapped, else its
+   middle), and one tap puts that take on the shot, like « Changer de prise » but straight to the one chosen (kept, the
+   neighbours adapt). cut_take_pick counted once per visit. */
+function cutTime(c){ return S.selT != null && S.selT >= c.t0 && S.selT <= c.t1 ? S.selT : (c.t0 + c.t1) / 2; }
+let thumbTok = 0;
+async function cutThumbs(cvs){
+  const c = S.cuts[S.sel]; if (!c || S.exporting) return; const tok = ++thumbTok;
+  if (S.playing) stop(true);
+  const t = cutTime(c), list = readyTakes();
+  for (let i = 0; i < list.length; i++){
+    const tk = list[i], cv = cvs[i]; if (!cv) continue;
+    const x = cv.getContext('2d'), k = cv.width / W, lt = t - tk.offset;
+    x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = '#0a0d14'; x.fillRect(0, 0, W, H);
+    if (tk.kind === 'demo') drawDemo(x, tk, t);
+    else if (tk.kind !== 'video' || lt < -0.05 || lt > tk.duration + 0.05) {}
+    else if (tk.live){ await liveWait(tk, Math.max(0, lt)); const ls = liveSrc(tk, Math.max(0, lt), 0.25); if (ls) drawCover(x, ls.img, ls.w, ls.h, 0, isMirror(tk), faceY(tk, lt)); }
+    else { tk.el.pause(); await seekTo(tk.el, Math.max(0, Math.min(tk.duration - 0.05, lt))); if (tk.el.readyState >= 2) drawCover(x, tk.el, tk.el.videoWidth, tk.el.videoHeight, 0, isMirror(tk), faceY(tk, lt)); }
+    if (tok !== thumbTok || S.playing || S.exporting) return;
+  }
+  showFrame(cursorIn());
+}
+function pickTake(tk){
+  const c = S.cuts[S.sel]; if (!c || !tk || S.exporting || !covers(tk, c.t0, c.t1)) return false;
+  if (baseOf(c.take) === tk) return true;
+  if (S.playing) stop(true);
+  c.take = tk; lockCut(c, true); S.cuts = fixNeighbours(S.cuts); S.sel = S.cuts.indexOf(c);
+  renderTimeline(); renderCutBar(); showFrame(cursorIn()); editEv('cut_take_pick');
+  return true;
+}
 /* splits the chosen shot on the beat nearest to where it was clicked; the second half goes to another take */
 function addCut(){
   const c = S.cuts[S.sel]; if (!c) return;
@@ -10791,6 +10821,14 @@ const STEP_SENT = new Set();
 /* (2/12, owner's « ok ») what happens on the home screen before a song is there, each once per page: « Choisir mon son »
    tapped, the example opened, the choice in « Où est ton son ? », the file chooser closed with nothing. With the visit id, so
    the server counts each once per visit (functions/_lib/metrics.js HOME_STEPS). Nothing about the person or the file. */
+/* (3/12, owner's « ok » on docs/audit/maquettes/import-montage-ios-2026-12-03) the editor's new gestures, each once per page, with
+   the visit id: the server counts each once per visit (functions/_lib/metrics.js, the names added by Comptes). edit_fullscreen: the full-screen
+   preview opened; cut_take_pick: a take put on a shot from the big pictures. Nothing about the person, the song or the video. */
+const EDIT_SENT = new Set();
+function editEv(name){
+  if (EDIT_SENT.has(name)) return; EDIT_SENT.add(name);
+  acctEvent(name, VISIT_ID ? { vid: VISIT_ID } : undefined);
+}
 const HOME_SENT = new Set(), TAKE_SENT = new Set();
 /* (3/12, owner's « ok », P3) the takes step, each once per page, only with one's own song: the camera opened, refused or
    impossible, closed with no take at all, a take imported from the phone (server: TAKE_STEPS) */
@@ -12619,6 +12657,15 @@ function mobInit(){
       can: f => can(f), playing: () => !!S.playing, lyr: () => S.lyrics.mode, exporting: () => !!S.exporting,
       takes: () => S.takes.filter(t => !t.broll).map(t => ({ el: t.kind === 'video' ? t.el || null : null, thumb: t.thumb || (t.live && t.live.ts != null ? t.live.cv : null) || null, demo: t.kind === 'demo', look: t.look || null, stars: t.qual ? qualSummary(t).stars : 0 })),
       filtThumbs: () => filtThumbs(),
+      // (3/12) the full-screen preview (src/mobile3.js): where the playhead is, in which shot and take, and moving it
+      pv: () => { if (!S.song) return null; const t = S.cursor, i = S.cuts.length ? cutAt(t) : -1, c = i >= 0 ? S.cuts[i] : null;
+        return { t, a: S.segStart, b: S.segEnd, plan: i + 1, take: c && c.take && !isBroll(c.take) ? takeNo(c.take) : 0 }; },
+      seek: t => { if (!S.song || S.playing || S.exporting) return; scrub(Math.max(S.segStart, Math.min(S.segEnd, t))); },
+      ev: n => editEv(n),
+      cut: () => { const c = S.cuts[S.sel]; if (!c || !S.song) return null;
+        return { plan: S.sel + 1, a: c.t0 - S.segStart, b: c.t1 - S.segStart, t: cutTime(c), ar: W / H, broll: isBroll(c.take),
+          takes: readyTakes().map(tk => ({ no: takeNo(tk), color: tk.color || '#1f6fd6', ok: covers(tk, c.t0, c.t1), used: baseOf(c.take) === tk })) }; },
+      cutThumbs: cvs => cutThumbs(cvs), takePick: i => pickTake(readyTakes()[i]),
       // (26/11, owner) « Retour au menu principal » after the save: home at once (the video stays in « Montages »)
       goHome: async () => { if (S.exporting) return; try { await lpSave(true); } catch(e){} homeGo(); },   // kept on the phone first (lpSave), then home
       loadSong: f => loadSongFile(f), pickFile: () => $('#songFile').click(), demo: () => $('#demoBtn').click(),
