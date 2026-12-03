@@ -1,4 +1,4 @@
-Statut : PRÊT
+Statut : EN COURS (retours du propriétaire du 4/12 0 h 48 dans la salle de visionnage, corrections en cours : ne pas intégrer)
 
 # Parcours guidé sur téléphone (App & montage, 4/12 0 h 40)
 
