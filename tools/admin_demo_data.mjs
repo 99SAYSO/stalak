@@ -22,6 +22,7 @@ import { fakeAnalyticsFetch } from '../tests/fixtures/analytics-fake.mjs';
 import { languages } from '../functions/_lib/admin.js';
 import { abandoned } from '../functions/_lib/abandoned.js';
 import { dash2, readFilters } from '../functions/_lib/dash2.js';
+import { partnerStats } from '../functions/_lib/partners.js';
 import { fakePaddleTransactions } from '../tests/fixtures/paddle-abandoned-fake.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -113,6 +114,20 @@ for (const [k, d] of [['7', 7], ['30', 30], ['90', 90], ['all', 45]]) out.stats[
     const u = new URL('https://admin.stalak.app/api/admin/v2?from=' + new Date(now - (n - 1) * 864e5).toISOString().slice(0, 10));
     out.v2[k] = await dash2(env, readFilters(u, now), now);
   }
+}
+// « Partenaires » (3/12): some made-up accounts came by a Discord server's link or code, their payments with Paddle's earnings
+{
+  const db = env.DB.raw;
+  db.prepare("UPDATE partners SET discount_id = 'dsc_01demo' || ref WHERE ref IN ('coa', 'ug808', 'umh')").run();
+  const us = db.prepare('SELECT id FROM users ORDER BY created_at').all();
+  const refs = ['coa', 'coa', 'umh', 'ug808', 'coa', 'nettspendhub', 'umh', 'coa', '12k'];
+  us.forEach((x, i) => { if (i % 4 === 1) db.prepare('UPDATE users SET signup_source = ? WHERE id = ?').run('ref:' + refs[(i >> 2) % refs.length], x.id); });
+  us.forEach((x, i) => { if (i % 11 === 3) db.prepare("UPDATE users SET partner_ref = 'coa', partner_code_at = 1 WHERE id = ?").run(x.id); });
+  db.prepare('UPDATE payments SET earnings = CAST(total * 0.82 AS INTEGER) WHERE earnings IS NULL AND total > 0').run();
+  const b = db.prepare('INSERT INTO daily_counts (day, name, n) VALUES (?, ?, ?) ON CONFLICT(day, name) DO UPDATE SET n = n + excluded.n');
+  for (let k = 0; k < 5; k++) { const d = new Date(now - k * 864e5).toISOString().slice(0, 10);
+    for (const [ref, v, e] of [['coa', 48, 9], ['umh', 21, 4], ['ug808', 13, 2], ['nettspendhub', 6, 1], ['12k', 30, 6]]) { b.run(d, 'fs:visit:ref:' + ref, Math.max(1, v - k * 3)); b.run(d, 'fs:export_ok:ref:' + ref, e); } }
+  out.partners = scrub(await partnerStats({ ...env, PADDLE_ENV: 'production' }, now));
 }
 const js = `// MADE-UP figures for the dashboard demo on previews (tools/admin_demo_data.mjs, ${out.generatedAt.slice(0, 10)}). Not real data.\nexport const DEMO_DATA = ${JSON.stringify(out)};\n`;
 writeFileSync(join(root, 'functions/_lib/admin-demo-data.js'), js);

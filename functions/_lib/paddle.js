@@ -10,6 +10,7 @@ import { planOfPrice, normPlan, salePrices, priceTable, subscriptionActive, plan
 import { bump } from './metrics.js';
 import { subscriptionNotice, isNewPurchase, notifyOwner, trialNotice } from './notify.js';
 import { thanksAfterPurchase } from './thanks.js';
+import { partnerAfterPayment } from './partners.js';
 
 export const SIGNATURE_TOLERANCE_S = 300;
 
@@ -120,13 +121,18 @@ async function applyTransaction(env, data) {
   if (data && data.id && total != null) {
     const item = (data.items || []).find((i) => i && i.price) || null;
     const known = await env.DB.prepare('SELECT 1 FROM payments WHERE id = ?1').bind(data.id).first();
-    await env.DB.prepare(
-      `INSERT INTO payments (id, user_id, subscription_id, price_id, origin, currency, total, tax, earnings, billed_at, created_at, env, source)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
-       ON CONFLICT(id) DO UPDATE SET user_id = COALESCE(?2, user_id), total = ?7, tax = ?8, earnings = COALESCE(?9, earnings), source = COALESCE(source, ?13)`
-    ).bind(data.id, userId, data.subscription_id || null, item ? item.price.id : null, String(data.origin || ''),
+    // 3/12 (Partenaires): the discount of the payment (a partner's code), when migration 0030 is there
+    const discountId = typeof data.discount_id === 'string' && /^dsc_\w{4,60}$/.test(data.discount_id) ? data.discount_id : null;
+    const vals = [data.id, userId, data.subscription_id || null, item ? item.price.id : null, String(data.origin || ''),
       String(totals.currency_code || data.currency_code || 'EUR').toUpperCase().slice(0, 3), total, cents(totals.tax) || 0, cents(totals.earnings),
-      ms(data.billed_at) || ms(data.updated_at) || Date.now(), Date.now(), payEnv(env), paySource(data)).run();
+      ms(data.billed_at) || ms(data.updated_at) || Date.now(), Date.now(), payEnv(env), paySource(data)];
+    const write = (withDiscount) => env.DB.prepare(
+      `INSERT INTO payments (id, user_id, subscription_id, price_id, origin, currency, total, tax, earnings, billed_at, created_at, env, source${withDiscount ? ', discount_id' : ''})
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13${withDiscount ? ', ?14' : ''})
+       ON CONFLICT(id) DO UPDATE SET user_id = COALESCE(?2, user_id), total = ?7, tax = ?8, earnings = COALESCE(?9, earnings), source = COALESCE(source, ?13)${withDiscount ? ', discount_id = COALESCE(discount_id, ?14)' : ''}`
+    ).bind(...vals.concat(withDiscount ? [discountId] : [])).run();
+    try { await write(true); } catch (e) { if (!/no column named discount_id|has no column/i.test(String(e && e.message))) throw e; await write(false); }
+    if (discountId && total > 0) await partnerAfterPayment(env, userId, discountId, data.custom_data && data.custom_data.partner, ms(data.billed_at) || Date.now());
     // the last step of the funnel (dashboard): a first payment (not a renewal)
     if (!known && String(data.origin || '') !== 'subscription_recurring') await bump(env, 'paid_first');
     // 23/11: the TikTok conversion (conversions.js, sent after the answer to Paddle): the first real payment of a subscription

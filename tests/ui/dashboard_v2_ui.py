@@ -35,6 +35,15 @@ with sync_playwright() as p:
                 check(f'{mode} · {vw} · {t} : affiché', sel == t and 'Chargement' not in txt and 'Pas de réponse' not in txt and 'pas pu' not in txt, txt[:160])
                 check(f'{mode} · {vw} · {t} : rien de plus large que l’écran', wide <= 1, wide)
             check(f'{mode} · {vw} : aucune erreur dans la page', not errs, errs[:3])
+            # 3/12: « Partenaires » in Acquisition: the 5 Discord servers and 12k; a new one added from the card (no redeploy)
+            pg.evaluate("() => { location.hash = 'acq' }"); pg.wait_for_timeout(800)
+            txt = pg.inner_text('#main')
+            check(f'{mode} · {vw} : carte Partenaires', 'Partenaires' in txt and 'COA Song Wars' in txt and 'Prettifun' in txt and '12Thousand' in txt, txt[-400:])
+            if vw == 'ordinateur':
+                pg.evaluate("() => { document.getElementById('pForm').closest('details').open = true }")
+                pg.fill('#pForm [name=ref]', 'testsrv'); pg.fill('#pForm [name=name]', 'Serveur Test'); pg.fill('#pForm [name=code]', 'TEST')
+                pg.click('#pForm button'); pg.wait_for_timeout(900)
+                check(f'{mode} : partenaire ajouté depuis la carte', 'Serveur Test' in pg.inner_text('#main'))
             if mode == 'real' and vw == 'ordinateur':
                 pg.evaluate("() => { location.hash = 'acq' }"); pg.wait_for_timeout(300)
                 with pg.expect_response(lambda r: '/api/admin/v2?' in r.url and 'device=android' in r.url) as resp:
