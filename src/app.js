@@ -3356,8 +3356,34 @@ async function setSong(buffer, name, demo){
   if (isClip()){ S.startBar = 0; S.clipEnd = null; }
   setSongAudio(buffer);
   songMeta();
-  musicStart(S.song, mono);   // musical analysis for the Clip mode effects, in the background (S.song.music)
+  S.segUser = false; S.segPick = null;
+  const sg0 = S.song;
+  // musical analysis for the Clip mode effects, in the background (S.song.music); on a phone the chorus it finds is the part
+  musicStart(S.song, mono).then(() => { if (S.song === sg0) segAutoRef(); });
 }
+/* (3/12, guided journey) on a phone a song of one's own starts on a short part, never on the whole song: its 15 strongest
+   seconds at once, then its chorus as soon as the song has been listened to, unless the part was moved by hand meanwhile.
+   S.segPick ('part' or 'ref') is what the mascot says; S.segUser: the part was chosen by hand */
+function segGuided(){ return MOB.matches && !!S.song && !S.song.demo && !isClip(); }
+function segStrong(len){
+  const sg = S.song, tb = totalBars(); let best = 0, bs = -1;
+  for (let b = 0; b < tb; b++){ const t0 = Math.max(0, barTime(b)); if (t0 + len > sg.duration) break;
+    let s = 0, n = 0; for (let f = Math.floor(t0 * FPS); f < (t0 + len) * FPS && f < sg.rms.length; f++){ s += sg.rms[f]; n++; }
+    if (n && s / n > bs){ bs = s / n; best = t0; } }
+  return best;
+}
+function segPut(a, b){ S.segA = a; S.segB = b; segBars(a, b); S.locks = []; updateSegment(); }
+function segAuto(){
+  if (!segGuided() || S.song.duration <= 16) return;
+  const a = segStrong(15); segPut(a, a + 15); S.segPick = 'part'; segAutoRef();
+}
+function segAutoRef(){
+  if (!segGuided() || S.segUser || S.exporting || !S.segPick){ segTell(); return; }
+  const c = segChorus();
+  if (c){ segPut(c.t0, Math.min(c.t1, c.t0 + 30)); S.segPick = 'ref'; try { renderWave(); rebuild(false); } catch(e){} }
+  segTell();
+}
+function segTell(){ try { document.dispatchEvent(new CustomEvent('stalak:seg')); } catch(e){} }
 /* the first bar always begins at (or just before) 0:00, so the very start of the song can be chosen */
 function padGrid(sg){
   const P = sg.beats.length > 1 ? sg.beats[1] - sg.beats[0] : 0.5;
@@ -9540,6 +9566,8 @@ function waveOverlay(){
   // the two handles, in both modes: the start and the end of the passage
   $('#gripL').hidden = $('#gripR').hidden = false;
   $('#gripL').style.left = (S.segStart / sg.duration * 100) + '%'; $('#gripR').style.left = (S.segEnd / sg.duration * 100) + '%';
+  // (3/12) the phone's big frame over the part (shown by the phone's own style, in place of the two handles)
+  const wf = $('#wFrame'); if (wf){ wf.hidden = false; wf.style.left = (S.segStart / sg.duration * 100) + '%'; wf.style.width = ((S.segEnd - S.segStart) / sg.duration * 100) + '%'; }
   segLabels();
   if (!listenOn) waveHead();
 }
@@ -9547,6 +9575,7 @@ function waveOverlay(){
 function segLabels(){
   if (!S.song) return;
   $('#startLbl').textContent = fmt(S.segStart); $('#endLbl').textContent = fmt(S.segEnd);
+  const wp = $('#wPart'); if (wp) wp.textContent = mmss(S.segStart) + ' → ' + mmss(S.segEnd) + ' · ' + Math.round(S.segEnd - S.segStart) + ' s';
   $('#lenLbl').textContent = '≈ ' + (isClip() && S.segEnd - S.segStart >= 60 ? mmss(S.segEnd - S.segStart) : (S.segEnd - S.segStart).toFixed(1) + ' s');
 }
 /* waveform: the two handles set the start and the end of the passage freely, to the hundredth of a second (no magnet on
@@ -9586,7 +9615,7 @@ function segClamp(cuts){
   return out;
 }
 /* back to a passage on the bars (‹ ›, the length menu, a new song, a change of mode) */
-function segBarsAgain(){ S.segA = S.segB = null; }
+function segBarsAgain(){ S.segA = S.segB = null; S.segUser = true; }
 /* moves one end of the passage to bar b (the other end stays where it is); true when something changed */
 function segMove(side, b){
   segBarsAgain();
@@ -9604,6 +9633,14 @@ function segMove(side, b){
 $('#waveBox').addEventListener('pointerdown', e => {
   if (!S.song || S.exporting || (e.pointerType === 'mouse' && e.button !== 0)) return;
   e.preventDefault();
+  // (3/12, guided journey) on a phone the part is one big frame: a finger anywhere on the waveform slides it, bar by bar, and
+  // it is heard as soon as it is let go; a tap plays it, or stops it
+  if (MOB.matches && document.documentElement.classList.contains('m3') && !isClip()){
+    const t = waveT(e), len = S.segEnd - S.segStart, was = S.playing && listenSeg;
+    waveDrag = { id: e.pointerId, side: 'mv', moved: false, len, off: t >= S.segStart && t <= S.segEnd ? t - S.segStart : len / 2, x0: e.clientX, was };
+    $('#waveBox').classList.add('dragging'); try { $('#waveBox').setPointerCapture(e.pointerId); } catch(err){}
+    stop(true); return;
+  }
   const r = $('#wave').getBoundingClientRect(), x = e.clientX - r.left;
   // a handle is taken by its wide touch zone, or near enough to it (a finger is wider than a mouse)
   const tol = Math.max(e.pointerType === 'touch' ? 26 : 14, r.width * 0.015), g = e.target.closest && e.target.closest('.wgrip');
@@ -9624,6 +9661,13 @@ $('#waveBox').addEventListener('pointerdown', e => {
 $('#waveBox').addEventListener('pointermove', e => {
   if (!waveDrag || e.pointerId !== waveDrag.id) return;
   const t = waveT(e);
+  if (waveDrag.side === 'mv'){
+    const d = waveDrag, sg = S.song; if (!d.moved && Math.abs(e.clientX - d.x0) < 6) return;
+    let b = nearestBar(t - d.off, 0, totalBars() - 1); while (b > 0 && Math.max(0, barTime(b)) + d.len > sg.duration + 1e-3) b--;
+    const a = Math.max(0, barTime(b)); d.moved = true;
+    if (Math.abs(a - S.segStart) > 1e-3){ segPut(a, Math.min(sg.duration, a + d.len)); S.segUser = true; renderWave(); }
+    return;
+  }
   if (waveDrag.side === 'ph'){ S.listenAt = t; waveDrag.moved = true; waveHead(); return; }
   // while the finger moves, only the passage is drawn again (light, smooth on a phone); the edit is made once, on release
   if (segFree(waveDrag.side, t)){ waveDrag.moved = true; updateSegment(); renderWave(); }
@@ -9631,6 +9675,13 @@ $('#waveBox').addEventListener('pointermove', e => {
 const waveUp = e => {
   if (!waveDrag || e.pointerId !== waveDrag.id) return;
   const d = waveDrag; waveDrag = null; $('#waveBox').classList.remove('dragging');
+  if (d.side === 'mv'){
+    if (d.moved) rebuild(false);
+    S.listenAt = null; waveHead();
+    if (e.type !== 'pointercancel' && (d.moved || !d.was)) listenStart(S.segStart, true);
+    if (d.moved){ segQuickUi(); segTell(); }
+    return;
+  }
   if (d.side === 'ph'){ if (e.type !== 'pointercancel') listenStart(S.listenAt); return; }
   if (d.moved) rebuild(false);
   S.listenAt = null; waveHead();
@@ -9648,6 +9699,7 @@ function segQuick(k){
   if (k === 'ref'){ const c = segChorus(); if (!c) return; a = c.t0; b = Math.min(c.t1, c.t0 + 30); }
   else { const len = +k; if (a + len > sg.duration) a = Math.max(0, sg.duration - len); b = Math.min(sg.duration, a + len); }
   stop(true); S.segA = a; S.segB = b; segBars(a, b); S.locks = []; updateSegment(); renderWave(); rebuild(false);
+  S.segUser = true; segTell();
   segQuickUi(); listenStart(S.segStart, true);
 }
 function segQuickUi(){
@@ -10024,6 +10076,7 @@ async function loadSongFile(f){
     const buf = await songFromFile(f);
     if (S.song && S.song.demo){ for (const tk of S.takes.slice()) if (tk.demoReal) removeTake(tk); S.takes = []; S.lyrics.lines = []; }
     await setSong(buf, f.name.replace(/\.[^.]+$/, ''), false);
+    segAuto();
     S.song.file = f;   // kept for the online saving (Pro)
     S.takes.forEach(alignTake);
     const prevLines = S.lyrics.lines;
@@ -12893,7 +12946,7 @@ function mobInit(){
       cut: () => { const c = S.cuts[S.sel]; if (!c || !S.song) return null;
         return { plan: S.sel + 1, a: c.t0 - S.segStart, b: c.t1 - S.segStart, t: cutTime(c), ar: W / H, broll: isBroll(c.take),
           takes: readyTakes().map(tk => ({ no: takeNo(tk), color: tk.color || '#1f6fd6', ok: covers(tk, c.t0, c.t1), used: baseOf(c.take) === tk })) }; },
-      cutThumbs: cvs => cutThumbs(cvs), takePick: i => pickTake(readyTakes()[i]),
+      segPick: () => (S.song && S.song.music && S.song.music.ready && !S.segUser ? S.segPick : null), cutThumbs: cvs => cutThumbs(cvs), takePick: i => pickTake(readyTakes()[i]),
       // (26/11, owner) « Retour au menu principal » after the save: home at once (the video stays in « Montages »)
       goHome: async () => { if (S.exporting) return; try { await lpSave(true); } catch(e){} homeGo(); },   // kept on the phone first (lpSave), then home
       loadSong: f => loadSongFile(f), pickFile: () => $('#songFile').click(), demo: () => $('#demoBtn').click(),
