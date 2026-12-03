@@ -18,9 +18,10 @@ function play(build){ return M.play(build); }
 /* ---- words ---------------------------------------------------------------------------------------------------------- */
 var TX = {
 fr: {
-  'lg.in': 'Connecte-toi pour <b>garder tes montages</b>', 'lg.inS': 'Retrouve-les sur tous tes appareils.', 'lg.up': 'Crée ton compte <b>Stalak</b>', 'lg.code': 'Regarde <b>tes e-mails</b>', 'lg.forgot': 'Mot de passe <b>oublié ?</b>', 'lg.newpw': 'Nouveau <b>mot de passe</b>',
+  'lg.in': 'Content de te <b>revoir</b>', 'lg.inS': 'Retrouve tes montages et tes badges.', 'lg.up': 'Crée ton compte, <b>c’est gratuit</b>', 'lg.code': 'Regarde <b>tes e-mails</b>', 'lg.forgot': 'Mot de passe <b>oublié ?</b>', 'lg.newpw': 'Nouveau <b>mot de passe</b>',
   'lg.bIn': 'Content de te voir !', 'lg.bUp': 'Bienvenue !', 'lg.bCode': 'Presque fini !', 'lg.bPw': 'Ça arrive à tout le monde',
   'lg.cont': 'Continuer', 'lg.mailPh': 'Ton e-mail', 'lg.close': 'Fermer',
+  'lg.bListen': 'Je t’écoute…', 'lg.bAt': 'Il manque le @', 'lg.bOk': 'Parfait !', 'lg.bGo': 'C’est parti !', 'lg.w1': 'Des vidéos sans limite, même en gratuit', 'lg.w2': 'Un badge drop ? 24 h pour le garder', 'lg.w3': 'Ton profil d’artiste sur tous tes appareils', 'lg.vids': 'déjà {n} vidéos montées avec Stalak',
   'pf.set': 'Réglages du compte', 'pf.back': 'Retour', 'pf.plan': 'Ma formule', 'pf.free': 'Gratuit', 'pf.plans': 'Voir les formules', 'pf.tt': 'TikTok', 'pf.ttNo': 'Pas relié', 'pf.ttLink': 'Relier', 'pf.ttStats': 'Mes stats',
   'pf.gal': 'Mes montages', 'pf.lang': 'Langue', 'pf.help': 'Aide', 'pf.legal': 'Infos légales et guides', 'pf.acct': 'Photo, pseudo, mot de passe', 'pf.out': 'Se déconnecter', 'pf.setT': 'Réglages du compte',
   'lgl.t': 'Infos légales et guides', 'lgl.x': 'Fermer',
@@ -46,9 +47,10 @@ fr: {
   'and': ' et '
 },
 en: {
-  'lg.in': 'Sign in to <b>keep your edits</b>', 'lg.inS': 'Find them on all your devices.', 'lg.up': 'Create your <b>Stalak</b> account', 'lg.code': 'Check <b>your e-mail</b>', 'lg.forgot': 'Forgot your <b>password?</b>', 'lg.newpw': 'New <b>password</b>',
+  'lg.in': 'Good to see you <b>again</b>', 'lg.inS': 'Find your edits and your badges.', 'lg.up': 'Sign up, <b>it’s free</b>', 'lg.code': 'Check <b>your e-mail</b>', 'lg.forgot': 'Forgot your <b>password?</b>', 'lg.newpw': 'New <b>password</b>',
   'lg.bIn': 'Good to see you!', 'lg.bUp': 'Welcome!', 'lg.bCode': 'Almost done!', 'lg.bPw': 'Happens to everyone',
   'lg.cont': 'Continue', 'lg.mailPh': 'Your e-mail', 'lg.close': 'Close',
+  'lg.bListen': 'I’m listening…', 'lg.bAt': 'The @ is missing', 'lg.bOk': 'Perfect!', 'lg.bGo': 'Let’s go!', 'lg.w1': 'Unlimited videos, even on free', 'lg.w2': 'Dropped a badge? 24 h to keep it', 'lg.w3': 'Your artist profile on every device', 'lg.vids': '{n} videos already made with Stalak',
   'pf.set': 'Account settings', 'pf.back': 'Back', 'pf.plan': 'My plan', 'pf.free': 'Free', 'pf.plans': 'See the plans', 'pf.tt': 'TikTok', 'pf.ttNo': 'Not linked', 'pf.ttLink': 'Link', 'pf.ttStats': 'My stats',
   'pf.gal': 'My edits', 'pf.lang': 'Language', 'pf.help': 'Help', 'pf.legal': 'Legal info and guides', 'pf.acct': 'Photo, name, password', 'pf.out': 'Sign out', 'pf.setT': 'Account settings',
   'lgl.t': 'Legal info and guides', 'lgl.x': 'Close',
@@ -118,6 +120,29 @@ var CSS = '@media (max-width:899px){'
 + '.m2-cont svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 0 #0a0d14)}'
 + 'html.m2-login .ap-sso{min-height:58px;border-radius:18px;border:3px solid #0a0d14;background:#fff;box-shadow:0 5px 0 #d6ecff;font:600 17px var(--body)}'
 + 'html.m2-login .ap-uplegal{margin-top:14px;text-align:center;font-size:12.5px;color:#7a8aa6}'
+// (2/12, « connexion vivante », demo v2) the scene is taller and alive: the badges turn around the mascot, the bubble has a face,
+// the field says right or wrong, three lines say what an account is for, a line of trust under the form
++ 'html.m2-login #apLogin .m2-scene{height:var(--lgH,300px)}'
++ 'html.m2-login #apLogin{gap:0}html.m2-login #apLogin .m2-ls[hidden]{display:none}html.m2-login #apLogin .ap-auth{margin-top:20px}'
++ 'html.m2-login #apLogin .m2-masc{bottom:12px;height:calc(var(--lgH,300px)*.6);width:calc(var(--lgH,300px)*.4986);margin-left:calc(var(--lgH,300px)*-.2493);transform-origin:50% 100%}'
++ 'html.m2-login #apLogin .m2-bub{left:auto;right:max(10px,calc(50% - 168px));display:flex;align-items:center;gap:6px;white-space:nowrap;max-width:none}'
++ '.lg-face{flex:none;width:26px;height:26px}.lg-face[hidden]{display:none}'
++ '.lg-halo{position:absolute;left:50%;bottom:0;width:260px;height:260px;margin-left:-130px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.5),rgba(255,236,170,0) 68%);pointer-events:none}'
++ '.lg-drop{position:absolute;left:14.4%;top:50px;width:7px;height:10px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#d6ecff;border:2px solid #0a0d14;opacity:0;z-index:3;pointer-events:none}'
++ '.lg-bd{position:absolute;left:0;top:0;width:52px;height:auto;z-index:1;opacity:0;pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(10,13,20,.85));will-change:transform}'
++ '.lg-why{list-style:none;margin:12px auto 0;padding:0;width:max-content;max-width:100%}.lg-why[hidden]{display:none}'
++ '.lg-why li{display:flex;align-items:center;gap:10px;margin:0 0 7px;font:600 15px/1.25 var(--body);color:#22304a}.lg-why li:last-child{margin:0}'
++ '.lg-why i{flex:none;width:24px;height:24px;border-radius:50%;background:#d6ecff;border:2.5px solid #0a0d14;display:grid;place-items:center}.lg-why svg{width:13px;height:13px}'
++ 'html.m2-login .ap-field input.lg-ok{border-color:#1e9e57;background:#f0fff5 url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'%3E%3Ccircle cx=\'12\' cy=\'12\' r=\'10.5\' fill=\'%232ecc71\' stroke=\'%230a0d14\' stroke-width=\'2\'/%3E%3Cpath d=\'M7 12.5l3.4 3.4L17 9\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'2.6\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E") no-repeat right 14px center/26px;box-shadow:none;padding-right:50px}'
++ 'html.m2-login .ap-field input.lg-warn{border-color:#f08c00;background:#fff7e8;box-shadow:none}'
++ 'html.m2-login .m2-cont{position:relative;overflow:hidden}'
++ '.lg-shine{position:absolute;top:-10px;left:-70px;width:44px;height:90px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);pointer-events:none}'
++ '.lg-crack{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.lg-crack path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}'
++ '.lg-shards{position:fixed;left:0;top:0;width:0;height:0;z-index:9000;pointer-events:none}.lg-shards i{position:absolute;left:0;top:0}'
++ '.lg-tr{margin:16px 0 0;text-align:center;font:700 13.5px/1.3 var(--body);color:#22304a}.lg-tr i{font-style:normal;color:#e8a400}.lg-tr[hidden],.lg-rv[hidden]{display:none}'
++ '.lg-rv{height:20px;margin:3px 0 0;overflow:hidden;text-align:center;font:500 italic 13px/20px var(--body);color:#5b6884;white-space:nowrap;text-overflow:ellipsis}'
+// while someone types: only the scene, the field and the button (they stay above the keyboard)
++ 'html.m2-login.lg-typing #apLogin .m2-lt,html.m2-login.lg-typing #apLogin .m2-ls,html.m2-login.lg-typing #apLogin .lg-why,html.m2-login.lg-typing #apLogin .ap-noacct,html.m2-login.lg-typing #apLogin .ap-why,html.m2-login.lg-typing #apLogin .ap-social,html.m2-login.lg-typing #apLogin .ap-switch,html.m2-login.lg-typing #apLogin .lg-tr,html.m2-login.lg-typing #apLogin .lg-rv{display:none}'
 // the e-mail first: the rest of the form comes after « Continuer »
 + '.m2-cont{display:none}'
 + 'html.m2-login .m2-e1 .m2-cont{display:flex}'
@@ -210,31 +235,142 @@ function scene(extra, seed){ var s = el('div', 'm2-scene', '<div class="m2-rays"
 var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>';
 
 /* ---- 1. the sign-in --------------------------------------------------------------------------------------------------- */
-var lgScene, lgT, lgS, lgBub, e1 = true, lgKey = '';
+/* (2/12, « connexion vivante », demo v2 validated by the owner) The scene lives all the time (snow falling, slow rays, a drop
+   from a stalactite, the mascot breathing and waving, six badges turning around it like a carousel). The mascot answers the
+   typing through its bubble (listening, « the @ is missing », « perfect »). « Continuer » shines now and then, and its ice
+   cracks and bursts on the tap. Under the form: the real note of the reviews and the real number of videos, with real
+   sentences of the reviews. While someone types, only the scene, the field and the button stay, above the keyboard, and
+   everything slows down. With « reduce motion »: nothing moves, the badges stand around the mascot, the words still change.
+   Nothing here changes the forms nor what goes to the server. */
+var lgScene, lgT, lgS, lgBub, lgBubT, lgFace, lgWhy, lgTr, lgRv, e1 = true, lgKey = '';
+var LG = { h: 300, a: 0, grow: 0, pop: 1, bd: [], loops: [], spin: null, typing: false, off: 0, feel: '', feelT: 0, rv: [], rvI: 0, rvT: 0, tot: 0 };
+var LG_BADGES = ['glace', 'dollars', 'lunettes', 'spirale', 'couronne', 'grillz'];
+var LG_WHY = ['<path d="M12 12c-2-2.6-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.4 5.5-4zm0 0c2 2.6 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.4-5.5 4z" fill="none" stroke="#0a0d14" stroke-width="2.6" stroke-linejoin="round"/>', '<circle cx="12" cy="12" r="9" fill="none" stroke="#0a0d14" stroke-width="2.8"/><path d="M12 7v5l3 2" fill="none" stroke="#0a0d14" stroke-width="2.8" stroke-linecap="round"/>', '<rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="#0a0d14" stroke-width="2.8"/>'];   // (3/12, owner) the 3 lines: unlimited videos (infinity), 24 h to keep a badge (clock), every device (phone)
+function lgBaseH(){ return Math.round(Math.max(200, Math.min(320, W.innerHeight * 0.36))); }
+function lgSetH(h, now){ h = Math.round(h); if (h === LG.h && !now) return;
+  var tw = !now && play(function(g){ var o = { h: LG.h }; return g.to(o, { h: h, duration: 0.3, ease: 'power3.inOut', onUpdate: function(){ LG.h = o.h; lgScene.style.setProperty('--lgH', o.h + 'px'); lgPlace(); } }); });
+  if (!tw){ LG.h = h; lgScene.style.setProperty('--lgH', h + 'px'); lgPlace(); } }
+// the carousel: in front of the mascot at the bottom, behind it at the top
+function lgPlace(){ if (!lgScene || !LG.bd.length) return;
+  var w = lgScene.clientWidth || 390, h = LG.h, n = LG.bd.length, z = Math.max(26, h * 0.17), k = z / 52;
+  var cx = w / 2, cy = h - 12 - h * 0.25, rx = Math.min(w * 0.39, h * 0.62) * LG.grow * LG.pop, ry = h * 0.135 * LG.grow * LG.pop, now = LG.a;
+  for (var i = 0; i < n; i++){ var th = now + i * 6.2832 / n, c = Math.cos(th), sn = Math.sin(th), b = LG.bd[i];
+    var x = cx + rx * c - 26, y = cy + ry * sn - 0.09 * rx * c - 29 + Math.sin(now * 3 + i * 1.3) * 3, sc = k * (0.84 + 0.26 * sn) * (0.3 + 0.7 * LG.grow);
+    b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (Math.sin(now * 2 + i * 2.1) * 7).toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
+    b.style.zIndex = sn > 0 ? 3 : 1; b.style.opacity = Math.min(1, LG.grow * 3); } }
+function lgSay(k, face){ if (!lgBub) return; var txt = t(k); if (lgBubT.textContent === txt && (lgFace.dataset.f || '') === (face || '')) return;
+  lgBubT.textContent = txt; lgFace.dataset.f = face || ''; lgFace.hidden = !face; if (face) lgFace.src = '/emoji/' + face + '.webp?v=2';
+  play(function(g){ return g.fromTo(lgBub, { scale: 0.8 }, { scale: 1, duration: 0.3, ease: 'back.out(2.5)', transformOrigin: '20% 100%', overwrite: 'auto' }); }); }
+function lgHop(px){ play(function(g){ return g.fromTo($('.m2-masc', lgScene), { y: 0 }, { y: -px, duration: 0.16, ease: 'power2.out', yoyo: true, repeat: 1, overwrite: 'auto' }); }); }
+// what the e-mail looks like, said softly: nothing here blocks the form (its own checks stay as they are)
+function lgFeel(inp){ var v = (inp.value || '').trim(), f = !v ? '' : /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v) && inp.checkValidity() ? 'ok' : v.indexOf('@') < 0 && v.length >= 4 ? 'at' : '';
+  inp.classList.toggle('lg-ok', f === 'ok'); inp.classList.toggle('lg-warn', f === 'at');
+  if (f === LG.feel) return; LG.feel = f;
+  if (f === 'ok'){ lgSay('lg.bOk', 'cool'); lgHop(12); } else if (f === 'at'){ lgSay('lg.bAt', 'shock'); lgHop(7); } else lgSay('lg.bListen', 'focus'); }
+function lgMail(x){ return x && x.tagName === 'INPUT' && x.type === 'email' && $('#apLogin').contains(x); }
+function lgAvail(){ var vv = W.visualViewport; return vv && vv.height ? vv.height : W.innerHeight; }
+function lgFit(){ if (!LG.typing) return; var one = lgE1() || M.step() !== 'form';
+  lgSetH(Math.max(120, Math.min(lgBaseH(), lgAvail() - (one ? 196 : 330))));
+  try { var pg = $('#acctPage'), inr = $('.ap-in', pg); if (one){ if (pg) pg.scrollTop = 0; if (inr) inr.scrollTop = 0; W.scrollTo(0, 0); } } catch(e){} }
+function lgTyping(on){ clearTimeout(LG.off); if (on === LG.typing) { if (on) lgFit(); return; }
+  LG.typing = on; root.classList.toggle('lg-typing', on);
+  LG.loops.forEach(function(l){ if (l.lgCalm === 'pause') l.paused(on); else l.timeScale(on ? 0.4 : 1); });
+  if (on) lgFit(); else { lgSetH(lgBaseH());
+    play(function(g){ return g.fromTo([lgT, lgS, lgWhy, lgTr, lgRv, $('.ap-social', $('#apLogin')), $('.ap-switch', $('#apLogin'))].filter(Boolean), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power3.out', stagger: 0.03, clearProps: 'opacity,transform' }); }); } }
+// the loops of the scene: started when the screen opens, stopped when it closes
+function lgLive(){ lgStop(); if (!lgScene) return;
+  LG.grow = 1; LG.pop = 1; lgPlace();
+  play(function(g){ var L = LG.loops, masc = $('.m2-masc', lgScene), H = function(){ return LG.h; };
+    function keep(tw, calm){ tw.lgCalm = calm || 'slow'; L.push(tw); return tw; }
+    LG.grow = 0; keep(g.to(LG, { grow: 1, duration: 0.9, ease: 'power3.out', delay: 0.25, onUpdate: lgPlace }));
+    LG.spin = keep(g.to(LG, { a: '+=6.2832', duration: 10, ease: 'none', repeat: -1, onUpdate: lgPlace }));
+    $$('.m2-fl', lgScene).forEach(function(f, i){ var d = 5 + (i * 37 % 50) / 10; f.style.top = '-12px';
+      keep(g.fromTo(f, { y: 0, x: 0 }, { y: function(){ return H() + 24; }, x: (i % 5 - 2) * 9, duration: d, ease: 'none', repeat: -1, repeatRefresh: true })).progress((i * 0.137) % 1); });
+    keep(g.to($('.m2-rays', lgScene), { rotation: 360, duration: 90, ease: 'none', repeat: -1 }));
+    keep(g.fromTo($('.lg-halo', lgScene), { opacity: 0.7, scale: 0.95 }, { opacity: 1, scale: 1.05, duration: 2, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+    keep(g.timeline({ repeat: -1, repeatDelay: 6.5, delay: 2 }).fromTo($('.lg-drop', lgScene), { opacity: 1, y: 0, scaleY: 0.7 }, { y: function(){ return H() * 0.72; }, scaleY: 1.2, duration: 0.9, ease: 'power2.in' }).to($('.lg-drop', lgScene), { opacity: 0, duration: 0.1 }, 0.82), 'pause');
+    keep(g.to(masc, { scaleY: 1.018, scaleX: 0.992, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+    keep(g.timeline({ repeat: -1, repeatDelay: 3.4, delay: 0.9 }).to(masc, { rotation: 3, duration: 0.35, ease: 'sine.inOut', yoyo: true, repeat: 5 }), 'pause');
+    keep(g.timeline({ repeat: -1, repeatDelay: 4.2, delay: 1.6 }).fromTo('.lg-shine', { x: 0 }, { x: 460, duration: 0.7, ease: 'power2.inOut' }), 'pause');
+    return L[0]; });
+  lgTrust(); }
+function lgStop(){ LG.loops.forEach(function(l){ try { l.kill(); } catch(e){} }); LG.loops = []; LG.spin = null; clearInterval(LG.rvT); LG.rvT = 0; }
+// the line of trust: the note written in the page from the reviews, the number of videos the home page asked the server
+function lgTrust(){ if (!lgTr) return;
+  var p = M.proof ? M.proof() : null, loc = fr() ? 'fr-FR' : 'en-US', parts = [];
+  if (p && p.mean >= 1 && p.mean <= 5) parts.push('<i aria-hidden="true">★</i> ' + p.mean.toLocaleString(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '/5');
+  if (p && p.total > 0) parts.push(esc(t('lg.vids', { n: Math.round(p.total).toLocaleString(loc) })));
+  lgTr.innerHTML = parts.join(' · '); lgTr.hidden = !parts.length;
+  // one short sentence of each real review, word for word
+  LG.rv = $$('.rv-list li').map(function(li){ var q = $('blockquote', li), who = $('.rv-who', li); if (!q || !who) return null;
+    var ss = (q.textContent.match(/[^.!?…]+[.!?…]+/g) || []).map(function(x){ return x.trim(); }).filter(function(x){ return x.length >= 14 && x.length <= 46; }).sort(function(a, b){ return a.length - b.length; });
+    return ss.length ? '« ' + ss[0] + ' » — ' + who.textContent.split('·')[0].trim() : null; }).filter(Boolean);
+  if (!fr()) LG.rv = LG.rv.map(function(x){ return x.replace('« ', '“').replace(' » — ', '” — '); });
+  lgRv.hidden = !LG.rv.length || !parts.length; if (lgRv.hidden) return;
+  LG.rvI = 0; lgRv.textContent = LG.rv[0]; clearInterval(LG.rvT);
+  if (LG.rv.length > 1 && !M.calm()) LG.rvT = setInterval(function(){ if (LG.typing || D.hidden) return; LG.rvI = (LG.rvI + 1) % LG.rv.length;
+    var tw = play(function(g){ return g.timeline().to(lgRv, { opacity: 0, y: -8, duration: 0.25, ease: 'power2.in' }).add(function(){ lgRv.textContent = LG.rv[LG.rvI]; }).fromTo(lgRv, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'opacity,transform' }); });
+    if (!tw) lgRv.textContent = LG.rv[LG.rvI]; }, 3600); }
+// the ice of « Continuer »: a picture of the button stays where it was, cracks, then bursts (pieces fly), the mascot jumps and
+// the badges take a fast turn. Only a picture: the form has already moved on (the keyboard goes to the password within the tap).
+function lgBurst(btn){
+  var r = btn.getBoundingClientRect(); if (!r.width) return;
+  play(function(g){ var tl = g.timeline(), box = el('div', 'lg-shards'); D.body.appendChild(box);
+    var gh = btn.cloneNode(true); gh.removeAttribute('id'); gh.setAttribute('aria-hidden', 'true'); gh.tabIndex = -1; gh.className = 'm2-cont lg-ghost';
+    gh.style.cssText = 'display:flex;position:absolute;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;min-height:0;margin:0;box-sizing:border-box';
+    gh.insertAdjacentHTML('beforeend', '<svg class="lg-crack" viewBox="0 0 300 62" preserveAspectRatio="none" aria-hidden="true"><path d="M150 31L126 9 108 15 86 3"/><path d="M150 31L180 13 200 21 230 5"/><path d="M150 31L133 50 100 54 74 61"/><path d="M150 31L174 53 214 47 254 60"/></svg>'); box.appendChild(gh);
+    $$('.lg-crack path', gh).forEach(function(pa, i){ var L = 120; try { L = pa.getTotalLength(); } catch(e){} pa.style.strokeDasharray = L; pa.style.strokeDashoffset = L; tl.to(pa, { strokeDashoffset: 0, duration: 0.16, ease: 'power2.out' }, i * 0.025); });
+    tl.to(gh, { opacity: 0, scale: 1.05, duration: 0.2, ease: 'power2.out' }, 0.2);
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2, sd = 11; function R(){ return (sd = sd * 16807 % 2147483647) / 2147483647; }
+    for (var i = 0; i < 22; i++){ var s = el('i'), a = R() * 6.2832, d = 90 + R() * 150, z = 12 + R() * 18;
+      s.style.cssText = 'width:' + z + 'px;height:' + z + 'px;margin:' + (-z / 2) + 'px;opacity:0;background:' + ['#8fd0ff', '#5fb4ff', '#d6ecff'][i % 3] + ';clip-path:' + ['polygon(50% 0,100% 40%,60% 100%,0 55%)', 'polygon(0 0,100% 30%,40% 100%)', 'polygon(30% 0,100% 60%,0 100%)'][i % 3]; box.appendChild(s);
+      tl.fromTo(s, { opacity: 1, x: cx + (R() - 0.5) * r.width * 0.7, y: cy, rotation: 0 }, { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d * 0.7 - 40, rotation: (R() - 0.5) * 540, opacity: 0, duration: 0.75, ease: 'power2.out' }, 0.2); }
+    tl.fromTo($('.m2-masc', lgScene), { y: 0 }, { y: -Math.round(LG.h * 0.14), duration: 0.24, ease: 'power2.out', yoyo: true, repeat: 1 }, 0.2);
+    if (LG.spin) tl.fromTo(LG.spin, { timeScale: 7 }, { timeScale: 0.4, duration: 1.2, ease: 'power2.out' }, 0.2);
+    tl.fromTo(LG, { pop: 1.2 }, { pop: 1, duration: 0.9, ease: 'power2.out', onUpdate: lgPlace }, 0.2);
+    tl.add(function(){ if (box.parentNode) box.parentNode.removeChild(box); }, 1.05);
+    return tl; }); }
 function lgBuild(){
   var v = $('#apLogin'); if (!v || lgScene) return;
-  lgScene = scene('<div class="m2-masc"></div><div class="m2-bub"></div>', 9); lgBub = $('.m2-bub', lgScene);
+  lgScene = scene('<div class="lg-halo"></div><div class="lg-drop"></div><div class="m2-masc"></div><div class="m2-bub"><img class="lg-face" alt="" width="26" height="26" hidden><span role="status"></span></div>', 9);
+  lgBub = $('.m2-bub', lgScene); lgBubT = $('span', lgBub); lgFace = $('.lg-face', lgBub);
+  var all = M.badges ? M.badges() : [];
+  LG_BADGES.forEach(function(id){ var b = all.filter(function(x){ return x.id === id; })[0]; if (!b) return; var i = el('img', 'lg-bd'); i.alt = ''; i.width = 52; i.src = b.src; lgScene.insertBefore(i, $('.m2-masc', lgScene)); LG.bd.push(i); });
   lgT = el('h2', 'm2-lt'); lgT.setAttribute('aria-hidden', 'true'); lgS = el('p', 'm2-ls');
-  v.insertBefore(lgS, v.firstChild); v.insertBefore(lgT, v.firstChild); v.insertBefore(lgScene, v.firstChild);
+  lgWhy = el('ul', 'lg-why', LG_WHY.map(function(d){ return '<li><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + d + '</svg></i><span></span></li>'; }).join(''));
+  lgTr = el('p', 'lg-tr'); lgRv = el('p', 'lg-rv'); lgTr.hidden = lgRv.hidden = true;
+  v.insertBefore(lgWhy, v.firstChild); v.insertBefore(lgS, v.firstChild); v.insertBefore(lgT, v.firstChild); v.insertBefore(lgScene, v.firstChild);
+  var auth = $('.ap-auth', v); if (auth){ auth.parentNode.insertBefore(lgRv, auth.nextSibling); auth.parentNode.insertBefore(lgTr, lgRv); }
+  LG.h = lgBaseH(); lgScene.style.setProperty('--lgH', LG.h + 'px');
   // « Continuer »: the e-mail first, then the rest of the same form
   ['#apInF', '#apUpF'].forEach(function(id){ var f = $(id); if (!f) return;
-    var b = el('button', 'm2-cont', '<span></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'); b.type = 'button';
+    var b = el('button', 'm2-cont', '<span></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg><i class="lg-shine" aria-hidden="true"></i>'); b.type = 'button';
     var first = $('.ap-field', f); first.parentNode.insertBefore(b, first.nextSibling);
     b.addEventListener('click', function(){ lgNext(f); });
   });
   v.addEventListener('submit', function(ev){ var f = ev.target; if (!lgE1() || !f || (f.id !== 'apInF' && f.id !== 'apUpF')) return; ev.preventDefault(); ev.stopImmediatePropagation(); lgNext(f); }, true);
+  // the mascot listens: the bubble follows the e-mail; while a field has the keyboard, the page makes room
+  v.addEventListener('focusin', function(ev){ var x = ev.target; if (!x || x.tagName !== 'INPUT' || !root.classList.contains('m2-login')) return;
+    lgTyping(true); if (lgMail(x)){ LG.feel = '~'; lgFeel(x); } });
+  v.addEventListener('focusout', function(){ clearTimeout(LG.off); LG.off = setTimeout(function(){ var a = D.activeElement; if (a && a.tagName === 'INPUT' && v.contains(a)) return; lgTyping(false); }, 260); });
+  v.addEventListener('input', function(ev){ var x = ev.target; if (!lgMail(x)) return; clearTimeout(LG.feelT);
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(x.value.trim()) || !x.value.trim()) lgFeel(x); else { if (LG.feel === 'ok' || LG.feel === 'at'){ x.classList.remove('lg-ok'); if (x.value.indexOf('@') >= 0){ x.classList.remove('lg-warn'); LG.feel = ''; lgSay('lg.bListen', 'focus'); } } LG.feelT = setTimeout(function(){ lgFeel(x); }, 900); } });
+  if (W.visualViewport) W.visualViewport.addEventListener('resize', function(){ if (root.classList.contains('m2-login')) lgFit(); });
+  W.addEventListener('resize', function(){ if (!lgScene || !root.classList.contains('m2-login')) return; if (LG.typing) lgFit(); else lgSetH(lgBaseH(), true); });
 }
 function lgE1(){ return root.classList.contains('m2-login') && $('#apStepForm').classList.contains('m2-e1'); }
 function lgNext(f){
   var mail = $('input[type=email]', f); if (!mail) return;
   if (!mail.value.trim() || !mail.checkValidity()){ try { mail.reportValidity(); } catch(e){} mail.focus(); return; }
+  clearTimeout(LG.off); clearTimeout(LG.feelT); lgSay('lg.bGo', 'cool'); LG.feel = 'go'; lgBurst($('.m2-cont', f));
   e1 = false; $('#apStepForm').classList.remove('m2-e1');
   var rest = $$('.ap-field ~ .ap-field, .ap-go, .ap-note, .ap-uplegal', f).filter(function(x){ return x.parentNode === f; });
-  play(function(g){ return g.fromTo(rest, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', stagger: 0.05, clearProps: 'opacity,transform' }); });
+  play(function(g){ return g.fromTo(rest, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', stagger: 0.05, delay: 0.18, clearProps: 'opacity,transform' }); });
   var pw = $('input[type=password]', f); if (pw) try { pw.focus({ preventScroll: true }); pw.scrollIntoView({ block: 'center', behavior: M.calm() ? 'auto' : 'smooth' }); } catch(e){}
+  lgRender(true, false);
 }
 function lgRender(on, fresh){
-  root.classList.toggle('m2-login', on); if (!on) return;
+  root.classList.toggle('m2-login', on); if (!on){ if (lgScene){ lgStop(); clearTimeout(LG.off); LG.typing = false; root.classList.remove('lg-typing'); lgKey = ''; } return; }
   lgBuild();
   var step = M.step(), mode = M.mode(), k = step === 'form' ? mode : step;
   if (fresh) e1 = true;
@@ -245,14 +381,19 @@ function lgRender(on, fresh){
   var bub = k === 'in' ? 'lg.bIn' : k === 'up' ? 'lg.bUp' : k === 'code' ? 'lg.bCode' : 'lg.bPw';
   $$('#apInMail, #apUpMail, #apFgMail').forEach(function(i){ i.placeholder = t('lg.mailPh'); });
   $$('.m2-cont span').forEach(function(s){ s.textContent = t('lg.cont'); });
-  $('.ap-noacct').classList.toggle('m2-off', step !== 'form' || k === 'in'); lgS.hidden = !(k === 'in' && step === 'form'); lgS.textContent = t('lg.inS');
+  // creating an account: the sentence « no account needed » comes back with the rest of the form
+  $('.ap-noacct').classList.toggle('m2-off', step !== 'form' || k === 'in' || (k === 'up' && lgE1())); lgS.hidden = !(k === 'in' && step === 'form'); lgS.textContent = t('lg.inS');
+  lgWhy.hidden = !(k === 'up' && step === 'form' && lgE1()); $$('span', lgWhy).forEach(function(x, i){ x.textContent = t('lg.w' + (i + 1)); });
+  var foot = step === 'form' && lgE1(); if (lgTr.dataset.on !== String(foot) + M.lang()){ lgTr.dataset.on = String(foot) + M.lang(); if (foot) lgTrust(); else { lgTr.hidden = lgRv.hidden = true; clearInterval(LG.rvT); LG.rvT = 0; } }
   $('#apBack').setAttribute('aria-label', t('lg.close'));
+  if (!LG.loops.length){ if (W.gsap || M.calm()) lgLive(); else { LG.grow = 1; lgPlace(); lgTrust(); M.gsap().then(function(g){ if (g && root.classList.contains('m2-login') && !LG.loops.length) lgLive(); }); } }
   if (key === lgKey) return;
-  var was = lgKey; lgKey = key; lgT.innerHTML = t(title); lgBub.textContent = t(bub);
+  var was = lgKey; lgKey = key; lgT.innerHTML = t(title);
+  if (!(LG.typing && (LG.feel === 'ok' || LG.feel === 'at' || LG.feel === 'go'))){ lgBubT.textContent = t(bub); lgFace.hidden = true; lgFace.dataset.f = ''; }
   play(function(g){ var tl = g.timeline();
-    if (!was || fresh) tl.fromTo($('.m2-masc', lgScene), { y: 60, scaleY: 0.8 }, { y: 0, scaleY: 1, duration: 0.5, ease: 'back.out(2)', transformOrigin: '50% 100%', clearProps: 'transform' }, 0.05);
+    if (!was || fresh) tl.fromTo($('.m2-masc', lgScene), { y: 60 }, { y: 0, duration: 0.5, ease: 'back.out(2)' }, 0.05);
     tl.fromTo(lgBub, { opacity: 0, scale: 0.4, rotation: -8 }, { opacity: 1, scale: 1, rotation: 5, duration: 0.4, ease: 'back.out(2.5)', transformOrigin: '0 100%' }, was && !fresh ? 0 : 0.3);
-    tl.fromTo(lgT, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power3.out', clearProps: 'opacity,transform' }, was && !fresh ? 0 : 0.12);
+    tl.fromTo([lgT, lgWhy], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity,transform' }, was && !fresh ? 0 : 0.12);
     return tl; });
 }
 
