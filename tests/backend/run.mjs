@@ -5742,6 +5742,19 @@ test('dashboard v2 3/12: the version of the page with each visit and step, the d
   assert.equal(r.data.cuts.version.find((x) => x.k === versionOf(day)).vis, 4);
 });
 
+test('écran de montage 3/12: edit_fullscreen and cut_take_pick accepted, counted per day, on the dashboard v2 (not filtrable)', async () => {
+  const env = makeEnv(ADMIN_ENV), token = await accessToken();
+  for (const name of ['edit_fullscreen', 'edit_fullscreen', 'cut_take_pick']) {
+    const r = await call(env, 'POST', '/api/event', { body: { name, av: 'v6' } }); assert.equal(r.status, 200, name);
+  }
+  assert.equal((await call(env, 'POST', '/api/event', { body: { name: 'edit_fullscreen_x' } })).status, 400);
+  let r = await adminCall(env, 'GET', '/api/admin/v2', { token });
+  const L = r.data.days[r.data.days.length - 1];
+  assert.equal(L.full, 2); assert.equal(L.takePick, 1);
+  r = await adminCall(env, 'GET', '/api/admin/v2?device=ios', { token });
+  assert.equal(r.data.days[r.data.days.length - 1].full, null);
+});
+
 // ---- runner --------------------------------------------------------------------------
 let failed = 0;
 for (const t of tests) {
