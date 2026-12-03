@@ -34,6 +34,13 @@ with sync_playwright() as p:
                 wide = pg.evaluate('() => document.documentElement.scrollWidth - innerWidth')
                 check(f'{mode} · {vw} · {t} : affiché', sel == t and 'Chargement' not in txt and 'Pas de réponse' not in txt and 'pas pu' not in txt, txt[:160])
                 check(f'{mode} · {vw} · {t} : rien de plus large que l’écran', wide <= 1, wide)
+            # 3/12: « Exports qui plantent » in « Exports et qualité », and its details (« Taille des prises »)
+            pg.evaluate("() => { location.hash = 'quality' }"); pg.wait_for_timeout(700)
+            qt = pg.inner_text('#main')
+            check(f'{mode} · {vw} : carte Exports qui plantent', 'Exports qui plantent' in qt and (mode == 'real' or 'Taux de plantage' in qt), qt[-300:])
+            if mode == 'demo':
+                pg.click('#xsplit button[data-x=res]'); pg.wait_for_timeout(300)
+                check(f'demo · {vw} : plantages selon la taille des prises', 'plus (4K…)' in pg.inner_text('#main'))
             # 3/12: the editing screen (App's counters) in « Parcours »
             pg.evaluate("() => { location.hash = 'journey' }"); pg.wait_for_timeout(700)
             jt = pg.inner_text('#main')
