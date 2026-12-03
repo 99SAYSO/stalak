@@ -237,7 +237,9 @@ html.splash-on #splash{display:block}
 .hb2{display:none}
 @media (max-width:899px){
   html.mh-back #mhEx,html.mh-back #lpOffer,html.mh-back #mhLastT,html.mh-back #mhList{display:none !important}
-  html.mh-back .hb2:not([hidden]){display:flex;flex-direction:column;gap:14px;margin:14px 0 8px}
+  /* (3/12 22 h 15, bug seen on an iPhone) only on the home screen: gone as soon as the editor opens (a song imported, an edit
+     resumed, the example, « Nouveau montage »), back with the home screen */
+  html.mh-back:not(.medit) .hb2:not([hidden]){display:flex;flex-direction:column;gap:14px;margin:14px 0 8px}
   .hb2-card{padding:16px;border:3px solid var(--ink);border-radius:22px;background:#fff;box-shadow:0 5px 0 var(--ink);color:var(--ink);text-align:left}
   .hb2-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 12px;font:400 20px/1.1 var(--display);color:var(--ink)}
   .hb2-all{border:0;background:none;padding:6px 0 6px 10px;font:700 14px/1 var(--body);color:#1f6fd6;cursor:pointer}

@@ -193,7 +193,7 @@ var CSS = '@media (max-width:899px){'
 + '.m2-gl{margin:20px 4px 8px;font:700 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 1px 0 #0a0d14,1px 0 0 #0a0d14,-1px 0 0 #0a0d14,0 -1px 0 #0a0d14}'
 + '.m2-pf .m2-list{margin-top:0}.m2-pf .m2-last{margin-top:22px}.m2-row > span small{display:block;font:500 13px/1.3 var(--body);color:#4b5872}'
 + '#m2Del > span{color:#c62828}.m2-row[hidden]{display:none}'
-+ '.m2-sp{position:fixed;inset:0;z-index:8;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 16px max(24px,env(safe-area-inset-bottom,0px));box-sizing:border-box;'
++ '.m2-sp{position:fixed;inset:0;z-index:8;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 16px calc(104px + env(safe-area-inset-bottom,0px));box-sizing:border-box;'
 +   'background:radial-gradient(2.5px 2.5px at 20px 30px,#fff 50%,transparent 52%) 0 0/190px 170px,radial-gradient(2px 2px at 90px 90px,#fff 50%,transparent 52%) 0 0/190px 170px,radial-gradient(3px 3px at 160px 40px,#fff 50%,transparent 52%) 0 0/190px 170px,'
 +   'radial-gradient(70% 40% at 50% 0,rgba(255,255,255,.5),transparent 70%),linear-gradient(#1f6fd6,#8fc4ff 260px,#d6ecff 520px,#eef7ff)}'
 + '.m2-sp[hidden]{display:none}.m2-sph{display:flex;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top,0px)) 0 16px}'
@@ -474,7 +474,10 @@ function pfBuild(){
   v.insertBefore(pf, v.firstChild);
   // the pages: their header (back, title) and what they show
   sp = el('div', 'm2-sp', '<div class="m2-sph"><button type="button" class="m2-spb"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button><h2 tabindex="-1"></h2></div><div class="m2-spc"></div>');
-  sp.hidden = true; v.insertBefore(sp, pf.nextSibling);
+  // (3/12 22 h 15, bug seen on an iPhone: the pages opened empty, only the top of their title showed) inside « Ton compte » the
+  // page's « position: fixed » was held in that block's own box (24 px high); it lives on the account page itself, which covers
+  // the screen, so it always covers the whole screen
+  sp.hidden = true; ($('#acctPage') || v).appendChild(sp);
   $('.m2-spb', sp).onclick = function(){ spBack(); };
   back.onclick = function(){ M.hide(); };
   $('#m2Prof', pf).onclick = function(){ spOpen('prof'); };
