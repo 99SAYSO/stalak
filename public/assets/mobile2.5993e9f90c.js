@@ -78,7 +78,7 @@ function low(a){ return a.map(function(x, i){ return i && /^[A-ZÀ-Ý][a-zà-ÿ]
 function list(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + t('and') + a[a.length - 1]; }
 
 /* ---- style (phones only) -------------------------------------------------------------------------------------------- */
-var CSS = '@media (max-width:899px){'
+var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px){'
 // the scene: blue light, rays, snow, the ice at the top, a mound of snow
 + '.m2-scene{position:relative;height:214px;margin:0 -16px;overflow:hidden;background:radial-gradient(300px 300px at 50% 62%,#5aa0f5 0,#1f6fd6 55%,#1657b3 100%)}'
 + '.m2-rays{position:absolute;left:50%;top:-190px;width:640px;height:640px;margin-left:-320px;border-radius:50%;background:repeating-conic-gradient(from 4deg,rgba(255,255,255,.5) 0 9deg,transparent 9deg 22deg);-webkit-mask:radial-gradient(circle,#000 14%,transparent 60%);mask:radial-gradient(circle,#000 14%,transparent 60%);opacity:.22}'

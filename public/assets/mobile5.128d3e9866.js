@@ -61,7 +61,7 @@ function num(n){ try { return new Intl.NumberFormat(M.lang() === 'fr' ? 'fr-FR' 
 function day(iso){ try { return new Date(iso).toLocaleDateString(M.lang() === 'fr' ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'long' }); } catch(e){ return ''; } }
 
 var INK = '#0a0d14', BLUE = '#1f6fd6';
-var CSS = '@media (max-width:899px){'
+var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px){'
 + '.m5{display:none}html.m5on .m5{display:block;position:fixed;z-index:130;left:0;right:0;top:0;bottom:var(--tabs,74px);overflow-y:auto;overscroll-behavior:contain;background:var(--skyA,#1f6fd6) fixed;background-color:#1f6fd6;padding:max(14px,env(safe-area-inset-top,0px)) 16px 26px;box-sizing:border-box}'
 + 'html.m5on .help-cube{display:none !important}html.m5on .tabbar{z-index:131}'
 + '.m5{overflow-x:hidden}.m5 *,.m5 *::before,.m5 *::after,.m5-pv *,.m5-ph *{box-sizing:border-box}.m5 > *{max-width:100%}'

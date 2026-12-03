@@ -232,7 +232,7 @@ GSAP_URL = '/vendor/gsap-3.15.0.min.js'
 assert (extra / 'vendor' / 'gsap-3.15.0.min.js').exists()
 # what the page itself does, first thing in <body> (the rest is /assets/splash.<version>.js, written further down with the app's files)
 SPLASH_BOOT = ("(function(){var d=document,W=window,G=W.STALAK_GSAP=%s;try{"
-               "if(!W.matchMedia||!matchMedia('(max-width:899px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
+               "if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
                "if(navigator.webdriver&&!W.__stalakSplash)return;"   # automated checks: only the one that asks for it
                "if(location.hash&&location.hash.length>1)return;"
                "if(sessionStorage.getItem('stalak:splash')||sessionStorage.getItem('stalak:openProject'))return;"
@@ -424,6 +424,15 @@ var l=(navigator.languages&&navigator.languages[0])||navigator.language||'';
 if(app&&/^fr\b/i.test(l)){q.set('lang','fr');history.replaceState(history.state,'',location.pathname+'?'+q.toString()+location.hash);}}catch(e){}})();</script>
 '''
 css += '\n.frhint{display:flex;align-items:center;gap:2px;width:max-content;max-width:calc(100% - 32px);margin:0 auto 12px;background:#fff;color:var(--ink,#0a0d14);border:2px solid var(--ink,#0a0d14);border-radius:999px;box-shadow:0 3px 0 var(--ink,#0a0d14);font-size:14.5px;font-weight:600;line-height:1.2}.frhint[hidden]{display:none}.frhint a{color:inherit;text-decoration:none;padding:10px 4px 10px 16px}.frhint button{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:inherit;font:inherit;font-size:20px;line-height:1;cursor:pointer}\n'
+# App & montage (3/12): a phone turned sideways keeps the phone version (tools/phone_mq.py), in every stylesheet and phone script
+sys.path.insert(0, str(root / "tools")); import phone_mq
+css = phone_mq.rewrite(css) + '\n' + (src / 'rotate.css').read_text(encoding='utf-8')
+# « Tourne ton téléphone » (src/rotate.css): over every page of the site, shown by the style alone on a phone held sideways
+ROT_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="12" y="4" width="16" height="32" rx="3.5"/><path d="M18 31.5h4"/></svg>'
+def ROT_HTML(lang):
+    h = 'Tourne ton téléphone' if lang == 'fr' else 'Turn your phone upright'
+    return ('<div class="rot-ask" role="alert" aria-live="polite" lang="' + lang + '"><i class="rot-m" aria-hidden="true"></i>'
+            '<div class="rot-t"><span class="rot-p">' + ROT_SVG + '</span><p class="rot-h">' + h + '</p></div></div>')
 def page(lang, body):
     h = meta(lang) + head.replace('<title>Stalak</title>', '<title>' + H.escape(PAGE[lang]['title']) + '</title>')
     # the banner and its script come first in the page: shown or not before the first paint, so nothing moves afterwards
@@ -434,7 +443,7 @@ def page(lang, body):
     # visit, the page being « no-cache »): two files whose name carries their version (/assets/…), kept a year by the browser
     h = h.replace('href="/fonts/fonts.css"', 'href="/fonts/fonts.css?v=' + _v['fonts/fonts.css'] + '"')
     return ('<!doctype html>\n<html lang="' + lang + '">\n<head>\n' + h + '<style>' + css + '</style>\n</head>\n<body>\n' + body
-            + app_loader() + tail + '</body>\n</html>\n')
+            + app_loader() + tail + ROT_HTML(lang) + '</body>\n</html>\n')
 
 def app_loader():
     """App & montage (audit 13/11, n° 1: on a slow phone the biggest text of the home page showed at 4.5 s, cible 2.5 s).
@@ -452,11 +461,14 @@ def app_loader():
 
 if out.exists(): shutil.rmtree(out)
 shutil.copytree(extra, out)
-(out / 'pricing.css').write_text(PRICING_CSS, encoding='utf-8')
+(out / 'pricing.css').write_text(phone_mq.rewrite(PRICING_CSS), encoding='utf-8')
 # the stylesheets of the static pages get a version in their address: a browser never keeps an old one
 import hashlib
 # the footer of the static pages (src/footer.py): its style goes into /site.css, which all of them load
 (out / 'site.css').write_text((out / 'site.css').read_text(encoding='utf-8') + '\n' + (src / 'footer.css').read_text(encoding='utf-8') + '\n' + (src / 'fx.css').read_text(encoding='utf-8') + '\n' + (src / 'bands.css').read_text(encoding='utf-8'), encoding='utf-8')
+_mascot = re.search(r'--mascot:(url\("data:[^"]+"\))', (src / 'theme.css').read_text(encoding='utf-8')).group(1)
+(out / 'site.css').write_text(phone_mq.rewrite((out / 'site.css').read_text(encoding='utf-8')) + '\n' + (src / 'rotate.css').read_text(encoding='utf-8')
+                              + '\n.rot-ask{--mascot:' + _mascot + '}\n', encoding='utf-8')
 _v = {n: hashlib.sha1((out / n).read_bytes()).hexdigest()[:8] for n in ('pricing.css', 'site.css', 'fonts/fonts.css') if (out / n).exists()}
 for f in list(out.glob('*.html')) + list((out / 'fr').glob('*.html')):
     t = f.read_text(encoding='utf-8'); t2 = t
@@ -470,7 +482,7 @@ for _k, _code in (('app', js), ('account', ACCOUNT_JS), ('tiktok', TIKTOK_JS), (
                   ('mobile3', (src / 'mobile3.js').read_text(encoding='utf-8')),   # refonte mobile, lot 3: the editor and the camera (phones only)
                   ('mobile4', (src / 'mobile4.js').read_text(encoding='utf-8')),
                   ('mobile5', (src / 'mobile5.js').read_text(encoding='utf-8'))):   # « Stats »: the analysis of the artist (phones only)   # refonte mobile, lot 4: tutorial, help, paywall, 1 € offer, thanks (phones only)
-    _b = _code.encode('utf-8'); _n = _k + '.' + hashlib.sha1(_b).hexdigest()[:10] + '.js'
+    _b = phone_mq.rewrite(_code).encode('utf-8'); _n = _k + '.' + hashlib.sha1(_b).hexdigest()[:10] + '.js'
     (out / 'assets' / _n).write_bytes(_b); ASSETS[_k] = _n
 (out / 'index.html').write_text(page('en', markup_en), encoding='utf-8')
 (out / 'fr').mkdir(exist_ok=True)
@@ -503,6 +515,7 @@ for p in [f for f in list(out.glob('*.html')) + list((out / 'fr').glob('*.html')
     assert t.count('<footer>') == 1 and t.count('</footer>') == 1, 'one <footer> expected in ' + str(p)
     t = re.sub(r'<footer>.*?</footer>', lambda m: FOOT.render('fr' if fr else 'en', page=('/fr/' if fr else '/') + p.stem), t, flags=re.S)
     if '</body>' in t: t = t.replace('</body>', FX_TAG + '</body>', 1)   # (23/11) blocks that come up softly, snow on the main buttons
+    if '</body>' in t and '/site.css' in t and 'rot-ask' not in t: t = t.replace('</body>', ROT_HTML('fr' if fr else 'en') + '</body>', 1)   # (3/12)
     p.write_text(t, encoding='utf-8')
 # Comptes (23/11, owner's decisions): the cookie banner and the measuring tools (src/consent.js), on every page of stalak.app
 # (never in the claude.ai version, build.py). It shows nothing and loads nothing until Clarity / GA4 / TikTok are set

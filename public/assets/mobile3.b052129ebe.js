@@ -60,7 +60,7 @@ function t(k, v){ var s = (TX[M.lang()] || TX.en)[k] || TX.en[k] || k; if (v) fo
 
 /* ---- style: phones only, and only while this editor is on (html.m3) ---------------------------------------------------- */
 var INK = '#0a0d14', BLUE = '#1f6fd6';
-var CSS = '@media (max-width:899px){'
+var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px){'
 + '.m3-bar,.m3-head,.m3-fade,.m3-tools,.m3-ly,.m3-tip,.m3-play,.m3-cam,.m3-sheet,.m3-scrim,.m3-more > summary{display:none}'
 + 'html.m3,html.m3 body{background:#d6ecff !important}html.m3 body{background-image:none !important}'
 + 'html.m3 .wrap > header,html.m3 .help-cube,html.m3 .nav [data-back],html.m3 #demoBtn,html.m3 .proof,html.m3 body > .ft,html.m3 body > .bands{display:none !important}'
@@ -521,7 +521,7 @@ W.addEventListener('pageshow', sync);
    « Où est ton son ? »: Files, AirDrop / WhatsApp (where to find it), the sound of a video from the gallery, a voice memo; the
    example song in yellow to try at once. The pickers open from the person's own tap (iOS asks for it). ---- */
 var son = null, sonVid = null;
-var SON_CSS = '@media (max-width:899px){'
+var SON_CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px){'
 + '.m3-son{position:fixed;inset:0;z-index:300;display:none}.m3-son.on{display:block}.m3-son .sv{position:absolute;inset:0;background:rgba(10,13,20,.45);animation:m3fade .2s ease both}'
 + '@keyframes m3fade{from{opacity:0}to{opacity:1}}'
 + '.m3-son .sh{position:absolute;left:0;right:0;bottom:0;max-height:92svh;overflow:auto;padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px));background:#fff;border-top:3.5px solid ' + INK + ';border-radius:28px 28px 0 0;animation:m3up .28s cubic-bezier(.165,.84,.44,1) both;color:' + INK + '}'
