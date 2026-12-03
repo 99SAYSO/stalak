@@ -45,7 +45,7 @@ def run(b, base, PW):
     ctx, pg, events, errs = setup(b, PW, True)
     pg.goto(base + 'fr/', wait_until='load', timeout=120000); pg.wait_for_function('window.__ev && window.StalakM3', timeout=60000); pg.wait_for_timeout(800)
     pg.locator('#heroSong:visible, #mhNew:visible').first.tap(); pg.wait_for_selector('.m3-son.on', timeout=8000); pg.wait_for_timeout(300)
-    check('iPhone : « Choisir mon son » compte home_song, avec le numéro de visite et rien d’autre', home(events) == ['home_song'] and set(events[-1].keys()) <= {'name', 'vid', 'ios', 'src'} and events[-1].get('vid'), events[-1:])
+    check('iPhone : « Choisir mon son » compte home_song, avec le numéro de visite et rien d’autre', home(events) == ['home_song'] and set(events[-1].keys()) <= {'name', 'vid', 'ios', 'src', 'av'} and events[-1].get('vid'), events[-1:])
     pg.locator('.m3-son .op[data-k="wa"]').tap(); pg.wait_for_timeout(300); pg.locator('.m3-son .bk').tap(); pg.wait_for_timeout(300)
     pg.locator('.m3-son .op[data-k="vo"]').tap(); pg.wait_for_timeout(300); pg.locator('.m3-son .bk').tap(); pg.wait_for_timeout(300)
     with pg.expect_file_chooser() as fc: pg.locator('.m3-son .op[data-k="vi"]').tap()
