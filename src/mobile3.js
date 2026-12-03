@@ -542,6 +542,10 @@ var SON_CSS = '@media (max-width:899px){'
 + '@media (prefers-reduced-motion:reduce){.m3-son .sh,.m3-son .sv{animation:none}.m3-son .pg i{animation:none;width:100%}}'
 + '}';
 function hev(n){ try { if (M.homeEv) M.homeEv(n); } catch(e){} }   // (2/12) the home screen's counters (src/app.js homeEv)
+/* (3/12, owner on an iPhone) « Dans Fichiers » opens the Files app directly: an iPhone shows its menu « Photothèque / Prendre une
+   vidéo / Choisir un fichier » as soon as the accepted types may be pictures or videos, and it counts « audio/* » as « video/* »
+   (WebKit bug 242110). Audio extensions only, without a type and without « capture », go straight to Files. */
+var SON_AUDIO = '.mp3,.m4a,.wav,.aac,.aif,.aiff,.flac,.ogg,.opus,.caf';
 function sonPick(accept){
   // an input of its own: the video one shows the gallery right away on an iPhone
   var i = D.createElement('input'); i.type = 'file'; i.accept = accept; i.style.display = 'none'; D.body.appendChild(i);
@@ -566,7 +570,7 @@ function sonHome(){
   $('h2', son).textContent = t('sonT'); $('.tp p', son).textContent = t('sonP');
   [['fi', 'sonFi', 'sonFiP'], ['wa', 'sonWa', 'sonWaP'], ['vi', 'sonVi', 'sonViP'], ['vo', 'sonVo', 'sonVoP']].forEach(function(x){ var b = $('.op[data-k="' + x[0] + '"]', son); $('b', b).textContent = t(x[1]); $('small', b).textContent = t(x[2]); });
   $('.or', son).textContent = t('sonOr'); $('.dm b', son).textContent = t('sonDemoT'); $('.dm small', son).textContent = t('sonDemoP'); $('.go', son).textContent = t('sonDemo');
-  $('.op[data-k="fi"]', son).onclick = function(){ hev('home_src_files'); sonClose(); E.pickFile(); };
+  $('.op[data-k="fi"]', son).onclick = function(){ hev('home_src_files'); sonPick(SON_AUDIO); };
   $('.op[data-k="vi"]', son).onclick = function(){ hev('home_src_gallery'); sonPick('video/*'); };
   $('.op[data-k="wa"]', son).onclick = function(){ hev('home_src_msg'); sonHelp('wa'); };
   $('.op[data-k="vo"]', son).onclick = function(){ hev('home_src_voice'); sonHelp('vo'); };

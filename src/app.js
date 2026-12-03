@@ -9524,8 +9524,11 @@ $('#gridHalf').onclick = () => { stop(true); if (beatOn) beatTestEnd(); gridHalf
 $('#gridDouble').onclick = () => { stop(true); if (beatOn) beatTestEnd(); gridDouble(); S.locks = []; rebuild(false); musicRefresh(); songMeta(); { const bpm = Math.round(S.song.bpm); beatFixed(() => _t('grid.double', { bpm })); } };
 $('#gridShift').onclick = () => { stop(true); if (beatOn) beatTestEnd(); gridShift(); S.locks = []; rebuild(false); musicRefresh(); beatFixed('grid.shift'); };
 $('#clickChk').onchange = e => { S.click = e.target.checked; if (S.playing) stop(true); if (S.click){ say('click.prep'); buildClickWav().then(() => say('click.ready'), () => say('click.fail')); } };
-/* timeline: tap to move the playhead and pick the shot, drag to scrub; during playback the song jumps there */
+/* timeline: tap to move the playhead and pick the shot, drag to scrub; during playback the song jumps there.
+   (3/12, owner on an iPhone: a drag opened the settings of a shot) a drag only scrubs: the shot is picked only by a short tap
+   (under 10 px of movement and 450 ms), never at the end of a drag */
 let tlDrag = null;
+const TL_TAP_PX = 10, TL_TAP_MS = 450;
 function tlTime(e){ const r = $('#tl').getBoundingClientRect(); const x = r.width > 0 ? Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) : 0; const [a, b] = tlRange(); return a + x * (b - a); }
 $('#tlZoom').onclick = () => { S.tlZoom = !S.tlZoom; if (S.tlZoom){ S.tlWin = null; tlFollow(S.cursor, 0.3); } renderTimeline(); movePlayhead(S.cursor); };
 $('#tlMini').addEventListener('pointerdown', e => {
@@ -9538,11 +9541,13 @@ $('#tl').addEventListener('pointerdown', e => {
   if (S.exporting || !S.cuts.length || tapping || tlDrag || (e.pointerType === 'mouse' && e.button !== 0)) return;
   e.preventDefault();
   const was = S.playing; if (was) stop(true);
-  tlDrag = { id: e.pointerId, was };
+  tlDrag = { id: e.pointerId, was, x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: false };
   try { e.currentTarget.setPointerCapture(e.pointerId); } catch(err){}
   scrub(tlTime(e));
 });
-$('#tl').addEventListener('pointermove', e => { if (!tlDrag || e.pointerId !== tlDrag.id || S.exporting) return; scrub(tlTime(e)); });
+$('#tl').addEventListener('pointermove', e => { if (!tlDrag || e.pointerId !== tlDrag.id || S.exporting) return;
+  if (!tlDrag.moved && Math.hypot(e.clientX - tlDrag.x0, e.clientY - tlDrag.y0) > TL_TAP_PX) tlDrag.moved = true;
+  scrub(tlTime(e)); });
 function tlRelease(e){
   if (!tlDrag || e.pointerId !== tlDrag.id) return;
   const d = tlDrag; tlDrag = null;
@@ -9550,7 +9555,9 @@ function tlRelease(e){
   if (S.exporting || !S.cuts.length) return;
   const t = e.type === 'pointercancel' ? S.cursor : tlTime(e);
   if (d.was){ scrubWant = null; play(t >= S.segEnd - 0.05 ? S.segStart : t); return; }
-  selectAt(t); scrub(t);
+  const tap = e.type === 'pointerup' && !d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) <= TL_TAP_PX && performance.now() - d.t0 <= TL_TAP_MS;
+  if (tap) selectAt(t);   // a drag: only the playhead moves, no shot is picked (nor its settings opened)
+  scrub(t);
 }
 $('#tl').addEventListener('pointerup', tlRelease);
 $('#tl').addEventListener('pointercancel', tlRelease);
