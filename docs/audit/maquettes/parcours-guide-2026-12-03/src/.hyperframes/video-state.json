@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "historyId": "08738aef-c5a9-4305-8aaa-1361ea580d50",
+  "currentRevision": "ac4bb5a5-28fa-4947-b4d8-13c79497f0c4",
+  "pendingChanges": false,
+  "files": {
+    "assets/cool.png": {
+      "hash": "17f27baa112eda3f498420e1b91e2bfbec69012180823456fb8c27b786c65e98",
+      "content": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/17/17f27baa112eda3f498420e1b91e2bfbec69012180823456fb8c27b786c65e98"
+    },
+    "assets/dmsans.ttf": {
+      "hash": "8aa6e7988026bf48d567bc5908eacda9bddd65b3d620b4c28bd1a8bff4020ed6",
+      "content": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/8a/8aa6e7988026bf48d567bc5908eacda9bddd65b3d620b4c28bd1a8bff4020ed6"
+    },
+    "assets/gsap-3.15.0.min.js": {
+      "hash": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb",
+      "content": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/92/92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+    },
+    "assets/hello.png": {
+      "hash": "48c5c113a21313567b23c6c45c0347ed800ab23cf18d228656df057142284210",
+      "content": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/48/48c5c113a21313567b23c6c45c0347ed800ab23cf18d228656df057142284210"
+    },
+    "assets/lilitaone.ttf": {
+      "hash": "e69cd3e3b99a95d3742b0b5978eb911c6cdc1e96cfa490625d1f4952a3ec527b",
+      "content": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/e6/e69cd3e3b99a95d3742b0b5978eb911c6cdc1e96cfa490625d1f4952a3ec527b"
+    },
+    "assets/mascot.png": {
+      "hash": "7067ad46ae4e75c9b56d3c4a6df119490c3a2890836b9e90d9e2b5d40199d642",
+      "content": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/70/7067ad46ae4e75c9b56d3c4a6df119490c3a2890836b9e90d9e2b5d40199d642"
+    },
+    "assets/t1_1.jpg": {
+      "hash": "f9ad57612334f0cf50409f321b7fe710fb90d983323b333b02712b39e50e1464",
+      "content": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/f9/f9ad57612334f0cf50409f321b7fe710fb90d983323b333b02712b39e50e1464"
+    },
+    "assets/t2_1.jpg": {
+      "hash": "1b59e611dc9d9279b57e2fd4bd951a2989a608de659f58776d95f08e7ef451db",
+      "content": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/1b/1b59e611dc9d9279b57e2fd4bd951a2989a608de659f58776d95f08e7ef451db"
+    },
+    "assets/t2_3.jpg": {
+      "hash": "e70dc8d16f10286b06703060e54fc7d35119bd9d3456a06eb81df95aba9e0b79",
+      "content": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/e7/e70dc8d16f10286b06703060e54fc7d35119bd9d3456a06eb81df95aba9e0b79"
+    },
+    "assets/t2_5.jpg": {
+      "hash": "0001d5fd95cb0ba9f04f00d1a9e930ea723797b19051d075bcc504c45d5ac505",
+      "content": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/00/0001d5fd95cb0ba9f04f00d1a9e930ea723797b19051d075bcc504c45d5ac505"
+    },
+    "assets/t3_1.jpg": {
+      "hash": "2312cadabd22ab307f37b7e9bb8077275238dfc4be15d282db3a014f444d55b2",
+      "content": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/23/2312cadabd22ab307f37b7e9bb8077275238dfc4be15d282db3a014f444d55b2"
+    },
+    "assets/t3_3.jpg": {
+      "hash": "10b384decb2f572bc89aeb9e729e9acdf98a3fc9bcfe8b3e8ee0ab1f34ec9c17",
+      "content": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/10/10b384decb2f572bc89aeb9e729e9acdf98a3fc9bcfe8b3e8ee0ab1f34ec9c17"
+    },
+    "assets/t3_5.jpg": {
+      "hash": "8b35d8fffd6eb92d39fed43227e2ae8de15f266e98828100361fb2b981f2f4e5",
+      "content": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/8b/8b35d8fffd6eb92d39fed43227e2ae8de15f266e98828100361fb2b981f2f4e5"
+    },
+    "index.html": {
+      "hash": "5b3a3f98839fb7df9fdbf7ee8a02670c8878dea9eb02360fc0e1d720e05d47de",
+      "content": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/5b/5b3a3f98839fb7df9fdbf7ee8a02670c8878dea9eb02360fc0e1d720e05d47de"
+    }
+  },
+  "revisions": {
+    "ac4bb5a5-28fa-4947-b4d8-13c79497f0c4": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796334599042,
+      "endedAt": 1796334599043,
+      "files": {
+        "index.html": {
+          "before": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/a4/a410b6dbea1dd8b5a0f2c2a77622d7d9611d2289bf2747f2574f85ed1200169b",
+          "after": "/root/.cache/hyperframes/history/08738aef-c5a9-4305-8aaa-1361ea580d50/blobs/5b/5b3a3f98839fb7df9fdbf7ee8a02670c8878dea9eb02360fc0e1d720e05d47de"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "836b70c0-4422-4ce7-94e9-37be9eca3284",
+      "completedAt": 1796334709141,
+      "output": "/home/claude/stalak/docs/audit/maquettes/parcours-guide-2026-12-03/parcours-guide.mp4",
+      "status": "completed",
+      "revision": "ac4bb5a5-28fa-4947-b4d8-13c79497f0c4"
+    },
+    "retainedRevisions": [
+      "ac4bb5a5-28fa-4947-b4d8-13c79497f0c4"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}
