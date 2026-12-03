@@ -5740,6 +5740,8 @@ test('dashboard v2 3/12: the version of the page with each visit and step, the d
   r = await adminCall(env, 'GET', '/api/admin/v2', { token });
   assert.equal(r.status, 200); assert.equal(r.data.hasAv, false); assert.equal(r.data.days[r.data.days.length - 1].vis, 4);
   assert.equal(r.data.cuts.version.find((x) => x.k === versionOf(day)).vis, 4);
+});
+
 // ---- 2/12: badges à collectionner (drops, functions/_lib/badges.js) ----
 import { rollDrop, dropBadge, BADGES, DROP_CHANCE, RARITY_WEIGHTS, STARTER, dropStats, DROP_DAY_MAX } from '../../functions/_lib/badges.js';
 import { seedDrops } from '../fixtures/drops-seed.mjs';
