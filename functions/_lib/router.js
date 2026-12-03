@@ -10,7 +10,7 @@ import { yearlyReminders } from './reminders.js';
 import { handleWebhook, portalLinks, cancelSubscriptionNow, changePlan } from './paddle.js';
 import { getArtist, putArtist, putListeners, spotifyArtistId } from './artist.js';
 import { statsFor } from './stats.js';
-import { spotifyNow, spotifyWeekly } from './spotify.js';
+import { spotifyNow, spotifyWeekly, apifyOn } from './spotify.js';
 import { trialPrices, trialMarkOnDelete, cancelTrial, cancelPage, trialReminders, TRIAL_DAYS } from './trial.js';
 import { social, socialWebhook, isSocialWebhook, socialProviders, socialVisible, deleteSocialAccounts } from './social.js';
 import { tiktok } from './tiktok.js';   // Réseaux sociaux: « Publier sur TikTok », « Mes stats »
@@ -63,8 +63,10 @@ async function meResponse(env, user, headers) {
   // 2/12 (trialmail.js): « Pourquoi tu arrêtes ? » to ask in the app (only while on, and only after a cancel not answered yet)
   const ask = user ? await cancelAsk(env, user) : null;
   // 2/12 (badges.js): the badge collection of the account
+  // 3/12: what « Stats » really does now (onboarding plan): the weekly Spotify figures only when the robot's key is there
+  const stats = { spotifyTracking: apifyOn(env) };
   const badges = user ? await badgesFor(env, user, entitlements.plan) : null;
-  return json({ user: publicUser(user), session: publicSession(user), entitlements, subscription, ...(badges ? { badges } : {}), ...(ask ? { cancelAsk: ask } : {}) }, 200, headers);
+  return json({ user: publicUser(user), session: publicSession(user), entitlements, subscription, stats, ...(badges ? { badges } : {}), ...(ask ? { cancelAsk: ask } : {}) }, 200, headers);
 }
 
 function config(env, social) {

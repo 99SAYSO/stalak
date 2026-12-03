@@ -1009,3 +1009,8 @@ Demande : `docs/handoff/chef-stats-analyse.md`. Contrat avec App : `docs/contrat
 - `functions/_lib/badges.js`, migration **0028** (`user_badges`). Liste = `docs/marque/filigranes/badges.json` (test).
 - `POST /api/badges/drop {exportId}` (connecté) : tirage sur le serveur (`crypto`), 1 par export, 1 / 15 s, 30 / jour / compte. Abonné → `user_badges` ; gratuit → `user_badge_pending` 24 h (`pendingUntil`), récupéré par `claimPending` au premier paiement (webhook, `/api/me` ; pendant un essai : attente prolongée jusqu'à la fin), effacé par `purgePending` (retention.js) ; maquette → tiré, rien écrit. Compteur `drop_claimed`. Compteurs `daily_counts` `drop_roll`, `drop_<rareté>`, `drop_kept`, `drop_lost`, `drop_new`.
 - `/api/me` → `badges {starter, owned, keep}`. `src/account.js` → `dropBadge(exportId)`. Tableau de bord : `GET /api/admin/drops`, carte « Drops de badges ».
+
+## Liens Spotify et phrase « Stats » (3/12)
+- `PUT /api/artist` : Spotify = profil d'artiste seulement (`artist.js`, rangé sans `?si=`), `spotify.link` suivi une fois (`followSpotifyShort`), sinon `400 bad_link` `reason: not_artist`.
+- `/api/me` → `stats.spotifyTracking` (= `APIFY_TOKEN` saisi) : la phrase du plan de l'accueil (`src/mobile2.js`).
+- `/api/event` : `cam_open`, `cam_denied`, `cam_close_empty`, `take_gallery` (P3).
