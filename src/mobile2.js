@@ -159,7 +159,10 @@ var CSS = '@media (max-width:899px){'
 + '.m2-av{position:absolute;left:50%;top:56px;width:132px;height:132px;margin-left:-66px;border-radius:50%;border:4.5px solid #0a0d14;background:#d6ecff var(--mascot-head) center/118% no-repeat;z-index:3;box-shadow:0 6px 0 rgba(10,13,20,.25);display:grid;place-items:center;font:400 44px var(--display);color:#0a0d14;overflow:hidden}'
 + '.m2-av.has{background-size:cover}'
 + '.m2-who{position:relative;z-index:4;margin-top:-20px;text-align:center}'
-+ '.m2-name{display:inline-flex;align-items:center;gap:8px;max-width:100%;font:400 30px/1.1 var(--display);color:#0a0d14}.m2-name span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+// (3/12, owner's bug on iPhone: « sayso ski » cut next to CREATOR PLUS) the whole name, its outline too: it goes on two lines
+// (and gets smaller when long), the plan's badge goes under it when there is no room beside it
++ '.m2-name{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px;max-width:calc(100% - 32px);margin:0 auto;font:400 30px/1.12 var(--display);color:#0a0d14}'
++ '.m2-name span:first-child{min-width:0;max-width:100%;padding:4px 6px 6px;overflow:visible;white-space:normal;overflow-wrap:anywhere;text-wrap:balance}.m2-name.long{font-size:24px}.m2-name.xlong{font-size:20px}'
 + '.m2-badge{flex:none;padding:3px 10px;border-radius:999px;background:#0a0d14;color:#fff;font:400 13px/1.3 var(--display);letter-spacing:.04em;text-transform:uppercase}'
 + '.m2-mail{margin:2px 0 0;font:500 15px var(--body);color:#56657f;overflow:hidden;text-overflow:ellipsis}'
 + '.m2-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.m2-cards.one{grid-template-columns:1fr}'
@@ -446,7 +449,8 @@ function pfRender(on, fresh){
   var u = M.acct.state.user; if (!u) return;
   var av = $('#m2Av'), url = u.avatarUrl || '';
   av.classList.toggle('has', !!url); av.style.backgroundImage = url ? 'url("' + String(url).replace(/["\\\n]/g, '') + '")' : '';
-  $('#m2Name').textContent = M.name(u); $('#m2Mail').textContent = u.email || '';
+  var nm = M.name(u) || ''; $('#m2Name').textContent = nm;
+  var nb = $('.m2-name'); if (nb){ nb.classList.toggle('long', nm.length > 12 && nm.length <= 20); nb.classList.toggle('xlong', nm.length > 20); } $('#m2Mail').textContent = u.email || '';
   var badge = $('#m2Badge'); badge.hidden = !M.paid(); if (M.paid()) badge.textContent = M.t('pl.n.' + M.plan()).replace(/^Stalak\s+/i, '');
   var p = $('#m2Plan'), sub = $('#apSubGo'); $('small', p).textContent = t('pf.plan'); $('b', p).textContent = M.paid() ? M.t('pl.n.' + M.plan()) : t('pf.free');
   $('i', p).textContent = ((M.paid() && sub && sub.textContent.trim()) || t('pf.plans')) + ' →';

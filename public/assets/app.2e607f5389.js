@@ -8653,8 +8653,16 @@ async function helpAsk(q){
     help.turns.pop();
   } finally { help.busy = null; $('#helpSend').disabled = false; const log = $('#helpLog'); log.scrollTop = log.scrollHeight; }
 }
-function helpOpen(on){
-  const p = $('#helpPanel'), b = $('#helpBtn'); p.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false');
+/* (3/12, owner's bug on iPhone) on a phone the help is a full page: opened over the account page it was left « inert » (modalOn),
+   so its back arrow could not be tapped and the tap went to the account page's own back button under it (the address went
+   back, the help stayed). Now the help can be reached whatever is under it, and on a phone it is a step of the history: its
+   arrow, ✕, Échap and the iPhone's back gesture all close it and bring back the screen that was there before. */
+let helpHist = false;
+function helpOpen(on, fromPop){
+  const p = $('#helpPanel'), b = $('#helpBtn'), was = !p.hidden; p.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false');
+  if (on) p.removeAttribute('inert'); else if (acctLayerOpen()) p.setAttribute('inert', '');
+  if (on && !was && MOB.matches && !helpHist){ try { history.pushState(Object.assign({}, history.state || {}, { hp: 1 }), '', location.href); helpHist = true; } catch(e){} }
+  if (!on && helpHist){ helpHist = false; if (!fromPop) try { history.back(); } catch(e){} }
   if (on){
     if (!$('#helpLog').childElementCount){ if (HELP_SITE && humanSaved()) humanStart(); else helpGreet(); }
     else if (help.mode === 'human' && human.t){ humanPoll(); humanTimer(true); }
@@ -8666,6 +8674,7 @@ function helpInit(){
   const b = $('#helpBtn'); if (!b) return;
   b.onclick = () => helpOpen($('#helpPanel').hidden);
   $('#helpClose').onclick = () => helpOpen(false);
+  window.addEventListener('popstate', e => { if (helpHist && !(e.state && e.state.hp)) helpOpen(false, true); });
   $('#helpPanel').addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); helpOpen(false); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#helpPanel').hidden){ helpOpen(false); } });
   const inp = $('#helpIn');
