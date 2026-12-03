@@ -1,5 +1,6 @@
 
 (() => {
+const PHONE_MQ = '(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)';   // the phone version (see MOB)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const FPS = 100, OUT_FPS = 30;
@@ -8850,7 +8851,7 @@ function homeEv(name){
    with the home_* and step_* counters (body.ab), nothing else. Under test (navigator.webdriver): « a », unless the test asks
    (window.__stalakHomeAB). Computers: not in the test. ---- */
 const HOME_AB = (() => { try {
-  if (!window.matchMedia || !matchMedia('(max-width:899px)').matches) return null;
+  if (!window.matchMedia || !matchMedia(PHONE_MQ).matches) return null;
   if (window.__stalakHomeAB === 'a' || window.__stalakHomeAB === 'b') return window.__stalakHomeAB;
   if (navigator.webdriver) return null;
   let v = localStorage.getItem('stalak:homeAB');
@@ -10549,7 +10550,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
    Motion: GSAP timelines, as in the HyperFrames demos (the library comes from the site, only on a phone, never with « reduce
    motion »); without it everything simply shows. ---- */
 var mobReady = false, mobState = '', mobUser, mobGsapP = null, mobListFor = null, mobSubs = [];
-const MOB = window.matchMedia ? matchMedia('(max-width:899px)') : { matches: false };
+/* (3/12, bug seen by the owner) the phone version: a narrow screen, or a phone turned sideways (a touch screen with no mouse and a
+   small height, about 850 x 390): it stays the phone version, covered by « Tourne ton téléphone ». The same as tools/phone_mq.py */
+const MOB = window.matchMedia ? matchMedia(PHONE_MQ) : { matches: false };
 function mobHome(){ return !$('#p1').hidden && $('#songBox').hidden && !S.takes.length && !S.exporting && !document.body.classList.contains('isdone'); }
 function mobGsap(){
   if (window.gsap) return Promise.resolve(window.gsap);
