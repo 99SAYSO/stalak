@@ -5847,6 +5847,12 @@ test('badges 2/12: the list and the odds are those of docs/marque/filigranes/bad
 });
 
 test('badges 2/12: POST /api/badges/drop — drawn on the server, kept for subscribers only, once per export, limited per day; /api/me gives the collection; deleted with the account', async () => {
+  // 3/12: the draw fixed in advance (a seeded sequence instead of crypto.getRandomValues), so the test gives the same result
+  // at each run (it failed once on 3/12 at 19 h 57: one more « new » badge than counted)
+  const realRandom = crypto.getRandomValues;
+  let seed = 20261202;
+  crypto.getRandomValues = (a) => { for (let i = 0; i < a.length; i++) { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; a[i] = seed; } return a; };
+  try {
   const env = makeEnv({ ...ADMIN_ENV }), db = env.DB.raw;
   // signed out: refused (the app draws by itself)
   let r = await call(env, 'POST', '/api/badges/drop', { body: { exportId: 'exp_00000001' } }); assert.equal(r.status, 401);
@@ -5918,8 +5924,11 @@ test('badges 2/12: POST /api/badges/drop — drawn on the server, kept for subsc
   assert.deepEqual(d.badges.starter, STARTER); assert.equal(d.badges.keep, true); assert.deepEqual(new Set(d.badges.owned), kept);
   // the dashboard: counted without the person
   const st = await dropStats(env);
-  assert.ok(st.d7.roll >= 100); assert.equal(st.d7.drops, st.d7.kept + st.d7.lost); assert.equal(st.d7.new, kept.size); assert.equal(st.collectors, 3);
+  assert.ok(st.d7.roll >= 100); assert.equal(st.d7.drops, st.d7.kept + st.d7.lost); assert.equal(st.collectors, 3);
   assert.equal(st.d7.claimed, waiting.length + 1);
+  // « new »: every badge entered a collection by a drop (not by a claim) — the free account, Pro since, can draw too
+  assert.equal(st.d7.new, db.prepare('SELECT COUNT(*) AS n FROM user_badges').get().n - st.d7.claimed);
+  assert.ok(kept.size >= 3 && st.d7.new >= kept.size);
   const ad = await adminCall(env, 'GET', '/api/admin/drops', { token: await accessToken() }); assert.equal(ad.status, 200); assert.equal(ad.data.collectors, 3);
   // on a branch preview (shared database): drawn, nothing written nor counted
   const before = db.prepare("SELECT COALESCE(SUM(n), 0) AS n FROM daily_counts WHERE name = 'drop_roll'").get().n;
@@ -5932,6 +5941,7 @@ test('badges 2/12: POST /api/badges/drop — drawn on the server, kept for subsc
   assert.equal(del.status, 200, JSON.stringify(del.data)); assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badges WHERE user_id = ?').get(pro.user.id).n, 0);
   // the demo card
   assert.ok(DEMO_DATA.drops && DEMO_DATA.drops.d30.drops === DEMO_DATA.drops.d30.kept + DEMO_DATA.drops.d30.lost);
+  } finally { crypto.getRandomValues = realRandom; }
 });
 
 // ---- 3/12: Spotify artist links only, short links followed, the onboarding's « Stats » line, the camera counters ----
@@ -5962,9 +5972,9 @@ test('spotify link 3/12: only an artist profile is kept (clean, without ?si=), a
     for (const x of ['evil', 'down']) { r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: 'https://spotify.link/' + x } } }); assert.equal(r.status, 400, x); }
   } finally { extraFetch = null; }
   // the onboarding's line: « tracked every week » only with the robot's key
-  assert.deepEqual((await me(env, a)).stats, { spotifyTracking: false });
+  assert.deepEqual((await me(env, a)).stats, { spotifyTracking: false, exportsWeek: 0 });
   const on = makeEnv({ APIFY_TOKEN: 'apify_api_test_0123456789' }), b = await login(on, 'splink2@example.com', 'en');
-  assert.deepEqual((await me(on, b)).stats, { spotifyTracking: true });
+  assert.deepEqual((await me(on, b)).stats, { spotifyTracking: true, exportsWeek: 0 });
   const anon = await call(env, 'GET', '/api/me'); assert.deepEqual(anon.data.stats, { spotifyTracking: false });
 });
 
@@ -5990,6 +6000,19 @@ test('écran de montage 3/12: edit_fullscreen and cut_take_pick accepted, counte
   assert.equal(L.full, 2); assert.equal(L.takePick, 1);
   r = await adminCall(env, 'GET', '/api/admin/v2?device=ios', { token });
   assert.equal(r.data.days[r.data.days.length - 1].full, null);
+});
+
+test('accueil 3/12: /api/me stats.exportsWeek = the videos exported by the account over the last 7 days (today + 6 days before)', async () => {
+  const env = makeEnv(), db = env.DB.raw, a = await login(env, 'week-a@example.com', 'en'), b = await login(env, 'week-b@example.com', 'en');
+  const day = (k) => new Date(Date.now() - k * 864e5).toISOString().slice(0, 10);
+  const add = (uid, k, name, n) => db.prepare('INSERT INTO user_day_counts (user_id, day, name, n, first_at, last_at) VALUES (?, ?, ?, ?, 0, 0)').run(uid, day(k), name, n);
+  add(a.user.id, 0, 'export_ok', 2); add(a.user.id, 6, 'export_ok', 3); add(a.user.id, 7, 'export_ok', 50);   // 7 days ago: outside
+  add(a.user.id, 1, 'export_nowm', 9); add(a.user.id, 1, 'open', 4); add(b.user.id, 0, 'export_ok', 5);       // other counters, other account
+  assert.equal((await me(env, a)).stats.exportsWeek, 5);
+  // a video finished now (signed in) counts at once
+  const r = await call(env, 'POST', '/api/event', { cookie: a.cookie, body: { name: 'export_ok' } }); assert.equal(r.status, 200);
+  assert.equal((await me(env, a)).stats.exportsWeek, 6);
+  assert.equal((await call(env, 'GET', '/api/me')).data.stats.exportsWeek, undefined);   // signed out: not given
 });
 
 // ---- runner --------------------------------------------------------------------------
