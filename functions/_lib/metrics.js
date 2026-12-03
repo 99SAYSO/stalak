@@ -26,7 +26,11 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   // son ? » (files, a video of the gallery, a message app, a voice note, the example); home_pick_none: the file chooser closed
   // with nothing picked. Nothing about the person, the song or the file.
   'home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none',
-  'home_view'];   // 2/12 (A/B test of the home screen, owner's « ok »): the home screen shown on a phone, once per visit
+  'home_view',
+  // 3/12 (App, P3): the camera of the takes, each a counter, nothing about the person nor the video. cam_open: the camera opened;
+  // cam_denied: the browser refused the camera (permission); cam_close_empty: closed without any take; take_gallery: a take
+  // imported from the gallery instead of filmed
+  'cam_open', 'cam_denied', 'cam_close_empty', 'take_gallery'];   // 2/12 (A/B test of the home screen, owner's « ok »): the home screen shown on a phone, once per visit
 // the A/B test of the phone's home screen (App draws a version per device and sends it as body.ab with home_* and step_*):
 // one counter per step and version, once per visit: ab:<step>:<a|b>. Nothing else is kept.
 export const AB = ['a', 'b'];

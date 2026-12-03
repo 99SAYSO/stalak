@@ -1005,3 +1005,8 @@ Demande : `docs/handoff/chef-stats-analyse.md`. Contrat avec App : `docs/contrat
 ## E-mails de l'essai : déclenchement (2/12, 19 h 05)
 - `GET /api/me` → `trialmail.js maybeTrialMails` : `trialMails` au plus 1 fois par heure (`cron:trialmails`), jamais sur une maquette, après la réponse.
 - Worker `workers/cloud-cleanup` (pas encore déployé au 2/12) : `TRIAL_EMAILS` et prix des essais dans son wrangler.toml ; secrets `AUTH_SECRET` (même valeur que le site), `RESEND_API_KEY`, `PADDLE_API_KEY` (facultatif) dans Workers & Pages → stalak-cloud-cleanup → Settings → Variables and Secrets.
+
+## Liens Spotify et phrase « Stats » (3/12)
+- `PUT /api/artist` : Spotify = profil d'artiste seulement (`artist.js`, rangé sans `?si=`), `spotify.link` suivi une fois (`followSpotifyShort`), sinon `400 bad_link` `reason: not_artist`.
+- `/api/me` → `stats.spotifyTracking` (= `APIFY_TOKEN` saisi) : la phrase du plan de l'accueil (`src/mobile2.js`).
+- `/api/event` : `cam_open`, `cam_denied`, `cam_close_empty`, `take_gallery` (P3).

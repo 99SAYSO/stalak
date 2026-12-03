@@ -45,7 +45,7 @@
 (function () {
   'use strict';
   var FREE = { plan: 'free', features: ['unlimited'], limits: {}, outro: false, cloudSave: false, clipMode: false, autoLyrics: false, packs: false };
-  var state = { user: null, session: null, entitlements: FREE, subscription: null };
+  var state = { user: null, session: null, entitlements: FREE, subscription: null, stats: { spotifyTracking: false } };
   // a server from before the 30/10 offer sends no features list: its Pro had everything
   var OLD_PRO = ['nowm', 'clip', 'fx', 'text', 'filters', 'lyrics', 'pack5', 'pack10', 'pack30', 'packs', 'cloud', 'human', 'nologo', 'unlimited'];
   function has(feature) {
@@ -90,7 +90,9 @@
 
   function setState(next) {
     var before = JSON.stringify(state);
-    state = { user: next.user || null, session: next.session || null, entitlements: next.entitlements || FREE, subscription: next.subscription || null };
+    state = { user: next.user || null, session: next.session || null, entitlements: next.entitlements || FREE, subscription: next.subscription || null,
+      // 3/12 (Comptes): { spotifyTracking }: the weekly Spotify figures really run (the robot's key is set)
+      stats: next.stats || (state && state.stats) || { spotifyTracking: false } };
     if (JSON.stringify(state) !== before) {
       listeners.slice().forEach(function (cb) { try { cb(state); } catch (e) { console.error(e); } });
     }

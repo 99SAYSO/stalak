@@ -876,12 +876,12 @@ test('23/11 onboarding answers on the account: closed lists, links of their own 
   r = await call(env, 'GET', '/api/artist', { cookie: a.cookie });
   assert.equal(r.data.profile, null); assert.deepEqual(r.data.listeners, []); assert.equal(r.data.listenersDue, true);
   r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { artistName: '  T-Crazy​  ', genres: ['rap', 'drill', 'jazz', 'rap'], onPlatforms: true,
-    links: { spotify: 'open.spotify.com/artist/7abc', instagram: '@t.crazy', soundcloud: '' }, listenersNow: '100_1k', postsOn: ['tiktok', 'reels'],
+    links: { spotify: 'open.spotify.com/artist/7abcdefghijklmnopqrstu?si=abc', instagram: '@t.crazy', soundcloud: '' }, listenersNow: '100_1k', postsOn: ['tiktok', 'reels'],
     blockers: ['few_views', 'hack'], listenersGoal: '10k', goals: ['song_launch'] } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   const p = r.data.profile;
   assert.equal(p.artistName, 'T-Crazy'); assert.deepEqual(p.genres, ['rap', 'drill']); assert.equal(p.onPlatforms, true);
-  assert.deepEqual(p.links, { spotify: 'https://open.spotify.com/artist/7abc', appleMusic: '', soundcloud: '', instagram: 'https://www.instagram.com/t.crazy/', tiktok: '', youtube: '' });
+  assert.deepEqual(p.links, { spotify: 'https://open.spotify.com/artist/7abcdefghijklmnopqrstu', appleMusic: '', soundcloud: '', instagram: 'https://www.instagram.com/t.crazy/', tiktok: '', youtube: '' });
   assert.equal(p.listenersNow, '100_1k'); assert.deepEqual(p.postsOn, ['tiktok', 'reels']); assert.deepEqual(p.blockers, ['few_views']);
   assert.equal(p.listenersGoal, '10k'); assert.deepEqual(p.goals, ['song_launch']); assert.ok(p.answeredAt);
   // a link of another site: refused, nothing changed
@@ -4927,7 +4927,11 @@ test('stats 24/11: GET /api/stats — signed in only; what is missing said; a fr
   assert.deepEqual(r.data.missing, ['tiktok', 'spotify']); assert.equal(r.data.spotify.state, 'no_link');
   assert.ok(r.data.summary.sentences.some((s) => s.includes('lien Spotify')) && r.data.summary.sentences.some((s) => s.includes('TikTok')));
   // a song link, not the artist profile: said
-  await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: 'https://open.spotify.com/track/' + SP_REL[0], tiktok: '@stats2' } } });
+  // 3/12: a song link is refused now (artist profile only); an older one already saved still says « not_artist_link »
+  let bad = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: 'https://open.spotify.com/track/' + SP_REL[0], tiktok: '@stats2' } } });
+  assert.equal(bad.status, 400); assert.equal(bad.data.error, 'bad_link'); assert.equal(bad.data.field, 'spotify'); assert.equal(bad.data.reason, 'not_artist');
+  await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { tiktok: '@stats2' } } });
+  env.DB.raw.prepare('UPDATE artist_profiles SET spotify_url = ? WHERE user_id = ?').run('https://open.spotify.com/trabull', a.user.id);
   r = await call(env, 'GET', '/api/stats?lang=en', { cookie: a.cookie });
   assert.deepEqual(r.data.missing, []); assert.equal(r.data.spotify.state, 'not_artist_link');
   assert.ok(r.data.summary.sentences[0].includes('artist profile'));
@@ -5676,6 +5680,52 @@ test('trial mails 2/12 (19 h 05): GET /api/me also runs the e-mails of the trial
     await me(off, b);
     assert.equal(off.DB.raw.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key = 'cron:trialmails'").get().n, 0);
   } finally { extraFetch = null; }
+});
+
+
+// ---- 3/12: Spotify artist links only, short links followed, the onboarding's « Stats » line, the camera counters ----
+test('spotify link 3/12: only an artist profile is kept (clean, without ?si=), a spotify.link is followed once, else refused; /api/me says if the weekly figures run', async () => {
+  const env = makeEnv({}), a = await login(env, 'splink@example.com', 'en');
+  const ID = '16DsE2FfUtuGnIBXcBjKuU';
+  for (const [v, ok] of [['https://open.spotify.com/trabull', false], ['https://open.spotify.com/album/' + ID, false], ['https://open.spotify.com/user/abc', false],
+    ['https://open.spotify.com/intl-fr/artist/' + ID + '?si=tM&utm_source=copy-link', true], ['open.spotify.com/artist/' + ID, true]]) {
+    const r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: v } } });
+    if (ok) { assert.equal(r.status, 200, v); assert.equal(r.data.profile.links.spotify, 'https://open.spotify.com/artist/' + ID); }
+    else { assert.equal(r.status, 400, v); assert.equal(r.data.reason, 'not_artist'); }
+  }
+  // a short link: one request to spotify.link, its Location used; a Location elsewhere, or no answer: refused
+  const seen = [];
+  extraFetch = async (url, init) => {
+    if (String(url).startsWith('https://spotify.link/')) {
+      seen.push([url, init && init.redirect]);
+      if (url.endsWith('/good')) return new Response(null, { status: 302, headers: { Location: 'https://open.spotify.com/artist/' + ID + '?si=1' } });
+      if (url.endsWith('/evil')) return new Response(null, { status: 302, headers: { Location: 'https://evil.example/artist/' + ID } });
+      throw new Error('down');
+    }
+    return null;
+  };
+  try {
+    let r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: 'https://spotify.link/good' } } });
+    assert.equal(r.status, 200); assert.equal(r.data.profile.links.spotify, 'https://open.spotify.com/artist/' + ID);
+    assert.deepEqual(seen[0], ['https://spotify.link/good', 'manual']);
+    for (const x of ['evil', 'down']) { r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: 'https://spotify.link/' + x } } }); assert.equal(r.status, 400, x); }
+  } finally { extraFetch = null; }
+  // the onboarding's line: « tracked every week » only with the robot's key
+  assert.deepEqual((await me(env, a)).stats, { spotifyTracking: false });
+  const on = makeEnv({ APIFY_TOKEN: 'apify_api_test_0123456789' }), b = await login(on, 'splink2@example.com', 'en');
+  assert.deepEqual((await me(on, b)).stats, { spotifyTracking: true });
+  const anon = await call(env, 'GET', '/api/me'); assert.deepEqual(anon.data.stats, { spotifyTracking: false });
+});
+
+test('camera counters 3/12 (App, P3): cam_open, cam_denied, cam_close_empty, take_gallery are counted; an unknown name is not', async () => {
+  const env = makeEnv({});
+  for (const n of ['cam_open', 'cam_denied', 'cam_close_empty', 'take_gallery', 'cam_unknown']) {
+    const r = await call(env, 'POST', '/api/event', { body: { name: n, vid: 'v_cam_' + n } });
+    assert.ok(n === 'cam_unknown' ? r.status === 400 : (r.status === 200 || r.status === 204), n + ' ' + r.status);
+  }
+  const names = env.DB.raw.prepare("SELECT name FROM daily_counts WHERE name LIKE 'ev_cam%' OR name LIKE 'ev_take%' OR name LIKE 'cam%' OR name LIKE 'take%'").all().map((x) => x.name);
+  for (const n of ['cam_open', 'cam_denied', 'cam_close_empty', 'take_gallery']) assert.ok(names.some((x) => x.endsWith(n)), n + ' in ' + names);
+  assert.ok(!names.some((x) => x.includes('cam_unknown')));
 });
 
 // ---- runner --------------------------------------------------------------------------

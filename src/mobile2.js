@@ -42,7 +42,7 @@ fr: {
   'ob.plan': 'Ton plan est prêt, {name} !', 'ob.planN': 'Ton plan est prêt !',
   'ob.pl.who': '{genres}, sur {posts}', 'ob.pl.whoG': '{genres}', 'ob.pl.whoP': 'Sur {posts}', 'ob.pl.path': 'De {from} à {to} auditeurs par mois', 'ob.pl.to': 'Objectif : {to} auditeurs par mois',
   'ob.f.lt100': 'moins de 100', 'ob.f.100_1k': '100-1 000', 'ob.f.1k_10k': '1 000-10 000', 'ob.f.gt10k': 'plus de 10 000',
-  'ob.pl.week': '3 vidéos par semaine, coupées sur le rythme', 'ob.pl.stats': 'Tes auditeurs suivis chaque semaine dans « Stats »', 'ob.pl.first': 'Ta 1re vidéo en 1 minute',
+  'ob.pl.week': '3 vidéos par semaine, coupées sur le rythme', 'ob.pl.stats': 'Tes auditeurs suivis chaque semaine dans « Stats »', 'ob.pl.stats0': 'Tes auditeurs notés chaque semaine dans « Stats »', 'ob.badsp': 'Colle le lien de ton profil d’artiste Spotify (open.spotify.com/artist/…).', 'ob.pl.first': 'Ta 1re vidéo en 1 minute',
   'and': ' et '
 },
 en: {
@@ -70,7 +70,7 @@ en: {
   'ob.plan': 'Your plan is ready, {name}!', 'ob.planN': 'Your plan is ready!',
   'ob.pl.who': '{genres}, on {posts}', 'ob.pl.whoG': '{genres}', 'ob.pl.whoP': 'On {posts}', 'ob.pl.path': 'From {from} to {to} monthly listeners', 'ob.pl.to': 'Goal: {to} monthly listeners',
   'ob.f.lt100': 'under 100', 'ob.f.100_1k': '100-1,000', 'ob.f.1k_10k': '1,000-10,000', 'ob.f.gt10k': 'over 10,000',
-  'ob.pl.week': '3 videos a week, cut to the beat', 'ob.pl.stats': 'Your listeners tracked every week in “Stats”', 'ob.pl.first': 'Your 1st video in 1 minute',
+  'ob.pl.week': '3 videos a week, cut to the beat', 'ob.pl.stats': 'Your listeners tracked every week in “Stats”', 'ob.pl.stats0': 'Your listeners logged every week in “Stats”', 'ob.badsp': 'Paste the link of your Spotify artist profile (open.spotify.com/artist/…).', 'ob.pl.first': 'Your 1st video in 1 minute',
   'and': ' and '
 } };
 function t(k, v){ var s = (TX[M.lang()] || TX.en)[k]; if (s == null) s = TX.en[k] || k; if (v) for (var n in v) s = s.split('{' + n + '}').join(v[n]); return s; }
@@ -414,7 +414,10 @@ function linkOk(kind, v){
   if (kind === 'instagram' && /^@?[A-Za-z0-9._]{1,30}$/.test(v)) return true;
   if ((kind === 'tiktok' || kind === 'youtube') && /^@[A-Za-z0-9._-]{1,40}$/.test(v)) return true;
   if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
-  try { var u = new URL(v); return l[5].indexOf(u.hostname.toLowerCase()) >= 0 && !u.username && !u.password; } catch(e){ return false; }
+  try { var u = new URL(v), h = u.hostname.toLowerCase(); if (l[5].indexOf(h) < 0 || u.username || u.password) return false;
+    // 3/12 (Comptes): Spotify = the artist profile only (open.spotify.com/artist/…), or a spotify.link short link the server follows
+    if (kind === 'spotify' && h === 'open.spotify.com') return /^\/(intl-[a-z]{2}(-[a-z]{2})?\/)?artist\/[A-Za-z0-9]{22}(\/|$)/.test(u.pathname);
+    return true; } catch(e){ return false; }
 }
 function obState(){ try { return JSON.parse(store.get(OB_KEY) || 'null'); } catch(e){ return null; } }
 function obSave(st){ store.set(OB_KEY, JSON.stringify(st)); obSend(); }
@@ -465,7 +468,9 @@ function obPlan(a){
   var g = labels('genres', a.genres), p = labels('postsOn', a.postsOn), go = labels('goals', a.goals), P = [], now = labels('listenersNow', [a.listenersNow])[0], to = labels('listenersGoal', [a.listenersGoal])[0];
   if (g.length && p.length) P.push(t('ob.pl.who', { genres: list(low(g)), posts: list(p) })); else if (g.length) P.push(t('ob.pl.whoG', { genres: list(low(g)) })); else if (p.length) P.push(t('ob.pl.whoP', { posts: list(p) }));
   if (a.listenersGoal && a.listenersNow) P.push(t('ob.pl.path', { from: t('ob.f.' + a.listenersNow), to: to })); else if (a.listenersGoal) P.push(t('ob.pl.to', { to: to }));
-  P.push(t('ob.pl.week')); P.push(t('ob.pl.stats'));
+  // 3/12 (Comptes): « suivis chaque semaine » only when the weekly Spotify figures really run; otherwise what « Stats » does now
+  var sp = M.acct && M.acct.state && M.acct.state.stats && M.acct.state.stats.spotifyTracking;
+  P.push(t('ob.pl.week')); P.push(t(sp ? 'ob.pl.stats' : 'ob.pl.stats0'));
   P.push(t('ob.pl.first')); return P; }
 
 function obOpen(opts){
@@ -539,7 +544,7 @@ function obOpen(opts){
   function linksCheck(){
     var first = null;
     $$('.ob-in[data-l]', box).forEach(function(w){ var k = w.dataset.l, v = a.links[k], wrong = !linkOk(k, v), need = !v && linkNeed(k, a), bad = wrong || need, m = $('.ob-bad', w), l = LINKS.filter(function(x){ return x[0] === k; })[0];
-      w.classList.toggle('bad', bad); m.hidden = !bad; m.textContent = wrong ? t('ob.badlink', { site: l[1] }) : need ? t('ob.needOne', { site: l[1] }) : ''; if (bad && !first) first = w; });
+      w.classList.toggle('bad', bad); m.hidden = !bad; m.textContent = wrong ? (k === 'spotify' ? t('ob.badsp') : t('ob.badlink', { site: l[1] })) : need ? t('ob.needOne', { site: l[1] }) : ''; if (bad && !first) first = w; });
     if (first){ try { $('input', first).focus(); } catch(e){} }
     return !first;
   }
