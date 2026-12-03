@@ -4,6 +4,7 @@
 > Dernière mise à jour : 30/10/2026 à 21 h (offre hybride fusionnée et en ligne : App, Comptes, Juridique, Marketing ; migration 0008 appliquée).
 
 ## Décisions récentes du propriétaire
+- 03/12 5 h 10 — **Décisions du propriétaire** : (1) règle des prises : **2 prises minimum partout, mode Clip compris** ; (2) ordre de mise en ligne demain : vérification Android à 11 h → badges (v7) → puis `app/prises-export`, `compte/spotify-lien` et `app/connexion-vivante` ; (3) le propriétaire regarde la maquette du tableau de bord v2.
 - 03/12 5 h — **Décisions du propriétaire (partenariats Discord)** : 30 % pendant 12 mois pour l'owner (35 % dès 10 abonnés, 40 % dès 25) ; pour les membres, −35 % le premier mois ; pas de badge du serveur pour l'instant. Choix des 5 premiers serveurs en discussion. Rien à transmettre aux agents pour l'instant (« après »).
 - 03/12 4 h 45 — **Idée du propriétaire, plan du Chef (pas encore transmis aux agents)** : partenariats avec les serveurs Discord rap underground US (owners payés à la commission). Plan : https://claude.ai/artifact/63SQKStfpP75G3MjNLUWNc (deal, serveurs, messages, suivi, calendrier). En attente de la validation du propriétaire.
 - 03/12 4 h 10 — **Décision du propriétaire** : l'essai Pro reste à **7 jours** (pas 3). On juge le taux essai → payant après environ 20 essais terminés ; s'il est faible, test A/B 3 j contre 7 j.
