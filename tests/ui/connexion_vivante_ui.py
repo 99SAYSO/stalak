@@ -23,9 +23,9 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1].rstrip('/')
 SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
 results = []
-T = {'fr': {'up': 'Crée ton compte, c’est gratuit', 'in': 'Content de te revoir', 'w': ['7 jours de Pro offerts pour essayer', 'Un badge drop ? 24 h pour le garder', 'Ton profil d’artiste sur tous tes appareils'],
+T = {'fr': {'up': 'Crée ton compte, c’est gratuit', 'in': 'Content de te revoir', 'w': ['Des vidéos sans limite, même en gratuit', 'Un badge drop ? 24 h pour le garder', 'Ton profil d’artiste sur tous tes appareils'],
             'listen': 'Je t’écoute…', 'at': 'Il manque le @', 'ok': 'Parfait !', 'go': 'C’est parti !'},
-     'en': {'up': 'Sign up, it’s free', 'in': 'Good to see you again', 'w': ['Try Pro free for 7 days', 'Dropped a badge? 24 h to keep it', 'Your artist profile on every device'],
+     'en': {'up': 'Sign up, it’s free', 'in': 'Good to see you again', 'w': ['Unlimited videos, even on free', 'Dropped a badge? 24 h to keep it', 'Your artist profile on every device'],
             'listen': 'I’m listening…', 'at': 'The @ is missing', 'ok': 'Perfect!', 'go': 'Let’s go!'}}
 BD = "() => [...document.querySelectorAll('.lg-bd')].map(b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, +getComputedStyle(b).zIndex, +getComputedStyle(b).opacity]; })"
 

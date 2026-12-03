@@ -18,7 +18,7 @@ Démo validée par le propriétaire (« ok », 2/12 18 h 36) : `docs/audit/maque
 
 ## Décisions du propriétaire (2/12, 21 h 05)
 - **Titre** : « Crée ton compte, c'est gratuit » / « Sign up, it's free ».
-- **Les 3 lignes** (vraies pour un compte gratuit, vérifiées dans le code) : « 7 jours de Pro offerts pour essayer » / « Try Pro free for 7 days » ; « Un badge drop ? 24 h pour le garder » / « Dropped a badge? 24 h to keep it » ; « Ton profil d'artiste sur tous tes appareils » / « Your artist profile on every device ». Icônes : étoile, horloge, téléphone.
+- **Les 3 lignes** (vraies pour un compte gratuit, vérifiées dans le code) : « Des vidéos sans limite, même en gratuit » / « Unlimited videos, even on free » (3/12 : remplace la phrase de l'essai, retirée par le propriétaire pour éviter les mentions carte / prix / annulation ; aucune limite de nombre d'exports en gratuit dans le code) ; « Un badge drop ? 24 h pour le garder » / « Dropped a badge? 24 h to keep it » ; « Ton profil d'artiste sur tous tes appareils » / « Your artist profile on every device ». Icônes : infini, horloge, téléphone.
 - L'ancienne ligne « Tes auditeurs Spotify suivis chaque semaine » a été écartée : **le suivi Spotify n'a jamais tourné** (aucun relevé dans `spotify_snapshots`, `spotify_releases`, `spotify_sync`). À Comptes de regarder. Le plan de l'onboarding dit encore « Tes auditeurs suivis chaque semaine dans « Stats » » : faux tant que le suivi ne tourne pas.
 
 ## 4 points à connaître avant la mise en ligne
