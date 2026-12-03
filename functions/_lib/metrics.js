@@ -30,7 +30,9 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   'home_view',   // 2/12 (A/B test of the home screen, owner's « ok »): the home screen shown on a phone, once per visit
   // 3/12 (owner's « ok », P3): the takes step, once per visit, while one's own song is loaded: the camera opened, refused or
   // impossible, closed with no take at all, a take imported from the phone
-  'take_cam_open', 'take_cam_denied', 'take_cam_none', 'take_import'];
+  'take_cam_open', 'take_cam_denied', 'take_cam_none', 'take_import',
+  // 3/12 (App, écran de montage): plein écran ouvert, prise changée depuis les vignettes (une fois par page côté app)
+  'edit_fullscreen', 'cut_take_pick'];
 export const TAKE_STEPS = ['take_cam_open', 'take_cam_denied', 'take_cam_none', 'take_import'];
 // the A/B test of the phone's home screen (App draws a version per device and sends it as body.ab with home_* and step_*):
 // one counter per step and version, once per visit: ab:<step>:<a|b>. Nothing else is kept.

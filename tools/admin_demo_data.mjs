@@ -95,6 +95,11 @@ out.steps = {};
 for (const d of [7, 30]) for (const dev of ['all', 'ios', 'android', 'desktop']) out.steps[d + ':' + dev] = await stepsStats(env, d, dev, now);
 out.heard = await heardStats(env, now);
 for (const [k, d] of [['7', 7], ['30', 30], ['90', 90], ['all', 45]]) out.stats[k] = scrub(await stats(env, d, now));
+// « Écran de montage » (3/12): plein écran et prises changées, depuis 2 jours
+{
+  const b = env.DB.raw.prepare('INSERT INTO daily_counts (day, name, n) VALUES (?, ?, ?) ON CONFLICT(day, name) DO UPDATE SET n = n + excluded.n');
+  for (let k = 0; k < 2; k++) { const d = new Date(now - k * 864e5).toISOString().slice(0, 10); b.run(d, 'ev_edit_fullscreen', 31 - k * 9); b.run(d, 'ev_cut_take_pick', 17 - k * 5); }
+}
 // « Tableau de bord v2 » (3/12): the steps of the made-up visits (each visit goes a bit further or stops, the same at each run),
 // the page versions and the A/B counters, then the real code (dash2.js) for each period of the page
 {
