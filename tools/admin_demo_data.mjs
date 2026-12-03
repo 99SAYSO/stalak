@@ -16,6 +16,8 @@ import { stepsStats } from '../functions/_lib/activation.js';
 import { heardStats } from '../functions/_lib/heard.js';
 import { cancelStats } from '../functions/_lib/trialmail.js';
 import { seedCancels } from '../tests/fixtures/cancels-seed.mjs';
+import { dropStats } from '../functions/_lib/badges.js';
+import { seedDrops } from '../tests/fixtures/drops-seed.mjs';
 import { ga4Report, ga4Live } from '../functions/_lib/ga4.js';
 import { clarityDaily, clarityView } from '../functions/_lib/clarity.js';
 import { fakeAnalyticsFetch } from '../tests/fixtures/analytics-fake.mjs';
@@ -84,6 +86,9 @@ out.trials = await trialStats({ ...env, PADDLE_ENV: 'production' }, now);
 // « Pourquoi ils annulent » (2/12): made-up cancels and answers (tests/fixtures/cancels-seed.mjs), the real code, shown « on »
 seedCancels(env.DB.raw, now, 'production');
 out.cancels = await cancelStats({ ...env, PADDLE_ENV: 'production', TRIAL_EMAILS: '1' }, now);
+// « Drops de badges » (2/12): made-up drops (tests/fixtures/drops-seed.mjs), the real code
+seedDrops(env.DB.raw, now);
+out.drops = await dropStats(env, now);
 // « Du son au wow » and « Comment ils nous ont connus » (26/11): made-up steps and answers, the real code
 seedActivation(env.DB.raw, now);
 out.steps = {};

@@ -45,7 +45,7 @@
 (function () {
   'use strict';
   var FREE = { plan: 'free', features: ['unlimited'], limits: {}, outro: false, cloudSave: false, clipMode: false, autoLyrics: false, packs: false };
-  var state = { user: null, session: null, entitlements: FREE, subscription: null };
+  var state = { user: null, session: null, entitlements: FREE, subscription: null, badges: { starter: [], owned: [], keep: false, pending: [] } };
   // a server from before the 30/10 offer sends no features list: its Pro had everything
   var OLD_PRO = ['nowm', 'clip', 'fx', 'text', 'filters', 'lyrics', 'pack5', 'pack10', 'pack30', 'packs', 'cloud', 'human', 'nologo', 'unlimited'];
   function has(feature) {
@@ -90,7 +90,9 @@
 
   function setState(next) {
     var before = JSON.stringify(state);
-    state = { user: next.user || null, session: next.session || null, entitlements: next.entitlements || FREE, subscription: next.subscription || null };
+    state = { user: next.user || null, session: next.session || null, entitlements: next.entitlements || FREE, subscription: next.subscription || null,
+      // 2/12 (Comptes): the badge collection, { starter: [ids], owned: [ids], keep: bool }; signed out: nothing
+      badges: next.badges || { starter: [], owned: [], keep: false, pending: [] } };
     if (JSON.stringify(state) !== before) {
       listeners.slice().forEach(function (cb) { try { cb(state); } catch (e) { console.error(e); } });
     }
@@ -584,6 +586,23 @@
     saveArtist: function (answers) { return api('PUT', 'artist', answers || {}); },
     saveListeners: function (n, week) { var b = { listeners: n }; if (week) b.week = week; return api('PUT', 'artist/listeners', b); },
     event: event, setSource: setSource,
+    // 2/12 (Comptes, functions/_lib/badges.js): after a successful export, signed in: the server draws the drop.
+    // exportId: a random id made once per export (8 to 64 letters, digits, - or _). Answer: { drop: null | { id, rarity,
+    // isNew, kept, pendingUntil? }, keep, repeat?, limited?, preview? }. Free: pendingUntil = the badge waits until then. Signed out: not called (the app draws by itself, nothing kept).
+    dropBadge: function (exportId) {
+      return api('POST', 'badges/drop', { exportId: exportId }).then(function (d) {
+        var b = state.badges, nb = null;
+        if (d && d.drop && d.drop.kept && b.owned.indexOf(d.drop.id) < 0) nb = Object.assign({}, b, { owned: b.owned.concat(d.drop.id) });
+        // (owner, 2/12 9 h 10) free: the badge waits 24 h (pendingUntil); taken if Pro or Creator Plus is bought in time
+        if (d && d.drop && !d.drop.kept && d.drop.pendingUntil)
+          nb = Object.assign({}, b, { pending: (b.pending || []).filter(function (p) { return p.id !== d.drop.id; }).concat({ id: d.drop.id, until: d.drop.pendingUntil }) });
+        if (nb) {
+          state = Object.assign({}, state, { badges: nb });
+          listeners.slice().forEach(function (cb) { try { cb(state); } catch (e) { console.error(e); } });
+        }
+        return d;
+      });
+    },
     portal: function () { try { sessionStorage.setItem(WHY_FLAG, String(Date.now())); } catch (e) {} return api('POST', 'paddle/portal'); },
     // a subscriber moves to another plan (same subscription, the difference billed now): then wait for the webhook
     changePlan: function (plan, interval, preview) {

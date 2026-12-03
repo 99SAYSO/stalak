@@ -1005,3 +1005,7 @@ Demande : `docs/handoff/chef-stats-analyse.md`. Contrat avec App : `docs/contrat
 ## E-mails de l'essai : déclenchement (2/12, 19 h 05)
 - `GET /api/me` → `trialmail.js maybeTrialMails` : `trialMails` au plus 1 fois par heure (`cron:trialmails`), jamais sur une maquette, après la réponse.
 - Worker `workers/cloud-cleanup` (pas encore déployé au 2/12) : `TRIAL_EMAILS` et prix des essais dans son wrangler.toml ; secrets `AUTH_SECRET` (même valeur que le site), `RESEND_API_KEY`, `PADDLE_API_KEY` (facultatif) dans Workers & Pages → stalak-cloud-cleanup → Settings → Variables and Secrets.
+## Badges à collectionner (2/12)
+- `functions/_lib/badges.js`, migration **0028** (`user_badges`). Liste = `docs/marque/filigranes/badges.json` (test).
+- `POST /api/badges/drop {exportId}` (connecté) : tirage sur le serveur (`crypto`), 1 par export, 1 / 15 s, 30 / jour / compte. Abonné → `user_badges` ; gratuit → `user_badge_pending` 24 h (`pendingUntil`), récupéré par `claimPending` au premier paiement (webhook, `/api/me` ; pendant un essai : attente prolongée jusqu'à la fin), effacé par `purgePending` (retention.js) ; maquette → tiré, rien écrit. Compteur `drop_claimed`. Compteurs `daily_counts` `drop_roll`, `drop_<rareté>`, `drop_kept`, `drop_lost`, `drop_new`.
+- `/api/me` → `badges {starter, owned, keep}`. `src/account.js` → `dropBadge(exportId)`. Tableau de bord : `GET /api/admin/drops`, carte « Drops de badges ».
