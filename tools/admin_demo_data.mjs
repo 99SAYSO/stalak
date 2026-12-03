@@ -16,6 +16,8 @@ import { stepsStats } from '../functions/_lib/activation.js';
 import { heardStats } from '../functions/_lib/heard.js';
 import { cancelStats } from '../functions/_lib/trialmail.js';
 import { seedCancels } from '../tests/fixtures/cancels-seed.mjs';
+import { dropStats } from '../functions/_lib/badges.js';
+import { seedDrops } from '../tests/fixtures/drops-seed.mjs';
 import { ga4Report, ga4Live } from '../functions/_lib/ga4.js';
 import { clarityDaily, clarityView } from '../functions/_lib/clarity.js';
 import { fakeAnalyticsFetch } from '../tests/fixtures/analytics-fake.mjs';
@@ -85,12 +87,20 @@ out.trials = await trialStats({ ...env, PADDLE_ENV: 'production' }, now);
 // « Pourquoi ils annulent » (2/12): made-up cancels and answers (tests/fixtures/cancels-seed.mjs), the real code, shown « on »
 seedCancels(env.DB.raw, now, 'production');
 out.cancels = await cancelStats({ ...env, PADDLE_ENV: 'production', TRIAL_EMAILS: '1' }, now);
+// « Drops de badges » (2/12): made-up drops (tests/fixtures/drops-seed.mjs), the real code
+seedDrops(env.DB.raw, now);
+out.drops = await dropStats(env, now);
 // « Du son au wow » and « Comment ils nous ont connus » (26/11): made-up steps and answers, the real code
 seedActivation(env.DB.raw, now);
 out.steps = {};
 for (const d of [7, 30]) for (const dev of ['all', 'ios', 'android', 'desktop']) out.steps[d + ':' + dev] = await stepsStats(env, d, dev, now);
 out.heard = await heardStats(env, now);
 for (const [k, d] of [['7', 7], ['30', 30], ['90', 90], ['all', 45]]) out.stats[k] = scrub(await stats(env, d, now));
+// « Écran de montage » (3/12): plein écran et prises changées, depuis 2 jours
+{
+  const b = env.DB.raw.prepare('INSERT INTO daily_counts (day, name, n) VALUES (?, ?, ?) ON CONFLICT(day, name) DO UPDATE SET n = n + excluded.n');
+  for (let k = 0; k < 2; k++) { const d = new Date(now - k * 864e5).toISOString().slice(0, 10); b.run(d, 'ev_edit_fullscreen', 31 - k * 9); b.run(d, 'ev_cut_take_pick', 17 - k * 5); }
+}
 // « Tableau de bord v2 » (3/12): the steps of the made-up visits (each visit goes a bit further or stops, the same at each run),
 // the page versions and the A/B counters, then the real code (dash2.js) for each period of the page
 {

@@ -13,6 +13,7 @@ import { purgeOldTrialMarks } from './trial.js';
 import { cleanup } from './ratelimit.js';
 import { purgeOptins } from './optin.js';
 import { purgeWhyTexts } from './trialmail.js';
+import { purgePending } from './badges.js';
 
 export const LYRICS_USAGE_KEEP_DAYS = 90;
 
@@ -35,5 +36,7 @@ export async function dailyRetention(env, now = Date.now()) {
   await env.DB.prepare('DELETE FROM wow_times WHERE day < ?1').bind(d90).run().catch(() => null);
   // 2/12: the optional short texts of « Pourquoi tu arrêtes ? » (cancel_texts, no link to an account) after 90 days
   out.whyTexts = await purgeWhyTexts(env, now).catch(() => null);
+  // 2/12: the badges dropped while free and not taken within 24 h (badges.js)
+  out.badgesPending = await purgePending(env, now).catch(() => null);
   return out;
 }

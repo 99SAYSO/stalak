@@ -521,6 +521,14 @@ __DEMO_BANNER__<header class="top"><div class="in">
       <h3 data-mt>Ce qu’ils ont écrit (30 j)</h3>
       <ul class="cxtexts" id="cxTexts"></ul>
     </div>
+    <div class="card hq" id="drCard" data-mt>
+      <div class="hbest"><span>🎲 Drops de badges</span><span class="sp"></span><button class="q" type="button" aria-expanded="false" aria-label="Explication">?</button></div>
+      <p class="he">À chaque export réussi d’un compte connecté, le serveur tire le drop : 1 chance sur 3 qu’un badge tombe, puis Commun 65 %, Rare 25 %, Épique 8 %, Légendaire 2 %. Un abonné le garde dans sa collection ; un compte gratuit le voit sur sa vidéo, et le garde s’il passe Pro ou Creator Plus dans les 24 h. Comptés sans la personne. Sans compte, l’app tire elle-même et rien n’est compté ici.</p>
+      <div class="row hctl"><div class="seg" role="group" aria-label="Période" id="drPer"><button type="button" data-d="7" aria-pressed="false">7 j</button><button type="button" data-d="30" aria-pressed="true">30 j</button></div><span class="note" id="drSum" role="status"></span></div>
+      <div class="tk3" id="drK"></div>
+      <h3 data-mt>Qui a quoi</h3>
+      <div class="srcwrap"><table class="srct" id="drTable"><thead><tr><th scope="col">Badge</th><th scope="col">Rareté</th><th scope="col">Comptes qui l’ont</th></tr></thead><tbody></tbody></table></div>
+    </div>
     <div class="card hq" id="tmCard" data-mt>
       <div class="hbest"><span>✉️ E-mails de l’essai</span><span class="sp"></span><button class="q" type="button" aria-expanded="false" aria-label="Explication">?</button></div>
       <p class="he">Aperçu des e-mails avec des données inventées : rien n’est envoyé. Bienvenue (au début de l’essai, une fois), 3e jour (seulement sans vidéo sans filigrane), « Pourquoi tu arrêtes ? » (après une annulation), et le rappel avant le prélèvement (prêt mais éteint, à décider avec Juridique). Ils partent seulement quand TRIAL_EMAILS = "1" dans wrangler.toml.</p>
@@ -804,7 +812,7 @@ __DEMO_BANNER__<header class="top"><div class="in">
     if (name === 'home') home();
     if (name === 'signups' && !S.signupsLoaded) signups();
     if (name === 'hours') hours();
-    if (name === 'funnel') { vpp(); abLoad(); ptLoad(); trLoad(); cxLoad(); tmShow(); stLoad(); }
+    if (name === 'funnel') { vpp(); abLoad(); ptLoad(); trLoad(); cxLoad(); drLoad(); tmShow(); stLoad(); }
     if (name === 'users') { langLoad(); hdLoad(); }
     if (name === 'analytics') analytics();
     if (name === 'users') globeStart(); else globeStop();
@@ -1313,6 +1321,25 @@ __DEMO_BANNER__<header class="top"><div class="in">
   }
   function cxLoad() { api('GET', 'cancels').then(function (d) { CXD = d; cxRender(); }).catch(function (e) { set('#cxSum', 'Impossible de charger : ' + e.message); }); }
   $('#cxPer').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.cxDays = b.dataset.d; if (CXD) cxRender(); });
+  // ---- 2/12: « Drops de badges » (badges.js) ----
+  S.drDays = '30'; var DRD = null;
+  var DR_NAME = { lunettes: 'Lunettes', peace: 'Peace', choque: 'Choqué', micro: 'Micro', grillz: 'Grillz de glace', vener: 'Vénère', chaine: 'Chaîne de glace', couronne: 'Couronne de glace' };
+  var DR_RAR = { lunettes: 'Commun', peace: 'Commun', choque: 'Commun', micro: 'Commun', grillz: 'Rare', vener: 'Rare', chaine: 'Épique', couronne: 'Légendaire' };
+  function drRender() {
+    var p = DRD['d' + S.drDays]; if (!p) return;
+    $$('#drPer button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.d === S.drDays ? 'true' : 'false'); });
+    set('#drSum', pl(p.roll, 'tirage') + ' · ' + pl(p.drops, 'badge') + ' tombé' + (p.drops > 1 ? 's' : '') + ' sur ' + p.days + ' jours');
+    var k = $('#drK'); k.textContent = '';
+    k.append(trK('Badges tombés', nf.format(p.drops), [p.roll ? pc(Math.round(p.drops * 1000 / p.roll) / 10) + ' des tirages (attendu : 33 %)' : 'Aucun tirage sur la période.'], !p.roll));
+    k.append(trK('Par rareté', nf.format(p.commun) + ' · ' + nf.format(p.rare) + ' · ' + nf.format(p.epique) + ' · ' + nf.format(p.legendaire), ['Commun · Rare · Épique · Légendaire'], !p.drops));
+    k.append(trK('Gardés / perdus', nf.format(p.kept) + ' / ' + nf.format(p.lost), ['gardés par des abonnés (dont ' + nf.format(p.new) + ' nouveaux) / tombés chez des gratuits', DRD.collectors + ' compte' + (DRD.collectors > 1 ? 's' : '') + ' avec une collection'], !p.drops));
+    k.append(trK('Récupérés en passant Pro', nf.format(p.claimed), [p.lost ? pc(Math.round(p.claimed * 1000 / p.lost) / 10) + ' des badges tombés chez des gratuits (24 h pour passer Pro)' : 'Aucun badge tombé chez un gratuit.', nf.format(DRD.waiting) + ' en attente en ce moment'], !p.lost));
+    var tb = $('#drTable tbody'); tb.textContent = '';
+    DRD.byBadge.forEach(function (r) { var tr = el('tr'); tr.append(el('td', null, DR_NAME[r.id] || r.id), el('td', null, DR_RAR[r.id] || ''), el('td', null, nf.format(r.owners))); tb.append(tr); });
+    if (!DRD.byBadge.length) { var e0 = el('tr'), z = el('td', null, 'Personne n’a encore gagné de badge.'); z.colSpan = 3; e0.append(z); tb.append(e0); }
+  }
+  function drLoad() { api('GET', 'drops').then(function (d) { DRD = d; drRender(); }).catch(function (e) { set('#drSum', 'Impossible de charger : ' + e.message); }); }
+  $('#drPer').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.drDays = b.dataset.d; if (DRD) drRender(); });
   S.tmLang = 'en';
   function tmShow() {
     $$('#tmLang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === S.tmLang ? 'true' : 'false'); });
@@ -1963,6 +1990,7 @@ const DEMO_JS = String.raw`var DD = __DEMO_DATA__, DS = { avail: false, tickets:
     else if (p === 'paid-tests') r = DD.paidTests;
     else if (p === 'trials') r = DD.trials;
     else if (p === 'cancels') r = DD.cancels;
+    else if (p === 'drops') r = DD.drops;
     else if (p === 'steps') r = DD.steps[(q.get('days') || '7') + ':' + (q.get('device') || 'all')] || DD.steps['7:all'];
     else if (p === 'heard') r = DD.heard;
     else if (p === 'analytics/live') r = DD.analyticsLive;

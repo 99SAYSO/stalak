@@ -15,8 +15,9 @@ const DAY = 864e5, MAX_DAYS = 120;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const STEP_KEYS = { home_view: 'home', home_song: 'song', step_song: 'loaded', step_take1: 'ed', step_take3: 'take3', step_preview: 'wow',
   step_export_start: 'exl', step_export_ok: 'ok' };
-const COUNT_KEYS = { ev_plans_open: 'plans', ev_checkout_open: 'checkout', ev_export_start: 'exStart', ev_export_ok: 'exOk', ev_export_fail: 'exFail' };
-const COUNT_FILTERED = new Set(['plans', 'checkout', 'exStart', 'exOk', 'exFail']);   // counters without a visit: null with a filter
+const COUNT_KEYS = { ev_plans_open: 'plans', ev_checkout_open: 'checkout', ev_export_start: 'exStart', ev_export_ok: 'exOk', ev_export_fail: 'exFail',
+  ev_edit_fullscreen: 'full', ev_cut_take_pick: 'takePick' };   // 3/12: the editing screen (App)
+const COUNT_FILTERED = new Set(['plans', 'checkout', 'exStart', 'exOk', 'exFail', 'full', 'takePick']);   // counters without a visit: null with a filter
 
 // the version of a day, in SQL (constants only, from RELEASES): for the visits without av
 const VER_SQL = (col) => 'CASE ' + RELEASES.filter((x) => x.d).slice().reverse().map((x) => `WHEN ${col} >= '${x.d}' THEN '${x.v}'`).join(' ') + ` ELSE '${RELEASES[0].v}' END`;
@@ -74,7 +75,7 @@ export async function dash2(env, f, now = Date.now()) {
     q(`SELECT v.day AS d, COUNT(*) AS vis, SUM(v.came_back = 1) AS back FROM visits v WHERE v.day >= ?1${W.sql} GROUP BY v.day`, first, ...W.b),
     q(`SELECT s.day AS d, s.step, COUNT(*) AS n FROM step_visits s ${join} WHERE s.day >= ?1${W.sql} GROUP BY s.day, s.step`, first, ...W.b),
     q(`SELECT c.day AS d, SUM(c.n) AS n, COUNT(*) AS people FROM video_counts c ${joinC} WHERE c.day >= ?1 AND c.name = 'export_ok'${W.sql} GROUP BY c.day`, first, ...W.b),
-    q(`SELECT day AS d, name, n FROM daily_counts WHERE day >= ?1 AND (name IN ('ev_plans_open', 'ev_checkout_open', 'ev_export_start', 'ev_export_ok', 'ev_export_fail')
+    q(`SELECT day AS d, name, n FROM daily_counts WHERE day >= ?1 AND (name IN ('ev_plans_open', 'ev_checkout_open', 'ev_export_start', 'ev_export_ok', 'ev_export_fail', 'ev_edit_fullscreen', 'ev_cut_take_pick')
          OR name LIKE 'av:%' OR name LIKE 'ab:%')`, first),
     q("SELECT date(created_at / 1000, 'unixepoch') AS d, COUNT(*) AS n FROM users WHERE created_at >= ?1 GROUP BY d", firstMs),
     q("SELECT date(trial_started_at / 1000, 'unixepoch') AS d, COUNT(*) AS n FROM subscriptions WHERE env = ?1 AND trial_started_at >= ?2 AND COALESCE(trial_result, '') <> 'refused' GROUP BY d", pe, firstMs),
@@ -102,7 +103,7 @@ export async function dash2(env, f, now = Date.now()) {
   for (let t = Date.parse(first + 'T00:00:00Z'); t <= Date.parse(end + 'T00:00:00Z'); t += DAY) {
     const d = new Date(t).toISOString().slice(0, 10);
     const row = { d, v: versionOf(d), vis: 0, back: 0, home: 0, song: 0, loaded: 0, ed: 0, take3: 0, wow: 0, exl: 0, ok: 0, videos: 0, makers: 0,
-      plans: 0, checkout: 0, exStart: 0, exOk: 0, exFail: 0, acc: 0, tr: 0, pay: 0, rev: 0 };
+      plans: 0, checkout: 0, exStart: 0, exOk: 0, exFail: 0, full: 0, takePick: 0, acc: 0, tr: 0, pay: 0, rev: 0 };
     days.push(row); at[d] = row;
   }
   for (const r of R(visits)) if (at[r.d]) { at[r.d].vis = r.vis || 0; at[r.d].back = r.back || 0; }

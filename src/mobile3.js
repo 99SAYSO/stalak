@@ -24,7 +24,7 @@ var store = { get: function(k){ try { return localStorage.getItem(k); } catch(e)
 
 /* ---- words (the demo's own, word for word in French) ------------------------------------------------------------------ */
 var TX = {
-fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2: 'Plus tu en as, plus le montage est varié.', h3: 'Des paroles à l’écran ?',
+fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2: 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', h3: 'Des paroles à l’écran ?',
   tip1: 'Glisse les deux poignées pour garder ton meilleur passage.', tip2: 'Filme le même passage sous plusieurs angles.',
   lyA: 'Automatiques', lyAs: 'Stalak écoute ton son et écrit tout.', lyP: 'Je colle mon texte', lyPs: 'Puis tu tapes le rythme avec ton pouce.',
   lyN: 'Sans paroles', lyNs: 'Tu pourras en ajouter plus tard.', rec: 'Filmer une prise', add: 'Importer des vidéos', more: 'Début, durée et rythme',
@@ -38,8 +38,14 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2:
   sonViT: 'On garde le son', sonViH: 'De ta vidéo, seul le son est utilisé.', sonViW: 'On récupère le son…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak construit ton igloo', igD: 'Igloo terminé ! Ta vidéo est prête',
   cuts: 'Coupes', fx: 'Effets', filt: 'Filtres', ly: 'Paroles', mix: 'Remixer', fmt: 'Format', exp: 'Exporter ma vidéo', wmi: 'avec filigrane',
   lyEdit: 'Modifier les paroles', fxNo: 'Les effets se posent dans un clip 16:9 (mode Clip).', back: 'Retour', help: 'Aide', close: 'Fermer',
-  done: 'Terminer', steps: 'Étapes', take: 'Prise {n}', timer: 'Minuteur', timerOff: 'Sans', takes: 'Tes prises', play: 'Lecture' },
-en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'The more you have, the more varied the edit.', h3: 'Lyrics on screen?',
+  g0: '3 prises conseillées', g1: '1 prise · encore 1 pour continuer', g2: '2 prises · tu peux continuer', gN: '{n} prises ✓',
+  b1: 'Belle prise ! Encore 1 et je coupe entre elles.', b1s: 'Pour la prochaine : un autre endroit ou un plan plus serré.',
+  b2: 'Tu peux continuer ! Une 3e prise, c’est encore mieux.', b2s: 'Plus elles sont différentes, plus les coupes sont belles.',
+  b3: '{n} prises ! Je coupe entre elles sur le rythme.', b3s: 'Tu peux en filmer d’autres si tu veux.', recN: 'Filmer la prise {n}',
+  done: 'Terminer', steps: 'Étapes', take: 'Prise {n}', timer: 'Minuteur', timerOff: 'Sans', takes: 'Tes prises', play: 'Lecture',
+  fs: 'Plein écran', fsx: 'Quitter le plein écran', plan: 'Plan {n}', pause: 'Pause', seek: 'Position dans la vidéo',
+  tkH: 'Plan {n} · {a} – {b} s', tkP: 'Choisis la prise de ce passage : l’aperçu change tout de suite.', tkUsedW: 'utilisée', tkOff: 'Pas à ce moment', tkMore: 'Plus de réglages' },
+en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'At least 2 takes: Stalak cuts between them on the beat.', h3: 'Lyrics on screen?',
   tip1: 'Drag the two handles to keep your best part.', tip2: 'Film the same part from several angles.',
   lyA: 'Automatic', lyAs: 'Stalak listens to your song and writes it all.', lyP: 'I paste my lyrics', lyPs: 'Then you tap the rhythm with your thumb.',
   lyN: 'No lyrics', lyNs: 'You can add some later.', rec: 'Film a take', add: 'Import videos', more: 'Start, length and beat',
@@ -53,7 +59,13 @@ en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'The mo
   sonViT: 'We keep the sound', sonViH: 'From your video, only the sound is used.', sonViW: 'Getting the sound…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak is building your igloo', igD: 'Igloo finished! Your video is ready',
   cuts: 'Cuts', fx: 'Effects', filt: 'Filters', ly: 'Lyrics', mix: 'Remix', fmt: 'Format', exp: 'Export my video', wmi: 'with watermark',
   lyEdit: 'Edit the lyrics', fxNo: 'Effects are added in a 16:9 clip (Music video mode).', back: 'Back', help: 'Help', close: 'Close',
-  done: 'Done', steps: 'Steps', take: 'Take {n}', timer: 'Timer', timerOff: 'Off', takes: 'Your takes', play: 'Play' }
+  g0: '3 takes recommended', g1: '1 take · 1 more to continue', g2: '2 takes · you can continue', gN: '{n} takes ✓',
+  b1: 'Nice take! 1 more and I cut between them.', b1s: 'For the next one: another spot or a closer angle.',
+  b2: 'You can continue! A 3rd take is even better.', b2s: 'The more different they are, the better the cuts.',
+  b3: '{n} takes! I cut between them on the beat.', b3s: 'You can film more if you like.', recN: 'Film take {n}',
+  done: 'Done', steps: 'Steps', take: 'Take {n}', timer: 'Timer', timerOff: 'Off', takes: 'Your takes', play: 'Play',
+  fs: 'Full screen', fsx: 'Exit full screen', plan: 'Shot {n}', pause: 'Pause', seek: 'Position in the video',
+  tkH: 'Shot {n} · {a} – {b} s', tkP: 'Pick the take for this part: the preview changes right away.', tkUsedW: 'in use', tkOff: 'Not at this moment', tkMore: 'More settings' }
 };
 function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function t(k, v){ var s = (TX[M.lang()] || TX.en)[k] || TX.en[k] || k; if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
@@ -61,7 +73,7 @@ function t(k, v){ var s = (TX[M.lang()] || TX.en)[k] || TX.en[k] || k; if (v) fo
 /* ---- style: phones only, and only while this editor is on (html.m3) ---------------------------------------------------- */
 var INK = '#0a0d14', BLUE = '#1f6fd6';
 var CSS = '@media (max-width:899px){'
-+ '.m3-bar,.m3-head,.m3-fade,.m3-tools,.m3-ly,.m3-tip,.m3-play,.m3-cam,.m3-sheet,.m3-scrim,.m3-more > summary{display:none}'
++ '.m3-bar,.m3-head,.m3-fade,.m3-tools,.m3-ly,.m3-tip,.m3-play,.m3-fsb,.m3-fs,.m3-tk,.m3-cam,.m3-sheet,.m3-scrim,.m3-more > summary{display:none}'
 + 'html.m3,html.m3 body{background:#d6ecff !important}html.m3 body{background-image:none !important}'
 + 'html.m3 .wrap > header,html.m3 .help-cube,html.m3 .nav [data-back],html.m3 #demoBtn,html.m3 .proof,html.m3 body > .ft,html.m3 body > .bands{display:none !important}'
 + 'html.m3 .wrap{padding-top:calc(70px + env(safe-area-inset-top,0px));padding-bottom:128px}'
@@ -148,6 +160,18 @@ var CSS = '@media (max-width:899px){'
 + '.m3-cb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}'
 + '.m3-cb[aria-pressed="true"]{background:#ffd23f;color:' + INK + ';border-color:#ffd23f}.m3-cb:disabled{opacity:.4}'
 + '.m3-cx{left:16px;top:calc(max(10px,env(safe-area-inset-top,0px)) + 20px)}'
+// (3/12, owner's « ok » on docs/audit/maquettes/prises-export-2026-12-02/prises-3.mp4) the goal of the takes: rounds that fill
+// up (3 recommended, more if filmed, never a limit), the mascot's bubble after the 1st take, « Film take 2 » as the main button
+// until 2 takes (the minimum to go on); the same rounds in the camera
++ '.m3-goal{order:0;margin:2px 0 12px}.m3-goal[hidden]{display:none}'
++ '.m3-gr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.m3-dots{display:flex;gap:6px;align-items:center}'
++ '.m3-dots i{position:relative;width:22px;height:22px;flex:none;border-radius:50%;border:2.5px solid #fff;font:900 12px/17px var(--body);color:#fff;text-align:center;font-style:normal}'
++ '.m3-dots i.on{background:#2ecc71}.m3-gl{font:800 15px/1.2 var(--body);color:#fff}'
++ '.m3-gb{position:relative;display:flex;align-items:center;gap:9px;margin:12px 0 0;padding:9px 12px 9px 9px;border:3.5px solid ' + INK + ';border-radius:20px;background:#fff;color:' + INK + ';box-shadow:0 5px 0 ' + INK + ';transform-origin:20% 100%}'
++ '.m3-gb[hidden]{display:none}.m3-gb img{flex:none;width:42px;height:42px}.m3-gb b{display:block;font:400 16px/1.15 var(--display)}.m3-gb small{display:block;margin-top:2px;font:600 13px/1.3 var(--body);color:#3d4a63}'
++ 'html.m3 #recOpen.m3-main{background:' + BLUE + ' !important}html.m3 #recOpen.m3-main .m3-rl{color:#fff;-webkit-text-stroke:2.5px ' + INK + ';paint-order:stroke fill}'
++ 'html.m3 #next2:disabled{opacity:1;font-size:18px;background:#d6ecff;color:#22304a;-webkit-text-stroke:0;text-shadow:none}'   // readable while it waits (owner: no text lost in the background)
++ '.m3-cdots{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 118px);padding:6px 9px;border-radius:999px;background:rgba(10,13,20,.45)}.m3-cdots[hidden]{display:none}'
 + '.m3-pill{position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top,0px)) + 26px);padding:8px 16px;border:2.5px solid #fff;border-radius:999px;background:rgba(10,13,20,.45);color:#fff;font:800 14px/1 var(--body);white-space:nowrap}'
 + '.m3-pill::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:#e53935;vertical-align:1px}'
 + 'html.m3cam #recFlip{position:absolute;z-index:4;right:16px;top:calc(max(10px,env(safe-area-inset-top,0px)) + 20px);width:48px;height:48px;min-height:0;margin:0;padding:0;border-radius:50%;border:2.5px solid #fff;background:rgba(10,13,20,.35);box-shadow:none;color:transparent;font-size:0;overflow:hidden}'
@@ -174,10 +198,47 @@ var CSS = '@media (max-width:899px){'
 + '.m3-ly span{flex:1;min-width:0}.m3-ly b{display:block;font:400 19px/1.1 var(--display)}.m3-ly small{display:block;margin-top:4px;font:500 13.5px/1.35 var(--body);color:#3d4a63}'
 + '.m3-ly em{flex:none;align-self:center;padding:3px 7px;border-radius:7px;background:' + INK + ';color:#fff;font:800 10.5px/1 var(--body);font-style:normal;letter-spacing:.04em}'
 /* 4. Montage */
-+ 'html.m3.m3s4 #work .stage{position:relative;margin:0 auto 12px;text-align:center}html.m3.m3s4 #work .stage{background:none;border:0;box-shadow:none;padding:0}html.m3.m3s4 #tlHint,html.m3.m3s4 #pvNote{display:none}html.m3.m3s4 #view{max-height:34svh;width:auto !important;max-width:100%;border-radius:20px}'
++ 'html.m3.m3s4 #work .stage{position:relative;margin:0 auto 12px;text-align:center}html.m3.m3s4 #work .stage{background:none;border:0;box-shadow:none;padding:0}html.m3.m3s4 #tlHint,html.m3.m3s4 #pvNote{display:none}html.m3.m3s4 #view{max-height:clamp(27svh,calc(100svh - 362px),54svh);width:auto !important;max-width:100%;border-radius:20px}'
+// (3/12) the preview as big as the screen allows with the timeline still in sight above « Exporter » (a message at the top takes its place)
++ 'html.m3.m3s4:has(#status:not(:empty)) #view{max-height:clamp(27svh,calc(100svh - 472px),54svh)}'
++ 'html.m3.m3s4 #status:empty{display:none}html.m3.m3s4 #work{row-gap:18px}html.m3.m3s4 #work .stage{margin-bottom:4px}'
 + 'html.m3.m3s4 #work .transport{display:none}'
-+ 'html.m3.m3s4 .m3-play{display:grid;place-items:center;position:absolute;z-index:3;left:50%;top:calc(17svh - 32px);transform:translateX(-50%);width:64px;height:64px;margin:0;padding:0;border-radius:50%;border:3px solid ' + INK + ';background:#fff;box-shadow:0 4px 0 ' + INK + ';cursor:pointer;transition:opacity .2s ease}'
++ 'html.m3.m3s4 .m3-play{display:grid;place-items:center;position:absolute;z-index:3;left:50%;top:calc(var(--pvy,0px) + var(--pvh,34svh) / 2 - 32px);transform:translateX(-50%);width:64px;height:64px;margin:0;padding:0;border-radius:50%;border:3px solid ' + INK + ';background:#fff;box-shadow:0 4px 0 ' + INK + ';cursor:pointer;transition:opacity .2s ease}'
 + '.m3-play svg{width:24px;height:24px;fill:' + INK + '}html.m3.m3playing .m3-play{opacity:0}html.m3.m3playing .m3-play:focus-visible{opacity:1}'
+// (3/12, owner's « parfait », screens 3-4 of the mockup) the shot's sheet: its takes as big pictures at this moment of the song,
+// the one in use outlined in blue with ✓; one tap puts a take on the shot; the rest folds under « Plus de réglages »
++ 'html.m3 #cutBar .m3-tk{display:block;grid-column:1/-1}html.m3 #cutBar #cutInfo{display:none}html.m3 #cutBar:not(.m3open) > .btn{display:none !important}'
++ '.m3-tkh{margin:0;padding:0 48px 0 2px;font:400 22px/1.15 var(--display);color:' + INK + '}.m3-tkp{margin:6px 0 14px 2px;font:500 14.5px/1.35 var(--body);color:#3d4a63}'
++ '.m3-tkl{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px 10px;scroll-padding:0 16px}.m3-tkl::-webkit-scrollbar{display:none}'
++ '.m3-tki{position:relative;flex:0 0 calc((100% - 20px) / 3);max-width:150px;margin:0;padding:0;border:3px solid ' + INK + ';border-radius:16px;overflow:hidden;background:' + INK + ';box-shadow:0 4px 0 ' + INK + ';cursor:pointer;transition:transform .12s ease}'
++ '.m3-tki canvas{display:block;width:100%;height:auto}.m3-tki:active{transform:translateY(2px)}'
++ '.m3-tki.used{border-color:' + BLUE + ';box-shadow:0 0 0 3px ' + BLUE + ',0 4px 0 ' + INK + '}'
++ '.m3-tki span{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);max-width:calc(100% - 12px);box-sizing:border-box;width:max-content;padding:5px 9px;border:2px solid ' + INK + ';border-radius:12px;background:#fff;color:' + INK + ';font:700 12.5px/1.15 var(--body);text-align:center}.m3-tki small{display:block;font:600 11px/1.15 var(--body)}'
++ '.m3-tki.used span{background:' + BLUE + ';border-color:#fff;color:#fff}'
++ '.m3-tki i{display:none}.m3-tki.used i{display:grid;place-items:center;position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:' + BLUE + ';border:2px solid #fff;color:#fff;font:800 14px/1 var(--body);font-style:normal}'
++ '.m3-tki.off{cursor:default;box-shadow:none}.m3-tki.off canvas{opacity:.35}.m3-tki.off span{background:#e6ebf2;color:#3d4a63;border-color:#c7d3e3}'
++ '.m3-tkm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:6px 0 2px;border:3px solid ' + INK + ';border-radius:16px;background:#fff;box-shadow:0 4px 0 ' + INK + ';font:700 16px/1 var(--body);color:' + INK + ';cursor:pointer}'
++ '.m3-tkm svg{width:16px;height:16px;fill:none;stroke:' + INK + ';stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s cubic-bezier(.645,.045,.355,1)}#cutBar.m3open .m3-tkm svg{transform:rotate(180deg)}'
++ '@media (prefers-reduced-motion:reduce){.m3-tki,.m3-tkm svg{transition:none}}'
+/* (3/12, owner's « ok » on docs/audit/maquettes/import-montage-ios-2026-12-03) the full-screen button in the preview's corner, and
+   the full screen: the preview's own drawing over the whole screen, ✕, play / pause in the middle, the bar to move in the video,
+   the shot and the take (skill motion-design: it opens with --ease-out-quart in 240 ms, the controls fade with ease in 150 ms) */
++ 'html.m3.m3s4 .m3-fsb{display:grid;place-items:center;position:absolute;z-index:3;left:calc(var(--pvx,0px) + var(--pvw,0px) - 52px);top:calc(var(--pvy,0px) + var(--pvh,0px) - 52px);width:44px;height:44px;margin:0;padding:0;border:2.5px solid #fff;border-radius:50%;background:rgba(10,13,20,.45);cursor:pointer;transition:opacity .15s ease}'
++ '.m3-fsb svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}html.m3.m3s4.m3playing .m3-fsb{opacity:.55}.m3-fsb:active{transform:scale(.94)}html.m3 .m3-fsb[hidden]{display:none !important}'
++ 'html.m3.m3fs{overflow:hidden}html.m3.m3fs .m3-fs{display:block;position:fixed;inset:0;z-index:400;background:#000;color:#fff;animation:m3fsIn .24s cubic-bezier(.165,.84,.44,1) both;touch-action:none;-webkit-user-select:none;user-select:none}'
++ '@keyframes m3fsIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}'
++ '.m3-fsv{position:absolute;left:0;right:0;bottom:0;top:calc(max(14px,env(safe-area-inset-top,0px)) + 56px)}html.m3.m3fs .m3-fsv #view{position:absolute;inset:0;width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;aspect-ratio:auto !important;margin:0;border:0 !important;border-radius:0 !important;box-shadow:none !important;object-fit:contain;background:#000}'
++ '.m3-fsx{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top,0px));left:14px;display:grid;place-items:center;width:46px;height:46px;margin:0;padding:0;border:2.5px solid #fff;border-radius:50%;background:rgba(10,13,20,.45);cursor:pointer}'
++ '.m3-fsx svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}'
++ '.m3-fsp{position:absolute;z-index:2;left:50%;top:50%;display:grid;place-items:center;width:84px;height:84px;margin:-42px 0 0 -42px;padding:0;border:3px solid #fff;border-radius:50%;background:rgba(10,13,20,.45);cursor:pointer;transition:opacity .15s ease}'
++ '.m3-fsp svg{width:32px;height:32px;fill:#fff}.m3-fs.pl .m3-fsp{opacity:0}.m3-fs.pl.show .m3-fsp,.m3-fsp:focus-visible{opacity:1}'
++ '.m3-fsc{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:44px 18px max(18px,env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(10,13,20,.6))}'
++ '.m3-fsl{display:inline-block;margin:0 0 12px;padding:6px 12px;border:2px solid #fff;border-radius:999px;background:rgba(10,13,20,.45);font:700 14px/1.1 var(--body)}.m3-fsl:empty{display:none}'
++ '.m3-fsr{position:relative;height:28px;cursor:pointer;touch-action:none}.m3-fsr::before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:4px;background:rgba(255,255,255,.35)}'
++ '.m3-fsr i{position:absolute;left:0;top:12px;height:4px;width:var(--p,0%);border-radius:4px;background:#fff}'
++ '.m3-fsr b{position:absolute;top:5px;left:calc(var(--p,0%) - 9px);width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px ' + INK + '}'
++ '.m3-fst{display:flex;justify-content:space-between;margin-top:4px;font:600 13.5px/1 var(--body);font-variant-numeric:tabular-nums}'
++ '@media (prefers-reduced-motion:reduce){html.m3.m3fs .m3-fs{animation:none}}'
 + 'html.m3 #p4 .grid2:not(:has(> *)){display:none}'
 + 'html.m3 .m3-tools button[hidden]{display:none !important}'
 + 'html.m3 .m3-tools{display:flex;gap:6px;justify-content:space-between;overflow-x:auto;scrollbar-width:none;margin:12px -4px 8px;padding:4px 4px 8px}html.m3 .m3-tools::-webkit-scrollbar{display:none}'
@@ -254,10 +315,10 @@ var CSS = '@media (max-width:899px){'
 + 'html.m3 #cutBar .btn:disabled,html.m3 #fxBar .btn:disabled{opacity:.45;box-shadow:none}html.m3 #cutBar [hidden],html.m3 #fxBar [hidden]{display:none !important}html.m3 #cutExcl{color:#b3261e}'
 + 'html.m3 #cutBar .tip::before,html.m3 #cutBar .tip::after,html.m3 #fxBar .tip::before,html.m3 #fxBar .tip::after{display:none !important}'
 + '.m3-shx{display:none}html.m3.m3s4 #cutBar:not([hidden]) .m3-shx,html.m3.m3s4 #fxBar:not([hidden]) .m3-shx{display:grid;place-items:center;position:absolute;top:16px;right:14px;width:40px;height:40px;padding:0;border:2.5px solid ' + INK + ';border-radius:50%;background:#fff;font:800 18px/1 var(--body);color:' + INK + '}'
-+ '.m3-cutveil{display:none}html.m3.m3s4.m3cut .m3-cutveil{display:block;position:fixed;inset:0;z-index:120;background:rgba(10,13,20,.4)}'
++ '.m3-cutveil{display:none}html.m3.m3s4.m3cut .m3-cutveil{display:block;position:fixed;inset:0;z-index:120;background:rgba(10,13,20,.18)}'
 + '@media (prefers-reduced-motion:reduce){html.m3 #cutBar,html.m3 #fxBar{animation:none !important}}'
 + 'html.m3.m3s4 .wrap{padding-top:calc(62px + env(safe-area-inset-top,0px))}html.m3.m3s4 #work{margin-top:0;padding-top:0}'
-+ '@media (max-height:700px){html.m3.m3s4 #view{max-height:27svh}html.m3.m3s4 .m3-play{top:calc(13.5svh - 28px);width:56px;height:56px}}'
++ '@media (max-height:600px){html.m3.m3s4 .m3-play{top:calc(var(--pvy,0px) + var(--pvh,27svh) / 2 - 28px);width:56px;height:56px}}'
 + '@media (prefers-reduced-motion:reduce){.m3-segs li,.m3-play,.m3-more > summary::after{transition:none}}'
 + '}';
 
@@ -265,8 +326,9 @@ var CSS = '@media (max-width:899px){'
 var SVG_BACK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>';
 var SVG_X = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var SVG_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>';
+var SVG_FS = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 var SVG_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
-var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, cur = 0, playB, cam, stack, pill, cprog, ctimer, grid, addL, more;
+var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more;
 /* a control moved somewhere else on a phone; put back where it was when the page becomes a computer's */
 function move(node, into, before){ if (!node) return; moved.push([node, node.parentNode, node.nextSibling]); if (before) into.insertBefore(node, before); else into.appendChild(node); }
 function moveBack(){ for (var i = moved.length - 1; i >= 0; i--){ var m = moved[i]; try { m[1].insertBefore(m[0], m[2] && m[2].parentNode === m[1] ? m[2] : null); } catch(e){} } moved = []; }
@@ -297,6 +359,7 @@ function build(){
     + '<button type="button" class="m3-cb m3-ct"></button><button type="button" class="m3-stack"><b></b></button>');
   var rp = $('#recPanel'); if (rp) rp.appendChild(cam);
   cprog = $('.m3-cp i', cam); pill = $('.m3-pill', cam); ctimer = $('.m3-ct', cam); stack = $('.m3-stack', cam);
+  cdots = el('div', 'm3-dots m3-cdots'); cdots.setAttribute('aria-hidden', 'true'); pill.parentNode.insertBefore(cdots, pill.nextSibling);
   $('.m3-cx', cam).onclick = stack.onclick = function(){ var c = $('#recClose'); if (c) c.click(); };
   ctimer.onclick = function(){ var v = E.timer(), n = v === 0 ? 3 : v === 3 ? 5 : 0; E.timerSet(n); camUi(); };
   // 3. the three choices of lyrics
@@ -306,7 +369,10 @@ function build(){
   var lm = $('#lyrMode'); if (lm) lm.parentNode.insertBefore(lyBox, lm);
   $$('button', lyBox).forEach(function(b){ b.onclick = function(){ var o = $('#lyrMode button[data-mode="' + b.dataset.m + '"]'); if (o) o.click(); lyUi(); }; });
   // 4. the play button over the preview, the 6 tools and their sheets
-  var stage = $('#work .stage'); if (stage){ playB = el('button', 'm3-play'); playB.type = 'button'; stage.appendChild(playB); playB.onclick = function(){ var p = $('#playBtn'); if (p) p.click(); }; }
+  var stage = $('#work .stage'); if (stage){ playB = el('button', 'm3-play'); playB.type = 'button'; stage.appendChild(playB); playB.onclick = function(){ var p = $('#playBtn'); if (p) p.click(); };
+    fsB = el('button', 'm3-fsb', SVG_FS); fsB.type = 'button'; stage.appendChild(fsB); fsB.onclick = function(){ fsOpen(); };
+    var vw = $('#view'); if (vw && W.ResizeObserver) new ResizeObserver(pvPos).observe(vw); W.addEventListener('resize', pvPos); }
+  fsBuild();
   tools = el('div', 'm3-tools'); tools.setAttribute('role', 'toolbar');
   [['cuts', '✂️'], ['fx', '⚡'], ['filt', '🎨'], ['ly', '💬'], ['mix', '🔀'], ['fmt', '📐']].forEach(function(x){
     var b = el('button', null, '<i aria-hidden="true">' + x[1] + '</i><span></span>'); b.type = 'button'; b.dataset.tool = x[0];
@@ -329,6 +395,7 @@ function build(){
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
     new MutationObserver(cutUi).observe(b, { attributes: true, attributeFilter: ['hidden'] });
   });
+  tkBuild();
   ['cuts', 'fx', 'filt', 'ly', 'fmt'].forEach(function(k){
     var s = el('section', 'm3-sheet', '<div class="m3-sh"><h3></h3><button type="button" class="m3-rd">' + SVG_X + '</button></div><div class="m3-rows"></div>');
     s.id = 'm3Sh_' + k; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); $('.m3-rd', s).onclick = function(){ sheet(0); };
@@ -349,7 +416,7 @@ function build(){
   // what changes by itself: the takes, the camera, the lyrics' screens, the play button, the time of a take
   var mo = new MutationObserver(function(){ if (on) refresh(); });
   ['#takeList', '#recPanel', '#lyEdit', '#tapZone', '#playBtn', '#recTime', '#songBox', '#fxSeg', '#expFab', '#recGo'].forEach(function(s){ var n = $(s); if (n) mo.observe(n, { attributes: true, childList: true, characterData: true, subtree: s === '#takeList' || s === '#playBtn' || s === '#recTime' }); });
-  D.addEventListener('keydown', function(e){ if (e.key === 'Escape' && cur){ e.stopPropagation(); sheet(0); } }, true);
+  D.addEventListener('keydown', function(e){ if (e.key === 'Escape' && fsAt){ e.stopPropagation(); fsClose(); return; } if (e.key === 'Escape' && cur){ e.stopPropagation(); sheet(0); } }, true);
 }
 /* the controls go to their phone places (and back to their own on a computer) */
 var placed = false;
@@ -363,7 +430,7 @@ function place(){
   pair('#fxSeg', R('fx'), $('.m3-fxno', sheets.fx)); move($('#fxHint'), R('fx'), $('.m3-fxno', sheets.fx));
   move($('#filtBox'), R('filt'));
   move($('#lyStyle'), R('ly'), $('.m3-lyedit', sheets.ly));
-  pair('#kindSeg4', R('fmt')); pair('#fmtSeg', R('fmt')); pair('#frameSeg', R('fmt'));
+  pair('#kindSeg4', R('fmt')); pair('#fmtSeg', R('fmt')); pair('#frameSeg', R('fmt')); pair('#badgeBox', R('fmt'));   // (2/12) the badge, at the Montage step
   // what stays at the bottom of the screen, and the camera, leave their step: a step glides in with a transform, which
   // would hold them inside it; each one is shown only with its step (html.m3s1…)
   [['#p1 > .nav', 1], ['#p2 > .nav', 2], ['#p3 > .nav', 3]].forEach(function(x){ var n = $(x[0]); if (n){ n.dataset.m3 = String(x[1]); n.classList.add('m3-nav'); move(n, D.body); } });
@@ -378,6 +445,43 @@ function cutUi(){
   root.classList.toggle('m3cut', on && open);
   if (on && E.step() !== 4 && [$('#cutBar'), $('#fxBar')].some(function(b){ return b && !b.hidden; })) E.desel();
   var x = $('#cutBar .m3-shx'); if (x) x.setAttribute('aria-label', t('close'));
+  var cb = $('#cutBar'); if (cb && cb.hidden){ cb.classList.remove('m3open'); tkKey = ''; } else tkUi();
+}
+/* ---- (3/12) the takes of a shot as big pictures (src/app.js cutThumbs, pickTake) ---- */
+var tkBox, tkKey = '';
+function tkBuild(){
+  var cb = $('#cutBar'), info = $('#cutInfo'); if (!cb || !E.cut) return;
+  tkBox = el('div', 'm3-tk', '<h3 class="m3-tkh"></h3><p class="m3-tkp"></p><div class="m3-tkl" role="group"></div>'
+    + '<button type="button" class="m3-tkm" aria-expanded="false"><b></b><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>');
+  cb.insertBefore(tkBox, info ? info.nextSibling : cb.firstChild);
+  $('.m3-tkm', tkBox).onclick = function(){ var o = cb.classList.toggle('m3open'); this.setAttribute('aria-expanded', String(o)); };
+  $('.m3-tkl', tkBox).addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.m3-tki'); if (!b || b.classList.contains('off')) return;
+    if (E.takePick(+b.dataset.i)) tkUi();
+  });
+  if (info) new MutationObserver(function(){ if (on) tkUi(); }).observe(info, { childList: true, characterData: true, subtree: true });
+}
+function sec(x){ var v = (Math.round(x * 10) / 10).toFixed(1); return M.lang() === 'fr' ? v.replace('.', ',') : v; }
+function tkUi(){
+  if (!tkBox || !on) return; var c = E.cut(); if (!c) return;
+  $('.m3-tkh', tkBox).textContent = t('tkH', { n: c.plan, a: sec(c.a), b: sec(c.b) });
+  $('.m3-tkp', tkBox).textContent = t('tkP'); $('.m3-tkm b', tkBox).textContent = t('tkMore');
+  var list = $('.m3-tkl', tkBox), key = [c.plan, c.a.toFixed(2), c.b.toFixed(2), c.t.toFixed(2), c.takes.length, c.ar.toFixed(3)].join('|');
+  if (key !== tkKey){
+    tkKey = key; list.innerHTML = '';
+    var cw = c.ar >= 1 ? 480 : 300, cvs = [];
+    c.takes.forEach(function(x, i){
+      var b = el('button', 'm3-tki', '<canvas></canvas><span></span><i aria-hidden="true">✓</i>'); b.type = 'button'; b.dataset.i = String(i);
+      var cv = $('canvas', b); cv.width = cw; cv.height = Math.round(cw / c.ar); cvs.push(cv); list.appendChild(b);
+    });
+    if (E.cutThumbs) setTimeout(function(){ E.cutThumbs(cvs); }, 0);
+  }
+  $$('.m3-tki', list).forEach(function(b, i){ var x = c.takes[i]; if (!x) return;
+    var name = t('take', { n: x.no }), sub = !x.ok ? t('tkOff') : x.used ? t('tkUsedW') : '';
+    b.classList.toggle('used', x.used); b.classList.toggle('off', !x.ok); b.setAttribute('aria-pressed', String(x.used));
+    b.setAttribute('aria-label', name + (sub ? ' · ' + sub : '')); $('span', b).innerHTML = esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '');
+  });
+  var used = $('.m3-tki.used', list); if (used && list.scrollWidth > list.clientWidth) try { used.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch(e){}
 }
 function sheet(k){
   if (k === 'filt' && E.filtThumbs) setTimeout(function(){ E.filtThumbs(); }, 0);   // (25/11) the thumbnails ready as the sheet opens
@@ -437,9 +541,90 @@ function camUi(){
   var rt = $('#recTime'), time = rt && !rt.hidden ? rt.textContent.trim() : '';
   pill.textContent = t('take', { n: E.take() }) + (time ? ' · ' + time : '');
   var n = E.takes().filter(function(x){ return !x.demo; }).length; $('b', stack).textContent = String(n); stack.hidden = !n; stack.setAttribute('aria-label', t('takes') + ' : ' + n);
+  cdots.hidden = (E.demoSong && E.demoSong()) || E.takes().some(function(x){ return x.demo; }); if (!cdots.hidden) dots(cdots, n);
   $('.m3-cx', cam).setAttribute('aria-label', t('close'));
 }
 function camLoop(){ cancelAnimationFrame(camRaf); var go = function(){ if (!root.classList.contains('m3cam')) return; cprog.style.transform = 'scaleX(' + E.recPos() + ')'; camRaf = requestAnimationFrame(go); }; go(); }
+
+// (3/12) the rounds: 3 recommended, one more each time a take is filmed past 3 (no limit); filled ones are green with a tick
+var cdots, goal, gPrev = -1;
+function dots(box, n){ var k = Math.max(3, n), h = ''; for (var i = 0; i < k; i++) h += '<i' + (i < n ? ' class="on">✓' : '>') + '</i>'; if (box.dataset.k !== k + ':' + n){ box.dataset.k = k + ':' + n; box.innerHTML = h; } }
+function goalUi(){
+  var card = $('#p2 > .card'); if (!card) return;
+  if (!goal){ goal = el('div', 'm3-goal', '<div class="m3-gr"><div class="m3-dots" aria-hidden="true"></div><span class="m3-gl" role="status"></span></div><p class="m3-gb" hidden><img alt="" width="42" height="42"><span><b></b><small></small></span></p>'); }
+  if (goal.parentNode !== card || goal.previousElementSibling !== head) card.insertBefore(goal, head.parentNode === card ? head.nextSibling : card.firstChild);
+  var tk = E.takes(), demo = (E.demoSong && E.demoSong()) || tk.some(function(x){ return x.demo; }), n = tk.length;
+  goal.hidden = demo || !E.song();
+  var ro = $('#recOpen'), rl = ro && $('.m3-rl', ro);
+  if (ro) ro.classList.toggle('m3-main', !demo && n < 2);
+  if (rl) rl.textContent = demo ? t('rec') : t('recN', { n: n + 1 });
+  if (goal.hidden) return;
+  dots($('.m3-dots', goal), n);
+  $('.m3-gl', goal).textContent = n === 0 ? t('g0') : n === 1 ? t('g1') : n === 2 ? t('g2') : t('gN', { n: n });
+  var gb = $('.m3-gb', goal), k = n >= 3 ? 3 : n;
+  gb.hidden = !n;
+  if (n){ $('img', gb).src = '/emoji/' + (n >= 3 ? 'hype' : 'cool') + '.webp?v=2'; $('b', gb).textContent = t('b' + k, { n: n }); $('small', gb).textContent = t('b' + k + 's'); }
+  if (n !== gPrev){ var was = gPrev; gPrev = n;
+    if (was >= 0 && n > was && !M.calm()) M.gsap().then(function(g){ if (g) M.play(function(g){ var tl = g.timeline(), last = $$('.m3-dots i.on', goal).pop();
+      if (last) tl.fromTo(last, { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(3)' }, 0);
+      if (n) tl.fromTo(gb, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(2.5)', clearProps: 'opacity,transform' }, 0.1);
+      return tl; }); }); }
+}
+/* ---- (3/12) the full-screen preview ----------------------------------------------------------------------------------------
+   The preview's own canvas goes into a layer over the whole screen (the app keeps drawing in it, nothing is drawn twice) and
+   comes back to its place on ✕, Échap, or when the step changes. A tap on the video plays / pauses; the bar moves in the
+   passage (playing stops while the finger is on it and starts again from there). edit_fullscreen counted once per visit. */
+function pvPos(){
+  var v = $('#view'), st = $('#work .stage'); if (!v || !st || fsAt || v.parentNode !== st) return;
+  var a = v.getBoundingClientRect(), b = st.getBoundingClientRect(); if (!a.width) return;
+  st.style.setProperty('--pvx', (a.left - b.left) + 'px'); st.style.setProperty('--pvy', (a.top - b.top) + 'px');
+  st.style.setProperty('--pvw', a.width + 'px'); st.style.setProperty('--pvh', a.height + 'px');
+}
+function fsBuild(){
+  fs = el('div', 'm3-fs', '<div class="m3-fsv"></div><button type="button" class="m3-fsx">' + SVG_X + '</button><button type="button" class="m3-fsp"></button>'
+    + '<div class="m3-fsc"><span class="m3-fsl"></span><div class="m3-fsr" role="slider" tabindex="0" aria-valuemin="0"><i></i><b></b></div><div class="m3-fst"><span></span><span></span></div></div>');
+  fs.setAttribute('role', 'dialog'); fs.setAttribute('aria-modal', 'true'); fs.hidden = true; D.body.appendChild(fs);
+  $('.m3-fsx', fs).onclick = function(){ fsClose(); };
+  var toggle = function(){ var p = $('#playBtn'); if (p) p.click(); fs.classList.add('show'); clearTimeout(fsHide); fsHide = setTimeout(function(){ fs.classList.remove('show'); }, 700); };
+  $('.m3-fsp', fs).onclick = toggle; $('.m3-fsv', fs).onclick = toggle;
+  var r = $('.m3-fsr', fs);
+  var at = function(e){ var p = E.pv(), q = r.getBoundingClientRect(); if (!p || !q.width) return null; return p.a + Math.max(0, Math.min(1, (e.clientX - q.left) / q.width)) * (p.b - p.a); };
+  r.addEventListener('pointerdown', function(e){ var x = at(e); if (x == null) return; e.preventDefault();
+    fsDrag = { id: e.pointerId, was: E.playing() }; try { r.setPointerCapture(e.pointerId); } catch(err){}
+    if (fsDrag.was){ var p = $('#playBtn'); if (p) p.click(); } E.seek(x); fsUi(); });
+  r.addEventListener('pointermove', function(e){ if (!fsDrag || e.pointerId !== fsDrag.id) return; var x = at(e); if (x != null){ E.seek(x); fsUi(); } });
+  var up = function(e){ if (!fsDrag || e.pointerId !== fsDrag.id) return; var was = fsDrag.was; fsDrag = null; if (was && !E.playing()){ var p = $('#playBtn'); if (p) p.click(); } };
+  r.addEventListener('pointerup', up); r.addEventListener('pointercancel', up);
+  r.addEventListener('keydown', function(e){ var p = E.pv(); if (!p || E.playing()) return; var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); E.seek(p.t + d); fsUi(); });
+}
+function fsOpen(){
+  var v = $('#view'); if (!fs || fsAt || !v || E.step() !== 4 || E.exporting() || !E.song()) return;
+  fsAt = { parent: v.parentNode, next: v.nextSibling, focus: D.activeElement };
+  $('.m3-fsv', fs).appendChild(v); fs.hidden = false; root.classList.add('m3fs');
+  try { if (E.ev) E.ev('edit_fullscreen'); } catch(e){}
+  if (!E.playing()){ var p = $('#playBtn'); if (p) p.click(); }
+  fsUi(); fsLoop(); try { $('.m3-fsx', fs).focus({ preventScroll: true }); } catch(e){}
+}
+function fsClose(){
+  if (!fsAt) return; var a = fsAt, v = $('#view'); fsAt = null; fsDrag = null; cancelAnimationFrame(fsRaf);
+  if (v && a.parent){ if (a.next && a.next.parentNode === a.parent) a.parent.insertBefore(v, a.next); else a.parent.appendChild(v); }
+  fs.hidden = true; fs.classList.remove('show', 'pl'); root.classList.remove('m3fs'); pvPos();
+  try { if (a.focus && a.focus !== D.body && a.focus.focus) a.focus.focus({ preventScroll: true }); else if (fsB) fsB.focus({ preventScroll: true }); } catch(e){}
+}
+function fsLoop(){ cancelAnimationFrame(fsRaf); var go = function(){ if (!fsAt) return; fsUi(); fsRaf = requestAnimationFrame(go); }; go(); }
+function tm(x){ x = Math.max(0, x || 0); var m = Math.floor(x / 60), s = (x - m * 60).toFixed(1); if (+s >= 60){ m++; s = '0.0'; } s = (+s < 10 ? '0' : '') + s; return m + ':' + (M.lang() === 'fr' ? s.replace('.', ',') : s); }
+function fsUi(){
+  if (!fs || !fsAt) return; var p = E.pv(), pl = E.playing();
+  fs.setAttribute('aria-label', t('fs')); $('.m3-fsx', fs).setAttribute('aria-label', t('fsx'));
+  var pb = $('.m3-fsp', fs), want = pl ? SVG_PAUSE : SVG_PLAY; if (pb.dataset.k !== String(pl)){ pb.dataset.k = String(pl); pb.innerHTML = want; } pb.setAttribute('aria-label', pl ? t('pause') : t('play'));
+  fs.classList.toggle('pl', pl);
+  if (!p) return;
+  var L = Math.max(0.01, p.b - p.a), x = Math.max(0, Math.min(L, p.t - p.a)), r = $('.m3-fsr', fs);
+  r.style.setProperty('--p', (x / L * 100).toFixed(2) + '%');
+  r.setAttribute('aria-label', t('seek')); r.setAttribute('aria-valuemax', L.toFixed(1)); r.setAttribute('aria-valuenow', x.toFixed(1)); r.setAttribute('aria-valuetext', tm(x) + ' / ' + tm(L));
+  var ts = $$('.m3-fst span', fs); ts[0].textContent = tm(x); ts[1].textContent = tm(L);
+  var lab = p.plan > 0 ? t('plan', { n: p.plan }) + (p.take ? ' · ' + t('take', { n: p.take }) : '') : '', l = $('.m3-fsl', fs); if (l.textContent !== lab) l.textContent = lab;
+}
 
 function refresh(){
   // (26/11, owner) « Effets » only in Clip mode: a snippet has no effects button at all
@@ -461,7 +646,7 @@ function refresh(){
   if (s === 1 && E.song()) tipAt(1, $('#p1 > .card:not(.lpoffer)'), $('#songDrop'));
   else if (s === 2) tipAt(2, $('#p2 > .card'), null);
   var rl = $('#recOpen .m3-rl'); if (rl) rl.textContent = t('rec'); if (addL) addL.setAttribute('aria-label', t('add'));
-  if (s === 2) thumbs();
+  if (s === 2){ thumbs(); goalUi(); }
   // the camera
   var c = !!($('#recPanel') && !$('#recPanel').hidden);
   if (c !== root.classList.contains('m3cam')){ root.classList.toggle('m3cam', c); if (c) camLoop(); }
@@ -470,6 +655,8 @@ function refresh(){
   // Montage: the tools, the play button, the export button's words
   $$('button[data-tool]', tools).forEach(function(b){ $('span', b).textContent = t(b.dataset.tool); });
   if (playB){ var pl = E.playing(); playB.innerHTML = pl ? SVG_PAUSE : SVG_PLAY; playB.setAttribute('aria-label', $('#playBtn') ? $('#playBtn').textContent.trim() : t('play')); root.classList.toggle('m3playing', pl); }
+  if (fsB){ fsB.setAttribute('aria-label', t('fs')); fsB.hidden = E.exporting(); pvPos(); }
+  if (fsAt){ if (s !== 4 || E.exporting()) fsClose(); else fsUi(); }
   var el2 = $('#expFab .m3-el'); if (el2) el2.textContent = t('exp');
   // under it, said before the tap: a free video carries the watermark (the same words as the export card's button)
   var fi = $('#expFabI'), sub = $('#exportSub'); if (fi){ if (sub && !sub.hidden) fi.setAttribute('data-wm', t('wmi')); else fi.removeAttribute('data-wm'); }
@@ -506,7 +693,7 @@ function sync(){
   var want = M.phone() && root.classList.contains('medit') && !E.done() && !M.view();
   if (want && !built) build();
   if (want) place();
-  if (want !== on){ on = want; root.classList.toggle('m3', on); if (!on){ sheet(0); root.classList.remove('m3cam', 'm3song', 'm3lyw', 'm3playing'); } }
+  if (want !== on){ on = want; root.classList.toggle('m3', on); if (!on){ sheet(0); fsClose(); root.classList.remove('m3cam', 'm3song', 'm3lyw', 'm3playing'); } }
   if (on){ ['m3s1', 'm3s2', 'm3s3', 'm3s4'].forEach(function(c, i){ root.classList.toggle(c, E.step() === i + 1); }); refresh(); cutUi(); }
   else root.classList.remove('m3cut');
   root.classList.toggle('m3fin', M.phone() && built && E.done());
@@ -542,6 +729,10 @@ var SON_CSS = '@media (max-width:899px){'
 + '@media (prefers-reduced-motion:reduce){.m3-son .sh,.m3-son .sv{animation:none}.m3-son .pg i{animation:none;width:100%}}'
 + '}';
 function hev(n){ try { if (M.homeEv) M.homeEv(n); } catch(e){} }   // (2/12) the home screen's counters (src/app.js homeEv)
+/* (3/12, owner on an iPhone) « Dans Fichiers » opens the Files app directly: an iPhone shows its menu « Photothèque / Prendre une
+   vidéo / Choisir un fichier » as soon as the accepted types may be pictures or videos, and it counts « audio/* » as « video/* »
+   (WebKit bug 242110). Audio extensions only, without a type and without « capture », go straight to Files. */
+var SON_AUDIO = '.mp3,.m4a,.wav,.aac,.aif,.aiff,.flac,.ogg,.opus,.caf';
 function sonPick(accept){
   // an input of its own: the video one shows the gallery right away on an iPhone
   var i = D.createElement('input'); i.type = 'file'; i.accept = accept; i.style.display = 'none'; D.body.appendChild(i);
@@ -566,7 +757,7 @@ function sonHome(){
   $('h2', son).textContent = t('sonT'); $('.tp p', son).textContent = t('sonP');
   [['fi', 'sonFi', 'sonFiP'], ['wa', 'sonWa', 'sonWaP'], ['vi', 'sonVi', 'sonViP'], ['vo', 'sonVo', 'sonVoP']].forEach(function(x){ var b = $('.op[data-k="' + x[0] + '"]', son); $('b', b).textContent = t(x[1]); $('small', b).textContent = t(x[2]); });
   $('.or', son).textContent = t('sonOr'); $('.dm b', son).textContent = t('sonDemoT'); $('.dm small', son).textContent = t('sonDemoP'); $('.go', son).textContent = t('sonDemo');
-  $('.op[data-k="fi"]', son).onclick = function(){ hev('home_src_files'); sonClose(); E.pickFile(); };
+  $('.op[data-k="fi"]', son).onclick = function(){ hev('home_src_files'); sonPick(SON_AUDIO); };
   $('.op[data-k="vi"]', son).onclick = function(){ hev('home_src_gallery'); sonPick('video/*'); };
   $('.op[data-k="wa"]', son).onclick = function(){ hev('home_src_msg'); sonHelp('wa'); };
   $('.op[data-k="vo"]', son).onclick = function(){ hev('home_src_voice'); sonHelp('vo'); };

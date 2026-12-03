@@ -34,6 +34,10 @@ with sync_playwright() as p:
                 wide = pg.evaluate('() => document.documentElement.scrollWidth - innerWidth')
                 check(f'{mode} · {vw} · {t} : affiché', sel == t and 'Chargement' not in txt and 'Pas de réponse' not in txt and 'pas pu' not in txt, txt[:160])
                 check(f'{mode} · {vw} · {t} : rien de plus large que l’écran', wide <= 1, wide)
+            # 3/12: the editing screen (App's counters) in « Parcours »
+            pg.evaluate("() => { location.hash = 'journey' }"); pg.wait_for_timeout(700)
+            jt = pg.inner_text('#main')
+            check(f'{mode} · {vw} : carte Écran de montage', 'Écran de montage' in jt and (mode == 'real' or 'plein écran ouvert 53 fois' in jt), jt[-300:])
             check(f'{mode} · {vw} : aucune erreur dans la page', not errs, errs[:3])
             # 3/12: « Partenaires » in Acquisition: the 5 Discord servers and 12k; a new one added from the card (no redeploy)
             pg.evaluate("() => { location.hash = 'acq' }"); pg.wait_for_timeout(800)

@@ -11,7 +11,7 @@ import { handleWebhook, portalLinks, cancelSubscriptionNow, changePlan } from '.
 import { partnerInfo, partnerCheckout } from './partners.js';
 import { getArtist, putArtist, putListeners, spotifyArtistId } from './artist.js';
 import { statsFor } from './stats.js';
-import { spotifyNow, spotifyWeekly } from './spotify.js';
+import { spotifyNow, spotifyWeekly, apifyOn } from './spotify.js';
 import { trialPrices, trialMarkOnDelete, cancelTrial, cancelPage, trialReminders, TRIAL_DAYS } from './trial.js';
 import { social, socialWebhook, isSocialWebhook, socialProviders, socialVisible, deleteSocialAccounts } from './social.js';
 import { tiktok } from './tiktok.js';   // Réseaux sociaux: « Publier sur TikTok », « Mes stats »
@@ -19,6 +19,7 @@ import { clarityDaily } from './clarity.js';
 import { saveHeard } from './heard.js';
 import { saveTips, emailsStop, projectNudges } from './activation.js';
 import { trialMails, maybeTrialMails, answerWhy, answerWhyAccount, whyPage, cancelAsk } from './trialmail.js';
+import { dropBadge, badgesFor } from './badges.js';
 import { projectCover, coverUrl, COVER_TYPES, projectFiles, storageInfo, checkProjectFiles, dropUnusedFiles, readyFiles, deleteProjectMedia, deleteUserMedia, maybeCleanup, cleanupCloud, cloudAvailable } from './cloud.js';
 import { timingSafeEqual, sha256Hex } from './crypto.js';
 import { limit } from './ratelimit.js';
@@ -62,7 +63,11 @@ async function meResponse(env, user, headers) {
   }
   // 2/12 (trialmail.js): « Pourquoi tu arrêtes ? » to ask in the app (only while on, and only after a cancel not answered yet)
   const ask = user ? await cancelAsk(env, user) : null;
-  return json({ user: publicUser(user), session: publicSession(user), entitlements, subscription, ...(ask ? { cancelAsk: ask } : {}) }, 200, headers);
+  // 2/12 (badges.js): the badge collection of the account
+  // 3/12: what « Stats » really does now (onboarding plan): the weekly Spotify figures only when the robot's key is there
+  const stats = { spotifyTracking: apifyOn(env) };
+  const badges = user ? await badgesFor(env, user, entitlements.plan) : null;
+  return json({ user: publicUser(user), session: publicSession(user), entitlements, subscription, stats, ...(badges ? { badges } : {}), ...(ask ? { cancelAsk: ask } : {}) }, 200, headers);
 }
 
 function config(env, social) {
@@ -252,6 +257,8 @@ async function deleteAccount(request, env) {
     env.DB.prepare('DELETE FROM artist_profiles WHERE user_id = ?1').bind(user.id),
     env.DB.prepare('DELETE FROM listener_counts WHERE user_id = ?1').bind(user.id),
     env.DB.prepare('DELETE FROM user_day_counts WHERE user_id = ?1').bind(user.id),
+    env.DB.prepare('DELETE FROM user_badges WHERE user_id = ?1').bind(user.id),   // 2/12: the badge collection
+    env.DB.prepare('DELETE FROM user_badge_pending WHERE user_id = ?1').bind(user.id),
     ...['spotify_snapshots', 'spotify_releases', 'spotify_track_counts', 'spotify_sync'].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?1`).bind(user.id)),
     env.DB.prepare('DELETE FROM identities WHERE user_id = ?1').bind(user.id),
     env.DB.prepare('DELETE FROM rate_limits WHERE key = ?1').bind(await failKey(user.email)),
@@ -390,6 +397,13 @@ async function dispatch(request, env, ctx) {
         return json(await cancelTrial(env, await readJson(request, 1024), await currentUser(request, env).catch(() => null)));
       // 2/12 (trialmail.js): « Pourquoi tu arrêtes ? » from the e-mail (GET: the page, nothing written; POST {s, t, r, x?}: the answer,
       // taken once) and from the card of the app, signed in (POST {r, x?})
+      // 2/12 (badges.js): the drop of a badge after a successful export, drawn here (signed in only; signed out, the app draws)
+      case 'badges/drop': {
+        if (method !== 'POST') break;
+        const u = await requireUser(request, env);
+        const pv = isPreviewHost(url.hostname) && env.PREVIEW_ISOLATED !== '1';
+        return json(await dropBadge(env, u, await readJson(request, 512), { preview: pv }));
+      }
       case 'cancel-why':
         if (method === 'GET') return whyPage(env, new URL(request.url));
         if (method !== 'POST') break;

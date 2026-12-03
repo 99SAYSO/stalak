@@ -4,6 +4,7 @@
 import { tiktokPurchase, tiktokConversionsOn } from './conversions.js';
 import { trialAfterWebhook } from './trial.js';
 import { cancelAfterWebhook, trialWelcome } from './trialmail.js';
+import { claimPending } from './badges.js';
 import { HttpError, readText } from './http.js';
 import { hmacSha256Hex, timingSafeEqual } from './crypto.js';
 import { planOfPrice, normPlan, salePrices, priceTable, subscriptionActive, planOfSub, payEnv, intervalOf } from './entitlements.js';
@@ -245,6 +246,11 @@ export async function handleWebhook(request, env, ctx) {
     if (type.startsWith('subscription.')) Object.assign(r, (await trialAfterWebhook(env, event.data, r)) || {});
     // 2/12 (trialmail.js): the moment a trial or a subscription is cancelled, for « Pourquoi tu arrêtes ? »
     if (type.startsWith('subscription.')) Object.assign(r, (await cancelAfterWebhook(env, event.data, r)) || {});
+    // 2/12 (badges.js): the badges dropped while free in the last 24 h go into the collection at the first payment
+    if (type.startsWith('subscription.') && r.applied && r.userId) {
+      const u = await env.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(r.userId).first();
+      if (u) { const n = await claimPending(env, u).catch(() => 0); if (n) r.badgesClaimed = n; }
+    }
     // the owner's phone (ntfy): new subscription or cancellation, after the answer to Paddle; it can never fail the webhook
     if (type.startsWith('subscription.') && r.applied) {
       const item = (event.data.items || []).find((i) => i && i.status !== 'inactive') || (event.data.items || [])[0];

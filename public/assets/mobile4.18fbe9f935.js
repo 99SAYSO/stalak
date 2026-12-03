@@ -43,7 +43,7 @@ en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: '
 function t(k, v){ var s = (TX[M.lang()] || TX.en)[k] || TX.en[k] || k; if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
 
 var INK = '#0a0d14', BLUE = '#1f6fd6';
-var CSS = '@media (max-width:899px){'
+var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px){'
 + '.m4-tu,.m4-pw,.m4-thx,.m4-hh,.m4-of1h,.m4-of1s{display:none}'
 /* the tutorial */
 + 'html.m4tu .m4-tu{display:flex;position:fixed;inset:0;z-index:300;flex-direction:column;background:radial-gradient(120vw 70vh at 50% 0,#eef7ff 0,#d6ecff 62%);padding:max(14px,env(safe-area-inset-top,0px)) 20px max(18px,env(safe-area-inset-bottom,0px));box-sizing:border-box;overflow:hidden}'

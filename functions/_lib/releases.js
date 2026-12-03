@@ -9,7 +9,7 @@ export const RELEASES = [
   { v: 'v4', d: '2026-11-26', title: 'Essai Pro 7 jours', notes: 'Essai gratuit de Pro, carte demandée au début' },
   { v: 'v5', d: '2026-11-29', title: 'Activation rapide', notes: 'Le « wow » plus tôt dans l’éditeur' },
   { v: 'v6', d: '2026-12-02', title: 'Exports corrigés', notes: 'Exports iPhone et Android, test A/B de l’accueil, e-mails d’essai' },
-  { v: 'v7', d: null, title: 'Badges à collectionner', notes: 'À venir' },
+  { v: 'v7', d: '2026-12-03', title: 'Badges à collectionner', notes: 'Badges du filigrane, drops à l’export, formules et pages légales' },
 ];
 
 // the version live on a day ('YYYY-MM-DD')

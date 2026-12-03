@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<script src="assets/gsap-3.15.0.min.js"></script>
+<style>
+@font-face{font-family:"Lilita One";src:url('assets/lilitaone.ttf')}
+@font-face{font-family:"DM Sans";src:url('assets/dmsans.ttf');font-weight:100 1000}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0b2f73}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"DM Sans";color:#0a0d14;background:#fff}
+/* the scene */
+#scene{z-index:0;position:absolute;left:0;top:0;width:1080px;height:820px;overflow:hidden;transform-origin:540px 0;background:linear-gradient(180deg,#0b2f73 0%,#1657b3 45%,#2f86e6 100%)}
+#rays{position:absolute;left:-260px;top:-640px;width:1600px;height:1600px;opacity:.55}
+#halo{position:absolute;left:290px;top:180px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.55),rgba(255,236,170,0) 68%)}
+.fl{position:absolute;border-radius:50%;background:#fff}
+#stal{position:absolute;left:0;top:0;width:1080px;height:140px}
+#drop{position:absolute;left:318px;top:118px;width:18px;height:26px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:#d6ecff;border:4px solid #0a0d14;opacity:0}
+#mound{position:absolute;left:-60px;top:660px;z-index:2;width:1200px;height:300px;border-radius:50%;background:#fff;border:9px solid #0a0d14}
+#masc{position:absolute;left:355px;top:236px;width:370px;z-index:5;transform-origin:50% 100%;filter:drop-shadow(0 10px 0 rgba(10,13,20,.25))}
+#bub{position:absolute;left:610px;top:140px;z-index:9;padding:22px 30px;background:#fff;border:7px solid #0a0d14;border-radius:34px;box-shadow:0 8px 0 #0a0d14;
+  display:flex;align-items:center;gap:16px;font:400 44px/1.05 "Lilita One";white-space:nowrap;transform-origin:20% 100%}
+#bub::after{content:"";position:absolute;left:46px;bottom:-30px;width:34px;height:34px;background:#fff;border-right:7px solid #0a0d14;border-bottom:7px solid #0a0d14;transform:rotate(45deg) skew(8deg,8deg)}
+#bub img{width:66px;height:66px;display:none}
+.bdg{position:absolute;left:475px;top:418px;width:130px;opacity:0;filter:drop-shadow(0 0 3px rgba(10,13,20,.75)) drop-shadow(0 5px 0 rgba(10,13,20,.35))}
+/* the panel */
+#panel{position:absolute;left:0;top:760px;width:1080px;height:1160px;background:#fff;border-top:9px solid #0a0d14;border-radius:70px 70px 0 0}
+#t1{position:absolute;left:0;right:0;top:818px;text-align:center;font:400 76px/1.04 "Lilita One"}
+#t1 b{font-weight:400;color:#1f6fd6}
+#lines{position:absolute;left:150px;top:1012px;width:800px}
+.ln{display:flex;align-items:center;gap:24px;font:600 37px/1.2 "DM Sans";color:#22304a;margin:0 0 14px}.ln:last-child{margin:0}
+.ln i{flex:none;width:52px;height:52px;border-radius:50%;background:#d6ecff;border:5px solid #0a0d14;display:grid;place-items:center}
+.ln svg{width:28px;height:28px}
+#field{position:absolute;left:90px;top:1240px;width:900px;height:124px;border:7px solid #0a0d14;border-radius:34px;background:#eef6ff;display:flex;align-items:center;padding:0 34px;gap:22px;font:500 42px "DM Sans";color:#8193b3}
+#field svg{width:44px;height:44px;flex:none}
+#ftx{color:#0a0d14;white-space:nowrap}#ph{white-space:nowrap}
+#caret{width:4px;height:52px;background:#1f6fd6;margin-left:-14px;opacity:0}
+#ok{margin-left:auto;width:54px;height:54px;border-radius:50%;background:#2ecc71;border:5px solid #0a0d14;display:grid;place-items:center;opacity:0}
+#err{position:absolute;left:120px;top:1374px;font:700 34px "DM Sans";color:#d9480f;opacity:0}
+#btn{position:absolute;left:90px;top:1396px;width:900px;height:138px;border:7px solid #0a0d14;border-radius:34px;background:#1f6fd6;box-shadow:0 12px 0 #0a0d14;overflow:hidden;
+  display:grid;place-items:center;font:400 56px "Lilita One";color:#fff;-webkit-text-stroke:3px #0a0d14;paint-order:stroke fill}
+#shine{position:absolute;top:-20px;left:-200px;width:120px;height:200px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg)}
+#crack{position:absolute;left:90px;top:1396px;width:900px;height:138px;pointer-events:none}
+#crack path{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round}
+.sh{position:absolute;width:60px;height:60px;background:#8fd0ff;opacity:0}
+#or{position:absolute;left:0;right:0;top:1572px;text-align:center;font:600 34px "DM Sans";color:#7a8aa6}
+#ggl{position:absolute;left:90px;top:1630px;width:900px;height:116px;border:6px solid #0a0d14;border-radius:34px;background:#fff;display:flex;align-items:center;justify-content:center;gap:22px;font:700 40px "DM Sans"}
+#trust{position:absolute;left:0;right:0;top:1782px;text-align:center;font:700 32px "DM Sans";color:#22304a}
+#trust b{color:#e8a400}
+#rv{position:absolute;left:0;right:0;top:1834px;height:60px;overflow:hidden}
+.rvq{position:absolute;left:0;right:0;text-align:center;font:500 italic 29px "DM Sans";color:#5b6884;white-space:nowrap}
+/* keyboard */
+#kb{position:absolute;left:0;top:1920px;width:1080px;height:760px;background:#d1d5db;border-top:2px solid #b5bac2;padding:0 12px}
+#sug{display:flex;height:92px;margin:0 -12px 18px;align-items:center;font:500 38px "DM Sans";color:#0a0d14}#sug span{flex:1;text-align:center;border-right:2px solid #b5bac2}#sug span:last-child{border:0}
+.kr{display:flex;justify-content:center;gap:12px;margin:0 0 22px}.k{width:88px;height:118px;border-radius:14px;background:#fff;box-shadow:0 3px 0 #9097a1;display:grid;place-items:center;font:500 46px "DM Sans";color:#0a0d14}
+.k.w{width:200px;background:#adb3bc}.k.sp{width:540px}
+#tap{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(10,13,20,.22);border:5px solid rgba(255,255,255,.8);opacity:0}
+/* code screen */
+#code{position:absolute;left:0;top:760px;width:1080px;height:1160px;opacity:0}
+#ct{position:absolute;left:0;right:0;top:90px;text-align:center;font:400 80px/1.05 "Lilita One"}
+#cs{position:absolute;left:110px;right:110px;top:215px;text-align:center;font:500 36px/1.35 "DM Sans";color:#3d4a63}
+#boxes{position:absolute;left:105px;top:400px;display:flex;gap:22px}
+.bx{width:126px;height:156px;border:7px solid #0a0d14;border-radius:28px;background:#eef6ff;display:grid;place-items:center;font:400 82px "Lilita One"}
+#cbtn{position:absolute;left:90px;top:640px;width:900px;height:138px;border:7px solid #0a0d14;border-radius:34px;background:#1f6fd6;box-shadow:0 12px 0 #0a0d14;display:grid;place-items:center;font:400 56px "Lilita One";color:#fff;-webkit-text-stroke:3px #0a0d14;paint-order:stroke fill}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="14.5" data-width="1080" data-height="1920">
+ <div id="all" data-start="0" data-duration="14.5" data-track-index="0">
+  <div id="scene">
+   <svg id="rays" viewBox="0 0 1600 1600"><defs><radialGradient id="rg"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><path d="M800 800 L1600 800 L1590 925Z M800 800 L1539 1106 L1482 1218Z M800 800 L1366 1366 L1270 1447Z M800 800 L1106 1539 L987 1578Z M800 800 L800 1600 L675 1590Z M800 800 L494 1539 L382 1482Z M800 800 L234 1366 L153 1270Z M800 800 L61 1106 L22 987Z M800 800 L0 800 L10 675Z M800 800 L61 494 L118 382Z M800 800 L234 234 L330 153Z M800 800 L494 61 L613 22Z M800 800 L800 0 L925 10Z M800 800 L1106 61 L1218 118Z M800 800 L1366 234 L1447 330Z M800 800 L1539 494 L1578 613Z" fill="url(#rg)"/></svg><div id="halo"></div><div id="snow"></div>
+   <svg id="stal" viewBox="0 0 1080 140"><path d="M0 0H1080V40H950L925 118L900 40H700L682 96L664 40H360L327 128L294 40H120L104 92L88 40H0Z" fill="#fff" stroke="#0a0d14" stroke-width="8" stroke-linejoin="round"/></svg>
+   <div id="drop"></div>
+   <div id="mound"></div>
+   <img class="bdg" id="b1" src="assets/glace.png">
+   <img class="bdg" id="b2" src="assets/dollars.png">
+   <img class="bdg" id="b3" src="assets/lunettes.png">
+   <img class="bdg" id="b4" src="assets/spirale.png">
+   <img class="bdg" id="b5" src="assets/couronne.png">
+   <img class="bdg" id="b6" src="assets/grillz.png">
+   <img id="masc" src="assets/mascot.png">
+   <div id="bub"><img id="bf" src="assets/focus.png"><img id="bs" src="assets/shock.png"><img id="bc" src="assets/cool.png"><span class="bt" id="bt0">Content de te voir !</span><span class="bt" id="bt1" style="display:none">Je t’écoute…</span><span class="bt" id="bt2" style="display:none">Il manque le @</span><span class="bt" id="bt3" style="display:none">Parfait !</span><span class="bt" id="bt4" style="display:none">C’est parti !</span><span class="bt" id="bt5" style="display:none">Le code arrive !</span></div>
+  </div>
+  <div id="panel"></div>
+  <div id="form">
+   <div id="t1">Crée ton compte,<br><b>garde tes badges</b></div>
+   <div id="lines">
+    <div class="ln"><i><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="#0a0d14" stroke-width="2.6"/></svg></i>Tes montages sur tous tes appareils</div>
+    <div class="ln"><i><svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 1-4.5 4.3 1 6.2L12 16.6 6.5 19.5l1-6.2L3 9l6-1z" fill="#ffd23f" stroke="#0a0d14" stroke-width="2"/></svg></i>Les badges que tu drop, gardés</div>
+    <div class="ln"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0a0d14" stroke-width="2.6"/><path d="M12 7v5l3 2" fill="none" stroke="#0a0d14" stroke-width="2.6" stroke-linecap="round"/></svg></i>Ton historique d’exports</div>
+   </div>
+   <div id="field"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="#5b6f93" stroke-width="2.2"/><path d="M4 7l8 6 8-6" fill="none" stroke="#5b6f93" stroke-width="2.2"/></svg><span id="ph">Ton e-mail</span><span id="ftx"><span class="ch" data-k="0" style="display:none">c</span><span class="ch" data-k="1" style="display:none">l</span><span class="ch" data-k="2" style="display:none">e</span><span class="ch" data-k="3" style="display:none">m</span><span class="ch" data-k="4" style="display:none">e</span><span class="ch" data-k="5" style="display:none">n</span><span class="ch" data-k="6" style="display:none">t</span><span class="ch" data-k="7" style="display:none">.</span><span class="ch" data-k="8" style="display:none">s</span><span class="ch" data-k="9" style="display:none">a</span><span class="ch" data-k="10" style="display:none">y</span><span class="ch" data-k="11" style="display:none">s</span><span class="ch" data-k="12" style="display:none">o</span><span class="ch" data-k="13" style="display:none">@</span><span class="ch" data-k="14" style="display:none">g</span><span class="ch" data-k="15" style="display:none">m</span><span class="ch" data-k="16" style="display:none">a</span><span class="ch" data-k="17" style="display:none">i</span><span class="ch" data-k="18" style="display:none">l</span><span class="ch" data-k="19" style="display:none">.</span><span class="ch" data-k="20" style="display:none">c</span><span class="ch" data-k="21" style="display:none">o</span><span class="ch" data-k="22" style="display:none">m</span></span><i id="caret"></i><i id="ok"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg></i></div>
+   <div id="err">Il manque le @</div>
+   <div id="btn">Continuer →<i id="shine"></i></div>
+   <svg id="crack" viewBox="0 0 900 138"><path id="c1" d="M450 69 L380 20 L330 34 L260 6"/><path id="c2" d="M450 69 L540 30 L600 46 L690 10"/><path id="c3" d="M450 69 L400 110 L300 120 L220 136"/><path id="c4" d="M450 69 L520 118 L640 104 L760 132"/></svg>
+   <div id="shards"></div>
+   <div id="or">ou</div>
+   <div id="ggl"><svg viewBox="0 0 48 48" width="48" height="48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continuer avec Google</div>
+   <div id="trust"><b>★ 4,7/5</b> · déjà 381 vidéos montées avec Stalak</div>
+   <div id="rv">
+    <div class="rvq" id="r1">« Ça me facilite trop la tâche. » — bloody</div>
+    <div class="rvq" id="r2">« Le rendu est beaucoup plus propre. » — Nasko</div>
+    <div class="rvq" id="r3">« Exactement ce qu’il me fallait. » — K-Melo</div>
+   </div>
+  </div>
+  <div id="code">
+   <div id="ct">Regarde tes e-mails</div>
+   <div id="cs">On t’a envoyé un code à<br><b>clement.sayso@gmail.com</b></div>
+   <div id="boxes"><div class="bx"><span class="dg" style="opacity:0">4</span></div><div class="bx"><span class="dg" style="opacity:0">8</span></div><div class="bx"><span class="dg" style="opacity:0">1</span></div><div class="bx"><span class="dg" style="opacity:0">9</span></div><div class="bx"><span class="dg" style="opacity:0">0</span></div><div class="bx"><span class="dg" style="opacity:0">2</span></div></div>
+   <div id="cbtn">Valider</div>
+  </div>
+  <div id="kb">
+   <div id="sug"><span>clement</span><span>@gmail.com</span><span>.fr</span></div>
+   <div class="kr"><i class="k">a</i><i class="k">z</i><i class="k">e</i><i class="k">r</i><i class="k">t</i><i class="k">y</i><i class="k">u</i><i class="k">i</i><i class="k">o</i><i class="k">p</i></div>
+   <div class="kr"><i class="k">q</i><i class="k">s</i><i class="k">d</i><i class="k">f</i><i class="k">g</i><i class="k">h</i><i class="k">j</i><i class="k">k</i><i class="k">l</i><i class="k">m</i></div>
+   <div class="kr"><i class="k w">⇧</i><i class="k">w</i><i class="k">x</i><i class="k">c</i><i class="k">v</i><i class="k">b</i><i class="k">n</i><i class="k w">⌫</i></div>
+   <div class="kr"><i class="k w">123</i><i class="k sp">@ &nbsp; espace &nbsp; .</i><i class="k w">OK</i></div>
+  </div>
+  <div id="tap"></div>
+ </div>
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true }), D = 14.5; let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const $ = s => document.querySelector(s);
+// 1. the scene lives all the time: snow, slow rays, the mascot breathing and waving, the badges floating
+const snow = $('#snow');
+for (let i = 0; i < 70; i++){ const f = document.createElement('i'); f.className = 'fl'; const s = 6 + R() * 12; f.style.width = f.style.height = s + 'px'; f.style.left = (R() * 1080) + 'px'; f.style.top = '-30px'; f.style.opacity = .5 + R() * .5; snow.appendChild(f);
+  const sp = 5 + R() * 5, off = R() * sp;
+  for (let t = -off; t < D; t += sp) tl.fromTo(f, { y: 0, x: 0 }, { y: 900, x: (R() - .5) * 120, duration: sp, ease: 'none', immediateRender: false }, Math.max(0, t)); }
+tl.fromTo('#rays', { rotation: 0 }, { rotation: 40, duration: D, ease: 'none' }, 0);
+tl.fromTo('#halo', { opacity: .7, scale: .95 }, { opacity: 1, scale: 1.05, duration: 2, ease: 'sine.inOut', yoyo: true, repeat: 7 }, 0);
+// a drop from a stalactite now and then
+[2.2, 9.6].forEach(t => { tl.fromTo('#drop', { opacity: 1, y: 0, scaleY: .7 }, { y: 560, scaleY: 1.2, duration: .9, ease: 'power2.in', immediateRender: false }, t); tl.to('#drop', { opacity: 0, duration: .1, immediateRender: false }, t + .85); });
+// the mascot: breathes, and waves (a sway from the feet)
+tl.to('#masc', { scaleY: 1.018, scaleX: .992, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: 13 }, 0);
+tl.to('#masc', { rotation: 3, duration: .35, ease: 'sine.inOut', yoyo: true, repeat: 5 }, .4);
+tl.to('#masc', { rotation: 3, duration: .35, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 12.4);
+// the badges turn around the mascot all the time, like a carousel: in front of it at the bottom, behind it at the top.
+// Sampled 15 times a second into plain tweens (a seeked timeline skips callbacks).
+const sm = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+const T_IN = 3.15, T_OUT = 8.6, T_BURST = 10.0 + .3;
+const speed = t => .62 - .40 * (sm(T_IN, T_IN + .4, t) - sm(T_OUT, T_OUT + .5, t)) + 5.2 * Math.exp(-Math.max(0, t - T_BURST) * 2.6) * (t >= T_BURST ? 1 : 0);
+const STEP = 1 / 15, BD = ['#b1', '#b2', '#b3', '#b4', '#b5', '#b6'], CX = 540, CY = 508, RX = 410, RY = 116;
+let ang = 0; const st = BD.map(() => ({ z: -1 }));
+for (let k = 0, t = 0; t <= D + .001; k++, t = k * STEP){
+  BD.forEach((b, i) => {
+    const grow = sm(.15 + i * .07, 1.0 + i * .07, t), pop = 1 + .22 * Math.exp(-Math.max(0, t - T_BURST) * 3) * (t >= T_BURST ? 1 : 0);
+    const th = ang + i * Math.PI * 2 / BD.length, c = Math.cos(th), sn = Math.sin(th);
+    const x = RX * c * grow * pop, y = (RY * sn - .09 * RX * c) * grow * pop + Math.sin(t * 1.9 + i * 1.3) * 9 - 40 * (1 - grow);
+    const v = { x, y, scale: (.84 + .26 * sn) * (.3 + .7 * grow), rotation: Math.sin(t * 1.3 + i * 2.1) * 7, opacity: Math.min(1, grow * 3), duration: STEP, ease: 'none' };
+    if (k === 0) tl.set(b, { ...v, duration: undefined }, 0); else tl.to(b, v, t - STEP);
+    const z = sn > 0 ? 7 : 3; if (z !== st[i].z){ tl.set(b, { zIndex: z }, Math.max(0, t - STEP)); st[i].z = z; }
+  });
+  ang += speed(t) * STEP;
+}
+// the bubble and the page arrive
+tl.fromTo('#bub', { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)' }, .3);
+tl.fromTo('#t1', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4, ease: 'power3.out' }, .2);
+tl.fromTo('.ln', { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: .3, ease: 'power3.out', stagger: .1 }, .45);
+tl.fromTo(['#field', '#btn', '#or', '#ggl', '#trust'], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .35, ease: 'power3.out', stagger: .06 }, .6);
+// the reviews go by on their own
+tl.set(['#r2', '#r3'], { opacity: 0 }, 0);
+tl.fromTo('#r1', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .4 }, .9);
+tl.to('#r1', { opacity: 0, y: -20, duration: .35 }, 2.6); tl.fromTo('#r2', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .4, immediateRender: false }, 2.8);
+// 4a. « Continuer » shines now and then
+tl.fromTo('#shine', { x: 0 }, { x: 1250, duration: .7, ease: 'power2.inOut' }, 1.6);
+// 2. a tap in the field: the keyboard comes up, the page makes room, the scene calms down
+// (no callbacks: a seeked timeline skips them; everything is set by tweens)
+const BT = { 'Content de te voir !': '#bt0', 'Je t’écoute…': '#bt1', 'Il manque le @': '#bt2', 'Parfait !': '#bt3', 'C’est parti !': '#bt4', 'Le code arrive !': '#bt5' };
+const say = (t, txt, face) => { tl.set('.bt', { display: 'none' }, t); tl.set(BT[txt], { display: 'inline' }, t);
+  tl.set(['#bf', '#bs', '#bc'], { display: 'none' }, t); if (face) tl.set(face, { display: 'block' }, t);
+  tl.fromTo('#bub', { scale: .85 }, { scale: 1, duration: .3, ease: 'back.out(2.5)', immediateRender: false }, t); };
+tl.set('#tap', { left: 480, top: 1242 }, 3.0); tl.fromTo('#tap', { opacity: .9, scale: .6 }, { opacity: 0, scale: 1.3, duration: .45, immediateRender: false }, 3.0);
+tl.to('#kb', { y: -760, duration: .38, ease: 'power3.out' }, 3.15);
+tl.to(['#t1', '#lines'], { opacity: 0, y: -24, duration: .2, ease: 'power2.in' }, 3.15);
+tl.to(['#field', '#err'], { y: -444, duration: .4, ease: 'power3.inOut' }, 3.15);
+tl.to(['#btn', '#crack'], { y: -418, duration: .4, ease: 'power3.inOut' }, 3.15);
+tl.to('#field', { backgroundColor: '#fff', borderColor: '#1f6fd6', duration: .2 }, 3.3);
+say(3.4, 'Je t’écoute…', '#bf');
+tl.set('#ph', { display: 'none' }, 3.5); tl.set('#caret', { opacity: 1 }, 3.5);
+tl.to('#caret', { opacity: 0, duration: .01, yoyo: true, repeat: 15, repeatDelay: .25 }, 3.6);
+// typing, with a mistake
+const chs = [...document.querySelectorAll('.ch')], typedK = chs.filter(c => c.textContent !== '@');
+typedK.forEach((c, i) => tl.set(c, { display: 'inline' }, 3.6 + (i + 1) * .1));
+const tE = 3.6 + typedK.length * .1 + .2;
+tl.to('#field', { borderColor: '#f08c00', backgroundColor: '#fff7e8', duration: .2 }, tE);
+tl.fromTo('#err', { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: .2, immediateRender: false }, tE);
+say(tE, 'Il manque le @', '#bs');
+tl.to('#masc', { y: -26, duration: .14, ease: 'power2.out', yoyo: true, repeat: 1 }, tE);
+// the @ goes in: right
+const tF = tE + 1.3;
+tl.set(chs.find(c => c.textContent === '@'), { display: 'inline' }, tF + .1);
+tl.to('#err', { opacity: 0, duration: .15 }, tF + .3);
+tl.to('#field', { borderColor: '#2ecc71', backgroundColor: '#f0fff5', duration: .2 }, tF + .3);
+tl.fromTo('#ok', { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(2.5)' }, tF + .3);
+say(tF + .35, 'Parfait !', '#bc');
+tl.to('#masc', { y: -40, duration: .18, ease: 'power2.out', yoyo: true, repeat: 1 }, tF + .35);
+// keyboard away, the page as it was
+const tK = tF + 1.3;
+tl.set('#caret', { opacity: 0 }, tK);
+tl.to('#kb', { y: 0, duration: .32, ease: 'power3.in' }, tK);
+tl.to(['#field', '#err', '#btn', '#crack'], { y: 0, duration: .4, ease: 'power3.inOut' }, tK);
+tl.to(['#t1', '#lines'], { opacity: 1, y: 0, duration: .3, ease: 'power3.out' }, tK + .25);
+tl.fromTo('#shine', { x: 0 }, { x: 1250, duration: .7, ease: 'power2.inOut', immediateRender: false }, tK + .5);
+// 4b. the tap on « Continuer »: the ice cracks and bursts, the mascot jumps
+const tB = tK + 1.4;
+tl.set('#tap', { left: 480, top: 1405 }, tB); tl.fromTo('#tap', { opacity: .9, scale: .6 }, { opacity: 0, scale: 1.3, duration: .45, immediateRender: false }, tB);
+tl.to('#btn', { y: 8, boxShadow: '0 4px 0 #0a0d14', duration: .08 }, tB);
+['#c1', '#c2', '#c3', '#c4'].forEach((c, i) => { const p = $(c), L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+  tl.to(p, { strokeDashoffset: 0, duration: .18, ease: 'power2.out' }, tB + .05 + i * .03); });
+const shards = $('#shards');
+for (let i = 0; i < 26; i++){ const s = document.createElement('i'); s.className = 'sh'; const a = R() * Math.PI * 2, d = 260 + R() * 420, z = 34 + R() * 50;
+  s.style.width = s.style.height = z + 'px'; s.style.left = (540 - z / 2) + 'px'; s.style.top = (1465 - z / 2) + 'px';
+  s.style.clipPath = ['polygon(50% 0,100% 40%,60% 100%,0 55%)', 'polygon(0 0,100% 30%,40% 100%)', 'polygon(30% 0,100% 60%,0 100%)'][i % 3]; s.style.background = ['#8fd0ff', '#5fb4ff', '#d6ecff'][i % 3]; shards.appendChild(s);
+  tl.fromTo(s, { opacity: 1, x: 0, y: 0, rotation: 0 }, { x: Math.cos(a) * d, y: Math.sin(a) * d * .7 - 120, rotation: (R() - .5) * 540, opacity: 0, duration: .8, ease: 'power2.out', immediateRender: false }, tB + .3); }
+tl.to(['#btn', '#crack'], { opacity: 0, scale: 1.04, duration: .2 }, tB + .3);
+tl.to('#masc', { y: -120, duration: .28, ease: 'power2.out', yoyo: true, repeat: 1 }, tB + .3);
+say(tB + .35, 'C’est parti !', '#bc');
+// the next screen comes in, no cut: the code by e-mail
+const tC = tB + .75;
+tl.to(['#t1', '#lines', '#field', '#or', '#ggl', '#trust', '#rv', '#err'], { opacity: 0, y: -30, duration: .3, ease: 'power2.in' }, tC);
+tl.fromTo('#code', { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .4, ease: 'power3.out' }, tC + .25);
+say(tC + .4, 'Le code arrive !', '#bf');
+document.querySelectorAll('.dg').forEach((d, i) => tl.set(d, { opacity: 1 }, tC + 1.1 + i * .16));
+tl.fromTo('.bx', { scale: 1 }, { scale: 1.06, duration: .12, yoyo: true, repeat: 1, stagger: .16, immediateRender: false }, tC + 1.1);
+tl.to({}, { duration: .01 }, D - .01);
+window.__timelines['main'] = tl; tl.seek(0);
+</script></body></html>

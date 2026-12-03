@@ -33,7 +33,7 @@ sys.path.insert(0, str(src)); import footer as FOOT
 SOCIAL = FOOT.SOCIAL
 # pages FR / EN du plan du site (en plus de l'accueil) ; l'anglais est à la racine, le français dans /fr/ (31/10).
 # Confidentialité et mentions légales n'y sont pas : elles sont en « noindex » (choix Juridique), Google ne doit pas les recevoir.
-SITEMAP_PAIRS = [('/fr/tarifs', '/pricing'), ('/fr/conditions', '/terms'), ('/fr/remboursement', '/refunds'),
+SITEMAP_PAIRS = [('/fr/tarifs', '/pricing'), ('/fr/conditions', '/terms'), ('/fr/remboursement', '/refunds'), ('/fr/taux-de-drop', '/drop-rates'),
                  ('/fr/alternative-triller', '/triller-alternative'), ('/fr/clip', '/music-video')]
 # (25/11, point SEO/AEO) les 6 guides existent aussi en français (src/footer.py, GUIDES_FR) : ils passent dans les paires FR / EN,
 # et GUIDES ne garde que les guides sans page française (aucun aujourd'hui) ; les pages « percer » aussi (src/footer.py, PERCER)
@@ -232,7 +232,7 @@ GSAP_URL = '/vendor/gsap-3.15.0.min.js'
 assert (extra / 'vendor' / 'gsap-3.15.0.min.js').exists()
 # what the page itself does, first thing in <body> (the rest is /assets/splash.<version>.js, written further down with the app's files)
 SPLASH_BOOT = ("(function(){var d=document,W=window,G=W.STALAK_GSAP=%s;try{"
-               "if(!W.matchMedia||!matchMedia('(max-width:899px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
+               "if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
                "if(navigator.webdriver&&!W.__stalakSplash)return;"   # automated checks: only the one that asks for it
                "if(location.hash&&location.hash.length>1)return;"
                "if(sessionStorage.getItem('stalak:splash')||sessionStorage.getItem('stalak:openProject'))return;"
@@ -424,6 +424,15 @@ var l=(navigator.languages&&navigator.languages[0])||navigator.language||'';
 if(app&&/^fr\b/i.test(l)){q.set('lang','fr');history.replaceState(history.state,'',location.pathname+'?'+q.toString()+location.hash);}}catch(e){}})();</script>
 '''
 css += '\n.frhint{display:flex;align-items:center;gap:2px;width:max-content;max-width:calc(100% - 32px);margin:0 auto 12px;background:#fff;color:var(--ink,#0a0d14);border:2px solid var(--ink,#0a0d14);border-radius:999px;box-shadow:0 3px 0 var(--ink,#0a0d14);font-size:14.5px;font-weight:600;line-height:1.2}.frhint[hidden]{display:none}.frhint a{color:inherit;text-decoration:none;padding:10px 4px 10px 16px}.frhint button{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:inherit;font:inherit;font-size:20px;line-height:1;cursor:pointer}\n'
+# App & montage (3/12): a phone turned sideways keeps the phone version (tools/phone_mq.py), in every stylesheet and phone script
+sys.path.insert(0, str(root / "tools")); import phone_mq
+css = phone_mq.rewrite(css) + '\n' + (src / 'rotate.css').read_text(encoding='utf-8')
+# « Tourne ton téléphone » (src/rotate.css): over every page of the site, shown by the style alone on a phone held sideways
+ROT_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="12" y="4" width="16" height="32" rx="3.5"/><path d="M18 31.5h4"/></svg>'
+def ROT_HTML(lang):
+    h = 'Tourne ton téléphone' if lang == 'fr' else 'Turn your phone upright'
+    return ('<div class="rot-ask" role="alert" aria-live="polite" lang="' + lang + '"><i class="rot-m" aria-hidden="true"></i>'
+            '<div class="rot-t"><span class="rot-p">' + ROT_SVG + '</span><p class="rot-h">' + h + '</p></div></div>')
 def page(lang, body):
     h = meta(lang) + head.replace('<title>Stalak</title>', '<title>' + H.escape(PAGE[lang]['title']) + '</title>')
     # the banner and its script come first in the page: shown or not before the first paint, so nothing moves afterwards
@@ -434,7 +443,7 @@ def page(lang, body):
     # visit, the page being « no-cache »): two files whose name carries their version (/assets/…), kept a year by the browser
     h = h.replace('href="/fonts/fonts.css"', 'href="/fonts/fonts.css?v=' + _v['fonts/fonts.css'] + '"')
     return ('<!doctype html>\n<html lang="' + lang + '">\n<head>\n' + h + '<style>' + css + '</style>\n</head>\n<body>\n' + body
-            + app_loader() + tail + '</body>\n</html>\n')
+            + app_loader() + tail + ROT_HTML(lang) + '</body>\n</html>\n')
 
 def app_loader():
     """App & montage (audit 13/11, n° 1: on a slow phone the biggest text of the home page showed at 4.5 s, cible 2.5 s).
@@ -452,11 +461,14 @@ def app_loader():
 
 if out.exists(): shutil.rmtree(out)
 shutil.copytree(extra, out)
-(out / 'pricing.css').write_text(PRICING_CSS, encoding='utf-8')
+(out / 'pricing.css').write_text(phone_mq.rewrite(PRICING_CSS), encoding='utf-8')
 # the stylesheets of the static pages get a version in their address: a browser never keeps an old one
 import hashlib
 # the footer of the static pages (src/footer.py): its style goes into /site.css, which all of them load
 (out / 'site.css').write_text((out / 'site.css').read_text(encoding='utf-8') + '\n' + (src / 'footer.css').read_text(encoding='utf-8') + '\n' + (src / 'fx.css').read_text(encoding='utf-8') + '\n' + (src / 'bands.css').read_text(encoding='utf-8'), encoding='utf-8')
+_mascot = re.search(r'--mascot:(url\("data:[^"]+"\))', (src / 'theme.css').read_text(encoding='utf-8')).group(1)
+(out / 'site.css').write_text(phone_mq.rewrite((out / 'site.css').read_text(encoding='utf-8')) + '\n' + (src / 'rotate.css').read_text(encoding='utf-8')
+                              + '\n.rot-ask{--mascot:' + _mascot + '}\n', encoding='utf-8')
 _v = {n: hashlib.sha1((out / n).read_bytes()).hexdigest()[:8] for n in ('pricing.css', 'site.css', 'fonts/fonts.css') if (out / n).exists()}
 for f in list(out.glob('*.html')) + list((out / 'fr').glob('*.html')):
     t = f.read_text(encoding='utf-8'); t2 = t
@@ -470,7 +482,7 @@ for _k, _code in (('app', js), ('account', ACCOUNT_JS), ('tiktok', TIKTOK_JS), (
                   ('mobile3', (src / 'mobile3.js').read_text(encoding='utf-8')),   # refonte mobile, lot 3: the editor and the camera (phones only)
                   ('mobile4', (src / 'mobile4.js').read_text(encoding='utf-8')),
                   ('mobile5', (src / 'mobile5.js').read_text(encoding='utf-8'))):   # « Stats »: the analysis of the artist (phones only)   # refonte mobile, lot 4: tutorial, help, paywall, 1 € offer, thanks (phones only)
-    _b = _code.encode('utf-8'); _n = _k + '.' + hashlib.sha1(_b).hexdigest()[:10] + '.js'
+    _b = phone_mq.rewrite(_code).encode('utf-8'); _n = _k + '.' + hashlib.sha1(_b).hexdigest()[:10] + '.js'
     (out / 'assets' / _n).write_bytes(_b); ASSETS[_k] = _n
 (out / 'index.html').write_text(page('en', markup_en), encoding='utf-8')
 (out / 'fr').mkdir(exist_ok=True)
@@ -480,6 +492,37 @@ for _k, _code in (('app', js), ('account', ACCOUNT_JS), ('tiktok', TIKTOK_JS), (
 #    English at the root, French in fr/. Marketing & croissance : the example video of the guides only shows if
 #    site_src/demo/edit.mp4 exists (a real Stalak edit; 06/11: the before / after of the guides, audit point 13).
 DEMO = (extra / 'demo' / 'edit.mp4').exists()
+# Juridique & business (02/12): the "Drop rates" pages (site_src/drop-rates.html, fr/taux-de-drop.html) get their table from
+# docs/marque/filigranes/badges.json at build, so the odds shown are always the ones used. Badges with "plan" (Creator only)
+# or a rarity outside "rarityWeights" (starting badges) are not in the drops.
+def drop_table(lang):
+    B = json.loads((root / 'docs' / 'marque' / 'filigranes' / 'badges.json').read_text(encoding='utf-8'))
+    W, C = B['rarityWeights'], B['dropChance']
+    RN = {'fr': {'commun': 'Commun', 'rare': 'Rare', 'epique': 'Épique', 'legendaire': 'Légendaire'},
+          'en': {'commun': 'Common', 'rare': 'Rare', 'epique': 'Epic', 'legendaire': 'Legendary'}}[lang]
+    EN = {'lunettes': 'Shades', 'peace': 'Peace', 'choque': 'Shocked', 'micro': 'Mic', 'grillz': 'Ice grillz', 'vener': 'Mad',
+          'chaine': 'Ice chain', 'couronne': 'Ice crown'}
+    pool = [b for b in B['badges'] if b['rarete'] in W and not b.get('plan')]
+    assert abs(sum(W.values()) - 1) < 1e-6 and 0 < C <= 1 and all(any(b['rarete'] == r for b in pool) for r in W), 'badges.json: odds'
+    pct = lambda x: (f'{x * 100:.1f} %' if lang == 'fr' else f'{x * 100:.1f}%').replace('.', ',' if lang == 'fr' else '.')
+    one = lambda x: ('1 sur ' if lang == 'fr' else '1 in ') + str(round(1 / x))
+    rows = ''
+    for r, w in W.items():
+        n = [b for b in pool if b['rarete'] == r]
+        for b in n:
+            name = b.get('name_en') or EN.get(b['id']) or b['nom'] if lang == 'en' else b['nom']
+            rows += f'<tr><td>{H.escape(name)}</td><td>{RN[r]}</td><td>{pct(C * w / len(n))} ({one(C * w / len(n))})</td></tr>'
+    hd = ('Badge', 'Rareté', 'Chance à chaque export') if lang == 'fr' else ('Badge', 'Rarity', 'Chance at each export')
+    intro = (f'<p>Chance qu’un badge tombe à un export : <strong>{pct(C)}</strong> (environ {one(C)}). S’il tombe, sa rareté : '
+             if lang == 'fr' else f'<p>Chance that a badge drops at an export: <strong>{pct(C)}</strong> (about {one(C)}). If one drops, its rarity: ')
+    intro += ', '.join(f'{RN[r]} {pct(w)}' for r, w in W.items()) + '.</p>'
+    lim = B.get('dropDailyLimit')
+    lim = (f'<p>Pour éviter les abus : au plus <strong>{lim} drops</strong> par compte et par jour.</p>' if lang == 'fr' else
+           f'<p>To stop abuse: at most <strong>{lim} drops</strong> per account per day.</p>') if lim else ''
+    return (intro + '<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%"><thead><tr>' +
+            ''.join(f'<th style="text-align:left;border-bottom:2px solid #0a0d14;padding:6px 8px">{h}</th>' for h in hd) +
+            '</tr></thead><tbody>' + rows.replace('<td>', '<td style="padding:6px 8px;border-bottom:1px solid #cfe2f7">') +
+            '</tbody></table></div>' + lim)
 for p in [f for f in list(out.glob('*.html')) + list((out / 'fr').glob('*.html')) if f.name != 'index.html']:
     fr = p.parent.name == 'fr'
     seller = SELLER or ((BIZ['nom'] + (', entrepreneur individuel (EI)' if fr else ', sole proprietor (EI, France)')) if BIZ_ON else
@@ -498,11 +541,13 @@ for p in [f for f in list(out.glob('*.html')) + list((out / 'fr').glob('*.html')
     for _k in PLAN_NAME:
         _r = next((r for r in AVIS if r['formule'] == _k), None)
         t = t.replace('<!--AVIS:' + _k + '-->', rv_item(_r, 'fr' if fr else 'en', 'div', 'pr-rv') if _r else '')
+    if '<!--DROPRATES-->' in t: t = t.replace('<!--DROPRATES-->', drop_table('fr' if fr else 'en'))   # Juridique (02/12)
     assert '{{' not in t, 'a {{…}} is left in ' + str(p)
     # the footer: the same on every page (src/footer.py), in the page's language, with « Français / English » to the same page
     assert t.count('<footer>') == 1 and t.count('</footer>') == 1, 'one <footer> expected in ' + str(p)
     t = re.sub(r'<footer>.*?</footer>', lambda m: FOOT.render('fr' if fr else 'en', page=('/fr/' if fr else '/') + p.stem), t, flags=re.S)
     if '</body>' in t: t = t.replace('</body>', FX_TAG + '</body>', 1)   # (23/11) blocks that come up softly, snow on the main buttons
+    if '</body>' in t and '/site.css' in t and 'rot-ask' not in t: t = t.replace('</body>', ROT_HTML('fr' if fr else 'en') + '</body>', 1)   # (3/12)
     p.write_text(t, encoding='utf-8')
 # Comptes (23/11, owner's decisions): the cookie banner and the measuring tools (src/consent.js), on every page of stalak.app
 # (never in the claude.ai version, build.py). It shows nothing and loads nothing until Clarity / GA4 / TikTok are set

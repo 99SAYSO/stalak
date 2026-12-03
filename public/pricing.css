@@ -46,7 +46,7 @@
 .pr-feats li.is-minus::before{border-color:#9aa8bf;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12h10' stroke='%239aa8bf' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat}
 .pr-feats .soon{vertical-align:1px;margin-left:4px}
 .pr-dup{display:none}
-@media (min-width:880px){
+@media (min-width:880px) and (hover:hover),(min-width:880px) and (pointer:fine),(min-width:880px) and (pointer:none),(min-width:880px) and (min-height:500.02px){
   .pr-plans{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch;padding-top:70px}
   .pr-free{order:1}.pr-year{order:2;top:-14px}.pr-month{order:3}
   .pr-ribbon{top:12px;right:-20px}
@@ -58,7 +58,7 @@
 .pr-trust{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px}
 .pr-trust li{display:inline-flex;align-items:center;gap:8px;padding:5px 15px 5px 5px;background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:99px;box-shadow:0 3px 0 var(--ink);font:600 14.5px/1.2 var(--body)}
 .pr-trust svg{flex:none;width:30px;height:30px;box-sizing:border-box;padding:4px;border-radius:50%;background:var(--ice);fill:none;stroke:var(--ink);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:620px){
+@media (max-width:620px),(hover:none) and (pointer:coarse) and (max-height:500px){
   /* a phone: three equal ice tiles, the icon above the words */
   .pr-trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .pr-trust li{flex-direction:column;justify-content:flex-start;gap:6px;padding:10px 6px 11px;border-radius:18px;text-align:center;font-size:13px;line-height:1.25}
@@ -84,7 +84,7 @@
 .pr-yes{display:inline-block;vertical-align:middle;width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ink);background:var(--sky-deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px no-repeat}
 .pr-no{display:inline-block;vertical-align:middle;width:16px;height:3px;border-radius:2px;background:#9aa8bf}
 .pr-table .soon{margin:0}
-@media (max-width:520px){
+@media (max-width:520px),(hover:none) and (pointer:coarse) and (max-height:500px){
   .pr-table{font-size:14px}
   .pr-table th:first-child{width:50%}
   .pr-table tbody th,.pr-table tfoot th{padding-left:14px}
@@ -140,7 +140,7 @@
 .pr-why-i img:not([src]){visibility:hidden}
 .pr-why h4{margin:2px 0 4px;font:400 19px/1.2 var(--display);color:var(--sky-deep)}
 .pr-why p{margin:0;font-size:15px;line-height:1.5}
-@media (min-width:880px){ .pr-why ul{grid-template-columns:1fr 1fr} .pr-why-i:nth-child(2){border-top:0} }
+@media (min-width:880px) and (hover:hover),(min-width:880px) and (pointer:fine),(min-width:880px) and (pointer:none),(min-width:880px) and (min-height:500.02px){ .pr-why ul{grid-template-columns:1fr 1fr} .pr-why-i:nth-child(2){border-top:0} }
 
 /* ---- Marketing & croissance : les 3 formules (Gratuit, Pro, Creator Plus), avec le bouton Mensuel / Annuel ----
    Sans JavaScript : deux boutons radio et :has(). Annuel coché par défaut (badge « Meilleur prix »). */
@@ -164,17 +164,17 @@
 .p4-table{min-width:520px}
 .p4-table th:first-child{width:38%}
 .p4-table thead th{font-size:19px}
-@media (min-width:900px){
+@media (min-width:900px) and (hover:hover),(min-width:900px) and (pointer:fine),(min-width:900px) and (pointer:none),(min-width:900px) and (min-height:500.02px){
   .p4-plans{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;gap:20px;align-items:stretch;padding-top:70px}
   .p4-plan{order:0;padding:74px 18px 22px}
   .p4-pro{top:-14px}
   .p4 .pr-feats li{font-size:15px}
 }
-@media (max-width:520px){ .p4-cycle label{padding:0 13px;font-size:14.5px} }
+@media (max-width:520px),(hover:none) and (pointer:coarse) and (max-height:500px){ .p4-cycle label{padding:0 13px;font-size:14.5px} }
 /* Marketing & croissance (06/11, audit point 8): on a phone the comparison fits the card, nothing to slide sideways.
    Each row: the feature on its own line, then the 3 plans side by side; the plan names stay at the top of the screen
    while the table scrolls by. The table keeps its meaning for screen readers through its role attributes. */
-@media (max-width:600px){
+@media (max-width:600px),(hover:none) and (pointer:coarse) and (max-height:500px){
   .p4-scroll{overflow:visible}
   .p4-table{min-width:0;display:block}
   .p4-table thead,.p4-table tbody,.p4-table tfoot{display:block}

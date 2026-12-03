@@ -157,9 +157,18 @@ VIEW.journey = function(){
   var abFew = (A.home_view || 0) < 1000 || (B.home_view || 0) < 1000;
   h += card('c6', 'Test A/B de l’écran d’accueil (téléphones)', 'Sur la période choisie, tous visiteurs (sans filtre).', (A.home_view || B.home_view) ? table(['Version de l’écran', 'Visiteurs', '« Choisir mon son »', 'Éditeur ouvert'], [['a'].concat(ab(A)), ['b'].concat(ab(B))]) + (abFew ? '<p><span class="pill warn">⚠ pas assez de données : il faut environ 1 000 visiteurs par version et 7 jours</span></p>' : '') : '<p class="note">Pas de test A/B sur cette période.</p>');
   var W = D.wow, lbl = ['< 30 s', '30 s – 1 min', '1 – 2 min', '2 – 5 min', 'plus'];
-  h += card('c6', 'Temps jusqu’au « wow »', W.n ? 'La moitié voient leur montage en moins de ' + (W.median < 60 ? W.median + ' s' : nf1.format(W.median / 60) + ' min') + ' (' + nf.format(W.n) + ' montages).' : 'Pas encore de montage vu sur la période.', W.n ? hbars(lbl.map(function(l, i){ return [l, Math.round(W.buckets[i] / W.n * 100)]; }), function(v){ return v + ' %'; }) : '') + '</div>';
+  h += card('c6', 'Temps jusqu’au « wow »', W.n ? 'La moitié voient leur montage en moins de ' + (W.median < 60 ? W.median + ' s' : nf1.format(W.median / 60) + ' min') + ' (' + nf.format(W.n) + ' montages).' : 'Pas encore de montage vu sur la période.', W.n ? hbars(lbl.map(function(l, i){ return [l, Math.round(W.buckets[i] / W.n * 100)]; }), function(v){ return v + ' %'; }) : '')
+    + editCard(R) + '</div>';
   return h;
 };
+// 3/12 (App): the editing screen: full screen opened, take changed from the thumbnails (counters of all visitors, not filtrable)
+function editCard(R){
+  if (D.filtered) return card('', 'Écran de montage', '', '<p class="note">Plein écran et prises changées : ' + NF + ' (des compteurs, pas liés à une visite). Enlève les filtres pour les voir.</p>');
+  var full = sum(R, 'full'), pick = sum(R, 'takePick'), ed = sum(R, 'ed'), xs = R.map(function(d){ return d.t; });
+  setTimeout(function(){ var b = $('[data-ch=edit]'); if (b) lineChart(b, xs, [{ name: 'Plein écran ouvert', cls: 's1', vals: R.map(function(d){ return nz(d.full); }) }, { name: 'Prise changée (vignettes)', cls: 's2', vals: R.map(function(d){ return nz(d.takePick); }) }], function(v){ return nf.format(Math.round(v)); }, { label: 'Écran de montage par jour' }); });
+  return card('', 'Écran de montage', (full || pick) ? 'Sur la période : plein écran ouvert ' + nf.format(full) + ' fois, prise changée depuis les vignettes ' + nf.format(pick) + ' fois' + (ed ? ' (pour ' + nf.format(ed) + ' éditeurs ouverts : ' + nf1.format(full / ed) + ' et ' + nf1.format(pick / ed) + ' par éditeur)' : '') + '.' : 'Pas encore de mesure : les deux compteurs arrivent avec la prochaine version de l’écran de montage.',
+    '<div class="legend"><span><i class="sw1"></i>Plein écran ouvert</span><span><i class="sw2"></i>Prise changée (vignettes)</span></div><div class="chart" data-ch="edit"></div>' + tableView(R, [['full', 'Plein écran'], ['takePick', 'Prise changée']]) + '<p class="note">Chaque ouverture compte (pas une fois par personne). Comptés depuis la mise en ligne d’App.</p>');
+}
 VIEW.money = function(){
   var got = need(['stats', 'trials', 'cancels']); if (!got || got._err) return waiting(got);
   var T = got.stats.totals, F = got.stats.usage.funnel, tr = got.trials.d30, cx = got.cancels.d30 || {};
