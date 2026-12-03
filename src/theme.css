@@ -954,6 +954,27 @@ header .stepper{margin-left:auto}
    Monthly / yearly switch, 3 cards (Creator Plus first on a phone, Gratuit → Creator Plus on a computer), the 4-column
    comparison (scrolls inside its card on a phone), the reminder boxes. */
 .pl-int{align-self:center;display:inline-flex;gap:4px;padding:4px;margin:0 auto;background:#fff;border:2.5px solid var(--ink);border-radius:99px;box-shadow:0 4px 0 var(--ink);max-width:100%;box-sizing:border-box}
+
+/* 3/12 the partner code (Comptes: partner servers): a link that opens a field; once valid, the code and the choice trial / −35 % */
+.pl-code{align-self:center;width:100%;max-width:440px;margin:14px auto 4px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.pl-code[hidden],.pl-code [hidden]{display:none !important}
+.pl-code-open{min-height:44px;padding:0 10px;border:0;background:none;color:#1f6fd6;font:700 15px/1.2 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pl-code-f{display:flex;gap:8px;width:100%}
+.pl-code-f input{flex:1;min-width:0;min-height:48px;padding:0 14px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;font:700 16px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.pl-code-f input::placeholder{letter-spacing:0;text-transform:none;font-weight:500;color:#6b7891}
+.pl-code-err{margin:0;padding:8px 12px;border:2px solid #b3261e;border-radius:12px;background:#fdecea;color:#8c1d18;font:600 14px/1.35 var(--body)}
+.pl-code-ok{width:100%;box-sizing:border-box;padding:14px;border:2.5px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;gap:10px}
+.pl-code-on{margin:0;display:flex;align-items:center;justify-content:center;gap:8px;font:400 18px/1.2 var(--display);color:var(--ink)}
+.pl-code-on svg{flex:none;width:22px;height:22px;padding:3px;border-radius:50%;background:#1a9b55;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pl-code-pick{margin:0;font:600 14px/1 var(--body);color:#3d4a63}
+.pl-code-use{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pl-code-use button{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 12px;border:2.5px solid #c7d3e3;border-radius:14px;background:#fff;text-align:left;cursor:pointer;color:var(--ink)}
+.pl-code-use button[aria-checked="true"]{border-color:#1f6fd6;background:#eaf3ff;box-shadow:0 0 0 2px #1f6fd6}
+.pl-code-use i{flex:none;width:18px;height:18px;border:2.5px solid var(--ink);border-radius:50%;box-sizing:border-box;background:#fff}
+.pl-code-use button[aria-checked="true"] i{background:radial-gradient(circle,#1f6fd6 45%,#fff 50%)}
+.pl-code-use b{display:block;font:700 15px/1.2 var(--body)}.pl-code-use small{display:block;margin-top:2px;font:500 12.5px/1.2 var(--body);color:#4b5872}
+.pl-code-use:has(> button[hidden]){grid-template-columns:1fr}
+.pl-code-x{align-self:center;min-height:40px;border:0;background:none;color:#4b5872;font:600 13.5px/1 var(--body);text-decoration:underline;cursor:pointer}
 .pl-int button{appearance:none;border:0;background:transparent;color:var(--ink);font:700 15px/1.2 var(--body);min-height:44px;padding:8px 18px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .pl-int button[aria-checked="true"]{background:var(--ink);color:#fff}
 .pl-int button:focus-visible{outline:3px solid var(--sky-deep);outline-offset:2px}

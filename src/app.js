@@ -1157,6 +1157,22 @@ const I18N_EN = /*@EN*/{
   "pl.cta.creator": "Choose Creator Plus",
   "pl.mine": "Your plan",
   "pl.soon": "Coming soon",
+  "pl.code.open": "I have a partner code",
+  "pl.code.ph": "Partner code",
+  "pl.code.ok": "Apply",
+  "pl.code.none": "This code does not exist. Check it with your server.",
+  "pl.code.notReady": "This code is not active yet. Try again soon.",
+  "pl.code.used": "You already used a partner code.",
+  "pl.code.sub": "Partner codes are for a first subscription.",
+  "pl.code.err": "The code could not be checked. Try again.",
+  "pl.code.on": "Code {code} · {name}",
+  "pl.code.pick": "Pick one:",
+  "pl.code.disc": "−{pct} % on your 1st month",
+  "pl.code.trial": "{n} days free",
+  "pl.code.monthOnly": "Monthly billing only",
+  "pl.code.trialFor": "Pro only",
+  "pl.code.pill": "−{pct} % on the 1st month",
+  "pl.code.x": "Remove the code",
   "pl.switch": "Switch to {plan}",
   "pl.confirm": "Confirm: switch to {plan}",
   "pl.prorata": "You only pay the difference today, prorated, with your saved payment method. Tap again to confirm.",
@@ -1983,6 +1999,22 @@ const I18N_FR = /*@FR*/{
   "pl.cta.creator": "Choisir Creator Plus",
   "pl.mine": "Ta formule",
   "pl.soon": "Bientôt",
+  "pl.code.open": "J’ai un code partenaire",
+  "pl.code.ph": "Code partenaire",
+  "pl.code.ok": "Valider",
+  "pl.code.none": "Ce code n’existe pas. Vérifie-le avec ton serveur.",
+  "pl.code.notReady": "Ce code n’est pas encore actif. Réessaie bientôt.",
+  "pl.code.used": "Tu as déjà utilisé un code partenaire.",
+  "pl.code.sub": "Les codes partenaires sont pour un premier abonnement.",
+  "pl.code.err": "Le code n’a pas pu être vérifié. Réessaie.",
+  "pl.code.on": "Code {code} · {name}",
+  "pl.code.pick": "Choisis :",
+  "pl.code.disc": "−{pct} % sur ton 1er mois",
+  "pl.code.trial": "{n} jours gratuits",
+  "pl.code.monthOnly": "Paiement mensuel seulement",
+  "pl.code.trialFor": "Avec Pro seulement",
+  "pl.code.pill": "−{pct} % le 1er mois",
+  "pl.code.x": "Retirer le code",
   "pl.switch": "Passer à {plan}",
   "pl.confirm": "Confirmer : passer à {plan}",
   "pl.prorata": "Tu paies seulement la différence aujourd’hui, au prorata, avec ton moyen de paiement enregistré. Touche encore pour confirmer.",
@@ -11029,6 +11061,65 @@ const PL_PLANS = ['pro', 'creator'];
 // names of the earlier offer of 30/10, still sent by some calls: Basic → Pro, Max → Creator Plus
 const plNorm = p => p === 'basic' ? 'pro' : p === 'max' ? 'creator' : p;
 let plInt = 'month', plCfg = null, plConfirm = null, plPreview = null;
+/* (3/12, Comptes docs/handoff/compte-partenaires-discord.md) a partner code (a Discord server): typed on the plans page, or the
+   partner of the link the browser came from. The person chooses: the free trial OR −35 % on the 1st month (monthly, Pro or Creator
+   Plus; never both: the server refuses it). plPart = { code, name, pct }, plPartUse = the discount is the one chosen. The price
+   and the discount are the server's: the page only sends the code (StalakAccount.checkout(plan, 'month', { partner })). */
+let plPart = null, plPartUse = false, plPartErr = null, plPartBusy = false, plPartLink = false;
+function plCodeOn(){ return !!(plPart && plPartUse && ACCT && !acctPaid()); }
+function plCodeUse(on){
+  plPartUse = !!on && !!plPart;
+  if (plPartUse && plInt !== 'month'){ plInt = 'month'; plConfirm = null; plPreview = null; }
+  plRender();
+}
+async function plCodeCheck(raw){
+  const code = String(raw || '').trim(); if (!code || plPartBusy || !ACCT) return false;
+  plPartBusy = true; plPartErr = null; plRender();
+  try {
+    const r = await ACCT.partner(code);
+    if (!r || !r.found) plPartErr = 'pl.code.none';
+    else if (r.available === false) plPartErr = 'pl.code.notReady';
+    else { plPart = { code: r.code, name: r.name || r.code, pct: r.pct || 35 }; plPartBusy = false; plCodeUse(true); return true; }
+  } catch(e){ plPartErr = 'pl.code.err'; }
+  plPartBusy = false; plRender(); return false;
+}
+function plCodeClear(){ plPart = null; plPartUse = false; plPartErr = null; plRender(); }
+/* the partner of the link (?ref=coa): its code is filled in and its discount chosen; the person can still take the trial */
+function plCodeLink(){
+  if (plPartLink || !ACCT || !ACCT.partner || acctPaid()) return; plPartLink = true;
+  ACCT.partner().then(r => { if (r && r.found && r.available !== false && !plPart){ plPart = { code: r.code, name: r.name || r.code, pct: r.pct || 35 }; plCodeUse(true); } }).catch(() => {});
+}
+/* the code's box on the plans page (also the phone's full plans page; the phone's paywall draws its own from StalakM.pw) */
+function plCodeUi(){
+  const box = $('#plCode'); if (!box) return;
+  const paid = ACCT && acctPaid(); box.hidden = !!paid; if (paid) return;
+  const has = !!plPart, err = $('#plCodeErr');
+  $('#plCodeOpen').hidden = has || !$('#plCodeF').hidden; $('#plCodeOk').hidden = !has;
+  if (has) $('#plCodeF').hidden = true;
+  err.hidden = !plPartErr; if (plPartErr) err.textContent = _t(plPartErr);
+  $('#plCodeGo').disabled = plPartBusy;
+  if (has){
+    $('#plCodeOn').textContent = _t('pl.code.on', { code: plPart.code, name: plPart.name });
+    const tr = trialDays() && ACCT && (!ACCT.state.user || (ACCT.state.entitlements && ACCT.state.entitlements.trialEligible === true));
+    $$('#plCodeOk [data-use]').forEach(b => { const on = (b.dataset.use === 'code') === plPartUse; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
+      if (b.dataset.use === 'trial') b.hidden = !tr;
+      b.querySelector('b').textContent = b.dataset.use === 'code' ? _t('pl.code.disc', { pct: plPart.pct }) : _t('pl.code.trial', { n: trialDays() });
+      b.querySelector('small').textContent = b.dataset.use === 'code' ? _t('pl.code.monthOnly') : _t('pl.code.trialFor'); });
+    $('#plCodeOk .pl-code-pick').hidden = !tr;
+  }
+}
+function plCodeInit(){
+  const box = $('#plCode'); if (!box || box.dataset.on) return; box.dataset.on = '1';
+  $('#plCodeOpen').onclick = () => { $('#plCodeF').hidden = false; plCodeUi(); setTimeout(() => { try { $('#plCodeIn').focus(); } catch(e){} }, 30); };
+  $('#plCodeF').onsubmit = e => { e.preventDefault(); plCodeCheck($('#plCodeIn').value); };
+  $('#plCodeIn').addEventListener('input', () => { if (plPartErr){ plPartErr = null; plCodeUi(); } });
+  $$('#plCodeOk [data-use]').forEach(b => { b.onclick = () => plCodeUse(b.dataset.use === 'code'); });
+  $('#plCodeX').onclick = () => { plCodeClear(); $('#plCodeIn').value = ''; };
+}
+function plCodeRefused(e){
+  const r = e && e.data && e.data.reason;
+  return e && e.code === 'code_not_allowed' ? (r === 'already_used' ? 'pl.code.used' : 'pl.code.sub') : e && e.code === 'code_not_ready' ? 'pl.code.notReady' : null;
+}
 function plMoney(n, cur){
   const v = Math.round(n * 100) / 100, c = cur || 'USD';
   try { return new Intl.NumberFormat(LANG === 'en' ? 'en-US' : 'fr-FR', { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol', minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(v); }
@@ -11049,7 +11140,7 @@ const plMonths = a => a.m > 0 ? Math.floor(12 - a.y / a.m + 1e-9) : 0;
    Nothing changes without the trial. ---- */
 function trialDays(){ const t = plCfg && plCfg.trial; return t && +t.days > 0 && (!Array.isArray(t.plans) || t.plans.includes('pro')) ? Math.round(+t.days) : 0; }
 function trialOn(){
-  if (!ACCT || !trialDays() || acctPaid()) return false;
+  if (!ACCT || !trialDays() || acctPaid() || plCodeOn()) return false;
   const st = ACCT.state; return st.user ? !!(st.entitlements && st.entitlements.trialEligible === true) : true;
 }
 function trialThen(int){
@@ -11162,6 +11253,7 @@ function plRender(){
     was.hidden = !year || !(months > 0); was.textContent = plMoney(a.m, a.cur);
     const pill = c.querySelector('[data-pl="pill"]');
     pill.hidden = !year || !(months > 0); if (!pill.hidden){ pill.classList.add('pr-save'); setT(pill, 'pl.months', { n: months }); }
+    if (plCodeOn() && !year){ pill.hidden = false; pill.classList.add('pr-save'); setT(pill, 'pl.code.pill', { pct: plPart.pct }); }
     const b = c.querySelector('[data-buy]'), note = c.querySelector('[data-pl="note"]');
     const onSale = !!(prices && prices[p] && typeof prices[p] === 'object' && prices[p][plInt]);
     const mine = p === cur && (!curInt || curInt === plInt);
@@ -11189,7 +11281,9 @@ function plRender(){
     }
   }
   const ch = $('#plChange'); if (ch) ch.hidden = !paid;
+  plCodeUi();
   trialUi();
+  try { document.dispatchEvent(new Event('stalak:plans')); } catch(e){}
 }
 // the plans page opened on one plan (acctOpen(why, {plan})): that card in view, its button focused
 function plFocus(plan){
@@ -11245,13 +11339,21 @@ function plBuy(plan, btn){
     return;
   }
   flurry(btn);
+  if (plCodeOn()){
+    const code = plPart.code;
+    apRun(async () => { apSay('acct.paying'); diag('compte : paiement ' + plan + ' month avec le code partenaire ' + code);
+      try { await ACCT.checkout(plan, 'month', { partner: code }); apSay(null); }
+      catch(e){ const k = plCodeRefused(e); if (!k) throw e; plPartErr = k; plPartUse = false; if (k !== 'pl.code.notReady') plPart = null; apSay(null); plRender(); } });
+    return;
+  }
   const trial = plan === 'pro' && trialOn();
   apRun(async () => { apSay('acct.paying'); diag('compte : paiement ' + plan + ' ' + plInt + (trial ? ' (essai de ' + trialDays() + ' jours)' : '')); await ACCT.checkout(plan, plInt, trial ? { trial: true } : undefined); apSay(null); });
 }
 function plInit(){
   // yearly by default, as on the Tarifs page (a choice made here is remembered)
   plInt = store.get('stalak:plInt') === 'month' ? 'month' : 'year';
-  const pick = v => { plInt = v; plConfirm = null; plPreview = null; store.set('stalak:plInt', v); plRender(); };
+  const pick = v => { plInt = v; plConfirm = null; plPreview = null; store.set('stalak:plInt', v); if (v === 'year' && plPartUse) plPartUse = false; plRender(); };
+  plCodeInit(); plCodeLink();
   $$('#plInt button').forEach(b => {
     b.onclick = () => pick(b.dataset.int);
     b.onkeydown = e => {
@@ -12689,7 +12791,8 @@ function mobInit(){
     // plans page: nothing here sets a price or a right
     pw: Object.freeze({ amounts: () => plAmounts('pro'), money: (n, c) => plMoney(n, c), months: () => plMonths(plAmounts('pro')), trial: () => trialOn(), days: () => trialDays(),
       then: i => trialThen(i), first: i => trialFirst(i), int: () => plInt, setInt: i => { const b = $('#plInt [data-int="' + i + '"]'); if (b) b.click(); },
-      buy: btn => plBuy('pro', btn), of1: () => (offer1On() ? of1Prices : null), thxOpen: () => isShown($('#proThx')), thxClose: () => ptClose(), plan: () => acctPlan() }) });
+      buy: btn => plBuy('pro', btn), code: () => (plPart ? Object.assign({ use: plCodeOn(), err: plPartErr, busy: plPartBusy }, plPart) : { err: plPartErr, busy: plPartBusy }),
+      codeCheck: c => plCodeCheck(c), codeUse: on => plCodeUse(on), codeClear: () => plCodeClear(), codeLink: () => plCodeLink(), of1: () => (offer1On() ? of1Prices : null), thxOpen: () => isShown($('#proThx')), thxClose: () => ptClose(), plan: () => acctPlan() }) });
   const m2 = () => { if (!ACCT || !MOB.matches || !window.STALAK_M2 || m2.done) return; m2.done = true; const e = document.createElement('script'); e.src = window.STALAK_M2; e.async = false; document.head.appendChild(e); };
   m2(); try { MOB.addEventListener('change', m2); } catch(e){}
   // (refonte mobile, lot 3) the editor and the camera on a phone: one more file, loaded the same way

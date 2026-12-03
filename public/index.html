@@ -1210,6 +1210,27 @@ header .stepper{margin-left:auto}
 
 
 .pl-int{align-self:center;display:inline-flex;gap:4px;padding:4px;margin:0 auto;background:#fff;border:2.5px solid var(--ink);border-radius:99px;box-shadow:0 4px 0 var(--ink);max-width:100%;box-sizing:border-box}
+
+
+.pl-code{align-self:center;width:100%;max-width:440px;margin:14px auto 4px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.pl-code[hidden],.pl-code [hidden]{display:none !important}
+.pl-code-open{min-height:44px;padding:0 10px;border:0;background:none;color:#1f6fd6;font:700 15px/1.2 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pl-code-f{display:flex;gap:8px;width:100%}
+.pl-code-f input{flex:1;min-width:0;min-height:48px;padding:0 14px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;font:700 16px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.pl-code-f input::placeholder{letter-spacing:0;text-transform:none;font-weight:500;color:#6b7891}
+.pl-code-err{margin:0;padding:8px 12px;border:2px solid #b3261e;border-radius:12px;background:#fdecea;color:#8c1d18;font:600 14px/1.35 var(--body)}
+.pl-code-ok{width:100%;box-sizing:border-box;padding:14px;border:2.5px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;gap:10px}
+.pl-code-on{margin:0;display:flex;align-items:center;justify-content:center;gap:8px;font:400 18px/1.2 var(--display);color:var(--ink)}
+.pl-code-on svg{flex:none;width:22px;height:22px;padding:3px;border-radius:50%;background:#1a9b55;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pl-code-pick{margin:0;font:600 14px/1 var(--body);color:#3d4a63}
+.pl-code-use{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pl-code-use button{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 12px;border:2.5px solid #c7d3e3;border-radius:14px;background:#fff;text-align:left;cursor:pointer;color:var(--ink)}
+.pl-code-use button[aria-checked="true"]{border-color:#1f6fd6;background:#eaf3ff;box-shadow:0 0 0 2px #1f6fd6}
+.pl-code-use i{flex:none;width:18px;height:18px;border:2.5px solid var(--ink);border-radius:50%;box-sizing:border-box;background:#fff}
+.pl-code-use button[aria-checked="true"] i{background:radial-gradient(circle,#1f6fd6 45%,#fff 50%)}
+.pl-code-use b{display:block;font:700 15px/1.2 var(--body)}.pl-code-use small{display:block;margin-top:2px;font:500 12.5px/1.2 var(--body);color:#4b5872}
+.pl-code-use:has(> button[hidden]){grid-template-columns:1fr}
+.pl-code-x{align-self:center;min-height:40px;border:0;background:none;color:#4b5872;font:600 13.5px/1 var(--body);text-decoration:underline;cursor:pointer}
 .pl-int button{appearance:none;border:0;background:transparent;color:var(--ink);font:700 15px/1.2 var(--body);min-height:44px;padding:8px 18px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .pl-int button[aria-checked="true"]{background:var(--ink);color:#fff}
 .pl-int button:focus-visible{outline:3px solid var(--sky-deep);outline-offset:2px}
@@ -2344,7 +2365,7 @@ html.splash-on #splash{display:block}
 </style>
 </head>
 <body>
-<script>window.STALAK_M2="/assets/mobile2.a4f9c9f852.js";window.STALAK_M3="/assets/mobile3.78f1a47710.js";window.STALAK_M4="/assets/mobile4.18fbe9f935.js";window.STALAK_M5="/assets/mobile5.128d3e9866.js";(function(){var d=document,W=window,G=W.STALAK_GSAP="/vendor/gsap-3.15.0.min.js";try{if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(navigator.webdriver&&!W.__stalakSplash)return;if(location.hash&&location.hash.length>1)return;if(sessionStorage.getItem('stalak:splash')||sessionStorage.getItem('stalak:openProject'))return;sessionStorage.setItem('stalak:splash','1');}catch(e){return;}var sp=d.createElement('div'),r=d.documentElement;sp.id='splash';sp.setAttribute('aria-hidden','true');sp.innerHTML='<div class="sp-curtain"><div class="sp-bg"></div></div>';r.classList.add('splash-on');d.body.insertBefore(sp,d.body.firstChild);W.__stalakSplashT=Date.now();function bye(){if(W.__stalakSplashGo||!sp.parentNode)return;sp.style.transition='opacity .3s ease-out';sp.style.opacity='0';setTimeout(function(){r.classList.remove('splash-on');if(sp.parentNode)sp.parentNode.removeChild(sp);W.__stalakSplashDone=true;},320);}[G,"/assets/splash.5480163793.js"].forEach(function(u){var s=d.createElement('script');s.src=u;s.async=false;s.onerror=bye;d.head.appendChild(s);});setTimeout(bye,3000);})();</script>
+<script>window.STALAK_M2="/assets/mobile2.a4f9c9f852.js";window.STALAK_M3="/assets/mobile3.78f1a47710.js";window.STALAK_M4="/assets/mobile4.66dd288939.js";window.STALAK_M5="/assets/mobile5.128d3e9866.js";(function(){var d=document,W=window,G=W.STALAK_GSAP="/vendor/gsap-3.15.0.min.js";try{if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(navigator.webdriver&&!W.__stalakSplash)return;if(location.hash&&location.hash.length>1)return;if(sessionStorage.getItem('stalak:splash')||sessionStorage.getItem('stalak:openProject'))return;sessionStorage.setItem('stalak:splash','1');}catch(e){return;}var sp=d.createElement('div'),r=d.documentElement;sp.id='splash';sp.setAttribute('aria-hidden','true');sp.innerHTML='<div class="sp-curtain"><div class="sp-bg"></div></div>';r.classList.add('splash-on');d.body.insertBefore(sp,d.body.firstChild);W.__stalakSplashT=Date.now();function bye(){if(W.__stalakSplashGo||!sp.parentNode)return;sp.style.transition='opacity .3s ease-out';sp.style.opacity='0';setTimeout(function(){r.classList.remove('splash-on');if(sp.parentNode)sp.parentNode.removeChild(sp);W.__stalakSplashDone=true;},320);}[G,"/assets/splash.5480163793.js"].forEach(function(u){var s=d.createElement('script');s.src=u;s.async=false;s.onerror=bye;d.head.appendChild(s);});setTimeout(bye,3000);})();</script>
 <div class="frhint" id="frHint" lang="fr" hidden><a href="/fr/" id="frHintGo">Version française <span aria-hidden="true">→</span></a><button type="button" id="frHintX" aria-label="Fermer">×</button></div>
 <script>/* Marketing & croissance: « Version française → » on the English home, for a phone set to French */
 (function(){var b=document.getElementById('frHint');if(!b)return;
@@ -3317,6 +3338,21 @@ document.getElementById('frHintGo').onclick=function(){set('stalak:lang',JSON.st
           <button type="button" role="radio" aria-checked="false" data-int="month" data-i18n="pl.int.month">Monthly</button>
           <button type="button" role="radio" aria-checked="true" data-int="year"><span data-i18n="pl.int.year">Yearly</span> <b class="pl-int-save" id="plIntSave">5 mois offerts</b></button>
         </div>
+        <!-- 3/12 (Comptes, partner servers): a partner code, typed here; the person picks the trial or −35 % on the 1st month -->
+        <div class="pl-code" id="plCode">
+          <button class="pl-code-open" id="plCodeOpen" type="button" data-i18n="pl.code.open">I have a partner code</button>
+          <form class="pl-code-f" id="plCodeF" hidden><input id="plCodeIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="Partner code" aria-label="Partner code" data-i18n-attr="placeholder:pl.code.ph;aria-label:pl.code.ph"><button class="btn sm" id="plCodeGo" type="submit" data-i18n="pl.code.ok">Apply</button></form>
+          <p class="pl-code-err" id="plCodeErr" role="alert" hidden></p>
+          <div class="pl-code-ok" id="plCodeOk" hidden>
+            <p class="pl-code-on"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b id="plCodeOn"></b></p>
+            <p class="pl-code-pick" data-i18n="pl.code.pick">Pick one:</p>
+            <div class="pl-code-use" role="radiogroup">
+              <button type="button" role="radio" data-use="code"><i aria-hidden="true"></i><span><b></b><small></small></span></button>
+              <button type="button" role="radio" data-use="trial"><i aria-hidden="true"></i><span><b></b><small></small></span></button>
+            </div>
+            <button class="pl-code-x" id="plCodeX" type="button" data-i18n="pl.code.x">Remove the code</button>
+          </div>
+        </div>
         <div class="pr-plans pl-plans">
           <article class="pr-plan pl-card pl-creator is-best" data-plan="creator" aria-labelledby="plCreatorN">
             <span class="pr-glint" aria-hidden="true"></span>
@@ -3514,6 +3550,6 @@ document.getElementById('frHintGo').onclick=function(){set('stalak:lang',JSON.st
   <button class="hp-human" id="helpHuman" type="button" data-i18n="help.human" hidden>Talk to a human</button>
   <button class="hp-diag" id="helpDiag" type="button" data-i18n="help.diag">Copy info for the team</button>
 </section>
-<script>/* App & montage: the app after the first picture (audit 13/11) */(function(){var L=["/assets/consent.7500ff5c8c.js", "/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/account.7035afd330.js", "/assets/app.2e607f5389.js", "/assets/tiktok.99701fa28b.js"];function go(){L.forEach(function(s){var e=document.createElement("script");e.src=s;e.async=false;document.body.appendChild(e);});}requestAnimationFrame(function(){setTimeout(go,0);});function vid(){var v=document.querySelector("video.hero-v");if(!v||!v.offsetParent)return;var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}if(calm)return;v.preload="auto";var p=v.play();if(p&&p.catch)p.catch(function(){});}if(document.readyState==="complete")setTimeout(vid,0);else addEventListener("load",function(){setTimeout(vid,0);});})();</script>
+<script>/* App & montage: the app after the first picture (audit 13/11) */(function(){var L=["/assets/consent.7500ff5c8c.js", "/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/account.7035afd330.js", "/assets/app.01400608b6.js", "/assets/tiktok.99701fa28b.js"];function go(){L.forEach(function(s){var e=document.createElement("script");e.src=s;e.async=false;document.body.appendChild(e);});}requestAnimationFrame(function(){setTimeout(go,0);});function vid(){var v=document.querySelector("video.hero-v");if(!v||!v.offsetParent)return;var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}if(calm)return;v.preload="auto";var p=v.play();if(p&&p.catch)p.catch(function(){});}if(document.readyState==="complete")setTimeout(vid,0);else addEventListener("load",function(){setTimeout(vid,0);});})();</script>
 <div class="rot-ask" role="alert" aria-live="polite" lang="en"><i class="rot-m" aria-hidden="true"></i><div class="rot-t"><span class="rot-p"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="12" y="4" width="16" height="32" rx="3.5"/><path d="M18 31.5h4"/></svg></span><p class="rot-h">Turn your phone upright</p></div></div></body>
 </html>

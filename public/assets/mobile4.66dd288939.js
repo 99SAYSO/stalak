@@ -23,7 +23,7 @@ fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', t1: 'Choisis ton s
   t2: 'Filme tes prises', p2: 'Le même passage, sous plusieurs angles.', take: 'Prise {n}', t3: 'Stalak coupe', t3b: 'sur le rythme', p3: 'Tout seul, lèvres synchro, prêt pour TikTok et Reels.',
   t4: 'Exporte et poste', p4: 'Ta vidéo est prête pour TikTok et Reels.', again: 'Revoir le tutoriel', tuto: 'Tutoriel',
   hT: 'Le glaçon d’aide', hS: 'Répond tout de suite', today: 'Aujourd’hui', back: 'Retour', close: 'Fermer',
-  pwT: 'Fais décoller {ts}', pwTs: 'ton son', or: 'ou', nothing: 'Rien à payer aujourd’hui · Annulable en 1 geste', payY: '{y} par an. Annulable à tout moment.', payM: '{m} par mois. Annulable à tout moment.', best: 'Meilleur prix · -{p} %', year: 'Pro · à l’année', month: 'Pro · au mois', free: '{n} jours gratuits',
+  pwT: 'Fais décoller {ts}', pwTs: 'ton son', codeS: '−{p} % le 1er mois', codeT: '−{p} % sur ton 1er mois avec {c}, puis {m} par mois. Annulable à tout moment.', or: 'ou', nothing: 'Rien à payer aujourd’hui · Annulable en 1 geste', payY: '{y} par an. Annulable à tout moment.', payM: '{m} par mois. Annulable à tout moment.', best: 'Meilleur prix · -{p} %', year: 'Pro · à l’année', month: 'Pro · au mois', free: '{n} jours gratuits',
   perM: '{m}/mois', perY: '{y} par an', creator: 'Voir Creator Plus (packs, sauvegarde en ligne)', tryF: 'Essayer gratuitement', choose: 'Choisir Pro',
   termsY: 'Rien aujourd’hui. Puis {y} par an dans {n} jours. Annulable à tout moment.', termsM: 'Rien aujourd’hui. Puis {m} par mois dans {n} jours. Annulable à tout moment.',
   reviews: 'Avis clients', home: 'Retour au menu principal', ready: 'Ta vidéo est prête', of1T: 'Retire le filigrane pour {p}', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement (avec filigrane)', rmWm: 'Retirer le filigrane',
@@ -33,7 +33,7 @@ en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: '
   t2: 'Film your takes', p2: 'The same part, from several angles.', take: 'Take {n}', t3: 'Stalak cuts', t3b: 'to the beat', p3: 'By itself, lips in sync, ready for TikTok and Reels.',
   t4: 'Export and post', p4: 'Your video is ready for TikTok and Reels.', again: 'See the tutorial again', tuto: 'Tutorial',
   hT: 'The help ice cube', hS: 'Answers right away', today: 'Today', back: 'Back', close: 'Close',
-  pwT: 'Make {ts} take off', pwTs: 'your song', or: 'or', nothing: 'Nothing to pay today · Cancel in 1 tap', payY: '{y} a year. Cancel anytime.', payM: '{m} a month. Cancel anytime.', best: 'Best price · -{p}%', year: 'Pro · yearly', month: 'Pro · monthly', free: '{n} days free',
+  pwT: 'Make {ts} take off', pwTs: 'your song', codeS: '−{p} % on the 1st month', codeT: '−{p} % on your 1st month with {c}, then {m} a month. Cancel anytime.', or: 'or', nothing: 'Nothing to pay today · Cancel in 1 tap', payY: '{y} a year. Cancel anytime.', payM: '{m} a month. Cancel anytime.', best: 'Best price · -{p}%', year: 'Pro · yearly', month: 'Pro · monthly', free: '{n} days free',
   perM: '{m}/mo', perY: '{y} a year', creator: 'See Creator Plus (packs, online saving)', tryF: 'Try it free', choose: 'Choose Pro',
   termsY: 'Nothing today. Then {y} a year in {n} days. Cancel anytime.', termsM: 'Nothing today. Then {m} a month in {n} days. Cancel anytime.',
   reviews: 'Customer reviews', home: 'Back to home', ready: 'Your video is ready', of1T: 'Remove the watermark for {p}', of1Go: 'Remove for {p}', saveWm: 'Save for free (with watermark)', rmWm: 'Remove the watermark',
@@ -122,6 +122,8 @@ var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-h
 + '.m4-link{display:block;margin:4px auto 0;min-height:44px;padding:0 8px;border:0;background:none;color:#9cc6f5;font:700 14px/1.2 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
 + '@media (prefers-reduced-motion:reduce){.m4-go::after,.m4-go.pulse{animation:none}.m4-dots i{transition:none}}'
 + 'html.m4pwall .m4-pw{display:none}'
+// (3/12) the partner code in the paywall (night blue): the link in white, the box like the plans page
++ '.m4-pw .pl-code{margin:14px auto 26px}.m4-pw .pl-code-open{color:#fff}.m4-pw .pl-code-err{text-align:left}'
 /* (25/11, owner, 2nd time: « l'écran pour enregistrer la vidéo est tout noir et moche. Je veux une belle page comme les autres »;
    Chef: docs/handoff/chef-fin-export-belle-page.md) the end of an export, with or without the 1 € offer, for everyone: a party
    sky in the family of the gradient A (night blue at the top, royal blue, light blue at the bottom; never darker than #0e3f8f),
@@ -262,7 +264,7 @@ function pwBuild(){
     [[14, 72], [28, 84], [47, 78], [63, 88], [79, 74], [90, 86], [36, 92]].forEach(function(p){ var f = el('i', 'm4-fl'); f.style.left = p[0] + '%'; f.style.top = p[1] + '%'; ph.appendChild(f); });
     $('.m4-x', pw).onclick = function(){ var b = $('#apBack'); if (b) b.click(); else M.hide(); };
     $$('.m4-opt', pw).forEach(function(b){ b.onclick = function(){ P.setInt(b.dataset.int); pwUi(); }; });
-    $('.m4-cr', pw).onclick = function(){ root.classList.add('m4pwall'); var c = $('#apPro .pl-creator'); try { (c || ap).scrollIntoView({ block: 'start' }); } catch(e){} };
+    $('.m4-cr', pw).onclick = function(){ codeHome(false); root.classList.add('m4pwall'); var c = $('#apPro .pl-creator'); try { (c || ap).scrollIntoView({ block: 'start' }); } catch(e){} };
     $('.m4-go', pw).onclick = function(){ P.buy($('.m4-go', pw)); };
     // the reviews: the real ones of the page (avis.json, word for word), moved with the finger; the dots follow
     var rv = $('.m4-rv', pw), src = $$('.rv-list > li').slice(0, 6);
@@ -273,8 +275,17 @@ function pwBuild(){
     var rvRaf = 0; rv.addEventListener('scroll', function(){ cancelAnimationFrame(rvRaf); rvRaf = requestAnimationFrame(rvDots); }, { passive: true });
     rv.addEventListener('pointerdown', function(){ clearInterval(rvTimer); rvTimer = 0; }, { passive: true });
   }
+  codeHome(true);
   pwUi();
   if (fresh || !root.classList.contains('m4pw')) pwIntro();
+}
+/* (3/12) the partner code (src/app.js plCode*, the same box and the same state as the full plans page): in the paywall, under
+   the monthly / yearly choice; back in the full plans page when « Creator Plus » opens it */
+D.addEventListener('stalak:plans', function(){ if (pw && root.classList.contains('m4pw')) pwUi(); });
+function codeHome(inPw){
+  var c = $('#plCode'); if (!c || !pw) return;
+  if (inPw){ var ou = $('.m4-ou', pw); if (c.parentNode !== $('.m4-pb', pw)) $('.m4-pb', pw).insertBefore(c, ou); }
+  else { var pl = $('#apBuy .pl-plans'); if (pl && c.parentNode !== pl.parentNode) pl.parentNode.insertBefore(c, pl); }
 }
 function rvDots(){
   var rv = $('.m4-rv', pw), items = $$('li', rv); if (!items.length) return;
@@ -323,6 +334,9 @@ function pwUi(){
   $('.m4-go', pw).textContent = tr ? t('tryF') : t('choose');
   // under the button: with the free trial, the demo's line; without it, what is paid (the yearly or the monthly amount)
   $('.m4-terms', pw).textContent = tr ? t('nothing') : t(int === 'year' ? 'payY' : 'payM', { y: y, m: m });
+  // (3/12) the partner code chosen: −35 % on the 1st month (monthly only), said on the monthly line and under the button
+  var cd = P.code ? P.code() : null;
+  if (cd && cd.use){ $('span small', mb).textContent = t('codeS', { p: cd.pct }); $('.m4-terms', pw).textContent = t('codeT', { p: cd.pct, c: cd.code, m: m }); }
   $('.m4-x', pw).setAttribute('aria-label', t('close'));
   $('.m4-rv', pw).setAttribute('aria-label', t('reviews'));
   clearInterval(rvTimer); rvTimer = 0; if (!M.calm()) rvTimer = setInterval(function(){ if (root.classList.contains('m4pw')) rvShow(rvI + 1); }, 5200);

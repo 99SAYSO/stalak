@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{--ink:#0a0d14;--blue:#1f6fd6;--night:#0e3f8f;--ice:#d6ecff;--frost:#eef7ff;--muted:#4b5872;--red:#c62828;--yel:#ffd23f}
+*{box-sizing:border-box}body{margin:0;background:#1b1f2a;font-family:'DM Sans',sans-serif;color:var(--ink)}
+.ph{position:relative;width:390px;height:844px;overflow:hidden;display:inline-block;vertical-align:top;margin:0 30px 30px 0;
+  background:linear-gradient(#0e3f8f 0,#1f6fd6 300px,#8fc4ff 640px,#d6ecff 844px)}
+.ph::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;
+  background-image:radial-gradient(2.5px 2.5px at 20px 30px,#fff 50%,transparent 52%),radial-gradient(2px 2px at 90px 90px,rgba(255,255,255,.8) 50%,transparent 52%),radial-gradient(3px 3px at 160px 40px,#fff 50%,transparent 52%),radial-gradient(2px 2px at 60px 150px,#fff 50%,transparent 52%);background-size:190px 170px}
+.light{background:radial-gradient(70% 40% at 50% 0,rgba(255,255,255,.55),transparent 70%),linear-gradient(#8fc4ff,#d6ecff 45%,#eef7ff)}
+.light::before{opacity:1;filter:drop-shadow(0 0 1px rgba(31,111,214,.55))}
+.sb{position:relative;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 15px/1 'DM Sans';color:#fff}
+.light .sb{color:var(--ink)}
+.in{position:relative;padding:0 16px}
+.top{display:flex;align-items:center;gap:12px;padding:6px 16px 14px;position:relative}
+.bk{flex:none;width:44px;height:44px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:50%;background:#fff;box-shadow:0 3px 0 var(--ink)}
+.bk svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tt{font:400 28px/1.05 'Lilita One';color:#fff;text-shadow:0 3px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink)}
+.light .tt{color:var(--ink);text-shadow:none}
+.gl{margin:18px 4px 8px;font:700 13px/1 'DM Sans';letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 1px 0 rgba(10,13,20,.5)}
+.light .gl{color:var(--muted);text-shadow:none}
+.grp{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:0 4px 0 var(--ink);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px}
+.row+.row{border-top:2px solid #e3ebf5}
+.ic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;border:2.5px solid var(--ink)}
+.ic svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.b1{background:#d6ecff}.b2{background:#ffe08a}.b3{background:#ffd1e6}.b4{background:#c8f2d6}.b5{background:#e8dcff}.b6{background:#ffd6d1}
+.lb{flex:1;font:600 17px/1.2 'DM Sans'}
+.lb small{display:block;font:500 13px/1.3 'DM Sans';color:var(--muted)}
+.vl{font:500 15px/1 'DM Sans';color:var(--muted);white-space:nowrap}
+.ch{width:16px;height:16px;fill:none;stroke:#8a97ad;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.red .lb{color:var(--red)}
+.hero{position:relative;text-align:center;padding:2px 0 4px}
+.av{width:96px;height:96px;margin:0 auto;border-radius:50%;border:4px solid var(--ink);background:#fff url(/emoji/cool.webp) center/112% no-repeat;box-shadow:0 4px 0 var(--ink)}
+.nm{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;margin-top:10px}
+.pill{padding:4px 10px;border-radius:999px;background:var(--ink);color:#fff;font:400 13px/1.2 'Lilita One';letter-spacing:.04em}
+.ml{margin:4px 0 0;color:#fff;font:500 14px/1 'DM Sans';opacity:.9}
+.tog{flex:none;width:52px;height:32px;border-radius:999px;border:2.5px solid var(--ink);background:#c7d3e3;position:relative}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:23px;height:23px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.tog.on{background:#1a9b55}.tog.on::after{left:22px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:0 4px 0 var(--ink);padding:16px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:56px;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);font:400 20px/1 'Lilita One';background:var(--blue);color:#fff}
+.btn.w{background:#fff;color:var(--ink)}.btn.r{background:var(--red)}
+.note{font:500 14px/1.4 'DM Sans';color:var(--muted);margin:10px 4px 0}
+.tab{position:absolute;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:3px solid var(--ink);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:600 12px/1 'DM Sans';color:#4b5872}
+.tab div{display:flex;flex-direction:column;align-items:center;gap:5px;width:62px}
+.tab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tab .on{color:var(--blue)}
+.tab .plus{width:62px;height:62px;margin-top:-34px;border-radius:50%;background:var(--blue);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;color:#fff}
+.tab .plus svg{width:30px;height:30px;stroke-width:3}
+.tab .me{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:#fff url(/emoji/cool.webp) center/120%}
+.lab{position:absolute;left:10px;top:52px;z-index:5;padding:5px 10px;border-radius:10px;background:var(--yel);border:2.5px solid var(--ink);font:700 12px/1.2 'DM Sans'}
+/* home */
+.hi{display:flex;align-items:center;gap:10px;padding:4px 18px 10px;position:relative}
+.hi .tt{font-size:30px}
+.mini{width:54px;height:64px;background:url(/emoji/hello.webp) center/contain no-repeat;flex:none}
+.new{display:flex;align-items:center;gap:14px;padding:16px;border:3px solid var(--ink);border-radius:24px;background:var(--blue);box-shadow:0 5px 0 var(--ink);color:#fff}
+.new .pl{flex:none;width:58px;height:58px;border-radius:18px;background:#fff;border:3px solid var(--ink);display:grid;place-items:center}
+.new .pl svg{width:30px;height:30px;stroke:var(--blue);stroke-width:4;fill:none;stroke-linecap:round}
+.new b{display:block;font:400 26px/1 'Lilita One'}.new span{display:block;margin-top:4px;font:500 14px/1.3 'DM Sans';opacity:.95}
+.h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;font:400 20px/1 'Lilita One'}
+.h3 a{font:700 14px/1 'DM Sans';color:var(--blue);text-decoration:none}
+.strip{display:flex;gap:6px}.strip i{flex:1;aspect-ratio:9/14;border-radius:10px;border:2.5px solid var(--ink);background:center/cover}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.meta p{margin:0;font:700 16px/1.25 'DM Sans'}.meta small{display:block;font:500 13px/1.3 'DM Sans';color:var(--muted)}
+.go{flex:none;padding:0 16px;min-height:44px;display:flex;align-items:center;border:3px solid var(--ink);border-radius:14px;background:var(--yel);box-shadow:0 3px 0 var(--ink);font:400 17px/1 'Lilita One'}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st{padding:12px;border:2.5px solid var(--ink);border-radius:16px;background:var(--frost)}
+.st b{display:block;font:400 30px/1 'Lilita One'}.st span{display:block;margin-top:4px;font:600 13px/1.25 'DM Sans';color:var(--muted)}
+.st em{font-style:normal;color:#11804a;font-weight:700;white-space:nowrap}
+.bdg{display:flex;gap:8px;align-items:center}
+.bdg i{width:54px;height:54px;border-radius:14px;border:2.5px solid var(--ink);background:#0e3f8f center/78% no-repeat}
+.bdg i.wait{background-color:#5c6b85;position:relative;opacity:.95;outline:3px dashed var(--yel);outline-offset:2px}
+.timer{margin-top:10px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff7d6;border:2.5px solid var(--ink)}
+.timer p{margin:0;flex:1;font:600 14px/1.3 'DM Sans'}.timer b{font:400 17px/1 'Lilita One'}
+.idea{display:flex;gap:12px;align-items:flex-start}
+.idea .em{flex:none;width:56px;height:56px;background:url(/emoji/think.webp) center/contain no-repeat}
+.idea p{margin:0;font:600 16px/1.35 'DM Sans'}.idea small{display:block;margin-top:6px;font:500 12.5px/1.3 'DM Sans';color:var(--muted)}
+.tag{display:inline-block;margin-bottom:6px;padding:3px 8px;border-radius:8px;background:var(--ice);border:2px solid var(--ink);font:700 11px/1 'DM Sans';letter-spacing:.06em;text-transform:uppercase}
+.src{position:absolute;right:8px;padding:2px 6px;border-radius:6px;background:#ffd23f;border:2px solid var(--ink);font:700 10.5px/1.2 'DM Sans'}
+</style></head><body>
+<!-- ============ POINT 3: settings ============ -->
+<div class="ph" id="s1"><div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+ <div class="top" style="justify-content:space-between"><div class="bk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div></div>
+ <div class="in" style="margin-top:-52px">
+  <div class="hero"><div class="av"></div><div class="nm"><span class="tt" style="font-size:30px">sayso ski</span><span class="pill">CREATOR PLUS</span></div><p class="ml">sayso@example.com</p></div>
+  <p class="gl">Account</p>
+  <div class="grp">
+   <div class="row"><span class="ic b1"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span class="lb">Profile</span><span class="vl">Photo, name</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+   <div class="row"><span class="ic b4"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="lb">Sign-in &amp; security</span><span class="vl">Google</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+   <div class="row"><span class="ic b3"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.6 2.6 2.4 4.2 5 4.5"/></svg></span><span class="lb">TikTok</span><span class="vl">@sayso.ski</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+  </div>
+  <p class="gl">Stalak</p>
+  <div class="grp">
+   <div class="row"><span class="ic b2"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span><span class="lb">My plan</span><span class="vl">Creator Plus</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+   <div class="row"><span class="ic b5"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="lb">Language</span><span class="vl">English</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+   <div class="row"><span class="ic b1"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><span class="lb">Help</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+  </div>
+  <p class="gl">&nbsp;</p>
+ </div>
+ <div class="tab"><div><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</div><div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Edits</div><div class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stats</div><div class="on"><i class="me"></i>Account</div></div>
+</div>
+
+<div class="ph" id="s1b"><div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+ <div class="in" style="padding-top:8px">
+  <div class="grp">
+   <div class="row"><span class="ic b2"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span><span class="lb">My plan</span><span class="vl">Creator Plus</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+   <div class="row"><span class="ic b5"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="lb">Language</span><span class="vl">English</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+   <div class="row"><span class="ic b1"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><span class="lb">Help</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+  </div>
+  <p class="gl">More</p>
+  <div class="grp">
+   <div class="row"><span class="ic b1"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg></span><span class="lb">My edits</span><span class="vl">12</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+   <div class="row"><span class="ic b4"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg></span><span class="lb">See the tutorial again</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+   <div class="row"><span class="ic b5"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg></span><span class="lb">Legal info &amp; guides</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+  </div>
+  <p class="gl">&nbsp;</p>
+  <div class="grp">
+   <div class="row"><span class="ic b1"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></span><span class="lb">Sign out</span></div>
+   <div class="row red"><span class="ic b6"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span class="lb">Delete my account</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+  </div>
+  <p class="note" style="color:#3f5170;text-align:center">Stalak · version 3 Dec 2026</p>
+ </div>
+ <div class="tab"><div><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</div><div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Edits</div><div class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stats</div><div class="on"><i class="me"></i>Account</div></div>
+</div>
+
+<div class="ph light" id="s2"><div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+ <div class="top"><div class="bk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div><span class="tt">Sign-in &amp; security</span></div>
+ <div class="in">
+  <p class="gl">Email</p>
+  <div class="grp"><div class="row"><span class="ic b1"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></svg></span><span class="lb">sayso@example.com<small>Used to sign in and for receipts</small></span></div></div>
+  <p class="gl">Password</p>
+  <div class="grp"><div class="row"><span class="ic b4"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="lb">Password<small>Set</small></span><span class="vl">Change</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div></div>
+  <p class="gl">Linked accounts</p>
+  <div class="grp">
+   <div class="row"><span class="ic" style="background:#fff"><b style="font:800 18px/1 'DM Sans';color:#ea4335">G</b></span><span class="lb">Google<small>Sign in with one tap</small></span><span class="vl" style="color:#11804a;font-weight:700">Linked ✓</span></div>
+   <div class="row"><span class="ic" style="background:#fff"><svg viewBox="0 0 24 24"><path d="M16 3c0 2-1.5 3.5-3 3.5M12 7c-3 0-6 2-6 6.5S9 21 10.5 21c1 0 1.5-.6 2.5-.6s1.3.6 2.5.6C17 21 19 17 19 14.5c-2-1-2.5-4.5 0-6-1-1.2-2.5-1.5-3.5-1.5-1.5 0-2.2.8-3.5.8"/></svg></span><span class="lb">Apple<small>Not linked</small></span></div>
+  </div>
+  <p class="note">The same sign-in as today: nothing changes on Stalak's side, only where it is.</p>
+ </div>
+</div>
+
+<div class="ph light" id="s3"><div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+ <div class="top"><div class="bk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div><span class="tt">My plan</span></div>
+ <div class="in">
+  <div class="card" style="display:flex;gap:14px;align-items:center"><div style="flex:none;width:72px;height:72px;background:url(/emoji/gg.webp) center/contain no-repeat"></div><div><span class="pill">CREATOR PLUS</span><p style="margin:8px 0 0;font:400 26px/1 'Lilita One'">$14.99<span style="font:600 15px 'DM Sans';color:var(--muted)">/month</span></p><p style="margin:6px 0 0;font:500 14px/1.3 'DM Sans';color:var(--muted)">Renews on Jan 3, 2027</p></div></div>
+  <p class="gl">Included</p>
+  <div class="grp">
+   <div class="row"><span class="ic b1"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="lb">No watermark, all effects</span></div>
+   <div class="row"><span class="ic b1"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="lb">Video packs: 5 to 30 videos</span></div>
+   <div class="row"><span class="ic b1"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="lb">Your edits online</span></div>
+  </div>
+  <p class="gl">Billing</p>
+  <div class="grp">
+   <div class="row"><span class="ic b2"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span><span class="lb">Change plan</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+   <div class="row"><span class="ic b5"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span class="lb">Payment, invoices, cancel<small>Opens Paddle, our payment partner</small></span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+  </div>
+ </div>
+</div>
+
+<div class="ph light" id="s4"><div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+ <div class="top"><div class="bk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div><span class="tt">Profile</span></div>
+ <div class="in">
+  <div class="card" style="text-align:center"><div class="av" style="width:110px;height:110px"></div><p style="margin:12px 0 0;font:700 15px/1 'DM Sans';color:var(--blue)">Change photo</p></div>
+  <p class="gl">Artist name</p>
+  <div class="grp"><div class="row"><span class="lb" style="font-weight:700">sayso ski</span><span class="vl">Edit</span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div></div>
+  <p class="note">Shown on your profile. Never on your videos.</p>
+  <p class="gl">Language</p>
+  <div class="grp">
+   <div class="row"><span class="lb">English</span><span style="font:800 18px/1 'DM Sans';color:var(--blue)">✓</span></div>
+   <div class="row"><span class="lb">Français</span></div>
+  </div>
+  <p class="note">(Language gets its own page like this one: shown here to save a screen.)</p>
+ </div>
+</div>
+
+<div class="ph light" id="s5"><div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+ <div class="top"><div class="bk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div><span class="tt">Delete my account</span></div>
+ <div class="in">
+  <div class="card" style="text-align:center"><div style="width:96px;height:96px;margin:0 auto;background:url(/emoji/sad.webp) center/contain no-repeat"></div>
+   <p style="margin:10px 0 0;font:400 22px/1.15 'Lilita One'">Your account and your edits saved online will be deleted.</p>
+   <p class="note" style="text-align:center">Your plan stops at the end of the period already paid. This can’t be undone.</p></div>
+  <div class="btn r" style="margin-top:20px">Delete my account</div>
+  <div class="btn w" style="margin-top:12px">Keep my account</div>
+ </div>
+</div>
+
+<!-- ============ POINT 4: home for someone who already has an account and has made videos ============ -->
+<div class="ph" id="h1"><div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+ <div class="hi"><div class="mini"></div><div><span class="tt">Hey sayso ski</span><p class="ml" style="margin-top:6px">Ready for today’s video?</p></div></div>
+ <div class="in">
+  <div class="new"><div class="pl"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div><b>New edit</b><span>Pick a song, film 2 takes, Stalak cuts it on the beat</span></div></div>
+  <div class="card" style="margin-top:14px;position:relative">
+   <p class="h3">Pick up where you left off <a>All ›</a></p>
+   <div class="strip"><i style="background-image:url(/mk/t1_2.jpg)"></i><i style="background-image:url(/mk/t2_2.jpg)"></i><i style="background-image:url(/mk/t3_2.jpg)"></i><i style="background-image:url(/mk/t2_5.jpg)"></i><i style="background-image:url(/mk/t3_5.jpg)"></i></div>
+   <div class="meta"><p>Lost in the sauce<small>8 shots · 3 takes · yesterday</small></p><span class="go">Continue</span></div>
+  </div>
+  <div class="card" style="margin-top:14px;position:relative">
+   <p class="h3">This week</p>
+   <div class="stats"><div class="st"><b>3</b><span>videos made</span></div><div class="st"><b>1,240</b><span>Spotify listeners<br><em>+8 % in 4 weeks</em></span></div></div>
+  </div>
+ </div>
+ <div class="tab"><div class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</div><div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Edits</div><div class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stats</div><div><i class="me"></i>Account</div></div>
+</div>
+
+<div class="ph" id="h2" style="background:linear-gradient(#5aa2f0,#8fc4ff 300px,#d6ecff 700px)"><div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+ <div class="in" style="padding-top:6px">
+  <div class="card" style="position:relative">
+   <p class="h3">Your badges <a>4 of 12 ›</a></p>
+   <div class="bdg"><i style="background-image:url(/badges/glace.png)"></i><i style="background-image:url(/badges/lunettes.png)"></i><i style="background-image:url(/badges/micro.png)"></i><i style="background-image:url(/badges/grillz.png)"></i><i class="wait" style="background-image:url(/badges/chaine.png)"></i></div>
+   <div class="timer"><span style="font-size:24px">⏳</span><p>Epic badge « Chain » is waiting for you<br><b>19 h left</b> to keep it</p><span class="go" style="background:#fff">Keep it</span></div>
+  </div>
+  <div class="card" style="margin-top:14px;position:relative">
+   <p class="h3">Video idea of the day</p>
+   <div class="idea"><div class="em"></div><div><span class="tag">Idea</span><p>Film your 3 takes in 3 different places: room, street, car. Stalak switches between them on the beat.</p><small>An idea, not a rule: from Stalak’s list of video ideas.</small></div></div>
+   <div class="btn" style="margin-top:14px;min-height:50px;font-size:18px">Try this idea</div>
+  </div>
+ </div>
+ <div class="tab"><div class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</div><div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Edits</div><div class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stats</div><div><i class="me"></i>Account</div></div>
+</div>
+
+<div class="ph" id="h3"><div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+ <div class="hi"><div class="mini"></div><div><span class="tt">Hey lil b</span><p class="ml" style="margin-top:6px">Ready for today’s video?</p></div></div>
+ <div class="in">
+  <div class="new"><div class="pl"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div><b>New edit</b><span>Pick a song, film 2 takes, Stalak cuts it on the beat</span></div></div>
+  <div class="card" style="margin-top:14px">
+   <p class="h3">Pick up where you left off</p>
+   <div class="strip"><i style="background-image:url(/mk/t3_2.jpg)"></i><i style="background-image:url(/mk/t1_2.jpg)"></i><i style="background-image:url(/mk/t3_5.jpg)"></i></div>
+   <div class="meta"><p>My first snippet<small>On this phone · 2 days ago</small></p><span class="go">Continue</span></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+   <p class="h3">This week</p>
+   <div class="stats"><div class="st"><b>1</b><span>video made</span></div><div class="st" style="background:#fff;border-style:dashed"><b style="font-size:19px;line-height:1.15">Add your Spotify</b><span>to see your listeners here</span></div></div>
+  </div>
+ </div>
+ <div class="tab"><div class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</div><div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Edits</div><div class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stats</div><div><i class="me"></i>Account</div></div>
+</div>
+</body></html>

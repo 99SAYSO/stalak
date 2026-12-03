@@ -921,6 +921,21 @@
           <button type="button" role="radio" aria-checked="false" data-int="month" data-i18n="pl.int.month">Mensuel</button>
           <button type="button" role="radio" aria-checked="true" data-int="year"><span data-i18n="pl.int.year">Annuel</span> <b class="pl-int-save" id="plIntSave">5 mois offerts</b></button>
         </div>
+        <!-- 3/12 (Comptes, partner servers): a partner code, typed here; the person picks the trial or −35 % on the 1st month -->
+        <div class="pl-code" id="plCode">
+          <button class="pl-code-open" id="plCodeOpen" type="button" data-i18n="pl.code.open">J’ai un code partenaire</button>
+          <form class="pl-code-f" id="plCodeF" hidden><input id="plCodeIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="Code partenaire" aria-label="Code partenaire" data-i18n-attr="placeholder:pl.code.ph;aria-label:pl.code.ph"><button class="btn sm" id="plCodeGo" type="submit" data-i18n="pl.code.ok">Valider</button></form>
+          <p class="pl-code-err" id="plCodeErr" role="alert" hidden></p>
+          <div class="pl-code-ok" id="plCodeOk" hidden>
+            <p class="pl-code-on"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b id="plCodeOn"></b></p>
+            <p class="pl-code-pick" data-i18n="pl.code.pick">Choisis :</p>
+            <div class="pl-code-use" role="radiogroup">
+              <button type="button" role="radio" data-use="code"><i aria-hidden="true"></i><span><b></b><small></small></span></button>
+              <button type="button" role="radio" data-use="trial"><i aria-hidden="true"></i><span><b></b><small></small></span></button>
+            </div>
+            <button class="pl-code-x" id="plCodeX" type="button" data-i18n="pl.code.x">Retirer le code</button>
+          </div>
+        </div>
         <div class="pr-plans pl-plans">
           <article class="pr-plan pl-card pl-creator is-best" data-plan="creator" aria-labelledby="plCreatorN">
             <span class="pr-glint" aria-hidden="true"></span>
