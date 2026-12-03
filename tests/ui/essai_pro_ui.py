@@ -203,8 +203,8 @@ def run(b, PW, base, site, lang, dev):
         ev(pg, "apGo('account')"); pg.wait_for_timeout(700)
         if dev != 'ordinateur':   # phone (mobile redesign, lot 2): the profile says it first, the detail is behind the gear
             prof = n(txt(pg, '#m2PlanT'))
-            check(tag + ' : profil du téléphone : « ' + want.strip() + ' » sur la carte de la formule', want.strip() in prof and vis(pg, '#m2PlanT'), prof)
-            pg.evaluate("() => { const g = document.querySelector('#m2Gear'); if (g && g.getClientRects().length) { g.click(); return true; } return false; }"); pg.wait_for_timeout(400)
+            check(tag + ' : profil du téléphone : « ' + want.strip() + ' » sur la ligne « Ma formule »', want.strip() in prof and vis(pg, '#m2PlanT'), prof)
+            pg.evaluate("() => document.querySelector('#m2Plan').click()"); pg.wait_for_timeout(700)   # (3/12) the detail is on the « Ma formule » page
         sub, go = n(txt(pg, '#apSubT')), n(txt(pg, '#apSubGo'))
         check(tag + ' : compte : « ' + want.strip() + ' »', (want if kind != 'trial1' else want.strip()) in sub and vis(pg, '#apSubT'), sub)
         if kind == 'trialX': check(tag + ' : compte : annulé, « rien ne sera prélevé » et la date de fin', t['nothing'] in sub, sub)

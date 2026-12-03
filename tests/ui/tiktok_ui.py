@@ -153,10 +153,10 @@ def flow(b, base, lang, iphone, PW, pro):
     ctx, pg, errs = new_page(b, base, lang, iphone, PW, st)
     # 1. account page, not linked
     ev(pg, "acctOpen()"); pg.wait_for_timeout(500)
-    if iphone:   # phone (mobile redesign, lot 2): the profile comes first, the TikTok card is in the settings (gear)
+    if iphone:   # phone (3/12, reglages.png): the profile comes first, the « TikTok » row opens its own page with the TikTok card
         pg.wait_for_selector('#m2Tt', timeout=5000)
-        check(tag + ' : profil du téléphone : une carte TikTok', visible(pg, '#m2Tt'))
-        pg.evaluate("() => { const g = document.querySelector('#m2Gear'); if (g && g.getClientRects().length) { g.click(); return true; } return false; }"); pg.wait_for_timeout(400)
+        check(tag + ' : profil du téléphone : une ligne TikTok', visible(pg, '#m2Tt'))
+        pg.evaluate("() => document.querySelector('#m2Tt').click()"); pg.wait_for_timeout(600)
     pg.wait_for_selector('#ttkCard', timeout=5000)
     check(tag + ' : page du compte : carte TikTok avec « %s »' % t['link'], visible(pg, '#ttkLink') and pg.locator('#ttkLink').inner_text().strip() == t['link'])
     check(tag + ' : « %s » aux couleurs de TikTok : fond noir, texte blanc, logo officiel blanc' % t['link'], brand(pg, '#ttkLink'), brand(pg, '#ttkLink', True))
@@ -281,7 +281,7 @@ def flow(b, base, lang, iphone, PW, pro):
         st['stuck'] = False; st['lostRetry'] = False
     # « Délier » (the bug of 21/11): the request goes as JSON and the card comes back to « Relier TikTok »
     ev(pg, "acctOpen()"); pg.wait_for_timeout(500)
-    if iphone: pg.evaluate("() => { const g = document.querySelector('#m2Gear'); if (g && g.getClientRects().length) { g.click(); return true; } return false; }"); pg.wait_for_timeout(400)   # phone: « Délier » is in the settings (gear)
+    if iphone: pg.evaluate("() => { const r = document.querySelector('#m2Tt'); if (r && !document.documentElement.classList.contains('m2-sub')) r.click(); }"); pg.wait_for_timeout(600)   # phone (3/12): « Délier » is on the TikTok page
     pg.wait_for_selector('#ttkUnlink', timeout=8000)
     pg.locator('#ttkUnlink').click(); pg.wait_for_timeout(300)
     if pg.locator('.ttk-layer #ttkUnlinkGo, .ttk-layer .btn.primary').count():
