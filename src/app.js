@@ -647,7 +647,8 @@ const I18N_EN = /*@EN*/{
   "rec.timer.aria": "Timer before the take",
   "rec.timer.off": "Off",
   "rec.cancel": "✕ Cancel",
-  "rec.done": "Take {n} saved ✓ — you can go straight to take {m}",
+  "rec.done": "Take {n} saved ✓ · for take {m}, try another spot or get closer",
+  "nav.more1": "One more take and I cut between them", "nav.more2": "Film 2 takes to continue",
   "rec.count": "{n} take filmed",
   "rec.count_p": "{n} takes filmed",
   "rec.goN": "● Start take {n}",
@@ -1657,7 +1658,8 @@ const I18N_FR = /*@FR*/{
   "rec.timer.aria": "Minuteur avant la prise",
   "rec.timer.off": "Sans",
   "rec.cancel": "✕ Annuler",
-  "rec.done": "Prise {n} enregistrée ✓ — tu peux enchaîner la prise {m}",
+  "rec.done": "Prise {n} enregistrée ✓ · pour la {m}, change d’endroit ou rapproche-toi",
+  "nav.more1": "Encore 1 prise et je coupe entre elles", "nav.more2": "Filme 2 prises pour continuer",
   "rec.count": "{n} prise filmée",
   "rec.count_p": "{n} prises filmées",
   "rec.goN": "● Lancer la prise {n}",
@@ -7111,7 +7113,7 @@ function camPrep(denied){
   });
 }
 async function openCamera(again){
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ say('cam.nosupport'); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ takeEv('take_cam_denied'); say('cam.nosupport'); return; }
   if (!window.claude && again !== true && !(await camGranted())){
     const v = await camPrep(false);
     if (v !== 'go') return;
@@ -7121,7 +7123,7 @@ async function openCamera(again){
     recStream = await camStream(camFacing);
   } catch(e){
     const why = e && e.name || 'erreur';
-    camWanted = false; soundAlways();
+    camWanted = false; soundAlways(); takeEv('take_cam_denied');
     diag('caméra refusée (' + why + ')');
     if (window.claude) say('cam.claude');
     else if (why === 'NotAllowedError'){
@@ -7135,6 +7137,7 @@ async function openCamera(again){
     return;
   }
   try { store.set(CAM_OK_KEY, true); } catch(e){}
+  takeEv('take_cam_open');
   camShow(); recUi('idle'); recGoUi();
   // (Clarity 24/11) a camera that is open but shows nothing (used by another app, iPhone in low power): said plainly after 4 s
   clearTimeout(camWatch); camWatch = setTimeout(() => { const v = $('#recVideo'); if (recStream && v && !v.videoWidth){ diag('caméra : aucune image après 4 s'); say('cam.black'); } }, 4000);
@@ -7146,6 +7149,7 @@ function closeCamera(){
   if (recRec && recRec.state !== 'inactive') recRec.stop();
   if (recStream) recStream.getTracks().forEach(t => t.stop()); recStream = null;
   camWanted = false; soundAlways();
+  if (!$('#recPanel').hidden && !ownTakes()) takeEv('take_cam_none');
   $('#recPanel').hidden = true; $('#takeChoices').hidden = false; $('#recVideo').srcObject = null;
 }
 /* the camera's buttons: idle (ready to film), cd (countdown), rec (filming) */
@@ -9044,10 +9048,14 @@ function excludeCut(){
 }
 
 /* ---------- steps ---------- */
-function canGo(n){ if (n <= 1) return true; if (!S.song) return false; if (n === 2) return true; return readyTakes().length > 0; }
+/* (3/12, owner) at least 2 takes to go on (Stalak cuts between them), no maximum; 3 are a tip, not a limit (mobile3 says it) */
+const MIN_TAKES = 2;
+function canGo(n){ if (n <= 1) return true; if (!S.song) return false; if (n === 2) return true; return readyTakes().length >= MIN_TAKES; }
 function updateNav(){
   mobUi();
   $('#next1').disabled = !canGo(2); $('#next2').disabled = !canGo(3);
+  { const n = readyTakes().length, k = !S.song || n >= MIN_TAKES ? 'nav.next' : n === MIN_TAKES - 1 ? 'nav.more1' : 'nav.more2';   // (3/12) the button says why it waits
+    const b2 = $('#next2'); if (b2.dataset.i18n !== k || b2.textContent !== _t(k)){ b2.dataset.i18n = k; b2.textContent = _t(k); } }
   $$('#stepper button').forEach(b => { const n = +b.dataset.go; b.disabled = S.exporting || !canGo(n); b.setAttribute('aria-current', n === S.step ? 'step' : 'false'); b.classList.toggle('done', n < S.step); });
   wmUI();
   const gap = uncovered(); $('#coverNote').hidden = !gap;
@@ -9702,7 +9710,9 @@ $('#takeFiles').onchange = async e => {
   stop(true); nearClear('#takesNear');
   if (S.song && S.song.demo) S.takes = S.takes.filter(t => t.kind !== 'demo' && !t.demoReal);
   say('takes.analyse');
+  const before = ownTakes();
   for (const f of files){ await addVideo(f); renderTakes(); await nextFrame(); }
+  if (ownTakes() > before) takeEv('take_import');
   rebuild(false);
   const bad = S.takes.filter(t => ['check','manual','ambig'].includes(t.status)).length;
   if (bad) say(() => tn('takes.bad', bad)); else say('takes.ok');
@@ -10511,7 +10521,15 @@ const STEP_SENT = new Set();
 /* (2/12, owner's « ok ») what happens on the home screen before a song is there, each once per page: « Choisir mon son »
    tapped, the example opened, the choice in « Où est ton son ? », the file chooser closed with nothing. With the visit id, so
    the server counts each once per visit (functions/_lib/metrics.js HOME_STEPS). Nothing about the person or the file. */
-const HOME_SENT = new Set();
+const HOME_SENT = new Set(), TAKE_SENT = new Set();
+/* (3/12, owner's « ok », P3) the takes step, each once per page, only with one's own song: the camera opened, refused or
+   impossible, closed with no take at all, a take imported from the phone (server: TAKE_STEPS) */
+function takeEv(name){
+  if (TAKE_SENT.has(name) || !S.song || S.song.demo) return; TAKE_SENT.add(name);
+  const x = {}; if (VISIT_ID) x.vid = VISIT_ID; if (HOME_AB) x.ab = HOME_AB;
+  acctEvent(name, x.vid || x.ab ? x : undefined);
+}
+const ownTakes = () => S.takes.filter(t => !t.broll && t.kind !== 'demo' && !t.demoReal).length;
 function homeEv(name){
   if (HOME_SENT.has(name) || (S.song && !S.song.demo)) return; HOME_SENT.add(name);
   const x = {}; if (VISIT_ID) x.vid = VISIT_ID; if (HOME_AB) x.ab = HOME_AB;
@@ -12326,6 +12344,7 @@ function mobInit(){
     homeEv: n => homeEv(n), phone: () => MOB.matches, home: () => mobHome(), ttStats: () => { const am = $('#acctMenu [data-am="tiktok"]'); if (ACCT && ACCT.state.user && am && !am.hidden){ apHide(); am.click(); return true; } return false; }, cloud: () => (typeof CL !== 'undefined' ? CL : null), reload: () => clLoadList(), on: f => { mobSubs.push(f); },
     // (refonte mobile, lot 3) the editor: its step, its takes, the camera; nothing here changes a setting
     ed: Object.freeze({ step: () => S.step, go: n => go(n), done: () => document.body.classList.contains('isdone'), song: () => !!S.song, kind: () => S.kind,
+      demoSong: () => !!(S.song && S.song.demo) || S.takes.some(t => t.demoReal),   // (3/12) the example: no goal of takes
       can: f => can(f), playing: () => !!S.playing, lyr: () => S.lyrics.mode, exporting: () => !!S.exporting,
       takes: () => S.takes.filter(t => !t.broll).map(t => ({ el: t.kind === 'video' ? t.el || null : null, thumb: t.thumb || (t.live && t.live.ts != null ? t.live.cv : null) || null, demo: t.kind === 'demo', look: t.look || null, stars: t.qual ? qualSummary(t).stars : 0 })),
       filtThumbs: () => filtThumbs(),

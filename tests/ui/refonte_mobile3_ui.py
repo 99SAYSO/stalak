@@ -18,10 +18,10 @@ from playwright.sync_api import sync_playwright
 PUBLIC = os.path.abspath(sys.argv[1])
 SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
 results = []
-T = {'fr': {'k': 'Étape {n} sur 4', 'h1': 'Choisis ton passage', 'h2': 'Tes prises', 's2': 'Plus tu en as, plus le montage est varié.', 'h3': 'Des paroles à l’écran ?',
+T = {'fr': {'k': 'Étape {n} sur 4', 'h1': 'Choisis ton passage', 'h2': 'Tes prises', 's2': 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', 'h3': 'Des paroles à l’écran ?',
             'tip2': 'Filme le même passage sous plusieurs angles.', 'exp': 'Exporter ma vidéo', 'rec': 'Filmer une prise', 'done': 'Terminer',
             'ly': ['Automatiques', 'Je colle mon texte', 'Sans paroles'], 'tools': ['Coupes', 'Effets', 'Filtres', 'Paroles', 'Remixer', 'Format']},
-     'en': {'k': 'Step {n} of 4', 'h1': 'Pick your part', 'h2': 'Your takes', 's2': 'The more you have, the more varied the edit.', 'h3': 'Lyrics on screen?',
+     'en': {'k': 'Step {n} of 4', 'h1': 'Pick your part', 'h2': 'Your takes', 's2': 'At least 2 takes: Stalak cuts between them on the beat.', 'h3': 'Lyrics on screen?',
             'tip2': 'Film the same part from several angles.', 'exp': 'Export my video', 'rec': 'Film a take', 'done': 'Done',
             'ly': ['Automatic', 'I paste my lyrics', 'No lyrics'], 'tools': ['Cuts', 'Effects', 'Filters', 'Lyrics', 'Remix', 'Format']}}
 # every control of the editor (inventory of docs/handoff/app-refonte-mobile.md, lot 3)

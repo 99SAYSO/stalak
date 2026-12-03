@@ -24,7 +24,7 @@ var store = { get: function(k){ try { return localStorage.getItem(k); } catch(e)
 
 /* ---- words (the demo's own, word for word in French) ------------------------------------------------------------------ */
 var TX = {
-fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2: 'Plus tu en as, plus le montage est varié.', h3: 'Des paroles à l’écran ?',
+fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2: 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', h3: 'Des paroles à l’écran ?',
   tip1: 'Glisse les deux poignées pour garder ton meilleur passage.', tip2: 'Filme le même passage sous plusieurs angles.',
   lyA: 'Automatiques', lyAs: 'Stalak écoute ton son et écrit tout.', lyP: 'Je colle mon texte', lyPs: 'Puis tu tapes le rythme avec ton pouce.',
   lyN: 'Sans paroles', lyNs: 'Tu pourras en ajouter plus tard.', rec: 'Filmer une prise', add: 'Importer des vidéos', more: 'Début, durée et rythme',
@@ -38,8 +38,12 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2:
   sonViT: 'On garde le son', sonViH: 'De ta vidéo, seul le son est utilisé.', sonViW: 'On récupère le son…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak construit ton igloo', igD: 'Igloo terminé ! Ta vidéo est prête',
   cuts: 'Coupes', fx: 'Effets', filt: 'Filtres', ly: 'Paroles', mix: 'Remixer', fmt: 'Format', exp: 'Exporter ma vidéo', wmi: 'avec filigrane',
   lyEdit: 'Modifier les paroles', fxNo: 'Les effets se posent dans un clip 16:9 (mode Clip).', back: 'Retour', help: 'Aide', close: 'Fermer',
+  g0: '3 prises conseillées', g1: '1 prise · encore 1 pour continuer', g2: '2 prises · tu peux continuer', gN: '{n} prises ✓',
+  b1: 'Belle prise ! Encore 1 et je coupe entre elles.', b1s: 'Pour la prochaine : un autre endroit ou un plan plus serré.',
+  b2: 'Tu peux continuer ! Une 3e prise, c’est encore mieux.', b2s: 'Plus elles sont différentes, plus les coupes sont belles.',
+  b3: '{n} prises ! Je coupe entre elles sur le rythme.', b3s: 'Tu peux en filmer d’autres si tu veux.', recN: 'Filmer la prise {n}',
   done: 'Terminer', steps: 'Étapes', take: 'Prise {n}', timer: 'Minuteur', timerOff: 'Sans', takes: 'Tes prises', play: 'Lecture' },
-en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'The more you have, the more varied the edit.', h3: 'Lyrics on screen?',
+en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'At least 2 takes: Stalak cuts between them on the beat.', h3: 'Lyrics on screen?',
   tip1: 'Drag the two handles to keep your best part.', tip2: 'Film the same part from several angles.',
   lyA: 'Automatic', lyAs: 'Stalak listens to your song and writes it all.', lyP: 'I paste my lyrics', lyPs: 'Then you tap the rhythm with your thumb.',
   lyN: 'No lyrics', lyNs: 'You can add some later.', rec: 'Film a take', add: 'Import videos', more: 'Start, length and beat',
@@ -53,6 +57,10 @@ en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'The mo
   sonViT: 'We keep the sound', sonViH: 'From your video, only the sound is used.', sonViW: 'Getting the sound…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak is building your igloo', igD: 'Igloo finished! Your video is ready',
   cuts: 'Cuts', fx: 'Effects', filt: 'Filters', ly: 'Lyrics', mix: 'Remix', fmt: 'Format', exp: 'Export my video', wmi: 'with watermark',
   lyEdit: 'Edit the lyrics', fxNo: 'Effects are added in a 16:9 clip (Music video mode).', back: 'Back', help: 'Help', close: 'Close',
+  g0: '3 takes recommended', g1: '1 take · 1 more to continue', g2: '2 takes · you can continue', gN: '{n} takes ✓',
+  b1: 'Nice take! 1 more and I cut between them.', b1s: 'For the next one: another spot or a closer angle.',
+  b2: 'You can continue! A 3rd take is even better.', b2s: 'The more different they are, the better the cuts.',
+  b3: '{n} takes! I cut between them on the beat.', b3s: 'You can film more if you like.', recN: 'Film take {n}',
   done: 'Done', steps: 'Steps', take: 'Take {n}', timer: 'Timer', timerOff: 'Off', takes: 'Your takes', play: 'Play' }
 };
 function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -148,6 +156,18 @@ var CSS = '@media (max-width:899px){'
 + '.m3-cb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}'
 + '.m3-cb[aria-pressed="true"]{background:#ffd23f;color:' + INK + ';border-color:#ffd23f}.m3-cb:disabled{opacity:.4}'
 + '.m3-cx{left:16px;top:calc(max(10px,env(safe-area-inset-top,0px)) + 20px)}'
+// (3/12, owner's « ok » on docs/audit/maquettes/prises-export-2026-12-02/prises-3.mp4) the goal of the takes: rounds that fill
+// up (3 recommended, more if filmed, never a limit), the mascot's bubble after the 1st take, « Film take 2 » as the main button
+// until 2 takes (the minimum to go on); the same rounds in the camera
++ '.m3-goal{order:0;margin:2px 0 12px}.m3-goal[hidden]{display:none}'
++ '.m3-gr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.m3-dots{display:flex;gap:6px;align-items:center}'
++ '.m3-dots i{position:relative;width:22px;height:22px;flex:none;border-radius:50%;border:2.5px solid #fff;font:900 12px/17px var(--body);color:#fff;text-align:center;font-style:normal}'
++ '.m3-dots i.on{background:#2ecc71}.m3-gl{font:800 15px/1.2 var(--body);color:#fff}'
++ '.m3-gb{position:relative;display:flex;align-items:center;gap:9px;margin:12px 0 0;padding:9px 12px 9px 9px;border:3.5px solid ' + INK + ';border-radius:20px;background:#fff;color:' + INK + ';box-shadow:0 5px 0 ' + INK + ';transform-origin:20% 100%}'
++ '.m3-gb[hidden]{display:none}.m3-gb img{flex:none;width:42px;height:42px}.m3-gb b{display:block;font:400 16px/1.15 var(--display)}.m3-gb small{display:block;margin-top:2px;font:600 13px/1.3 var(--body);color:#3d4a63}'
++ 'html.m3 #recOpen.m3-main{background:' + BLUE + ' !important}html.m3 #recOpen.m3-main .m3-rl{color:#fff;-webkit-text-stroke:2.5px ' + INK + ';paint-order:stroke fill}'
++ 'html.m3 #next2:disabled{opacity:1;font-size:18px;background:#d6ecff;color:#22304a;-webkit-text-stroke:0;text-shadow:none}'   // readable while it waits (owner: no text lost in the background)
++ '.m3-cdots{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 118px);padding:6px 9px;border-radius:999px;background:rgba(10,13,20,.45)}.m3-cdots[hidden]{display:none}'
 + '.m3-pill{position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top,0px)) + 26px);padding:8px 16px;border:2.5px solid #fff;border-radius:999px;background:rgba(10,13,20,.45);color:#fff;font:800 14px/1 var(--body);white-space:nowrap}'
 + '.m3-pill::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:#e53935;vertical-align:1px}'
 + 'html.m3cam #recFlip{position:absolute;z-index:4;right:16px;top:calc(max(10px,env(safe-area-inset-top,0px)) + 20px);width:48px;height:48px;min-height:0;margin:0;padding:0;border-radius:50%;border:2.5px solid #fff;background:rgba(10,13,20,.35);box-shadow:none;color:transparent;font-size:0;overflow:hidden}'
@@ -297,6 +317,7 @@ function build(){
     + '<button type="button" class="m3-cb m3-ct"></button><button type="button" class="m3-stack"><b></b></button>');
   var rp = $('#recPanel'); if (rp) rp.appendChild(cam);
   cprog = $('.m3-cp i', cam); pill = $('.m3-pill', cam); ctimer = $('.m3-ct', cam); stack = $('.m3-stack', cam);
+  cdots = el('div', 'm3-dots m3-cdots'); cdots.setAttribute('aria-hidden', 'true'); pill.parentNode.insertBefore(cdots, pill.nextSibling);
   $('.m3-cx', cam).onclick = stack.onclick = function(){ var c = $('#recClose'); if (c) c.click(); };
   ctimer.onclick = function(){ var v = E.timer(), n = v === 0 ? 3 : v === 3 ? 5 : 0; E.timerSet(n); camUi(); };
   // 3. the three choices of lyrics
@@ -437,10 +458,35 @@ function camUi(){
   var rt = $('#recTime'), time = rt && !rt.hidden ? rt.textContent.trim() : '';
   pill.textContent = t('take', { n: E.take() }) + (time ? ' · ' + time : '');
   var n = E.takes().filter(function(x){ return !x.demo; }).length; $('b', stack).textContent = String(n); stack.hidden = !n; stack.setAttribute('aria-label', t('takes') + ' : ' + n);
+  cdots.hidden = (E.demoSong && E.demoSong()) || E.takes().some(function(x){ return x.demo; }); if (!cdots.hidden) dots(cdots, n);
   $('.m3-cx', cam).setAttribute('aria-label', t('close'));
 }
 function camLoop(){ cancelAnimationFrame(camRaf); var go = function(){ if (!root.classList.contains('m3cam')) return; cprog.style.transform = 'scaleX(' + E.recPos() + ')'; camRaf = requestAnimationFrame(go); }; go(); }
 
+// (3/12) the rounds: 3 recommended, one more each time a take is filmed past 3 (no limit); filled ones are green with a tick
+var cdots, goal, gPrev = -1;
+function dots(box, n){ var k = Math.max(3, n), h = ''; for (var i = 0; i < k; i++) h += '<i' + (i < n ? ' class="on">✓' : '>') + '</i>'; if (box.dataset.k !== k + ':' + n){ box.dataset.k = k + ':' + n; box.innerHTML = h; } }
+function goalUi(){
+  var card = $('#p2 > .card'); if (!card) return;
+  if (!goal){ goal = el('div', 'm3-goal', '<div class="m3-gr"><div class="m3-dots" aria-hidden="true"></div><span class="m3-gl" role="status"></span></div><p class="m3-gb" hidden><img alt="" width="42" height="42"><span><b></b><small></small></span></p>'); }
+  if (goal.parentNode !== card || goal.previousElementSibling !== head) card.insertBefore(goal, head.parentNode === card ? head.nextSibling : card.firstChild);
+  var tk = E.takes(), demo = (E.demoSong && E.demoSong()) || tk.some(function(x){ return x.demo; }), n = tk.length;
+  goal.hidden = demo || !E.song();
+  var ro = $('#recOpen'), rl = ro && $('.m3-rl', ro);
+  if (ro) ro.classList.toggle('m3-main', !demo && n < 2);
+  if (rl) rl.textContent = demo ? t('rec') : t('recN', { n: n + 1 });
+  if (goal.hidden) return;
+  dots($('.m3-dots', goal), n);
+  $('.m3-gl', goal).textContent = n === 0 ? t('g0') : n === 1 ? t('g1') : n === 2 ? t('g2') : t('gN', { n: n });
+  var gb = $('.m3-gb', goal), k = n >= 3 ? 3 : n;
+  gb.hidden = !n;
+  if (n){ $('img', gb).src = '/emoji/' + (n >= 3 ? 'hype' : 'cool') + '.webp?v=2'; $('b', gb).textContent = t('b' + k, { n: n }); $('small', gb).textContent = t('b' + k + 's'); }
+  if (n !== gPrev){ var was = gPrev; gPrev = n;
+    if (was >= 0 && n > was && !M.calm()) M.gsap().then(function(g){ if (g) M.play(function(g){ var tl = g.timeline(), last = $$('.m3-dots i.on', goal).pop();
+      if (last) tl.fromTo(last, { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(3)' }, 0);
+      if (n) tl.fromTo(gb, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(2.5)', clearProps: 'opacity,transform' }, 0.1);
+      return tl; }); }); }
+}
 function refresh(){
   // (26/11, owner) « Effets » only in Clip mode: a snippet has no effects button at all
   var fxb = tools && $('button[data-tool="fx"]', tools), clip = E.kind() === 'clip'; if (fxb && fxb.hidden === clip){ fxb.hidden = !clip; if (!clip && cur === 'fx') sheet(0); }
@@ -461,7 +507,7 @@ function refresh(){
   if (s === 1 && E.song()) tipAt(1, $('#p1 > .card:not(.lpoffer)'), $('#songDrop'));
   else if (s === 2) tipAt(2, $('#p2 > .card'), null);
   var rl = $('#recOpen .m3-rl'); if (rl) rl.textContent = t('rec'); if (addL) addL.setAttribute('aria-label', t('add'));
-  if (s === 2) thumbs();
+  if (s === 2){ thumbs(); goalUi(); }
   // the camera
   var c = !!($('#recPanel') && !$('#recPanel').hidden);
   if (c !== root.classList.contains('m3cam')){ root.classList.toggle('m3cam', c); if (c) camLoop(); }
