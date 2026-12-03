@@ -10303,13 +10303,15 @@ const VISIT_BACK = (() => { try { const d = new Date().toISOString().slice(0, 10
 /* visits for the dashboard: a random number made now (no cookie, nothing stored), sent every 5 minutes while the page is shown
    (the server says how often: `every`), and when the page comes back after a minute or more */
 /* the same random number goes with the finished videos (export_ok, ad_ok: acctEvent), for « vidéos par personne » (5/11) */
+/* 3/12 (Comptes, tableau de bord v2): the version of Stalak of this page (<meta name="stalak-version">, the VERSION file) */
+const VISIT_AV = (() => { try { const m = document.querySelector('meta[name="stalak-version"]'); return m && /^v[0-9]{1,3}$/.test(m.content) ? m.content : null; } catch(e){ return null; } })();
 const VISIT_ID = HELP_SITE ? Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('') : null;
 if (HELP_SITE){
   const vid = VISIT_ID;
   let every = 300e3, last = 0, timer = 0;
   const ping = () => { if (document.hidden) return; last = Date.now();
     fetch('/api/presence', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.assign({ vid, lang: LANG === 'fr' ? 'fr' : 'en', back: VISIT_BACK, src: VISIT_SRC }, VISIT_REF ? { ref: VISIT_REF } : {})) })
+      body: JSON.stringify(Object.assign({ vid, lang: LANG === 'fr' ? 'fr' : 'en', back: VISIT_BACK, src: VISIT_SRC }, VISIT_REF ? { ref: VISIT_REF } : {}, VISIT_AV ? { av: VISIT_AV } : {})) })
       .then(r => r.json()).then(d => { const e = +(d && d.every) * 1e3; if (e >= 60e3 && e <= 3600e3 && e !== every){ every = e; clearInterval(timer); timer = setInterval(ping, every); } })
       .catch(() => {}); };
   ping(); timer = setInterval(ping, every);

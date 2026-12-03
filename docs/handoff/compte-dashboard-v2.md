@@ -1,10 +1,73 @@
-# Compte rendu Comptes → Chef : tableau de bord v2 — étape 1, la maquette (03/12/2026)
+# Compte rendu Comptes → Chef : tableau de bord v2 — le vrai tableau (03/12/2026)
 
-Statut : EN COURS (maquette prête, **attend le « ok » du propriétaire** avant tout vrai changement)
-Branche : `compte/dashboard-v2` (partie de `main` 2dbbcc6)
-Demande : `docs/handoff/chef-dashboard-v2.md`
-**Maquette : https://compte-dashboard-v2.stalak-site.pages.dev/admin-demo/v2/** (fausses données, rien n'est changé au vrai tableau ; l'ancienne démo reste sur `/admin-demo/`)
-Skills utilisés : `dataviz` (formes, couleurs, survols, vue tableau, mode sombre), `growth-engineering` (contrat de la version, plus bas).
+Statut : PRÊT
+Branche : `compte/dashboard-v2`
+Demande : `docs/handoff/chef-dashboard-v2.md` ; maquette validée par le propriétaire le 3/12 à 5 h 15 (4 points).
+**Démo (le vrai code, fausses données) : https://compte-dashboard-v2.stalak-site.pages.dev/admin-demo/** · ancien tableau en démo : `/admin-demo/v1/` · maquette validée : `/admin-demo/v2/`
+Skills utilisés : `dataviz`, `growth-engineering` (contrat de la version), `appsec-review` (plus bas).
+
+## À faire par le Chef, dans cet ordre
+1. **Migration 0029** (annoncée au propriétaire avant le code) : `migrations/0029_visit_version.sql`, une ligne, n'efface rien : `ALTER TABLE visits ADD COLUMN av TEXT;`. Le code marche avec ou sans elle (sans elle, chaque visite est rangée dans la version en ligne ce jour-là). La lancer **avant** la mise en ligne pour avoir la version de chaque visite dès le premier jour.
+2. Mettre en ligne. Aucun secret, aucun réglage Cloudflare.
+3. **À chaque grosse mise en ligne** : ajouter la ligne de la version dans `functions/_lib/releases.js` (nom, date, titre, ce qui a changé) et écrire le même nom dans le fichier `VERSION` (aujourd'hui `v6` ; `v7` quand les badges partent, avec sa date). Elle apparaît dans l'onglet Versions et sur les courbes.
+4. **« Où est passé quoi ? »** : reste 2 semaines après la mise en ligne. Dis-moi la date de mise en ligne : je préparerai la petite branche qui le retire.
+
+## Ce qui est fait
+- **Version de Stalak sur chaque mesure** : fichier `VERSION` → `build_site.py` met `<meta name="stalak-version">` dans les pages → `account.js` (`event()`) et `app.js` (visites) envoient `av`. Le serveur garde seulement une version connue (`releases.js`), sinon la date décide. Visites : colonne `visits.av`. Étapes qui comptent (exports, formules, paiement) : compteurs `av:<version>:<étape>`.
+- **`GET /api/admin/v2`** (`functions/_lib/dash2.js`, admin seulement, comme les autres routes) : un jour par ligne depuis le 31/10, découpages par source, pays, appareil, langue, version, carte heure × jour (Paris / New York), test A/B, temps jusqu'au « wow ». **Les filtres** (pays, appareil, langue, source) s'appliquent à tout ce qui touche aux visites (visites, étapes, vidéos). Les comptes, essais, paiements ne sont pas liés à une visite (rien sur la personne avec la visite) : avec un filtre, ils s'affichent « non filtrable ».
+- **La page v2 à `/admin/`** : les 9 onglets + « Où est passé quoi ? », la barre commune, les versions en pointillés sur les courbes, la comparaison de deux versions, les avertissements « pas assez de données ». Argent, essais, arrêts, Clarity, inscrits et messages lisent les routes du premier tableau (mêmes chiffres).
+- **L'ancien tableau reste entier à `/admin/v1/`** (rien n'est perdu). Les détails non refaits ont un lien « ↗ » vers la bonne page de l'ancien : offre à 1 €, paiements abandonnés, test payant, détail des exports ratés, enregistrements Clarity, réponse aux messages, réglages (Telegram, e-mails de test, « disponible »).
+
+## Différences avec la maquette (à dire au propriétaire)
+Ce que nos données ne permettent pas, remplacé par le plus proche qui est vrai :
+1. **Rétention : pas de cohortes semaine par semaine.** Le numéro de visite change à chaque page ouverte (pas de cookie, c'est voulu) : on ne peut pas suivre une même personne d'une semaine à l'autre. À la place : « Ceux qui reviennent » (part des visiteurs déjà venus un autre jour, par jour), les abonnés encore là après 1 mois et l'activité pendant l'essai. Les vraies cohortes demanderaient un identifiant durable (un cookie) : décision du propriétaire.
+2. **Argent : pas de « mouvements du MRR » semaine par semaine ni de LTV.** L'historique du MRR n'est pas gardé. À la place : « Encaissé par jour ». Les mouvements pourront venir plus tard (une photo du MRR chaque jour).
+3. **Pas encore** : campagnes `utm` et pages d'entrée, actifs jour / 7 j / 30 j, mots tapés sur Google (Search Console n'est pas branché), contrôle quotidien « un compteur tombe à zéro ».
+4. **« Ajouter la version »** : pas de formulaire. Les versions sont dans le code (`releases.js` + `VERSION`), ce qui évite une table et une migration.
+5. **Parcours** : « Choisir mon son » (compté depuis le 2/12) et les étapes de l'éditeur (depuis le 26/11) s'affichent seulement quand toute la période est après ces dates. Sinon elles ressembleraient à une perte. Formules, essais et paiements sont écrits à part sous l'entonnoir : ce ne sont pas des personnes uniques.
+
+## Pour App
+Rien à faire. La version part toute seule avec `acctEvent(...)` et avec les visites. Seule exception : si App envoie une mesure par un autre chemin (un `fetch` direct, `sendBeacon`), il faut y ajouter `av`.
+
+## Sécurité (appsec-review, bornée à cette branche)
+- Route admin : même contrôle Cloudflare Access que les autres, GET seulement. Testée sans jeton (403).
+- Filtres de l'adresse : listes fermées ou formats stricts, valeurs passées à la base comme paramètres. Le test essaie `ios' OR 1=1 --` : il est ignoré. Le SQL des versions vient seulement des constantes du code.
+- `av` : seulement une version connue. Le test envoie `v6'; DROP TABLE…` et `v99` : ils ne sont pas gardés, et aucun nom de compteur n'est créé.
+- Page : tout ce qui vient de la base est échappé, y compris dans les infobulles. CSP stricte avec nonce (`connect-src 'self'`). La démo ne demande rien au serveur (`connect-src 'none'`), avec des adresses inventées `@demo.stalak`.
+- Données personnelles : la version est un numéro, rien de plus. Aucune nouvelle donnée sur la personne.
+- Non vérifié : aucun paquet ajouté, rien à auditer côté dépendances.
+
+## Fichiers
+Nouveaux :
+- `VERSION`
+- `functions/_lib/releases.js`
+- `functions/_lib/dash2.js`
+- `functions/_lib/admin-v2-page.js`
+- `migrations/0029_visit_version.sql`
+- `tests/ui/dashboard_v2_ui.py`
+
+Modifiés :
+- `functions/_lib/metrics.js` (`av` pour les visites et les étapes)
+- `functions/_lib/admin.js` (route `v2`)
+- `functions/admin/[[path]].js` (`/admin/` = v2, `/admin/v1/` = l'ancien)
+- `functions/admin-demo/[[path]].js`
+- `build_site.py` (balise version)
+- `src/account.js`, `src/app.js` (envoi de `av`)
+- `tools/admin_demo_data.mjs`, `functions/_lib/admin-demo-data.js` (démo v2)
+- les tests, et `tests/ui/server.mjs` (`/__test/admin-login` ouvre `/admin/v1/`, ou la v2 avec `?to=v2`)
+
+## Tests
+- Serveur : 158/158 (nouveau test : version des visites et des étapes, jours, filtres, découpages, versions, filtres piégés, et marche sans la migration).
+- `tests/ui/dashboard_v2_ui.py` : 88/88, le vrai tableau (fausse base) et la démo, à 1280 et 390 px, chaque onglet. Il vérifie :
+  - pas d'erreur ;
+  - rien de plus large que l'écran ;
+  - un filtre redemande le serveur et s'affiche ;
+  - « non filtrable » apparaît ;
+  - `/admin/v1/` s'ouvre.
+- Anciens tests UI du tableau : `analytics_ui` 76/76, `support_ui` 64/64.
+
+---
+## Historique : étape 1, la maquette
 
 ## Ce que montre la maquette
 - **Une barre commune en haut** : période (aujourd'hui, 7 j, 30 j, 90 j, tout), « comparer à » (la période d'avant ou une version), filtres (pays, appareil, langue, source, version), **un seul réglage de fuseau** (Paris / New York). Sur téléphone, les filtres sont repliés sous « Comparer et filtrer ». Tout se recalcule quand on change un réglage.

@@ -93,7 +93,7 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/__test/user') { const b = JSON.parse(body.toString() || '{}'), u = await testUser(b.pro, b.plan); res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(u)); }
     // the site-wide daily budget of the help assistant (HELP_DAILY_MAX)
     if (url.pathname === '/__test/helpmax') { env.HELP_DAILY_MAX = url.searchParams.get('n'); res.writeHead(200); return res.end('{}'); }
-    if (url.pathname === '/__test/admin-login') { res.writeHead(302, { Location: '/admin/', 'Set-Cookie': 'test_admin=1; Path=/' }); return res.end(); }
+    if (url.pathname === '/__test/admin-login') { res.writeHead(302, { Location: url.searchParams.get('to') === 'v2' ? '/admin/' : '/admin/v1/', 'Set-Cookie': 'test_admin=1; Path=/' }); return res.end(); }
     // Stalak Pro ends for a test account (its subscription canceled)
     if (url.pathname === '/__test/unpro') { env.DB.raw.prepare("UPDATE subscriptions SET status = 'canceled' WHERE user_id = ?").run(url.searchParams.get('id')); res.writeHead(200); return res.end('{}'); }
     if (url.pathname === '/__test/seed-dashboard') { seedDashboard(env); res.writeHead(200); return res.end('{}'); }

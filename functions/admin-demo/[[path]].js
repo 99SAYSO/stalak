@@ -7,7 +7,8 @@ import { ADMIN_DEMO_HTML } from '../_lib/admin-page.js';
 import { isPreviewHost } from '../_lib/router.js';
 import { base64url } from '../_lib/crypto.js';
 import { previewResponse } from '../_lib/trialmail.js';
-import { ADMIN_V2_DEMO_HTML } from '../_lib/admin-v2-demo.js';
+import { ADMIN_V2_DEMO_HTML as MOCKUP_HTML } from '../_lib/admin-v2-demo.js';
+import { ADMIN_V2_DEMO_HTML } from '../_lib/admin-v2-page.js';
 
 const notFound = () => new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 const local = (h) => /^(localhost|127\.0\.0\.1)$/.test(h);
@@ -20,8 +21,9 @@ export async function onRequest({ request, env }) {
   const pv = await previewResponse({ APP_ORIGIN: (env && env.APP_ORIGIN) || 'https://stalak.app' }, url);
   if (pv) return pv;
   const nonce = base64url(crypto.getRandomValues(new Uint8Array(16)));
-  // 3/12: the MOCK-UP of the dashboard v2 (made-up figures, docs/handoff/chef-dashboard-v2.md), /admin-demo/v2/
-  const page = /^\/admin-demo\/v2\/?$/.test(url.pathname) ? ADMIN_V2_DEMO_HTML : ADMIN_DEMO_HTML;
+  // 3/12: the dashboard v2 (the real page, made-up figures) at /admin-demo/; the first dashboard at /admin-demo/v1/; the
+  // mock-up validated on 3/12 still at /admin-demo/v2/ (and /admin-demo/maquette/)
+  const page = /^\/admin-demo\/(v2|maquette)\/?$/.test(url.pathname) ? MOCKUP_HTML : /^\/admin-demo\/v1(\/|$)/.test(url.pathname) ? ADMIN_DEMO_HTML : ADMIN_V2_DEMO_HTML;
   return new Response(request.method === 'HEAD' ? null : page.replaceAll('__NONCE__', nonce), {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',

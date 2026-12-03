@@ -7,6 +7,7 @@
 //     for this application (aud = ACCESS_AUD), not expired, for an e-mail listed in ADMIN_EMAILS.
 // Missing settings = the dashboard is off (404). Changes (POST, DELETE) also need JSON and the dashboard's own Origin.
 // Docs: developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/
+import { dash2, readFilters } from './dash2.js';
 import { artistTotals } from './artist.js';
 import { trialCounts } from './trial.js';
 import { HttpError, json, readJson } from './http.js';
@@ -579,6 +580,8 @@ export async function admin(request, env, method, rest) {
     return json(await stats(env, Math.min(730, Math.max(7, Number.isFinite(d) ? d : 30))));
   }
   if (route === 'home' && method === 'GET') return json(await home(env));
+  // 3/12: the dashboard v2 (dash2.js): days, cuts, versions, hours, with the common filters
+  if (route === 'v2' && method === 'GET') return json(await dash2(env, readFilters(url)));
   if (route === 'videos' && method === 'GET') return json(await videosPerPerson(env, url.searchParams.get('period') || '7'));
   if (route === 'hours' && method === 'GET') return json(await hourly(env, url.searchParams.get('period') || 'today', url.searchParams.get('tz') || 'paris'));
   if (route === 'signups' && method === 'GET') {

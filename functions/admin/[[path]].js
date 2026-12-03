@@ -2,6 +2,7 @@
 // Only on the admin host with a valid Cloudflare Access token (functions/_lib/admin.js); anywhere else it does not exist (404).
 import { requireAdmin } from '../_lib/admin.js';
 import { ADMIN_HTML } from '../_lib/admin-page.js';
+import { ADMIN_V2_HTML } from '../_lib/admin-v2-page.js';
 import { base64url } from '../_lib/crypto.js';
 import { previewResponse } from '../_lib/trialmail.js';
 
@@ -22,7 +23,9 @@ export async function onRequest({ request, env }) {
   const pv = await previewResponse(env, new URL(request.url));
   if (pv) return pv;
   const nonce = base64url(crypto.getRandomValues(new Uint8Array(16)));
-  return new Response(request.method === 'HEAD' ? null : ADMIN_HTML.replaceAll('__NONCE__', nonce), {
+  // 3/12: the dashboard v2 at /admin/; the first dashboard, whole, at /admin/v1/ (« rien ne doit être perdu »)
+  const page = /^\/admin\/v1(\/|$)/.test(new URL(request.url).pathname) ? ADMIN_HTML : ADMIN_V2_HTML;
+  return new Response(request.method === 'HEAD' ? null : page.replaceAll('__NONCE__', nonce), {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',

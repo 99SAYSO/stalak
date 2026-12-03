@@ -2815,7 +2815,7 @@ test('visits: one row per page load and day, live count, limited new visits per 
   assert.equal(r.status, 200);
   // no IP in the table
   const cols = env.DB.raw.prepare('SELECT * FROM visits LIMIT 1').get();
-  assert.deepEqual(Object.keys(cols).sort(), ['came_back', 'country', 'day', 'device', 'first_at', 'lang', 'last_at', 'source', 'vid'], 'no IP, no city');
+  assert.deepEqual(Object.keys(cols).sort(), ['av', 'came_back', 'country', 'day', 'device', 'first_at', 'lang', 'last_at', 'source', 'vid'], 'no IP, no city');
 });
 
 test('payments and refunds from Paddle → revenue, Pro by plan and day-by-day stats on the dashboard', async () => {
@@ -3829,8 +3829,13 @@ test('dashboard demo: only on previews (and localhost), made-up figures, asks th
   assert.equal(res.status, 200);
   const csp = res.headers.get('Content-Security-Policy'), html = await res.text();
   assert.match(csp, /connect-src 'none'/); assert.match(csp, /script-src 'nonce-/);
-  assert.ok(html.includes('DÉMO avec de fausses données') && html.includes('var DEMO = true'));
+  // 3/12: /admin-demo/ = the dashboard v2 (the real page, made-up figures); /admin-demo/v1/ = the first dashboard; /admin-demo/v2/ = the mock-up
+  assert.ok(html.includes('DÉMO du tableau de bord v2') && html.includes('var DEMO = true') && html.includes('"v2":'));
   assert.ok(!html.includes('__NONCE__') && !/__[A-Z]+_?[A-Z]*__/.test(html.replace(/__proto__/g, '')));
+  const v1 = await (await adminDemo({ request: new Request('https://compte-x.stalak-site.pages.dev/admin-demo/v1/'), env: makeEnv(ADMIN_ENV) })).text();
+  assert.ok(v1.includes('DÉMO avec de fausses données') && v1.includes('var DEMO = true'));
+  const mk = await (await adminDemo({ request: new Request('https://compte-x.stalak-site.pages.dev/admin-demo/v2/'), env: makeEnv(ADMIN_ENV) })).text();
+  assert.ok(mk.includes('MAQUETTE du tableau de bord v2'));
   assert.ok(!/@example\.com/.test(JSON.stringify(DEMO_DATA)), 'demo addresses are made-up (@demo.stalak)');
   const demoMails = DEMO_DATA.signups.flatMap((p) => p.signups.map((x) => x.email));
   assert.ok(demoMails.length > 10 && demoMails.every((e) => /^fan\d+_\d+@demo\.stalak$/.test(e)), 'every e-mail of the demo is @demo.stalak');
@@ -3839,6 +3844,10 @@ test('dashboard demo: only on previews (and localhost), made-up figures, asks th
   const real = await adminPage({ request: new Request('https://admin.stalak.app/admin/', { headers: { 'Cf-Access-Jwt-Assertion': await accessToken() } }), env: makeEnv(ADMIN_ENV) });
   const rh = await real.text();
   assert.ok(rh.includes('var DEMO = false') && !rh.includes('DÉMO avec') && !rh.includes('@demo.stalak'), 'no demo data in the real page');
+  assert.ok(rh.includes("'v2?from='") && !rh.includes('DÉMO du tableau'), 'the real page is the v2 and asks the server');
+  const r1 = await adminPage({ request: new Request('https://admin.stalak.app/admin/v1/', { headers: { 'Cf-Access-Jwt-Assertion': await accessToken() } }), env: makeEnv(ADMIN_ENV) });
+  const h1 = await r1.text();
+  assert.equal(r1.status, 200); assert.ok(h1.includes('var DEMO = false') && !h1.includes('@demo.stalak') && !h1.includes("'v2?from='"), 'the first dashboard stays at /admin/v1/');
 });
 
 // ---- thank-you e-mail after a new subscription (5/11) ----
@@ -5676,6 +5685,61 @@ test('trial mails 2/12 (19 h 05): GET /api/me also runs the e-mails of the trial
     await me(off, b);
     assert.equal(off.DB.raw.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key = 'cron:trialmails'").get().n, 0);
   } finally { extraFetch = null; }
+});
+
+test('dashboard v2 3/12: the version of the page with each visit and step, the days, filters, cuts and versions; works before migration 0029', async () => {
+  const env = makeEnv(ADMIN_ENV), token = await accessToken(), db = env.DB.raw;
+  const IOS = { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', 'CF-IPCountry': 'US' };
+  const AND = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14)', 'CF-IPCountry': 'FR' };
+  const a = 'v_dash2_' + 'a'.repeat(16), b = 'v_dash2_' + 'b'.repeat(16), c = 'v_dash2_' + 'c'.repeat(16);
+  // the page sends its version (av); a made-up or unknown version is not kept: the version of the day instead
+  let r = await call(env, 'POST', '/api/presence', { body: { vid: a, lang: 'en', av: 'v6', ref: 'tiktok' }, headers: IOS });
+  assert.equal(r.status, 200);
+  await call(env, 'POST', '/api/presence', { body: { vid: b, lang: 'fr', av: 'v99' }, headers: AND });
+  await call(env, 'POST', '/api/presence', { body: { vid: c, lang: 'en', av: "v6'; DROP TABLE visits; --" }, headers: IOS });
+  const avs = Object.fromEntries(db.prepare("SELECT vid, av FROM visits WHERE vid LIKE 'v_dash2_%'").all().map((x) => [x.vid, x.av]));
+  const { versionOf } = await import('../../functions/_lib/releases.js');
+  const day = new Date().toISOString().slice(0, 10);
+  assert.equal(avs[a], 'v6'); assert.equal(avs[b], versionOf(day)); assert.equal(avs[c], versionOf(day));
+  // steps with the page's version: counted per version (av:v6:export_ok), unknown versions never make a counter name
+  for (const [vid, h] of [[a, IOS], [b, AND]]) {
+    for (const name of ['step_take1', 'step_export_start', 'step_export_ok']) await call(env, 'POST', '/api/event', { body: { name, vid, av: 'v6' }, headers: h });
+  }
+  await call(env, 'POST', '/api/event', { body: { name: 'export_ok', av: 'v6' }, headers: IOS });
+  await call(env, 'POST', '/api/event', { body: { name: 'export_ok', av: 'v77' }, headers: IOS });
+  assert.equal(db.prepare("SELECT n FROM daily_counts WHERE name = 'av:v6:export_ok'").get().n, 1);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM daily_counts WHERE name LIKE 'av:v77%'").get().n, 0);
+  // the dashboard: admin only (Access), one row per day since 31/10 (at most 120 days)
+  r = await adminCall(env, 'GET', '/api/admin/v2');
+  assert.equal(r.status, 403);
+  r = await adminCall(env, 'GET', '/api/admin/v2?from=2020-01-01&to=2999-01-01', { token });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const D = r.data, last = D.days[D.days.length - 1];
+  assert.equal(last.d, day); assert.ok(D.days.length <= 120); assert.ok(D.range.from >= '2026-10-31'); assert.equal(D.range.to, day);
+  assert.equal(D.hasAv, true); assert.equal(D.filtered, false);
+  assert.equal(last.vis, 3); assert.equal(last.ed, 2); assert.equal(last.ok, 2); assert.equal(last.exOk, 2); assert.equal(typeof last.acc, 'number');
+  assert.equal(D.cuts.device.find((x) => x.k === 'ios').vis, 2);
+  assert.equal(D.cuts.source.find((x) => x.k === 'tiktok').ed, 1);
+  assert.equal(D.cuts.source.find((x) => x.k === 'direct').vis, 2);
+  assert.equal(D.versions.find((x) => x.v === 'v6').events.export_ok, 1);
+  assert.equal(D.heat.length, 7); assert.equal(D.heat.flat().reduce((x, y) => x + y, 0), 3);
+  // a filter: only Android visits, and accounts / payments become « non filtrable » (null)
+  r = await adminCall(env, 'GET', '/api/admin/v2?device=android&country=FR', { token });
+  const L = r.data.days[r.data.days.length - 1];
+  assert.equal(r.data.filtered, true); assert.equal(L.vis, 1); assert.equal(L.ed, 1); assert.equal(L.acc, null); assert.equal(L.pay, null); assert.equal(L.exOk, null);
+  // filters outside their lists are ignored (no SQL from the address)
+  r = await adminCall(env, 'GET', '/api/admin/v2?device=' + encodeURIComponent("ios' OR 1=1 --") + '&country=usa&source=' + encodeURIComponent('a b'), { token });
+  assert.equal(r.status, 200); assert.equal(r.data.filtered, false);
+  r = await adminCall(env, 'GET', '/api/admin/v2?source=direct', { token });
+  assert.equal(r.data.days[r.data.days.length - 1].vis, 2);
+  // before migration 0029 (no visits.av): visits still written, the dashboard uses the date
+  db.prepare('ALTER TABLE visits DROP COLUMN av').run();
+  r = await call(env, 'POST', '/api/presence', { body: { vid: 'v_dash2_' + 'd'.repeat(16), lang: 'en', av: 'v6' }, headers: IOS });
+  assert.equal(r.status, 200);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM visits WHERE vid LIKE 'v_dash2_%'").get().n, 4);
+  r = await adminCall(env, 'GET', '/api/admin/v2', { token });
+  assert.equal(r.status, 200); assert.equal(r.data.hasAv, false); assert.equal(r.data.days[r.data.days.length - 1].vis, 4);
+  assert.equal(r.data.cuts.version.find((x) => x.k === versionOf(day)).vis, 4);
 });
 
 // ---- runner --------------------------------------------------------------------------

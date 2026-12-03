@@ -342,6 +342,10 @@ def _home_modified():
         return datetime.date.today().isoformat()
 HOME_MODIFIED = _home_modified()
 
+# Comptes (3/12, tableau de bord v2): the version of Stalak (the VERSION file at the root, e.g. v6), sent with each measure
+STALAK_VERSION = (pathlib.Path(__file__).parent / 'VERSION').read_text(encoding='utf-8').strip()
+assert re.fullmatch(r'v[0-9]{1,3}', STALAK_VERSION), 'VERSION: v + a number'
+
 def meta(lang):
     P = PAGE[lang]; url = URL + P['path']; other = 'en' if lang == 'fr' else 'fr'
     # Marketing & croissance (13/11): the share picture in the page's language (og.png carries a French line; og-en.png, the same
@@ -368,6 +372,7 @@ def meta(lang):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="{H.escape(P['desc'])}">
 <meta name="theme-color" content="#1f6fd6">
+<meta name="stalak-version" content="{STALAK_VERSION}">
 <meta name="google-adsense-account" content="ca-pub-2317718448369640">
 <link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="fr" href="{URL}/fr/">

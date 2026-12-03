@@ -21,6 +21,7 @@ import { clarityDaily, clarityView } from '../functions/_lib/clarity.js';
 import { fakeAnalyticsFetch } from '../tests/fixtures/analytics-fake.mjs';
 import { languages } from '../functions/_lib/admin.js';
 import { abandoned } from '../functions/_lib/abandoned.js';
+import { dash2, readFilters } from '../functions/_lib/dash2.js';
 import { fakePaddleTransactions } from '../tests/fixtures/paddle-abandoned-fake.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -89,6 +90,30 @@ out.steps = {};
 for (const d of [7, 30]) for (const dev of ['all', 'ios', 'android', 'desktop']) out.steps[d + ':' + dev] = await stepsStats(env, d, dev, now);
 out.heard = await heardStats(env, now);
 for (const [k, d] of [['7', 7], ['30', 30], ['90', 90], ['all', 45]]) out.stats[k] = scrub(await stats(env, d, now));
+// « Tableau de bord v2 » (3/12): the steps of the made-up visits (each visit goes a bit further or stops, the same at each run),
+// the page versions and the A/B counters, then the real code (dash2.js) for each period of the page
+{
+  const db = env.DB.raw, ins = db.prepare('INSERT OR IGNORE INTO step_visits (day, vid, step) VALUES (?, ?, ?)');
+  const b = db.prepare('INSERT INTO daily_counts (day, name, n) VALUES (?, ?, ?) ON CONFLICT(day, name) DO UPDATE SET n = n + excluded.n');
+  const CHAIN = [['home_view', 1], ['home_song', 0.34], ['step_song', 0.7], ['step_take1', 0.62], ['step_take3', 0.7], ['step_preview', 0.85], ['step_export_start', 0.75], ['step_export_ok', 0.88]];
+  const vs = db.prepare("SELECT day, vid, device FROM visits WHERE vid LIKE 'seed_%'").all();
+  let h = 11;
+  for (const v of vs) {
+    for (const [step, p] of CHAIN) {
+      h = (h * 1103515245 + 12345) % 2147483648;
+      const q = v.device === 'android' && step === 'step_export_ok' && v.day < '2026-12-02' ? p * 0.7 : p;
+      if (h / 2147483648 > q) break;
+      ins.run(v.day, v.vid, step);
+      if (v.day >= '2026-12-02') b.run(v.day, 'ab:' + step + ':' + (Number(v.vid.split('_')[2]) % 2 ? 'a' : 'b'), 1);
+    }
+  }
+  db.prepare("UPDATE visits SET av = CASE WHEN day >= '2026-12-02' THEN 'v6' ELSE NULL END WHERE vid LIKE 'seed_%'").run();
+  out.v2 = {};
+  for (const [k, n] of [['1', 1], ['7', 7], ['30', 30], ['all', 120]]) {
+    const u = new URL('https://admin.stalak.app/api/admin/v2?from=' + new Date(now - (n - 1) * 864e5).toISOString().slice(0, 10));
+    out.v2[k] = await dash2(env, readFilters(u, now), now);
+  }
+}
 const js = `// MADE-UP figures for the dashboard demo on previews (tools/admin_demo_data.mjs, ${out.generatedAt.slice(0, 10)}). Not real data.\nexport const DEMO_DATA = ${JSON.stringify(out)};\n`;
 writeFileSync(join(root, 'functions/_lib/admin-demo-data.js'), js);
 console.log('demo data', js.length, 'bytes');

@@ -275,13 +275,15 @@
   var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   // report of 7/11, n°2: the source of this visit (the page's VISIT_SRC, for this tab only) goes with each step, for the
   // anonymous funnel per source of the dashboard
+  // 3/12 (tableau de bord v2): the version of Stalak of this page (<meta name="stalak-version">, from the VERSION file)
+  var AV = (function () { try { var m = document.querySelector('meta[name="stalak-version"]'); return m && /^v[0-9]{1,3}$/.test(m.content) ? m.content : null; } catch (e) { return null; } })();
   var visitSrc = null;
   function setSource(v) { visitSrc = typeof v === 'string' && v.length <= 60 ? v : null; }
   function event(name, extra) {
     try {
       // 23/11: the same step in GA4, only after « Accepter » (consent.js); the anonymous counter below stays
       try { if (window.StalakConsent) window.StalakConsent.counter(String(name), extra); } catch (e) {}
-      var b = { name: String(name) }; if (IOS) b.ios = true; if (visitSrc) b.src = visitSrc;
+      var b = { name: String(name) }; if (IOS) b.ios = true; if (visitSrc) b.src = visitSrc; if (AV) b.av = AV;
       if (extra && typeof extra === 'object') { if (extra.cat) b.cat = String(extra.cat); if (extra.why) b.why = String(extra.why); if (extra.vid) b.vid = String(extra.vid); if (extra.stage) b.stage = String(extra.stage);
         if (typeof extra.wm === 'boolean') b.wm = extra.wm;
         if (extra.ab === 'a' || extra.ab === 'b') b.ab = extra.ab;   // 2/12 (App): the version of the phone's home screen (A/B test), nothing else

@@ -3,6 +3,7 @@
 import { HttpError, json, readJson, clientIp } from './http.js';
 import { limit } from './ratelimit.js';
 import { sha256Hex } from './crypto.js';
+import { cleanAv, versionOf } from './releases.js';
 
 export const today = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
 export const METRICS = ['help_q', 'help_fail', 'cloud_save', 'ticket', 'ticket_msg', 'code_mail', 'alert', 'err_5xx', 'paid_first'];
@@ -122,6 +123,8 @@ export const AI_ASSISTANTS = ['chatgpt', 'perplexity', 'claude', 'gemini', 'copi
 export const SRC_PLATFORMS = ['tiktok', 'ig', 'yt', 'google', 'discord', 'triller', 'x', 'reddit', 'facebook', 'bing', 'ai', 'direct', 'other'];
 export const VISIT_SRC = new RegExp('^(?:ref:[a-z0-9._-]{1,40}|site:[a-z0-9.-]{3,48}|ai:(?:' + AI_ASSISTANTS.join('|') + '))$');
 export const srcOf = (v) => (typeof v === 'string' && (SRC_PLATFORMS.includes(v) || VISIT_SRC.test(v)) ? v : null);
+// 3/12: the steps also counted per version of the page (av:<version>:<name>), for « Versions » of the dashboard
+export const AV_EVENTS = ['export_start', 'export_ok', 'export_fail', 'plans_open', 'checkout_open', 'checkout_done'];
 export const FUNNEL_STEPS = ['export_ok', 'plans_open', 'checkout_open', 'checkout_done'];
 // where the payment window was closed without buying (24/11, account.js onPaddleEvent): only saw the price / changed their
 // details / chose a payment way / tried to pay. The 3 old names (before 24/11: 'details' was wrong, Paddle sends the e-mail
@@ -142,13 +145,16 @@ export async function bumpUserDay(env, userId, name, now = Date.now()) {
 // POST /api/event {name, cat?, ios?, why?}: one step of the funnel. Unknown names are refused (400), so the table holds
 // only the names above. Limited per connection (hashed, like the visits).
 export async function event(request, env, excluded = null, who = null) {
-  const body = await readJson(request, 512);
+  const body = await readJson(request, 640);
   const name = typeof body.name === 'string' && EVENTS.includes(body.name) ? body.name : null;
   if (!name) throw new HttpError(400, 'invalid_event', 'Unknown event name.');
   const ipKey = (await sha256Hex('ip:' + clientIp(request))).slice(0, 32);
   await limit(env, `event:ip:${ipKey}`, EVENTS_PER_IP_HOUR, 3600e3);
   await bump(env, 'ev_' + name);
-  if (name === 'export_ok') await bumpHour(env, 'export_ok');   // the hour of the export (« Heure par heure »)
+  if (name === 'export_ok') await bumpHour(env, 'export_ok');
+  // 3/12 (tableau de bord v2): the steps that tell a version from another, counted per version of the page (`av`)
+  const av = cleanAv(body.av);
+  if (av && AV_EVENTS.includes(name)) await bump(env, 'av:' + av + ':' + name);   // the hour of the export (« Heure par heure »)
   // 26/11 (« le wow »): a step of the editor, once per visit (vid) when the page gives it; per device; the seconds to the wow
   if (STEPS.includes(name)) {
     const dev = deviceOf(request) || 'desktop';
@@ -242,10 +248,17 @@ export async function presence(request, env) {
   const source = typeof body.ref === 'string' && SOURCE.test(body.ref) ? body.ref : null;
   const back = body.back === true ? 1 : body.back === false ? 0 : null;
   const now = Date.now(), day = today(now);
-  const row = await env.DB.prepare(
-    `INSERT INTO visits (day, vid, first_at, last_at, lang, country, device, source, came_back) VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8)
+  // 3/12 (tableau de bord v2): the version of Stalak this page runs (`av`, from the VERSION file); else the version of the day
+  const av = cleanAv(body.av) || versionOf(day);
+  const ins = (withAv) => env.DB.prepare(withAv
+    ? `INSERT INTO visits (day, vid, first_at, last_at, lang, country, device, source, came_back, av) VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8, ?10)
      ON CONFLICT(day, vid) DO UPDATE SET last_at = ?3 WHERE visits.last_at < ?3 - ?9 RETURNING first_at`
-  ).bind(day, vid, now, lang, countryOf(request), deviceOf(request), source, back, PRESENCE_GAP_MS).first();
+    : `INSERT INTO visits (day, vid, first_at, last_at, lang, country, device, source, came_back) VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8)
+     ON CONFLICT(day, vid) DO UPDATE SET last_at = ?3 WHERE visits.last_at < ?3 - ?9 RETURNING first_at`
+  ).bind(...[day, vid, now, lang, countryOf(request), deviceOf(request), source, back, PRESENCE_GAP_MS].concat(withAv ? [av] : [])).first();
+  // until migration 0029 is run (visits.av), the row is written without the version (the dashboard then uses the date)
+  let row;
+  try { row = await ins(true); } catch (e) { if (!/no column named av|has no column/i.test(String(e && e.message))) throw e; row = await ins(false); }
   // audit of 6/11, point 3: a sign of life less than 4 minutes after the last one writes nothing (the page sends one every
   // 5 minutes): one visitor sending thousands of them can no longer use up the database's daily writes
   if (row && row.first_at === now) {

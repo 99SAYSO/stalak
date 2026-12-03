@@ -34,7 +34,7 @@ async def run(browser, width, demo):
     page = await ctx.new_page(); errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'favicon' not in m.text else None)
-    await page.goto(BASE + ('/admin-demo/' if demo else '/__test/admin-login'), wait_until='load')
+    await page.goto(BASE + ('/admin-demo/v1/' if demo else '/__test/admin-login'), wait_until='load')
     await page.wait_for_timeout(900)
     # Accueil: the 2 tiles
     live_v = (await page.inner_text('#hLiveV')).strip(); fric = (await page.inner_text('#hFricV')).strip()
