@@ -1,0 +1,284 @@
+{
+  "_about": "Marketing & croissance, 03/12/2026. Ideas for the « Video idea of the day » card on the app's home screen (US market, underground rappers). Each idea: 1 or 2 sentences, doable with Stalak (2 or 3 takes cut on the beat), no promise of results, no artist, brand or app named. To be reviewed by the owner before App plugs them in. 'takes' = how many takes the idea needs; 'tags' = to filter or rotate (place, light, gear, performance, outfit, story). 'plan' = the lowest plan that can do it (free, pro, creator): show an idea only to users who can do it, or as a reason to upgrade. flash-cut and slow-mo-end are marked pro: App to confirm whether flash and slow motion are premium effects.",
+  "version": 1,
+  "updated": "2026-12-03",
+  "status": "draft — waiting for the owner's review",
+  "ideas": [
+    {
+      "id": "three-places",
+      "takes": 3,
+      "tags": [
+        "place"
+      ],
+      "text": "Film your 3 takes in 3 different places: your room, the street, a parked car. Stalak switches between them on the beat.",
+      "plan": "free"
+    },
+    {
+      "id": "close-wide",
+      "takes": 2,
+      "tags": [
+        "framing"
+      ],
+      "text": "One take close on your face, one wide where we see the whole room. The cuts on the beat do the rest.",
+      "plan": "free"
+    },
+    {
+      "id": "lights-off",
+      "takes": 2,
+      "tags": [
+        "light"
+      ],
+      "text": "Take one with the lights on, take two lit only by your phone screen or a desk lamp. Same verse, two moods.",
+      "plan": "free"
+    },
+    {
+      "id": "red-room",
+      "takes": 2,
+      "tags": [
+        "light",
+        "gear"
+      ],
+      "text": "Put red light on one take (a LED strip, or red paper over a lamp) and keep the other natural. Every cut flips the color.",
+      "plan": "free"
+    },
+    {
+      "id": "two-fits",
+      "takes": 2,
+      "tags": [
+        "outfit"
+      ],
+      "text": "Same verse, two fits: hoodie for take one, jacket and chain for take two. It looks like two shoots.",
+      "plan": "free"
+    },
+    {
+      "id": "mirror",
+      "takes": 2,
+      "tags": [
+        "framing"
+      ],
+      "text": "Film one take straight to camera and one into a mirror. Every cut feels like a new angle.",
+      "plan": "free"
+    },
+    {
+      "id": "low-angle",
+      "takes": 3,
+      "tags": [
+        "framing"
+      ],
+      "text": "Prop your phone low on the floor for one take, at eye level for another, high on a shelf for the last. Three heights, one verse.",
+      "plan": "free"
+    },
+    {
+      "id": "night-walk",
+      "takes": 2,
+      "tags": [
+        "place"
+      ],
+      "text": "Rap one take walking slowly under street lights, the other standing still at home. Stay where it's safe and legal to film.",
+      "plan": "free"
+    },
+    {
+      "id": "studio-bedroom",
+      "takes": 2,
+      "tags": [
+        "place",
+        "story"
+      ],
+      "text": "One take at your mic like you're recording, one on your bed like you're writing it. Show where the song comes from.",
+      "plan": "free"
+    },
+    {
+      "id": "hook-only",
+      "takes": 3,
+      "tags": [
+        "performance"
+      ],
+      "text": "Post just the hook, 10 to 15 seconds, in 3 takes. Short and on repeat.",
+      "plan": "free"
+    },
+    {
+      "id": "hardest-bar",
+      "takes": 2,
+      "tags": [
+        "performance"
+      ],
+      "text": "Start the snippet right on your hardest bar, no intro. Two takes, the cuts hit on the beat.",
+      "plan": "free"
+    },
+    {
+      "id": "lyrics-big",
+      "takes": 2,
+      "tags": [
+        "lyrics"
+      ],
+      "text": "Add your lyrics on screen in a big size and pick the line you want people to quote. Two takes is enough.",
+      "plan": "free"
+    },
+    {
+      "id": "no-face",
+      "takes": 3,
+      "tags": [
+        "framing"
+      ],
+      "text": "Not showing your face yet? Film your hands, your mouth up close and your silhouette against a window, all in sync with the song.",
+      "plan": "free"
+    },
+    {
+      "id": "hood-up",
+      "takes": 2,
+      "tags": [
+        "outfit",
+        "light"
+      ],
+      "text": "Hood up and lights low for take one, hood down in daylight for take two. Same energy, two looks.",
+      "plan": "free"
+    },
+    {
+      "id": "shuffle-week",
+      "takes": 3,
+      "tags": [
+        "routine"
+      ],
+      "text": "Film 3 takes once, then hit Shuffle each day for a new edit of the same part. One session, a few days of posts.",
+      "plan": "free"
+    },
+    {
+      "id": "before-drop",
+      "takes": 2,
+      "tags": [
+        "story"
+      ],
+      "text": "Tease the song before it's out: two takes of the part people haven't heard yet, and the release date on screen.",
+      "plan": "free"
+    },
+    {
+      "id": "after-drop",
+      "takes": 2,
+      "tags": [
+        "story"
+      ],
+      "text": "Once the song is out, film the same part again in a new place and post it as \"out now\". Same bars, new video.",
+      "plan": "free"
+    },
+    {
+      "id": "car-session",
+      "takes": 2,
+      "tags": [
+        "place"
+      ],
+      "text": "Parked car, phone on the dashboard: one take from the driver's seat, one from the passenger side. Never film while driving.",
+      "plan": "free"
+    },
+    {
+      "id": "backyard",
+      "takes": 3,
+      "tags": [
+        "place"
+      ],
+      "text": "Go outside: porch, backyard, front steps. Three takes in daylight make a snippet that breathes.",
+      "plan": "free"
+    },
+    {
+      "id": "screen-glow",
+      "takes": 2,
+      "tags": [
+        "light"
+      ],
+      "text": "Rap in front of your TV or laptop on a colored screen, lights off. The glow changes with every take.",
+      "plan": "free"
+    },
+    {
+      "id": "flash-cut",
+      "takes": 2,
+      "tags": [
+        "effects"
+      ],
+      "text": "Put a flash on every cut and keep the takes simple: same wall, two outfits. The flash makes the beat visible.",
+      "plan": "pro"
+    },
+    {
+      "id": "music-video-mode",
+      "takes": 3,
+      "tags": [
+        "effects",
+        "format"
+      ],
+      "text": "Got 3 takes of the whole song? Try the 16:9 music video mode for YouTube, with effects on the drops.",
+      "plan": "pro"
+    },
+    {
+      "id": "friend-cameo",
+      "takes": 3,
+      "tags": [
+        "story"
+      ],
+      "text": "Ask a friend to rap the ad-libs or a line in one of your 3 takes. A second face on the cuts keeps the edit moving.",
+      "plan": "free"
+    },
+    {
+      "id": "stairs",
+      "takes": 3,
+      "tags": [
+        "place"
+      ],
+      "text": "Find a staircase: one take at the bottom, one in the middle, one at the top. Each cut moves you up.",
+      "plan": "free"
+    },
+    {
+      "id": "rain-window",
+      "takes": 2,
+      "tags": [
+        "place",
+        "light"
+      ],
+      "text": "On a rainy day, film one take by the window with the rain behind you and one in the dark room. Moody, no gear needed.",
+      "plan": "free"
+    },
+    {
+      "id": "slow-mo-end",
+      "takes": 2,
+      "tags": [
+        "effects"
+      ],
+      "text": "End your snippet on your last word in slow-mo. Two takes, and the ending sticks.",
+      "plan": "pro"
+    },
+    {
+      "id": "one-line-many-takes",
+      "takes": 3,
+      "tags": [
+        "performance"
+      ],
+      "text": "Pick one line and say it 3 different ways: calm, loud, whispered. Stalak cuts between your 3 versions.",
+      "plan": "free"
+    },
+    {
+      "id": "writing-pad",
+      "takes": 2,
+      "tags": [
+        "story"
+      ],
+      "text": "Show the notebook or the notes app where you wrote the verse in one take, rap it in the other.",
+      "plan": "free"
+    },
+    {
+      "id": "same-spot-two-times",
+      "takes": 2,
+      "tags": [
+        "light",
+        "place"
+      ],
+      "text": "Same spot, two times of day: one take at sunset, one at night. The light tells the time between the cuts.",
+      "plan": "free"
+    },
+    {
+      "id": "packs",
+      "takes": 2,
+      "tags": [
+        "routine"
+      ],
+      "text": "Film 2 takes and make a pack: several edits of the same part, each cut differently. Post the one you like best, keep the rest for later.",
+      "plan": "creator"
+    }
+  ]
+}
