@@ -484,7 +484,7 @@ function ttLabel(b, text) {
 // 1. the account page (« Ton compte »): a TikTok card, linked or not
 function card() {
   const v = $('#apAccount'); if (!v) return;
-  let c = $('#ttkCard', v);
+  let c = $('#ttkCard', v) || $('#ttkCard');   // (3/12, App) on a phone the card can be shown on the « TikTok » page of the profile
   const on = TT.offered && ACC.state && ACC.state.user;
   if (!on) { if (c) c.hidden = true; return; }
   if (!c) { c = el('div', { class: 'card ap-card ttk-card', id: 'ttkCard' }); const sec = v.querySelectorAll('.ap-card')[1]; if (sec) sec.after(c); else v.append(c); }

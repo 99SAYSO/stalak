@@ -61,7 +61,8 @@ def run(b, base, PW):
     me = {'user': {'id': 'u_test', 'email': 'sayso@example.com', 'displayName': 'sayso ski'}, 'entitlements': {'plan': 'creator', 'features': [], 'limits': {}},
           'subscription': {'status': 'active', 'interval': 'month'}}
     ctx, pg, errs = open_page(b, PW, base, me)
-    ev(pg, "apGo('account'), 0"); pg.wait_for_timeout(1800)
+    # (3/12 22 h 15, bug seen on an iPhone) opened as a person does: the « Account » tab, with its entrance animation
+    pg.tap('#tabBar [data-tab=account]'); pg.wait_for_timeout(2000)
     groups = pg.evaluate("() => [...document.querySelectorAll('.m2-pf > .m2-gl')].map(g => g.textContent.trim())")
     rows = pg.evaluate("() => [...document.querySelectorAll('.m2-pf .m2-row')].filter(r => !r.hidden).map(r => [r.querySelector('span').firstChild.textContent.trim(), (r.querySelector('em') || {}).textContent || ''])")
     check('profil en groupes %s, une ligne par sujet avec sa valeur' % groups,
@@ -69,11 +70,20 @@ def run(b, base, PW):
     check('plus de roue dentée ni d’ancienne page « Your account »', not vis(pg, '#m2Gear') and not vis(pg, '#apAccT') and not vis(pg, '#apOut'))
     pages = [('#m2Prof', 'Profile', '#apNameF'), ('#m2Sec', 'Sign-in & security', '#apPwEdit'), ('#m2Plan', 'My plan', '#m2PlChange'), ('#m2Lang', 'Language', '.m2-spc [data-lang="fr"]'), ('#m2Del', 'Delete my account', '#m2DelGo')]
     for row, title, inside in pages:
-        click(pg, row)
-        ok = vis(pg, '.m2-sp') and txt(pg, '.m2-sph h2') == title and vis(pg, inside) and not vis(pg, '.m2-pf')
+        pg.locator(row).scroll_into_view_if_needed(); pg.tap(row); pg.wait_for_timeout(1000)
+        # the page covers the whole screen, its title is whole below the top, and its content is really seen (what is under the
+        # middle of its first block belongs to the page)
+        seen = pg.evaluate("""s => { const sp = document.querySelector('.m2-sp'), r = sp.getBoundingClientRect(), h = sp.querySelector('.m2-sph h2').getBoundingClientRect(), c = document.querySelector(s);
+          if (!c) return 'no content'; const q = c.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + Math.min(q.height / 2, 40), e = document.elementFromPoint(x, y);
+          return r.top <= 0 && r.height >= innerHeight - 2 && r.width >= innerWidth - 2 && h.top >= 0 && h.height > 20 && q.height > 20 && q.top < innerHeight - 90 && !!e && sp.contains(e) ? 'ok' : JSON.stringify([r.top, r.height, h.top, q.top, q.height, e && e.className]); }""", inside)
+        ok = vis(pg, '.m2-sp') and txt(pg, '.m2-sph h2') == title and seen == 'ok' and not vis(pg, '.m2-pf')
+        if not ok: print('   ', title, seen)
         click(pg, '.m2-spb')
         back = not vis(pg, '.m2-sp') and vis(pg, '.m2-pf') and vis(pg, '#acctPage')
         check('« %s » : sa page, avec ce qu’il faut, et la flèche revient au profil' % title, ok and back, (ok, back))
+    pg.locator('#m2Help').scroll_into_view_if_needed(); pg.tap('#m2Help'); pg.wait_for_timeout(900)
+    check('« Help » ouvre l’Aide par-dessus, en plein écran', vis(pg, '#helpPanel') and pg.evaluate("() => { const r = document.querySelector('#helpPanel').getBoundingClientRect(); return r.height >= innerHeight - 2; }"))
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(700)
     click(pg, '#m2Sec'); pg.evaluate('history.back()'); pg.wait_for_timeout(900)
     check('le geste retour de l’iPhone revient aussi au profil', not vis(pg, '.m2-sp') and vis(pg, '.m2-pf') and vis(pg, '#acctPage') and '#apPwEdit' and pg.evaluate("() => !!document.querySelector('#apAccount > .ap-card #apPwEdit')"))
     click(pg, '#m2Lang'); click(pg, '.m2-spc [data-lang="fr"]', 1500)
@@ -98,6 +108,11 @@ def run(b, base, PW):
     check('ses badges (3 sur 12) et celui qui attend : « %s »' % tm, pg.locator('#hb2 .hb2-bdg i').count() == 4 and txt(pg, '.hb2-n') == '3 of 12' and tm and 'Epic badge' in tm and '19 h left' in tm, tm)
     check('plus de « See an example », pas de carte « idée du jour » tant que la liste est vide',
           not vis(pg, '#mhEx') and not pg.evaluate("() => !!document.querySelector('#hb2Try')") and txt(pg, '#mhHi p') == 'Ready for today’s video?')
+    # (3/12 22 h 15, bug seen on an iPhone) the editor opens (the example song): the new home's cards go away, and come back home
+    pg.evaluate("() => document.querySelector('#heroDemo').click()"); pg.wait_for_function('() => __ev("S.step >= 1 && !!S.song")', timeout=120000); pg.wait_for_timeout(1200)
+    check('l’éditeur s’ouvre (son d’exemple) : les cartes de l’accueil disparaissent', not vis(pg, '#hb2') and pg.evaluate("() => document.documentElement.classList.contains('medit')"))
+    pg.evaluate("() => __ev('homeGo()')"); pg.wait_for_function('() => typeof window.__ev === "function" && window.StalakM && __ev("!!(ACCT && ACCT.state.user)")', timeout=60000); pg.wait_for_timeout(2500)
+    check('retour à l’accueil : les cartes reviennent', vis(pg, '#hb2') and pg.locator('#hb2 .hb2-card').count() >= 2)
     check('aucune erreur (accueil)', not errs, errs)
     ctx.close()
     me3 = {'user': {'id': 'u_new', 'email': 'new@example.com', 'displayName': 'lil b'}, 'entitlements': {'plan': 'free', 'features': [], 'limits': {}}}
