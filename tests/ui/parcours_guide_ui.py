@@ -56,6 +56,33 @@ def whole(pg, sels):
     return sorted(set(bad))
 
 
+def ice_out(pg, sel='#mhNew', radius=28):
+    """(4/12, 5 h, owner's iPhone: the ice cap came out of the round corners of « New edit ») the number of pixels the band of ice
+    paints OUTSIDE the card's rounded shape: two pictures of the top of the card, with and without its ::before, everything else
+    frozen; any pixel that differs outside the rounded rectangle is ice out of the card."""
+    import io
+    from PIL import Image, ImageChops
+    pg.add_style_tag(content='*,*::before,*::after{animation:none !important;transition:none !important}')
+    pg.wait_for_timeout(300)
+    r = rect(pg, sel); pad = 10; clip = {'x': r[0] - pad, 'y': r[1] - pad, 'width': r[2] + 2 * pad, 'height': 90}
+    a = Image.open(io.BytesIO(pg.screenshot(clip=clip))).convert('RGB')
+    tag = pg.add_style_tag(content=sel + '::before{display:none !important}'); pg.wait_for_timeout(200)
+    b = Image.open(io.BytesIO(pg.screenshot(clip=clip))).convert('RGB')
+    tag.evaluate('e => e.remove()')
+    k = a.width / clip['width']; d = ImageChops.difference(a, b).load(); out = inside = 0
+    x0, y0, x1, R = pad * k, pad * k, (pad + r[2]) * k, radius * k
+    for y in range(a.height):
+        for x in range(a.width):
+            if max(d[x, y]) < 24: continue
+            ok = x0 <= x <= x1 and y >= y0
+            if ok and y < y0 + R:
+                cx = x0 + R if x < x0 + R else x1 - R if x > x1 - R else None
+                if cx is not None and (x - cx) ** 2 + (y - (y0 + R)) ** 2 > (R + k) ** 2: ok = False
+            if ok: inside += 1
+            else: out += 1
+    return out, inside
+
+
 def pulses(pg): return pg.evaluate("() => [...document.querySelectorAll('button, label')].filter(e => e.getClientRects().length && getComputedStyle(e).animationName === 'gdPulse').map(e => e.id || e.className)")
 
 
@@ -242,6 +269,20 @@ def main():
             pg.locator('#proPop .pp-also').tap(force=True); pg.wait_for_timeout(1200)
             check('12. le lien ouvre les formules', not vis(pg, '#proPop') and pg.evaluate('() => StalakM.view()') == 'pro', pg.evaluate('() => StalakM.view()'))
             ctx.close()
+            # 13. the ice cap of « New edit » stays inside the card's round corners (EN and FR; Chrome's engine, and Safari's when it is there)
+            for eng in ('chromium', 'webkit'):
+                try: b2 = b if eng == 'chromium' else getattr(PW, eng).launch()
+                except Exception as e: print('     (moteur %s absent ici : %s)' % (eng, str(e)[:60])); continue
+                for lg in ('', 'fr/'):
+                    ctx = b2.new_context(**PW.devices['iPhone 12'], locale='en-US'); ctx.add_init_script(GUIDE + 'try { localStorage.setItem("stalak:hadAcct", "1"); } catch(e){}')
+                    ctx.route('**/api/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(ME)) if r.request.url.split('?')[0].endswith('/api/me') else r.fulfill(status=204, body=''))
+                    pg = ctx.new_page(); pg.goto(base + lg, wait_until='load'); pg.wait_for_function('() => typeof window.__ev === "function" && window.StalakM', timeout=60000, polling=200); pg.wait_for_timeout(3000)
+                    o, i = ice_out(pg)
+                    check('13. %s %s : aucun pixel de glace hors de la carte « New edit » (%d dedans)' % (eng, lg or 'en', i), o == 0 and i > 2000, (o, i))
+                    st = pg.evaluate("() => { const c = getComputedStyle(document.querySelector('#mhNew'), '::before'), k = getComputedStyle(document.querySelector('#mhNew')); return [c.filter, parseFloat(c.borderTopLeftRadius), parseFloat(c.borderTopRightRadius), parseFloat(k.borderTopLeftRadius) - parseFloat(k.borderTopWidth)]; }")
+                    check('13. %s %s : la glace a l’arrondi intérieur de la carte et aucun filtre (l’iPhone le coupe mal)' % (eng, lg or 'en'), st[0] == 'none' and abs(st[1] - st[3]) < 0.6 and abs(st[2] - st[3]) < 0.6, st)
+                    ctx.close()
+                if eng != 'chromium': b2.close()
             check('aucune erreur dans la page', not errs, errs[:3])
         except Exception as e: check('déroulé complet', False, str(e)[:500])
         b.close()

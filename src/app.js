@@ -8,6 +8,9 @@ const PHONE_MQ = '(max-width:899px),(hover:none) and (pointer:coarse) and (max-h
    unless the test asks (window.__stalakGuideOn), so the older tests keep the screens they know. */
 const GUIDE = (() => { try { return !!window.matchMedia && (!navigator.webdriver || !!window.__stalakGuideOn); } catch(e){ return false; } })();
 const guideOn = () => GUIDE && matchMedia(PHONE_MQ).matches;
+/* (4/12, 5 h, owner's iPhone) the ice cap of the giant « Nouveau montage » came out of the card's round corners: on iOS a child with a
+   filter is not cut by overflow:hidden + border-radius. So the cap has the card's own inner rounding (28 - 3.5 px), no filter (its
+   hard shadow is drawn), and whole scallops (round). Never rely on the card to cut a band of ice. */
 /* its style (4/12: the mascot flies in, floats and points; a light-blue comic bubble; the button that beats keeps a margin, so
    nothing is cut at the sides; the giant « Nouveau montage »): here and not in src/mobile.css, to keep the pages under 400 KB */
 const GUIDE_CSS = `.gd-bub{display:none}
@@ -33,7 +36,7 @@ html.gd.home-b:not(.medit) .hero-proof:not([hidden]){display:inline-flex}html.gd
 html.gd:not(.medit) .hero-proof:not([hidden]){margin-top:12px;transform:scale(.86)}
 html.gd.msigned:not(.medit) .mh-new{align-items:flex-start;justify-content:flex-end;min-height:min(48svh,340px);padding:64px 20px 22px;text-align:left;color:#fff;
 background:radial-gradient(circle at 16% 34%,rgba(255,255,255,.9) 0 2.5px,transparent 3px),radial-gradient(circle at 62% 22%,rgba(255,255,255,.8) 0 2px,transparent 2.5px),radial-gradient(circle at 84% 44%,rgba(255,255,255,.85) 0 3px,transparent 3.5px),radial-gradient(circle at 38% 58%,rgba(255,255,255,.7) 0 2px,transparent 2.5px),radial-gradient(120% 90% at 78% 100%,#3d8df0 0,rgba(61,141,240,0) 60%),linear-gradient(#0e3f8f,var(--blue))}
-html.gd.msigned .mh-new::before{content:"";position:absolute;left:0;right:0;top:0;height:44px;background:radial-gradient(circle at 20px 0,#d6ecff 0 19px,transparent 20px) 0 22px/44px 44px repeat-x,linear-gradient(#d6ecff,#d6ecff) 0 0/100% 23px no-repeat;border-bottom:0;filter:drop-shadow(0 3.5px 0 var(--ink))}
+html.gd.msigned .mh-new::before{content:"";position:absolute;left:0;right:0;top:0;height:48px;border-radius:24.5px 24.5px 0 0;pointer-events:none;background:radial-gradient(circle at 50% 0,#d6ecff 0 18.5px,transparent 19.5px) 0 22px/44px 44px round no-repeat,linear-gradient(#d6ecff,#d6ecff) 0 0/100% 23px no-repeat,radial-gradient(circle at 50% 3.5px,var(--ink) 0 18.5px,transparent 19.5px) 0 22px/44px 44px round no-repeat,linear-gradient(var(--ink),var(--ink)) 0 0/100% 26.5px no-repeat}
 html.gd.msigned .mh-new b{position:relative;z-index:1;font-size:44px;line-height:1;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
 html.gd.msigned .mh-new .mh-newP{position:relative;z-index:1;max-width:50%;margin:12px 0 18px;font:700 15.5px/1.3 var(--body);color:#fff}
 html.gd.msigned .mh-new i{right:6px;bottom:8px;width:min(42%,168px)}
