@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "historyId": "7803c997-aeaf-4b66-bf34-27d7f1d9c9c0",
+  "currentRevision": "26f1b462-ae23-4da4-9d4c-e16f3eb33433",
+  "pendingChanges": false,
+  "files": {
+    "assets/dmsans.ttf": {
+      "hash": "8aa6e7988026bf48d567bc5908eacda9bddd65b3d620b4c28bd1a8bff4020ed6",
+      "content": "/root/.cache/hyperframes/history/7803c997-aeaf-4b66-bf34-27d7f1d9c9c0/blobs/8a/8aa6e7988026bf48d567bc5908eacda9bddd65b3d620b4c28bd1a8bff4020ed6"
+    },
+    "assets/gsap-3.15.0.min.js": {
+      "hash": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb",
+      "content": "/root/.cache/hyperframes/history/7803c997-aeaf-4b66-bf34-27d7f1d9c9c0/blobs/92/92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+    },
+    "assets/hype.png": {
+      "hash": "9af3493edabb88e0e29a8b88e3a1a2a5d4ea0cec7ab926deeb753c5133ef4b15",
+      "content": "/root/.cache/hyperframes/history/7803c997-aeaf-4b66-bf34-27d7f1d9c9c0/blobs/9a/9af3493edabb88e0e29a8b88e3a1a2a5d4ea0cec7ab926deeb753c5133ef4b15"
+    },
+    "assets/lilitaone.ttf": {
+      "hash": "e69cd3e3b99a95d3742b0b5978eb911c6cdc1e96cfa490625d1f4952a3ec527b",
+      "content": "/root/.cache/hyperframes/history/7803c997-aeaf-4b66-bf34-27d7f1d9c9c0/blobs/e6/e69cd3e3b99a95d3742b0b5978eb911c6cdc1e96cfa490625d1f4952a3ec527b"
+    },
+    "assets/scene-salle.png": {
+      "hash": "4ddf15d80b4a4f37263b084080ca8fe309fb3f77b53c64aaad8ee45fbc6bfebf",
+      "content": "/root/.cache/hyperframes/history/7803c997-aeaf-4b66-bf34-27d7f1d9c9c0/blobs/4d/4ddf15d80b4a4f37263b084080ca8fe309fb3f77b53c64aaad8ee45fbc6bfebf"
+    },
+    "index.html": {
+      "hash": "c373b7cab50e713542b42eafe6a09fff0a9ed15bb2f44d2ce5931dfc176ed9ee",
+      "content": "/root/.cache/hyperframes/history/7803c997-aeaf-4b66-bf34-27d7f1d9c9c0/blobs/c3/c373b7cab50e713542b42eafe6a09fff0a9ed15bb2f44d2ce5931dfc176ed9ee"
+    }
+  },
+  "revisions": {
+    "26f1b462-ae23-4da4-9d4c-e16f3eb33433": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796359546336,
+      "endedAt": 1796359546337,
+      "files": {
+        "index.html": {
+          "before": "/root/.cache/hyperframes/history/7803c997-aeaf-4b66-bf34-27d7f1d9c9c0/blobs/a5/a53bc8916a620ac8775f78a2cd53b1376d2379de14a65a6c0e98f32d195dc52b",
+          "after": "/root/.cache/hyperframes/history/7803c997-aeaf-4b66-bf34-27d7f1d9c9c0/blobs/c3/c373b7cab50e713542b42eafe6a09fff0a9ed15bb2f44d2ce5931dfc176ed9ee"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "05386a93-f567-4b58-9c21-4136794af0a8",
+      "completedAt": 1796359656405,
+      "output": "/home/claude/stalak/docs/audit/maquettes/paywall-duo-2026-12-04/paywall-duo.mp4",
+      "status": "completed",
+      "revision": "26f1b462-ae23-4da4-9d4c-e16f3eb33433"
+    },
+    "retainedRevisions": [
+      "26f1b462-ae23-4da4-9d4c-e16f3eb33433"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

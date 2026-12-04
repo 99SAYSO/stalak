@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<script src="assets/gsap-3.15.0.min.js"></script>
+<style>
+@font-face{font-family:"Lilita One";src:url('assets/lilitaone.ttf')}
+@font-face{font-family:"DM Sans";src:url('assets/dmsans.ttf');font-weight:100 1000}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0c1c4a}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0c1c4a}
+/* everything is drawn at iPhone size (393 x 698.7) and enlarged */
+#app{position:absolute;left:0;top:0;width:393px;height:698.7px;transform:scale(2.74809);transform-origin:0 0;font-family:"DM Sans";color:#0a0d14;background:#0c1c4a;overflow:hidden}
+#scene{position:absolute;left:0;top:0;width:393px;height:214px;overflow:hidden}
+#scene img.bg{position:absolute;left:-6px;top:-34px;width:405px}
+.beam{position:absolute;top:-30px;width:70px;height:260px;background:linear-gradient(rgba(190,225,255,.55),rgba(190,225,255,0));clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);transform-origin:50% 0;mix-blend-mode:screen}
+#masc{position:absolute;left:146px;top:34px;width:100px;transform-origin:50% 100%;filter:drop-shadow(0 4px 0 rgba(10,13,20,.35))}
+#fade{position:absolute;left:0;top:150px;width:393px;height:70px;background:linear-gradient(rgba(12,28,74,0),#0c1c4a 82%)}
+.cf{position:absolute;top:-12px;width:9px;height:5px;border-radius:2px}
+#x{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;background:rgba(10,13,20,.45);display:grid;place-items:center;color:#fff;font:700 18px/1 "DM Sans"}
+h1{position:absolute;left:0;top:196px;width:393px;text-align:center;font:900 25px/1.1 "DM Sans";color:#fff;letter-spacing:-.3px;text-shadow:0 2px 0 #0a0d14}
+h1 b{color:#ffd23f;font-weight:900}
+#rev{position:absolute;left:16px;top:236px;width:361px;height:66px;overflow:hidden;border:2.5px solid #0a0d14;border-radius:16px;background:#fff;box-shadow:0 4px 0 #0a0d14}
+.rv{position:absolute;left:0;top:0;width:100%;height:100%;padding:8px 14px}
+.rv i{font:700 11.5px/1 "DM Sans";color:#f2a900;font-style:normal;letter-spacing:1px}.rv u{text-decoration:none;font:700 12px/1 "DM Sans";margin-left:6px}
+.rv p{margin-top:5px;font:500 11.8px/1.3 "DM Sans";color:#2c3852}
+.plan{position:absolute;left:16px;width:361px;height:72px;border:2.5px solid #0a0d14;border-radius:18px;background:#fff;box-shadow:0 4px 0 #0a0d14}
+.plan .halo{position:absolute;inset:-6.5px;border-radius:23px;border:3px solid #4d9bff;opacity:0}
+.plan .sel{position:absolute;inset:0;border-radius:15.5px;background:#e3f1ff;opacity:0}
+.plan .ra{position:absolute;left:14px;top:23px;width:24px;height:24px;border-radius:50%;border:3px solid #0a0d14;background:#fff}
+.plan .ra::after{content:"";position:absolute;inset:3.5px;border-radius:50%;background:#1f6fd6;transform:scale(var(--on,0))}
+.plan .nm{position:absolute;left:50px;top:15px;font:400 19px/1 "Lilita One"}
+.plan .sb{position:absolute;left:50px;top:41px;font:600 11.5px/1 "DM Sans";color:#44516c}
+.plan .pr{position:absolute;right:14px;top:14px;font:800 18.5px/1 "DM Sans";letter-spacing:-.2px}
+.plan .pr small{font:700 13px/1 "DM Sans"}
+.plan .yr{position:absolute;right:14px;top:41px;font:600 12px/1 "DM Sans";color:#44516c}
+.tag{position:absolute;left:14px;top:-12px;padding:4px 10px;border:2.5px solid #0a0d14;border-radius:999px;background:#ffd23f;font:800 11px/1 "DM Sans";box-shadow:0 2px 0 #0a0d14}
+.legal{position:absolute;left:20px;width:353px;top:500px;font:500 11.6px/1.38 "DM Sans";color:#dbe7ff;text-align:center;opacity:0}
+#go{position:absolute;left:16px;top:566px;width:361px;height:56px;border:3px solid #0a0d14;border-radius:19px;background:#1f6fd6;box-shadow:0 5px 0 #0a0d14;color:#fff;font:400 22px/50px "Lilita One";text-align:center}
+#go span{position:absolute;left:0;top:0;width:100%;opacity:0}
+#go .shine{position:absolute;left:10px;right:10px;top:4px;height:12px;border-radius:9px;background:rgba(255,255,255,.22)}
+#all{position:absolute;left:0;top:640px;width:393px;text-align:center;font:700 14px/1 "DM Sans";color:#fff;text-decoration:underline;text-underline-offset:4px}
+#dim{position:absolute;inset:0;background:rgba(5,10,30,.6);opacity:0}
+#sheet{position:absolute;left:0;top:210px;width:393px;height:489px;border-radius:26px 26px 0 0;background:#0f2a66;border-top:3px solid #0a0d14;transform:translateY(500px)}
+#sheet h2{position:absolute;left:0;top:18px;width:393px;text-align:center;font:400 22px/1 "Lilita One";color:#fff;text-shadow:0 2px 0 #0a0d14}
+#sheet .grab{position:absolute;left:174px;top:7px;width:45px;height:4.5px;border-radius:3px;background:rgba(255,255,255,.4)}
+#sheet .sec{position:absolute;left:20px;font:800 11px/1 "DM Sans";color:#9fc4ff;letter-spacing:1.2px}
+#sheet .plan{height:54px}#sheet .plan .ra{top:14px}#sheet .plan .nm{top:17px;font-size:17px}#sheet .plan .pr{top:17px}
+#sheet .legal{top:367px}#go2{position:absolute;left:16px;top:416px;width:361px;height:52px;border:3px solid #0a0d14;border-radius:18px;background:#1f6fd6;box-shadow:0 5px 0 #0a0d14;color:#fff;font:400 21px/46px "Lilita One";text-align:center}
+#cap{position:absolute;left:12px;top:14px;max-width:320px;padding:6px 12px 6px 6px;display:flex;align-items:center;gap:7px;border:2.5px solid #0a0d14;border-radius:999px;background:#ffd23f;box-shadow:0 3px 0 #0a0d14;z-index:30;white-space:nowrap}
+#cap b{flex:none;width:22px;height:22px;border-radius:50%;background:#0a0d14;color:#ffd23f;display:grid;place-items:center;font:400 13px/1 "Lilita One"}
+#cap span{font:400 13.5px/1 "Lilita One";display:none}
+#tap{position:absolute;z-index:40;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.35);opacity:0}
+.fl{position:absolute;border-radius:50%;background:#fff}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="34" data-width="1080" data-height="1920">
+<div id="app">
+  <div id="flakes"></div>
+  <div id="scene"><img class="bg" src="assets/scene-salle.png">
+    <div class="beam" id="bm1" style="left:60px"></div><div class="beam" id="bm2" style="left:262px"></div><div class="beam" id="bm3" style="left:160px;opacity:.6"></div>
+    <img id="masc" src="assets/hype.png"><div id="cfs"></div><div id="fade"></div><div id="x">✕</div></div>
+  <h1>Make <b>your song</b> take off</h1>
+  <div id="rev">
+    <div class="rv" id="rv1"><i>★★★★★</i><u>bloody · Creator Plus</u><p>Honestly, for me just starting out in rap, it makes things so much easier. The video packs are insane.</p></div>
+    <div class="rv" id="rv2"><i>★★★★★</i><u>Nasko · Pro</u><p>I mainly use Pro to remove the Stalak logo and make my YouTube music videos in 16:9.</p></div>
+  </div>
+
+  <div class="plan" id="pC" style="top:322px"><div class="halo"></div><div class="sel"></div><div class="ra"></div>
+    <div class="nm">Creator Plus</div><div class="sb">Packs of 10 videos · everything in Pro</div>
+    <div class="pr">$8.33<small>/mo</small></div><div class="yr">12 mo • $99.99</div></div>
+  <div class="plan" id="pP" style="top:414px"><div class="halo"></div><div class="sel"></div><div class="ra"></div>
+    <div class="tag">Most popular</div>
+    <div class="nm">Pro</div><div class="sb">No logo · all filters · Clip mode</div>
+    <div class="pr">$4.17<small>/mo</small></div><div class="yr">12 mo • $49.99</div></div>
+
+  <p class="legal" id="lP">Card required. Then $49.99/year plus tax on Dec 11, unless you cancel before. Cancel anytime online. One trial per person.</p>
+  <p class="legal" id="lC">Card required. Then $99.99/year plus tax on Dec 11, unless you cancel before. Cancel anytime online. One trial per person.</p>
+  <p class="legal" id="lN" style="top:518px;font-size:12.5px">$49.99 a year. Cancel anytime online.</p>
+  <p class="legal" id="lW" style="top:518px;font-size:12.5px">$99.99 a year. Cancel anytime online.</p>
+  <div id="go"><div class="shine"></div><span id="g1">Start my free week</span><span id="g2">Get Pro</span><span id="g3">Get Creator Plus</span></div>
+  <div id="all">View all plans</div>
+
+  <div id="dim"></div>
+  <div id="sheet"><div class="grab"></div><h2>All plans</h2>
+    <div class="sec" style="top:58px">YEARLY</div>
+    <div class="plan" id="sCy" style="top:76px"><div class="sel"></div><div class="ra"></div><div class="nm">Creator Plus</div><div class="pr" style="top:10px">$8.33<small>/mo</small></div><div class="yr" style="top:33px;font-size:11px">12 mo • $99.99</div></div>
+    <div class="plan" id="sPy" style="top:142px"><div class="halo"></div><div class="sel"></div><div class="ra"></div><div class="nm">Pro</div><div class="pr" style="top:10px">$4.17<small>/mo</small></div><div class="yr" style="top:33px;font-size:11px">12 mo • $49.99</div></div>
+    <div class="sec" style="top:214px">MONTHLY</div>
+    <div class="plan" id="sCm" style="top:232px"><div class="halo"></div><div class="sel"></div><div class="ra"></div><div class="nm">Creator Plus</div><div class="pr">$14.99<small>/mo</small></div></div>
+    <div class="plan" id="sPm" style="top:298px"><div class="sel"></div><div class="ra"></div><div class="nm">Pro</div><div class="pr">$7.99<small>/mo</small></div></div>
+    <p class="legal" id="slP">Card required. Then $49.99/year plus tax on Dec 11, unless you cancel before. Cancel anytime online. One trial per person.</p>
+    <p class="legal" id="slC">Card required. Then $14.99/month plus tax on Dec 11, unless you cancel before. Cancel anytime online. One trial per person.</p>
+    <div id="go2"><div class="shine" style="position:absolute;left:10px;right:10px;top:4px;height:11px;border-radius:9px;background:rgba(255,255,255,.22)"></div>Start my free week</div>
+  </div>
+
+  <div id="cap"><b>1</b>
+    <span id="c1">2 yearly plans · Pro is pre-selected</span>
+    <span id="c2">One button for both plans</span>
+    <span id="c3">The legal line follows the plan</span>
+    <span id="c4">“View all plans”: the monthly ones</span>
+    <span id="c5">Already had a trial: no trial shown</span>
+    <span id="c6">Until Creator Plus's trial is live</span></div>
+  <div id="tap"></div>
+</div></div>
+
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true }), D = 34; let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const $ = s => document.querySelector(s);
+// what never stops: snow, spotlights, confetti, the mascot
+const fl = $('#flakes'); for (let i = 0; i < 26; i++){ const f = document.createElement('div'); f.className = 'fl'; const z = 2 + R() * 3.5;
+  f.style.cssText = `width:${z}px;height:${z}px;left:${R() * 393}px;top:${200 - R() * 40}px;opacity:${.25 + R() * .4}`; fl.appendChild(f);
+  const sp = 7 + R() * 6, off = R() * sp; for (let t = -off; t < D; t += sp) tl.fromTo(f, { y: 0, x: 0 }, { y: 540, x: (R() - .5) * 50, duration: sp, ease: 'none', immediateRender: false }, Math.max(0, t)); }
+tl.fromTo('#bm1', { rotation: -22 }, { rotation: 16, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: 13 }, 0);
+tl.fromTo('#bm2', { rotation: 20 }, { rotation: -18, duration: 3.1, ease: 'sine.inOut', yoyo: true, repeat: 11 }, 0);
+tl.fromTo('#bm3', { rotation: -10 }, { rotation: 12, duration: 2.1, ease: 'sine.inOut', yoyo: true, repeat: 17 }, 0);
+tl.fromTo('#scene img.bg', { y: 0 }, { y: -3, duration: .42, ease: 'sine.inOut', yoyo: true, repeat: 81 }, 0);
+const cfs = $('#cfs'), cols = ['#ffd23f', '#ff5fa2', '#fff', '#7db8ff'];
+for (let i = 0; i < 22; i++){ const c = document.createElement('div'); c.className = 'cf'; c.style.left = (8 + R() * 377) + 'px'; c.style.background = cols[i % 4]; cfs.appendChild(c);
+  const sp = 2.6 + R() * 2.2, off = R() * sp; for (let t = -off; t < D; t += sp) tl.fromTo(c, { y: 0, rotation: R() * 180, opacity: 1 }, { y: 200, rotation: 360 + R() * 360, opacity: .2, duration: sp, ease: 'none', immediateRender: false }, Math.max(0, t)); }
+tl.fromTo('#masc', { scale: 0, rotation: -360, y: 40 }, { scale: 1, rotation: 0, y: 0, duration: .7, ease: 'back.out(1.7)' }, .15);
+tl.to('#masc', { y: -9, scaleY: 1.04, duration: .32, ease: 'sine.out', yoyo: true, repeat: 103 }, .9);
+// the review slides by itself
+for (let k = 0; k < 4; k++){ const t = 4.2 + k * 7.4, a = k % 2 ? '#rv2' : '#rv1', b = k % 2 ? '#rv1' : '#rv2';
+  tl.to(a, { x: -370, duration: .5, ease: 'power3.inOut' }, t); tl.fromTo(b, { x: 370 }, { x: 0, duration: .5, ease: 'power3.inOut', immediateRender: false }, t); }
+tl.set('#rv2', { x: 370 }, 0);
+// helpers
+const cap = (t, id, n) => { tl.set('#cap span', { display: 'none' }, t); tl.set(id, { display: 'inline' }, t); tl.set('#cap b', { innerText: n }, t);
+  tl.fromTo('#cap', { scale: .8, opacity: 0 }, { scale: 1, opacity: 1, duration: .3, ease: 'back.out(2)', immediateRender: false }, t); };
+const tap = (x, y, t) => { tl.set('#tap', { left: x, top: y }, t); tl.fromTo('#tap', { opacity: 1, scale: .5 }, { opacity: 0, scale: 1.5, duration: .5, ease: 'power2.out', immediateRender: false }, t); };
+const pick = (on, off, t) => { on.forEach(s => { tl.to(s + ' .sel', { opacity: 1, duration: .18 }, t); tl.to(s + ' .halo', { opacity: 1, duration: .18 }, t); tl.to(s + ' .ra', { '--on': 1, duration: .22, ease: 'back.out(3)' }, t);
+    tl.fromTo(s, { scale: 1 }, { scale: 1.02, duration: .12, yoyo: true, repeat: 1, immediateRender: false }, t); });
+  off.forEach(s => { tl.to(s + ' .sel', { opacity: 0, duration: .15 }, t); tl.to(s + ' .halo', { opacity: 0, duration: .15 }, t); tl.to(s + ' .ra', { '--on': 0, duration: .15 }, t); }); };
+const swap = (show, hide, t) => { hide.forEach(s => tl.to(s, { opacity: 0, y: -4, duration: .16 }, t)); tl.fromTo(show, { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: .24, ease: 'power2.out', immediateRender: false }, t + .14); };
+const press = (s, t) => tl.fromTo(s, { y: 0 }, { y: 3, duration: .09, yoyo: true, repeat: 1, immediateRender: false }, t);
+
+// 1 · it opens: 2 yearly plans, Pro pre-selected
+tl.fromTo(['h1', '#rev', '#pC', '#pP', '#go', '#all'], { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: .45, ease: 'power3.out', stagger: .07 }, .35);
+pick(['#pP'], ['#pC'], .9); tl.set('#g1', { opacity: 1 }, 0); tl.fromTo('#lP', { opacity: 0 }, { opacity: 1, duration: .3 }, 1.0);
+cap(1.3, '#c1', 1);
+tl.fromTo('.tag', { scale: 0 }, { scale: 1, duration: .35, ease: 'back.out(2.4)' }, 1.15);
+cap(4.6, '#c2', 2);
+for (let t = 4.8; t < 7.4; t += 1.3) tl.fromTo('#go', { scale: 1 }, { scale: 1.025, duration: .45, ease: 'sine.inOut', yoyo: true, repeat: 1, immediateRender: false }, t);
+// 3 · Creator Plus: the legal line follows
+tap(120, 358, 8.0); pick(['#pC'], ['#pP'], 8.1); swap('#lC', ['#lP'], 8.15); cap(8.4, '#c3', 3);
+tap(120, 450, 11.6); pick(['#pP'], ['#pC'], 11.7); swap('#lP', ['#lC'], 11.75);
+// 4 · View all plans
+tap(196, 647, 14.0); tl.to('#dim', { opacity: 1, duration: .3 }, 14.15); tl.to('#sheet', { y: 0, duration: .42, ease: 'power3.out' }, 14.15); cap(14.5, '#c4', 4);
+pick(['#sPy'], ['#sCy', '#sCm', '#sPm'], 14.2); tl.set('#slP', { opacity: 1 }, 14.2);
+tap(120, 468, 17.2); pick(['#sCm'], ['#sPy'], 17.3); swap('#slC', ['#slP'], 17.35);
+tap(196, 222, 21.0); tl.to('#sheet', { y: 500, duration: .32, ease: 'power2.in' }, 21.1); tl.to('#dim', { opacity: 0, duration: .3 }, 21.1);
+// 5 · an account that already had a trial
+tl.to(['#lP', '#g1'], { opacity: 0, duration: .2 }, 22.0); tl.to(['#lN', '#g2'], { opacity: 1, duration: .25 }, 22.2); cap(22.2, '#c5', 5);
+// 6 · until Creator Plus's yearly trial is live: « Get Creator Plus » when it is picked
+tl.to(['#lN', '#g2'], { opacity: 0, duration: .2 }, 26.6); tl.to(['#lP', '#g1'], { opacity: 1, duration: .25 }, 26.8); cap(26.8, '#c6', 6);
+tap(120, 358, 28.4); pick(['#pC'], ['#pP'], 28.5); tl.to(['#lP', '#g1'], { opacity: 0, duration: .16 }, 28.55); tl.to(['#lW', '#g3'], { opacity: 1, duration: .25 }, 28.7);
+tap(120, 450, 31.4); pick(['#pP'], ['#pC'], 31.5); tl.to(['#lW', '#g3'], { opacity: 0, duration: .16 }, 31.55); tl.to(['#lP', '#g1'], { opacity: 1, duration: .25 }, 31.7);
+tl.to({}, { duration: .01 }, D - .01);
+window.__timelines['main'] = tl; tl.seek(0);
+</script></body></html>
