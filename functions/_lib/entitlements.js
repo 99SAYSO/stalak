@@ -95,6 +95,7 @@ export function priceTable(env) {
   add(env.PADDLE_PRICE_PRO_MONTH_TRIAL, 'pro', 'month');
   add(env.PADDLE_PRICE_PRO_YEAR_TRIAL, 'pro', 'year');
   add(env.PADDLE_PRICE_CREATOR_MONTH_TRIAL, 'creator', 'month');   // 4/12: the free trial of Creator Plus
+  add(env.PADDLE_PRICE_CREATOR_YEAR_TRIAL, 'creator', 'year');     // 4/12 5 h 30: and yearly
   // 23/11 (evening): the 1 € offer, Stalak Pro monthly with 7 paid days (trial.js)
   add(env.PADDLE_PRICE_PRO_OFFER1, 'pro', 'month');
   add(env.PADDLE_PRICE_YEAR, 'pro', 'year');

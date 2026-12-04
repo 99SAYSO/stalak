@@ -367,9 +367,9 @@
       var p = cfg.paddle.prices[plan], priceId = p && typeof p === 'object' ? p[interval] : null;
       // 23/11: the free trial and the 1 € offer have their own Paddle prices (the server checks the right to them again)
       if (opts.kind === 'partner') priceId = 'partner';
-      // 4/12: the free trial of Creator Plus too (monthly only): config.paddle.prices.creatorTrial.month
+      // 4/12: the free trial of Creator Plus too, monthly or yearly: config.paddle.prices.creatorTrial[interval]
       else if (opts.kind === 'trial') priceId = plan === 'pro' && cfg.paddle.prices.proTrial ? cfg.paddle.prices.proTrial[interval]
-        : plan === 'creator' && interval === 'month' && cfg.paddle.prices.creatorTrial ? cfg.paddle.prices.creatorTrial.month : null;
+        : plan === 'creator' && cfg.paddle.prices.creatorTrial ? cfg.paddle.prices.creatorTrial[interval] || null : null;
       else if (opts.kind === 'offer1') priceId = cfg.paddle.prices.proOffer1 || null;
       buying = plan; buyingInfo = { plan: plan, interval: interval, kind: opts.kind || 'normal' };
       if (!priceId) throw Object.assign(new Error('Payments are not configured yet.'), { code: 'not_configured' });

@@ -148,7 +148,7 @@ const PLAN_NAME = { pro: 'Stalak Pro', creator: 'Stalak Creator Plus' };
 const appLink = (env, lang, campaign) => homeOf(appOrigin(env), lang) + `?utm_source=email&utm_medium=email&utm_campaign=${campaign}`;
 
 // kind: 'trial' | 'offer1'; interval: 'month' | 'year'; amount: « $7.99 » or null; cancel: the signed link of trial.js
-// plan (4/12): 'pro' | 'creator' (the free trial of Creator Plus, monthly); the 1 € offer is always Stalak Pro
+// plan (4/12): 'pro' | 'creator' (the free trial of Creator Plus, monthly or yearly); the 1 € offer is always Stalak Pro
 const FEAT = {
   pro: { fr: ['Sans filigrane, sans pub', 'Le mode Clip (16:9)', 'Les effets premium et tous les filtres', 'Les paroles mot par mot et karaoké, toutes les tailles', 'Les paroles automatiques'],
     en: ['No watermark, no ads', 'Music video mode (16:9)', 'Premium effects and every filter', 'Word-by-word and karaoke lyrics, every size', 'Automatic lyrics'] },
@@ -439,7 +439,7 @@ export async function cancelStats(env, now = Date.now()) {
 }
 
 // ---- previews of the e-mails for the dashboard (made-up data, nothing sent): /admin/emails/<key>-<lang> ----------------------
-export const PREVIEW_KEYS = ['welcome', 'welcome-year', 'welcome-offer1', 'welcome-noamount', 'midtrial', 'why-trial', 'why-paid', 'reminder', 'page-why', 'welcome-creator', 'midtrial-creator', 'reminder-creator'];
+export const PREVIEW_KEYS = ['welcome', 'welcome-year', 'welcome-offer1', 'welcome-noamount', 'midtrial', 'why-trial', 'why-paid', 'reminder', 'page-why', 'welcome-creator', 'welcome-creator-year', 'midtrial-creator', 'reminder-creator'];
 export async function trialMailPreview(env, key, lang, now = Date.now()) {
   const fr = lang === 'fr', site = appOrigin(env), ends = now + TRIAL_DAYS * DAY, fake = 'sub_01demo0000000000000000';
   const cancel = `${site}/api/trial/cancel?s=${fake}&t=…&l=${fr ? 'fr' : 'en'}`;
@@ -453,6 +453,7 @@ export async function trialMailPreview(env, key, lang, now = Date.now()) {
     case 'midtrial': return midTrialEmail(env, lang, { endsAt: now + 5 * DAY, cancel });
     // 4/12: the free trial of Creator Plus
     case 'welcome-creator': return welcomeEmail(env, lang, { kind: 'trial', interval: 'month', endsAt: ends, amount: '$14.99', cancel, plan: 'creator' });
+    case 'welcome-creator-year': return welcomeEmail(env, lang, { kind: 'trial', interval: 'year', endsAt: ends, amount: '$99.99', cancel, plan: 'creator' });
     case 'midtrial-creator': return midTrialEmail(env, lang, { endsAt: now + 5 * DAY, cancel, plan: 'creator' });
     case 'reminder-creator': return trialReminderEmail(env, lang, { endsAt: now + 2 * DAY, amount: '$14.99', interval: 'month', link: cancel, plan: 'creator' });
     case 'why-trial': return whyEmail(env, lang, { trial: true, until: now + 6 * DAY, links });
