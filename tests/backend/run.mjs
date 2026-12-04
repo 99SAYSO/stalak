@@ -5741,6 +5741,8 @@ test('dashboard v2 3/12: the version of the page with each visit and step, the d
   r = await call(env, 'POST', '/api/presence', { body: { vid: 'v_dash2_' + 'd'.repeat(16), lang: 'en', av: 'v6' }, headers: IOS });
   assert.equal(r.status, 200);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM visits WHERE vid LIKE 'v_dash2_%'").get().n, 4);
+  // 4/12: today's summary is kept 1 minute (dash_days): the test makes it again at once
+  db.prepare('DELETE FROM dash_days').run();
   r = await adminCall(env, 'GET', '/api/admin/v2', { token });
   assert.equal(r.status, 200); assert.equal(r.data.hasAv, false); assert.equal(r.data.days[r.data.days.length - 1].vis, 4);
   assert.equal(r.data.cuts.version.find((x) => x.k === versionOf(day)).vis, 4);
@@ -6105,6 +6107,67 @@ test('essai Creator Plus annuel 4/12: 7 free days of Creator Plus yearly, same r
     const { trialMailPreview } = await import('../../functions/_lib/trialmail.js');
     assert.match((await trialMailPreview(env, 'welcome-creator-year', 'fr')).text, /puis \$99\.99 par an jusqu’à ce que tu arrêtes/);
   } finally { extraFetch = null; }
+});
+
+test('incident D1 4/12: an opening of the dashboard v2 reads few rows (each closed day summed up once, then kept); same figures; no loop', async () => {
+  const env = makeEnv(ADMIN_ENV), db = env.DB.raw, token = await accessToken(), DAYMS = 864e5, now = Date.now();
+  // 40 days × 150 visits (6 000), with steps and videos: like the real base on 4/12 (3 203 visits), a bit more
+  const dayOf = (k) => new Date(now - k * DAYMS).toISOString().slice(0, 10);
+  const iv = db.prepare('INSERT INTO visits (day, vid, first_at, last_at, lang, country, device, source, came_back, av) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  const is = db.prepare('INSERT INTO step_visits (day, vid, step) VALUES (?, ?, ?)');
+  const ic = db.prepare("INSERT INTO video_counts (day, vid, name, n) VALUES (?, ?, 'export_ok', 1)");
+  for (let k = 0; k < 40; k++) for (let i = 0; i < 150; i++) {
+    const d = dayOf(k), vid = `v_cost_${k}_${i}`, t = Date.parse(d + 'T00:00:00Z') + i * 400e3;
+    iv.run(d, vid, t, t + 60e3, i % 3 ? 'en' : 'fr', ['US', 'FR', 'GB'][i % 3], ['ios', 'android', 'desktop'][i % 3], i % 4 ? null : 'tiktok', i % 5 === 0 ? 1 : 0, null);
+    if (i % 2) { is.run(d, vid, 'step_take1'); if (i % 4 === 1) { is.run(d, vid, 'step_export_ok'); ic.run(d, vid); } }
+  }
+  // what D1 counts as « rows read », estimated: the rows of each day (or range of days) a query touches, per table
+  const TABLES = ['visits', 'step_visits', 'video_counts', 'daily_counts', 'wow_times', 'dash_days', 'users', 'subscriptions', 'payments'];
+  let read = 0, perDayQueries = 0, wideQueries = 0;
+  const real = env.DB.prepare.bind(env.DB);
+  env.DB.prepare = (sql) => {
+    const st = real(sql), bind = st.bind.bind(st);
+    st.bind = (...b) => {
+      const tables = TABLES.filter((x) => new RegExp('\\b(FROM|JOIN)\\s+' + x + '\\b').test(sql));
+      for (const x of tables) {
+        if (['users', 'subscriptions', 'payments'].includes(x)) { read += db.prepare(`SELECT COUNT(*) AS n FROM ${x}`).get().n; continue; }
+        if (/\.?day = \?1/.test(sql)) { read += db.prepare(`SELECT COUNT(*) AS n FROM ${x} WHERE day = ?`).get(b[0]).n; if (x !== 'dash_days') perDayQueries++; }
+        else if (/day >= \?1/.test(sql)) { read += db.prepare(`SELECT COUNT(*) AS n FROM ${x} WHERE day >= ?`).get(b[0]).n; if (x !== 'dash_days') wideQueries++; }
+      }
+      return bind(...b);
+    };
+    return st;
+  };
+  const open = async (q = '') => { read = 0; perDayQueries = 0; wideQueries = 0; const r = await adminCall(env, 'GET', '/api/admin/v2' + q, { token }); assert.equal(r.status, 200); return { r: r.data, read, perDayQueries, wideQueries }; };
+  const visits = db.prepare('SELECT COUNT(*) AS n FROM visits').get().n;
+  // 1st opening: each day summed up once from its own rows (never the whole table again and again)
+  const a = await open();
+  assert.equal(a.wideQueries, 0, 'no query over all the days of visits / steps / videos');
+  assert.ok(a.read < visits * 8, `1st opening: ${a.read} rows read for ${visits} visits`);
+  // the next openings, other periods and filters: the kept summaries + today's rows only
+  let most = 0;
+  for (const q of ['?from=' + dayOf(29), '?device=ios&country=US', '?source=tiktok&lang=fr', '?from=' + dayOf(6) + '&tz=ny']) {
+    const b = await open(q); most = Math.max(most, b.read);
+    assert.equal(b.wideQueries, 0);
+    assert.ok(b.read < 1500, `opening ${q}: ${b.read} rows read (was about ${visits * 15} before 4/12)`);
+  }
+  console.log(`       lignes lues : 1re ouverture ${a.read}, suivantes ${most} au plus (avant le 4/12 : ≈ ${visits * 15}) pour ${visits} visites`);
+  // the same figures as when everything is made again from the rows
+  const kept = (await open('?device=android')).r;
+  db.prepare('DELETE FROM dash_days').run();
+  const fresh = (await open('?device=android')).r;
+  delete kept.now; delete fresh.now;
+  assert.deepEqual(kept, fresh);
+  const L = fresh.days[fresh.days.length - 2];
+  assert.equal(L.vis, 50); assert.equal(L.ed, db.prepare("SELECT COUNT(*) AS n FROM step_visits s JOIN visits v USING (day, vid) WHERE s.day = ? AND s.step = 'step_take1' AND v.device = 'android'").get(L.d).n);
+  // a closed day is kept for good; today is made again after a minute
+  const keptDays = db.prepare('SELECT COUNT(*) AS n FROM dash_days').get().n;
+  assert.equal(keptDays, fresh.days.length);   // one summary per day since the first day (31/10)
+  // the page: no timer that asks the server by itself (v2), the old page's 10 s timer slows down in a hidden tab
+  const { ADMIN_V2_HTML } = await import('../../functions/_lib/admin-v2-page.js');
+  assert.ok(!/setInterval/.test(ADMIN_V2_HTML), 'the v2 page never asks again by itself');
+  const { ADMIN_HTML } = await import('../../functions/_lib/admin-page.js');
+  assert.match(ADMIN_HTML, /if \(!document\.hidden \|\| S\.liveN % 6 === 0\) live\(\)/);
 });
 
 // ---- runner --------------------------------------------------------------------------

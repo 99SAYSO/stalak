@@ -1053,7 +1053,7 @@ __DEMO_BANNER__<header class="top"><div class="in">
       if (r.view) clarityRender(r.view);
     }).catch(function (e) { set('#aClOut', e.code === 'rate_limited' ? 'Trop d’essais aujourd’hui.' : e.message); }).then(function () { b.disabled = false; });
   });
-  S.timers.aLive = setInterval(analyticsLive, 60000);
+  S.timers.aLive = setInterval(function () { if (!document.hidden) analyticsLive(); }, 60000);   // 4/12: not in a hidden tab
   // the 2 tiles of Accueil
   function homeTiles() {
     api('GET', 'analytics/tiles').then(function (d) {
@@ -1938,10 +1938,13 @@ __DEMO_BANNER__<header class="top"><div class="in">
   showTab(tm ? 'msgs' : th);
   api('GET', 'me').then(function (d) { set('#who', d.email); }).catch(function () {});
   live(); stats(); tickets().then(function () { if (tm) openTicket(decodeURIComponent(tm[1])); });
-  S.timers.live = setInterval(live, 10000);
+  // 4/12 (incident D1): every 10 s while the page is seen; every 60 s in a hidden tab (it still says « the owner is here » for
+  // the chat, and costs a few rows only with migration 0031)
+  S.liveN = 0;
+  S.timers.live = setInterval(function () { S.liveN++; if (!document.hidden || S.liveN % 6 === 0) live(); }, 10000);
   S.timers.open = setInterval(refreshOpen, 4000);
   S.timers.list = setInterval(function () { if (!document.hidden) tickets(); }, 20000);
-  S.timers.stats = setInterval(function () { if (!document.hidden) stats(); }, 300000);
+  S.timers.stats = setInterval(function () { if (!document.hidden) stats(); }, 900000);   // 4/12: every 15 min (was 5)
 })();
 </script>
 </body>
