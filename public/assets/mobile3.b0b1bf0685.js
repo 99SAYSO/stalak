@@ -514,14 +514,16 @@ function ndBtn(){ return $('#expFab .expbar-go'); }
 function nudgeOff(){ clearTimeout(ndT); ndT = 0; if (!ndOn) return; ndOn = false; var b = ndBtn(); if (b) b.classList.remove('gd-pulse'); if (ndB) ndB.remove(); }
 function nudgeOk(){ var f = $('#expFab'); return on && G() && E.step() === 4 && !E.exporting() && !!f && !f.hidden; }
 function nudgeShow(){
-  ndT = 0; if (!nudgeOk()) return; if (cur || fsAt){ ndT = setTimeout(nudgeShow, 2000); return; }
+  // (4/12) never while the preview plays (8 s without a touch is then someone watching), nor over a sheet or the full screen
+  ndT = 0; if (!nudgeOk()) return; if (cur || fsAt || (E.playing && E.playing())){ ndT = setTimeout(nudgeShow, 2000); return; }
   ndOn = true; var b = ndBtn(); if (b) b.classList.add('gd-pulse');
   if (ndSaid) return; ndSaid = true;
   if (!ndB){ ndB = el('div', 'm3-tip m3-nudge', '<p></p><i aria-hidden="true"></i>'); ndB.setAttribute('role', 'status'); }
   $('p', ndB).textContent = t('nudge'); D.body.appendChild(ndB);
 }
 function nudgeSync(){ if (!nudgeOk()){ nudgeOff(); if (!on || E.step() !== 4) ndSaid = false; return; } if (!ndT && !ndOn) ndT = setTimeout(nudgeShow, W.__stalakNudgeMs || 8000); }
-['pointerdown', 'keydown'].forEach(function(n){ D.addEventListener(n, function(){ if (ndT || ndOn){ nudgeOff(); nudgeSync(); } }, true); });
+// (4/12) a touch on the export itself changes nothing under the finger (the tap goes through untouched; the export ends it anyway)
+['pointerdown', 'keydown'].forEach(function(n){ D.addEventListener(n, function(e){ if (!(ndT || ndOn)) return; var f = $('#expFab'); if (f && e.target && f.contains(e.target)) return; nudgeOff(); nudgeSync(); }, true); });
 
 /* ---- what is shown, step by step ----------------------------------------------------------------------------------------- */
 function seen(n){ return store.get('stalak:m3tip' + n) === '1'; }
