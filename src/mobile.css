@@ -232,6 +232,9 @@ html.splash-on #splash{display:block}
   html.home-b:not(.medit) .hb-tag{font-size:8.5px;padding:2px 6px;bottom:5px}
 }
 
+/* (3/12, parcours guidé) the style of the guided journey is in src/app.js (GUIDE_CSS), added to the page when the journey is on:
+   the 2 app pages must stay under 400 KB */
+
 /* ===== (3/12, accueil.png) the home of an artist who comes back: under « Nouveau montage », white cards with the ink outline =====
    (skill stalak-da: background A with snow, nothing flat, blocks well spaced; motion-design: the cards come in with ease-out) */
 .hb2{display:none}

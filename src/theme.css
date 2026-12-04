@@ -1461,4 +1461,5 @@ body.isdone > .bands{display:none}
 #expScreen .xsteps{border:0;background:none;box-shadow:none;padding:4px 0}
 #expScreen .xsteps li{cursor:default}
 .segquick{display:flex;width:max-content;max-width:100%;margin:10px 0 0}
+.wframe,.wpart{display:none}
 .segquick button{min-width:64px}

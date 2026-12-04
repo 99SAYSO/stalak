@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<script src="assets/gsap-3.15.0.min.js"></script>
+<style>
+@font-face{font-family:"Lilita One";src:url('assets/lilitaone.ttf')}
+@font-face{font-family:"DM Sans";src:url('assets/dmsans.ttf');font-weight:100 1000}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0b2f73}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"DM Sans";color:#0a0d14;background:linear-gradient(180deg,#0b2f73 0%,#1657b3 48%,#5fb4ff 100%)}
+#halo{position:absolute;left:190px;top:420px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.35),rgba(255,236,170,0) 68%)}
+.fl{position:absolute;border-radius:50%;background:#fff}
+.scr{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0}
+.L{font-family:"Lilita One";font-weight:400}
+.wt{color:#fff;text-shadow:0 5px 0 #0a0d14,4px 0 0 #0a0d14,-4px 0 0 #0a0d14,0 -4px 0 #0a0d14}
+.btn{position:absolute;left:110px;width:860px;height:160px;border-radius:44px;background:#1f6fd6;border:8px solid #0a0d14;box-shadow:0 12px 0 #0a0d14;
+  display:flex;align-items:center;justify-content:center;gap:22px;font:400 64px/1 "Lilita One";color:#fff}
+.ring{position:absolute;inset:-22px;border-radius:60px;border:9px solid #ffd23f;opacity:0}
+.card{position:absolute;background:#fff;border:8px solid #0a0d14;border-radius:44px;box-shadow:0 12px 0 #0a0d14}
+.bub{position:absolute;padding:24px 34px;background:#1f6fd6;border:7px solid #0a0d14;border-radius:36px;box-shadow:0 9px 0 #0a0d14;
+  font:400 46px/1.1 "Lilita One";color:#fff;opacity:0;white-space:nowrap}
+.bub::after{content:"";position:absolute;width:36px;height:36px;background:#1f6fd6;border-right:7px solid #0a0d14;border-bottom:7px solid #0a0d14}
+.bub.dr::after{right:60px;bottom:-25px;transform:rotate(45deg)}
+.bub.dl::after{left:60px;bottom:-25px;transform:rotate(45deg)}
+.bub.lf::after{left:-25px;top:50%;margin-top:-18px;transform:rotate(135deg)}
+.masc{position:absolute;filter:drop-shadow(0 10px 0 rgba(10,13,20,.25));transform-origin:50% 100%}
+#cap{position:absolute;left:50%;top:44px;z-index:50;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:16px 30px 16px 16px;background:#ffd23f;border:6px solid #0a0d14;border-radius:999px;box-shadow:0 7px 0 #0a0d14;white-space:nowrap}
+#cap b{flex:none;width:62px;height:62px;border-radius:50%;background:#0a0d14;color:#ffd23f;display:grid;place-items:center;font:400 38px/1 "Lilita One"}
+#cap span{font:400 40px/1 "Lilita One"}
+.ct{display:none}
+#tap{position:absolute;z-index:60;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:8px solid #fff;background:rgba(255,255,255,.35);opacity:0}
+/* header of the 3 steps */
+.hd{position:absolute;left:90px;right:90px;top:196px;display:flex;align-items:center;justify-content:center;font:700 40px/1 "DM Sans";color:#fff}
+.hd i{position:absolute;left:0;top:-6px;width:52px;height:52px;border-left:9px solid #fff;border-bottom:9px solid #fff;transform:translateX(16px) rotate(45deg) scale(.6)}
+.pg{position:absolute;left:90px;right:90px;top:268px;display:flex;gap:16px}
+.pg u{flex:1;height:18px;border-radius:9px;background:rgba(255,255,255,.3);border:4px solid #0a0d14;overflow:hidden;position:relative}
+.pg u.on::after{content:"";position:absolute;inset:0;background:#fff}
+.ttl{position:absolute;left:0;right:0;text-align:center;font:400 84px/1 "Lilita One"}
+.lnk{position:absolute;left:0;right:0;text-align:center;font:700 38px/1 "DM Sans";color:#fff;text-decoration:underline;text-underline-offset:8px}
+.vid{position:absolute;overflow:hidden;border:8px solid #0a0d14;border-radius:36px;box-shadow:0 12px 0 #0a0d14;background:#0a0d14}
+.vid img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.chip{position:absolute;padding:12px 22px;border-radius:999px;background:#fff;border:5px solid #0a0d14;font:700 32px/1 "DM Sans";white-space:nowrap}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="35" data-width="1080" data-height="1920">
+<div id="halo"></div><div id="flakes"></div>
+
+<!-- 0 · the old tutorial, removed -->
+<div class="scr" id="s0">
+  <div class="card" id="tuto" style="left:150px;top:520px;width:780px;height:860px;padding:60px 56px;text-align:center">
+    <div style="display:flex;gap:14px;justify-content:center"><u style="width:150px;height:16px;border-radius:8px;background:#1f6fd6"></u><u style="width:150px;height:16px;border-radius:8px;background:#d6ecff"></u><u style="width:150px;height:16px;border-radius:8px;background:#d6ecff"></u></div>
+    <img src="assets/hello.png" style="width:280px;margin:50px auto 20px;display:block">
+    <div class="L" style="font-size:76px">Pick your song</div>
+    <div style="font:500 36px/1.3 'DM Sans';color:#22304a;margin-top:20px">Then film 2 or 3 takes…</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:70px"><span style="font:700 38px 'DM Sans';color:#22304a">Skip</span>
+      <span style="padding:26px 60px;border-radius:30px;background:#1f6fd6;border:6px solid #0a0d14;color:#fff;font:400 46px 'Lilita One'">Next</span></div>
+  </div>
+  <div id="stamp" style="position:absolute;left:190px;top:820px;width:700px;padding:26px 0;text-align:center;border:12px solid #e5484d;border-radius:30px;color:#e5484d;font:400 110px/1 'Lilita One';background:rgba(255,255,255,.92);opacity:0">REMOVED</div>
+</div>
+
+<!-- 1 · visitor home -->
+<div class="scr" id="s1">
+  <div style="position:absolute;left:0;right:0;top:196px;display:flex;justify-content:center;align-items:center;gap:20px">
+    <div style="width:84px;height:84px;border-radius:50%;background:#1f6fd6;border:7px solid #0a0d14;display:grid;place-items:center;font:400 52px/1 'Lilita One';color:#fff;box-shadow:inset 0 16px 0 #d6ecff">S</div>
+    <div class="L wt" style="font-size:62px">Stalak</div></div>
+  <div class="ttl wt" style="top:320px;font-size:72px">3 takes. One TikTok.</div>
+  <div class="vid" id="v1" style="left:330px;top:440px;width:420px;height:747px">
+    <img src="assets/t2_1.jpg"><img src="assets/t3_1.jpg"><img src="assets/t2_3.jpg"><img src="assets/t3_3.jpg"><img src="assets/t2_5.jpg"><img src="assets/t3_5.jpg">
+    <div class="chip" style="left:20px;top:20px;font-size:28px;padding:10px 18px">Example</div></div>
+  <div class="chip" id="abc" style="left:50%;top:1222px;transform:translateX(-50%);font-size:30px">A/B test: only this video changes</div>
+  <img class="masc" id="m1" src="assets/mascot.png" style="left:808px;top:1240px;width:230px">
+  <div class="bub dr" id="b1" style="left:150px;top:1336px">Tap here, pick your song</div>
+  <div class="btn" id="go1" style="top:1560px"><div class="ring"></div>Make my video</div>
+</div>
+
+<!-- 2 · step 1 of 3 : the song -->
+<div class="scr" id="s2">
+  <div class="hd"><i></i>Step 1 of 3</div>
+  <div class="pg"><u class="on"></u><u></u><u></u></div>
+  <div class="ttl wt" style="top:350px">Your song</div>
+  <div class="card" style="left:90px;top:520px;width:900px;height:440px;padding:40px 44px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="L" style="font-size:52px">Example song</div>
+      <div style="padding:10px 18px;border-radius:999px;background:#d6ecff;border:4px solid #0a0d14;font:700 28px/1 'DM Sans'">TikTok 9:16</div></div>
+    <div id="wave" style="position:relative;height:170px;margin-top:40px;display:flex;align-items:center;gap:6px">
+      <div id="sel" style="position:absolute;left:330px;width:250px;top:-14px;bottom:-14px;border-radius:20px;background:#d6ecff;border:5px solid #1f6fd6"></div></div>
+    <div style="margin-top:34px;text-align:center;font:700 36px/1 'DM Sans';color:#0e3f8f">Best part · 0:42 → 0:57</div>
+  </div>
+  <div class="lnk" style="top:1010px">Change the part</div>
+  <img class="masc" id="m2" src="assets/mascot.png" style="left:80px;top:1150px;width:220px">
+  <div class="bub lf" id="b2" style="left:340px;top:1190px">The best part is<br>already picked!</div>
+  <div class="btn" id="go2" style="top:1560px"><div class="ring"></div>Continue</div>
+</div>
+
+<!-- 3 · step 2 of 3 : the takes -->
+<div class="scr" id="s3">
+  <div class="hd"><i></i>Step 2 of 3</div>
+  <div class="pg"><u class="on"></u><u class="on"></u><u></u></div>
+  <div class="ttl wt" style="top:350px">Your takes</div>
+  <div style="position:absolute;left:0;right:0;top:456px;text-align:center;font:700 38px/1 'DM Sans';color:#fff">2 takes minimum</div>
+  <div id="slots"></div>
+  <img class="masc" id="m3" src="assets/mascot.png" style="left:80px;top:1140px;width:220px">
+  <div class="bub lf" id="b3" style="left:340px;top:1180px">Tap, rap your part,<br>tap again</div>
+  <div class="lnk" id="again" style="top:1440px;opacity:0">+ Film another take</div>
+  <div class="btn" id="go3" style="top:1560px"><div class="ring"></div><span id="g3a" style="display:flex;align-items:center;gap:22px"><i style="width:44px;height:44px;border-radius:50%;background:#e5484d;border:5px solid #fff"></i>Film a take</span><span id="g3b" style="display:none">Continue</span></div>
+</div>
+
+<!-- 4 · step 3 of 3 : the edit -->
+<div class="scr" id="s4">
+  <div class="hd"><i></i>Step 3 of 3</div>
+  <div class="pg"><u class="on"></u><u class="on"></u><u class="on"></u></div>
+  <div class="vid" id="v4" style="left:310px;top:350px;width:460px;height:818px">
+    <img src="assets/t3_1.jpg"><img src="assets/t2_3.jpg"><img src="assets/t3_3.jpg"><img src="assets/t2_5.jpg"><img src="assets/t3_5.jpg"><img src="assets/t2_1.jpg">
+    <div class="L wt" style="position:absolute;left:0;right:0;bottom:120px;text-align:center;font-size:50px">on my way up</div></div>
+  <div id="tools" style="position:absolute;left:90px;top:1232px;display:flex;gap:18px"></div>
+  <div id="idle" style="position:absolute;left:90px;top:1392px;font:700 36px/1 'DM Sans';color:#fff;display:flex;align-items:center;gap:16px">
+    <i style="width:40px;height:40px;border-radius:50%;border:6px solid #fff;display:block"></i><span>No tap for</span><span id="secs" style="position:relative;width:70px;height:40px"></span></div>
+  <div class="bub dr" id="b4" style="left:150px;top:1376px">Looks fire. Export it!</div>
+  <img class="masc" id="m4" src="assets/mascot.png" style="left:850px;top:1290px;width:200px;opacity:0">
+  <div class="btn" id="go4" style="top:1560px"><div class="ring"></div>Export my video</div>
+</div>
+
+<!-- 5 · offer after a free video is saved -->
+<div class="scr" id="s5">
+  <div class="vid" style="left:410px;top:190px;width:260px;height:462px;border-radius:28px"><img src="assets/t3_3.jpg" style="opacity:1"></div>
+  <div id="ok" style="position:absolute;left:630px;top:160px;width:96px;height:96px;border-radius:50%;background:#2fbf71;border:7px solid #0a0d14;display:grid;place-items:center">
+    <i style="width:40px;height:22px;border-left:9px solid #fff;border-bottom:9px solid #fff;transform:translateY(-5px) rotate(-45deg)"></i></div>
+  <div style="position:absolute;left:960px;top:200px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font:700 40px/1 'DM Sans';color:#fff">✕</div>
+  <div id="sheet" style="position:absolute;left:0;top:720px;width:1080px;height:1200px;background:#fff;border-top:9px solid #0a0d14;border-radius:70px 70px 0 0">
+    <div style="position:absolute;left:50%;top:60px;transform:translateX(-50%);padding:14px 30px;border-radius:999px;background:#0e3f8f;color:#fff;font:400 36px/1 'Lilita One';letter-spacing:1px">CREATOR PLUS</div>
+    <div class="L" style="position:absolute;left:70px;right:70px;top:150px;text-align:center;font-size:70px;line-height:1.05">10 different edits<br>of this song <span style="color:#1f6fd6">for the week</span></div>
+    <div id="pts" style="position:absolute;left:110px;top:420px;width:860px"></div>
+    <div style="position:absolute;left:0;right:0;top:700px;text-align:center;font:600 36px/1 'DM Sans';color:#22304a">$14.99 / month · cancel anytime</div>
+    <div class="lnk" style="top:1000px;color:#22304a;font-size:34px">Just remove the logo — Pro</div>
+  </div>
+  <div class="btn" id="go5" style="top:1500px"><div class="ring"></div>Get Creator Plus</div>
+</div>
+
+<!-- 6 · signed-in home -->
+<div class="scr" id="s6">
+  <div style="position:absolute;left:90px;top:190px;display:flex;align-items:center;gap:24px">
+    <div style="width:96px;height:96px;border-radius:50%;border:6px solid #0a0d14;background:#d6ecff;overflow:hidden"><img src="assets/mascot.png" style="width:150px;margin:-6px 0 0 -26px"></div>
+    <div class="L wt" style="font-size:62px">Hey, sayso</div></div>
+  <div class="card" id="big" style="left:70px;top:350px;width:940px;height:800px;text-align:center">
+    <div class="ring" style="border-radius:66px"></div>
+    <div id="plus" style="width:270px;height:270px;margin:110px auto 0;border-radius:50%;background:#1f6fd6;border:9px solid #0a0d14;box-shadow:0 10px 0 #0a0d14;display:grid;place-items:center;font:400 220px/1 'Lilita One';color:#fff;padding-bottom:20px">+</div>
+    <div class="L" style="font-size:110px;margin-top:56px">New edit</div>
+    <div style="font:600 40px/1 'DM Sans';color:#22304a;margin-top:26px">Your song + 2 takes → a TikTok</div>
+  </div>
+  <div class="card" style="left:70px;top:1220px;width:455px;height:360px;padding:30px;display:flex;gap:24px;align-items:center">
+    <div class="vid" style="position:relative;flex:none;width:140px;height:249px;border-width:5px;border-radius:18px;box-shadow:none"><img src="assets/t2_3.jpg" style="opacity:1"></div>
+    <div><div class="L" style="font-size:46px">Last edit</div><div style="font:600 32px/1.2 'DM Sans';color:#22304a;margin-top:10px">Yesterday</div></div></div>
+  <div class="card" style="left:555px;top:1220px;width:455px;height:360px;padding:36px">
+    <div class="L" style="font-size:46px">This week</div>
+    <div class="L" style="font-size:110px;color:#1f6fd6;margin-top:20px">3 <span style="font:600 36px 'DM Sans';color:#22304a">videos</span></div></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:200px;background:#fff;border-top:7px solid #0a0d14;display:flex;justify-content:space-around;align-items:center;padding:0 40px 30px">
+    <i style="width:60px;height:56px;border:7px solid #1f6fd6;border-radius:10px"></i><i style="width:60px;height:56px;border:7px solid #8a96ad;border-radius:10px"></i>
+    <b style="width:130px;height:130px;margin-top:-50px;border-radius:50%;background:#1f6fd6;border:8px solid #0a0d14;color:#fff;display:grid;place-items:center;font:400 96px/1 'Lilita One';padding-bottom:10px">+</b>
+    <i style="width:60px;height:56px;border:7px solid #8a96ad;border-radius:10px"></i><i style="width:60px;height:60px;border:7px solid #8a96ad;border-radius:50%"></i></div>
+</div>
+
+<div id="cap"><b>2</b>
+  <span class="ct" id="c0">No tutorial at first launch</span>
+  <span class="ct" id="c1">Mascot guide · one strong button</span>
+  <span class="ct" id="c1b">No “See an example” on the home</span>
+  <span class="ct" id="c2">TikTok format by default</span>
+  <span class="ct" id="c3">No lyrics step: 3 steps in all</span>
+  <span class="ct" id="c4">Lyrics &amp; Clip mode live in the edit</span>
+  <span class="ct" id="c4b">8 s without a tap → nudge to export</span>
+  <span class="ct" id="c5">After a free save: Creator Plus first</span>
+  <span class="ct" id="c6">Signed-in home: giant “New edit”</span>
+</div>
+<div id="tap"></div>
+</div>
+
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true }), D = 35; let seed = 11; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const $ = s => document.querySelector(s);
+// built content
+const wave = $('#wave'); for (let i = 0; i < 52; i++){ const b = document.createElement('u'); const h = 30 + Math.abs(Math.sin(i * .7)) * 90 + R() * 40;
+  b.style.cssText = `position:relative;flex:1;height:${h}px;border-radius:6px;background:${i >= 21 && i <= 31 ? '#1f6fd6' : '#8a96ad'}`; wave.appendChild(b); }
+const slots = $('#slots'); [90, 410, 730].forEach((x, i) => { const s = document.createElement('div');
+  s.style.cssText = `position:absolute;left:${x}px;top:540px;width:260px;height:462px;border:7px dashed rgba(255,255,255,.85);border-radius:30px;display:grid;place-items:center;font:400 90px/1 'Lilita One';color:#fff`;
+  s.textContent = '+'; slots.appendChild(s);
+  if (i < 2){ const f = document.createElement('div'); f.className = 'vid tk'; f.style.cssText = `left:${x}px;top:540px;width:260px;height:462px;border-radius:30px;opacity:0`;
+    f.innerHTML = `<img src="assets/t${i + 2}_3.jpg" style="opacity:1"><div class="chip" style="left:14px;bottom:14px;font-size:26px;padding:8px 14px">Take ${i + 1}</div>`; slots.appendChild(f); } });
+const tools = $('#tools'); [['Lyrics', 'Aa'], ['Clip mode', '▶▶'], ['Filters', 'FX'], ['Badge', '★']].forEach(([n, ic]) => { const c = document.createElement('div');
+  c.style.cssText = 'width:170px;height:118px;border-radius:26px;background:#fff;border:4px solid #0a0d14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px';
+  c.innerHTML = `<b style="font:700 34px/1 'DM Sans';color:#1f6fd6">${ic}</b><span style="font:700 26px/1 'DM Sans';color:#0a0d14">${n}</span>`; tools.appendChild(c); });
+const secs = $('#secs'); for (let i = 1; i <= 8; i++){ const s = document.createElement('b'); s.className = 'sc'; s.textContent = i + ' s';
+  s.style.cssText = 'position:absolute;left:0;top:0;opacity:0;color:#ffd23f'; secs.appendChild(s); }
+const pts = $('#pts'); ['No Stalak logo on your videos', 'Same takes, 10 new cuts to post', 'Saved online, open them anywhere'].forEach(t => { const d = document.createElement('div');
+  d.style.cssText = 'display:flex;align-items:center;gap:26px;margin-bottom:30px;font:600 40px/1.15 "DM Sans";color:#0a0d14';
+  d.innerHTML = '<i style="flex:none;width:58px;height:58px;border-radius:50%;background:#d6ecff;border:5px solid #0a0d14;display:grid;place-items:center"><i style="width:22px;height:12px;border-left:6px solid #1f6fd6;border-bottom:6px solid #1f6fd6;transform:translateY(-3px) rotate(-45deg)"></i></i>' + t; pts.appendChild(d); });
+// flakes, always falling
+const fl = $('#flakes'); for (let i = 0; i < 46; i++){ const f = document.createElement('div'); f.className = 'fl'; const z = 6 + R() * 12;
+  f.style.cssText = `width:${z}px;height:${z}px;left:${R() * 1080}px;top:${-40 - R() * 200}px;opacity:${.45 + R() * .5}`; fl.appendChild(f);
+  const sp = 5 + R() * 5, off = R() * sp; for (let t = -off; t < D; t += sp) tl.fromTo(f, { y: 0, x: 0 }, { y: 2200, x: (R() - .5) * 160, duration: sp, ease: 'none', immediateRender: false }, Math.max(0, t)); }
+tl.fromTo('#halo', { opacity: .6, scale: .95 }, { opacity: 1, scale: 1.06, duration: 2, ease: 'sine.inOut', yoyo: true, repeat: 16 }, 0);
+// helpers (no callbacks: a seeked timeline skips them)
+const cap = (t, id, n) => { tl.set('.ct', { display: 'none' }, t); tl.set(id, { display: 'inline' }, t); tl.set('#cap b', { innerText: n }, t);
+  tl.fromTo('#cap', { scale: .8, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, t); };
+const inS = (id, t) => tl.fromTo(id, { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: .4, ease: 'power3.out', immediateRender: false }, t);
+const outS = (id, t) => tl.to(id, { opacity: 0, x: -70, duration: .3, ease: 'power2.in' }, t);
+const tap = (x, y, t) => { tl.set('#tap', { left: x, top: y }, t); tl.fromTo('#tap', { opacity: 1, scale: .5 }, { opacity: 0, scale: 1.4, duration: .5, ease: 'power2.out', immediateRender: false }, t); };
+const press = (sel, t) => tl.fromTo(sel, { scale: 1 }, { scale: .95, duration: .1, yoyo: true, repeat: 1, immediateRender: false }, t);
+const pulse = (sel, t0, t1) => { for (let t = t0; t < t1 - .3; t += 1){
+  tl.fromTo(sel, { scale: 1 }, { scale: 1.05, duration: .4, ease: 'sine.inOut', yoyo: true, repeat: 1, immediateRender: false }, t);
+  tl.fromTo(sel + ' > .ring', { opacity: 1, scale: .97 }, { opacity: 0, scale: 1.12, duration: .8, ease: 'power2.out', immediateRender: false }, t); } };
+const bub = (sel, t, origin) => { tl.set(sel, { transformOrigin: origin }, 0);
+  tl.fromTo(sel, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2.2)', immediateRender: false }, t); };
+const bubOut = (sel, t) => tl.to(sel, { opacity: 0, scale: .8, duration: .25, ease: 'power2.in' }, t);
+const idleM = (sel, t0, t1) => { tl.to(sel, { scaleY: 1.025, scaleX: .99, duration: .9, ease: 'sine.inOut', yoyo: true, repeat: Math.floor((t1 - t0) / .9) }, t0); };
+const wave2 = (sel, t) => tl.fromTo(sel, { rotation: 0 }, { rotation: -5, duration: .25, ease: 'sine.inOut', yoyo: true, repeat: 3, immediateRender: false }, t);
+const play = (sel, t0, t1, step) => { const im = document.querySelectorAll(sel + ' > img'); let k = 0;
+  for (let t = t0; t < t1; t += step, k++){ tl.set(im, { opacity: 0 }, t); tl.set(im[k % im.length], { opacity: 1 }, t); } };
+
+// 0 · the old tutorial goes away
+cap(0, '#c0', 2);
+tl.set('#s0', { opacity: 1 }, 0);
+tl.fromTo('#tuto', { y: 40 }, { y: 0, duration: .4, ease: 'power3.out' }, 0);
+tl.fromTo('#stamp', { opacity: 0, scale: 1.6, rotation: -14 }, { opacity: 1, scale: 1, rotation: -8, duration: .35, ease: 'back.out(1.6)' }, .8);
+tl.to(['#tuto', '#stamp'], { y: 1300, rotation: 12, duration: .55, ease: 'power3.in' }, 1.7);
+tl.set('#s0', { opacity: 0 }, 2.3);
+
+// 1 · visitor home
+const T1 = 2.2; inS('#s1', T1); cap(T1 + .1, '#c1', 1); cap(T1 + 2.4, '#c1b', 4);
+play('#v1', T1, 7.6, .55); idleM('#m1', T1, 7.6);
+tl.fromTo('#abc', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35 }, T1 + 2.5);
+bub('#b1', T1 + .8, '85% 100%'); wave2('#m1', T1 + .8);
+pulse('#go1', T1 + .9, 6.8); tap(540, 1640, 6.9); press('#go1', 6.9);
+bubOut('#b1', 7.0); outS('#s1', 7.3);
+
+// 2 · step 1 : the song (no format choice, no lyrics step)
+const T2 = 7.5; inS('#s2', T2); cap(T2 + .1, '#c2', 5); idleM('#m2', T2, 12.4);
+tl.fromTo('#sel', { opacity: 0, scaleX: .4 }, { opacity: 1, scaleX: 1, duration: .5, ease: 'power3.out', immediateRender: false }, T2 + .5);
+bub('#b2', T2 + .9, '0% 50%'); wave2('#m2', T2 + .9);
+pulse('#go2', T2 + 1.2, 11.7); tap(540, 1640, 11.8); press('#go2', 11.8);
+bubOut('#b2', 11.9); outS('#s2', 12.2);
+
+// 3 · step 2 : the takes
+const T3 = 12.4; inS('#s3', T3); cap(T3 + .1, '#c3', 6); idleM('#m3', T3, 17.6);
+bub('#b3', T3 + .6, '0% 50%'); wave2('#m3', T3 + .6);
+pulse('#go3', T3 + .8, 13.6); tap(540, 1640, 13.7); press('#go3', 13.7);
+const tks = document.querySelectorAll('.tk');
+tl.fromTo(tks[0], { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(1.8)' }, 14.0);
+bubOut('#b3', 14.3); tl.to('#m3', { opacity: 0, y: 40, duration: .3 }, 14.3);
+tap(540, 1640, 14.7); press('#go3', 14.7);
+tl.fromTo(tks[1], { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(1.8)' }, 15.0);
+tl.to('#g3a', { opacity: 0, duration: .15 }, 15.3); tl.set('#g3a', { display: 'none' }, 15.45); tl.set('#g3b', { display: 'inline' }, 15.45);
+tl.fromTo('#g3b', { opacity: 0 }, { opacity: 1, duration: .2, immediateRender: false }, 15.45);
+tl.to('#again', { opacity: 1, duration: .3 }, 15.5);
+pulse('#go3', 15.6, 17.2); tap(540, 1640, 17.2); press('#go3', 17.2); outS('#s3', 17.4);
+
+// 4 · step 3 : the edit + the 8 s nudge
+const T4 = 17.6; inS('#s4', T4); cap(T4 + .1, '#c4', 6); play('#v4', T4, D, .5);
+tl.fromTo('#tools > div', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .3, stagger: .08, immediateRender: false }, T4 + .3);
+tl.fromTo('#idle', { opacity: 0 }, { opacity: 1, duration: .3, immediateRender: false }, 19.2);
+cap(19.2, '#c4b', 7);
+const sc = document.querySelectorAll('.sc'); sc.forEach((s, i) => { const t = 19.4 + i * .36;
+  tl.fromTo(s, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .12, immediateRender: false }, t); if (i < 7) tl.to(s, { opacity: 0, duration: .1 }, t + .3); });
+tl.to('#idle', { opacity: 0, duration: .25 }, 22.4);
+tl.fromTo('#m4', { opacity: 0, y: 140 }, { opacity: 1, y: 0, duration: .4, ease: 'back.out(1.6)', immediateRender: false }, 22.5);
+idleM('#m4', 22.9, 24.4);
+bub('#b4', 22.7, '85% 100%'); wave2('#m4', 22.9);
+pulse('#go4', 22.6, 24.0); tap(540, 1640, 24.0); press('#go4', 24.0); bubOut('#b4', 24.1); outS('#s4', 24.3);
+
+// 5 · offer after the free video is saved: Creator Plus alone
+const T5 = 24.5; tl.fromTo('#s5', { opacity: 0 }, { opacity: 1, duration: .3, immediateRender: false }, T5); cap(T5 + .1, '#c5', 9);
+tl.fromTo('#ok', { scale: 0 }, { scale: 1, duration: .4, ease: 'back.out(2.5)', immediateRender: false }, T5 + .2);
+tl.fromTo('#sheet', { y: 700 }, { y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, T5 + .4);
+tl.fromTo('#go5', { y: 700 }, { y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, T5 + .4);
+tl.fromTo('#pts > div', { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: .3, stagger: .12, immediateRender: false }, T5 + .9);
+pulse('#go5', T5 + 1.4, 29.8); outS('#s5', 29.8);
+
+// 6 · signed-in home
+const T6 = 30.1; inS('#s6', T6); cap(T6 + .1, '#c6', 8);
+tl.fromTo('#big', { scale: .9 }, { scale: 1, duration: .45, ease: 'back.out(1.6)', immediateRender: false }, T6);
+tl.to('#plus', { rotation: 90, duration: .5, ease: 'power3.inOut' }, T6 + .6);
+pulse('#big', T6 + 1.2, 33.6); tap(540, 720, 33.8); press('#big', 33.8);
+tl.to({}, { duration: .01 }, D - .01);
+window.__timelines['main'] = tl; tl.seek(0);
+</script></body></html>

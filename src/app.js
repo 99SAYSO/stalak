@@ -1,6 +1,47 @@
 
 (() => {
 const PHONE_MQ = '(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)';   // the phone version (see MOB)
+/* (3/12, owner's « oui » on docs/audit/maquettes/parcours-guide-2026-12-03) the guided journey of a phone: one strong button per
+   screen, which beats, and the mascot's blue bubble pointing at it, once per screen; no tutorial at the first launch, no « Voir
+   un exemple » on the home, TikTok format from the start, no lyrics step (3 steps), a nudge towards the export, a giant
+   « Nouveau montage » once signed in, Creator Plus alone after a free video. Under test (navigator.webdriver) it stays off
+   unless the test asks (window.__stalakGuideOn), so the older tests keep the screens they know. */
+const GUIDE = (() => { try { return !!window.matchMedia && (!navigator.webdriver || !!window.__stalakGuideOn); } catch(e){ return false; } })();
+const guideOn = () => GUIDE && matchMedia(PHONE_MQ).matches;
+/* its style (4/12: the mascot flies in, floats and points; a light-blue comic bubble; the button that beats keeps a margin, so
+   nothing is cut at the sides; the giant « Nouveau montage »): here and not in src/mobile.css, to keep the pages under 400 KB */
+const GUIDE_CSS = `.gd-bub{display:none}
+@keyframes gdPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(255,210,63,0))}50%{transform:scale(1.03);filter:drop-shadow(0 0 6px #ffd23f)}}
+html.gd .gd-pulse{animation:gdPulse 1.5s ease-in-out infinite}
+@keyframes gdFly{0%{transform:translate(70px,-130px) rotate(40deg) scale(.5);opacity:0}30%{opacity:1}55%{transform:translate(4px,8px) rotate(-10deg) scale(1.08);opacity:1}78%{transform:translate(2px,-5px) rotate(5deg)}100%{transform:none}}
+@keyframes gdLive{0%,100%{transform:translate(0,0) rotate(-4deg)}12%{transform:translate(2px,-8px) rotate(5deg)}25%{transform:translate(0,0) rotate(-4deg)}37%{transform:translate(1px,-7px) rotate(4deg)}50%{transform:translate(0,0) rotate(-3deg)}58%{transform:translate(3px,-20px) rotate(-7deg) scale(1.06)}66%{transform:translate(7px,7px) rotate(16deg) scale(1.1,.92)}74%{transform:translate(7px,3px) rotate(12deg)}84%{transform:translate(7px,7px) rotate(16deg)}92%{transform:translate(0,-4px) rotate(0)}}
+@keyframes gdPop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.04);opacity:1}100%{transform:none}}
+.gd-say{position:relative;box-sizing:border-box;border:3.5px solid var(--ink);border-radius:26px;background:#bfe3ff;color:var(--ink);box-shadow:0 5px 0 var(--ink);font:400 16.5px/1.2 var(--display);text-align:left}
+.gd-m{flex:none;display:block;width:60px;aspect-ratio:118/142;background:var(--mascot) center bottom/contain no-repeat;transform-origin:50% 90%;animation:gdFly .75s cubic-bezier(.215,.61,.355,1) both,gdLive 4.6s ease-in-out .75s infinite}
+.propop.pp-gd .pp-later,.propop.pp-gd .tr-terms{display:none !important}.propop.pp-gd .pp-f figcaption{white-space:normal;flex-wrap:wrap;gap:2px 5px;font-size:11.5px;line-height:1.2}.propop.pp-gd .pp-legal{margin:2px 0 12px;font:500 13px/1.4 var(--body);color:#3d4a63;text-align:left}.propop.pp-gd .pp-also{margin-top:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){ html.gd .gd-pulse,.gd-m,html.gd-h1 .gd-bub > span,html.gd-h1 .hero-go .hero-song,html.gd.msigned .mh-new .mh-go{animation:none !important} }
+@media ${PHONE_MQ}{
+html.gd:not(.medit) #heroDemo,html.gd:not(.medit) #mhEx{display:none !important}
+html.gd-h1:not(.medit) .gd-bub{display:flex;align-items:flex-end;justify-content:center;gap:8px;box-sizing:border-box;width:100%;margin:0 0 14px;padding:0 16px}
+html.gd-h1:not(.medit) .gd-bub > span{position:relative;box-sizing:border-box;max-width:calc(100% - 70px);margin-bottom:10px;padding:11px 16px;border:3.5px solid var(--ink);border-radius:26px;background:#bfe3ff;color:var(--ink);box-shadow:0 5px 0 var(--ink);font:400 17px/1.2 var(--display);text-align:left;animation:gdPop .35s cubic-bezier(.165,.84,.44,1) .45s both}
+html.gd-h1:not(.medit) .gd-bub > span::after{content:"";position:absolute;left:50%;bottom:-11px;width:15px;height:15px;margin-left:-8px;background:#bfe3ff;border-right:3.5px solid var(--ink);border-bottom:3.5px solid var(--ink);border-radius:0 0 5px 0;transform:rotate(45deg)}
+.gd-bub > i{display:none}
+html.gd-h1:not(.medit) .hero-go{margin-top:10px}
+html.gd-h1.home-b:not(.medit) .hero-s.hero-s2{display:none}
+html.gd-h1:not(.medit) .hero-go .hero-song{width:calc(100% - 36px);margin:0 18px 6px;animation:gdPulse 1.5s ease-in-out infinite}
+html.gd.home-b:not(.medit) .hero-proof:not([hidden]){display:inline-flex}html.gd.home-b .hb-tag b{display:none}
+html.gd:not(.medit) .hero-proof:not([hidden]){margin-top:12px;transform:scale(.86)}
+html.gd.msigned:not(.medit) .mh-new{align-items:flex-start;justify-content:flex-end;min-height:min(48svh,340px);padding:64px 20px 22px;text-align:left;color:#fff;
+background:radial-gradient(circle at 16% 34%,rgba(255,255,255,.9) 0 2.5px,transparent 3px),radial-gradient(circle at 62% 22%,rgba(255,255,255,.8) 0 2px,transparent 2.5px),radial-gradient(circle at 84% 44%,rgba(255,255,255,.85) 0 3px,transparent 3.5px),radial-gradient(circle at 38% 58%,rgba(255,255,255,.7) 0 2px,transparent 2.5px),radial-gradient(120% 90% at 78% 100%,#3d8df0 0,rgba(61,141,240,0) 60%),linear-gradient(#0e3f8f,var(--blue))}
+html.gd.msigned .mh-new::before{content:"";position:absolute;left:0;right:0;top:0;height:44px;background:radial-gradient(circle at 20px 0,#d6ecff 0 19px,transparent 20px) 0 22px/44px 44px repeat-x,linear-gradient(#d6ecff,#d6ecff) 0 0/100% 23px no-repeat;border-bottom:0;filter:drop-shadow(0 3.5px 0 var(--ink))}
+html.gd.msigned .mh-new b{position:relative;z-index:1;font-size:44px;line-height:1;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
+html.gd.msigned .mh-new .mh-newP{position:relative;z-index:1;max-width:50%;margin:12px 0 18px;font:700 15.5px/1.3 var(--body);color:#fff}
+html.gd.msigned .mh-new i{right:6px;bottom:8px;width:min(42%,168px)}
+html.gd.msigned .mh-new .mh-go{position:relative;z-index:1;margin-top:0;min-height:54px;padding:0 20px;gap:8px;border:3.5px solid var(--ink);background:#ffd23f;color:var(--ink);box-shadow:0 5px 0 var(--ink);font:400 20px/1 var(--display);animation:gdPulse 1.5s ease-in-out infinite}
+html.gd.msigned .mh-new .mh-go svg{width:18px;height:18px}
+}`;
+const guideSeen = k => { try { return localStorage.getItem('stalak:gd:' + k) === '1'; } catch(e){ return false; } };
+const guideDone = k => { try { localStorage.setItem('stalak:gd:' + k, '1'); } catch(e){} };
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const FPS = 100, OUT_FPS = 30;
@@ -1088,6 +1129,8 @@ const I18N_EN = /*@EN*/{
   "hero.vids": "{n} videos made",
   "hero.s": "Film a few takes of your song. Stalak cuts them on the beat, lips in sync: your snippet is ready to post tonight.",
   "hero.v": "Example: a video Stalak edited from three takes",
+  "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.goT": "Try Creator Plus free for {n} days", "gd.pp.legal": "Card required. Then {m}/month plus tax, unless you cancel before the {n} days end. Cancel anytime online in your account. One trial per person.", "gd.pp.billM": "Billed monthly · cancel anytime", "gd.pp.billT": "{n} days free, then {m}/month · cancel anytime before", "gd.pp.pro": "Just remove the logo — Pro",
+  "hero.make": "Make my video", "gd.home": "Tap here, pick your song", "gd.newP": "Your song + 2 takes → a TikTok",
   "hb.bub": "Tap here to make your first snippet!", "hb.tag": "From 3 takes",
   "hero.clip": "<b>Music video mode</b>: your whole song in 16:9, for subscribers",
   "hero.song": "Choose my song",
@@ -2067,6 +2110,8 @@ const I18N_FR = /*@FR*/{
   "exp.mem0": "Cette vidéo est trop longue pour la mémoire de cet appareil : la page risquerait de se fermer en route. Exporte-la sur un ordinateur.",
   "exp.fab": "Exporter",
   "ws.n": " · {a} sur {b}",
+  "gd.pp.t": "10 montages différents de ce son pour la semaine", "gd.pp.s": "Les mêmes prises, 10 nouvelles coupes à poster. Et plus de logo Stalak sur tes vidéos.", "gd.pp.go": "Passer à Creator Plus", "gd.pp.goT": "Essayer {n} jours gratuits", "gd.pp.legal": "Carte bancaire demandée. Ensuite {m}/mois TTC, sauf si tu annules avant la fin des {n} jours. Annulable à tout moment en ligne dans ton compte. Un seul essai par personne.", "gd.pp.billM": "Facturé chaque mois · annulable à tout moment", "gd.pp.billT": "{n} jours gratuits, puis {m}/mois · annulable avant la fin", "gd.pp.pro": "Juste enlever le logo — Pro",
+  "hero.make": "Créer ma vidéo", "gd.home": "Touche ici, choisis ton son", "gd.newP": "Ton son + 2 prises → un TikTok",
   "hb.bub": "Appuie ici pour créer ton premier snippet !", "hb.tag": "Fait avec 3 prises",
   "hero.note": "{n}/5",
   "hero.vids": "{n} vidéos montées",
@@ -3356,8 +3401,34 @@ async function setSong(buffer, name, demo){
   if (isClip()){ S.startBar = 0; S.clipEnd = null; }
   setSongAudio(buffer);
   songMeta();
-  musicStart(S.song, mono);   // musical analysis for the Clip mode effects, in the background (S.song.music)
+  S.segUser = false; S.segPick = null;
+  const sg0 = S.song;
+  // musical analysis for the Clip mode effects, in the background (S.song.music); on a phone the chorus it finds is the part
+  musicStart(S.song, mono).then(() => { if (S.song === sg0) segAutoRef(); });
 }
+/* (3/12, guided journey) on a phone a song of one's own starts on a short part, never on the whole song: its 15 strongest
+   seconds at once, then its chorus as soon as the song has been listened to, unless the part was moved by hand meanwhile.
+   S.segPick ('part' or 'ref') is what the mascot says; S.segUser: the part was chosen by hand */
+function segGuided(){ return MOB.matches && !!S.song && !S.song.demo && !isClip(); }
+function segStrong(len){
+  const sg = S.song, tb = totalBars(); let best = 0, bs = -1;
+  for (let b = 0; b < tb; b++){ const t0 = Math.max(0, barTime(b)); if (t0 + len > sg.duration) break;
+    let s = 0, n = 0; for (let f = Math.floor(t0 * FPS); f < (t0 + len) * FPS && f < sg.rms.length; f++){ s += sg.rms[f]; n++; }
+    if (n && s / n > bs){ bs = s / n; best = t0; } }
+  return best;
+}
+function segPut(a, b){ S.segA = a; S.segB = b; segBars(a, b); S.locks = []; updateSegment(); }
+function segAuto(){
+  if (!segGuided() || S.song.duration <= 16) return;
+  const a = segStrong(15); segPut(a, a + 15); S.segPick = 'part'; segAutoRef();
+}
+function segAutoRef(){
+  if (!segGuided() || S.segUser || S.exporting || !S.segPick){ segTell(); return; }
+  const c = segChorus();
+  if (c){ segPut(c.t0, Math.min(c.t1, c.t0 + 30)); S.segPick = 'ref'; try { renderWave(); rebuild(false); } catch(e){} }
+  segTell();
+}
+function segTell(){ try { document.dispatchEvent(new CustomEvent('stalak:seg')); } catch(e){} }
 /* the first bar always begins at (or just before) 0:00, so the very start of the song can be chosen */
 function padGrid(sg){
   const P = sg.beats.length > 1 ? sg.beats[1] - sg.beats[0] : 0.5;
@@ -9157,6 +9228,22 @@ function ppOpen(){
   $('#ppMonths').hidden = !(months > 0); if (months > 0) setT('#ppMonths', 'pl.months', { n: months });
   setT('#ppBill', 'pp.bill', { y: plMoney(a.y, a.cur) });
   trialUi();
+  // (3/12, guided journey) on a phone the window puts Creator Plus alone forward: 10 edits of this song for the week, no logo
+  // (it has it too); Pro is one discreet link at the bottom
+  if (guideOn()){ const c = plAmounts('creator'), cm = plMonths(c), box = $('#proPop'); box.classList.add('pp-gd');
+    setT('#proPopT', 'gd.pp.t'); setT(box.querySelector('.pp-s'), 'gd.pp.s'); setT('#proPopGo', 'gd.pp.go'); setT(box.querySelector('.pp-also'), 'gd.pp.pro');
+    box.querySelectorAll('.cmp-tag').forEach(e => { e.textContent = 'PLUS'; });
+    // (4/12, owner) the monthly price first; the free trial only when the server gives one to Creator Plus (config.trial.plans)
+    const td = trialDaysOf('creator'), tr = td > 0 && trialOn();
+    $('#ppAmt').textContent = plMoney(c.m, c.cur); $('#ppWas').hidden = true; $('#ppMonths').hidden = true;
+    setT('#ppBill', tr ? 'gd.pp.billT' : 'gd.pp.billM', { n: td, m: plMoney(c.m, c.cur) }); setT('#proPopGo', tr ? 'gd.pp.goT' : 'gd.pp.go', { n: td });
+    // (4/12, owner) the legal line of the trial (model: Juridique, 2/12), just above the button, readable; never to someone who
+    // already had a trial (trialOn() is false for them: entitlements.trialEligible)
+    let lg = $('#ppLegal'); if (!lg){ lg = document.createElement('p'); lg.id = 'ppLegal'; lg.className = 'pp-legal'; $('#proPopGo').before(lg); }
+    lg.hidden = !tr; if (tr) setT(lg, 'gd.pp.legal', { n: td, m: plMoney(c.m, c.cur) });
+    $('#ppBill').hidden = tr;   // with the trial, the legal line says the price and the end of the trial: no second line under the price
+  }
+  else { const lg = $('#ppLegal'); if (lg) lg.hidden = true; }
   store.set(PP_KEY, Date.now());
   ppBack = document.activeElement;
   const box = $('#proPop'); box.hidden = false; box.classList.remove('pp-in'); void box.offsetWidth; box.classList.add('pp-in');
@@ -9180,7 +9267,8 @@ $('#proPop').addEventListener('keydown', e => {
   if (e.key === 'Tab'){ const f = [...$('#proPop').querySelectorAll('button')].filter(b => !b.hidden); const i = f.indexOf(document.activeElement);
     if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); } }
 });
-$('#proPopGo').onclick = () => { ppClose(); acctOpen('nowm', { plan: 'pro' }); };
+$('#proPopGo').onclick = () => { const gd = $('#proPop').classList.contains('pp-gd'); ppClose(); if (gd){ acctOpen('pack10', { plan: 'creator' }); setTimeout(() => { const b = $('#plInt [data-int="month"]'); if (b && plInt !== 'month') b.click(); }, 60); } else acctOpen('nowm', { plan: 'pro' }); };
+{ const al = $('#proPop .pp-also'); if (al) al.onclick = () => { if (!$('#proPop').classList.contains('pp-gd')) return; ppClose(); acctOpen('nowm', { plan: 'pro' }); }; }
 $('#homeBtn').onclick = async () => { if (S.exporting || askDone) return; if (!S.song && !S.takes.length){ homeGo(); return; }
   if (await askSure(_t('home.askT'), _t('home.askP'), _t('home.title'))) homeGo(); };
 $('#homeNo').onclick = () => { if (askDone) askDone(false); };
@@ -9540,6 +9628,8 @@ function waveOverlay(){
   // the two handles, in both modes: the start and the end of the passage
   $('#gripL').hidden = $('#gripR').hidden = false;
   $('#gripL').style.left = (S.segStart / sg.duration * 100) + '%'; $('#gripR').style.left = (S.segEnd / sg.duration * 100) + '%';
+  // (3/12) the phone's big frame over the part (shown by the phone's own style, in place of the two handles)
+  const wf = $('#wFrame'); if (wf){ wf.hidden = false; wf.style.left = (S.segStart / sg.duration * 100) + '%'; wf.style.width = ((S.segEnd - S.segStart) / sg.duration * 100) + '%'; }
   segLabels();
   if (!listenOn) waveHead();
 }
@@ -9547,6 +9637,7 @@ function waveOverlay(){
 function segLabels(){
   if (!S.song) return;
   $('#startLbl').textContent = fmt(S.segStart); $('#endLbl').textContent = fmt(S.segEnd);
+  const wp = $('#wPart'); if (wp) wp.textContent = mmss(S.segStart) + ' → ' + mmss(S.segEnd) + ' · ' + Math.round(S.segEnd - S.segStart) + ' s';
   $('#lenLbl').textContent = '≈ ' + (isClip() && S.segEnd - S.segStart >= 60 ? mmss(S.segEnd - S.segStart) : (S.segEnd - S.segStart).toFixed(1) + ' s');
 }
 /* waveform: the two handles set the start and the end of the passage freely, to the hundredth of a second (no magnet on
@@ -9586,7 +9677,7 @@ function segClamp(cuts){
   return out;
 }
 /* back to a passage on the bars (‹ ›, the length menu, a new song, a change of mode) */
-function segBarsAgain(){ S.segA = S.segB = null; }
+function segBarsAgain(){ S.segA = S.segB = null; S.segUser = true; }
 /* moves one end of the passage to bar b (the other end stays where it is); true when something changed */
 function segMove(side, b){
   segBarsAgain();
@@ -9604,6 +9695,14 @@ function segMove(side, b){
 $('#waveBox').addEventListener('pointerdown', e => {
   if (!S.song || S.exporting || (e.pointerType === 'mouse' && e.button !== 0)) return;
   e.preventDefault();
+  // (3/12, guided journey) on a phone the part is one big frame: a finger anywhere on the waveform slides it, bar by bar, and
+  // it is heard as soon as it is let go; a tap plays it, or stops it
+  if (MOB.matches && document.documentElement.classList.contains('m3') && !isClip()){
+    const t = waveT(e), len = S.segEnd - S.segStart, was = S.playing && listenSeg;
+    waveDrag = { id: e.pointerId, side: 'mv', moved: false, len, off: t >= S.segStart && t <= S.segEnd ? t - S.segStart : len / 2, x0: e.clientX, was };
+    $('#waveBox').classList.add('dragging'); try { $('#waveBox').setPointerCapture(e.pointerId); } catch(err){}
+    stop(true); return;
+  }
   const r = $('#wave').getBoundingClientRect(), x = e.clientX - r.left;
   // a handle is taken by its wide touch zone, or near enough to it (a finger is wider than a mouse)
   const tol = Math.max(e.pointerType === 'touch' ? 26 : 14, r.width * 0.015), g = e.target.closest && e.target.closest('.wgrip');
@@ -9624,6 +9723,13 @@ $('#waveBox').addEventListener('pointerdown', e => {
 $('#waveBox').addEventListener('pointermove', e => {
   if (!waveDrag || e.pointerId !== waveDrag.id) return;
   const t = waveT(e);
+  if (waveDrag.side === 'mv'){
+    const d = waveDrag, sg = S.song; if (!d.moved && Math.abs(e.clientX - d.x0) < 6) return;
+    let b = nearestBar(t - d.off, 0, totalBars() - 1); while (b > 0 && Math.max(0, barTime(b)) + d.len > sg.duration + 1e-3) b--;
+    const a = Math.max(0, barTime(b)); d.moved = true;
+    if (Math.abs(a - S.segStart) > 1e-3){ segPut(a, Math.min(sg.duration, a + d.len)); S.segUser = true; renderWave(); }
+    return;
+  }
   if (waveDrag.side === 'ph'){ S.listenAt = t; waveDrag.moved = true; waveHead(); return; }
   // while the finger moves, only the passage is drawn again (light, smooth on a phone); the edit is made once, on release
   if (segFree(waveDrag.side, t)){ waveDrag.moved = true; updateSegment(); renderWave(); }
@@ -9631,6 +9737,13 @@ $('#waveBox').addEventListener('pointermove', e => {
 const waveUp = e => {
   if (!waveDrag || e.pointerId !== waveDrag.id) return;
   const d = waveDrag; waveDrag = null; $('#waveBox').classList.remove('dragging');
+  if (d.side === 'mv'){
+    if (d.moved) rebuild(false);
+    S.listenAt = null; waveHead();
+    if (e.type !== 'pointercancel' && (d.moved || !d.was)) listenStart(S.segStart, true);
+    if (d.moved){ segQuickUi(); segTell(); }
+    return;
+  }
   if (d.side === 'ph'){ if (e.type !== 'pointercancel') listenStart(S.listenAt); return; }
   if (d.moved) rebuild(false);
   S.listenAt = null; waveHead();
@@ -9648,6 +9761,7 @@ function segQuick(k){
   if (k === 'ref'){ const c = segChorus(); if (!c) return; a = c.t0; b = Math.min(c.t1, c.t0 + 30); }
   else { const len = +k; if (a + len > sg.duration) a = Math.max(0, sg.duration - len); b = Math.min(sg.duration, a + len); }
   stop(true); S.segA = a; S.segB = b; segBars(a, b); S.locks = []; updateSegment(); renderWave(); rebuild(false);
+  S.segUser = true; segTell();
   segQuickUi(); listenStart(S.segStart, true);
 }
 function segQuickUi(){
@@ -9726,7 +9840,7 @@ function styleChanged(){
 /* ---------- events ---------- */
 $$('#stepper button').forEach(b => b.onclick = () => go(+b.dataset.go));
 $$('[data-back]').forEach(b => b.onclick = () => go(+b.dataset.back));
-$('#next1').onclick = () => go(2); $('#next2').onclick = () => { if (window.StalakM3 && StalakM3.on()) go(3); else lyAsk(); }; $('#next3').onclick = () => go(4);   // (refonte mobile, lot 3) on a phone, step 3 is the question itself
+$('#next1').onclick = () => go(2); $('#next2').onclick = () => { if (guideOn()) go(4); /* (3/12, guided journey) no lyrics step: they are set in the edit */ else if (window.StalakM3 && StalakM3.on()) go(3); else lyAsk(); }; $('#next3').onclick = () => go(4);   // (refonte mobile, lot 3) on a phone, step 3 is the question itself
 /* « Continuer » after the takes (owner, 06/11): « Tu veux ajouter les paroles à la vidéo ? » Oui: the Lyrics step; Non: straight
    to the edit. Lyrics already there (a project picked up): the Lyrics step, as before. Échap or a tap beside: nothing changes */
 function lyAsk(){
@@ -9988,7 +10102,7 @@ async function songFromFile(f){
 }
 /* (22/11, audit mobile n° 1) the first screen's two buttons: the song's file choice, and the example */
 /* (25/11) on a phone, « Où est ton son ? » first (mobile3.js); elsewhere the file picker */
-const songPick = () => { homeEv('home_song'); if (window.StalakM3 && window.StalakM3.son && window.StalakM3.son()) return; $('#songFile').click(); };
+const songPick = () => { homeEv('home_song'); if (guideOn()){ guideDone('home'); document.documentElement.classList.remove('gd-h1'); if (isClip() && !S.song) setKind('reel', true); } if (window.StalakM3 && window.StalakM3.son && window.StalakM3.son()) return; $('#songFile').click(); };
 // (2/12) the file chooser closed with nothing picked (browsers that tell it: « cancel »)
 $('#songFile').addEventListener('cancel', () => homeEv('home_pick_none'));
 $('#heroSong').onclick = songPick;
@@ -10024,6 +10138,7 @@ async function loadSongFile(f){
     const buf = await songFromFile(f);
     if (S.song && S.song.demo){ for (const tk of S.takes.slice()) if (tk.demoReal) removeTake(tk); S.takes = []; S.lyrics.lines = []; }
     await setSong(buf, f.name.replace(/\.[^.]+$/, ''), false);
+    segAuto();
     S.song.file = f;   // kept for the online saving (Pro)
     S.takes.forEach(alignTake);
     const prevLines = S.lyrics.lines;
@@ -10160,7 +10275,7 @@ setRes(PREV); renderTakes(); drawEmpty(); updateNav(); go(1);
     diag('export précédent jamais fini (onglet fermé par le navigateur' + (left ? ', après avoir quitté Stalak' : '') + ') : le prochain sera plus léger'); setTimeout(() => say('exp.crashed'), 800); } }
 { let t = null; try { t = sessionStorage.getItem('stalak:trySong'); sessionStorage.removeItem('stalak:trySong'); } catch(e){}
   if (t){ const d = [$('#songDrop'), $('#mhNew'), $('#heroSong')].find(e => e && e.getClientRects().length) || $('#songDrop'); /* (refonte mobile) on a phone the import square is not on the home screen: its main button is put forward */ d.classList.add('try'); try { d.scrollIntoView({ block: 'center' }); (d.id === 'songDrop' ? $('#songFile') : d).focus({ preventScroll: true }); } catch(e){} say('dv.tryNow'); setTimeout(() => d.classList.remove('try'), 6000); } }
-if (store.get('stalak:kind') === 'clip' && !window.StalakAccount) setKind('clip', true); else kindUI();
+if (store.get('stalak:kind') === 'clip' && !window.StalakAccount && !guideOn()) setKind('clip', true); else kindUI();
 diag('navigateur : ' + navigator.userAgent);
 diag('WebCodecs : décodeur vidéo ' + (window.VideoDecoder ? 'oui' : 'non') + ', encodeur vidéo ' + (window.VideoEncoder ? 'oui' : 'non') + ', décodeur audio ' + (window.AudioDecoder ? 'oui' : 'non') + ', encodeur audio ' + (window.AudioEncoder ? 'oui' : 'non'));
 player.addEventListener('error', () => diag('lecteur audio : erreur ' + (player.error && player.error.code)));
@@ -10913,8 +11028,14 @@ const HOME_AB = (() => { try {
 const snipMade = () => { try { return !!localStorage.getItem('stalak:snips'); } catch(e){ return false; } };
 let hbBuilt = false, hbLoops = [];
 function homeAbUi(){
-  const root = document.documentElement, b = HOME_AB === 'b';
-  root.classList.toggle('home-b', b); root.classList.toggle('home-b1', b && !snipMade());
+  const root = document.documentElement, b = HOME_AB === 'b', gd = guideOn();
+  root.classList.toggle('home-b', b); root.classList.toggle('home-b1', b && !snipMade() && !gd);
+  // (3/12, guided journey) both versions: « Créer ma vidéo », the blue bubble the first time; only the example video tells them apart
+  root.classList.toggle('gd', gd); root.classList.toggle('gd-h1', gd && !snipMade() && !guideSeen('home'));
+  if (gd && !homeAbUi.gd){ homeAbUi.gd = true; { const st = document.createElement('style'); st.textContent = GUIDE_CSS; document.head.appendChild(st); } const sg = $('#heroSong'), sp = sg && sg.querySelector('span'); if (sp) setT(sp, 'hero.make');
+    const np = $('#mhNew .mh-newP'); if (np) setT(np, 'gd.newP');
+    if (sg){ const bb = document.createElement('p'); bb.className = 'gd-bub'; bb.id = 'gdBub'; bb.innerHTML = '<b class="gd-m" aria-hidden="true"></b><span></span><i aria-hidden="true"></i>'; setT(bb.children[1], 'gd.home'); sg.parentNode.insertBefore(bb, sg); }
+    const go = $('#mhNew .mh-go span'); if (go) setT(go, 'hero.make'); }
   if (!b || hbBuilt) return; const v = $('#heroPitch .hero-v'), song = $('#heroSong'); if (!v || !song) return; hbBuilt = true;
   const w = document.createElement('div'); w.className = 'hb-hero'; v.parentNode.insertBefore(w, v);
   const sc = v.nextElementSibling && v.nextElementSibling.tagName === 'SCRIPT' ? v.nextElementSibling : null; w.append(v); if (sc) sc.remove();
@@ -10928,8 +11049,8 @@ function homeAbUi(){
 // the bubble bobs and the outline beats only while the home screen is shown (nothing with « reduce motion »)
 function homeAbLive(on){
   hbLoops.forEach(t => { try { t.kill(); } catch(e){} }); hbLoops = [];
-  if (HOME_AB) { if (on) homeEv('home_view'); } if (HOME_AB !== 'b') return;
-  homeAbUi(); if (!on) return;
+  if (HOME_AB) { if (on) homeEv('home_view'); } homeAbUi(); if (HOME_AB !== 'b') return;
+  if (!on) return;
   const first = !homeAbLive.seen; homeAbLive.seen = true;
   mobGsap().then(g => { if (!g || hbLoops.length || !mobHome()) return; mobPlay(g => {
     const bub = $('#hbBub'), b1 = document.documentElement.classList.contains('home-b1');
@@ -11151,6 +11272,7 @@ const plMonths = a => a.m > 0 ? Math.floor(12 - a.y / a.m + 1e-9) : 0;
    be cancelled before the end. On the plans page, before paying: the date and the amount of the first payment.
    Nothing changes without the trial. ---- */
 function trialDays(){ const t = plCfg && plCfg.trial; return t && +t.days > 0 && (!Array.isArray(t.plans) || t.plans.includes('pro')) ? Math.round(+t.days) : 0; }
+function trialDaysOf(plan){ const t = plCfg && plCfg.trial; return t && +t.days > 0 && Array.isArray(t.plans) && t.plans.includes(plan) ? Math.round(+t.days) : 0; }
 function trialOn(){
   if (!ACCT || !trialDays() || acctPaid() || plCodeOn()) return false;
   const st = ACCT.state; return st.user ? !!(st.entitlements && st.entitlements.trialEligible === true) : true;
@@ -11234,11 +11356,13 @@ function trialUi(){
     if (p.textContent !== txt) p.textContent = txt;
   });
   const go = k => on ? _t('tr.go', { n: days }) : _t(k);
-  [['#proPopGo', 'pp.go'], ['#faPro', 'fa.pro'], ['#caPro', 'fa.pro']].forEach(([s, k]) => { const b = $(s); if (b && b.textContent !== go(k)) b.textContent = go(k); });
+  // (4/12) the guided Creator Plus window keeps its own button and price line (its trial is Creator Plus's, set in ppOpen)
+  const gdpp = !!$('#proPop.pp-gd');
+  [...(gdpp ? [] : [['#proPopGo', 'pp.go']]), ['#faPro', 'fa.pro'], ['#caPro', 'fa.pro']].forEach(([s, k]) => { const b = $(s); if (b && b.textContent !== go(k)) b.textContent = go(k); });
   const cg = $('#dvCmpGo span[data-i18n="cmp.go"]'); if (cg){ const t = on ? _t('tr.go', { n: days }) : _t('cmp.go'); if (cg.textContent !== t) cg.textContent = t; }
   const tag = $('#dvCmpGo .cmp-tag'); if (tag) tag.hidden = on;
   // the Pro window: the trial's lines under the button say the yearly amount and « annulable », so its own line goes
-  const pb = $('#ppBill'); if (pb) pb.hidden = on;
+  const pb = $('#ppBill'); if (pb && !gdpp) pb.hidden = on;
   // the end screen: the trial's lines in place of « Pro dès … » under the Pro button, when that button is there
   const dp = $('#dvTrial'), cp = $('#dvCmpP'), cmpGo = $('#dvCmpGo');
   if (dp && cp && cmpGo){ const there = !cmpGo.hidden; dp.hidden = !(on && there); if (on && there) cp.hidden = true; }
@@ -11398,7 +11522,7 @@ function acctSync(){
   planTags();   // the padlocks of the plans (App & montage)
   textGate();
   if (S.done) doneUi();
-  if (pro && !acctWasPro && store.get('stalak:kind') === 'clip' && !isClip() && !S.song && !S.exporting) setKind('clip', true);
+  if (pro && !acctWasPro && !guideOn() && store.get('stalak:kind') === 'clip' && !isClip() && !S.song && !S.exporting) setKind('clip', true);
   if (pro) apWhyK = null;
   if (apWhyK && apWhyHas(apWhyK)) apWhyK = null;
   acctWasPro = pro;
@@ -12872,7 +12996,7 @@ function mobInit(){
   mobReady = true; mobUi();
   if (MOB.matches) mobGsap();
   // lot 2: on a phone of stalak.app, the dressed screens come in their own file, after the app
-  window.StalakM = Object.freeze({ lang: () => LANG, t: (k, v) => _t(k, v), acct: ACCT, view: () => (ACCT && isShown($('#acctPage')) ? apView : null), mode: () => apMode, step: () => apStep,
+  window.StalakM = Object.freeze({ guide: () => guideOn(), lang: () => LANG, t: (k, v) => _t(k, v), acct: ACCT, view: () => (ACCT && isShown($('#acctPage')) ? apView : null), mode: () => apMode, step: () => apStep,
     // (3/12, settings on a phone, src/mobile2.js) the price of the plan paid, as the plans page shows it (Paddle's figures)
     planPrice: () => { if (!ACCT || !acctPaid()) return null; const p = plNorm(acctPlan()), a = plAmounts(p), sb = ACCT.state.subscription, i = sb && sb.interval === 'year' ? 'year' : 'month';
       return { amt: plMoney(i === 'year' ? a.y : a.m, a.cur), int: i }; },
@@ -12893,7 +13017,7 @@ function mobInit(){
       cut: () => { const c = S.cuts[S.sel]; if (!c || !S.song) return null;
         return { plan: S.sel + 1, a: c.t0 - S.segStart, b: c.t1 - S.segStart, t: cutTime(c), ar: W / H, broll: isBroll(c.take),
           takes: readyTakes().map(tk => ({ no: takeNo(tk), color: tk.color || '#1f6fd6', ok: covers(tk, c.t0, c.t1), used: baseOf(c.take) === tk })) }; },
-      cutThumbs: cvs => cutThumbs(cvs), takePick: i => pickTake(readyTakes()[i]),
+      segPick: () => (S.song && !S.segUser ? S.segPick : null), cutThumbs: cvs => cutThumbs(cvs), takePick: i => pickTake(readyTakes()[i]),
       // (26/11, owner) « Retour au menu principal » after the save: home at once (the video stays in « Montages »)
       goHome: async () => { if (S.exporting) return; try { await lpSave(true); } catch(e){} homeGo(); },   // kept on the phone first (lpSave), then home
       loadSong: f => loadSongFile(f), pickFile: () => $('#songFile').click(), demo: () => $('#demoBtn').click(),
