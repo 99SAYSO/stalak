@@ -25,7 +25,7 @@ var store = { get: function(k){ try { return localStorage.getItem(k); } catch(e)
 /* ---- words (the demo's own, word for word in French) ------------------------------------------------------------------ */
 var TX = {
 fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2: 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', h3: 'Des paroles à l’écran ?',
-  kick3: 'Étape {n} sur 3', tipT: 'Appuie, rappe ton passage, appuie encore.', nudge: 'Ça rend bien. Exporte-la !', tipR: 'On a choisi le refrain. Glisse pour le changer.', tipP: 'On a choisi un passage. Glisse pour le changer.', tip2: 'Filme le même passage sous plusieurs angles.',
+  kick3: 'Étape {n} sur 3', tipT: 'Appuie, rappe ton passage, appuie encore.', nudge: 'Ça rend bien. Exporte-la !', gdX: 'Fermer le guide', tipR: 'On a choisi le refrain. Glisse pour le changer.', tipP: 'On a choisi un passage. Glisse pour le changer.', tip2: 'Filme le même passage sous plusieurs angles.',
   lyA: 'Automatiques', lyAs: 'Stalak écoute ton son et écrit tout.', lyP: 'Je colle mon texte', lyPs: 'Puis tu tapes le rythme avec ton pouce.',
   lyN: 'Sans paroles', lyNs: 'Tu pourras en ajouter plus tard.', rec: 'Filmer une prise', add: 'Importer des vidéos', more: 'Plus de réglages',
   sonT: 'Où est ton son ?', sonP: 'Choisis où il se trouve, on t’aide à le retrouver.', sonFi: 'Dans Fichiers', sonFiP: 'MP3, WAV, M4A… sur ton iPhone ou iCloud',
@@ -46,7 +46,7 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2:
   fs: 'Plein écran', fsx: 'Quitter le plein écran', plan: 'Plan {n}', pause: 'Pause', seek: 'Position dans la vidéo',
   tkH: 'Plan {n} · {a} – {b} s', tkP: 'Choisis la prise de ce passage : l’aperçu change tout de suite.', tkUsedW: 'utilisée', tkOff: 'Pas à ce moment', tkMore: 'Plus de réglages' },
 en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'At least 2 takes: Stalak cuts between them on the beat.', h3: 'Lyrics on screen?',
-  kick3: 'Step {n} of 3', tipT: 'Tap, rap your part, tap again.', nudge: 'Looks fire. Export it!', tipR: 'We picked the chorus. Drag to change it.', tipP: 'We picked a part. Drag to change it.', tip2: 'Film the same part from several angles.',
+  kick3: 'Step {n} of 3', tipT: 'Tap, rap your part, tap again.', nudge: 'Looks fire. Export it!', gdX: 'Close the guide', tipR: 'We picked the chorus. Drag to change it.', tipP: 'We picked a part. Drag to change it.', tip2: 'Film the same part from several angles.',
   lyA: 'Automatic', lyAs: 'Stalak listens to your song and writes it all.', lyP: 'I paste my lyrics', lyPs: 'Then you tap the rhythm with your thumb.',
   lyN: 'No lyrics', lyNs: 'You can add some later.', rec: 'Film a take', add: 'Import videos', more: 'More settings',
   sonT: 'Where is your song?', sonP: 'Pick where it is, we’ll help you find it.', sonFi: 'In Files', sonFiP: 'MP3, WAV, M4A… on your iPhone or iCloud',
@@ -99,6 +99,8 @@ var CSS = '@media (max-width:899px){'
 + 'html.m3 #expFabI[data-wm]::after{content:" · " attr(data-wm)}'
 + 'html.m3 #expFab[hidden]{display:none}html.m3 #expFab .expbar-go > span{display:none}html.m3 #expFab .expbar-go > .m3-el{display:inline}'
 + 'html.m3 #expFab .expbar-i{align-self:center;white-space:nowrap;font:600 12.5px/1.2 var(--body);color:#3d4a63;text-shadow:none}html.m3 #expFab .expbar-i br{display:none}'
+// (4/12) on a narrow phone (iPhone SE) nothing is cut: the line under the export wraps, « Refrain » fits its button
++ 'html.m3 #expFab .expbar-i{max-width:100%;white-space:normal;text-align:center}@media (max-width:360px){html.m3 #segQuick.seg > button{font-size:13px;letter-spacing:-.01em}}'
 /* cards without their chrome: the screen is the card */
 + 'html.m3 #p1 > .card:not(.lpoffer),html.m3 #p2 > .card,html.m3 #p3 > .card:not(#lyStyle),html.m3 #p4 > .card:not(:has(#expRow)){background:none;border:0;box-shadow:none;padding:0;margin:0 0 6px}'
 + 'html.m3 #p1 > .card:not(.lpoffer)::before,html.m3 #p1 > .card:not(.lpoffer)::after,html.m3 #p2 > .card::before,html.m3 #p2 > .card::after,html.m3 #p3 > .card:not(#lyStyle)::before,html.m3 #p3 > .card:not(#lyStyle)::after,html.m3 #p4 > .card:not(:has(#expRow))::before,html.m3 #p4 > .card:not(:has(#expRow))::after{display:none}'
@@ -129,6 +131,7 @@ var CSS = '@media (max-width:899px){'
 + 'html.gd.m3 #p2 .m3-tip{order:0;margin:0 0 14px}html.gd.m3 .m3-grid li.empty{display:none}html.gd.m3.m3s2 .m3-s{display:none}html.m3 .m3-nudge{position:fixed;z-index:56;right:14px;padding:0 12px 0 2px;bottom:calc(98px + env(safe-area-inset-bottom,0px));margin:0;pointer-events:none}html.m3 .m3-nudge p{font-size:16.5px}html.m3 .m3-nudge p::after{left:auto;right:-10px;border-left:0;border-bottom:0;border-right:3px solid ' + INK + ';border-top:3px solid ' + INK + ';border-radius:0 5px 0 0}html.m3 .m3-nudge i{animation-name:gdFlyR,gdLive}@keyframes gdFlyR{0%{transform:translate(-60px,-130px) rotate(-40deg) scale(.5);opacity:0}30%{opacity:1}55%{transform:translate(-4px,8px) rotate(10deg) scale(1.08)}100%{transform:none}}html.m3cam .m3-nudge{display:none}'
 + '.m3-tip i{flex:none;width:58px;height:68px;background:var(--mascot) center bottom/contain no-repeat;transform-origin:50% 90%;animation:gdFly .75s cubic-bezier(.215,.61,.355,1) both,gdLive 4.6s ease-in-out .75s infinite}'
 + '@media (prefers-reduced-motion:reduce){.m3-tip i,.m3-tip p{animation:none !important}}'
++ '.m3-tip.m3-gx p,.m3-nudge p{padding-right:26px}.m3-tip:not(.m3-gx):not(.m3-nudge) .gd-x{display:none}'
 + '.m3-tip p{margin:0 0 6px;max-width:230px;padding:10px 13px;border:3px solid ' + INK + ';border-radius:24px;background:#bfe3ff;box-shadow:0 5px 0 ' + INK + ';font:400 16px/1.2 var(--display);color:' + INK + ';position:relative;margin-bottom:12px;min-width:0;animation:gdPop .35s cubic-bezier(.165,.84,.44,1) .4s both}'
 + '.m3-tip p::after{content:"";position:absolute;left:-10px;bottom:12px;width:14px;height:14px;background:#bfe3ff;border-left:3px solid ' + INK + ';border-bottom:3px solid ' + INK + ';border-radius:0 0 0 5px;transform:rotate(45deg)}'
 /* 2. Prises */
@@ -354,7 +357,7 @@ function build(){
   $('.m3-cube', bar).onclick = function(){ var h = $('#helpBtn'); if (h) h.click(); };
   head = el('div', 'm3-head', '<p class="m3-k"></p><h1 class="m3-h"></h1><p class="m3-s"></p>');
   fade = el('div', 'm3-fade'); D.body.appendChild(fade);
-  tip = el('div', 'm3-tip', '<i aria-hidden="true"></i><p></p>');
+  tip = el('div', 'm3-tip', '<i aria-hidden="true"></i><p><span></span>' + '<button type="button" class="gd-x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg></button>' + '</p>'); gdX(tip);
   // 1. the settings of the passage and the beat, in a fold under the song
   more = el('details', 'm3-more', '<summary></summary>');
   var box = $('#songBox'); if (box) box.parentNode.insertBefore(more, box.nextSibling);
@@ -518,25 +521,34 @@ function nudgeShow(){
   ndT = 0; if (!nudgeOk()) return; if (cur || fsAt || (E.playing && E.playing())){ ndT = setTimeout(nudgeShow, 2000); return; }
   ndOn = true; var b = ndBtn(); if (b) b.classList.add('gd-pulse');
   if (ndSaid) return; ndSaid = true;
-  if (!ndB){ ndB = el('div', 'm3-tip m3-nudge', '<p></p><i aria-hidden="true"></i>'); ndB.setAttribute('role', 'status'); }
-  $('p', ndB).textContent = t('nudge'); D.body.appendChild(ndB);
+  if (!M.gdBub || !M.gdBub()) return;   // (4/12) the guide closed or done: the button beats, without the bubble
+  if (!ndB){ ndB = el('div', 'm3-tip m3-nudge', '<p><span></span>' + '<button type="button" class="gd-x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg></button>' + '</p><i aria-hidden="true"></i>'); ndB.setAttribute('role', 'status'); gdX(ndB); }
+  $('p > span', ndB).textContent = t('nudge'); D.body.appendChild(ndB);
 }
 function nudgeSync(){ if (!nudgeOk()){ nudgeOff(); if (!on || E.step() !== 4) ndSaid = false; return; } if (!ndT && !ndOn) ndT = setTimeout(nudgeShow, W.__stalakNudgeMs || 8000); }
 // (4/12) a touch on the export itself changes nothing under the finger (the tap goes through untouched; the export ends it anyway)
 ['pointerdown', 'keydown'].forEach(function(n){ D.addEventListener(n, function(e){ if (!(ndT || ndOn)) return; var f = $('#expFab'); if (f && e.target && f.contains(e.target)) return; nudgeOff(); nudgeSync(); }, true); });
 
 /* ---- what is shown, step by step ----------------------------------------------------------------------------------------- */
-function seen(n){ return store.get('stalak:m3tip' + n) === '1'; }
+/* (4/12, owner) the guide's bubbles (1b, 2b): version 2 markers of the app (M.gdSeen / M.gdDone), shown to everyone once, never once
+   the guide is done or closed; the other bubble (2, without the guide) keeps its own marker */
+function gdTip(n){ return n === '1b' || n === '2b'; }
+function seen(n){ if (gdTip(n)) return !M.gdBub || !M.gdBub() || M.gdSeen(n); return store.get('stalak:m3tip' + n) === '1'; }
+function seenSet(n){ if (gdTip(n)){ if (M.gdDone) M.gdDone(n); } else store.set('stalak:m3tip' + n, '1'); }
+// the ✕ of a bubble: the guide stops (the buttons keep beating)
+function gdX(box){ var x = $('.gd-x', box); x.setAttribute('aria-label', t('gdX')); x.onclick = function(e){ e.stopPropagation(); if (M.gdEnd) M.gdEnd(); }; }
+D.addEventListener('stalak:guide', function(){ if (!M.gdBub || M.gdBub()) { if (on) refresh(); return; } if (tip && gdTip(tip.dataset.n) && tip.parentNode){ tip.remove(); tip.dataset.at = ''; } if (ndB) ndB.remove(); });
 function tipAt(n, into, before){
   if (!into) return; if (before && before.parentNode !== into) before = null;
   if (seen(n)){ if (tip.parentNode) tip.remove(); return; }
-  $('p', tip).textContent = t(n === '1b' ? (E.segPick() === 'ref' ? 'tipR' : 'tipP') : n === '2b' ? 'tipT' : 'tip' + n);
+  $('.gd-x', tip).hidden = !gdTip(n); tip.classList.toggle('m3-gx', gdTip(n)); $('.gd-x', tip).setAttribute('aria-label', t('gdX'));
+  $('p > span', tip).textContent = t(n === '1b' ? (E.segPick() === 'ref' ? 'tipR' : 'tipP') : n === '2b' ? 'tipT' : 'tip' + n);
   if (tip.parentNode !== into || tip.dataset.n !== String(n)){ tip.dataset.n = String(n); if (before) into.insertBefore(tip, before); else into.appendChild(tip);
     }
   if (!tip.dataset.at || tip.dataset.n !== String(n)) tip.dataset.at = String(Date.now());
 }
 /* shown once: seen when the step is left after it was on screen a moment (a step crossed in passing does not count) */
-function tipSeen(s){ var n = tip.dataset.n; if (!tip.parentNode || !n || parseInt(n, 10) === s) return; if (Date.now() - (+tip.dataset.at || 0) > 1500) store.set('stalak:m3tip' + n, '1'); tip.remove(); tip.dataset.at = ''; }
+function tipSeen(s){ var n = tip.dataset.n; if (!tip.parentNode || !n || parseInt(n, 10) === s) return; if (Date.now() - (+tip.dataset.at || 0) > 1500) seenSet(n); tip.remove(); tip.dataset.at = ''; }
 function lyUi(){
   var m = E.lyr(); $$('button', lyBox).forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.m === m)); });
   var k = { auto: 'lyA', paste: 'lyP', none: 'lyN' };
@@ -674,8 +686,8 @@ function refresh(){
   tipSeen(s);
   var wp = $('#wPart'); if (wp) wp.hidden = !E.song();
   if (s === 1 && E.song() && E.segPick()) tipAt('1b', $('#p1 > .card:not(.lpoffer)'), $('#songDrop'));
-  else if (s === 1 && tip.dataset.n === '1b' && tip.parentNode){ store.set('stalak:m3tip1b', '1'); tip.remove(); }
-  else if (s === 2 && gd && E.takes().length){ if (tip.parentNode && tip.dataset.n === '2b'){ store.set('stalak:m3tip2b', '1'); tip.remove(); } }
+  else if (s === 1 && tip.dataset.n === '1b' && tip.parentNode){ seenSet('1b'); tip.remove(); }
+  else if (s === 2 && gd && E.takes().length){ if (tip.parentNode && tip.dataset.n === '2b'){ seenSet('2b'); tip.remove(); } }
   else if (s === 2) tipAt(gd ? '2b' : 2, $('#p2 > .card'), null);
   // the one strong button of the screen beats (one at a time): « Continuer », « Filmer une prise » until 2 takes, the export after 8 s
   var n1 = $('#next1'), n2 = $('#next2'), ro = $('#recOpen'), ok2 = !!(n2 && !n2.disabled);

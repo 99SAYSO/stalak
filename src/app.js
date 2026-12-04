@@ -22,16 +22,24 @@ html.gd .gd-pulse{animation:gdPulse 1.5s ease-in-out infinite}
 .gd-say{position:relative;box-sizing:border-box;border:3.5px solid var(--ink);border-radius:26px;background:#bfe3ff;color:var(--ink);box-shadow:0 5px 0 var(--ink);font:400 16.5px/1.2 var(--display);text-align:left}
 .gd-m{flex:none;display:block;width:60px;aspect-ratio:118/142;background:var(--mascot) center bottom/contain no-repeat;transform-origin:50% 90%;animation:gdFly .75s cubic-bezier(.215,.61,.355,1) both,gdLive 4.6s ease-in-out .75s infinite}
 .propop.pp-gd .pp-later,.propop.pp-gd .tr-terms{display:none !important}.propop.pp-gd .pp-f figcaption{white-space:normal;flex-wrap:wrap;gap:2px 5px;font-size:11.5px;line-height:1.2}.propop.pp-gd .pp-legal{margin:2px 0 12px;font:500 13px/1.4 var(--body);color:#3d4a63;text-align:left}.propop.pp-gd .pp-also{margin-top:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-@media (prefers-reduced-motion:reduce){ html.gd .gd-pulse,.gd-m,html.gd-h1 .gd-bub > span,html.gd-h1 .hero-go .hero-song,html.gd.msigned .mh-new .mh-go{animation:none !important} }
+@media (prefers-reduced-motion:reduce){ html.gd .gd-pulse,.gd-m,html.gd-h1 .gd-bub > span,html.gd .hero-go .hero-song,html.gd.msigned .mh-new .mh-go{animation:none !important} }
 @media ${PHONE_MQ}{
 html.gd:not(.medit) #heroDemo,html.gd:not(.medit) #mhEx{display:none !important}
 html.gd-h1:not(.medit) .gd-bub{display:flex;align-items:flex-end;justify-content:center;gap:8px;box-sizing:border-box;width:100%;margin:0 0 14px;padding:0 16px}
 html.gd-h1:not(.medit) .gd-bub > span{position:relative;box-sizing:border-box;max-width:calc(100% - 70px);margin-bottom:10px;padding:11px 16px;border:3.5px solid var(--ink);border-radius:26px;background:#bfe3ff;color:var(--ink);box-shadow:0 5px 0 var(--ink);font:400 17px/1.2 var(--display);text-align:left;animation:gdPop .35s cubic-bezier(.165,.84,.44,1) .45s both}
 html.gd-h1:not(.medit) .gd-bub > span::after{content:"";position:absolute;left:50%;bottom:-11px;width:15px;height:15px;margin-left:-8px;background:#bfe3ff;border-right:3.5px solid var(--ink);border-bottom:3.5px solid var(--ink);border-radius:0 0 5px 0;transform:rotate(45deg)}
 .gd-bub > i{display:none}
+html.gd-h1:not(.medit) .gd-bub > span{padding-right:26px}
+.gd-x{position:absolute;z-index:1;top:-14px;right:-12px;width:30px;height:30px;margin:0;padding:0;box-sizing:border-box;border:3px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--ink);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gd-x::before{content:"";position:absolute;inset:-9px}.gd-x svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round}.gd-x:active{transform:translateY(2px);box-shadow:none}
+html.gd-h1:not(.msigned) #gdBubS,html.gd-h1.msigned #gdBub{display:none !important}
+html.gd-h1:not(.medit) .gd-bub.gd-up{align-items:flex-start;justify-content:flex-start;margin:22px 0 0;padding:0 2px}
+html.gd-h1:not(.medit) .gd-bub.gd-up > span{order:-1;margin:0 0 0;max-width:calc(100% - 74px)}
+html.gd-h1:not(.medit) .gd-bub.gd-up > span::after{left:min(96px,50%);bottom:auto;top:-11px;transform:rotate(225deg)}
+html.gd-h1:not(.medit) .gd-bub.gd-up .gd-m{margin-top:4px}
 html.gd-h1:not(.medit) .hero-go{margin-top:10px}
 html.gd-h1.home-b:not(.medit) .hero-s.hero-s2{display:none}
-html.gd-h1:not(.medit) .hero-go .hero-song{width:calc(100% - 36px);margin:0 18px 6px;animation:gdPulse 1.5s ease-in-out infinite}
+html.gd:not(.medit) .hero-go .hero-song{width:calc(100% - 36px);margin:0 18px 6px;animation:gdPulse 1.5s ease-in-out infinite}
 html.gd.home-b:not(.medit) .hero-proof:not([hidden]){display:inline-flex}html.gd.home-b .hb-tag b{display:none}
 html.gd:not(.medit) .hero-proof:not([hidden]){margin-top:12px;transform:scale(.86)}
 html.gd.msigned:not(.medit) .mh-new{align-items:flex-start;justify-content:flex-end;min-height:min(48svh,340px);padding:64px 20px 22px;text-align:left;color:#fff;
@@ -43,8 +51,29 @@ html.gd.msigned .mh-new i{right:6px;bottom:8px;width:min(42%,168px)}
 html.gd.msigned .mh-new .mh-go{position:relative;z-index:1;margin-top:0;min-height:54px;padding:0 20px;gap:8px;border:3.5px solid var(--ink);background:#ffd23f;color:var(--ink);box-shadow:0 5px 0 var(--ink);font:400 20px/1 var(--display);animation:gdPulse 1.5s ease-in-out infinite}
 html.gd.msigned .mh-new .mh-go svg{width:18px;height:18px}
 }`;
-const guideSeen = k => { try { return localStorage.getItem('stalak:gd:' + k) === '1'; } catch(e){ return false; } };
-const guideDone = k => { try { localStorage.setItem('stalak:gd:' + k, '1'); } catch(e){} };
+/* (4/12, 7 h, owner) the guide for everyone, once: whether a video was already made here or not, with or without an account. The
+   layout of the journey and the button that beats stay for everyone (guideOn); the mascot's bubbles (guideBub) stop when the
+   journey is done (the end screen of an export) or when the person closes them (their ✕), and « Revoir le guide » brings them
+   back. Markers of version 2 (stalak:gd2…), so the people who never saw it (the old « stalak:snips » hid it) see it once. */
+const GD2 = 'stalak:gd2';
+const gd2Seen = k => { try { return localStorage.getItem(GD2 + ':' + k) === '1'; } catch(e){ return false; } };
+const gd2Done = k => { try { localStorage.setItem(GD2 + ':' + k, '1'); } catch(e){} };
+const guideBub = () => { if (!guideOn()) return false; try { return localStorage.getItem(GD2) !== 'off'; } catch(e){ return true; } };
+function guideEnd(){
+  try { localStorage.setItem(GD2, 'off'); } catch(e){}
+  document.documentElement.classList.remove('gd-h1'); document.dispatchEvent(new Event('stalak:guide'));
+}
+/* (4/12) the cookie banner of a phone (src/consent.js) waits, or steps aside, while a sheet or a window is open over the app (« Où est
+   ton son ? », a tool of the edit, the camera, the help, a paywall…): it would cover their buttons */
+window.__stalakCcHold = () => { const r = document.documentElement.classList, sh = s => { const e = $(s); return !!e && !e.hidden && e.getClientRects().length > 0; };
+  return !!$('.m3-son.on, .m3-sheet.on, .m3-scrim.on') || ['m3cam', 'm4tu', 'm4pw', 'm4help', 'm4thx', 'm4sh'].some(c => r.contains(c)) || sh('#helpPanel') || sh('#proPop'); };
+function guideAgain(){
+  try { Object.keys(localStorage).filter(k => k === GD2 || k.startsWith(GD2 + ':')).forEach(k => localStorage.removeItem(k)); } catch(e){}
+  const hp = $('#helpPanel'); if (hp && !hp.hidden){ const c = $('#helpClose'); if (c) c.click(); }
+  const hb = $('#tabBar [data-tab="home"]'); if (hb && matchMedia(PHONE_MQ).matches) hb.click();
+  homeAbUi(); document.dispatchEvent(new Event('stalak:guide'));
+  try { window.scrollTo({ top: 0 }); } catch(e){}
+}
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const FPS = 100, OUT_FPS = 30;
@@ -1133,7 +1162,7 @@ const I18N_EN = /*@EN*/{
   "hero.s": "Film a few takes of your song. Stalak cuts them on the beat, lips in sync: your snippet is ready to post tonight.",
   "hero.v": "Example: a video Stalak edited from three takes",
   "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.goT": "Try Creator Plus free for {n} days", "gd.pp.legal": "Card required. Then {m}/month plus tax, unless you cancel before the {n} days end. Cancel anytime online in your account. One trial per person.", "gd.pp.billM": "Billed monthly · cancel anytime", "gd.pp.billT": "{n} days free, then {m}/month · cancel anytime before", "gd.pp.pro": "Just remove the logo — Pro",
-  "hero.make": "Make my video", "gd.home": "Tap here, pick your song", "gd.newP": "Your song + 2 takes → a TikTok",
+  "hero.make": "Make my video", "gd.home": "Tap here, pick your song", "gd.homeS": "Tap here to make your video", "gd.x": "Close the guide", "gd.again": "See the guide again", "gd.newP": "Your song + 2 takes → a TikTok",
   "hb.bub": "Tap here to make your first snippet!", "hb.tag": "From 3 takes",
   "hero.clip": "<b>Music video mode</b>: your whole song in 16:9, for subscribers",
   "hero.song": "Choose my song",
@@ -2116,7 +2145,7 @@ const I18N_FR = /*@FR*/{
   "exp.fab": "Exporter",
   "ws.n": " · {a} sur {b}",
   "gd.pp.t": "10 montages différents de ce son pour la semaine", "gd.pp.s": "Les mêmes prises, 10 nouvelles coupes à poster. Et plus de logo Stalak sur tes vidéos.", "gd.pp.go": "Passer à Creator Plus", "gd.pp.goT": "Essayer {n} jours gratuits", "gd.pp.legal": "Carte bancaire demandée. Ensuite {m}/mois TTC, sauf si tu annules avant la fin des {n} jours. Annulable à tout moment en ligne dans ton compte. Un seul essai par personne.", "gd.pp.billM": "Facturé chaque mois · annulable à tout moment", "gd.pp.billT": "{n} jours gratuits, puis {m}/mois · annulable avant la fin", "gd.pp.pro": "Juste enlever le logo — Pro",
-  "hero.make": "Créer ma vidéo", "gd.home": "Touche ici, choisis ton son", "gd.newP": "Ton son + 2 prises → un TikTok",
+  "hero.make": "Créer ma vidéo", "gd.home": "Touche ici, choisis ton son", "gd.homeS": "Touche ici pour faire ta vidéo", "gd.x": "Fermer le guide", "gd.again": "Revoir le guide", "gd.newP": "Ton son + 2 prises → un TikTok",
   "hb.bub": "Appuie ici pour créer ton premier snippet !", "hb.tag": "Fait avec 3 prises",
   "hero.note": "{n}/5",
   "hero.vids": "{n} vidéos montées",
@@ -9075,6 +9104,7 @@ function doneShow(){
   const zip = /\.zip$/i.test(lastName);
   if (S.done) return doneUi();
   S.done = true; document.body.classList.add('isdone');
+  if (guideOn()) guideEnd();   // (4/12) the journey is done: the guide stops (the buttons keep beating)
   store.set(EXP_KEY, (+store.get(EXP_KEY) || 0) + 1);
   $('#dvSlot').append($('#result')); $('#doneView').hidden = false;
   doneUi(); expFabUi();
@@ -10125,7 +10155,7 @@ async function songFromFile(f){
 }
 /* (22/11, audit mobile n° 1) the first screen's two buttons: the song's file choice, and the example */
 /* (25/11) on a phone, « Où est ton son ? » first (mobile3.js); elsewhere the file picker */
-const songPick = () => { homeEv('home_song'); if (guideOn()){ guideDone('home'); document.documentElement.classList.remove('gd-h1'); if (isClip() && !S.song) setKind('reel', true); } if (window.StalakM3 && window.StalakM3.son && window.StalakM3.son()) return; $('#songFile').click(); };
+const songPick = () => { homeEv('home_song'); if (guideOn()){ gd2Done('home'); document.documentElement.classList.remove('gd-h1'); if (isClip() && !S.song) setKind('reel', true); } if (window.StalakM3 && window.StalakM3.son && window.StalakM3.son()) return; $('#songFile').click(); };
 // (2/12) the file chooser closed with nothing picked (browsers that tell it: « cancel »)
 $('#songFile').addEventListener('cancel', () => homeEv('home_pick_none'));
 $('#heroSong').onclick = songPick;
@@ -10600,6 +10630,8 @@ function helpMsg(cls, text){
 function helpChips(){
   const log = $('#helpLog'), box = document.createElement('div'); box.className = 'hp-chips';
   for (const k of HELP_CHIPS){ const q = _t(k), b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => { box.remove(); helpAsk(q); }; box.append(b); }
+  // (4/12, owner) « Revoir le guide »: the mascot's bubbles again, from the home
+  if (guideOn()){ const b = document.createElement('button'); b.type = 'button'; b.className = 'hp-gd'; setT(b, 'gd.again'); b.onclick = () => guideAgain(); box.append(b); }
   log.append(box);
 }
 const HELP_ERR = ['not_granted', 'sampling_disabled', 'rate_limited', 'session_expired', 'refused'];   // said with _t('herr.' + code)
@@ -11089,10 +11121,16 @@ function homeAbUi(){
   const root = document.documentElement, b = HOME_AB === 'b', gd = guideOn();
   root.classList.toggle('home-b', b); root.classList.toggle('home-b1', b && !snipMade() && !gd);
   // (3/12, guided journey) both versions: « Créer ma vidéo », the blue bubble the first time; only the example video tells them apart
-  root.classList.toggle('gd', gd); root.classList.toggle('gd-h1', gd && !snipMade() && !guideSeen('home'));
+  root.classList.toggle('gd', gd); root.classList.toggle('gd-h1', guideBub() && !gd2Seen('home'));
   if (gd && !homeAbUi.gd){ homeAbUi.gd = true; { const st = document.createElement('style'); st.textContent = GUIDE_CSS; document.head.appendChild(st); } const sg = $('#heroSong'), sp = sg && sg.querySelector('span'); if (sp) setT(sp, 'hero.make');
     const np = $('#mhNew .mh-newP'); if (np) setT(np, 'gd.newP');
-    if (sg){ const bb = document.createElement('p'); bb.className = 'gd-bub'; bb.id = 'gdBub'; bb.innerHTML = '<b class="gd-m" aria-hidden="true"></b><span></span><i aria-hidden="true"></i>'; setT(bb.children[1], 'gd.home'); sg.parentNode.insertBefore(bb, sg); }
+    // the bubble: over « Make my video » (signed out), under the giant « New edit » (signed in); its ✕ closes the guide
+    const bub = (id, up) => { const bb = document.createElement('p'); bb.className = 'gd-bub' + (up ? ' gd-up' : ''); bb.id = id;
+      bb.innerHTML = '<b class="gd-m" aria-hidden="true"></b><span><span></span><button type="button" class="gd-x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span><i aria-hidden="true"></i>';
+      setT(bb.querySelector('span > span'), up ? 'gd.homeS' : 'gd.home'); { const x = bb.querySelector('.gd-x'); x.dataset.i18nAttr = 'aria-label:gd.x'; x.setAttribute('aria-label', _t('gd.x')); }
+      bb.querySelector('.gd-x').onclick = e => { e.stopPropagation(); guideEnd(); }; return bb; };
+    if (sg) sg.parentNode.insertBefore(bub('gdBub'), sg);
+    const mn = $('#mhNew'); if (mn) mn.after(bub('gdBubS', true));
     const go = $('#mhNew .mh-go span'); if (go) setT(go, 'hero.make'); }
   if (!b || hbBuilt) return; const v = $('#heroPitch .hero-v'), song = $('#heroSong'); if (!v || !song) return; hbBuilt = true;
   const w = document.createElement('div'); w.className = 'hb-hero'; v.parentNode.insertBefore(w, v);
@@ -13067,7 +13105,7 @@ function mobInit(){
   mobReady = true; mobUi();
   if (MOB.matches) mobGsap();
   // lot 2: on a phone of stalak.app, the dressed screens come in their own file, after the app
-  window.StalakM = Object.freeze({ guide: () => guideOn(), lang: () => LANG, t: (k, v) => _t(k, v), acct: ACCT, view: () => (ACCT && isShown($('#acctPage')) ? apView : null), mode: () => apMode, step: () => apStep,
+  window.StalakM = Object.freeze({ guide: () => guideOn(), gdBub: () => guideBub(), gdSeen: k => gd2Seen(k), gdDone: k => gd2Done(k), gdEnd: () => guideEnd(), gdAgain: () => guideAgain(), lang: () => LANG, t: (k, v) => _t(k, v), acct: ACCT, view: () => (ACCT && isShown($('#acctPage')) ? apView : null), mode: () => apMode, step: () => apStep,
     // (3/12, settings on a phone, src/mobile2.js) the price of the plan paid, as the plans page shows it (Paddle's figures)
     planPrice: () => { if (!ACCT || !acctPaid()) return null; const p = plNorm(acctPlan()), a = plAmounts(p), sb = ACCT.state.subscription, i = sb && sb.interval === 'year' ? 'year' : 'month';
       return { amt: plMoney(i === 'year' ? a.y : a.m, a.cur), int: i }; },
