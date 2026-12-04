@@ -18,7 +18,7 @@ const HELPERS = part('var $ = function', 'function factor()') + part('function s
 const EXTRA_CSS = `
 .load{padding:40px 0;text-align:center;color:var(--muted)}.err{color:var(--bad);font-weight:600}
 a{color:var(--s1)}.nf{color:var(--muted);font-size:12px;font-weight:600}
-#split{flex-wrap:wrap;margin-bottom:8px}
+#split,#xsplit{flex-wrap:wrap;margin-bottom:8px}
 .pf{grid-template-columns:110px 1fr 110px 1fr 120px auto}@media (max-width:860px){.pf{grid-template-columns:1fr 1fr}}
 .where-note{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:8px 12px;font-size:13px;margin:0 0 12px}`;
 
@@ -272,10 +272,31 @@ VIEW.quality = function(){
       + card('c6', 'Pourquoi les exports ratent (30 j)', '', why.length ? hbars(why, function(v){ return nf.format(v); }) + '<details><summary>Le détail (étape, format, chemin, durée, mémoire)</summary><p>' + old('funnel') + '</p></details>' : '<p class="note">Aucun export raté.</p>')
       + card('', 'Santé du serveur (30 j)', H.errors30 ? '' : 'Aucune erreur serveur sur 30 jours.', table(['', '30 j'], [['Erreurs serveur', nf.format(H.errors30)], ['Alertes envoyées', nf.format(H.alerts30)], ['E-mails de code (aujourd’hui)', nf.format(H.codeMailsToday)], ['Projets dans le cloud', nf.format(got.stats.usage.cloud.projects)]]) + '<p>' + old('health', 'Santé complète et réglages') + '</p>');
   }
-  h += '</div>';
+  h += crashCard() + '</div>';
   setTimeout(function(){ var b = $('[data-ch=exok]'); if (b) lineChart(b, xs, [{ name: 'Exports réussis', cls: 's1', vals: R.map(function(d){ var o = nz(d.exOk), f = nz(d.exFail); return o + f ? o / (o + f) : 0; }) }], function(v){ return Math.round(v * 100) + ' %'; }, { label: 'Exports réussis par jour' }); });
   return h;
 };
+// 3/12 (« Exports qui plantent »): the crash rate (failed but not stopped by the person, ÷ failed + made) per device and per detail
+// of the export, in the period (dash2.js crash: counters ev_xk_ / ev_xo_, comparable since they are kept for both)
+var XDIMS = [['dev', 'Appareil'], ['dur', 'Durée du passage'], ['res', 'Taille des prises'], ['takes', 'Nombre de prises'], ['mem', 'Mémoire'], ['path', 'Méthode'], ['took', 'Temps depuis le clic'], ['fmt', 'Format']];
+var XNAMES = { dur: { d15: '≤ 15 s', d30: '15 – 30 s', d60: '30 – 60 s', dlong: 'plus d’1 min' }, res: { r720: '≤ 720p', r1080: '1080p', r4k: 'plus (4K…)' },
+  takes: { k2: '2 prises', k3: '3 prises', k4p: '4 ou plus' }, mem: { m1: '1 Go', m2: '2 Go', m4: '4 Go', m8: '8 Go ou plus', unk: 'inconnue (iPhone)' },
+  path: { wc: 'WebCodecs', wr: 'WebCodecs, son enregistré', rt: 'en temps réel', none: 'aucune' }, took: { t10: '< 10 s', t30: '10 – 30 s', t60: '30 – 60 s', t180: '1 – 3 min', tlong: 'plus' },
+  fmt: { '916': '9:16', '45': '4:5', '11': '1:1', '169': '16:9' } };
+S.xdim = 'dev';
+function crashCard(){
+  var C = D.crash || { dev: {}, dims: {} }, src = S.xdim === 'dev' ? C.dev : (C.dims[S.xdim] || {});
+  var keys = Object.keys(src), tot = Object.keys(C.dev).reduce(function(a, k){ return { k: a.k + C.dev[k].k, o: a.o + C.dev[k].o }; }, { k: 0, o: 0 });
+  var name = function(k){ return S.xdim === 'dev' ? (DEV_NAMES[k] || k) : ((XNAMES[S.xdim] || {})[k] || k); };
+  var order = S.xdim === 'dev' ? ['ios', 'android', 'desktop'] : Object.keys(XNAMES[S.xdim] || {});
+  keys.sort(function(a, b){ return order.indexOf(a) - order.indexOf(b); });
+  var rows = keys.map(function(k){ var c = src[k], n = c.k + c.o; return [esc(name(k)) + (n < 20 ? ' <span class="pill warn">peu de données</span>' : ''), nf.format(c.o), nf.format(c.k), n ? '<b>' + pc(c.k / n) + '</b>' : '—']; });
+  var worst = keys.filter(function(k){ return src[k].k + src[k].o >= 20; }).sort(function(a, b){ var A = src[a], B = src[b]; return B.k / (B.k + B.o) - A.k / (A.k + A.o); })[0];
+  return card('', 'Exports qui plantent', tot.k + tot.o ? 'Sur la période : ' + nf.format(tot.k) + ' plantages pour ' + nf.format(tot.k + tot.o) + ' exports finis ou plantés (' + pc(tot.k / (tot.k + tot.o)) + ').' + (worst ? ' Le pire : <b>' + esc(name(worst)) + '</b>.' : '') : 'Pas encore de mesure : les détails sont gardés depuis cette mise en ligne.',
+    '<div class="seg" role="group" aria-label="Plantages selon" id="xsplit">' + XDIMS.map(function(x){ return '<button data-x="' + x[0] + '" aria-pressed="' + (S.xdim === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'
+    + (rows.length ? table(['', 'Réussis', 'Plantés', 'Taux de plantage'], rows) : '<p class="note">Rien pour ce détail sur la période' + (S.xdim === 'res' || S.xdim === 'takes' ? ' (envoyé par l’app depuis sa prochaine version)' : '') + '.</p>')
+    + '<p class="note">Plantage = export raté que la personne n’a pas arrêté elle-même (mémoire, page fermée, lecteur vidéo…). Compteurs anonymes par jour, rien sur la personne. Le filtre « appareil » s’applique, pas les autres.</p>');
+}
 VIEW.behav = function(){
   var got = need(['analytics']); if (!got || got._err) return waiting(got);
   var c = got.analytics.clarity || {}, s = c.snapshot;
@@ -323,6 +344,7 @@ $('#per').addEventListener('click', function(e){ var b = e.target.closest('butto
 [['cmp', 'cmp', 0], ['fCountry', 'country', 1], ['fDevice', 'device', 1], ['fLang', 'lang', 1], ['fSource', 'source', 1], ['fVer', 'ver', 0], ['tz', 'tz', 1]].forEach(function(x){
   $('#' + x[0]).addEventListener('change', function(e){ S[x[1]] = e.target.value; if (x[2]) load(); else render(); }); });
 $('#main').addEventListener('click', function(e){ var b = e.target.closest('#split button'); if (b) { S.split = b.dataset.s; render(); } });
+$('#main').addEventListener('click', function(e){ var b = e.target.closest('#xsplit button'); if (b) { S.xdim = b.dataset.x; render(); } });
 $('#main').addEventListener('submit', function(e){
   if (e.target.id !== 'pForm') return; e.preventDefault();
   var f = e.target, b = {}; ['ref', 'name', 'code', 'discount_id', 'rate_pct'].forEach(function(k){ var v = f.elements[k].value.trim(); if (v) b[k] = k === 'rate_pct' ? Number(v) : v; });

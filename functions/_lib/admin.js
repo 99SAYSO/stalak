@@ -209,7 +209,7 @@ export async function stats(env, days = 30, now = Date.now()) {
         ios: { exportOk: ev.ios_export_ok || 0, exportFail: ev.ios_export_fail || 0 },
         // (7/11) the failed exports in detail (metrics.js EXPORT_X): { dev_ios: n, ios_memory: n, st_frames: n, fmt_916: n, … },
         // the same for the first go of the exports made again by themselves, and starts / videos made per device
-        exportX: pick('ev_xf_'), retryX: pick('ev_xr_'), startDev: pick('ev_xs_'), okDev: pick('ev_xo_'),
+        exportX: pick('ev_xf_'), retryX: pick('ev_xr_'), startDev: pick('ev_xs_'), okDev: Object.fromEntries(Object.entries(pick('ev_xo_')).filter(([k]) => !/^(ios|android|desktop)_/.test(k))),   // 3/12: not the details (ev_xo_<device>_…, the v2's « Exports qui plantent »)
         retry: pick('ev_export_retry_'), saved: pick('ev_export_saved_'), refused: pick('ev_export_refused_'),
         // (7/11, Clip mode) exports per kind (startDev.kind_clip / okDev.kind_clip) and the answer to the Clip question without Pro
         clipAsk: pick('ev_clip_ask_'),

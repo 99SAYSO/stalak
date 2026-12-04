@@ -96,6 +96,26 @@ out.steps = {};
 for (const d of [7, 30]) for (const dev of ['all', 'ios', 'android', 'desktop']) out.steps[d + ':' + dev] = await stepsStats(env, d, dev, now);
 out.heard = await heardStats(env, now);
 for (const [k, d] of [['7', 7], ['30', 30], ['90', 90], ['all', 45]]) out.stats[k] = scrub(await stats(env, d, now));
+// « Exports qui plantent » (3/12): made and crashed exports per device and detail (made-up rates: long passages, big takes
+// and iPhones crash more)
+{
+  const b = env.DB.raw.prepare('INSERT INTO daily_counts (day, name, n) VALUES (?, ?, ?) ON CONFLICT(day, name) DO UPDATE SET n = n + excluded.n');
+  const P = { ios: [14, 0.16], android: [5, 0.12], desktop: [2, 0.05] };
+  const D = { dur: [['d15', 0.6], ['d30', 0.9], ['d60', 1.2], ['dlong', 2]], res: [['r720', 0.5], ['r1080', 1], ['r4k', 2.4]], takes: [['k2', 0.8], ['k3', 1], ['k4p', 1.7]],
+    mem: [['m2', 1.8], ['m4', 1.1], ['m8', 0.6], ['unk', 1.2]], path: [['wc', 0.8], ['wr', 1.1], ['rt', 1.6]], took: [['t10', 0.7], ['t30', 1], ['t60', 1.3], ['t180', 1.8]], fmt: [['916', 1], ['169', 1.3]] };
+  for (let k = 0; k < 9; k++) {
+    const d = new Date(now - k * 864e5).toISOString().slice(0, 10);
+    for (const dev in P) {
+      const [n, rate] = P[dev], ok = Math.round(n * (1 + (k % 3) / 3)), ko = Math.max(0, Math.round(ok * rate + ((k + dev.length) % 2)));
+      b.run(d, 'ev_xo_' + dev + '_all', ok); b.run(d, 'ev_xk_' + dev + '_all', ko);
+      for (const key in D) D[key].forEach(([v, w], i) => {
+        if (dev !== 'ios' && v === 'unk') return;
+        const share = 1 / D[key].length, o = Math.round(ok * share * (1 + ((i + k) % 2) * 0.3)), c = Math.round(ok * share * rate * w);
+        b.run(d, 'ev_xo_' + dev + '_' + key + '_' + v, o); b.run(d, 'ev_xk_' + dev + '_' + key + '_' + v, c);
+      });
+    }
+  }
+}
 // « Écran de montage » (3/12): plein écran et prises changées, depuis 2 jours
 {
   const b = env.DB.raw.prepare('INSERT INTO daily_counts (day, name, n) VALUES (?, ?, ?) ON CONFLICT(day, name) DO UPDATE SET n = n + excluded.n');

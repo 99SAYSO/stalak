@@ -6045,6 +6045,27 @@ test('essai Creator Plus 4/12: 7 free days of Creator Plus monthly, same rules a
   } finally { extraFetch = null; }
 });
 
+test('exports qui plantent 3/12: details kept for crashes AND videos made, per device (closed lists, res and takes), crash rate in the dashboard v2', async () => {
+  const env = makeEnv(ADMIN_ENV), db = env.DB.raw, token = await accessToken();
+  const IOS = { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' }, AND = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14)' };
+  const x = { st: 'frames', path: 'wc', dur: 'dlong', took: 't10', mem: 'unk', fmt: '916', kind: 'one', res: 'r4k', takes: 'k4p' };
+  for (let i = 0; i < 3; i++) assert.equal((await call(env, 'POST', '/api/event', { headers: IOS, body: { name: 'export_fail', cat: 'crash', x } })).status, 200);
+  await call(env, 'POST', '/api/event', { headers: IOS, body: { name: 'export_fail', cat: 'cancel', x } });               // stopped by the person: not a crash
+  for (let i = 0; i < 9; i++) await call(env, 'POST', '/api/event', { headers: IOS, body: { name: 'export_ok', cat: 'reel', x: { ...x, st: undefined, res: 'r1080', takes: 'k2' } } });
+  await call(env, 'POST', '/api/event', { headers: AND, body: { name: 'export_ok', x: { res: 'r8k', takes: '<b>', mem: 'm2', dur: 'd15' } } });   // unknown values: not kept
+  const n = (name) => (db.prepare('SELECT COALESCE(SUM(n), 0) AS n FROM daily_counts WHERE name = ?').get(name) || {}).n;
+  assert.equal(n('ev_xk_ios_all'), 3); assert.equal(n('ev_xk_ios_res_r4k'), 3); assert.equal(n('ev_xk_ios_takes_k4p'), 3); assert.equal(n('ev_xk_ios_st_frames'), 0);
+  assert.equal(n('ev_xo_ios_all'), 9); assert.equal(n('ev_xo_ios_res_r1080'), 9); assert.equal(n('ev_xo_android_all'), 1); assert.equal(n('ev_xo_android_mem_m2'), 1);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM daily_counts WHERE name LIKE '%r8k%' OR name LIKE '%<b>%'").get().n, 0);
+  assert.equal(n('ev_xf_res_r4k'), 4, 'the old per-detail counters of the failed ones get res too');
+  let r = await adminCall(env, 'GET', '/api/admin/v2', { token });
+  assert.deepEqual(r.data.crash.dev, { ios: { k: 3, o: 9 }, android: { k: 0, o: 1 } });
+  assert.deepEqual(r.data.crash.dims.res, { r4k: { k: 3, o: 0 }, r1080: { k: 0, o: 9 } });
+  assert.deepEqual(r.data.crash.dims.dur, { dlong: { k: 3, o: 9 }, d15: { k: 0, o: 1 } });
+  r = await adminCall(env, 'GET', '/api/admin/v2?device=android', { token });
+  assert.deepEqual(r.data.crash.dev, { android: { k: 0, o: 1 } });
+});
+
 // ---- runner --------------------------------------------------------------------------
 let failed = 0;
 for (const t of tests) {

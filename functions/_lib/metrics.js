@@ -59,11 +59,26 @@ export const EXPORT_X = {
   dur: ['d15', 'd30', 'd60', 'dlong'],
   took: ['t10', 't30', 't60', 't180', 'tlong'],
   mem: ['m1', 'm2', 'm4', 'm8', 'unk'],
+  // 3/12 (App): the biggest take (its height: up to 720, 1080, more) and the number of takes (2, 3, 4 or more)
+  res: ['r720', 'r1080', 'r4k'],
+  takes: ['k2', 'k3', 'k4p'],
 };
+// 3/12 (« Exports qui plantent »): the same details for the exports that crash AND those that work, per device, so the dashboard
+// can give a crash rate per bucket: ev_xk_<device>_<key>_<value> (failed, all but « cancel »: the person stopped it) and
+// ev_xo_<device>_<key>_<value> (made); <device>_all for the totals. The st (where it broke) is only for the failed ones.
+export const CRASH_KEYS = ['fmt', 'kind', 'path', 'dur', 'took', 'mem', 'res', 'takes'];
 export const EVENTS_PER_IP_HOUR = 120;
 // audit of 13/11: the plans opened without a feature are no longer all « other »: from the account menu or the header (menu),
 // from the account page (account), from the pricing page's « Choose Pro » (pricing), from a #pro link (link)
 export const EVENT_REASONS = ['filters', 'clip', 'fx', 'text', 'lyrics', 'pack', 'cloud', 'human', 'wm', 'menu', 'account', 'pricing', 'link', 'other'];
+
+// 3/12: <prefix><device>_all and <prefix><device>_<key>_<value> for each known value of body.x (closed lists only)
+async function bumpCrossed(env, p, dev, x) {
+  x = x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+  const names = [dev + '_all'];
+  for (const k of CRASH_KEYS) if (EXPORT_X[k].includes(x[k])) names.push(dev + '_' + k + '_' + x[k]);
+  for (const n of names) await bump(env, p + n);
+}
 
 // +1 on today's counter `name`. Never breaks the request that counts (the counter is only for the dashboard).
 export async function bump(env, name, n = 1) {
@@ -223,7 +238,9 @@ export async function event(request, env, excluded = null, who = null) {
       for (const k in EXPORT_X) if (EXPORT_X[k].includes(x[k])) names.push(k + '_' + x[k]);
       for (const n of names) await bump(env, p + n);
     }
+    if (name === 'export_fail' && cat !== 'cancel') await bumpCrossed(env, 'ev_xk_', deviceOf(request) || 'desktop', body.x);
   }
+  if (name === 'export_ok') await bumpCrossed(env, 'ev_xo_', deviceOf(request) || 'desktop', body.x);
   // the same device split for the starts and the videos made, so the dashboard can tell the share that fails on each device
   if (name === 'export_start' || name === 'export_ok') {
     const p = name === 'export_start' ? 'ev_xs_' : 'ev_xo_';

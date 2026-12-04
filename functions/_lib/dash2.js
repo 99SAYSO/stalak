@@ -71,7 +71,7 @@ export async function dash2(env, f, now = Date.now()) {
   const pe = payEnv(env), firstMs = Date.parse(first + 'T00:00:00Z'), fromMs = Date.parse(f.from + 'T00:00:00Z'), toMs = Date.parse(f.to + 'T00:00:00Z') + DAY;
   const join = f.filtered ? 'JOIN visits v ON v.day = s.day AND v.vid = s.vid' : '';
   const joinC = f.filtered ? 'JOIN visits v ON v.day = c.day AND v.vid = c.vid' : '';
-  const [visits, steps, videos, counts, signups, trials, pays, srcR, ctyR, devR, langR, verR, segSteps, heatR, wowR] = await env.DB.batch([
+  const [visits, steps, videos, counts, signups, trials, pays, srcR, ctyR, devR, langR, verR, segSteps, heatR, crashR, wowR] = await env.DB.batch([
     q(`SELECT v.day AS d, COUNT(*) AS vis, SUM(v.came_back = 1) AS back FROM visits v WHERE v.day >= ?1${W.sql} GROUP BY v.day`, first, ...W.b),
     q(`SELECT s.day AS d, s.step, COUNT(*) AS n FROM step_visits s ${join} WHERE s.day >= ?1${W.sql} GROUP BY s.day, s.step`, first, ...W.b),
     q(`SELECT c.day AS d, SUM(c.n) AS n, COUNT(*) AS people FROM video_counts c ${joinC} WHERE c.day >= ?1 AND c.name = 'export_ok'${W.sql} GROUP BY c.day`, first, ...W.b),
@@ -94,6 +94,8 @@ export async function dash2(env, f, now = Date.now()) {
        WHERE s.day >= ?1 AND s.step IN ('step_take1', 'step_export_start', 'step_export_ok')${visitWhere(f, 4).sql}
        GROUP BY s.step, src, cty, dev, lang, ver, inr`, first, f.from, f.to, ...visitWhere(f, 4).b),
     q(`SELECT v.first_at / 3600000 AS h, COUNT(*) AS n FROM visits v WHERE v.day >= ?1 AND v.day <= ?2${WR.sql} GROUP BY h`, f.from, f.to, ...WR.b),
+    // 3/12: « Exports qui plantent »: crashed (ev_xk_) and made (ev_xo_) per device and detail, in the period
+    q(`SELECT name, SUM(n) AS n FROM daily_counts WHERE day >= ?1 AND day <= ?2 AND (name LIKE 'ev_xk_%' OR name LIKE 'ev_xo_ios_%' OR name LIKE 'ev_xo_android_%' OR name LIKE 'ev_xo_desktop_%') GROUP BY name`, f.from, f.to),
     q(`SELECT device, secs FROM wow_times WHERE day >= ?1 AND day <= ?2${f.device ? ' AND device = ?3' : ''}`, ...[f.from, f.to].concat(f.device ? [f.device] : [])),
   ]);
   const R = (r) => r.results || [];
@@ -154,7 +156,17 @@ export async function dash2(env, f, now = Date.now()) {
   for (const s of secs) { let i = WB.findIndex((x) => s < x); if (i < 0) i = 4; wow.buckets[i]++; }
   wow.n = secs.length; wow.median = secs.length ? secs[Math.floor(secs.length / 2)] : null;
 
+  // crash rate per bucket: { dev: { ios: { k, o } }, dims: { dur: { d60: { k, o } } } } (the device filter applies; not the others)
+  const crash = { dev: {}, dims: {} };
+  for (const r of R(crashR)) {
+    const m = /^ev_x([ko])_(ios|android|desktop)_(all|([a-z]+)_([a-z0-9]+))$/.exec(r.name);
+    if (!m || (f.device && m[2] !== f.device)) continue;
+    const cell = (o, key) => (o[key] = o[key] || { k: 0, o: 0 });
+    if (m[3] === 'all') cell(crash.dev, m[2])[m[1]] += r.n || 0;
+    else cell(crash.dims[m[4]] = crash.dims[m[4]] || {}, m[5])[m[1]] += r.n || 0;
+  }
+
   return { now: new Date(now).toISOString(), today: end, first, start: START, range: { from: f.from, to: f.to },
     filters: { country: f.country, device: f.device, lang: f.lang, source: f.source, tz: f.tz }, filtered: f.filtered, hasAv: av,
-    days, cuts, versions, ab, heat, wow };
+    days, cuts, versions, ab, heat, wow, crash };
 }
