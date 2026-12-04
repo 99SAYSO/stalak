@@ -50,6 +50,18 @@ SITEMAP_PAIRS += [('/fr/' + fr, '/' + en) for fr, en in FOOT.COMPARE]
 
 head = (src / 'head.html').read_text(encoding='utf-8')
 css = (src / 'style.css').read_text(encoding='utf-8') + '\n/* ---- theme ---- */\n' + (src / 'theme.css').read_text(encoding='utf-8') + '\n' + (src / 'pricing.css').read_text(encoding='utf-8')
+# (4/12, the 2 app pages near 400 KB) the 3 drawings of the mascot written in the style as text (about 42 KB) become files of
+# their own, /img/<name>.webp?v=<hash>: the browser loads them once and keeps them; the mascot itself is fetched early (preload)
+import base64 as _b64, hashlib as _hl
+IMG_PRELOAD, IMG_FILES = '', {}   # written into public/img after public/ is rebuilt (see « IMG_FILES » below)
+for _var, _name in (('--mascot', 'mascot'), ('--mascot-head', 'mascot-head'), ('--aa', 'aa')):
+    _m = re.search(re.escape(_var) + r':url\("data:image/webp;base64,([A-Za-z0-9+/=]+)"\)', css)
+    assert _m, _var
+    _bytes = _b64.b64decode(_m.group(1)); IMG_FILES[_name + '.webp'] = _bytes
+    _url = '/img/%s.webp?v=%s' % (_name, _hl.sha1(_bytes).hexdigest()[:8])
+    css = css[:_m.start()] + _var + ':url("' + _url + '")' + css[_m.end():]
+    if _name == 'mascot': IMG_PRELOAD = '<link rel="preload" as="image" type="image/webp" href="' + _url + '">\n'
+assert 'data:image/webp' not in css
 PRICING_CSS = (src / 'pricing.css').read_text(encoding='utf-8')   # plan cards: in the app's Stalak Pro page and in /pricing.css for /tarifs
 markup = (src / 'markup.html').read_text(encoding='utf-8')
 # Marketing & croissance : la petite vidéo du premier écran n'apparaît que si site_src/demo/edit.mp4 existe (un vrai montage Stalak,
@@ -65,6 +77,7 @@ head = re.sub(r'<link rel="icon" type="image/svg\+xml" href="data:[^"]*">',
               '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" type="image/svg+xml" href="/icons/icon.svg">\n<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">', head)
 head = re.sub(r'<link rel="preconnect" href="https://fonts.googleapis.com">\n?', '', head)
 head = re.sub(r'<link rel="stylesheet" href="https://fonts.googleapis.com[^"]*">', '<link rel="stylesheet" href="/fonts/fonts.css">', head)
+head = head.replace('<link rel="stylesheet" href="/fonts/fonts.css">', IMG_PRELOAD + '<link rel="stylesheet" href="/fonts/fonts.css">', 1)
 head = head.replace('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js', '/vendor/mp4-muxer.min.js')
 head = head.replace('https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js', '/vendor/mp4box.all.min.js')
 # App & montage (audit 6/11, n° 10): the two video libraries no longer hold up the first paint (« defer »: they run after the
@@ -461,6 +474,8 @@ def app_loader():
 
 if out.exists(): shutil.rmtree(out)
 shutil.copytree(extra, out)
+(out / 'img').mkdir(exist_ok=True)
+for _n, _b in IMG_FILES.items(): (out / 'img' / _n).write_bytes(_b)
 (out / 'pricing.css').write_text(phone_mq.rewrite(PRICING_CSS), encoding='utf-8')
 # the stylesheets of the static pages get a version in their address: a browser never keeps an old one
 import hashlib
