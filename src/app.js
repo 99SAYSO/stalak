@@ -1283,6 +1283,7 @@ const I18N_EN = /*@EN*/{
   "exp.retry": "The export didn’t work the first time: Stalak is making it again with safer settings…",
   "exp.retryBack": "The export stopped when you left Stalak. It starts again by itself as soon as you’re back here.",
   "exp.crashed": "Your last export stopped halfway (the browser closed the page: the device ran out of memory). The next one will be made lighter.",
+  "crash.t": "Your export stopped", "crash.p": "Your edit is kept on this phone. The next export will be lighter.", "crash.go": "Resume my edit", "crash.x": "Close",
   "exp.failMem": "This video is too heavy for this device’s memory. Pick a shorter part of the song, then try again.",
   "exps.stay": "Stay on Stalak until it’s done: the screen stays on.",
   "exps.eta": "About {s} s left",
@@ -2100,6 +2101,7 @@ const I18N_FR = /*@FR*/{
   "exp.retry": "L’export n’a pas marché du premier coup : Stalak le refait avec des réglages plus sûrs…",
   "exp.retryBack": "L’export s’est arrêté quand tu as quitté Stalak. Il repart tout seul dès que tu reviens ici.",
   "exp.crashed": "Ton dernier export s’est arrêté en route (le navigateur a fermé la page : l’appareil a manqué de mémoire). Le prochain sera fait plus léger.",
+  "crash.t": "Ton export s’est arrêté", "crash.p": "Ton montage est gardé sur ce téléphone. Le prochain export sera plus léger.", "crash.go": "Reprendre mon montage", "crash.x": "Fermer",
   "exp.failMem": "Cette vidéo est trop lourde pour la mémoire de cet appareil. Choisis un passage plus court du son, puis réessaie.",
   "exps.stay": "Reste sur Stalak jusqu’à la fin : l’écran reste allumé.",
   "exps.eta": "Encore environ {s} s",
@@ -8585,8 +8587,17 @@ function expX(){
   const x = S.expX || {}, p = S.expP || 0, sec = (performance.now() - (x.t0 || performance.now())) / 1000, d = S.segEnd - S.segStart, dm = navigator.deviceMemory;
   return { st: S.realtime ? 'realtime' : x.st || (p >= 0.92 ? 'assemble' : p > 0 ? 'frames' : 'prepare'), fmt: S.fmt, kind: S.packN > 1 ? 'pack' : 'one', path: x.path || 'none',
     dur: d < 15 ? 'd15' : d < 30 ? 'd30' : d < 60 ? 'd60' : 'dlong', took: sec < 10 ? 't10' : sec < 30 ? 't30' : sec < 60 ? 't60' : sec < 180 ? 't180' : 'tlong',
-    mem: !dm ? 'unk' : dm <= 1 ? 'm1' : dm <= 2 ? 'm2' : dm <= 4 ? 'm4' : 'm8' };
+    mem: !dm ? 'unk' : dm <= 1 ? 'm1' : dm <= 2 ? 'm2' : dm <= 4 ? 'm4' : 'm8', res: expRes(), takes: expTakes() };
 }
+/* (3/12 22 h, owner: measure the crashes) two more buckets, closed lists: the biggest take used in the edit, by its short side
+   (720p, 1080p, 4K), and how many takes the edit has (2 or less, 3, 4 and more). Nothing about the person or the video. */
+function expRes(){
+  const used = new Set(); S.cuts.forEach(c => { const t = c && c.take && baseOf(c.take); if (t && t.kind === 'video') used.add(t); });
+  if (!used.size) S.takes.forEach(t => { if (t.kind === 'video' && !t.broll) used.add(t); });
+  let m = 0; used.forEach(t => { const e = t.el, w = (e && e.videoWidth) || t.w || 0, h = (e && e.videoHeight) || t.h || 0; if (w && h) m = Math.max(m, Math.min(w, h)); });
+  return m > 1300 ? 'r4k' : m > 800 ? 'r1080' : 'r720';
+}
+function expTakes(){ const n = S.takes.filter(t => !t.broll && t.kind !== 'demo').length; return n >= 4 ? 'k4p' : n === 3 ? 'k3' : 'k2'; }
 /* an export under way is written down (on this device only) as it goes: if the browser closes the tab in the middle (a phone
    out of memory), the next visit finds it and counts it (« crash »); a page closed by the person counts as « closed ».
    After such a crash the next export is made with the lighter settings (S.lightNext). */
@@ -8596,7 +8607,7 @@ function expRunClear(){ S.expMarked = null; try { localStorage.removeItem(EXP_RU
 addEventListener('pagehide', () => { if (!S.exporting || S.cancel) return; acctEvent('export_fail', { cat: 'closed', x: expX() }); expRunClear(); });
 // an export that failed is made again once by itself: for these reasons (a cancel or a browser that cannot export are not)
 function expRetryable(cat, e){ return ['hidden', 'decoder', 'encoder', 'memory', 'other'].includes(cat) && !String(e && e.message || '').includes(_t('exp.nosupport')); }
-function beginExport(again){ clearTimeout(ppTimer); ppTimer = 0; ppClose(); if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel' }); stepEv('step_export_start'); } S.expP = 0; S.expX = { t0: performance.now(), st: 'start', path: null }; expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
+function beginExport(again){ clearTimeout(ppTimer); ppTimer = 0; ppClose(); crashWas = false; crashBarUi(); S.expP = 0; S.expX = { t0: performance.now(), st: 'start', path: null }; if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_start'); } expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
   resultPark();
   S.takes.forEach(t => { if (t.orig && !t.orig.parentNode) $('#vpool').append(t.orig); }); S.cancel = false; setBusy(true); progress(0); $('#cancelBtn').hidden = false; $('#result').hidden = true; }
 /* the video already made, during a new export: stopped and let go of (a video playing behind kept its sound going, and on
@@ -8858,7 +8869,7 @@ async function exportOne(again){
     lastName = 'stalak-' + (isClip() ? 'clip-' : '') + 'v' + S.version + '-' + S.fmt + '.' + ext;
     const rv = $('#resultVideo'); rv.src = URL.createObjectURL(lastBlob); rv.hidden = false;
     $('#result').hidden = false; postShow(); setT('#saveNote', ext === 'mp4' ? (isClip() ? 'save.mp4clip' : 'save.mp4reel') : 'save.webm');
-    say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel' }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again });
+    say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again });
     wmUI();
     // (the example's videos do not count: the offer is for the first video of the person's own)
     if (!S.lastDemo){ try { localStorage.setItem('stalak:snips', '1'); } catch(e){} S.okCount = (S.okCount || 0) + 1; if (S.okCount === 1) S.okFirst = lastBlob; } proOfferUi();
@@ -8946,7 +8957,7 @@ async function exportPackRun(){
     diag('pack : ' + N + ' vidéos en ' + ((performance.now() - T0) / 1000).toFixed(1) + ' s');
     if (S.expX) S.expX.st = 'file'; lastBlob = makeZip(files); lastName = 'pack-' + N + '-videos.zip'; resultDone();
     { const rv = $('#resultVideo'); rv.removeAttribute('src'); rv.hidden = true; } $('#result').hidden = false; postShow(); setT('#saveNote', 'pack.zip', { n: N, mb: (lastBlob.size/1048576).toFixed(0) });
-    say('pack.ready', { n: N }); acctEvent('export_ok', { cat: 'reel' }); stepEv('step_export_ok'); made = true; badgeClaim();
+    say('pack.ready', { n: N }); acctEvent('export_ok', { cat: 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_ok'); made = true; badgeClaim();
   } catch(e){ diag('pack : ' + (e && e.message || e)); resultBack(); acctEvent('export_fail', { cat: expFailCat(e), x: expX() }); expFailSay(e, 'pack.cancelled', 'pack.fail'); }
   renderTimeline(); endExport(made);
 }
@@ -10268,11 +10279,35 @@ setRes(PREV); renderTakes(); drawEmpty(); updateNav(); go(1);
   sync(); try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', sync); } catch(e){} } }
 // (7/11) an export that never ended at the last visit (the browser closed the tab: usually out of memory on a phone): counted
 // once, said, and the next export is made lighter (kept for this device until it is done)
+/* (3/12 22 h, owner) after such a crash, a banner at the top: « Reprendre mon montage ». The edit is already kept on this phone
+   (LP, « Reprendre ton snippet ? »); the banner says what happened and takes back to it in one tap. Shown once the kept edit is
+   found (or already back on screen), gone after a tap, ✕, or a new export. The export itself is not touched (Chef: a week of
+   figures first). */
+let crashWas = false;
+function crashBarUi(){
+  let b = $('#crashBar');
+  const can = crashWas && !S.exporting && ((LP.offered && !LP.applying) || (S.song && S.takes.length > 0));
+  if (!can){ if (b) b.hidden = true; return; }
+  if (!b){
+    b = document.createElement('div'); b.id = 'crashBar'; b.className = 'crashbar'; b.setAttribute('role', 'status');
+    b.innerHTML = '<span class="cb-ic" aria-hidden="true"></span><div class="cb-tx"><b></b><span></span></div><button type="button" class="cb-go"></button><button type="button" class="cb-x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    document.body.append(b);
+    b.querySelector('.cb-x').onclick = () => { crashWas = false; crashBarUi(); };
+    b.querySelector('.cb-go').onclick = async () => {
+      if (S.exporting || askDone) return; crashWas = false; crashBarUi();
+      if (LP.offered) await lpResume();
+      else if (S.song && S.takes.length){ const st = canGo(4) ? 4 : S.step; if (S.step !== st) go(st); }
+    };
+  }
+  b.querySelector('b').textContent = _t('crash.t'); b.querySelector('.cb-tx span').textContent = _t('crash.p');
+  b.querySelector('.cb-go').textContent = _t('crash.go'); b.querySelector('.cb-x').setAttribute('aria-label', _t('crash.x'));
+  b.hidden = false;
+}
 { let run = null; try { run = JSON.parse(localStorage.getItem(EXP_RUN) || 'null'); localStorage.removeItem(EXP_RUN); if (localStorage.getItem('stalak:expLight')) S.lightNext = 'crash'; } catch(e){}
   // (sent once the whole app has started: acctEvent reads names set further down)
   if (run && typeof run === 'object' && ANDROID_DEV && !run.left){ if (run.path === 'wc' || run.path === 'wr') wcBadSet(true); else if (run.path === 'rt') wcBadSet(false); }
-  if (run && typeof run === 'object'){ const { left, ...x } = run; setTimeout(() => acctEvent('export_fail', { cat: 'crash', x }), 0); S.lightNext = 'crash'; try { localStorage.setItem('stalak:expLight', '1'); } catch(e){}
-    diag('export précédent jamais fini (onglet fermé par le navigateur' + (left ? ', après avoir quitté Stalak' : '') + ') : le prochain sera plus léger'); setTimeout(() => say('exp.crashed'), 800); } }
+  if (run && typeof run === 'object'){ crashWas = true; const { left, ...x } = run; setTimeout(() => acctEvent('export_fail', { cat: 'crash', x }), 0); S.lightNext = 'crash'; try { localStorage.setItem('stalak:expLight', '1'); } catch(e){}
+    diag('export précédent jamais fini (onglet fermé par le navigateur' + (left ? ', après avoir quitté Stalak' : '') + ') : le prochain sera plus léger'); setTimeout(() => say('exp.crashed'), 800); setTimeout(crashBarUi, 900); } }
 { let t = null; try { t = sessionStorage.getItem('stalak:trySong'); sessionStorage.removeItem('stalak:trySong'); } catch(e){}
   if (t){ const d = [$('#songDrop'), $('#mhNew'), $('#heroSong')].find(e => e && e.getClientRects().length) || $('#songDrop'); /* (refonte mobile) on a phone the import square is not on the home screen: its main button is put forward */ d.classList.add('try'); try { d.scrollIntoView({ block: 'center' }); (d.id === 'songDrop' ? $('#songFile') : d).focus({ preventScroll: true }); } catch(e){} say('dv.tryNow'); setTimeout(() => d.classList.remove('try'), 6000); } }
 if (store.get('stalak:kind') === 'clip' && !window.StalakAccount && !guideOn()) setKind('clip', true); else kindUI();
@@ -12681,7 +12716,7 @@ async function lpOffer(){
   // « Non merci » (23/11, the owner: it came back at every visit): this project is not offered again; a new one will be
   let no; try { no = await lpGet('kv', 'declined'); } catch(e){}
   if (no && no === last.at) return;
-  LP.offered = last; lpOfferUi(); if (typeof hb2Ui === 'function') hb2Ui();
+  LP.offered = last; lpOfferUi(); if (typeof hb2Ui === 'function') hb2Ui(); crashBarUi();
   // (26/11, Clarity: a visitor left the edit for a page of the site, came back with « back » and started all over again) the
   // browser came back to this page with « back » and had to load it again (the Google app, many in-app browsers): the edit
   // that was on screen when he left this tab comes back by itself, without asking. A reload still asks (decided 30/10).
@@ -12717,7 +12752,7 @@ async function lpResume(){
     const gated = await clApply(last.state, files);
     // back at the step where the person was (26/11): the song, the takes or the edit
     { const st = [1, 2, 3, 4].includes(last.step) ? last.step : 4; if (S.step !== st && canGo(st)) go(st); else if (!S.cuts.length && S.step === 4) go(S.takes.length ? 2 : 1); }
-    LP.offered = null; $('#lpOffer').hidden = true; hb2Ui();
+    LP.offered = null; $('#lpOffer').hidden = true; hb2Ui(); crashWas = false; crashBarUi();
     LP.quick = lpQuick(); LP.saved = asSig((await clCollect(lpFp)).state) + '|' + S.step;
     say(gated ? 'cl.clipNoPro' : 'lp.done', { name: last.name });
     diag('projet dans le téléphone : repris (' + last.files.length + ' fichier(s))');
