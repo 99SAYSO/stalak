@@ -16,7 +16,7 @@ export const PAY_ERRORS = ['authentication_failed', 'blocked_by_policy', 'blocke
 function kindOfPrice(env, id) {
   if (!id) return 'unknown';
   if (id === env.PADDLE_PRICE_PRO_OFFER1) return 'offer1';
-  if (id === env.PADDLE_PRICE_PRO_MONTH_TRIAL || id === env.PADDLE_PRICE_PRO_YEAR_TRIAL || id === env.PADDLE_PRICE_CREATOR_MONTH_TRIAL) return 'trial';
+  if (id === env.PADDLE_PRICE_PRO_MONTH_TRIAL || id === env.PADDLE_PRICE_PRO_YEAR_TRIAL || id === env.PADDLE_PRICE_CREATOR_MONTH_TRIAL || id === env.PADDLE_PRICE_CREATOR_YEAR_TRIAL) return 'trial';
   return 'normal';
 }
 // one transaction → its anonymous row

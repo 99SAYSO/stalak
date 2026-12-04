@@ -2,6 +2,7 @@
 //   - 7 days, card asked at the start by Paddle, Stalak Pro (monthly and yearly);
 //   - 4/12 (owner's decision, 2 h 40; replaces « Creator Plus paid from day 1 » of 23/11): Creator Plus monthly too, same rules,
 //     a Paddle price of its own (PADDLE_PRICE_CREATOR_MONTH_TRIAL); one trial per person, of either plan;
+//   - 4/12 5 h 30 (owner's decision): Creator Plus yearly too (PADDLE_PRICE_CREATOR_YEAR_TRIAL), same rules;
 //   - two Paddle prices of their own, with a 7-day trial (PADDLE_PRICE_PRO_MONTH_TRIAL / _YEAR_TRIAL in wrangler.toml):
 //     the page opens the checkout with them only when the account has the right to a trial (entitlements.trialEligible);
 //   - once per person: an account that already had a subscription or a trial has no right to it. The server checks it
@@ -29,13 +30,13 @@ const REMIND_SLACK_MS = 3 * 3600e3;                       // the daily tasks run
 
 // the two trial prices (public ids, not secrets)
 export const trialPrices = (env) => ({ month: env.PADDLE_PRICE_PRO_MONTH_TRIAL || null, year: env.PADDLE_PRICE_PRO_YEAR_TRIAL || null });
-// 4/12: Creator Plus, monthly only
-export const creatorTrialPrices = (env) => ({ month: env.PADDLE_PRICE_CREATOR_MONTH_TRIAL || null });
+// 4/12: Creator Plus, monthly and (4/12 5 h 30) yearly
+export const creatorTrialPrices = (env) => ({ month: env.PADDLE_PRICE_CREATOR_MONTH_TRIAL || null, year: env.PADDLE_PRICE_CREATOR_YEAR_TRIAL || null });
 // the plans that have a free trial now (pro, creator), for the page
-export const trialPlans = (env) => [trialPrices(env).month || trialPrices(env).year ? 'pro' : null, creatorTrialPrices(env).month ? 'creator' : null].filter(Boolean);
-export const isTrialPrice = (env, id) => !!id && (id === env.PADDLE_PRICE_PRO_MONTH_TRIAL || id === env.PADDLE_PRICE_PRO_YEAR_TRIAL || id === env.PADDLE_PRICE_CREATOR_MONTH_TRIAL || id === env.PADDLE_PRICE_PRO_OFFER1);
+export const trialPlans = (env) => [trialPrices(env).month || trialPrices(env).year ? 'pro' : null, creatorTrialPrices(env).month || creatorTrialPrices(env).year ? 'creator' : null].filter(Boolean);
+export const isTrialPrice = (env, id) => !!id && (id === env.PADDLE_PRICE_PRO_MONTH_TRIAL || id === env.PADDLE_PRICE_PRO_YEAR_TRIAL || id === env.PADDLE_PRICE_CREATOR_MONTH_TRIAL || id === env.PADDLE_PRICE_CREATOR_YEAR_TRIAL || id === env.PADDLE_PRICE_PRO_OFFER1);
 // the plan of a trial price (for the e-mails and the cancel page)
-export const trialPlanOf = (env, id) => (id && id === env.PADDLE_PRICE_CREATOR_MONTH_TRIAL ? 'creator' : 'pro');
+export const trialPlanOf = (env, id) => (id && (id === env.PADDLE_PRICE_CREATOR_MONTH_TRIAL || id === env.PADDLE_PRICE_CREATOR_YEAR_TRIAL) ? 'creator' : 'pro');
 const NAME = { pro: ['Stalak Pro', 'Pro'], creator: ['Stalak Creator Plus', 'Creator Plus'] };
 // 23/11 (evening), the 1 € offer (only on the end screen of an export with the watermark): a Paddle price of its own, Stalak Pro
 // monthly with a PAID trial of 7 days (trial_period.unit_price = 1 €). Same rules as the free trial: once per person (one trial

@@ -205,7 +205,7 @@ test('config exposes only public settings; sign-in providers only when configure
   assert.equal(r.status, 200);
   assert.deepEqual(r.data.paddle, { environment: 'sandbox', clientToken: 'test_clienttoken', prices: {
     pro: { month: 'pri_pro_m', year: 'pri_pro_y' }, creator: { month: 'pri_creator_m', year: 'pri_creator_y' },
-    month: 'pri_pro_m', year: 'pri_pro_y', proTrial: { month: 'pri_pro_m_trial', year: 'pri_pro_y_trial' }, creatorTrial: { month: null }, proOffer1: 'pri_pro_offer1' }, trialDays: 7 });
+    month: 'pri_pro_m', year: 'pri_pro_y', proTrial: { month: 'pri_pro_m_trial', year: 'pri_pro_y_trial' }, creatorTrial: { month: null, year: null }, proOffer1: 'pri_pro_offer1' }, trialDays: 7 });
   assert.deepEqual(Object.keys(r.data.plans), ['pro', 'creator']);
   assert.deepEqual(r.data.plans.pro.month, { amount: '7.99', currency: 'USD' });
   assert.deepEqual(r.data.plans.creator.year, { amount: '99.99', currency: 'USD' });
@@ -6008,10 +6008,10 @@ test('essai Creator Plus 4/12: 7 free days of Creator Plus monthly, same rules a
   try {
     // without its price: nothing changes (plans: ['pro'])
     assert.deepEqual((await call(makeEnv(), 'GET', '/api/config')).data.trial, { days: 7, plans: ['pro'] });
-    const env = makeEnv({ ...TM_ENV, PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_cr_m_trial' });
+    const env = makeEnv({ ...TM_ENV, PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_cr_m_trial', PADDLE_PRICE_CREATOR_YEAR_TRIAL: 'pri_cr_y_trial' });
     let r = await call(env, 'GET', '/api/config');
     assert.deepEqual(r.data.trial, { days: 7, plans: ['pro', 'creator'] });
-    assert.deepEqual(r.data.paddle.prices.creatorTrial, { month: 'pri_cr_m_trial' });
+    assert.deepEqual(r.data.paddle.prices.creatorTrial, { month: 'pri_cr_m_trial', year: 'pri_cr_y_trial' });
     // only Creator's trial set: the trial is still offered
     assert.deepEqual((await call(makeEnv({ PADDLE_PRICE_PRO_MONTH_TRIAL: '', PADDLE_PRICE_PRO_YEAR_TRIAL: '', PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_cr_m_trial' }), 'GET', '/api/config')).data.trial, { days: 7, plans: ['creator'] });
     const a = await login(env, 'crtrial@example.com', 'fr'), from = outbound.length;
@@ -6077,6 +6077,34 @@ test('accueil 3/12: /api/me stats.videosWeek = the videos exported by the accoun
   const r = await call(env, 'POST', '/api/event', { cookie: a.cookie, body: { name: 'export_ok' } }); assert.equal(r.status, 200);
   assert.equal((await me(env, a)).stats.videosWeek, 6);
   assert.equal((await call(env, 'GET', '/api/me')).data.stats.videosWeek, undefined);   // signed out: not given
+});
+
+test('essai Creator Plus annuel 4/12: 7 free days of Creator Plus yearly, same rules (one trial per person, any plan), its e-mail in yearly words', async () => {
+  const calls = []; extraFetch = paddleFake(calls, { amount: '9999', currency: 'USD' });
+  try {
+    // only the yearly trial price set: the trial is offered for Creator Plus
+    let r = await call(makeEnv({ PADDLE_PRICE_PRO_MONTH_TRIAL: '', PADDLE_PRICE_PRO_YEAR_TRIAL: '', PADDLE_PRICE_CREATOR_YEAR_TRIAL: 'pri_cr_y_trial' }), 'GET', '/api/config');
+    assert.deepEqual(r.data.trial, { days: 7, plans: ['creator'] }); assert.deepEqual(r.data.paddle.prices.creatorTrial, { month: null, year: 'pri_cr_y_trial' });
+    const env = makeEnv({ ...TM_ENV, PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_cr_m_trial', PADDLE_PRICE_CREATOR_YEAR_TRIAL: 'pri_cr_y_trial' });
+    const a = await login(env, 'cryear@example.com', 'en'), from = outbound.length;
+    const end = new Date(Date.now() + 7 * 864e5).toISOString();
+    const ts = trialSub(a.user.id, { items: [{ status: 'trialing', quantity: 1, price: { id: 'pri_cr_y_trial', product_id: 'pro_creator', billing_cycle: { interval: 'year', frequency: 1 } },
+      trial_dates: { starts_at: new Date().toISOString(), ends_at: end } }] });
+    r = await webhook(env, subEvent('subscription.created', ts)); await tick();
+    assert.equal(r.data.trial, 'started');
+    const d = await me(env, a);
+    assert.equal(d.entitlements.plan, 'creator'); assert.equal(d.subscription.status, 'trialing'); assert.equal(d.subscription.interval, 'year'); assert.equal(d.entitlements.trialEligible, false);
+    const m = mailsTo(a.user.email, from);
+    assert.equal(m.length, 1); assert.equal(m[0].body.subject, 'Your Stalak Creator Plus trial is on');
+    assert.match(m[0].body.text, /then \$99\.99 a year until you cancel/); assert.match(m[0].body.text, /For 7 days, you have all of Stalak Creator Plus/);
+    // one trial per person, any plan: a monthly Creator trial or a Pro trial after it is refused and stopped
+    for (const s of [trialSub(a.user.id), trialSub(a.user.id, { items: [{ status: 'trialing', quantity: 1, price: { id: 'pri_cr_m_trial', product_id: 'pro_creator', billing_cycle: { interval: 'month', frequency: 1 } } }] })]) {
+      r = await webhook(env, subEvent('subscription.created', s));
+      assert.equal(r.data.trial, 'refused'); assert.ok(calls.some((c) => c[0] === 'cancel' && c[1] === s.id));
+    }
+    const { trialMailPreview } = await import('../../functions/_lib/trialmail.js');
+    assert.match((await trialMailPreview(env, 'welcome-creator-year', 'fr')).text, /puis \$99\.99 par an jusqu’à ce que tu arrêtes/);
+  } finally { extraFetch = null; }
 });
 
 // ---- runner --------------------------------------------------------------------------
