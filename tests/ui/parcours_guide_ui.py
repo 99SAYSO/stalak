@@ -229,7 +229,16 @@ def main():
             check('12. un petit lien « Just remove the logo — Pro » en bas, pas de « Maybe later »', txt(pg, '#proPop .pp-also') == 'Just remove the logo — Pro' and lk[1] > go[1] + go[3] - 2 and lk[3] < go[3] and not vis(pg, '#proPopLater'), (lk, go))
             # the 7-day trial, said only when the server gives it to Creator Plus and this account may have it
             ev(pg, "ppClose(), plCfg = Object.assign({}, plCfg || {}, { trial: { days: 7, plans: ['pro', 'creator'] } }), ACCT.state.entitlements = Object.assign({}, ACCT.state.entitlements || {}, { trialEligible: true }), ppOpen()"); pg.wait_for_timeout(800)
-            check('12. avec l’essai côté serveur : « Try Creator Plus free for 7 days », puis le prix au mois', txt(pg, '#proPopGo') == 'Try Creator Plus free for 7 days' and '7 days free, then ' + cp + '/month' in (txt(pg, '#ppBill') or ''), (txt(pg, '#proPopGo'), txt(pg, '#ppBill')))
+            check('12. avec l’essai côté serveur : « Try Creator Plus free for 7 days » (la ligne légale dit la suite)', txt(pg, '#proPopGo') == 'Try Creator Plus free for 7 days' and not vis(pg, '#ppBill'), (txt(pg, '#proPopGo'), txt(pg, '#ppBill')))
+            lgt = 'Card required. Then ' + cp + '/month plus tax, unless you cancel before the 7 days end. Cancel anytime online in your account. One trial per person.'
+            lg, gb = rect(pg, '#ppLegal'), rect(pg, '#proPopGo')
+            check('12. la ligne légale de l’essai, lisible, juste avant le bouton', vis(pg, '#ppLegal') and txt(pg, '#ppLegal') == lgt and lg[1] + lg[3] <= gb[1] + 1 and pg.evaluate("() => parseFloat(getComputedStyle(document.querySelector('#ppLegal')).fontSize)") >= 13, (txt(pg, '#ppLegal'), lg, gb))
+            w = whole(pg, ['#ppLegal', '#proPopGo', '#ppBill'])
+            check('12. rien n’est coupé dans l’offre avec l’essai', w == [], w)
+            ev(pg, "ppClose(), ACCT.state.entitlements = Object.assign({}, ACCT.state.entitlements || {}, { trialEligible: false }), ppOpen()"); pg.wait_for_timeout(800)
+            check('12. déjà eu un essai : ni essai ni ligne légale, le prix au mois', not vis(pg, '#ppLegal') and txt(pg, '#proPopGo') == 'Get Creator Plus' and vis(pg, '#ppBill') and 'monthly' in (txt(pg, '#ppBill') or ''), (txt(pg, '#proPopGo'), vis(pg, '#ppLegal')))
+            ev(pg, "ppClose(), plCfg = Object.assign({}, plCfg, { trial: { days: 7, plans: ['pro'] } }), ACCT.state.entitlements.trialEligible = true, ppOpen()"); pg.wait_for_timeout(800)
+            check('12. essai réservé à Pro côté serveur : rien n’est annoncé sur Creator Plus', not vis(pg, '#ppLegal') and txt(pg, '#proPopGo') == 'Get Creator Plus', txt(pg, '#proPopGo'))
             pg.locator('#proPop .pp-also').tap(force=True); pg.wait_for_timeout(1200)
             check('12. le lien ouvre les formules', not vis(pg, '#proPop') and pg.evaluate('() => StalakM.view()') == 'pro', pg.evaluate('() => StalakM.view()'))
             ctx.close()

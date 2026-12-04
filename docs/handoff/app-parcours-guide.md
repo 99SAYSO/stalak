@@ -1,4 +1,4 @@
-Statut : EN COURS (version 2 déposée dans la salle de visionnage le 4/12 à 2 h 40 ; en attente du retour du propriétaire : ne pas intégrer avant)
+Statut : EN COURS (version 2 dans la salle de visionnage, le propriétaire doit encore la regarder : ne pas intégrer avant son retour)
 
 # Parcours guidé sur téléphone (App & montage, 4/12 0 h 40)
 
@@ -30,6 +30,11 @@ Vidéo du vrai parcours dans l'app (iPhone, anglais, 63 s) : `docs/audit/maquett
 - **Chaque étape s'ouvre en haut**, l'outil principal et la mascotte visibles sans défiler.
 - **Carte « Nouveau montage »** redessinée (bleu profond, glace, mascotte, bouton jaune « Créer ma vidéo »).
 - **Offre** : Creator Plus **au mois en premier**. **Essai gratuit de 7 jours demandé par le propriétaire** : l'app l'annonce (« Essayer Creator Plus 7 jours gratuits », « 7 jours gratuits, puis X/mois ») seulement si `/api/config` donne `trial.plans` avec `creator` et que le compte y a droit. Aujourd'hui l'essai est réservé à Pro (sa décision du 23/11 : « Creator Plus payant dès le 1er jour ») : **c'est une décision à faire confirmer et un travail pour Comptes** (config, Paddle, `trialEligible`).
+## Décisions du propriétaire (4/12, 2 h 40)
+1. **Essai de 7 jours sur Creator Plus au mois : oui.** L'offre affiche « Try Creator Plus free for 7 days » dès que le serveur l'accorde (Comptes s'en occupe : `trial.plans` avec `creator` dans `/api/config`, et `trialEligible`). Juste avant le bouton, la ligne légale lisible (modèle Juridique du 2/12) : « Card required. Then $14.99/month plus tax, unless you cancel before the 7 days end. Cancel anytime online in your account. One trial per person. » (en français : « Carte bancaire demandée. Ensuite 14,99 $/mois TTC, sauf si tu annules avant la fin des 7 jours. Annulable à tout moment en ligne dans ton compte. Un seul essai par personne. »). Le prix vient de la config, pas écrit en dur. Ni essai ni ligne légale pour un compte qui a déjà eu un essai (`trialEligible` faux) : il voit le prix au mois et « Get Creator Plus ». Avec l'essai, la ligne sous le prix disparaît (la ligne légale dit la suite). L'essai Pro ne réécrit plus le bouton de cette fenêtre. Bouton français raccourci : « Essayer 7 jours gratuits » (la phrase entière débordait).
+2. **Réglage fin (début, durée, rythme TAP) : plus nulle part sur téléphone**, il reste sur ordinateur.
+3. Branche gardée « en cours » jusqu'au retour du propriétaire sur la vidéo v2.
+
 - Le style du parcours guidé est maintenant dans `src/app.js` (`GUIDE_CSS`) et plus dans les pages : `index.html` 393 Ko, `fr/index.html` 395 Ko.
 
 ## Fichiers
@@ -42,7 +47,7 @@ Vidéo du vrai parcours dans l'app (iPhone, anglais, 63 s) : `docs/audit/maquett
 Le parcours guidé reste éteint sous test (comme M3, M4…) sauf avec `window.__stalakGuideOn = 1` ; `window.__stalakNudgeMs` raccourcit l'attente de la relance. L'étape 1 (cadre, 3 boutons), elle, vaut pour tout téléphone avec le nouvel éditeur.
 
 ## Tests
-- Nouveau : `tests/ui/parcours_guide_ui.py <public>` : 59/59 (version 2) (iPhone 12, anglais ; fabrique lui-même un son avec refrain et un son sans).
+- Nouveau : `tests/ui/parcours_guide_ui.py <public>` : 63/63 (version 2 + ligne légale de l'essai) ; `fenetre_pro_ui` 84/84 et `essai_pro_ui` 205/205 relancés (iPhone 12, anglais ; fabrique lui-même un son avec refrain et un son sans).
 - Mis à jour : `refonte_mobile3_ui` (la carte du son : cadre, plus de « Écouter » ni TikTok / Clip) : 93/93.
 - Relancés, inchangés : `refonte_mobile_ui` 102/102, `refonte_mobile2_ui` 65/65, `refonte_mobile4_ui` 81/81, `accueil_ab_ui` 23/23, `accueil_a_ui` 77/77, `apercu_prises_ui` 17/17, `paysage_telephone_ui` 14/14, `ou_est_ton_son_ui` 23/23, `prises_objectif_ui` 20/20, `retours_26_11_ui` 29/29, `fenetre_pro_ui` 84/84, `export_direct_ui` 14/14, `exports_rates_ui` 80/80, `reglages_accueil_ui` 20/20, `fin_export_belle_ui` 49/49 (sur un serveur de test neuf).
 - Non relancé en entier : `activation_rapide_ui` (demande un son en variable `SONG`).

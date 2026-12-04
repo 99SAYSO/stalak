@@ -18,7 +18,7 @@ html.gd .gd-pulse{animation:gdPulse 1.5s ease-in-out infinite}
 @keyframes gdPop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.04);opacity:1}100%{transform:none}}
 .gd-say{position:relative;box-sizing:border-box;border:3.5px solid var(--ink);border-radius:26px;background:#bfe3ff;color:var(--ink);box-shadow:0 5px 0 var(--ink);font:400 16.5px/1.2 var(--display);text-align:left}
 .gd-m{flex:none;display:block;width:60px;aspect-ratio:118/142;background:var(--mascot) center bottom/contain no-repeat;transform-origin:50% 90%;animation:gdFly .75s cubic-bezier(.215,.61,.355,1) both,gdLive 4.6s ease-in-out .75s infinite}
-.propop.pp-gd .pp-later,.propop.pp-gd .tr-terms{display:none !important}.propop.pp-gd .pp-f figcaption{white-space:normal;flex-wrap:wrap;gap:2px 5px;font-size:11.5px;line-height:1.2}.propop.pp-gd .pp-also{margin-top:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.propop.pp-gd .pp-later,.propop.pp-gd .tr-terms{display:none !important}.propop.pp-gd .pp-f figcaption{white-space:normal;flex-wrap:wrap;gap:2px 5px;font-size:11.5px;line-height:1.2}.propop.pp-gd .pp-legal{margin:2px 0 12px;font:500 13px/1.4 var(--body);color:#3d4a63;text-align:left}.propop.pp-gd .pp-also{margin-top:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){ html.gd .gd-pulse,.gd-m,html.gd-h1 .gd-bub > span,html.gd-h1 .hero-go .hero-song,html.gd.msigned .mh-new .mh-go{animation:none !important} }
 @media ${PHONE_MQ}{
 html.gd:not(.medit) #heroDemo,html.gd:not(.medit) #mhEx{display:none !important}
@@ -1129,7 +1129,7 @@ const I18N_EN = /*@EN*/{
   "hero.vids": "{n} videos made",
   "hero.s": "Film a few takes of your song. Stalak cuts them on the beat, lips in sync: your snippet is ready to post tonight.",
   "hero.v": "Example: a video Stalak edited from three takes",
-  "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.goT": "Try Creator Plus free for {n} days", "gd.pp.billM": "Billed monthly · cancel anytime", "gd.pp.billT": "{n} days free, then {m}/month · cancel anytime before", "gd.pp.pro": "Just remove the logo — Pro",
+  "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.goT": "Try Creator Plus free for {n} days", "gd.pp.legal": "Card required. Then {m}/month plus tax, unless you cancel before the {n} days end. Cancel anytime online in your account. One trial per person.", "gd.pp.billM": "Billed monthly · cancel anytime", "gd.pp.billT": "{n} days free, then {m}/month · cancel anytime before", "gd.pp.pro": "Just remove the logo — Pro",
   "hero.make": "Make my video", "gd.home": "Tap here, pick your song", "gd.newP": "Your song + 2 takes → a TikTok",
   "hb.bub": "Tap here to make your first snippet!", "hb.tag": "From 3 takes",
   "hero.clip": "<b>Music video mode</b>: your whole song in 16:9, for subscribers",
@@ -2110,7 +2110,7 @@ const I18N_FR = /*@FR*/{
   "exp.mem0": "Cette vidéo est trop longue pour la mémoire de cet appareil : la page risquerait de se fermer en route. Exporte-la sur un ordinateur.",
   "exp.fab": "Exporter",
   "ws.n": " · {a} sur {b}",
-  "gd.pp.t": "10 montages différents de ce son pour la semaine", "gd.pp.s": "Les mêmes prises, 10 nouvelles coupes à poster. Et plus de logo Stalak sur tes vidéos.", "gd.pp.go": "Passer à Creator Plus", "gd.pp.goT": "Essayer Creator Plus {n} jours gratuits", "gd.pp.billM": "Facturé chaque mois · annulable à tout moment", "gd.pp.billT": "{n} jours gratuits, puis {m}/mois · annulable avant la fin", "gd.pp.pro": "Juste enlever le logo — Pro",
+  "gd.pp.t": "10 montages différents de ce son pour la semaine", "gd.pp.s": "Les mêmes prises, 10 nouvelles coupes à poster. Et plus de logo Stalak sur tes vidéos.", "gd.pp.go": "Passer à Creator Plus", "gd.pp.goT": "Essayer {n} jours gratuits", "gd.pp.legal": "Carte bancaire demandée. Ensuite {m}/mois TTC, sauf si tu annules avant la fin des {n} jours. Annulable à tout moment en ligne dans ton compte. Un seul essai par personne.", "gd.pp.billM": "Facturé chaque mois · annulable à tout moment", "gd.pp.billT": "{n} jours gratuits, puis {m}/mois · annulable avant la fin", "gd.pp.pro": "Juste enlever le logo — Pro",
   "hero.make": "Créer ma vidéo", "gd.home": "Touche ici, choisis ton son", "gd.newP": "Ton son + 2 prises → un TikTok",
   "hb.bub": "Appuie ici pour créer ton premier snippet !", "hb.tag": "Fait avec 3 prises",
   "hero.note": "{n}/5",
@@ -9236,7 +9236,14 @@ function ppOpen(){
     // (4/12, owner) the monthly price first; the free trial only when the server gives one to Creator Plus (config.trial.plans)
     const td = trialDaysOf('creator'), tr = td > 0 && trialOn();
     $('#ppAmt').textContent = plMoney(c.m, c.cur); $('#ppWas').hidden = true; $('#ppMonths').hidden = true;
-    setT('#ppBill', tr ? 'gd.pp.billT' : 'gd.pp.billM', { n: td, m: plMoney(c.m, c.cur) }); setT('#proPopGo', tr ? 'gd.pp.goT' : 'gd.pp.go', { n: td }); }
+    setT('#ppBill', tr ? 'gd.pp.billT' : 'gd.pp.billM', { n: td, m: plMoney(c.m, c.cur) }); setT('#proPopGo', tr ? 'gd.pp.goT' : 'gd.pp.go', { n: td });
+    // (4/12, owner) the legal line of the trial (model: Juridique, 2/12), just above the button, readable; never to someone who
+    // already had a trial (trialOn() is false for them: entitlements.trialEligible)
+    let lg = $('#ppLegal'); if (!lg){ lg = document.createElement('p'); lg.id = 'ppLegal'; lg.className = 'pp-legal'; $('#proPopGo').before(lg); }
+    lg.hidden = !tr; if (tr) setT(lg, 'gd.pp.legal', { n: td, m: plMoney(c.m, c.cur) });
+    $('#ppBill').hidden = tr;   // with the trial, the legal line says the price and the end of the trial: no second line under the price
+  }
+  else { const lg = $('#ppLegal'); if (lg) lg.hidden = true; }
   store.set(PP_KEY, Date.now());
   ppBack = document.activeElement;
   const box = $('#proPop'); box.hidden = false; box.classList.remove('pp-in'); void box.offsetWidth; box.classList.add('pp-in');
@@ -11349,11 +11356,13 @@ function trialUi(){
     if (p.textContent !== txt) p.textContent = txt;
   });
   const go = k => on ? _t('tr.go', { n: days }) : _t(k);
-  [['#proPopGo', 'pp.go'], ['#faPro', 'fa.pro'], ['#caPro', 'fa.pro']].forEach(([s, k]) => { const b = $(s); if (b && b.textContent !== go(k)) b.textContent = go(k); });
+  // (4/12) the guided Creator Plus window keeps its own button and price line (its trial is Creator Plus's, set in ppOpen)
+  const gdpp = !!$('#proPop.pp-gd');
+  [...(gdpp ? [] : [['#proPopGo', 'pp.go']]), ['#faPro', 'fa.pro'], ['#caPro', 'fa.pro']].forEach(([s, k]) => { const b = $(s); if (b && b.textContent !== go(k)) b.textContent = go(k); });
   const cg = $('#dvCmpGo span[data-i18n="cmp.go"]'); if (cg){ const t = on ? _t('tr.go', { n: days }) : _t('cmp.go'); if (cg.textContent !== t) cg.textContent = t; }
   const tag = $('#dvCmpGo .cmp-tag'); if (tag) tag.hidden = on;
   // the Pro window: the trial's lines under the button say the yearly amount and « annulable », so its own line goes
-  const pb = $('#ppBill'); if (pb) pb.hidden = on;
+  const pb = $('#ppBill'); if (pb && !gdpp) pb.hidden = on;
   // the end screen: the trial's lines in place of « Pro dès … » under the Pro button, when that button is there
   const dp = $('#dvTrial'), cp = $('#dvCmpP'), cmpGo = $('#dvCmpGo');
   if (dp && cp && cmpGo){ const there = !cmpGo.hidden; dp.hidden = !(on && there); if (on && there) cp.hidden = true; }
