@@ -5847,6 +5847,13 @@ test('badges 2/12: the list and the odds are those of docs/marque/filigranes/bad
 });
 
 test('badges 2/12: POST /api/badges/drop — drawn on the server, kept for subscribers only, once per export, limited per day; /api/me gives the collection; deleted with the account', async () => {
+  // 4/12: the draw fixed in advance (a seeded sequence instead of crypto.getRandomValues, the source of badges.js rnd), so the
+  // test gives the same result at each run (it failed on 3/12 and 4/12: one more « new » badge than counted, because the free
+  // account, Pro since, can draw too)
+  const realRandom = crypto.getRandomValues;
+  let seed = 20261202;
+  crypto.getRandomValues = (a) => { for (let i = 0; i < a.length; i++) { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; a[i] = seed; } return a; };
+  try {
   const env = makeEnv({ ...ADMIN_ENV }), db = env.DB.raw;
   // signed out: refused (the app draws by itself)
   let r = await call(env, 'POST', '/api/badges/drop', { body: { exportId: 'exp_00000001' } }); assert.equal(r.status, 401);
@@ -5918,8 +5925,11 @@ test('badges 2/12: POST /api/badges/drop — drawn on the server, kept for subsc
   assert.deepEqual(d.badges.starter, STARTER); assert.equal(d.badges.keep, true); assert.deepEqual(new Set(d.badges.owned), kept);
   // the dashboard: counted without the person
   const st = await dropStats(env);
-  assert.ok(st.d7.roll >= 100); assert.equal(st.d7.drops, st.d7.kept + st.d7.lost); assert.equal(st.d7.new, kept.size); assert.equal(st.collectors, 3);
+  assert.ok(st.d7.roll >= 100); assert.equal(st.d7.drops, st.d7.kept + st.d7.lost); assert.equal(st.collectors, 3);
   assert.equal(st.d7.claimed, waiting.length + 1);
+  // « new »: every badge entered a collection by a drop (not by a claim)
+  assert.equal(st.d7.new, db.prepare('SELECT COUNT(*) AS n FROM user_badges').get().n - st.d7.claimed);
+  assert.ok(kept.size >= 3 && st.d7.new >= kept.size);
   const ad = await adminCall(env, 'GET', '/api/admin/drops', { token: await accessToken() }); assert.equal(ad.status, 200); assert.equal(ad.data.collectors, 3);
   // on a branch preview (shared database): drawn, nothing written nor counted
   const before = db.prepare("SELECT COALESCE(SUM(n), 0) AS n FROM daily_counts WHERE name = 'drop_roll'").get().n;
@@ -5932,6 +5942,7 @@ test('badges 2/12: POST /api/badges/drop — drawn on the server, kept for subsc
   assert.equal(del.status, 200, JSON.stringify(del.data)); assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badges WHERE user_id = ?').get(pro.user.id).n, 0);
   // the demo card
   assert.ok(DEMO_DATA.drops && DEMO_DATA.drops.d30.drops === DEMO_DATA.drops.d30.kept + DEMO_DATA.drops.d30.lost);
+  } finally { crypto.getRandomValues = realRandom; }
 });
 
 // ---- 3/12: Spotify artist links only, short links followed, the onboarding's « Stats » line, the camera counters ----
