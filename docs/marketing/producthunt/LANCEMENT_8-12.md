@@ -31,7 +31,7 @@ Sources : https://help.producthunt.com/posting/how-can-i-get-access-to-post · h
 | Pricing | Free options (freemium) |
 | Topics (3) | Music · Video · Creator Tools (ou Social Media si Creator Tools n'existe pas) |
 | Thumbnail | `docs/marketing/annuaires/stalak-logo-1024.png` (logo carré) |
-| Gallery | les 6 images `docs/marketing/producthunt/gallery-*.png`, dans l'ordre (1270 × 760) |
+| Gallery | la vidéo « Shuffle » puis les 6 images `docs/marketing/producthunt/gallery-1.jpg` à `gallery-6.jpg`, dans l'ordre (2540 × 1520, format 1270 × 760) |
 | Video (facultatif) | ta démo « neva die » (`site_src/demo/edit.mp4`) mise sur YouTube en non répertoriée, si tu veux |
 | Makers | toi (ton compte) |
 | X / Twitter | ton compte si tu en as un |
@@ -77,7 +77,12 @@ Réponds à **chaque** commentaire dans la journée, le plus vite possible.
 - Mettre le badge Product Hunt quelque part ? **Non par défaut** : décision du 1/11, aucun lien vers un autre site en bas de stalak.app. À toi de dire si tu veux une exception.
 - Ajouter Product Hunt dans le tableau de suivi des annuaires (`docs/marketing/ANNUAIRES_TRILLER_2026-12.md`).
 
-## Les images
+## Les images (refaites le 4/12, demande du propriétaire : style des pages App Store)
+Montées par le Chef dans `docs/marketing/producthunt/source/gallery.html` (rendu : `source/shot.py`), avec les vraies captures de l'app, les vraies prises « neva die », les vrais badges et six poses de la mascotte dessinées par ChatGPT d'après la planche officielle (`docs/marque/mascotte/poses/`). Mises en ligne sur la page Product Hunt le 4/12 vers 1 h (la vidéo « Shuffle » reste en premier).
+
+1. « Your takes. On the beat. » · 2. « 3 takes in. 1 edit out. » · 3. « Every cut on the beat. » · 4. « One session. A week of snippets. » (Creator Plus) · 5. « Collect rare badges. » · 6. « Free to start. » (prix).
+
+## Les anciennes images (2/12, remplacées)
 Fabriquées par `python3 tools/producthunt/make_gallery.py`, avec seulement du vrai : tes prises et ton montage « neva die » (`site_src/demo/`) et les captures de l'app du 29/11 (`site_src/aide/en-*.jpg`). Ces captures du 29/11 sont à jour : elles peuvent aussi servir pour les annuaires (à la place de celles du 1/11).
 
 1. La promesse + ton montage · 2. Avant / après (3 prises → 1 montage) · 3. Comment ça marche (3 captures) · 4. Une séance, une semaine de snippets (packs) · 5. Le mode Clip 16:9 · 6. Les prix.
