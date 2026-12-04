@@ -21,7 +21,7 @@ function shown(e){ return !!(e && e.getClientRects().length); }
 var TX = {
 fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', t1: 'Choisis ton son', p1: 'Garde le passage que tu veux poster.', bpm: '144 BPM', sec: '24 secondes choisies',
   t2: 'Filme tes prises', p2: 'Le même passage, sous plusieurs angles.', take: 'Prise {n}', t3: 'Stalak coupe', t3b: 'sur le rythme', p3: 'Tout seul, lèvres synchro, prêt pour TikTok et Reels.',
-  t4: 'Exporte et poste', p4: 'Ta vidéo est prête pour TikTok et Reels.', again: 'Revoir le tutoriel', tuto: 'Tutoriel',
+  t4: 'Exporte et poste', p4: 'Ta vidéo est prête pour TikTok et Reels.', again: 'Revoir le tutoriel', againG: 'Revoir le guide', tuto: 'Tutoriel',
   hT: 'Le glaçon d’aide', hS: 'Répond tout de suite', today: 'Aujourd’hui', back: 'Retour', close: 'Fermer',
   pwT: 'Fais décoller {ts}', pwTs: 'ton son', codeS: '−{p} % le 1er mois', codeT: '−{p} % sur ton 1er mois avec {c}, puis {m} par mois. Annulable à tout moment.', or: 'ou', nothing: 'Rien à payer aujourd’hui · Annulable en 1 geste', payY: '{y} par an. Annulable à tout moment.', payM: '{m} par mois. Annulable à tout moment.', best: 'Meilleur prix · -{p} %', year: 'Pro · à l’année', month: 'Pro · au mois', free: '{n} jours gratuits',
   perM: '{m}/mois', perY: '{y} par an', creator: 'Voir Creator Plus (packs, sauvegarde en ligne)', tryF: 'Essayer gratuitement', choose: 'Choisir Pro',
@@ -36,7 +36,7 @@ fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', t1: 'Choisis ton s
   thxPc: 'Plus de filigrane. Les effets, les paroles automatiques, les packs et la sauvegarde en ligne sont débloqués.', thxGo: 'Faire un montage', thxPlan: 'Voir ma formule' },
 en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: 'Keep the part you want to post.', bpm: '144 BPM', sec: '24 seconds picked',
   t2: 'Film your takes', p2: 'The same part, from several angles.', take: 'Take {n}', t3: 'Stalak cuts', t3b: 'to the beat', p3: 'By itself, lips in sync, ready for TikTok and Reels.',
-  t4: 'Export and post', p4: 'Your video is ready for TikTok and Reels.', again: 'See the tutorial again', tuto: 'Tutorial',
+  t4: 'Export and post', p4: 'Your video is ready for TikTok and Reels.', again: 'See the tutorial again', againG: 'See the guide again', tuto: 'Tutorial',
   hT: 'The help ice cube', hS: 'Answers right away', today: 'Today', back: 'Back', close: 'Close',
   pwT: 'Make {ts} take off', pwTs: 'your song', codeS: '−{p} % on the 1st month', codeT: '−{p} % on your 1st month with {c}, then {m} a month. Cancel anytime.', or: 'or', nothing: 'Nothing to pay today · Cancel in 1 tap', payY: '{y} a year. Cancel anytime.', payM: '{m} a month. Cancel anytime.', best: 'Best price · -{p}%', year: 'Pro · yearly', month: 'Pro · monthly', free: '{n} days free',
   perM: '{m}/mo', perY: '{y} a year', creator: 'See Creator Plus (packs, online saving)', tryF: 'Try it free', choose: 'Choose Pro',
@@ -211,7 +211,7 @@ function build(){
 function addAgain(){
   var h = $('#m2Help'); if (!h || $('#m4Again')) return;
   var a = h.cloneNode(true); a.id = 'm4Again'; var ic = $('svg', a); if (ic) ic.innerHTML = '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.2v4.3c1.5 1.3 3.2 2 5 2s3.5-.7 5-2v-4.3"/>';
-  h.parentNode.insertBefore(a, h.nextSibling); a.onclick = function(){ tuOpen(true); };
+  h.parentNode.insertBefore(a, h.nextSibling); a.onclick = function(){ if (M.guide && M.guide() && M.gdAgain) M.gdAgain(); else tuOpen(true); };   // (4/12) with the guide: « Revoir le guide »
 }
 
 /* ---- the tutorial (26/11, Chef: 3 screens at most, one message each, each can be skipped): 3 screens at the first launch (after the onboarding), and from the profile ---------------------------- */
@@ -497,7 +497,7 @@ function sync(){
   if (hh){ $('b', hh).textContent = t('hT'); $('span', hh).textContent = t('hS'); $('.m4-hb', hh).setAttribute('aria-label', t('back'));
     var lg = $('#helpLog'); if (lg && !lg.dataset.m4d){ var d = new Date(); lg.dataset.m4d = t('today') + ' · ' + d.toLocaleTimeString(M.lang() === 'fr' ? 'fr-FR' : 'en-US', { hour: '2-digit', minute: '2-digit' }); } }
   root.classList.toggle('m4help', !!($('#helpPanel') && !$('#helpPanel').hidden));
-  var again = $('#m4Again span'); if (again) again.textContent = t('again');
+  var again = $('#m4Again span'); if (again) again.textContent = t(M.guide && M.guide() ? 'againG' : 'again');
   // the paywall: the plans page of someone without a plan
   var onPw = M.view() === 'pro' && !M.paid() && !!M.acct;
   if (onPw){ pwBuild(); root.classList.add('m4pw'); } else { root.classList.remove('m4pw', 'm4pwall'); shClose(); }
