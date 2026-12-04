@@ -17,7 +17,9 @@
   var KEY = 'stalak_cc', SIX_MONTHS = 183 * 86400, TT_KEY = 'stalak_ttclid', TT_DAYS = 30;
   var fr = /^fr/i.test(document.documentElement.lang || '') || /^\/fr(\/|$)/.test(location.pathname);
   var gpc = navigator.globalPrivacyControl === true;
-  var cfg = null, loaded = false, queue = [], banner = null, listeners = [];
+  var cfg = null, loaded = false, queue = [], banner = null, listeners = [], ro = null;
+  var PHONE = '(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)';   // the app's phone version (src/app.js PHONE_MQ)
+  var phone = function () { try { return matchMedia(PHONE).matches; } catch (e) { return false; } };
   var ttclidNow = (function () { try { var v = new URLSearchParams(location.search).get('ttclid'); return v && /^[\w.-]{8,200}$/.test(v) ? v : null; } catch (e) { return null; } })();
 
   function readChoice() {
@@ -132,8 +134,21 @@
     + 'background:#fff;color:#0a0d14;border:3px solid #0a0d14;border-radius:18px;box-shadow:0 5px 0 #0a0d14;padding:16px 16px 14px;font:15px/1.45 "DM Sans",Rubik,system-ui,-apple-system,sans-serif}'
     + '.st-cc p{margin:0 0 12px}.st-cc a{color:#0e3f8f;text-decoration:underline}.st-cc .st-cc-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}'
     + '.st-cc button{font:inherit;font-weight:800;font-size:16px;min-height:46px;border:3px solid #0a0d14;border-radius:14px;box-shadow:0 3px 0 #0a0d14;background:#fff;color:#0a0d14;cursor:pointer;padding:8px 10px}'
-    + '.st-cc button:focus-visible{outline:3px solid #1f6fd6;outline-offset:2px}.st-cc button:active{transform:translateY(2px);box-shadow:0 1px 0 #0a0d14}';
-  function close() { if (banner) { banner.remove(); banner = null; } }
+    + '.st-cc button:focus-visible{outline:3px solid #1f6fd6;outline-offset:2px}.st-cc button:active{transform:translateY(2px);box-shadow:0 1px 0 #0a0d14}'
+    // (4/12, owner: on an iPhone the banner hid « Make my video », the button the mascot shows) on a phone: a smaller banner stuck
+    // at the very bottom, the same words, « Refuse » as big as « Accept »; in the app it comes after the first tap, and the app's
+    // bottom bars (the tab bar, « Continue », the export, the help cube) move up above it, so it never covers the button shown
+    + '@media ' + PHONE + '{.st-cc.st-cc-m{left:0;right:0;bottom:0;transform:none;width:auto;border-width:3px 0 0;border-radius:22px 22px 0 0;box-shadow:0 -3px 0 rgba(10,13,20,.14);'
+    + 'padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));font-size:13.5px;line-height:1.38}'
+    + '.st-cc.st-cc-m p{margin:0 0 10px}.st-cc.st-cc-m .st-cc-b{gap:12px}.st-cc.st-cc-m button{min-height:44px;font-size:16px}'
+    + 'html.st-cc-on :is(#tabBar,.m3-nav,#expFab,.m3-fade,body > #takeChoices,.m3-nudge,.help-cube){translate:0 calc(-1 * var(--st-cc-h,0px))}'
+    + 'html.st-cc-on body{padding-bottom:var(--st-cc-h,0px)}html.m3cam .st-cc,html.m4tu .st-cc{visibility:hidden}}'
+    + '@media (prefers-reduced-motion:no-preference){@keyframes stccIn{from{transform:translateY(100%)}to{transform:none}}.st-cc.st-cc-m{animation:stccIn .24s cubic-bezier(.165,.84,.44,1)}}';
+  function close() {
+    if (banner) { banner.remove(); banner = null; }
+    if (ro) { try { ro.disconnect(); } catch (e) {} ro = null; }
+    var h = document.documentElement; h.classList.remove('st-cc-on'); h.style.removeProperty('--st-cc-h');
+  }
   function choose(v) {
     var before = readChoice();
     writeChoice(v); close();
@@ -161,7 +176,15 @@
     var no = document.createElement('button'); no.type = 'button'; no.textContent = T.no; no.setAttribute('data-cc', 'n'); no.onclick = function () { choose('n'); };
     var yes = document.createElement('button'); yes.type = 'button'; yes.textContent = T.yes; yes.setAttribute('data-cc', 'y'); yes.onclick = function () { choose('y'); };
     row.appendChild(no); row.appendChild(yes); banner.appendChild(p); banner.appendChild(row);
+    if (phone()) banner.classList.add('st-cc-m');
     (document.body || document.documentElement).appendChild(banner);
+    // its height, for the app's bars that move up above it
+    var h = document.documentElement, b = banner, size = function () { if (banner !== b) return; h.style.setProperty('--st-cc-h', Math.ceil(b.getBoundingClientRect().height) + 'px'); h.classList.toggle('st-cc-on', b.classList.contains('st-cc-m') && phone() && b.style.visibility !== 'hidden'); };
+    size(); try { ro = new ResizeObserver(size); ro.observe(b); } catch (e) {}
+    if (b.classList.contains('st-cc-m') && window.__stalakCcHold) {
+      var aside = function () { if (banner !== b) return; var held = !!window.__stalakCcHold(); b.style.visibility = held ? 'hidden' : ''; h.classList.toggle('st-cc-on', !held && phone()); setTimeout(aside, 400); };
+      aside();
+    }
   }
   var isHome = function () { return /^\/(fr\/?)?(index\.html)?$/.test(location.pathname); };
 
@@ -205,7 +228,15 @@
       if (!any()) return;
       var c = readChoice();
       if (c === 'y') { loadTools(); if (isHome()) send('accueil_vue', {}); }
-      else if (c == null) open();
+      else if (c == null) {
+        // (4/12) the phone app: the banner after the first tap, so the first screen (and its guided button) stays whole
+        if (phone() && document.getElementById('tabBar') && !window.__stalakCcNow) {
+          // and never over a sheet or a window of the app (window.__stalakCcHold, src/app.js): it waits for it to close
+          var tryOpen = function () { if (readChoice() != null || banner) return; var h = window.__stalakCcHold; if (h && h()) { setTimeout(tryOpen, 600); return; } open(); };
+          var first = function () { document.removeEventListener('click', first, true); document.removeEventListener('keydown', first, true); setTimeout(tryOpen, 600); };
+          document.addEventListener('click', first, true); document.addEventListener('keydown', first, true);
+        } else open();
+      }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

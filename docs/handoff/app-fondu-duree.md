@@ -1,5 +1,6 @@
 Statut : PRÊT
-Branche : app/fondu-duree (partie de main `44d0eabc`, 5/12 vers 0 h 40). Pas de migration, rien à changer côté serveur.
+Branche : app/fondu-duree (partie de main `44d0eabc`, 5/12 vers 0 h 40, puis **main `876b22b0` fusionnée** : exports-ab et
+guide-tous déjà dedans, conflits réglés). Pas de migration, rien à changer côté serveur.
 Demande : message du Chef de projet du 4/12 à 23 h 50 (2 points).
 
 ## 1. Accueil connecté sur téléphone : un fondu au-dessus de la barre du bas
@@ -36,13 +37,15 @@ Demande : message du Chef de projet du 4/12 à 23 h 50 (2 points).
 ## Tests
 - Nouveau `tests/ui/fondu_duree_ui.py` : 26/26 (fondu iPhone 12 / SE en FR et EN, absent hors connexion et sur ordinateur ;
   export réel sur iPhone simulé : rendu en entier, `export_ok` avec ses cases ; ordinateur : rendu par prise gardé).
-- `exports_rates_ui` 100/100 (vérifie aussi les cases d'`export_ok`), `refonte_mobile_ui` 102/102, `parcours_guide_ui` 71/71,
+- Après fusion de main : `exports_rates_ui` 100/100 (vérifie aussi les cases d'`export_ok`), `exports_ab_ui` 29/29, `guide_tous_ui` 101/101, `refonte_mobile_ui` 102/102, `parcours_guide_ui` 71/71,
   `place_pages_ui` 27/27. (`refonte_mobile4_ui` demande un serveur avec `/__test/login` : il échoue pareil sur main avec un
   simple dossier.)
 - Pages : `index.html` 348,8 Ko, `fr/index.html` 350,8 Ko (< 400 Ko).
 
 ## À savoir pour l'intégration
-- `app/exports-ab` et `app/guide-tous` (PRÊTES, pas encore intégrées) touchent aussi `renderVideos` (exports-ab : 2 flux à la fois
-  sur iOS avec 4 prises ou plus) et `exportOne`. Avec ce correctif, une vidéo seule sur iPhone n'entre plus dans le rendu par
-  prise, donc la règle d'exports-ab ne joue plus que pour les packs : garder les deux, conflit simple à la main si git en signale.
+- `app/exports-ab` et `app/guide-tous` sont déjà dans cette branche (main `876b22b0` fusionnée, conflits seulement dans
+  `STATUS.md` et les pages construites). Avec ce correctif, une vidéo seule sur iPhone n'entre plus dans le rendu par prise :
+  la règle d'exports-ab (2 flux à la fois sur iPhone avec 4 prises ou plus) ne joue plus que pour les packs. Le test
+  `exports_ab_ui` est mis à jour en ce sens (29/29) : sur iPhone, au plus 2 encodeurs ouverts (la vidéo + la copie légère
+  d'une prise faite en arrière-plan).
 - À suivre dans le tableau v2 après mise en ligne : `ev_xo_ios_took_*` (on attend surtout `t10` et `t30`).
