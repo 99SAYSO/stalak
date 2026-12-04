@@ -195,17 +195,17 @@ function sub(userId, over = {}) {
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 const FREE_ENT = { plan: 'free', features: ['unlimited'], limits: { lyricsPerDay: 0, lyricsMinutesPerDay: 0, cloudBytes: 0 },
-  outro: false, cloudSave: false, clipMode: false, autoLyrics: false, packs: false, trialEligible: false, offer1Eligible: false, trialDays: 7 };
+  outro: false, cloudSave: false, clipMode: false, autoLyrics: false, packs: false, trialEligible: false, offer1Eligible: false, trialDays: 7, trialPlans: [] };
 const PRO_ENT = { plan: 'pro', features: ['nowm', 'clip', 'fx', 'text', 'filters', 'lyrics', 'tiktok', 'nologo', 'unlimited'],
   limits: { lyricsPerDay: 20, lyricsMinutesPerDay: 90, cloudBytes: 0 },
-  outro: false, cloudSave: false, clipMode: true, autoLyrics: true, packs: false, trialEligible: false, offer1Eligible: false, trialDays: 7 };
+  outro: false, cloudSave: false, clipMode: true, autoLyrics: true, packs: false, trialEligible: false, offer1Eligible: false, trialDays: 7, trialPlans: [] };
 
 test('config exposes only public settings; sign-in providers only when configured', async () => {
   let r = await call(makeEnv(), 'GET', '/api/config');
   assert.equal(r.status, 200);
   assert.deepEqual(r.data.paddle, { environment: 'sandbox', clientToken: 'test_clienttoken', prices: {
     pro: { month: 'pri_pro_m', year: 'pri_pro_y' }, creator: { month: 'pri_creator_m', year: 'pri_creator_y' },
-    month: 'pri_pro_m', year: 'pri_pro_y', proTrial: { month: 'pri_pro_m_trial', year: 'pri_pro_y_trial' }, proOffer1: 'pri_pro_offer1' }, trialDays: 7 });
+    month: 'pri_pro_m', year: 'pri_pro_y', proTrial: { month: 'pri_pro_m_trial', year: 'pri_pro_y_trial' }, creatorTrial: { month: null }, proOffer1: 'pri_pro_offer1' }, trialDays: 7 });
   assert.deepEqual(Object.keys(r.data.plans), ['pro', 'creator']);
   assert.deepEqual(r.data.plans.pro.month, { amount: '7.99', currency: 'USD' });
   assert.deepEqual(r.data.plans.creator.year, { amount: '99.99', currency: 'USD' });
@@ -5990,6 +5990,48 @@ test('écran de montage 3/12: edit_fullscreen and cut_take_pick accepted, counte
   assert.equal(L.full, 2); assert.equal(L.takePick, 1);
   r = await adminCall(env, 'GET', '/api/admin/v2?device=ios', { token });
   assert.equal(r.data.days[r.data.days.length - 1].full, null);
+});
+
+test('essai Creator Plus 4/12: 7 free days of Creator Plus monthly, same rules as Pro (one trial per person, either plan), its own e-mails and cancel page', async () => {
+  const calls = []; extraFetch = paddleFake(calls, { amount: '1499', currency: 'USD' });
+  try {
+    // without its price: nothing changes (plans: ['pro'])
+    assert.deepEqual((await call(makeEnv(), 'GET', '/api/config')).data.trial, { days: 7, plans: ['pro'] });
+    const env = makeEnv({ ...TM_ENV, PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_cr_m_trial' });
+    let r = await call(env, 'GET', '/api/config');
+    assert.deepEqual(r.data.trial, { days: 7, plans: ['pro', 'creator'] });
+    assert.deepEqual(r.data.paddle.prices.creatorTrial, { month: 'pri_cr_m_trial' });
+    // only Creator's trial set: the trial is still offered
+    assert.deepEqual((await call(makeEnv({ PADDLE_PRICE_PRO_MONTH_TRIAL: '', PADDLE_PRICE_PRO_YEAR_TRIAL: '', PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_cr_m_trial' }), 'GET', '/api/config')).data.trial, { days: 7, plans: ['creator'] });
+    const a = await login(env, 'crtrial@example.com', 'fr'), from = outbound.length;
+    let d = await me(env, a);
+    assert.equal(d.entitlements.trialEligible, true); assert.deepEqual(d.entitlements.trialPlans, ['pro', 'creator']);
+    const end = new Date(Date.now() + 7 * 864e5).toISOString();
+    const ts = trialSub(a.user.id, { items: [{ status: 'trialing', quantity: 1, price: { id: 'pri_cr_m_trial', product_id: 'pro_creator', billing_cycle: { interval: 'month', frequency: 1 } },
+      trial_dates: { starts_at: new Date().toISOString(), ends_at: end } }] });
+    r = await webhook(env, subEvent('subscription.created', ts)); await tick();
+    assert.equal(r.data.trial, 'started');
+    d = await me(env, a);
+    assert.equal(d.entitlements.plan, 'creator'); assert.ok(d.entitlements.features.includes('packs')); assert.equal(d.subscription.status, 'trialing');
+    assert.equal(d.subscription.plan, 'creator'); assert.equal(d.subscription.interval, 'month'); assert.equal(d.entitlements.trialEligible, false);
+    const m = mailsTo(a.user.email, from);
+    assert.equal(m.length, 1); assert.equal(m[0].body.subject, 'Ton essai Stalak Creator Plus a commencé');
+    assert.match(m[0].body.text, /Pendant 7 jours, tu as tout Stalak Creator Plus/); assert.match(m[0].body.text, /Les packs : 5, 10 ou 30 vidéos/);
+    assert.match(m[0].body.text, /Rien ne sera prélevé, et tu gardes Creator Plus jusqu’au/); assert.match(m[0].body.text, /14,99/);
+    // the cancel page says Creator Plus
+    const link = m[0].body.text.match(/https:\/\/stalak\.app\/api\/trial\/cancel\?[^\s)]+/)[0].replace('https://stalak.app', '');
+    const page = (await call(env, 'GET', link)).data;
+    assert.match(page, /Annuler ton essai Stalak Creator Plus/); assert.match(page, /Tu gardes Stalak Creator Plus jusqu’au/);
+    // one trial per person: a Pro trial after it is refused and stopped at once by the server
+    const pro = trialSub(a.user.id);
+    r = await webhook(env, subEvent('subscription.created', pro));
+    assert.equal(r.data.trial, 'refused'); assert.ok(calls.some((c) => c[0] === 'cancel' && c[1] === pro.id));
+    // the reminder and the day-3 e-mail in Creator Plus words (previews)
+    const { trialMailPreview } = await import('../../functions/_lib/trialmail.js');
+    assert.match((await trialMailPreview(env, 'reminder-creator', 'en')).subject, /Your Stalak Creator Plus trial ends on/);
+    assert.match((await trialMailPreview(env, 'midtrial-creator', 'fr')).text, /Tu as Stalak Creator Plus depuis 2 jours/);
+    assert.match((await trialMailPreview(env, 'welcome', 'en')).text, /For 7 days, you have all of Stalak Pro/);
+  } finally { extraFetch = null; }
 });
 
 // ---- runner --------------------------------------------------------------------------

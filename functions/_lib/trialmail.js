@@ -24,7 +24,7 @@ import { payEnv, intervalOf, planOfPrice } from './entitlements.js';
 import { bump, today } from './metrics.js';
 import { timingSafeEqual } from './crypto.js';
 import { hit } from './ratelimit.js';
-import { TRIAL_DAYS, isOffer1, cancelLink, nextAmount, dayOf, whyToken, whyLink, trialReminderEmail } from './trial.js';
+import { TRIAL_DAYS, isOffer1, cancelLink, nextAmount, dayOf, whyToken, whyLink, trialReminderEmail, trialPlanOf } from './trial.js';
 import { THANKS_FROM, THANKS_REPLY_TO } from './thanks.js';
 
 const H = 3600e3, DAY = 864e5;
@@ -148,8 +148,17 @@ const PLAN_NAME = { pro: 'Stalak Pro', creator: 'Stalak Creator Plus' };
 const appLink = (env, lang, campaign) => homeOf(appOrigin(env), lang) + `?utm_source=email&utm_medium=email&utm_campaign=${campaign}`;
 
 // kind: 'trial' | 'offer1'; interval: 'month' | 'year'; amount: « $7.99 » or null; cancel: the signed link of trial.js
-export function welcomeEmail(env, lang, { kind = 'trial', interval = 'month', endsAt, amount = null, cancel }) {
+// plan (4/12): 'pro' | 'creator' (the free trial of Creator Plus, monthly); the 1 € offer is always Stalak Pro
+const FEAT = {
+  pro: { fr: ['Sans filigrane, sans pub', 'Le mode Clip (16:9)', 'Les effets premium et tous les filtres', 'Les paroles mot par mot et karaoké, toutes les tailles', 'Les paroles automatiques'],
+    en: ['No watermark, no ads', 'Music video mode (16:9)', 'Premium effects and every filter', 'Word-by-word and karaoke lyrics, every size', 'Automatic lyrics'] },
+  creator: { fr: ['Tout Stalak Pro : sans filigrane, mode Clip, effets premium, paroles automatiques', 'Les packs : 5, 10 ou 30 vidéos d’un coup, chacune coupée autrement', 'Tes montages sauvegardés en ligne (100 Go) et la Galerie', 'Plus de paroles automatiques chaque jour', 'Parler à un humain'],
+    en: ['All of Stalak Pro: no watermark, music video mode, premium effects, automatic lyrics', 'Packs: 5, 10 or 30 videos at once, each cut differently', 'Your edits saved online (100 GB) and the Gallery', 'More automatic lyrics every day', 'Talk to a human'] },
+};
+export function welcomeEmail(env, lang, { kind = 'trial', interval = 'month', endsAt, amount = null, cancel, plan = 'pro' }) {
   const fr = lang === 'fr', when = dayOf(endsAt, fr), offer = kind === 'offer1', year = !offer && interval === 'year';
+  if (offer || plan !== 'creator') plan = 'pro';
+  const N = PLAN_NAME[plan], n = plan === 'creator' ? 'Creator Plus' : 'Pro';
   const per = year ? (fr ? 'par an' : 'a year') : (fr ? 'par mois' : 'a month');
   const app = appLink(env, fr ? 'fr' : 'en', offer ? 'offre-1-bienvenue' : 'essai-bienvenue');
   const plain = fr
@@ -157,18 +166,18 @@ export function welcomeEmail(env, lang, { kind = 'trial', interval = 'month', en
       ? (amount ? `Tes 7 jours se terminent le ${when}. Ensuite, ton abonnement mensuel Stalak Pro démarre : Paddle (notre service de paiement) prélève ${amount} ce jour-là, puis ${amount} par mois jusqu’à ce que tu arrêtes.`
         : `Tes 7 jours se terminent le ${when}. Ensuite, ton abonnement mensuel Stalak Pro démarre ce jour-là, au prix affiché au paiement, puis chaque mois jusqu’à ce que tu arrêtes.`)
       : (amount ? `C’est gratuit jusqu’au ${when}. Si tu n’annules pas avant, Paddle (notre service de paiement) prélève ${amount} ce jour-là, puis ${amount} ${per} jusqu’à ce que tu arrêtes.`
-        : `C’est gratuit jusqu’au ${when}. Si tu n’annules pas avant, ton abonnement Stalak Pro ${year ? 'annuel' : 'mensuel'} démarre ce jour-là, au prix affiché au paiement, puis se renouvelle ${per} jusqu’à ce que tu arrêtes.`))
-      + `\n\nPour arrêter : touche « Annuler mon essai » ci-dessous, puis confirme. ${offer ? 'Tu ne paies pas le prix normal' : 'Rien ne sera prélevé'}, et tu gardes Pro jusqu’au ${when}.`
+        : `C’est gratuit jusqu’au ${when}. Si tu n’annules pas avant, ton abonnement ${N} ${year ? 'annuel' : 'mensuel'} démarre ce jour-là, au prix affiché au paiement, puis se renouvelle ${per} jusqu’à ce que tu arrêtes.`))
+      + `\n\nPour arrêter : touche « Annuler mon essai » ci-dessous, puis confirme. ${offer ? 'Tu ne paies pas le prix normal' : 'Rien ne sera prélevé'}, et tu gardes ${n} jusqu’au ${when}.`
     : (offer
       ? (amount ? `Your 7 days end on ${when}. Then your monthly Stalak Pro starts: Paddle (our payment provider) charges ${amount} that day, then ${amount} a month until you cancel.`
         : `Your 7 days end on ${when}. Then your monthly Stalak Pro starts that day, at the price shown at checkout, and renews every month until you cancel.`)
       : (amount ? `It’s free until ${when}. If you don’t cancel before then, Paddle (our payment provider) charges ${amount} that day, then ${amount} ${per} until you cancel.`
-        : `It’s free until ${when}. If you don’t cancel before then, your ${year ? 'yearly' : 'monthly'} Stalak Pro plan starts that day, at the price shown at checkout, and renews ${per} until you cancel.`))
-      + `\n\nTo stop it: tap “Cancel my trial” below, then confirm. ${offer ? 'You won’t pay the full price' : 'You won’t be charged'}, and you keep Pro until ${when}.`;
+        : `It’s free until ${when}. If you don’t cancel before then, your ${year ? 'yearly' : 'monthly'} ${N} plan starts that day, at the price shown at checkout, and renews ${per} until you cancel.`))
+      + `\n\nTo stop it: tap “Cancel my trial” below, then confirm. ${offer ? 'You won’t pay the full price' : 'You won’t be charged'}, and you keep ${n} until ${when}.`;
   const blocks = fr ? [
-    { p: `Salut, c’est 99sayso, le rappeur qui a créé Stalak. ${offer ? 'Merci d’avoir pris l’offre : pendant 7 jours, tes vidéos sortent sans filigrane.' : 'Merci d’essayer Pro.'} L’idée est simple : ton snippet en mode clip.` },
-    { p: 'Pendant 7 jours, tu as tout Stalak Pro :' },
-    { list: ['Sans filigrane, sans pub', 'Le mode Clip (16:9)', 'Les effets premium et tous les filtres', 'Les paroles mot par mot et karaoké, toutes les tailles', 'Les paroles automatiques'] },
+    { p: `Salut, c’est 99sayso, le rappeur qui a créé Stalak. ${offer ? 'Merci d’avoir pris l’offre : pendant 7 jours, tes vidéos sortent sans filigrane.' : `Merci d’essayer ${n}.`} L’idée est simple : ton snippet en mode clip.` },
+    { p: `Pendant 7 jours, tu as tout ${N} :` },
+    { list: FEAT[plan].fr },
     { p: '3 choses à essayer tout de suite :' },
     { steps: ['Filme 3 prises du même passage : Stalak les coupe sur le rythme.', 'Exporte sans filigrane, prêt pour TikTok, Reels et Shorts.', 'Ajoute les paroles automatiques, puis essaie le style karaoké.'] },
     { button: { href: app, label: 'Ouvrir Stalak' } },
@@ -176,9 +185,9 @@ export function welcomeEmail(env, lang, { kind = 'trial', interval = 'month', en
     { button: { href: cancel, label: 'Annuler mon essai' } },
     { small: 'Une question ? Réponds simplement à cet e-mail, je lis tout moi-même. — 99sayso' },
   ] : [
-    { p: `Hey, it’s 99sayso, the rapper who built Stalak. ${offer ? 'Thanks for taking the offer: for 7 days, your videos come out without the watermark.' : 'Thanks for trying Pro.'} The idea is simple: make your snippet look like a music video.` },
-    { p: 'For 7 days, you have all of Stalak Pro:' },
-    { list: ['No watermark, no ads', 'Music video mode (16:9)', 'Premium effects and every filter', 'Word-by-word and karaoke lyrics, every size', 'Automatic lyrics'] },
+    { p: `Hey, it’s 99sayso, the rapper who built Stalak. ${offer ? 'Thanks for taking the offer: for 7 days, your videos come out without the watermark.' : `Thanks for trying ${n}.`} The idea is simple: make your snippet look like a music video.` },
+    { p: `For 7 days, you have all of ${N}:` },
+    { list: FEAT[plan].en },
     { p: '3 things to try right now:' },
     { steps: ['Film 3 takes of the same part: Stalak cuts them on the beat.', 'Export it without the watermark, ready for TikTok, Reels and Shorts.', 'Add automatic lyrics, then try the karaoke style.'] },
     { button: { href: app, label: 'Open Stalak' } },
@@ -188,23 +197,23 @@ export function welcomeEmail(env, lang, { kind = 'trial', interval = 'month', en
   ];
   return mail({
     lang: fr ? 'fr' : 'en', site: appOrigin(env),
-    subject: fr ? (offer ? 'Tes 7 jours de Stalak Pro commencent' : 'Ton essai Stalak Pro a commencé') : (offer ? 'Your 7 days of Stalak Pro are on' : 'Your Stalak Pro trial is on'),
+    subject: fr ? (offer ? 'Tes 7 jours de Stalak Pro commencent' : `Ton essai ${N} a commencé`) : (offer ? 'Your 7 days of Stalak Pro are on' : `Your ${N} trial is on`),
     preheader: fr ? `${offer ? 'Sans filigrane' : 'Gratuit'} jusqu’au ${when}. Voici quoi essayer en premier.` : `${offer ? 'No watermark' : 'Free'} until ${when}. Here’s what to try first.`,
-    title: fr ? 'Tes 7 jours de Pro commencent' : 'Your 7 days of Pro start now', mascot: 'cool', blocks,
-    reason: fr ? `Tu as commencé ${offer ? 'l’offre à 7 jours de Stalak Pro' : 'un essai de Stalak Pro'}. Cet e-mail le confirme, une seule fois.`
-      : `You started ${offer ? 'the 7-day Stalak Pro offer' : 'a Stalak Pro trial'}. This email confirms it, once.`,
+    title: fr ? `Tes 7 jours de ${n} commencent` : `Your 7 days of ${n} start now`, mascot: 'cool', blocks,
+    reason: fr ? `Tu as commencé ${offer ? 'l’offre à 7 jours de Stalak Pro' : `un essai de ${N}`}. Cet e-mail le confirme, une seule fois.`
+      : `You started ${offer ? 'the 7-day Stalak Pro offer' : `a ${N} trial`}. This email confirms it, once.`,
   });
 }
 
-export function midTrialEmail(env, lang, { endsAt, cancel }) {
-  const fr = lang === 'fr', when = dayOf(endsAt, fr), app = appLink(env, fr ? 'fr' : 'en', 'essai-j3');
+export function midTrialEmail(env, lang, { endsAt, cancel, plan = 'pro' }) {
+  const fr = lang === 'fr', when = dayOf(endsAt, fr), app = appLink(env, fr ? 'fr' : 'en', 'essai-j3'), N = PLAN_NAME[plan] || PLAN_NAME.pro;
   const blocks = fr ? [
-    { p: 'Tu as Stalak Pro depuis 2 jours, mais tu n’as pas encore sorti de vidéo sans filigrane. C’est le meilleur de l’essai, alors voici le chemin le plus court :' },
+    { p: `Tu as ${N} depuis 2 jours, mais tu n’as pas encore sorti de vidéo sans filigrane. C’est le meilleur de l’essai, alors voici le chemin le plus court :` },
     { steps: ['Ouvre Stalak, choisis ton son et le passage.', 'Filme 2 ou 3 prises de ce passage.', 'Exporte : sans filigrane, prêt à poster.'] },
     { button: { href: app, label: 'Faire ma vidéo' } },
     { small: `Ton essai se termine le ${when}. Pour l’arrêter avant : ${cancel}` },
   ] : [
-    { p: 'You’ve had Stalak Pro for 2 days, but you haven’t made a video without the watermark yet. That’s the best part of the trial, so here’s the quickest way:' },
+    { p: `You’ve had ${N} for 2 days, but you haven’t made a video without the watermark yet. That’s the best part of the trial, so here’s the quickest way:` },
     { steps: ['Open Stalak, pick your song and the part.', 'Film 2 or 3 takes of that part.', 'Export: no watermark, ready to post.'] },
     { button: { href: app, label: 'Make my video' } },
     { small: `Your trial ends on ${when}. To stop it before then: ${cancel}` },
@@ -214,18 +223,18 @@ export function midTrialEmail(env, lang, { endsAt, cancel }) {
     subject: fr ? 'Ta première vidéo sans filigrane' : 'Your first video without the watermark',
     preheader: fr ? 'Une vidéo suffit pour voir la différence.' : 'One video is all it takes to see the difference.',
     title: fr ? 'Fais ta première vidéo sans filigrane' : 'Make your first video without the watermark', mascot: 'hello', blocks,
-    reason: fr ? 'Tu es en essai de Stalak Pro et tu n’as pas encore fait de vidéo sans filigrane. Envoyé une seule fois.'
-      : 'You’re on a Stalak Pro trial and haven’t made a video without the watermark yet. Sent once.',
+    reason: fr ? `Tu es en essai de ${N} et tu n’as pas encore fait de vidéo sans filigrane. Envoyé une seule fois.`
+      : `You’re on a ${N} trial and haven’t made a video without the watermark yet. Sent once.`,
   });
 }
 
 // trial: the cancel of a trial (nothing charged) or of a paid plan; until: the date the plan stays, or null (stopped now)
 export function whyEmail(env, lang, { trial, plan = 'pro', until = null, links }) {
-  const fr = lang === 'fr', name = PLAN_NAME[plan] || PLAN_NAME.pro, when = until ? dayOf(until, fr) : null;
+  const fr = lang === 'fr', name = PLAN_NAME[plan] || PLAN_NAME.pro, short = plan === 'creator' ? 'Creator Plus' : 'Pro', when = until ? dayOf(until, fr) : null;
   const first = fr
-    ? (trial ? `Ton essai de ${name} est annulé : rien ne sera prélevé${when ? `, et tu gardes Pro jusqu’au ${when}` : ''}.`
+    ? (trial ? `Ton essai de ${name} est annulé : rien ne sera prélevé${when ? `, et tu gardes ${short} jusqu’au ${when}` : ''}.`
       : `Ton abonnement ${name} est arrêté : plus rien ne sera prélevé${when ? `, et tu le gardes jusqu’au ${when}` : ''}.`)
-    : (trial ? `Your ${name} trial is cancelled: you won’t be charged${when ? `, and you keep Pro until ${when}` : ''}.`
+    : (trial ? `Your ${name} trial is cancelled: you won’t be charged${when ? `, and you keep ${short} until ${when}` : ''}.`
       : `Your ${name} subscription is cancelled: you won’t be charged again${when ? `, and you keep it until ${when}` : ''}.`);
   const T = REASON_TEXT[fr ? 'fr' : 'en'];
   const blocks = [
@@ -240,7 +249,7 @@ export function whyEmail(env, lang, { trial, plan = 'pro', until = null, links }
     subject: fr ? 'Pourquoi tu arrêtes ? (1 clic)' : 'Why are you stopping? (1 tap)',
     preheader: fr ? 'Une seule question, facultative.' : 'One question, totally optional.',
     title: fr ? 'Pourquoi tu arrêtes ?' : 'Why are you stopping?', mascot: 'coffee', blocks,
-    reason: fr ? 'Tu as arrêté Stalak Pro. Cette question n’est posée qu’une fois.' : 'You cancelled Stalak Pro. We only ask this once.',
+    reason: fr ? `Tu as arrêté ${name}. Cette question n’est posée qu’une fois.` : `You cancelled ${name}. We only ask this once.`,
   });
 }
 
@@ -279,7 +288,7 @@ export async function trialWelcome(env, subId, now = Date.now()) {
       let amount = null;
       try { amount = await nextAmount(env, s.id, fr); } catch { amount = null; }
       return welcomeEmail(env, lang, { kind: isOffer1(env, s.price_id) ? 'offer1' : 'trial', interval: intervalOf(env, s.price_id) || 'month',
-        endsAt: s.trial_ends_at, amount, cancel: await cancelLink(env, s.id, lang) });
+        endsAt: s.trial_ends_at, amount, cancel: await cancelLink(env, s.id, lang), plan: trialPlanOf(env, s.price_id) });
     });
     if (ok) await bump(env, 'trialmail_welcome').catch(() => {});
     return ok ? 'sent' : 'not_sent';
@@ -298,7 +307,7 @@ export async function trialMails(env, now = Date.now(), { max = 20 } = {}) {
       AND trial_welcomed_at IS NULL AND trial_result IS NULL AND cancel_at IS NULL LIMIT ?3`).bind(pe, now - DAY, max).all();
   for (const r of w.results) if ((await trialWelcome(env, r.id, now)) === 'sent') out.welcome++;
   // 2. day 3: no video without the watermark since the start, trial going on, not unsubscribed from the tips
-  const m = await env.DB.prepare(`SELECT s.id, s.user_id, s.trial_ends_at, u.email, u.lang FROM subscriptions s JOIN users u ON u.id = s.user_id
+  const m = await env.DB.prepare(`SELECT s.id, s.user_id, s.price_id, s.trial_ends_at, u.email, u.lang FROM subscriptions s JOIN users u ON u.id = s.user_id
      WHERE s.env = ?1 AND s.status = 'trialing' AND s.trial_started_at <= ?2 AND s.trial_started_at >= ?3 AND s.trial_ends_at > ?4
        AND s.trial_midmail_at IS NULL AND s.trial_result IS NULL AND s.cancel_at IS NULL AND COALESCE(u.email_tips, 1) <> 0
        AND NOT EXISTS (SELECT 1 FROM user_day_counts d WHERE d.user_id = s.user_id AND d.name = 'export_nowm' AND d.last_at >= s.trial_started_at)
@@ -306,7 +315,7 @@ export async function trialMails(env, now = Date.now(), { max = 20 } = {}) {
   for (const s of m.results) {
     const lang = s.lang === 'fr' ? 'fr' : 'en';
     const ok = await claimAndSend(env, s.id, 'trial_midmail_at', now, s.email,
-      async () => midTrialEmail(env, lang, { endsAt: s.trial_ends_at, cancel: await cancelLink(env, s.id, lang) }));
+      async () => midTrialEmail(env, lang, { endsAt: s.trial_ends_at, cancel: await cancelLink(env, s.id, lang), plan: trialPlanOf(env, s.price_id) }));
     if (ok) { out.mid++; await bump(env, 'trialmail_mid').catch(() => {}); }
   }
   // 3. « why are you stopping? »: 2 h to 3 days after the cancel, not answered (in the app or on the trial page), the account
@@ -430,7 +439,7 @@ export async function cancelStats(env, now = Date.now()) {
 }
 
 // ---- previews of the e-mails for the dashboard (made-up data, nothing sent): /admin/emails/<key>-<lang> ----------------------
-export const PREVIEW_KEYS = ['welcome', 'welcome-year', 'welcome-offer1', 'welcome-noamount', 'midtrial', 'why-trial', 'why-paid', 'reminder', 'page-why'];
+export const PREVIEW_KEYS = ['welcome', 'welcome-year', 'welcome-offer1', 'welcome-noamount', 'midtrial', 'why-trial', 'why-paid', 'reminder', 'page-why', 'welcome-creator', 'midtrial-creator', 'reminder-creator'];
 export async function trialMailPreview(env, key, lang, now = Date.now()) {
   const fr = lang === 'fr', site = appOrigin(env), ends = now + TRIAL_DAYS * DAY, fake = 'sub_01demo0000000000000000';
   const cancel = `${site}/api/trial/cancel?s=${fake}&t=…&l=${fr ? 'fr' : 'en'}`;
@@ -442,6 +451,10 @@ export async function trialMailPreview(env, key, lang, now = Date.now()) {
     case 'welcome-offer1': return welcomeEmail(env, lang, { kind: 'offer1', interval: 'month', endsAt: ends, amount, cancel });
     case 'welcome-noamount': return welcomeEmail(env, lang, { kind: 'trial', interval: 'month', endsAt: ends, amount: null, cancel });
     case 'midtrial': return midTrialEmail(env, lang, { endsAt: now + 5 * DAY, cancel });
+    // 4/12: the free trial of Creator Plus
+    case 'welcome-creator': return welcomeEmail(env, lang, { kind: 'trial', interval: 'month', endsAt: ends, amount: '$14.99', cancel, plan: 'creator' });
+    case 'midtrial-creator': return midTrialEmail(env, lang, { endsAt: now + 5 * DAY, cancel, plan: 'creator' });
+    case 'reminder-creator': return trialReminderEmail(env, lang, { endsAt: now + 2 * DAY, amount: '$14.99', interval: 'month', link: cancel, plan: 'creator' });
     case 'why-trial': return whyEmail(env, lang, { trial: true, until: now + 6 * DAY, links });
     case 'why-paid': return whyEmail(env, lang, { trial: false, plan: 'pro', until: now + 21 * DAY, links });
     case 'reminder': return trialReminderEmail(env, lang, { endsAt: now + 2 * DAY, amount, interval: 'month', link: cancel });

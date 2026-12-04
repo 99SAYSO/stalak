@@ -1,6 +1,6 @@
 // What each plan unlocks. The server is the source of truth; the client only reads this (GET /api/me → entitlements).
 import { HttpError } from './http.js';
-import { trialEligible, offer1Eligible, TRIAL_DAYS } from './trial.js';
+import { trialEligible, offer1Eligible, trialPlans, TRIAL_DAYS } from './trial.js';
 
 // Offer of 30/10/2026 (evening), STALAK_CONTEXTE.md section 2: Gratuit (no account needed, unlimited, watermark that a
 // rewarded ad removes for one video) + Stalak Pro + Stalak Creator Plus.
@@ -94,6 +94,7 @@ export function priceTable(env) {
   // 23/11: the two Stalak Pro prices with a 7-day free trial (trial.js), same amounts as the prices on sale
   add(env.PADDLE_PRICE_PRO_MONTH_TRIAL, 'pro', 'month');
   add(env.PADDLE_PRICE_PRO_YEAR_TRIAL, 'pro', 'year');
+  add(env.PADDLE_PRICE_CREATOR_MONTH_TRIAL, 'creator', 'month');   // 4/12: the free trial of Creator Plus
   // 23/11 (evening): the 1 € offer, Stalak Pro monthly with 7 paid days (trial.js)
   add(env.PADDLE_PRICE_PRO_OFFER1, 'pro', 'month');
   add(env.PADDLE_PRICE_YEAR, 'pro', 'year');
@@ -159,12 +160,13 @@ export async function planFor(env, user) {
 export async function entitlementsFor(env, user) {
   // 23/11, free trial (trial.js): trialEligible = this account may start the 7-day Stalak Pro trial (open the checkout
   // with config.paddle.prices.proTrial); trialDays = 7
+  // 4/12: trialPlans = the plans with a free trial (['pro', 'creator']; Creator Plus: config.paddle.prices.creatorTrial.month)
   // offer1Eligible (23/11, evening): the « 1 € » offer of the end screen with the watermark (same right: one trial per person)
-  if (!user) return { entitlements: { ...FREE, features: [...FREE.features], limits: { ...FREE.limits }, trialEligible: false, offer1Eligible: false, trialDays: TRIAL_DAYS }, subscription: null };
+  if (!user) return { entitlements: { ...FREE, features: [...FREE.features], limits: { ...FREE.limits }, trialEligible: false, offer1Eligible: false, trialDays: TRIAL_DAYS, trialPlans: [] }, subscription: null };
   const { plan, sub, comp } = await planFor(env, user);
   return {
     entitlements: { ...entitlementsOf(plan), trialEligible: plan === 'free' ? await trialEligible(env, user) : false,
-      offer1Eligible: plan === 'free' ? await offer1Eligible(env, user) : false, trialDays: TRIAL_DAYS,
+      offer1Eligible: plan === 'free' ? await offer1Eligible(env, user) : false, trialDays: TRIAL_DAYS, trialPlans: plan === 'free' ? trialPlans(env) : [],
       // 2/12: Creator Plus offered (COMP_EMAILS), nothing to manage at Paddle
       ...(comp ? { offered: true } : {}) },
     subscription: sub ? {
