@@ -45,6 +45,17 @@ def ev(pg, c): return pg.evaluate('s => __ev(s)', c)
 def vis(pg, sel): return pg.evaluate("s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.hidden; }", sel)
 def txt(pg, sel): return pg.evaluate("s => { const e = document.querySelector(s); return e ? e.textContent.trim() : null; }", sel)
 def rect(pg, sel): return pg.evaluate("s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }", sel)
+def whole(pg, sels):
+    """(4/12, owner: nothing is ever cut at the sides) each element shown stays inside the screen, and inside what clips it, while it moves"""
+    bad = []
+    for k in range(4):
+        bad += pg.evaluate("""sels => sels.map(s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length || e.hidden) return null; const r = e.getBoundingClientRect();
+          let lo = 1, hi = innerWidth - 1; for (let p = e.parentElement; p && p !== document.documentElement; p = p.parentElement){ const c = getComputedStyle(p); if (c.position === 'fixed') break; if (c.overflowX !== 'visible'){ const q = p.getBoundingClientRect(); lo = Math.max(lo, q.left); hi = Math.min(hi, q.right); } }
+          return r.left < lo - 0.5 || r.right > hi + 0.5 ? s + ' ' + Math.round(r.left) + '..' + Math.round(r.right) + ' / ' + Math.round(lo) + '..' + Math.round(hi) : null; }).filter(Boolean)""", sels)
+        pg.wait_for_timeout(260)
+    return sorted(set(bad))
+
+
 def pulses(pg): return pg.evaluate("() => [...document.querySelectorAll('button, label')].filter(e => e.getClientRects().length && getComputedStyle(e).animationName === 'gdPulse').map(e => e.id || e.className)")
 
 
@@ -119,6 +130,9 @@ def main():
                 check('2%s. la bulle bleue de la mascotte, le bouton pulse seul' % ab, vis(pg, '#gdBub') and txt(pg, '#gdBub span') == 'Tap here, pick your song' and pulses(pg) == ['heroSong'], pulses(pg))
                 pr, bt = rect(pg, '#heroProof'), rect(pg, '#heroSong'); tb = rect(pg, '#tabBar')
                 check('2%s. la note reste, en petit, sous le bouton et au-dessus de la barre' % ab, vis(pg, '#heroProof') and '4' in (txt(pg, '#heroProof') or '') and pr[1] >= bt[1] + bt[3] - 2 and pr[1] + pr[3] <= tb[1] + 2 and pr[3] < bt[3], (pr, bt, tb))
+                w = whole(pg, ['#heroSong', '#gdBub > span', '#gdBub .gd-m', '#heroProof'])
+                check('2%s. rien n’est coupé sur les côtés (bouton qui pulse, bulle, mascotte)' % ab, w == [], w)
+                check('2%s. la mascotte du guide bouge toute seule' % ab, pg.evaluate("() => getComputedStyle(document.querySelector('#gdBub .gd-m')).animationName") == 'gdFly, gdLive')
                 check('2%s. la vidéo d’exemple seulement en version b' % ab, vis(pg, '.hb-hero .hero-v') == (ab == 'b'))
                 check('3%s. format TikTok au départ' % ab, ev(pg, 'S.kind') == 'reel')
                 ctx.close()
@@ -130,10 +144,15 @@ def main():
             check('4. bulle « We picked the chorus. Drag to change it. »', vis(pg, '.m3-tip') and txt(pg, '.m3-tip p') == 'We picked the chorus. Drag to change it.', txt(pg, '.m3-tip p'))
             bs = pg.evaluate("() => [...document.querySelectorAll('#segQuick button')].filter(b => b.getClientRects().length).sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left).map(b => b.textContent.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))")
             qy, wy = rect(pg, '#segQuick')[1], rect(pg, '#wave')[1]
-            check('4. « Chorus », « 15 s », « 30 s » au-dessus de la vague', bs == ['Chorus*', '15 s', '30 s'] and qy < wy, (bs, qy, wy))
+            check('4. « Chorus », « 15 s », « 30 s », « 60 s » au-dessus de la vague', bs == ['Chorus*', '15 s', '30 s', '60 s'] and qy < wy, (bs, qy, wy))
             check('4. plus de « Listen », « Play the part », poignées ni choix TikTok / Clip', not vis(pg, '#songPlay') and not vis(pg, '#segPlay') and not vis(pg, '#gripL') and not vis(pg, '#kindSeg'))
             check('4. le grand cadre sur la vague', vis(pg, '#wFrame') and rect(pg, '#wFrame')[2] > 20 and vis(pg, '#wPart'), txt(pg, '#wPart'))
-            check('4. « More settings » replié', txt(pg, '.m3-more > summary') == 'More settings' and not pg.evaluate("() => document.querySelector('.m3-more').open") and not pg.evaluate("() => document.querySelector('#barsSel').checkVisibility()"))
+            check('4. plus de « More settings » ; la bulle de la mascotte au-dessus du choix du passage, dès l’arrivée', not vis(pg, '.m3-more') and rect(pg, '.m3-tip')[1] + rect(pg, '.m3-tip')[3] <= rect(pg, '#songBox')[1] + 1 and pg.evaluate('() => scrollY') == 0, (rect(pg, '.m3-tip'), rect(pg, '#songBox')))
+            nb = rect(pg, '#next1'); sb = rect(pg, '#songBox')
+            check('4. tout se voit sans défiler : la bulle, le passage, « Continue »', sb[1] + sb[3] <= nb[1] + 2 and nb[1] + nb[3] <= pg.evaluate('() => innerHeight'), (sb, nb))
+            w = whole(pg, ['#segQuick [data-q="ref"]', '#segQuick [data-q="60"]', '#wFrame', '.m3-tip p', '.m3-tip i', '#next1', '#songBox'])
+            check('4. rien n’est coupé sur les côtés (boutons rapides, cadre, bulle, « Continue »)', w == [], w)
+            check('4. la bulle : bleu clair, bien arrondie ; la mascotte bouge toute seule', pg.evaluate("() => { const c = getComputedStyle(document.querySelector('.m3-tip p')); return c.backgroundColor + ' ' + parseFloat(c.borderTopLeftRadius); }") == 'rgb(191, 227, 255) 24' and pg.evaluate("() => getComputedStyle(document.querySelector('.m3-tip i')).animationName") == 'gdFly, gdLive')
             check('4. « Step 1 of 3 », 3 parts dans la barre', txt(pg, '.m3-k') == 'Step 1 of 3' and pg.evaluate("() => [...document.querySelectorAll('.m3-segs li')].filter(l => l.getClientRects().length).length") == 3, txt(pg, '.m3-k'))
             check('4. « Continue » pulse seul', pulses(pg) == ['next1'], pulses(pg))
             # 5. the frame under a finger
@@ -149,13 +168,18 @@ def main():
             check('5. la bulle s’en va une fois le passage changé', not vis(pg, '.m3-tip'))
             ev(pg, 'stop(true)'); pg.locator('#segQuick [data-q="15"]').tap(force=True); pg.wait_for_timeout(700)
             check('5. « 15 s » : 15 secondes', abs(ev(pg, 'S.segEnd - S.segStart') - 15) < 0.01 and '15 s' in (txt(pg, '#wPart') or ''), txt(pg, '#wPart'))
+            ev(pg, 'stop(true)'); pg.locator('#segQuick [data-q="60"]').tap(force=True); pg.wait_for_timeout(700)
+            check('5. « 60 s » : 60 secondes', abs(ev(pg, 'S.segEnd - S.segStart') - 60) < 0.01 and '60 s' in (txt(pg, '#wPart') or ''), txt(pg, '#wPart'))
             ev(pg, 'stop(true)')
             # 7. step 2
             pg.locator('#next1').tap(force=True); pg.wait_for_timeout(1500); ev(pg, "status('')")
             check('7. « Step 2 of 3 », bulle « Tap, rap your part, tap again. »', ev(pg, 'S.step') == 2 and txt(pg, '.m3-k') == 'Step 2 of 3' and vis(pg, '.m3-tip') and txt(pg, '.m3-tip p') == 'Tap, rap your part, tap again.', (txt(pg, '.m3-k'), txt(pg, '.m3-tip p')))
             check('7. « Film take 1 » pulse seul', pulses(pg) == ['recOpen'], pulses(pg))
+            w = whole(pg, ['.m3-tip p', '.m3-tip i', '#recOpen', '#next2'])
+            check('7. on arrive en haut de l’écran, la bulle et le bouton se voient sans défiler, rien n’est coupé', pg.evaluate('() => scrollY') == 0 and rect(pg, '.m3-tip')[1] + rect(pg, '.m3-tip')[3] < rect(pg, '#recOpen')[1] and w == [], (pg.evaluate('() => scrollY'), rect(pg, '.m3-tip'), rect(pg, '#recOpen'), w))
             pg.set_input_files('#takeFiles', takes); pg.wait_for_function('() => !document.querySelector("#next2").disabled', timeout=120000, polling=200); pg.wait_for_timeout(1500); ev(pg, "status('')")
-            check('7. avec 2 prises « Continue » pulse seul, la bulle est partie', pulses(pg) == ['next2'] and not vis(pg, '.m3-tip'), pulses(pg))
+            w = whole(pg, ['.m3-gb', '#next2', '#recOpen'])
+            check('7. avec 2 prises « Continue » pulse seul, la bulle est partie', pulses(pg) == ['next2'] and not vis(pg, '.m3-tip') and w == [], (pulses(pg), w))
             # 8. straight to the edit
             pg.locator('#next2').tap(force=True); pg.wait_for_timeout(900); ev(pg, "status('')")
             on = pg.evaluate("() => [...document.querySelectorAll('.m3-segs li')].filter(l => l.getClientRects().length).map(l => l.classList.contains('on'))")
@@ -163,7 +187,8 @@ def main():
             # 10. the nudge
             check('10. rien ne pulse avant l’attente, pas de compteur', pulses(pg) == [] and not vis(pg, '.m3-nudge') and not pg.evaluate("() => /No tap for/i.test(document.body.innerText)"), pulses(pg))
             pg.wait_for_timeout(3600)
-            check('10. après l’attente : « Export my video » pulse, « Looks fire. Export it! »', pulses(pg) == ['btn expbar-go gd-pulse'] and vis(pg, '.m3-nudge') and txt(pg, '.m3-nudge p') == 'Looks fire. Export it!', (pulses(pg), txt(pg, '.m3-nudge p')))
+            w = whole(pg, ['.m3-nudge p', '.m3-nudge i', '#expFab .expbar-go'])
+            check('10. après l’attente : « Export my video » pulse, « Looks fire. Export it! »', pulses(pg) == ['btn expbar-go gd-pulse'] and vis(pg, '.m3-nudge') and txt(pg, '.m3-nudge p') == 'Looks fire. Export it!' and w == [], (pulses(pg), txt(pg, '.m3-nudge p'), w))
             pg.touchscreen.tap(195, 8); pg.wait_for_timeout(300)
             check('10. un toucher l’enlève', pulses(pg) == [] and not vis(pg, '.m3-nudge'), pulses(pg))
             pg.wait_for_timeout(3600)
@@ -190,16 +215,21 @@ def main():
             pg, ctx = page(GUIDE + 'try { localStorage.setItem("stalak:hadAcct", "1"); } catch(e){}', me=ME)
             pg.wait_for_timeout(1000)
             nw, vw = rect(pg, '#mhNew'), pg.evaluate('() => [innerWidth, innerHeight]')
-            check('11. connecté : « New edit » géant, sans « See an example »', vis(pg, '#mhNew') and nw[3] >= 240 and nw[2] >= vw[0] - 60 and txt(pg, '#mhNew b') == 'New edit' and not vis(pg, '#mhEx') and not vis(pg, '#mhNew .mh-go'), nw)
+            w = whole(pg, ['#mhNew', '#mhNew .mh-go'])
+            check('11. connecté : « New edit » géant, sans « See an example »', vis(pg, '#mhNew') and nw[3] >= 240 and nw[2] >= vw[0] - 60 and txt(pg, '#mhNew b') == 'New edit' and not vis(pg, '#mhEx') and txt(pg, '#mhNew .mh-go span') == 'Make my video' and w == [], (nw, txt(pg, '#mhNew .mh-go span')))
             ev(pg, 'ppOpen()'); pg.wait_for_timeout(800)
             check('12. l’offre : Creator Plus seul', vis(pg, '#proPop') and txt(pg, '#proPopT') == '10 different edits of this song for the week' and txt(pg, '#proPopGo') == 'Get Creator Plus', (txt(pg, '#proPopT'), txt(pg, '#proPopGo')))
             check('12. l’argument « sans logo » gardé', 'logo' in (txt(pg, '#proPop .pp-s') or '') and vis(pg, '#ppB') and 'PLUS' in (txt(pg, '#proPop .pp-fb figcaption') or ''), txt(pg, '#proPop .pp-s'))
-            cp = ev(pg, "plMoney(Math.round(plAmounts('creator').y / 12 * 100) / 100, plAmounts('creator').cur)")
-            check('12. le prix de Creator Plus', txt(pg, '#ppAmt') == cp and txt(pg, '#ppAmt') != ev(pg, "plMoney(Math.round(plAmounts('pro').y / 12 * 100) / 100, plAmounts('pro').cur)"), (txt(pg, '#ppAmt'), cp))
+            cp = ev(pg, "plMoney(plAmounts('creator').m, plAmounts('creator').cur)")
+            check('12. le prix au mois de Creator Plus en premier (pas l’annuel)', txt(pg, '#ppAmt') == cp and not vis(pg, '#ppWas') and not vis(pg, '#ppMonths') and 'monthly' in (txt(pg, '#ppBill') or ''), (txt(pg, '#ppAmt'), cp, txt(pg, '#ppBill')))
+            check('12. sans essai côté serveur pour Creator Plus : aucun essai annoncé', 'free' not in pg.locator('#proPop .pp-txt').inner_text().lower(), pg.locator('#proPop .pp-txt').inner_text())
             fa, fb = rect(pg, '#proPop .pp-fa figcaption'), rect(pg, '#proPop .pp-fb figcaption')
             check('12. les deux légendes (avec / sans le logo) ne se chevauchent pas', fa[0] + fa[2] <= fb[0] + 1, (fa, fb))
             lk, go = rect(pg, '#proPop .pp-also'), rect(pg, '#proPopGo')
             check('12. un petit lien « Just remove the logo — Pro » en bas, pas de « Maybe later »', txt(pg, '#proPop .pp-also') == 'Just remove the logo — Pro' and lk[1] > go[1] + go[3] - 2 and lk[3] < go[3] and not vis(pg, '#proPopLater'), (lk, go))
+            # the 7-day trial, said only when the server gives it to Creator Plus and this account may have it
+            ev(pg, "ppClose(), plCfg = Object.assign({}, plCfg || {}, { trial: { days: 7, plans: ['pro', 'creator'] } }), ACCT.state.entitlements = Object.assign({}, ACCT.state.entitlements || {}, { trialEligible: true }), ppOpen()"); pg.wait_for_timeout(800)
+            check('12. avec l’essai côté serveur : « Try Creator Plus free for 7 days », puis le prix au mois', txt(pg, '#proPopGo') == 'Try Creator Plus free for 7 days' and '7 days free, then ' + cp + '/month' in (txt(pg, '#ppBill') or ''), (txt(pg, '#proPopGo'), txt(pg, '#ppBill')))
             pg.locator('#proPop .pp-also').tap(force=True); pg.wait_for_timeout(1200)
             check('12. le lien ouvre les formules', not vis(pg, '#proPop') and pg.evaluate('() => StalakM.view()') == 'pro', pg.evaluate('() => StalakM.view()'))
             ctx.close()
