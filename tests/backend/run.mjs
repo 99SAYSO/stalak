@@ -754,7 +754,7 @@ test('23/11 measure: config gives the Clarity / GA4 ids (not secrets) and whethe
   let r = await call(env, 'GET', '/api/config');
   assert.deepEqual(r.data.measure, { clarity: null, ga4: null, tiktok: null });
   // the free trial as the app reads it (app/essai-pro): { days, plans }
-  assert.deepEqual(r.data.trial, { days: 7, plans: ['pro'] });
+  assert.deepEqual(r.data.trial, { days: 7, plans: ['pro'], offers: ['pro:month', 'pro:year'] });
   assert.equal((await call(makeEnv({ PADDLE_PRICE_PRO_MONTH_TRIAL: '', PADDLE_PRICE_PRO_YEAR_TRIAL: '' }), 'GET', '/api/config')).data.trial, null);
   env = makeEnv({ CLARITY_PROJECT_ID: 'abc123def4', GA4_MEASUREMENT_ID: 'G-TEST12345', TIKTOK_PIXEL_ID: 'CPIX1234567890ABCDEF', TIKTOK_EVENTS_TOKEN: 'tt-secret-token-123', ...ADMIN_ENV });
   r = await call(env, 'GET', '/api/config');
@@ -6007,13 +6007,13 @@ test('essai Creator Plus 4/12: 7 free days of Creator Plus monthly, same rules a
   const calls = []; extraFetch = paddleFake(calls, { amount: '1499', currency: 'USD' });
   try {
     // without its price: nothing changes (plans: ['pro'])
-    assert.deepEqual((await call(makeEnv(), 'GET', '/api/config')).data.trial, { days: 7, plans: ['pro'] });
+    assert.deepEqual((await call(makeEnv(), 'GET', '/api/config')).data.trial, { days: 7, plans: ['pro'], offers: ['pro:month', 'pro:year'] });
     const env = makeEnv({ ...TM_ENV, PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_cr_m_trial', PADDLE_PRICE_CREATOR_YEAR_TRIAL: 'pri_cr_y_trial' });
     let r = await call(env, 'GET', '/api/config');
-    assert.deepEqual(r.data.trial, { days: 7, plans: ['pro', 'creator'] });
+    assert.deepEqual(r.data.trial, { days: 7, plans: ['pro', 'creator'], offers: ['pro:month', 'pro:year', 'creator:month', 'creator:year'] });
     assert.deepEqual(r.data.paddle.prices.creatorTrial, { month: 'pri_cr_m_trial', year: 'pri_cr_y_trial' });
     // only Creator's trial set: the trial is still offered
-    assert.deepEqual((await call(makeEnv({ PADDLE_PRICE_PRO_MONTH_TRIAL: '', PADDLE_PRICE_PRO_YEAR_TRIAL: '', PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_cr_m_trial' }), 'GET', '/api/config')).data.trial, { days: 7, plans: ['creator'] });
+    assert.deepEqual((await call(makeEnv({ PADDLE_PRICE_PRO_MONTH_TRIAL: '', PADDLE_PRICE_PRO_YEAR_TRIAL: '', PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_cr_m_trial' }), 'GET', '/api/config')).data.trial, { days: 7, plans: ['creator'], offers: ['creator:month'] });
     const a = await login(env, 'crtrial@example.com', 'fr'), from = outbound.length;
     let d = await me(env, a);
     assert.equal(d.entitlements.trialEligible, true); assert.deepEqual(d.entitlements.trialPlans, ['pro', 'creator']);
@@ -6084,7 +6084,7 @@ test('essai Creator Plus annuel 4/12: 7 free days of Creator Plus yearly, same r
   try {
     // only the yearly trial price set: the trial is offered for Creator Plus
     let r = await call(makeEnv({ PADDLE_PRICE_PRO_MONTH_TRIAL: '', PADDLE_PRICE_PRO_YEAR_TRIAL: '', PADDLE_PRICE_CREATOR_YEAR_TRIAL: 'pri_cr_y_trial' }), 'GET', '/api/config');
-    assert.deepEqual(r.data.trial, { days: 7, plans: ['creator'] }); assert.deepEqual(r.data.paddle.prices.creatorTrial, { month: null, year: 'pri_cr_y_trial' });
+    assert.deepEqual(r.data.trial, { days: 7, plans: ['creator'], offers: ['creator:year'] }); assert.deepEqual(r.data.paddle.prices.creatorTrial, { month: null, year: 'pri_cr_y_trial' });
     const env = makeEnv({ ...TM_ENV, PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_cr_m_trial', PADDLE_PRICE_CREATOR_YEAR_TRIAL: 'pri_cr_y_trial' });
     const a = await login(env, 'cryear@example.com', 'en'), from = outbound.length;
     const end = new Date(Date.now() + 7 * 864e5).toISOString();

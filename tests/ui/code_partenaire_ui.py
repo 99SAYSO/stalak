@@ -77,9 +77,9 @@ def run(b, base, PW):
     check('COA : « %s », −35 %% choisi d’office, en mensuel, sans essai' % on,
           on == 'Code COA · COA Song Wars' and pg.get_attribute('#plCodeOk [data-use="code"]', 'aria-checked') == 'true' and ev(pg, 'plInt') == 'month' and not ev(pg, 'trialOn()'))
     terms = txt(pg, '.m4-terms')
-    check('sous le bouton : « %s »' % terms, terms == '−35 % on your 1st month with COA, then $7.99 a month. Cancel anytime.' and txt(pg, '.m4-go') == 'Choose Pro')
+    check('sous le bouton : « %s »' % terms, terms == '−35 % on your 1st month with COA, then $7.99 a month. Cancel anytime.' and txt(pg, '.m4-go') == 'Get Pro')
     click(pg, '#plCodeOk [data-use="trial"]')
-    check('« 7 days free » : l’essai revient, le code n’est plus utilisé', ev(pg, 'trialOn()') and txt(pg, '.m4-go') == 'Try it free' and pg.get_attribute('#plCodeOk [data-use="trial"]', 'aria-checked') == 'true')
+    check('« 7 days free » : l’essai revient, le code n’est plus utilisé', ev(pg, 'trialOn()') and txt(pg, '.m4-go') == 'Start my free week' and pg.get_attribute('#plCodeOk [data-use="trial"]', 'aria-checked') == 'true')
     click(pg, '#plCodeOk [data-use="code"]'); click(pg, '.m4-opt[data-int="year"]')
     check('l’annuel retire la réduction (mensuel seulement)', ev(pg, 'plInt') == 'year' and not ev(pg, 'plCodeOn()'))
     click(pg, '#plCodeOk [data-use="code"]')

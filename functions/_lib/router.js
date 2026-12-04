@@ -84,7 +84,9 @@ function config(env, social) {
   return {
     // 23/11: the free trial as the app reads it (App, app/essai-pro: config.trial = {days, plans}); null without its prices
     // 4/12: plans = ['pro', 'creator'] once a Creator Plus trial price is set (PADDLE_PRICE_CREATOR_MONTH_TRIAL / _YEAR_TRIAL)
-    trial: trialPlans(env).length ? { days: TRIAL_DAYS, plans: trialPlans(env) } : null,
+    trial: trialPlans(env).length ? { days: TRIAL_DAYS, plans: trialPlans(env),
+      // 4/12 (Chef): the offers (plan:billing) that have a 7-day trial, read by the Pro paywall « façon Duolingo » (app/paywall-duo)
+      offers: [['pro', trialPrices(env)], ['creator', creatorTrialPrices(env)]].flatMap(([p, t]) => ['month', 'year'].filter((i) => t[i]).map((i) => p + ':' + i)) } : null,
     // 23/11 (owner): the measuring tools, loaded by src/consent.js only after « Accepter » (ids, not secrets; none = no banner)
     measure: {
       clarity: env.CLARITY_PROJECT_ID || null, ga4: env.GA4_MEASUREMENT_ID || null,

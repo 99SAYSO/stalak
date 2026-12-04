@@ -11311,6 +11311,16 @@ const plMonths = a => a.m > 0 ? Math.floor(12 - a.y / a.m + 1e-9) : 0;
    Nothing changes without the trial. ---- */
 function trialDays(){ const t = plCfg && plCfg.trial; return t && +t.days > 0 && (!Array.isArray(t.plans) || t.plans.includes('pro')) ? Math.round(+t.days) : 0; }
 function trialDaysOf(plan){ const t = plCfg && plCfg.trial; return t && +t.days > 0 && Array.isArray(t.plans) && t.plans.includes(plan) ? Math.round(+t.days) : 0; }
+/* (4/12, owner: the Pro paywall « façon Duolingo ») the trial of ONE offer (plan + billing). The server says which offers have it:
+   config.trial.offers = ['pro:year', 'creator:year', …] (Comptes). Until that list exists: Pro (as before), Creator Plus by the
+   month when config.trial.plans has 'creator' (decision of 4/12, 2 h 40), never Creator Plus by the year. 0 = no trial. */
+function trialFor(plan, int){
+  if (!trialOn()) return 0;
+  const t = plCfg.trial;
+  if (Array.isArray(t.offers)) return t.offers.includes(plan + ':' + int) ? Math.round(+t.days) : 0;
+  return plan === 'pro' ? trialDays() : int === 'month' ? trialDaysOf('creator') : 0;
+}
+let plFocusP = null;   // the plan the plans page was opened for (acctOpen's o.plan): the phone's paywall pre-selects it
 function trialOn(){
   if (!ACCT || !trialDays() || acctPaid() || plCodeOn()) return false;
   const st = ACCT.state; return st.user ? !!(st.entitlements && st.entitlements.trialEligible === true) : true;
@@ -11520,7 +11530,7 @@ function plBuy(plan, btn){
       catch(e){ const k = plCodeRefused(e); if (!k) throw e; plPartErr = k; plPartUse = false; if (k !== 'pl.code.notReady') plPart = null; apSay(null); plRender(); } });
     return;
   }
-  const trial = plan === 'pro' && trialOn();
+  const trial = trialFor(plan, plInt) > 0;
   apRun(async () => { apSay('acct.paying'); diag('compte : paiement ' + plan + ' ' + plInt + (trial ? ' (essai de ' + trialDays() + ' jours)' : '')); await ACCT.checkout(plan, plInt, trial ? { trial: true } : undefined); apSay(null); });
 }
 function plInit(){
@@ -11635,6 +11645,7 @@ function acctOpen(why, o){
   const mode = ACCT.state.user ? null : daily || (why && !store.get('stalak:hadAcct')) ? 'up' : 'in';
   // « daily » (earlier offer of 30/10) signed out: « Créer un compte »; o.plan ('pro' | 'creator'): the plans page opens on
   // that plan
+  plFocusP = (o && o.plan && !daily) ? plNorm(o.plan) : null;
   apGo(why && !daily ? 'pro' : ACCT.state.user ? 'account' : 'login', { why: why || null, mode });
   if (o && o.plan && !daily) plFocus(o.plan);
 }
@@ -13067,6 +13078,8 @@ function mobInit(){
     // plans page: nothing here sets a price or a right
     pw: Object.freeze({ amounts: () => plAmounts('pro'), money: (n, c) => plMoney(n, c), months: () => plMonths(plAmounts('pro')), trial: () => trialOn(), days: () => trialDays(),
       then: i => trialThen(i), first: i => trialFirst(i), int: () => plInt, setInt: i => { const b = $('#plInt [data-int="' + i + '"]'); if (b) b.click(); },
+      amountsOf: p => plAmounts(p), trialFor: (p, i) => trialFor(p, i), want: () => plFocusP,
+      buyOf: (p, i, btn) => { const b = $('#plInt [data-int="' + i + '"]'); if (b && plInt !== i) b.click(); plBuy(p, btn); },
       buy: btn => plBuy('pro', btn), code: () => (plPart ? Object.assign({ use: plCodeOn(), err: plPartErr, busy: plPartBusy }, plPart) : { err: plPartErr, busy: plPartBusy }),
       codeCheck: c => plCodeCheck(c), codeUse: on => plCodeUse(on), codeClear: () => plCodeClear(), codeLink: () => plCodeLink(), of1: () => (offer1On() ? of1Prices : null), thxOpen: () => isShown($('#proThx')), thxClose: () => ptClose(), plan: () => acctPlan() }) });
   const m2 = () => { if (!ACCT || !MOB.matches || !window.STALAK_M2 || m2.done) return; m2.done = true; const e = document.createElement('script'); e.src = window.STALAK_M2; e.async = false; document.head.appendChild(e); };
