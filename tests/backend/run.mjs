@@ -5973,9 +5973,9 @@ test('spotify link 3/12: only an artist profile is kept (clean, without ?si=), a
     for (const x of ['evil', 'down']) { r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: 'https://spotify.link/' + x } } }); assert.equal(r.status, 400, x); }
   } finally { extraFetch = null; }
   // the onboarding's line: « tracked every week » only with the robot's key
-  assert.deepEqual((await me(env, a)).stats, { spotifyTracking: false });
+  assert.deepEqual((await me(env, a)).stats, { spotifyTracking: false, videosWeek: 0 });
   const on = makeEnv({ APIFY_TOKEN: 'apify_api_test_0123456789' }), b = await login(on, 'splink2@example.com', 'en');
-  assert.deepEqual((await me(on, b)).stats, { spotifyTracking: true });
+  assert.deepEqual((await me(on, b)).stats, { spotifyTracking: true, videosWeek: 0 });
   const anon = await call(env, 'GET', '/api/me'); assert.deepEqual(anon.data.stats, { spotifyTracking: false });
 });
 
@@ -6064,6 +6064,19 @@ test('exports qui plantent 3/12: details kept for crashes AND videos made, per d
   assert.deepEqual(r.data.crash.dims.dur, { dlong: { k: 3, o: 9 }, d15: { k: 0, o: 1 } });
   r = await adminCall(env, 'GET', '/api/admin/v2?device=android', { token });
   assert.deepEqual(r.data.crash.dev, { android: { k: 0, o: 1 } });
+});
+
+test('accueil 3/12: /api/me stats.videosWeek = the videos exported by the account over the last 7 days (today + 6 days before)', async () => {
+  const env = makeEnv(), db = env.DB.raw, a = await login(env, 'week-a@example.com', 'en'), b = await login(env, 'week-b@example.com', 'en');
+  const day = (k) => new Date(Date.now() - k * 864e5).toISOString().slice(0, 10);
+  const add = (uid, k, name, n) => db.prepare('INSERT INTO user_day_counts (user_id, day, name, n, first_at, last_at) VALUES (?, ?, ?, ?, 0, 0)').run(uid, day(k), name, n);
+  add(a.user.id, 0, 'export_ok', 2); add(a.user.id, 6, 'export_ok', 3); add(a.user.id, 7, 'export_ok', 50);   // 7 days ago: outside
+  add(a.user.id, 1, 'export_nowm', 9); add(a.user.id, 1, 'open', 4); add(b.user.id, 0, 'export_ok', 5);       // other counters, other account
+  assert.equal((await me(env, a)).stats.videosWeek, 5);
+  // a video finished now (signed in) counts at once
+  const r = await call(env, 'POST', '/api/event', { cookie: a.cookie, body: { name: 'export_ok' } }); assert.equal(r.status, 200);
+  assert.equal((await me(env, a)).stats.videosWeek, 6);
+  assert.equal((await call(env, 'GET', '/api/me')).data.stats.videosWeek, undefined);   // signed out: not given
 });
 
 // ---- runner --------------------------------------------------------------------------

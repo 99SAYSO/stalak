@@ -55,6 +55,13 @@ function publicSession(u) {
   return u ? { method: u.s_method || null, recentCode: recentCodeSession(u) } : null;
 }
 
+export async function videosWeek(env, userId, now = Date.now()) {
+  const from = new Date(now - 6 * 864e5).toISOString().slice(0, 10);
+  const r = await env.DB.prepare("SELECT COALESCE(SUM(n), 0) AS n FROM user_day_counts WHERE user_id = ?1 AND name = 'export_ok' AND day >= ?2")
+    .bind(userId, from).first().catch(() => null);
+  return r ? r.n || 0 : 0;
+}
+
 async function meResponse(env, user, headers) {
   const { entitlements, subscription } = await entitlementsFor(env, user);
   if (user) {
@@ -66,6 +73,9 @@ async function meResponse(env, user, headers) {
   // 2/12 (badges.js): the badge collection of the account
   // 3/12: what « Stats » really does now (onboarding plan): the weekly Spotify figures only when the robot's key is there
   const stats = { spotifyTracking: apifyOn(env) };
+  // 3/12 (App, accueil « vidéos faites »): the videos exported by this account over the last 7 days (today and the 6 days
+  // before, UTC), from the per-account day counters (user_day_counts « export_ok »: a finished video, signed in)
+  if (user) stats.videosWeek = await videosWeek(env, user.id);
   const badges = user ? await badgesFor(env, user, entitlements.plan) : null;
   return json({ user: publicUser(user), session: publicSession(user), entitlements, subscription, stats, ...(badges ? { badges } : {}), ...(ask ? { cancelAsk: ask } : {}) }, 200, headers);
 }
