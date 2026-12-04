@@ -31,7 +31,7 @@ Sources : https://help.producthunt.com/posting/how-can-i-get-access-to-post · h
 | Pricing | Free options (freemium) |
 | Topics (3) | Music · Video · Creator Tools (ou Social Media si Creator Tools n'existe pas) |
 | Thumbnail | `docs/marketing/annuaires/stalak-logo-1024.png` (logo carré) |
-| Gallery | la vidéo « Shuffle » puis les 6 images `docs/marketing/producthunt/gallery-1.jpg` à `gallery-6.jpg`, dans l'ordre (2540 × 1520, format 1270 × 760) |
+| Gallery | les 6 images `docs/marketing/producthunt/gallery-1.jpg` à `gallery-6.jpg`, dans l'ordre (2540 × 1520, format 1270 × 760), puis la vidéo « Shuffle » en dernier |
 | Video (facultatif) | ta démo « neva die » (`site_src/demo/edit.mp4`) mise sur YouTube en non répertoriée, si tu veux |
 | Makers | toi (ton compte) |
 | X / Twitter | ton compte si tu en as un |
@@ -78,7 +78,7 @@ Réponds à **chaque** commentaire dans la journée, le plus vite possible.
 - Ajouter Product Hunt dans le tableau de suivi des annuaires (`docs/marketing/ANNUAIRES_TRILLER_2026-12.md`).
 
 ## Les images (refaites le 4/12, demande du propriétaire : style des pages App Store)
-Montées par le Chef dans `docs/marketing/producthunt/source/gallery.html` (rendu : `source/shot.py`), avec les vraies captures de l'app, les vraies prises « neva die », les vrais badges et six poses de la mascotte dessinées par ChatGPT d'après la planche officielle (`docs/marque/mascotte/poses/`). Mises en ligne sur la page Product Hunt le 4/12 vers 1 h (la vidéo « Shuffle » reste en premier).
+Montées par le Chef dans `docs/marketing/producthunt/source/gallery.html` (rendu : `source/shot.py`), avec les vraies captures de l'app, les vraies prises « neva die », les vrais badges et six poses de la mascotte dessinées par ChatGPT d'après la planche officielle (`docs/marque/mascotte/poses/`). Mises en ligne sur la page Product Hunt le 4/12 vers 1 h ; le 4/12, la vidéo « Shuffle » a été déplacée après les 6 images, à la demande du propriétaire.
 
 1. « Your takes. On the beat. » · 2. « 3 takes in. 1 edit out. » · 3. « Every cut on the beat. » · 4. « One session. A week of snippets. » (Creator Plus) · 5. « Collect rare badges. » · 6. « Free to start. » (prix).
 
