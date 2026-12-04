@@ -8481,8 +8481,14 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
   const estMB = work * vcfg.bitrate / OUT_FPS / 8 / 1048576;
   let why = tilesBad || (S.noTiles ? 'désactivé' : null) || (estMB > memBudget() * 0.6 ? 'trop long pour la mémoire de cet appareil (' + Math.round(estMB) + ' Mo)' : null);
   if (!why){
-    // a few streams at a time: each has its own decoder and encoder, they work side by side
-    const K = Math.min(plan.streams.length, 3);
+    // a few streams at a time: each has its own decoder and encoder, they work side by side.
+    // (4/12, figures of the base) on iPhones every export with 4 takes or more failed (encoder error, crash, cancelled after the
+    // wait) while those with 2 or 3 all worked: Safari keeps few video encoders and decoders at once. On an iPhone 4 streams or
+    // more go 2 at a time, with a short breath between two streams (the hardware encoder is let go). (The automatic second go
+    // of an export already takes the safe way below: one encoder for the whole video.)
+    const iosMany = IOS_DEV && plan.streams.length >= 4;
+    const K = Math.min(plan.streams.length, iosMany ? 2 : 3);
+    if (iosMany) diag('rendu par prise : ' + plan.streams.length + ' flux, ' + K + ' à la fois (iPhone, 4 prises ou plus)');
     const job = { total: all, outro0: total, done: 0, slow: 0, stop: false, yieldT: performance.now(), tm: { dec: 0, draw: 0, vf: 0, wait: 0 }, pass: 0, prog: () => onProg(0.92 * job.done / work, 'images') };
     setRes(1); job.t0 = performance.now();
     if (GL_EXPORT && !S.noGl){ try { job.gl = expGL(); } catch(e){ job.gl = null; diag('rendu WebGL impossible (' + (e && e.message || e) + '), dessin 2D'); } }
@@ -8500,6 +8506,7 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
           try { await encodeStream(s, vcfg, job); }
           catch(e){ failed = failed || e; job.stop = true; }
           finally { job.running--; if (s.soloRel){ s.soloRel(); s.soloRel = null; } }
+          if (IOS_DEV && !failed) await sleep(120);
         }
       };
       await Promise.all(Array.from({ length: K }, worker));
@@ -8507,7 +8514,9 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
       if (failed && failed.message !== 'annulé' && !S.cancel){
         diag('rendu par prise : ' + (failed && failed.message || failed) + ', nouvel essai prise par prise');
         failed = null; job.stop = false; job.done = 0; job.noPass = true; if (job.gl){ job.gl.close(); job.gl = null; } job.running = 1; job.calm = false; job.solo = null;
-        for (const s of plan.streams){ s.restarted = false; await encodeStream(s, plainCfg(vcfg), job); }
+        // (4/12) the encoders of the first try are let go first (Safari frees them a little later than close())
+        plan.streams.forEach(s => { s.chunks = null; }); if (IOS_DEV) await sleep(400);
+        for (const s of plan.streams){ s.restarted = false; await encodeStream(s, plainCfg(vcfg), job); if (IOS_DEV) await sleep(120); }
       }
       if (failed) throw failed;
       audio = acfg.rec ? await recWait(aP, p => onProg(0.92 + 0.07 * p, 'images')) : await aP;
@@ -11013,6 +11022,7 @@ function acctPlanVars(){ return { plan: _t('pl.n.' + acctPlan()) }; }
 function acctPro(){ return acctHas('filters'); }
 // the reasons that open the plans page (acctOpen('…')) and the feature each one asks for
 function apWhyHas(k){ const f = WHY_FEATURE[String(k || '').replace('acct.why.', '')]; return !!f && acctHas(f); }
+const WHY_KEY = { pack5: 'pack', pack10: 'pack', pack30: 'pack', wm: 'nowm', nologo: 'nowm', human: 'support' };
 const WHY_FEATURE = { lyrics: 'lyrics', pack: 'pack5', pack5: 'pack5', pack10: 'pack10', pack30: 'pack30', clip: 'clip', fx: 'fx',
   outro: 'nowm', nologo: 'nowm', nowm: 'nowm', wm: 'nowm', text: 'text', cloud: 'cloud', support: 'human', human: 'human', filters: 'filters', tiktok: 'tiktok' };
 /* anonymous counters of the funnel (dashboard): visit → export → ad → plans page → payment window → payment.
@@ -11041,13 +11051,13 @@ const HOME_SENT = new Set(), TAKE_SENT = new Set();
    impossible, closed with no take at all, a take imported from the phone (server: TAKE_STEPS) */
 function takeEv(name){
   if (TAKE_SENT.has(name) || !S.song || S.song.demo) return; TAKE_SENT.add(name);
-  const x = {}; if (VISIT_ID) x.vid = VISIT_ID; if (HOME_AB) x.ab = HOME_AB;
+  const x = {}; if (VISIT_ID) x.vid = VISIT_ID; const ab = abOnce(name); if (ab) x.ab = ab;
   acctEvent(name, x.vid || x.ab ? x : undefined);
 }
 const ownTakes = () => S.takes.filter(t => !t.broll && t.kind !== 'demo' && !t.demoReal).length;
 function homeEv(name){
   if (HOME_SENT.has(name) || (S.song && !S.song.demo)) return; HOME_SENT.add(name);
-  const x = {}; if (VISIT_ID) x.vid = VISIT_ID; if (HOME_AB) x.ab = HOME_AB;
+  const x = {}; if (VISIT_ID) x.vid = VISIT_ID; const ab = abOnce(name); if (ab) x.ab = ab;
   acctEvent(name, x.vid || x.ab ? x : undefined);
 }
 /* ---- (2/12, owner's « ok » on the demo docs/audit/maquettes/parcours-2026-12-02/accueil-v5.mp4) the A/B test of the phone's
@@ -11060,9 +11070,19 @@ const HOME_AB = (() => { try {
   if (!window.matchMedia || !matchMedia(PHONE_MQ).matches) return null;
   if (window.__stalakHomeAB === 'a' || window.__stalakHomeAB === 'b') return window.__stalakHomeAB;
   if (navigator.webdriver) return null;
-  let v = localStorage.getItem('stalak:homeAB');
-  if (v !== 'a' && v !== 'b'){ v = Math.random() < 0.5 ? 'a' : 'b'; localStorage.setItem('stalak:homeAB', v); }
+  // (4/12, Chef) a new draw for everyone (the old « stalak:homeAB » is set aside): the two halves start again together
+  let v = localStorage.getItem('stalak:homeAB2');
+  if (v !== 'a' && v !== 'b'){ v = Math.random() < 0.5 ? 'a' : 'b'; localStorage.setItem('stalak:homeAB2', v); }
   return v; } catch(e){ return null; } })();
+/* (4/12, Chef) the version goes with a step once per phone and per day (the server's « ab:<step>:<a|b> »), not once per page:
+   a page loaded 4 times counted 4 home screens. The step itself is still sent each time (its other counters do not change) */
+function abOnce(name){
+  if (!HOME_AB) return null;
+  try { const d = new Date().toISOString().slice(0, 10); let o = JSON.parse(localStorage.getItem('stalak:abDay') || 'null');
+    if (!o || o.d !== d || !Array.isArray(o.n)) o = { d, n: [] };
+    if (o.n.includes(name)) return null; o.n.push(name); localStorage.setItem('stalak:abDay', JSON.stringify(o)); return HOME_AB; }
+  catch(e){ return null; }
+}
 const snipMade = () => { try { return !!localStorage.getItem('stalak:snips'); } catch(e){ return false; } };
 let hbBuilt = false, hbLoops = [];
 function homeAbUi(){
@@ -11106,7 +11126,7 @@ function stepEv(name){
   if (name === 'step_preview'){ const s = performance.now() / 1000; extra = { cat: s < 30 ? 's30' : s < 60 ? 's60' : s < 120 ? 's120' : s < 300 ? 's300' : 'slong', ms: Math.round(s * 1000) }; }
   // (Chef, 26/11) the visit id: the server counts each step once per visit (step_visits, compte/activation)
   if (VISIT_ID) extra = Object.assign({}, extra, { vid: VISIT_ID });
-  if (HOME_AB) extra = Object.assign({}, extra, { ab: HOME_AB });   // (2/12) the version of the home screen this phone drew
+  { const ab = abOnce(name); if (ab) extra = Object.assign({}, extra, { ab }); }   // (2/12) the version of the home screen this phone drew (4/12: once a day)
   acctEvent(name, extra);
 }
 function stepTakes(){ const n = S.takes.filter(t => !t.broll && !t.demoReal && t.kind !== 'demo').length; if (n >= 1) stepEv('step_take1'); if (n >= 3) stepEv('step_take3'); }
@@ -11194,7 +11214,7 @@ function apRender(){
     if (stp === 'forgot') setT('#apFgP', create ? 'ap.create.p' : 'ap.forgot.p');
     if (stp === 'newpw') setT('#apNewPwP', 'ap.newpw.p', { mail: '<b>' + escapeHtml(apMailV) + '</b>' }, true);
     apResendUi();
-    const w = $('#apWhy'), wk = stp !== 'form' ? null : apWhyK ? apWhyK.replace('acct.why.', 'ap.whyIn.') : apAfter === 'pro' ? 'ap.whyIn.pro' : null;
+    const wi = apWhyK && apWhyK.replace('acct.why.', 'ap.whyIn.'), w = $('#apWhy'), wk = stp !== 'form' ? null : wi && hasT(wi) ? wi : apWhyK || apAfter === 'pro' ? 'ap.whyIn.pro' : null;
     w.hidden = !wk; if (wk) setT(w, wk); else setT(w, null);
   }
   if (v === 'account' && u){
@@ -11217,7 +11237,7 @@ function apRender(){
     if (pro && trialLeft()){ const tl = trialLeft(); setT('#apProTxt', null); $('#apProTxt').textContent = tn(tl.cancel ? 'tr.leftEnds' : 'tr.left', tl.n, { d: acctDate(tl.d) }).replace(/ ·$/, '.'); }
     else if (pro) setT('#apProTxt', sub && sub.cancelAt ? 'acct.proEnds' : sub && sub.currentPeriodEnd ? 'acct.proRenew' : 'acct.proOn', { d: acctDate(sub && (sub.cancelAt || sub.currentPeriodEnd)), ...acctPlanVars() });
     plRender();
-    const w = $('#apProWhy'); w.hidden = !apWhyK; if (apWhyK) setT(w, apWhyK); else setT(w, null);
+    const wk = apWhyK && hasT(apWhyK) ? apWhyK : null, w = $('#apProWhy'); w.hidden = !wk; if (wk) setT(w, wk); else setT(w, null);
   }
   if (typeof mobTell === 'function' && mobReady) mobTell();   // (lot 2) src/mobile2.js follows
 }
@@ -11499,7 +11519,8 @@ function plResume(){
   if (!ACCT || !ACCT.state.user) return;
   const w = plTake(); if (!w || acctPaid()) return;
   plInt = w.int; store.set('stalak:plInt', w.int); plRender();
-  setTimeout(() => apRun(async () => { apSay('acct.paying'); diag('compte : paiement après connexion ' + w.plan + ' ' + w.int); await ACCT.checkout(w.plan, w.int); apSay(null); }), 60);
+  // (4/12) the free week asked before signing in stays a free week (the paywall's « Start my free week »), when the new account has it
+  setTimeout(() => apRun(async () => { const trial = trialFor(w.plan, w.int) > 0; apSay('acct.paying'); diag('compte : paiement après connexion ' + w.plan + ' ' + w.int + (trial ? ' (essai)' : '')); await ACCT.checkout(w.plan, w.int, trial ? { trial: true } : undefined); apSay(null); }), 60);
 }
 function plBuy(plan, btn){
   plan = plNorm(plan);
@@ -11596,7 +11617,8 @@ function apHist(v, replace){
 /* opens a page: o.why (clip | outro: why Pro is shown), o.replace (instead of a new history entry), o.noHist (from Back) */
 function apGo(view, o = {}){
   if (!ACCT) return;
-  if ('why' in o) apWhyK = o.why && !apWhyHas('acct.why.' + o.why) ? 'acct.why.' + o.why : null;
+  // (4/12) a reason with another name (pack10, wm…) takes the sentence of its family: never a raw key like « ap.whyIn.pack10 »
+  if ('why' in o){ const w = o.why ? WHY_KEY[o.why] || o.why : null; apWhyK = w && !apWhyHas('acct.why.' + w) ? 'acct.why.' + w : null; }
   if (view === 'signup'){ view = 'login'; o.mode = o.mode || 'up'; }   // #inscription
   const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);
   // Stalak Pro asked while signed out: « Créer un compte » first for someone never signed in on this browser
