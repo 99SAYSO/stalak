@@ -1,0 +1,9 @@
+Statut : PRÊT
+Branche : app/in-this-town (partie de main, 5/12 vers 4 h 40). Rien dans l'app : sources de la vidéo « In this town ».
+
+Demande : message du Chef du 5/12 à 4 h. Script validé mot pour mot (4 h 10), voix du conteur « Puck » (4 h 21), décor validé (4 h 23).
+- Vidéo 30,2 s dans Studio Stalak (`videos/in-this-town`, statut `video`) et dans `Documents/STALAK VIDEO TIKTOK/demo/final`. Non publiée. Sans musique (le propriétaire l'ajoute).
+- Planche contact : 61 images, 0 problème restant.
+- Crédits : 0,078 $ (Flora). Images : ChatGPT (abonnement).
+- Goûts : la règle « promettre de se démarquer, jamais de percer » ne s'applique plus (`promesse-regle-abandonnee`) ; l'ancienne ligne reste à retirer par le propriétaire.
+- La démo de l'app est finie (v5, branche `app/demo-i-gotcha`).
