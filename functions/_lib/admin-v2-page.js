@@ -20,6 +20,8 @@ const EXTRA_CSS = `
 a{color:var(--s1)}.nf{color:var(--muted);font-size:12px;font-weight:600}
 #split,#xsplit{flex-wrap:wrap;margin-bottom:8px}
 .pf{grid-template-columns:110px 1fr 110px 1fr 120px auto}@media (max-width:860px){.pf{grid-template-columns:1fr 1fr}}
+.po-list{display:none}.po-m{border-top:1px solid var(--line,#e5e7eb);padding:10px 0}.po-l{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:14px}.po-l>span:first-child{color:var(--muted)}.po-l>:last-child{text-align:right}
+@media (max-width:700px){.po-table{display:none}.po-list{display:block}}
 .where-note{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:8px 12px;font-size:13px;margin:0 0 12px}`;
 
 const SCRIPT = String.raw`
@@ -64,7 +66,7 @@ function post(path, body){
   });
 }
 // the answers of the first dashboard's routes, asked once when a tab needs them
-var PATHS = { partners: 'partners', stats: 'stats?days=30', trials: 'trials', cancels: 'cancels', analytics: 'analytics?days=7', signups: 'signups?limit=30', tickets: 'tickets?status=open' };
+var PATHS = { payouts: 'payouts', partners: 'partners', stats: 'stats?days=30', trials: 'trials', cancels: 'cancels', analytics: 'analytics?days=7', signups: 'signups?limit=30', tickets: 'tickets?status=open' };
 function need(keys){
   var out = {}, wait = false, err = null;
   keys.forEach(function(k){
@@ -169,8 +171,53 @@ function editCard(R){
   return card('', 'Écran de montage', (full || pick) ? 'Sur la période : plein écran ouvert ' + nf.format(full) + ' fois, prise changée depuis les vignettes ' + nf.format(pick) + ' fois' + (ed ? ' (pour ' + nf.format(ed) + ' éditeurs ouverts : ' + nf1.format(full / ed) + ' et ' + nf1.format(pick / ed) + ' par éditeur)' : '') + '.' : 'Pas encore de mesure : les deux compteurs arrivent avec la prochaine version de l’écran de montage.',
     '<div class="legend"><span><i class="sw1"></i>Plein écran ouvert</span><span><i class="sw2"></i>Prise changée (vignettes)</span></div><div class="chart" data-ch="edit"></div>' + tableView(R, [['full', 'Plein écran'], ['takePick', 'Prise changée']]) + '<p class="note">Chaque ouverture compte (pas une fois par personne). Comptés depuis la mise en ligne d’App.</p>');
 }
+// 5/12: « Mes versements » (payouts.js): month by month, what customers paid, what really comes back, Paddle's payouts
+var SYNCED = false;
+function dlong(t){ var x = new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); return x.replace(/^1 /, '1er '); }
+function mname(m){ var x = new Date(m + '-01T00:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }); return x.charAt(0).toUpperCase() + x.slice(1); }
+function payoutsCard(){
+  var got = need(['payouts']);
+  if (!got || got._err) return card('', 'Mes versements', '', waiting(got));
+  var V = got.payouts;
+  if (!V.on) return card('', 'Mes versements', '', '<p class="note">La migration 0032 n’est pas encore lancée.</p>');
+  // read Paddle again once per opening when it is old (12 h) or a report is being prepared
+  if (!SYNCED && (!V.sync || Date.now() - V.sync.at > 12 * 3600e3 || (V.report && V.report.status === 'pending'))) {
+    SYNCED = true; post('payouts/sync', {}).then(function(d){ X.payouts = { data: d.view }; render(); }, function(){});
+  }
+  var C = V.balanceCurrency, M = function(v){ return money(Object.fromEntries ? Object.fromEntries([[C, v]]) : { USD: v }); }, N = V.next;
+  var head = '<div class="tiles">' + tile('Versé depuis le début', M(V.totalPaid), '<span class="note">' + V.paidCount + ' versement' + (V.paidCount > 1 ? 's' : '') + ' de Paddle</span>', [], 's1')
+    + tile('Prochain versement', N ? M(N.amount) + (N.status === 'running' ? ' <span class="note">au moins</span>' : '') : '—',
+      N ? (N.status === 'sent' ? '<span class="note">en route : Paddle l’envoie au plus tard le ' + dlong(N.sentBy) + '</span>'
+        : '<span class="note">vers le ' + dlong(N.sentBy) + ' — <b>estimé</b>, d’après le calendrier de versement Paddle</span>') : '', [], 's1') + '</div>';
+  var run = (V.months.filter(function(m){ return m.payout && m.payout.status === 'running'; })[0] || {}).payout;
+  if (run && run.below) head += '<div class="alert warn" role="alert">⚠ Ce mois-ci : ' + M(run.amount) + ' gagnés jusqu’ici, sous le seuil minimum de Paddle (' + M(V.threshold) + '). Si le solde reste sous ce seuil à la fin du mois, le versement du ' + dlong(run.created) + ' est reporté au mois suivant.</div>';
+  var st = function(p, m){
+    if (!p) return '—';
+    if (p.included) return '<span class="note">dans le versement d’avant</span>';
+    if (p.status === 'paid') return '<b>' + M(p.amount) + '</b> <span class="pill good">versé</span><br><span class="note">créé le ' + dlong(p.created) + ', envoyé au plus tard le ' + dlong(p.sentBy) + '</span>';
+    if (p.status === 'sent') return '<b>' + M(p.amount) + '</b> <span class="pill">en route</span><br><span class="note">au plus tard le ' + dlong(p.sentBy) + '</span>';
+    if (p.status === 'running') return M(p.amount) + ' <span class="pill">mois en cours</span><br><span class="note">gagnés jusqu’ici ; versement vers le ' + dlong(p.sentBy) + ' (estimé)</span>' + (p.below ? '<br><span class="pill warn">seuil non atteint</span>' : '');
+    if (p.status === 'planned') return M(p.amount) + ' <span class="pill">prévu</span><br><span class="note">vers le ' + dlong(p.sentBy) + ' (estimé)</span>';
+    if (p.status === 'unconfirmed') return M(p.amount) + ' <span class="pill">sans doute versé</span><br><span class="note">vers le ' + dlong(p.sentBy) + ' — à confirmer (rapport Paddle pas encore lu)</span>';
+    if (p.status === 'carried') return '<span class="pill warn">reporté</span><br><span class="note">seuil de ' + M(V.threshold) + ' non atteint : ajouté au mois suivant</span>';
+    return '—';
+  };
+  var shown = V.months.filter(function(m){ return m.n || m.net || (m.payout && !m.payout.included && m.payout.status !== 'carried'); });
+  // on a phone: one block per month (the table would not fit)
+  var list = '<div class="po-list">' + shown.map(function(m){ return '<div class="po-m"><b>' + mname(m.month) + '</b><div class="po-l"><span>Payé par les clients</span><span>' + money(m.paid) + ' <span class="note">(taxes : ' + money(m.tax) + ')</span></span></div>'
+    + '<div class="po-l"><span>Ce qui te revient</span><b>' + M(m.net) + (m.netEstimated ? ' <span class="note">(à confirmer)</span>' : '') + '</b></div><div class="po-l"><span>Versement</span><span>' + st(m.payout, m) + '</span></div></div>'; }).join('') + '</div>';
+  var rows = shown.map(function(m){
+    return ['<b>' + mname(m.month) + '</b>', money(m.paid), '<span class="note">' + money(m.tax) + '</span>', '<b>' + M(m.net) + '</b>' + (m.netEstimated ? ' <span class="note">(à confirmer)</span>' : '') + (m.refunded ? '<br><span class="note">remboursé : −' + M(m.refunded) + '</span>' : ''), st(m.payout, m)]; });
+  var S2 = V.sync, err = S2 && S2.error;
+  var foot = '<p class="note">« Payé par les clients » : dans la monnaie de chaque paiement (dollars et euros jamais additionnés). « Ce qui te revient » et les versements : en ' + C + ', la monnaie de ton solde Paddle, après taxes et frais Paddle, convertis par Paddle à son propre taux : c’est ce qui part vers ta banque (ta banque peut encore convertir à l’arrivée). Les versements sont lus dans le rapport de rapprochement de Paddle ; leur date d’arrivée n’y est pas : « versé » = créé par Paddle et passé le 15 + 3 jours ouvrés. Seuil de versement : ' + M(V.threshold) + ' (réglage Paddle).</p>'
+    + (err ? '<div class="alert warn">⚠ ' + (err === 'forbidden' ? 'Paddle refuse de donner les versements à Stalak : la clé API de Paddle doit avoir le droit de lire et créer les rapports (« Reports ») et de lire les transactions. À régler dans Paddle, réglages développeur, ta clé API, ses permissions. Les montants des versements restent estimés d’ici là.' : 'La dernière relecture de Paddle n’a pas marché (' + esc(err) + ').') + '</div>' : '')
+    + '<p class="note">Dernière relecture de Paddle : ' + (S2 ? dlong(S2.at) : 'jamais') + (V.report && V.report.status === 'pending' ? ' · rapport en préparation chez Paddle (quelques minutes)' : '') + '. <button class="btn" id="poSync" type="button">Relire Paddle</button></p>';
+  return card('', 'Mes versements', 'Mois par mois : ce que les clients ont payé, ce qui te revient vraiment, et le versement de Paddle sur ton compte. Que des totaux, rien sur les clients.',
+    head + '<div class="po-table">' + table(['Mois', 'Payé par les clients (taxes comprises)', 'dont taxes', 'Ce qui te revient', 'Versement Paddle'], rows, 'txt') + '</div>' + list + foot);
+}
 VIEW.money = function(){
-  var got = need(['stats', 'trials', 'cancels']); if (!got || got._err) return waiting(got);
+  var pc0 = payoutsCard();
+  var got = need(['stats', 'trials', 'cancels']); if (!got || got._err) return '<div class="grid">' + pc0 + '</div>' + waiting(got);
   var T = got.stats.totals, F = got.stats.usage.funnel, tr = got.trials.d30, cx = got.cancels.d30 || {};
   var mrr = (T.mrrCents || 0) / 100, cash30 = ((T.revenue.last30.USD || {}).total || 0) / 100, subs = T.pro.total || 0;
   var r = range(), R = rows(r.from, r.to), xs = R.map(function(d){ return d.t; });
@@ -181,6 +228,7 @@ VIEW.money = function(){
     tile('Revenu par abonné', T.pro.month + T.pro.year ? eur.format(mrr / (T.pro.month + T.pro.year)) : '—', '<span class="note">par mois (prix actuels)</span>', [], 's1')].join('') + '</div>';
   var plans = T.plans || {}, pl = function(k, n){ var p = plans[k]; return p ? [n, nf.format(p.month), nf.format(p.year), nf.format(p.total), eur.format(((p.mrr || {}).USD || 0) / 100)] : null; };
   var WHY = { too_expensive: 'Trop cher', just_trying: 'Voulait juste essayer', phone_issue: 'Marche mal sur son téléphone', missing_feature: 'Il manque quelque chose', not_using: 'Ne s’en sert pas', other: 'Autre', skip: 'Sans réponse' };
+  h = '<div class="grid">' + pc0 + '</div>' + h;
   h += '<div class="grid">' + card('c8', 'Encaissé par jour (dollars)', D.filtered ? 'Non filtrable : enlève les filtres pour voir l’argent par jour.' : 'Les paiements du jour (premiers paiements et renouvellements).', D.filtered ? '' : '<div class="chart" data-ch="rev"></div>' + tableView(R, [['rev', 'Encaissé ($)'], ['pay', 'Nouveaux payants']]))
     + card('c4', 'Les essais (30 j)', 'Sur ' + nf.format(tr.started) + ' essais : ' + nf.format(tr.conversion.paid) + ' devenus payants.', hbars([['Démarrés', tr.started], ['Finis', tr.conversion.ended], ['Devenus payants', tr.conversion.paid], ['Annulés', tr.conversion.canceled], ['Paiement raté', tr.conversion.failed]], function(v){ return nf.format(v); }))
     + card('c6', 'Pourquoi ils arrêtent (30 j)', nf.format(cx.cancels || 0) + ' arrêts, ' + nf.format(cx.answered || 0) + ' réponses.', (cx.reasons || []).length ? hbars(cx.reasons.map(function(x){ return [WHY[x.reason] || x.reason, x.n]; }), function(v){ return v + ' réponse' + (v > 1 ? 's' : ''); }) : '<p class="note">Pas encore de réponse.</p>')
@@ -345,6 +393,10 @@ $('#per').addEventListener('click', function(e){ var b = e.target.closest('butto
   $('#' + x[0]).addEventListener('change', function(e){ S[x[1]] = e.target.value; if (x[2]) load(); else render(); }); });
 $('#main').addEventListener('click', function(e){ var b = e.target.closest('#split button'); if (b) { S.split = b.dataset.s; render(); } });
 $('#main').addEventListener('click', function(e){ var b = e.target.closest('#xsplit button'); if (b) { S.xdim = b.dataset.x; render(); } });
+$('#main').addEventListener('click', function(e){
+  if (!e.target.closest('#poSync')) return; var b = e.target.closest('#poSync'); b.disabled = true; b.textContent = 'Relecture…';
+  post('payouts/sync', {}).then(function(d){ X.payouts = { data: d.view }; render(); }, function(err){ b.disabled = false; b.textContent = '⚠ ' + err.message; });
+});
 $('#main').addEventListener('submit', function(e){
   if (e.target.id !== 'pForm') return; e.preventDefault();
   var f = e.target, b = {}; ['ref', 'name', 'code', 'discount_id', 'rate_pct'].forEach(function(k){ var v = f.elements[k].value.trim(); if (v) b[k] = k === 'rate_pct' ? Number(v) : v; });
@@ -368,6 +420,8 @@ const DEMO_JS = String.raw`var DD = __DEMO_DATA__;
     else if (p === 'partners' && method === 'POST') { var x = DD.partners.partners.filter(function (y) { return y.ref === body.ref; })[0];
       if (!x) { x = { ref: body.ref, name: body.name, link: '/?ref=' + body.ref, active: true, clicks: 0, accounts: 0, videos: 0, trials: 0, subscribers: 0, cashed: {}, net: {}, commission: {}, commissionMonth: {}, pending: 0, rateNow: 30, rate: { steps: [30, 35, 40] } }; DD.partners.partners.push(x); }
       x.name = body.name || x.name; x.code = body.code || null; x.discountId = body.discount_id || null; x.ready = !!(x.code && x.discountId); if (body.rate_pct) { x.rate = { fixed: body.rate_pct }; x.rateNow = body.rate_pct; } r = DD.partners; }
+    else if (p === 'payouts/sync') r = { sync: { filled: 0, report: { status: 'done' } }, view: DD.payouts };
+    else if (p === 'payouts') r = DD.payouts;
     else if (p === 'partners') r = DD.partners;
     else if (p === 'stats') r = DD.stats['30'];
     else if (p === 'trials') r = DD.trials;
@@ -385,7 +439,7 @@ const PAGE = HEAD + EXTRA_CSS + '\n</style></head><body>\n__BANNER__' + BAR.repl
 const fill = (demo) => PAGE
   .replace('__DEMO__', demo ? 'true' : 'false')
   .replace('__DEMO_JS__', () => (demo ? DEMO_JS.replace('__DEMO_DATA__', () => JSON.stringify({ v2: DEMO_DATA.v2, stats: { 30: DEMO_DATA.stats['30'] }, trials: DEMO_DATA.trials, cancels: DEMO_DATA.cancels,
-    analytics: { 7: DEMO_DATA.analytics['7'] }, signups: [DEMO_DATA.signups[0]], partners: DEMO_DATA.partners }).replace(/</g, '\\u003c')) : 'var DEMO_API = null;'))
+    analytics: { 7: DEMO_DATA.analytics['7'] }, signups: [DEMO_DATA.signups[0]], partners: DEMO_DATA.partners, payouts: DEMO_DATA.payouts }).replace(/</g, '\\u003c')) : 'var DEMO_API = null;'))
   .replace('__BANNER__', demo ? '<div class="demo" role="note">DÉMO du tableau de bord v2 avec de fausses données (le vrai code sur une fausse base). Le vrai est sur admin.stalak.app/admin/.</div>\n' : '');
 export const ADMIN_V2_HTML = fill(false);
 export const ADMIN_V2_DEMO_HTML = fill(true);

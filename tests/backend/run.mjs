@@ -6170,6 +6170,72 @@ test('incident D1 4/12: an opening of the dashboard v2 reads few rows (each clos
   assert.match(ADMIN_HTML, /if \(!document\.hidden \|\| S\.liveN % 6 === 0\) live\(\)/);
 });
 
+test('versements 5/12: month by month what customers paid and what comes back (Paddle payout_totals), Paddle payouts read in its report, the next one estimated, the threshold; only totals', async () => {
+  const env = makeEnv({ ...ADMIN_ENV, PADDLE_ENV: 'production', PADDLE_API_KEY: 'pdl_test_key' }), db = env.DB.raw, token = await accessToken();
+  const NOW = Date.now(), d = new Date(NOW), M = (k) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + k, 5, 12);
+  const u = await login(env, 'payout-u@example.com', 'en');
+  const txn = (id, at, total, tax, earnings, pt, cur = 'USD') => subEvent('transaction.completed', { id, status: 'completed', customer_id: 'ctm_po', origin: 'web',
+    billed_at: new Date(at).toISOString(), currency_code: cur, custom_data: { user_id: u.user.id }, items: [{ price: { id: 'pri_pro_m' } }],
+    details: { totals: { total: String(total), grand_total: String(total), tax: String(tax), earnings: String(earnings), currency_code: cur }, ...(pt ? { payout_totals: { earnings: String(pt), currency_code: 'USD' } } : {}) } });
+  // two months ago: 3 × 50 $ (net 40 each, 120 $ ≥ 100 $: paid out on the 1st); last month: 30 $ net (below 100 $, carried); this month: 25 € paid, 24 $ net
+  for (const [id, at] of [['txn_po1', M(-2)], ['txn_po2', M(-2) + 1e6], ['txn_po3', M(-2) + 2e6]]) assert.equal((await webhook(env, txn(id, at, 5000, 800, 4000, 4000))).status, 200);
+  await webhook(env, txn('txn_po4', M(-1), 3500, 0, 3000, null));                         // no payout_totals yet: read in Paddle later
+  await webhook(env, txn('txn_po5', NOW - 3600e3, 2500, 400, 1900, 2400, 'EUR'));
+  assert.equal(db.prepare("SELECT payout_earnings FROM payments WHERE id = 'txn_po1'").get().payout_earnings, 4000);
+  // Paddle: the missing payout_totals, the report (pending, then ready), its CSV (with customers' e-mails: never kept)
+  const created = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1, 6)).toISOString();
+  const pEnd = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString();
+  const csv = 'remittance_reference,payout_created_at,payout_period_starts_at,payout_period_ends_at,payout_currency_code,balance_currency_code,balance_movement_in_balance_currency,customer_email,transaction_id\n'
+    + ['txn_po1', 'txn_po2', 'txn_po3'].map((t) => `RA-1001,${created},2026-10-01T00:00:00Z,${pEnd},USD,USD,40.00,"fan, the ""best""@example.com",${t}`).join('\n')
+    + `\n,,,,,USD,30.00,someone@example.com,txn_po4\n`;
+  let reportStatus = 'pending'; const calls = [];
+  extraFetch = async (url, init = {}) => {
+    const m = init.method || 'GET'; calls.push(m + ' ' + url.replace(/^https:\/\/[^/]+/, ''));
+    if (/\/transactions\?/.test(url)) return Response.json({ data: [{ id: 'txn_po4', details: { payout_totals: { earnings: '2900', currency_code: 'USD' } } }] });
+    if (/\/reports$/.test(url) && m === 'POST') { assert.match(init.body, /payout_reconciliation/); return Response.json({ data: { id: 'rep_01test', status: 'pending' } }, { status: 201 }); }
+    if (/\/reports\/rep_01test$/.test(url)) return Response.json({ data: { id: 'rep_01test', status: reportStatus } });
+    if (/\/reports\/rep_01test\/download-url$/.test(url)) return Response.json({ data: { url: 'https://paddle-reports.example/rep.csv' } });
+    if (url === 'https://paddle-reports.example/rep.csv') return new Response(csv);
+    return null;
+  };
+  try {
+    let r = await adminCall(env, 'POST', '/api/admin/payouts/sync', { token });
+    assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.sync.filled, 1); assert.equal(r.data.sync.report.status, 'pending');
+    r = await adminCall(env, 'POST', '/api/admin/payouts/sync', { token });
+    assert.equal(r.data.sync.report.status, 'pending');
+    reportStatus = 'ready';
+    r = await adminCall(env, 'POST', '/api/admin/payouts/sync', { token });
+    assert.equal(r.data.sync.report.status, 'done'); assert.equal(r.data.sync.report.payouts, 1);
+    const P = db.prepare('SELECT * FROM payouts').all();
+    assert.equal(P.length, 1); assert.equal(P[0].ref, 'RA-1001'); assert.equal(P[0].amount, 12000); assert.equal(P[0].movements, 3);
+    assert.ok(!JSON.stringify(db.prepare('SELECT * FROM payouts').all()).includes('@'));
+    // the card
+    r = await adminCall(env, 'GET', '/api/admin/payouts', { token });
+    const V = r.data, mon = (k) => V.months.find((x) => x.month === new Date(M(k)).toISOString().slice(0, 7));
+    assert.equal(V.balanceCurrency, 'USD'); assert.equal(V.threshold, 100);
+    assert.deepEqual(mon(-2).paid, { USD: 150 }); assert.deepEqual(mon(-2).tax, { USD: 24 }); assert.equal(mon(-2).net, 120);
+    assert.equal(mon(-2).payout.ref, 'RA-1001'); assert.equal(mon(-2).payout.amount, 120); assert.equal(mon(-2).payout.estimated, false);
+    assert.equal(mon(-1).net, 29); assert.equal(mon(-1).payout.status, 'carried'); assert.equal(mon(-1).payout.below, true);
+    assert.deepEqual(mon(0).paid, { EUR: 25 }); assert.equal(mon(0).net, 24);
+    assert.equal(mon(0).payout.status, 'running'); assert.equal(mon(0).payout.amount, 53); assert.equal(mon(0).payout.below, true);
+    assert.equal(V.next.amount, 53); assert.equal(V.next.below, true); assert.equal(V.next.estimated, true);
+    assert.equal(new Date(V.next.created).getUTCDate(), 1); assert.equal(new Date(V.next.sentBy).getUTCDate(), 15);
+    assert.ok(!JSON.stringify(V).includes('@'), 'no customer data in the card');
+    // a refund of a this-month payment takes its payout earnings back
+    db.prepare("INSERT INTO refunds (id, transaction_id, action, status, currency, total, last_event_at, created_at, env, payout_earnings, payout_currency) VALUES ('adj_po1', 'txn_po5', 'refund', 'approved', 'EUR', 2500, ?, ?, 'production', 2400, 'USD')").run(NOW, NOW);
+    r = await adminCall(env, 'GET', '/api/admin/payouts', { token });
+    assert.equal(r.data.months.find((x) => x.month === new Date(M(0)).toISOString().slice(0, 7)).net, 0);
+    // Paddle says no (the key may not read reports): said in the card, nothing breaks
+    extraFetch = async () => Response.json({ error: { code: 'forbidden' } }, { status: 403 });
+    db.prepare("UPDATE paddle_reports SET done_at = 0 WHERE id LIKE 'rep_%'").run();
+    r = await adminCall(env, 'POST', '/api/admin/payouts/sync', { token });
+    assert.equal(r.status, 200); assert.equal(r.data.sync.error, 'forbidden'); assert.equal(r.data.view.sync.error, 'forbidden');
+    assert.equal((await adminCall(env, 'POST', '/api/admin/payouts/sync')).status, 403);
+  } finally { extraFetch = null; }
+  const { csvRows } = await import('../../functions/_lib/payouts.js');
+  assert.deepEqual(csvRows('a,b\n"x, ""y""",2\r\n'), [['a', 'b'], ['x, "y"', '2']]);
+});
+
 // ---- runner --------------------------------------------------------------------------
 let failed = 0;
 for (const t of tests) {

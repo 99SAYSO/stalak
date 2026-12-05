@@ -34,6 +34,12 @@ with sync_playwright() as p:
                 wide = pg.evaluate('() => document.documentElement.scrollWidth - innerWidth')
                 check(f'{mode} · {vw} · {t} : affiché', sel == t and 'Chargement' not in txt and 'Pas de réponse' not in txt and 'pas pu' not in txt, txt[:160])
                 check(f'{mode} · {vw} · {t} : rien de plus large que l’écran', wide <= 1, wide)
+            # 5/12: « Mes versements » in « Argent »: totals only, the next payout, the months
+            pg.evaluate("() => { location.hash = 'money' }"); pg.wait_for_timeout(900)
+            mt = pg.inner_text('#main')
+            check(f'{mode} · {vw} : carte Mes versements', 'Mes versements' in mt and 'Prochain versement' in mt and '@' not in mt.split('Mes versements')[1].split('Relire Paddle')[0], mt[:300])
+            if mode == 'demo':
+                check(f'demo · {vw} : versé, en route, seuil', 'versé' in mt and 'en route' in mt and 'seuil minimum de Paddle' in mt)
             # 3/12: « Exports qui plantent » in « Exports et qualité », and its details (« Taille des prises »)
             pg.evaluate("() => { location.hash = 'quality' }"); pg.wait_for_timeout(700)
             qt = pg.inner_text('#main')
