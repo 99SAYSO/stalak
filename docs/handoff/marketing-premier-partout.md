@@ -21,11 +21,12 @@ Skills utilisés : `directory-submissions`, `ai-seo`, `stalak-videos-reseaux`, `
 4. **Vidéos** : 3 scripts dans Studio Stalak, statut `script` (à valider), 9, 10 et 11/12 à 21 h : « Best Triller alternative in 2026 », « How to cut lip sync takes on the beat », « How to make a rap snippet look like a music video ». Écran du vrai téléphone + vraies prises de 99Sayso : aucun crédit à dépenser. **Écart à signaler** : environ 40-45 s, pas le format 1 min 05 – 1 min 20 des épisodes (règle pensée pour la série) ; au propriétaire de trancher.
 5. **Product Hunt** : vérifié dans Chrome le 5/12 : page « Stalak » programmée le 8/12 à 0 h 01 (heure du Pacifique), titre, description, galerie et tags en place. Rien changé. Réponses aux commentaires mises à jour dans `docs/marketing/producthunt/LANCEMENT_8-12.md` (badges, essai Creator Plus, prix à l'année, compte, film dans l'app, critique). Reste possible : « Add product categories » sur la page (vide).
 
-## Pas fait (le propriétaire doit se connecter d'abord)
+## Annuaires et Bing (fait le 5/12 entre 9 h 15 et 9 h 35, avec le propriétaire connecté)
 
-Vérifié dans Chrome le 5/12 : **pas connecté** à AlternativeTo ni à Bing Webmaster (SaaSHub et SourceForge non plus a priori).
-- **AlternativeTo** (en premier), **SaaSHub**, **SourceForge/Slashdot** : une fois connecté, je remplis chaque fiche (textes de `ANNUAIRES_TRILLER_2026-12.md`, logo, nouvelles captures), je montre le récapitulatif et j'attends « envoie ». Sur AlternativeTo, j'ajoute Stalak comme alternative à Triller.
-- **Bing Webmaster** : vérifier l'indexation des pages du 2/12. Se connecter avec le compte Google du site, puis « Importer depuis Google Search Console » (le plus simple).
+- **AlternativeTo** : une fiche Stalak attendait déjà depuis le 1/11 (file normale, 33 jours). Pas de doublon : **mise à jour envoyée** (description sans la pub de 30 s, gratuit sans pub + badge, prix, comparaison Triller ; français ; tags beat-sync, music-video-maker, lyrics ; atouts « No registration », « Ad-free » ; nouveau logo ; 5 captures ; ancienne capture des tarifs retirée). « Your changes have been saved ». **Pas de paiement** (refus du propriétaire : ni 15 $ ni 29 $). Alternative à Triller : impossible tant que la fiche n'est pas acceptée, à faire ensuite.
+- **SourceForge / Slashdot** : formulaire « Add a Commercial Product » rempli (Video Editing, SaaS/Web, gratuit + essai, 7,99 $/mois), envoyé par le propriétaire (« Software Request Submitted »). Rien de payé.
+- **SaaSHub** : Stalak était déjà en ligne et vérifié (1/11). Mis à jour : détails (accroche, description, France, fondateur 99Sayso, pas open source), **Triller ajouté aux concurrents** (Triller n'existait pas sur SaaSHub : créé par l'ajout), nouveau logo, 5 captures avec titres.
+- **Bing Webmaster** : le site y était déjà (plan du site lu le 2/12 : 57 pages trouvées), reconnecté via l'import Search Console (accord donné par le propriétaire). Sur un mois : 0 clic, 5 affichages. `/how-to-promote-your-rap-song-on-tiktok` : « Not discovered » (inconnue de Bing). **Les 59 pages du plan du site envoyées** par « URL Submission » (quota 100 par jour). À revérifier dans quelques jours (URL Inspection).
 
 ## Tests
 
