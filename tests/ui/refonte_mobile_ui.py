@@ -26,9 +26,9 @@ SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 results = []
 T = {'fr': {'tabs': ['Accueil', 'Montages', 'Stats', 'Compte'], 'plus': 'Nouveau montage', 'hi': 'Salut Clément', 'song': 'Choisir mon son', 'ex': 'Voir un exemple',
-            'new': 'Nouveau montage', 'last': 'Tes derniers montages', 'pill': 'Stalak Pro', 'gal': 'Galerie', 'acc': 'Ton compte'},
+            'new': 'Nouveau montage', 'go': 'Créer mon snippet', 'last': 'Tes derniers montages', 'pill': 'Stalak Pro', 'gal': 'Galerie', 'acc': 'Ton compte'},
      'en': {'tabs': ['Home', 'Edits', 'Stats', 'Account'], 'plus': 'New edit', 'hi': 'Hey Clément', 'song': 'Choose my song', 'ex': 'See an example',
-            'new': 'New edit', 'last': 'Your latest edits', 'pill': 'Stalak Pro', 'gal': 'Gallery', 'acc': 'Your account'}}
+            'new': 'New edit', 'go': 'Make my snippet', 'last': 'Your latest edits', 'pill': 'Stalak Pro', 'gal': 'Gallery', 'acc': 'Your account'}}
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -168,7 +168,13 @@ def phone(b, PW, base, site, lang, dev):
     vh = pg.evaluate('innerHeight')
     hi, new, bar = box(pg, '#mhHiT'), box(pg, '#mhNew'), box(pg, '#tabBar')
     check(tag + ' : « ' + t['hi'] + ' » en haut, la formule à droite', hi['shown'] and hi['text'] == t['hi'] and box(pg, '#mhPill')['shown'], hi)
-    check(tag + ' : la carte « ' + t['new'] + ' » : bleue, contour noir, ombre dure, en entier au-dessus de la barre', new['shown'] and t['new'] in new['text'] and new['bg'] == 'rgb(31, 111, 214)' and 'rgb(10, 13, 20) 0px 6px 0px 0px' in new['shadow'] and new['bottom'] <= bar['top'], new)
+    # (5/12, owner, mock-up « D2 ») the lobby: a snippet and two takes shown whole, and one big yellow button under them
+    go = box(pg, '#mhNew .mh-go'); pg.wait_for_function("() => document.querySelectorAll('#lob video').length === 3", timeout=15000); pg.wait_for_timeout(1500)
+    check(tag + ' : le gros bouton jaune « ' + t['go'] + ' », contour noir, en entier au-dessus de la barre', go['shown'] and go['text'] == t['go'] and go['bg'] == 'rgb(255, 210, 63)' and go['border'].startswith('4px rgb(10, 13, 20)') and go['h'] >= 88 and go['bottom'] <= bar['top'] and go['left'] >= 0 and go['right'] <= pg.evaluate('innerWidth'), go)
+    lb = pg.evaluate('''() => [...document.querySelectorAll('#lob .lob-v')].map(c => { const r = c.getBoundingClientRect(), v = c.querySelector('video'); return [r.left >= 0 && r.right <= innerWidth, getComputedStyle(v).objectFit, v.currentSrc.replace(location.origin, ''), v.muted]; })''')
+    check(tag + ' : rien fait encore : l’exemple (le snippet au milieu, 2 prises), vidéos entières, jamais rognées, sans le son', lb == [[True, 'contain', '/demo/example/take2.mp4', True], [True, 'contain', '/demo/edit.mp4', True], [True, 'contain', '/demo/example/take3.mp4', True]], lb)
+    ov = pg.evaluate('''() => { const r = [...document.querySelectorAll('#lob .lob-v')].map(c => c.getBoundingClientRect()); return r[0].right <= r[1].left + 1 && r[1].right <= r[2].left + 1; }''')
+    check(tag + ' : les 3 vidéos ne se recouvrent pas', ov)
     app = pg.evaluate('''() => { scrollTo(0, 5000); return [scrollY, document.documentElement.scrollHeight <= innerHeight, [...document.querySelectorAll('.bands, .proof, .ft')].some(e => e.getClientRects().length)]; }''')
     check(tag + ' : le pitch des visiteurs n’est plus là ; un seul écran, la page ne défile pas vers le site', not box(pg, '#heroPitch')['shown'] and app == [0, True, False], app)
     prim = pg.evaluate('''() => [...document.querySelectorAll('.wrap .btn.primary, .wrap .mh-new')].filter(e => { const r = e.getBoundingClientRect(); return e.offsetParent && r.bottom > 0 && r.top < innerHeight; }).map(e => e.id)''')
@@ -202,9 +208,9 @@ def phone(b, PW, base, site, lang, dev):
         w: [...document.querySelectorAll('#mhList button')].map(b => Math.round(b.getBoundingClientRect().width)), pill: (document.querySelector('#mhPill').innerText || '').trim() })''')
     # (3/12, accueil.png validated) an artist who already has edits gets the home « qui revient »: the latest edit online in
     # « Reprends où tu t'es arrêté » with « Tout › » to all of them, instead of the row of the 3 latest
-    pg.wait_for_function("() => !!document.querySelector('#hb2 .hb2-meta b')", timeout=15000); pg.wait_for_timeout(300)
-    rs = pg.evaluate("() => ({ name: document.querySelector('#hb2 .hb2-meta b').textContent, all: !!document.querySelector('#hb2 .hb2-all'), go: !!document.querySelector('#hb2Go'), list: !!document.querySelector('#mhList').offsetParent })")
-    check(tag + ' : son dernier montage en ligne à reprendre (« Freestyle #3 »), « Tout › » vers les autres', rs['name'] == 'Freestyle #3' and rs['all'] and rs['go'] and not rs['list'], rs)
+    # (5/12, owner) the main menu is light: only the button; the edits saved online stay in « Montages »
+    rs = pg.evaluate("() => ({ hb2: !!document.querySelector('#hb2').offsetParent, list: !!document.querySelector('#mhList').offsetParent, go: !!document.querySelector('#mhNew .mh-go').offsetParent })")
+    check(tag + ' : accueil léger : ni cartes ni liste des montages, seulement le bouton', not rs['hb2'] and not rs['list'] and rs['go'], rs)
     check(tag + ' : la pastille dit la formule (Creator Plus)', ls['pill'] == 'Creator Plus', ls['pill'])
     w = wide(pg); check(tag + ' : rien de plus large que l’écran', w[0] <= w[1], w)
     shot(pg, 'rm1-accueil-creator-' + key)

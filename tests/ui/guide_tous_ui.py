@@ -99,7 +99,8 @@ def journey(b, PW, base, dev, lang, who, wav):
     want = t['homeS'] if who == 'compte' else t['home']
     check(tag + ' : accueil : la bulle « %s » et le bouton qui pulse, entier' % want, st['bub'] == [want] and whole(st), st)
     check(tag + ' : accueil : pas de bannière cookies avant le premier toucher', st['cc'] is None, st['cc'])
-    check(tag + ' : la croix « %s » de la bulle, dans l’écran' % t['x'], st['x'] == [[t['x'], True]], st['x'])
+    # (5/12, owner) the bubble of the main menu has no ✕ any more: the little guide cannot be closed from there
+    check(tag + ' : accueil : pas de croix sur la bulle', st['x'] == [], st['x'])
     # the first tap: « Make my video » (the song is given to its file input)
     pg.locator('#mhNew .mh-go' if who == 'compte' else '#heroSong').dispatch_event('click'); pg.wait_for_timeout(1600)
     son = pg.evaluate("() => [!!document.querySelector('.m3-son.on'), !!document.querySelector('.st-cc')]")
@@ -133,8 +134,8 @@ def journey(b, PW, base, dev, lang, who, wav):
 def close_again(b, PW, base, dev, lang):
     t = T[lang]; tag = '%s %s' % (dev, lang)
     ctx, pg, errs = page(b, PW, base, dev, lang, FLAGS + OLD + 'document.cookie = "stalak_cc=n; Path=/"; } catch(e){}', ME)
-    pg.locator('#gdBubS .gd-x').click(); pg.wait_for_timeout(500); st = pg.evaluate(STATE)
-    check(tag + ' : la croix ferme le guide : plus de bulle, le bouton pulse toujours, entier', st['bub'] == [] and whole(st), st)
+    pg.evaluate('() => window.StalakM.gdEnd()'); pg.wait_for_timeout(500); st = pg.evaluate(STATE)   # (5/12) closed from a bubble of the editor (no ✕ on the home any more)
+    check(tag + ' : le guide fermé : plus de bulle, le bouton pulse toujours, entier', st['bub'] == [] and whole(st), st)
     pg.reload(wait_until='load'); pg.wait_for_function('() => typeof window.__ev === "function" && window.StalakM', timeout=60000, polling=200); pg.wait_for_timeout(2500)
     st = pg.evaluate(STATE)
     check(tag + ' : rechargé : le guide reste fermé, le bouton pulse', st['bub'] == [] and whole(st), st)

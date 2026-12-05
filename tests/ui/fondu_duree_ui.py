@@ -42,7 +42,7 @@ def ev(pg, code):
 FADE = """() => { const t = document.querySelector('#tabBar'), c = getComputedStyle(t, '::before'), tb = t.getBoundingClientRect();
   return { on: c.content !== 'none' && c.display !== 'none', h: parseFloat(c.height) || 0, top: tb.top, pe: c.pointerEvents }; }"""
 END = """() => { const w = document.querySelector('.wrap'); w.scrollTop = w.scrollHeight; }"""
-GO = """() => { const g = document.querySelector('#hb2Go'); if (!g) return null; const r = g.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y);
+GO = """() => { const g = document.querySelector('#mhNew .mh-go'); if (!g) return null; const r = g.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y);
   return { top: r.top, bottom: r.bottom, hit: !!h && (h === g || g.contains(h)) }; }"""
 
 
@@ -120,8 +120,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 tag = '%s-%s' % (dn.replace(' ', '').lower(), lang)
                 f, g, errs = home(wk, base, PW.devices[dn], lang, True, tag)
                 check('%s %s connecté : fondu au-dessus de la barre' % (dn, lang), f['on'] and 24 <= f['h'] <= 48 and f['pe'] == 'none', f)
-                check('%s %s connecté : « Continue » au-dessus du fondu, en bas de page' % (dn, lang), g and g['bottom'] <= f['top'] - f['h'], (g, f))
-                check('%s %s connecté : « Continue » se touche' % (dn, lang), g and g['hit'], g)
+                check('%s %s connecté : le gros bouton au-dessus du fondu' % (dn, lang), g and g.get('bottom', 9e9) <= f['top'] - f['h'], (g, f))
+                check('%s %s connecté : le gros bouton se touche' % (dn, lang), g and g.get('hit'), g)
                 check('%s %s connecté : le fondu ne passe pas sur le rond « + »' % (dn, lang), g.get('plusOk'), g.get('plus'))
                 check('%s %s connecté : pas d’erreur' % (dn, lang), not errs, errs)
         f, g, errs = home(wk, base, PW.devices['iPhone 12'], 'en', False, 'iphone12-out')
