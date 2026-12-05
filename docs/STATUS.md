@@ -389,6 +389,7 @@
 - Supprimer l'ancien projet Cloudflare « stalak » en double.
 
 ### App & montage
+- 5/12 9 h 55 — `app/in-this-town` : v8 de « In this town » (zoom continu depuis l'espace, compteurs sous la comparaison, bruit de caisse). En attente de l'avis du propriétaire. Rien à intégrer dans l'app.
 - 5/12 8 h 45 — `app/in-this-town` : v7 de « In this town » (38,5 s) : arrivée depuis l'espace, compteurs de vues dans la comparaison, boucle parfaite. En attente de l'avis du propriétaire. Rien à intégrer dans l'app.
 - 5/12 7 h 40 — `app/in-this-town` : v6 de « In this town » : une seule forme 2D qui se transforme au-dessus de la mascotte, courbes rouges sur les rappeurs du début. Caricatures de rappeurs réels non faites (personnages inventés gardés). En attente de l'avis du propriétaire.
 - 5/12 7 h 10 — `app/in-this-town` : v5 de « In this town » (39 s) : un seul objet 3D qui se transforme, lumière d'ambiance, angles de vue, pauses raccourcies. En attente de l'avis du propriétaire. Rien à intégrer dans l'app.

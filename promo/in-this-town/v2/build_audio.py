@@ -37,7 +37,7 @@ def tighten(x):
     return y, tm
 SRC = {'M2': (4.50, 9.34), 'M3': (9.72, 16.55), 'M4': (16.95, 18.64), 'M5': (19.20, 24.82), 'M5b': (24.90, 27.25), 'M6': (27.62, 32.61), 'M7': (33.05, 34.72)}
 TH = 3.5   # v7: the narrator is faster and starts on the very first sample; « except me! » is a new, enthusiastic take
-PLAN = [('N1', V + 'raw-Puck.wav', 0.235, 0.80, 1.2, False), ('N2', V + 'raw-Puck.wav', 1.33, 1.40, 1.2, False), ('N3', V + 'except.wav', 3.50, 1.08, 1.0, False), ('MH', V + 'hey.wav', 0, 1.0, 1.0, False), ('M1', V + 'hey.wav', 1.84, 5.36, AT1, True)]
+PLAN = [('N1', V + 'raw-Puck.wav', 0.235, 0.80, 1.2, False), ('N2', V + 'raw-Puck.wav', 1.33, 1.40, 1.2, False), ('N3', V + 'raw-Puck.wav', 3.12, 0.80, 1.0, False), ('MH', V + 'hey.wav', 0, 1.0, 1.0, False), ('M1', V + 'hey.wav', 1.84, 5.36, AT1, True)]
 for k in ('M2', 'M3', 'M4', 'M5', 'M5b', 'M6'): PLAN.append((k, V + 'mascotte.wav', SRC[k][0], SRC[k][1] - SRC[k][0], AT, True))
 PLAN += [('MS', '/home/claude/demo-video/voix/voix-v5.wav', 20.74, 1.22, 1.0, True), ('M7', V + 'mascotte.wav', SRC['M7'][0], SRC['M7'][1] - SRC['M7'][0], AT, True)]
 t = 0.0; spans = {}; place = {}; parts = []
@@ -45,7 +45,7 @@ for name, f, ss, dur, at, tg in PLAN:
     x = load(f, ss, dur, 'atempo=%.3f' % at if at != 1 else None, 1)
     tm = lambda v: v
     if tg: x, tm = tighten(x)
-    x = x * {'MS': 0.95, 'MH': 1.5, 'M1': 1.1, 'N3': 1.15}.get(name, 1.0)
+    x = x * {'MS': 0.95, 'MH': 1.5, 'M1': 1.1, 'N3': 1.25}.get(name, 1.0)
     n = len(x); f_ = min(int(0.012 * SR), n // 4); x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
     if name == 'N2': t = 0.72
     if name == 'N3': t = 2.46
@@ -61,7 +61,7 @@ for at_t, x in parts:
 vo = vo[:int(D * SR)]
 def wtime(ln, s):
     t0, a, at, tm = place[ln]; return round(t0 + tm(max(0, s - a) / at), 3)
-W = [['N', 0.0, 'IN'], ['N', 0.12, 'THIS'], ['N', 0.30, 'TOWN,'], ['N', 0.76, 'EVERY'], ['N', 1.06, 'RAPPER'], ['N', 1.38, 'FLOPS…'], ['N', 2.50, 'EXCEPT'], ['N', 2.90, 'ME!']]; W.append(['MH', TH, 'HEY!'])
+W = [['N', 0.0, 'IN'], ['N', 0.12, 'THIS'], ['N', 0.30, 'TOWN,'], ['N', 0.76, 'EVERY'], ['N', 1.06, 'RAPPER'], ['N', 1.38, 'FLOPS…'], ['N', 2.50, 'EXCEPT'], ['N', 2.84, 'ME!']]; W.append(['MH', TH, 'HEY!'])
 spans['N'] = [0.0, spans['N3'][1]]
 for (s, e, w), tx in zip(HEY[1:], T1): W.append(['M1', wtime('M1', s), tx])
 k = 20

@@ -50,7 +50,7 @@
       #moW { position: absolute; left: 540px; top: 500px; width: 0; height: 0; }
       #mo { position: absolute; left: 0; top: 0; width: 300px; height: 300px; border-radius: 150px; background: #1f6fd6; border: 10px solid #0a0d14; box-shadow: 0 14px 0 #0a0d14; box-sizing: border-box; overflow: hidden; opacity: 0; font-family: "Lilita One", sans-serif; color: #0a0d14; }
       .k { position: absolute; left: 50%; top: 50%; opacity: 0; white-space: nowrap; line-height: 1; text-align: center; }
-      .k.fill { left: 0; top: 0; width: 100%; height: 100%; } .k.fill > img, .k.fill > video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+      .k.fill > img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
       #k_dot { width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,.35); margin: -60px 0 0 -60px; left: 38%; top: 38%; }
       #k_cal { width: 340px; height: 340px; } #k_cal .hd { position: absolute; left: 0; top: 0; right: 0; height: 92px; background: #1f6fd6; border-bottom: 8px solid #0a0d14; color: #fff; font-size: 48px; line-height: 92px; }
       #k_cal .dw { position: absolute; left: 0; right: 0; top: 100px; height: 230px; overflow: hidden; } #k_cal .dw b { display: block; font-weight: 400; font-size: 150px; height: 230px; line-height: 230px; }
@@ -60,11 +60,12 @@
       #k_odo { width: 500px; } #k_odo .wins { justify-content: center; }
       #okb2 { position: absolute; right: -6px; bottom: -6px; width: 110px; height: 110px; border-radius: 50%; background: #2ecc71; border: 8px solid #0a0d14; color: #fff; font-size: 80px; line-height: 110px; }
       #k_note { width: 250px; height: 250px; }
-      #k_bar { width: 860px; height: 120px; left: 0; top: 0; } #barf2 { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: linear-gradient(90deg, #1f6fd6, #6fe0ff); transform-origin: 0 50%; }
+      #k_bar { width: 860px; height: 120px; } #barf2 { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: linear-gradient(90deg, #1f6fd6, #6fe0ff); transform-origin: 0 50%; }
       #k_bar span { position: absolute; left: 0; right: 0; top: 30px; font-size: 54px; color: #fff; -webkit-text-stroke: 9px #0a0d14; paint-order: stroke fill; }
       #k_sig { font-size: 70px; }
       #k_still img { object-fit: contain !important; padding: 60px 30px; box-sizing: border-box; }
-      .vb { position: absolute; top: 0; width: 446px; height: 100%; overflow: hidden; } .vb video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+      .vb { position: absolute; top: 0; width: 446px; height: 793px; overflow: hidden; }
+      .pn { position: absolute; top: 800px; width: 446px; height: 210px; background: #0a0d14; } #pnL { left: 0; } #pnR { right: 0; } .vb video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
       #vbL { left: 0; } #vbR { right: 0; } #vbL video { filter: saturate(.75) brightness(.9); } #vbR video { transform: scale(1.26); transform-origin: 100% 100%; }
       .vl { position: absolute; left: 0; right: 0; top: 22px; font-size: 54px; -webkit-text-stroke: 11px #0a0d14; paint-order: stroke fill; } .vs { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); padding: 12px 22px 8px; border-radius: 22px; border: 6px solid #0a0d14; font-size: 32px; }
       #k_chips { width: 780px; display: flex; gap: 18px; justify-content: center; } .cp { width: 240px; height: 170px; border-radius: 30px; background: #d6ecff; border: 7px solid #0a0d14; box-sizing: border-box; opacity: 0; } .cp b { display: block; font-weight: 400; font-size: 76px; color: #1f6fd6; margin-top: 16px; } .cp span { font-size: 36px; }
@@ -72,10 +73,12 @@
       #k_url { width: 700px; display: flex; align-items: center; justify-content: center; gap: 22px; font-size: 88px; color: #1f6fd6; } #k_url img { width: 130px; height: 130px; }
       .crv { position: absolute; overflow: visible; } .crv .hd { opacity: 0; }
       #space { background: #030a24; opacity: 0; overflow: hidden; }
-      #globe, #floe { position: absolute; left: -103px; top: 0; width: 1286px; height: 1920px; }
-      #globe { transform-origin: 541px 589px; } #floe { transform-origin: 533px 852px; }
-      .cc { position: absolute; left: 30px; bottom: 112px; height: 190px; width: 386px; overflow: visible; } .cl { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
-      .vc { background: rgba(10,13,20,.9); font-size: 46px !important; min-width: 250px; }
+      .cc { position: absolute; left: 24px; top: 8px; width: 398px; height: 118px; overflow: visible; } .cl { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+      .vc { position: absolute; left: 0; right: 0; bottom: 30px; font-size: 50px; text-align: center; }
+      .wd.any { top: 1360px; font-size: 150px; display: flex; align-items: center; justify-content: center; gap: 6px; } .wd.any span { display: inline-block; }
+      .neg { position: absolute; opacity: 0; font: 400 96px/1 "Lilita One", sans-serif; color: #ff3b3b; -webkit-text-stroke: 12px #0a0d14; paint-order: stroke fill; }
+      .sp { position: absolute; left: -99px; top: 0; width: 1279px; height: 1920px; opacity: 0; }
+      #cloud { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; mix-blend-mode: screen; opacity: 0; }
       /* ---------- ambient light ---------- */
       #amb { opacity: 0; mix-blend-mode: screen; }
       #amb i { position: absolute; border-radius: 50%; filter: blur(70px); }
@@ -155,7 +158,7 @@
       <div class="L" id="fx">{{FX}}</div>
       <div class="L" id="p3"></div>
       <div class="L" id="fanS">{{FAN}}</div>
-      <div id="moW"><div id="mo">{{MO}}</div></div>
+      <div id="moW"><div id="mo">{{MO}}</div></div>{{NEG}}
       <div class="snow" id="snowN">{{SNOWN}}</div>
       <div id="masc"><div id="mglow"></div><div id="masc-in">{{POSES}}</div></div>
       <div class="L" id="space">{{SPACE}}</div>
@@ -181,13 +184,18 @@
         tl.to(".tag", { y: -12, duration: 0.6, ease: IO, yoyo: true, repeat: 8, stagger: 0.15 }, 0);
         // ---- the camera falls from space: the globe, the ice floe, then the town; it is in the street when « every rapper flops » ends
         var G1 = {{FE}} * 0.42, G2 = {{FE}} * 0.74, FE = {{FE}}, EXC = {{EXC}}, TH = {{TH}};
-        S("#space", { opacity: 1 }, 0); S("#floe", { opacity: 0 }, 0);
-        tl.fromTo("#globe", { scale: 1, rotation: -6 }, { scale: 16, rotation: 0, duration: G1, ease: "power2.in" }, 0);
-        tl.to("#floe", { opacity: 1, duration: 0.1 }, G1 - 0.1);
-        tl.fromTo("#floe", { scale: 1, rotation: 6 }, { scale: 9, rotation: 0, duration: G2 - G1 + 0.1, ease: "power2.in" }, G1 - 0.1);
-        tl.fromTo("#flash", { opacity: 0.6 }, { opacity: 0, duration: 0.18, immediateRender: false }, G2); S("#space", { opacity: 0 }, G2);
-        tl.fromTo("#sky", { scale: 1.5 }, { scale: 1.05, duration: FE - G2, ease: "power3.out" }, G2);
-        tl.fromTo("#street", { scale: 2.6, x: 0, y: -260 }, { scale: 1.12, y: 0, duration: FE - G2, ease: "power3.out" }, G2);
+        // one continuous zoom: each image grows at a constant rate (exponential scale), and a ring of clouds rushes past at each change
+        var NS = 4, SEG = FE * 0.8 / NS, ZK = 2.7, zz = { p: 0 }, sps = [0, 1, 2, 3].map(function (i) { return document.getElementById("sp" + i); });
+        var zoomSet = function () {
+          var p = zz.p;
+          sps.forEach(function (el, i) { var q = p - i; gsap.set(el, { scale: Math.pow(ZK, Math.max(-0.2, Math.min(1.2, q))), opacity: i === 0 ? (q < 1.12 ? 1 : 0) : q < -0.12 ? 0 : q < 0.12 ? (q + 0.12) / 0.24 : q < 1.12 ? 1 : 0 }); });
+          var f = p - Math.round(p), near = Math.round(p) >= 1 && Math.round(p) <= NS;
+          gsap.set("#cloud", { opacity: near ? Math.max(0, 1 - Math.abs(f) / 0.3) : 0, scale: 1 + (f + 0.3) * 3.2 });
+          gsap.set("#space", { opacity: p >= NS + 0.12 ? 0 : p > NS - 0.12 ? (NS + 0.12 - p) / 0.24 : 1 });
+        };
+        tl.fromTo(zz, { p: 0 }, { p: NS + 0.12, duration: SEG * (NS + 0.12), ease: "none", onUpdate: zoomSet }, 0);
+        tl.fromTo("#sky", { scale: 1.0 }, { scale: 1.07, duration: FE - SEG * (NS - 0.12), ease: "none" }, SEG * (NS - 0.12));
+        tl.fromTo("#street", { scale: 1.0, x: 0, y: 0 }, { scale: 1.3, duration: FE - SEG * (NS - 0.12), ease: "none" }, SEG * (NS - 0.12));
         // the rappers, closer: a red falling curve draws itself over each one
         cut(FE + 0.04);
         tl.fromTo("#street", { scale: 2.0, x: 330, y: -150 }, { scale: 2.3, x: -200, y: -185, duration: EXC - FE, ease: "none", immediateRender: false }, FE + 0.04);
@@ -283,12 +291,8 @@
         tl.fromTo("#rays", { rotation: 0 }, { rotation: 70, duration: {{D}} - @stalak2@, ease: "none" }, @stalak2@);
         S(BG, { filter: "none" }, {{D}} - 0.1); S("#street > img.bg", { scaleX: 1 }, {{D}} - 0.1);
         // ---- the end: the camera flies back up to the globe, so the last image is the first one and the video loops
-        var Z = {{D}} - 0.8;
-        tl.fromTo("#flash", { opacity: 0.5 }, { opacity: 0, duration: 0.18, immediateRender: false }, Z);
-        S("#space", { opacity: 1 }, Z); S("#floe", { opacity: 1 }, Z);
-        tl.fromTo("#floe", { scale: 9, rotation: 0 }, { scale: 1, rotation: 6, duration: 0.34, ease: "power2.out", immediateRender: false }, Z);
-        tl.to("#floe", { opacity: 0, duration: 0.1 }, Z + 0.3);
-        tl.fromTo("#globe", { scale: 16, rotation: 0 }, { scale: 1, rotation: -6, duration: 0.42, ease: "power2.out", immediateRender: false }, Z + 0.3);
+        var Z = {{D}} - 0.95;
+        tl.fromTo(zz, { p: NS + 0.12 }, { p: 0, duration: 0.85, ease: "none", onUpdate: zoomSet, immediateRender: false }, Z);
         var E = {{D}} - 0.1;
 
         S("#dim", { backgroundColor: "rgba(3,12,45,0)" }, E); S("#street", { scale: 1, x: 0, y: 0, rotation: 0, rotationX: 0, rotationY: 0 }, E); S("#sky", { rotation: 0 }, E); S("#sky", { scale: 1 }, E); S(".tag", { y: 0 }, E);

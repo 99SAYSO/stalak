@@ -31,3 +31,7 @@ Mêmes sources (`promo/in-this-town/v2/`), 39 s. Le motion design au-dessus de l
 ## Version 7 (5/12, 8 h 45)
 
 Mêmes sources, 38,5 s. Arrivée depuis l'espace (globe et banquise dessinés par ChatGPT, `assets/space/`), conteur plus rapide dès la première image, « except me ! » enthousiaste (nouvelle prise Flora, 0,013 $), motion design plus gros, téléphone du tuto plus grand, compteurs de vues rouge et vert sous la comparaison, fin qui remonte au globe pour boucler. Fiche Studio au tour 7. Rien à intégrer dans l'app.
+
+## Version 8 (5/12, 9 h 55)
+
+Mêmes sources, 38,5 s. Zoom continu sur 4 images ChatGPT (`zoomSet` dans le gabarit) avec nuages, « except me » du conteur d'origine, bruit de caisse et montants rouges, compteurs sous les vidéos de la comparaison, « A-NY-THING » par syllabes, plus de zoom dans la forme. Aucun crédit. Fiche Studio au tour 8. Rien à intégrer dans l'app.
