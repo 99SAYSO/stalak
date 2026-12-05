@@ -1161,7 +1161,7 @@ const I18N_EN = /*@EN*/{
   "hero.vids": "{n} videos made",
   "hero.s": "Film a few takes of your song. Stalak cuts them on the beat, lips in sync: your snippet is ready to post tonight.",
   "hero.v": "Example: a video Stalak edited from three takes",
-  "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.goT": "Try Creator Plus free for {n} days", "gd.pp.legal": "Card required. Then {m}/month plus tax, unless you cancel before the {n} days end. Cancel anytime online in your account. One trial per person.", "gd.pp.billM": "Billed monthly · cancel anytime", "gd.pp.billT": "{n} days free, then {m}/month · cancel anytime before", "gd.pp.pro": "Just remove the logo — Pro",
+  "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.goT": "Try Creator Plus free for {n} days", "gd.pp.legal": "Then {m}/month from {d} unless you cancel. Cancel anytime.", "gd.pp.billM": "Billed monthly · cancel anytime", "gd.pp.billT": "{n} days free, then {m}/month · cancel anytime before", "gd.pp.pro": "Just remove the logo — Pro",
   "hero.make": "Make my video", "gd.home": "Tap here, pick your song", "gd.homeS": "Tap here to make your video", "gd.x": "Close the guide", "gd.again": "See the guide again", "gd.newP": "Your song + 2 takes → a TikTok",
   "hb.bub": "Tap here to make your first snippet!", "hb.tag": "From 3 takes",
   "hero.clip": "<b>Music video mode</b>: your whole song in 16:9, for subscribers",
@@ -1378,7 +1378,7 @@ const I18N_EN = /*@EN*/{
   "pp.go": "Go Pro",
   "tr.go": "Try Pro free for {n} days",
   "of1.go": "Remove the watermark for {p}",
-  "of1.terms": "{p} today, then {m}/month in 7 days. Cancel anytime.",
+  "of1.terms": "Then {m}/month from {d} unless you cancel. Cancel anytime.",
   "of1.no": "This account has already had a trial or the offer: the 1 € offer is no longer possible. You can save your video for free (with the watermark).",
   "tr.thenY": "Then {m}/month, billed {y} a year.",
   "tr.thenM": "Then {m}/month, billed monthly.",
@@ -2144,7 +2144,7 @@ const I18N_FR = /*@FR*/{
   "exp.mem0": "Cette vidéo est trop longue pour la mémoire de cet appareil : la page risquerait de se fermer en route. Exporte-la sur un ordinateur.",
   "exp.fab": "Exporter",
   "ws.n": " · {a} sur {b}",
-  "gd.pp.t": "10 montages différents de ce son pour la semaine", "gd.pp.s": "Les mêmes prises, 10 nouvelles coupes à poster. Et plus de logo Stalak sur tes vidéos.", "gd.pp.go": "Passer à Creator Plus", "gd.pp.goT": "Essayer {n} jours gratuits", "gd.pp.legal": "Carte bancaire demandée. Ensuite {m}/mois TTC, sauf si tu annules avant la fin des {n} jours. Annulable à tout moment en ligne dans ton compte. Un seul essai par personne.", "gd.pp.billM": "Facturé chaque mois · annulable à tout moment", "gd.pp.billT": "{n} jours gratuits, puis {m}/mois · annulable avant la fin", "gd.pp.pro": "Juste enlever le logo — Pro",
+  "gd.pp.t": "10 montages différents de ce son pour la semaine", "gd.pp.s": "Les mêmes prises, 10 nouvelles coupes à poster. Et plus de logo Stalak sur tes vidéos.", "gd.pp.go": "Passer à Creator Plus", "gd.pp.goT": "Essayer {n} jours gratuits", "gd.pp.legal": "Puis {m}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.", "gd.pp.billM": "Facturé chaque mois · annulable à tout moment", "gd.pp.billT": "{n} jours gratuits, puis {m}/mois · annulable avant la fin", "gd.pp.pro": "Juste enlever le logo — Pro",
   "hero.make": "Créer ma vidéo", "gd.home": "Touche ici, choisis ton son", "gd.homeS": "Touche ici pour faire ta vidéo", "gd.x": "Fermer le guide", "gd.again": "Revoir le guide", "gd.newP": "Ton son + 2 prises → un TikTok",
   "hb.bub": "Appuie ici pour créer ton premier snippet !", "hb.tag": "Fait avec 3 prises",
   "hero.note": "{n}/5",
@@ -2181,7 +2181,7 @@ const I18N_FR = /*@FR*/{
   "pp.go": "Passer à Pro",
   "tr.go": "Essayer Pro {n} jours gratuits",
   "of1.go": "Retire le filigrane pour {p}",
-  "of1.terms": "{p} aujourd’hui, puis {m}/mois dans 7 jours. Annulable à tout moment.",
+  "of1.terms": "Puis {m}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.",
   "of1.no": "Ce compte a déjà eu un essai ou l’offre : l’offre à 1 € n’est plus possible. Tu peux enregistrer ta vidéo gratuitement (avec le filigrane).",
   "tr.thenY": "Puis {m}/mois, facturé {y} par an.",
   "tr.thenM": "Puis {m}/mois, facturé chaque mois.",
@@ -9303,7 +9303,7 @@ function ppOpen(){
     // (4/12, owner) the legal line of the trial (model: Juridique, 2/12), just above the button, readable; never to someone who
     // already had a trial (trialOn() is false for them: entitlements.trialEligible)
     let lg = $('#ppLegal'); if (!lg){ lg = document.createElement('p'); lg.id = 'ppLegal'; lg.className = 'pp-legal'; $('#proPopGo').before(lg); }
-    lg.hidden = !tr; if (tr) setT(lg, 'gd.pp.legal', { n: td, m: plMoney(c.m, c.cur) });
+    lg.hidden = !tr; if (tr) setT(lg, 'gd.pp.legal', { n: td, d: trialDay(td), m: plMoney(c.m, c.cur) });
     $('#ppBill').hidden = tr;   // with the trial, the legal line says the price and the end of the trial: no second line under the price
   }
   else { const lg = $('#ppLegal'); if (lg) lg.hidden = true; }
@@ -11190,6 +11190,9 @@ function acctWhyCat(k){
 }
 /* an account page or the Pro thank-you is on screen (modalOn keeps the app out of reach under them) */
 function acctLayerOpen(){ return isShown($('#acctPage')) || isShown($('#proThx')); }
+/* (5/12, Juridique: docs/handoff/legal-ligne-essai.md) the day of the first payment in the short legal line under a trial button,
+   written like the paywall's (src/mobile4.js offer()): « 12 déc. » / « Dec 12 » */
+function trialDay(n){ try { return new Date(Date.now() + n * 864e5).toLocaleDateString(LANG === 'en' ? 'en-US' : 'fr-FR', { month: 'short', day: 'numeric' }); } catch(e){ return ''; } }
 function acctDate(iso){ try { return new Date(iso).toLocaleDateString(LANG === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch(e){ return iso; } }
 function acctName(u){ return u ? (u.displayName || u.email.split('@')[0]) : ''; }
 function acctInitials(u){
@@ -11429,7 +11432,7 @@ function offer1On(){ return offer1Right() && of1Turn(); }
 // button (the end screen keeps its usual button meanwhile).
 function offer1Text(){
   if (!of1Prices) return null;
-  return { go: _t('of1.go', { p: of1Prices.today }), terms: _t('of1.terms', { p: of1Prices.today, m: of1Prices.then }) };
+  return { go: _t('of1.go', { p: of1Prices.today }), terms: _t('of1.terms', { p: of1Prices.today, m: of1Prices.then, d: trialDay(7) }) };
 }
 /* (25/11, owner: « Retirer pour 1 € » opened the plans: wrong) the button pays the 1 € offer itself, never the plans page.
    Signed out: the account is created first (the video stays on screen), then the payment of the offer opens; if the account
