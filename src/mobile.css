@@ -42,6 +42,14 @@
   html:not(.medit) .help-panel{bottom:calc(var(--tabs) + 66px)}
   html.mpage .acctpage{padding-bottom:calc(var(--tabs) + 12px)}
   html.mpage > body > .help-cube{display:none}
+  /* (5/12, the owner: « Continue » cut clean by the bar) on the signed-in home, a soft fade just above the bar: what scrolls under it
+     melts into the background (the colour of the sky at the bottom, a light blur), never cut clean; the page keeps room enough
+     at the bottom for its last button to stop above the fade, whole and touchable. (5/12 1 h, the owner: the fade went over the round
+     « + ») drawn under the bar's buttons (z-index -1 inside the bar), so the « + » stays clean */
+  html.msigned:not(.medit):not(.mpage):not(.mfull):not(.m2-onb) .tabbar::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:calc(100% + 3.5px);height:34px;pointer-events:none;
+    background:linear-gradient(rgba(158,207,255,0),rgba(158,207,255,.55) 55%,rgba(166,211,255,.92));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    -webkit-mask-image:linear-gradient(transparent,#000 75%);mask-image:linear-gradient(transparent,#000 75%)}
+  html.msigned:not(.medit) #p1{padding-bottom:calc(var(--tabs) + 34px + 16px)}
 
   /* ===== the home screen (nothing imported yet) ===== */
   /* (the owner, 23/11: « fade, juste le bleu clair » and « ça reste le site, on peut slider vers le bas ») the snow falls

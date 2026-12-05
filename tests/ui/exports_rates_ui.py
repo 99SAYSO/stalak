@@ -118,8 +118,11 @@ def run(b, base, lang, iphone, PW):
     pg.wait_for_function('() => __ev("S.done === true && !S.exporting")', timeout=60000); pg.wait_for_timeout(300)
     runs = pg.evaluate('window.__runs'); hw0 = runs[0]['hw']
     st0, ok0 = names(events, 'export_start'), names(events, 'export_ok')
-    check(tag + ' : export_start et export_ok portent la taille de la plus grande prise et le nombre de prises (listes fermées), rien d’autre',
-          len(st0) == 1 and len(ok0) == 1 and rt_ok(st0[0].get('x')) and rt_ok(ok0[0].get('x')) and st0[0]['x'] == ok0[0]['x'] and st0[0]['x']['takes'] == 'k3', (st0, ok0))
+    # (5/12) export_ok also carries the time from the click and the passage (took, dur…): the same closed lists as a failure, without « st »
+    okx = ok0[0].get('x') if len(ok0) == 1 else None
+    check(tag + ' : export_start porte la taille de la plus grande prise et le nombre de prises ; export_ok aussi, plus la durée de l’export et du passage (listes fermées), rien d’autre',
+          len(st0) == 1 and len(ok0) == 1 and rt_ok(st0[0].get('x')) and isinstance(okx, dict) and set(okx) == set(X_KEYS) - {'st'}
+          and all(okx[k] in X_KEYS[k] for k in okx) and {k: okx[k] for k in RT} == st0[0]['x'] and st0[0]['x']['takes'] == 'k3', (st0, ok0))
     check(tag + ' : 2e essai avec des réglages plus sûrs (encodeur au choix du navigateur, une prise à la fois, dessin 2D)', runs[0]['noTiles'] is False and runs[1]['hw'] is None and runs[1]['noTiles'] and runs[1]['noGl'], runs)
     check(tag + ' : réglages remis comme avant ensuite', ev(pg, '!S.noTiles && !S.noGl'))
     r = names(events, 'export_retry')

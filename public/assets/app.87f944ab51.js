@@ -6459,6 +6459,12 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
   const plan = planStreams(list, total, extra), work = plan.streams.reduce((a, s) => a + s.n, 0);
   const estMB = work * vcfg.bitrate / OUT_FPS / 8 / 1048576;
   let why = tilesBad || (S.noTiles ? 'désactivé' : null) || (estMB > memBudget() * 0.6 ? 'trop long pour la mémoire de cet appareil (' + Math.round(estMB) + ' Mo)' : null);
+  // (5/12, owner: « l'export est ultra long ce soir ») on a phone, one video is made the whole-video way: one decoder and one
+  // encoder at a time. Measured on an iPhone simulated (3 or 5 takes, 15 or 30 s): 4 to 5 times faster than a stream per take
+  // (20 → 4.8 s, 42 → 7.8 s, 46 → 9.6 s), and the 4/12 failures (encoder, crash) all came from the stream per take with 4 takes
+  // or more. Until 4/12 most phone exports already went this way (the passage was the whole song, over 45 s: the safe way); the
+  // guided journey's 15 s passage sent them to the stream per take. A pack (several videos from the same takes) keeps the streams.
+  if (!why && PHONE_DEV && list.length === 1) why = 'téléphone, une vidéo : un décodeur et un encodeur à la fois';
   if (!why){
     // a few streams at a time: each has its own decoder and encoder, they work side by side.
     // (4/12, figures of the base) on iPhones every export with 4 takes or more failed (encoder error, crash, cancelled after the
@@ -6519,7 +6525,7 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
     tilesBad = why;
   }
   // the safe way: each video encoded as a whole
-  diag('rendu par prise impossible (' + why + ') : chaque vidéo est encodée en entier');
+  diag((PHONE_DEV && list.length === 1 && !tilesBad && !S.noTiles ? 'rendu par prise évité (' : 'rendu par prise impossible (') + why + ') : chaque vidéo est encodée en entier');
   for (let k=0; k<list.length; k++){
     const ab = await renderMp4(plainCfg(vcfg), acfg, p => onProg((k + p) / list.length, 'images'), list[k]);
     await onVideo(k, ab);
@@ -6588,6 +6594,10 @@ function expRes(){
   let m = 0; used.forEach(t => { const e = t.el, w = (e && e.videoWidth) || t.w || 0, h = (e && e.videoHeight) || t.h || 0; if (w && h) m = Math.max(m, Math.min(w, h)); });
   return m > 1300 ? 'r4k' : m > 800 ? 'r1080' : 'r720';
 }
+/* (5/12, owner: « l'export est ultra long ce soir ») a video made carries the same buckets as a failed one, but where it broke: how
+   long it took from the click (took), the passage (dur), the shape, the way, the memory, the biggest take and the number of takes,
+   so the dashboard compares the time of the exports day by day (ev_xo_<device>_took_*, functions/_lib/metrics.js CRASH_KEYS) */
+function expOkX(){ const x = expX(); delete x.st; return x; }
 function expTakes(){ const n = S.takes.filter(t => !t.broll && t.kind !== 'demo').length; return n >= 4 ? 'k4p' : n === 3 ? 'k3' : 'k2'; }
 /* an export under way is written down (on this device only) as it goes: if the browser closes the tab in the middle (a phone
    out of memory), the next visit finds it and counts it (« crash »); a page closed by the person counts as « closed ».
@@ -6860,7 +6870,7 @@ async function exportOne(again){
     lastName = 'stalak-' + (isClip() ? 'clip-' : '') + 'v' + S.version + '-' + S.fmt + '.' + ext;
     const rv = $('#resultVideo'); rv.src = URL.createObjectURL(lastBlob); rv.hidden = false;
     $('#result').hidden = false; postShow(); setT('#saveNote', ext === 'mp4' ? (isClip() ? 'save.mp4clip' : 'save.mp4reel') : 'save.webm');
-    say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again });
+    say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel', x: expOkX() }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again });
     wmUI();
     // (the example's videos do not count: the offer is for the first video of the person's own)
     if (!S.lastDemo){ try { localStorage.setItem('stalak:snips', '1'); } catch(e){} S.okCount = (S.okCount || 0) + 1; if (S.okCount === 1) S.okFirst = lastBlob; } proOfferUi();

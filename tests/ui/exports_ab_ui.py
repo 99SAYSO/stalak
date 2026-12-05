@@ -96,8 +96,16 @@ def run_exports(b, PW, base, wav, tk):
         streams = ev(pg, 'planStreams([S.cuts], Math.round((S.segEnd - S.segStart) * OUT_FPS), 0).streams.length')
         mx, made = export(pg)
         ok = [e for e in events if e.get('name') == 'export_ok']
-        check(tag + ' : la vidéo est faite, %d flux, %d encodeurs vidéo ouverts ensemble au plus (voulu %d)' % (streams, mx, min(want, streams)),
-              (streams >= 4 if n >= 4 else streams == n) and mx == min(want, streams) and len(ok) == 1 and not [e for e in events if e.get('name') in ('export_fail', 'export_retry')], (streams, mx, made, [e.get('name') for e in events if 'export' in e.get('name', '')]))
+        clean = len(ok) == 1 and not [e for e in events if e.get('name') in ('export_fail', 'export_retry')]
+        if iphone:
+            # (5/12, app/fondu-duree) on a phone one video is made the whole-video way: one encoder for the video (the second
+            # one that may be open is the light copy of a take being made in the background, makeProxy)
+            d = [l for l in ev(pg, 'DIAG.slice(-40)') if 'rendu' in l]
+            check(tag + ' : la vidéo est faite en entier (rendu par prise évité), %d encodeurs ouverts ensemble au plus (2 voulus au plus : la vidéo + une copie légère)' % mx,
+                  any('rendu par prise évité' in l for l in d) and 1 <= mx <= 2 and clean, (streams, mx, made, d[-3:], [e.get('name') for e in events if 'export' in e.get('name', '')]))
+        else:
+            check(tag + ' : la vidéo est faite, %d flux, %d encodeurs vidéo ouverts ensemble au plus (voulu %d)' % (streams, mx, min(want, streams)),
+                  (streams >= 4 if n >= 4 else streams == n) and mx == min(want, streams) and clean, (streams, mx, made, [e.get('name') for e in events if 'export' in e.get('name', '')]))
         if iphone and n == 4:
             export(pg, 'encoder')
             d = [l for l in ev(pg, 'DIAG.slice(-12)') if 'rendu' in l]
