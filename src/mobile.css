@@ -248,6 +248,38 @@ html.splash-on #splash{display:block}
 .hb2{display:none}
 @media (max-width:899px){
   html.mh-back #mhEx,html.mh-back #lpOffer,html.mh-back #mhLastT,html.mh-back #mhList{display:none !important}
+  /* (5/12, owner) the main menu of someone with an account: only the button to make a snippet (no subtitle, no description) */
+  html.mh-back #mhHi p,html.mh-back #mhNew .mh-newP{display:none !important}
+  /* ---- (5/12, owner, mock-up « D2 ») the lobby of someone signed in: a snippet playing in a phone, two takes beside it, one big
+     yellow button to press. Skills stalak-da (ink outline, hard shadow, ice, the brand's blue and yellow) and motion-design
+     (a press that sinks, 120 ms; the cards come in with ease-out). ---- */
+  html.lob #mhEx,html.lob #lpOffer,html.lob #mhLastT,html.lob #mhList,html.lob #mhHi p,html.lob #mhNew .mh-newP,html.lob #mhNew b,html.lob #hb2{display:none !important}
+  .lob-show{display:none}
+  html.lob.msigned:not(.medit) .lob-show{display:flex;justify-content:center;align-items:flex-start;gap:3%;margin:14px 0 0;padding:0 1%;box-sizing:border-box}
+  .lob-card{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:7px}
+  .lob-s{width:24%;margin-top:26px}.lob-c{width:42%}
+  .lob-l{transform:rotate(-4deg)}.lob-r{transform:rotate(4deg)}
+  .lob-lab{max-width:100%;box-sizing:border-box;padding:5px 10px 3px;border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--ink);
+    font:400 12.5px/1.1 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lob-lab.y{background:#ffd23f;font-size:14px;max-width:none;overflow:visible}
+  html.lob.msigned:not(.medit) #p1,html.lob.msigned:not(.medit) #p1:has(#songBox[hidden]){padding-top:0}
+  .lob-v{width:100%;aspect-ratio:9/16;box-sizing:border-box;border:3.5px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--ink);box-shadow:0 5px 0 var(--ink)}
+  .lob-c .lob-v{border-width:4.5px;border-radius:24px;box-shadow:0 7px 0 var(--ink)}
+  .lob-v video{display:block;width:100%;height:100%;object-fit:contain;background:var(--ink);pointer-events:none}   /* whole, never cropped */
+  html.lob.msigned:not(.medit) #mhNew{display:flex;align-items:center;min-height:0;margin:16px 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+  html.lob.msigned:not(.medit) #mhNew::before{display:none}
+  html.lob.msigned:not(.medit) #mhNew:active{transform:none;box-shadow:none}
+  html.lob.msigned:not(.medit) #mhNew .mh-go{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;gap:12px;width:calc(100% - 14px);min-height:92px;margin:0;padding:0 16px 8px;box-sizing:border-box;
+    border:4px solid var(--ink);border-radius:28px;background:#ffd23f;color:var(--ink);box-shadow:inset 0 -11px 0 #e2a700,inset 0 5px 0 #ffe98a,0 9px 0 var(--ink);
+    font:400 clamp(24px,7.6vw,31px)/1 var(--display);white-space:nowrap;transition:transform var(--dur-1) var(--ease-press),box-shadow var(--dur-1) var(--ease-press)}
+  html.lob.msigned:not(.medit) #mhNew:active .mh-go{transform:translateY(7px);box-shadow:inset 0 -5px 0 #e2a700,inset 0 5px 0 #ffe98a,0 2px 0 var(--ink)}
+  html.lob.msigned:not(.medit) #mhNew .mh-go svg{flex:none;width:26px;height:26px}
+  /* icicles under the button */
+  html.lob.msigned:not(.medit) #mhNew::after{content:"";position:absolute;left:34px;right:34px;top:calc(100% + 7px);height:34px;background:#d6ecff;pointer-events:none;
+    clip-path:polygon(0 0,100% 0,96% 55%,92% 0,84% 0,80% 95%,76% 0,62% 0,59% 45%,56% 0,40% 0,36% 80%,32% 0,20% 0,17% 40%,14% 0,8% 0,5% 100%,2% 0)}
+  /* the mascot stands on the button, under the right take (never over a video) */
+  html.lob.msigned:not(.medit) #mhNew i{right:3%;top:auto;bottom:calc(100% - 6px);width:min(19%,74px);z-index:0}
+  html.lob.msigned:not(.medit) #gdBubS{margin-top:46px}
   /* (3/12 22 h 15, bug seen on an iPhone) only on the home screen: gone as soon as the editor opens (a song imported, an edit
      resumed, the example, « Nouveau montage »), back with the home screen */
   html.mh-back:not(.medit) .hb2:not([hidden]){display:flex;flex-direction:column;gap:14px;margin:14px 0 8px}

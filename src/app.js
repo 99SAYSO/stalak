@@ -29,7 +29,7 @@ html.gd-h1:not(.medit) .gd-bub{display:flex;align-items:flex-end;justify-content
 html.gd-h1:not(.medit) .gd-bub > span{position:relative;box-sizing:border-box;max-width:calc(100% - 70px);margin-bottom:10px;padding:11px 16px;border:3.5px solid var(--ink);border-radius:26px;background:#bfe3ff;color:var(--ink);box-shadow:0 5px 0 var(--ink);font:400 17px/1.2 var(--display);text-align:left;animation:gdPop .35s cubic-bezier(.165,.84,.44,1) .45s both}
 html.gd-h1:not(.medit) .gd-bub > span::after{content:"";position:absolute;left:50%;bottom:-11px;width:15px;height:15px;margin-left:-8px;background:#bfe3ff;border-right:3.5px solid var(--ink);border-bottom:3.5px solid var(--ink);border-radius:0 0 5px 0;transform:rotate(45deg)}
 .gd-bub > i{display:none}
-html.gd-h1:not(.medit) .gd-bub > span{padding-right:26px}
+html.gd-h1:not(.medit) .gd-bub > span{padding-right:16px}
 .gd-x{position:absolute;z-index:1;top:-14px;right:-12px;width:30px;height:30px;margin:0;padding:0;box-sizing:border-box;border:3px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--ink);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gd-x::before{content:"";position:absolute;inset:-9px}.gd-x svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round}.gd-x:active{transform:translateY(2px);box-shadow:none}
 html.gd-h1:not(.msigned) #gdBubS,html.gd-h1.msigned #gdBub{display:none !important}
@@ -1391,6 +1391,7 @@ const I18N_EN = /*@EN*/{
   "tr.menu_p": "Pro trial: {n} days left",
   "tab.aria": "Navigation", "tab.home": "Home", "tab.gallery": "Edits", "tab.stats": "Stats", "tab.account": "Account",
   "mh.hi": "Hey {name}", "mh.sub": "Ready for your next snippet?", "mh.pill": "Stalak Pro",
+  "lob.go": "Make my snippet", "lob.made": "Made with Stalak", "lob.yours": "Your snippet", "lob.take": "Take {n}", "lob.aria": "Example: two takes and the video Stalak made from them",
   "hb2.sub": "Ready for today’s video?", "hb2.newP": "Pick a song, film 2 takes, Stalak cuts it on the beat",
   "hb2.res": "Pick up where you left off", "hb2.all": "All", "hb2.go": "Continue", "hb2.here": "On this phone · {when}", "hb2.takes": "{n} takes · {when}", "hb2.take1": "1 take · {when}",
   "hb2.week": "This week", "hb2.vids": "videos made", "hb2.vid1": "video made", "hb2.listen": "Spotify listeners", "hb2.ch": "{v} in 4 weeks",
@@ -2195,6 +2196,7 @@ const I18N_FR = /*@FR*/{
   "tr.menu": "Essai Pro : encore {n} jour",
   "tr.menu_p": "Essai Pro : encore {n} jours",
   "mh.hi": "Salut {name}", "mh.pill": "Stalak Pro",
+  "lob.go": "Créer mon snippet", "lob.made": "Fait avec Stalak", "lob.yours": "Ton snippet", "lob.take": "Prise {n}", "lob.aria": "Exemple : deux prises et la vidéo que Stalak en a faite",
   "hb2.sub": "Prêt pour la vidéo du jour ?", "hb2.newP": "Choisis un son, filme 2 prises, Stalak coupe sur le rythme",
   "hb2.res": "Reprends où tu t’es arrêté", "hb2.all": "Tout", "hb2.go": "Continuer", "hb2.here": "Sur ce téléphone · {when}", "hb2.takes": "{n} prises · {when}", "hb2.take1": "1 prise · {when}",
   "hb2.week": "Cette semaine", "hb2.vids": "vidéos faites", "hb2.vid1": "vidéo faite", "hb2.listen": "auditeurs Spotify", "hb2.ch": "{v} en 4 semaines",
@@ -8915,7 +8917,7 @@ async function exportOne(again){
     if (S.cancel) throw new Error('annulé');
     if (!blob) throw new Error(_t('exp.nosupport'));
     if (S.expX) S.expX.st = 'file';
-    lastBlob = blob; S.lastWm = !!S.wm; S.lastDemo = demoOnly(); resultDone(); if (S.wm){ badgeNext(); badgeUi(); }   // (free: another badge for the next video)
+    lastBlob = blob; S.lastWm = !!S.wm; S.lastDemo = demoOnly(); lobKeep(blob); resultDone(); if (S.wm){ badgeNext(); badgeUi(); }   // (free: another badge for the next video)
     badgeClaim();   // (2/12) the drop of this export: kept or shown on the end screen   // (the end screen reads them)
     lastName = 'stalak-' + (isClip() ? 'clip-' : '') + 'v' + S.version + '-' + S.fmt + '.' + ext;
     const rv = $('#resultVideo'); rv.src = URL.createObjectURL(lastBlob); rv.hidden = false;
@@ -11136,9 +11138,9 @@ function homeAbUi(){
     const np = $('#mhNew .mh-newP'); if (np) setT(np, 'gd.newP');
     // the bubble: over « Make my video » (signed out), under the giant « New edit » (signed in); its ✕ closes the guide
     const bub = (id, up) => { const bb = document.createElement('p'); bb.className = 'gd-bub' + (up ? ' gd-up' : ''); bb.id = id;
-      bb.innerHTML = '<b class="gd-m" aria-hidden="true"></b><span><span></span><button type="button" class="gd-x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span><i aria-hidden="true"></i>';
-      setT(bb.querySelector('span > span'), up ? 'gd.homeS' : 'gd.home'); { const x = bb.querySelector('.gd-x'); x.dataset.i18nAttr = 'aria-label:gd.x'; x.setAttribute('aria-label', _t('gd.x')); }
-      bb.querySelector('.gd-x').onclick = e => { e.stopPropagation(); guideEnd(); }; return bb; };
+      // (5/12, owner) no ✕ on the home bubble any more: the little guide cannot be closed from the main menu
+      bb.innerHTML = '<b class="gd-m" aria-hidden="true"></b><span><span></span></span><i aria-hidden="true"></i>';
+      setT(bb.querySelector('span > span'), up ? 'gd.homeS' : 'gd.home'); return bb; };
     if (sg) sg.parentNode.insertBefore(bub('gdBub'), sg);
     const mn = $('#mhNew'); if (mn) mn.after(bub('gdBubS', true));
     const go = $('#mhNew .mh-go span'); if (go) setT(go, 'hero.make'); }
@@ -13036,13 +13038,72 @@ function hb2Spotify(){
   fetch('/api/stats?lang=' + (LANG === 'fr' ? 'fr' : 'en'), { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })
     .then(r => r.ok ? r.json() : null).then(j => { hb2Sp = j || null; hb2Key = ''; hb2Ui(); }).catch(() => {});
 }
+const HB2_LIGHT = true;
+/* ---- (5/12, owner: mock-up « D2 ») the lobby of someone signed in, on a phone: the product shown at once. A phone in the middle
+   plays a snippet, two takes stand beside it, and under them one big yellow button « Créer mon snippet ».
+   - nothing made yet on this phone: the owner's own example (/demo/edit.mp4 and two takes of /demo/example);
+   - after the first snippet: the person's own last video (kept in this phone at the end of an export, never sent anywhere)
+     and the takes of the last project kept in this phone (the LP store). Every video is shown whole (never cropped).
+   The videos stop and are let go as soon as the editor opens (memory for the edit and the export). ---- */
+const LOB = { key: '', urls: [], busy: false, mine: null };
+const LOB_MAX = 80 * 1024 * 1024;   // a video heavier than this is not played on the home screen (a still frame instead)
+function lobKeep(blob){
+  try { if (!LP.ok || !blob || demoOnly() || !/^video\//.test(blob.type || '') || blob.size > LOB_MAX) return;
+    lpPut('kv', 'lastOut', { blob, at: Date.now() }).then(() => { LOB.mine = null; LOB.key = ''; }).catch(() => {}); } catch(e){}
+}
+function lobFree(){ const box = $('#lob'); if (box){ box.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){} }); box.innerHTML = ''; }
+  LOB.urls.forEach(u => { try { URL.revokeObjectURL(u); } catch(e){} }); LOB.urls = []; LOB.key = ''; }
+async function lobMine(){
+  if (LOB.mine) return LOB.mine;
+  const out = { snip: null, takes: [] };
+  if (LP.ok) try {
+    const o = await lpGet('kv', 'lastOut'); if (o && o.blob && o.blob.size) out.snip = o.blob;
+    const last = await lpGet('kv', 'last');
+    if (last && last.state && last.files){
+      const ids = (last.state.takes || []).filter(t => t.kind === 'video' && !t.broll && t.file && t.file.id).map(t => t.file.id);
+      for (const id of [...new Set(ids)].slice(0, 2)){ const b = await lpGet('media', id); if (b && b.size) out.takes.push(b); }
+    }
+  } catch(e){}
+  LOB.mine = out; return out;
+}
+function lobUi(){
+  const root = document.documentElement, on = MOB.matches && !!ACCT && !!ACCT.state.user;
+  root.classList.toggle('lob', on);
+  let box = $('#lob'); const mn = $('#mhNew'); if (!mn) return;
+  if (!on){ if (box) lobFree(); return; }
+  if (!box){ box = document.createElement('div'); box.id = 'lob'; box.className = 'lob-show'; box.setAttribute('role', 'img'); mn.before(box); }
+  const go = mn.querySelector('.mh-go span'); if (go && go.dataset.i18n !== 'lob.go') setT(go, 'lob.go');
+  // only while the home screen is on screen
+  if (!mobHome() || root.classList.contains('medit')){ if (box.innerHTML) lobFree(); return; }
+  if (LOB.busy) return; LOB.busy = true;
+  lobMine().then(m => {
+    const own = snipMade() && (!!m.snip || m.takes.length > 0), key = LANG + '|' + (own ? 'own' + (m.snip ? m.snip.size : 0) + '/' + m.takes.map(t => t.size).join(',') : 'demo');
+    if (key === LOB.key && box.innerHTML) return;
+    lobFree(); LOB.key = key;
+    const url = b => { const u = URL.createObjectURL(b); LOB.urls.push(u); return u; };
+    // the middle, then the sides: the person's own, else the example
+    const mid = own ? (m.snip || m.takes[0]) : '/demo/edit.mp4', side = own ? (m.snip ? m.takes : m.takes.slice(1)) : ['/demo/example/take2.mp4', '/demo/example/take3.mp4'];
+    const calm = calmMotion(), esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const vid = x => { const big = typeof x !== 'string' && x.size > LOB_MAX, src = typeof x === 'string' ? x : url(x);
+      return '<video src="' + esc(src) + (calm || big ? '#t=0.5' : '') + '" muted loop playsinline webkit-playsinline disablepictureinpicture preload="' + (calm || big ? 'metadata' : 'auto') + '"' + (calm || big ? '' : ' autoplay') + '></video>'; };
+    const card = (x, cls, lab, y) => '<div class="lob-card ' + cls + '"><span class="lob-lab' + (y ? ' y' : '') + '">' + esc(lab) + '</span><div class="lob-v">' + vid(x) + '</div></div>';
+    box.setAttribute('aria-label', _t(own ? 'lob.yours' : 'lob.aria'));
+    box.innerHTML = (side[0] ? card(side[0], 'lob-s lob-l', _t('lob.take', { n: 1 })) : '') + card(mid, 'lob-c', _t(own && m.snip ? 'lob.yours' : own ? 'lob.take' : 'lob.made', { n: 1 }), true)
+      + (side[1] ? card(side[1], 'lob-s lob-r', _t('lob.take', { n: 2 })) : '');
+    box.querySelectorAll('video').forEach(v => { v.muted = true; if (v.autoplay){ const p = v.play(); if (p && p.catch) p.catch(() => {}); } });
+  }).catch(() => {}).finally(() => { LOB.busy = false; });
+}
 function hb2Ui(){
+  lobUi();
   const box = $('#hb2'); if (!box) return;
   const on = MOB.matches && !!ACCT && hb2Back(), root = document.documentElement;
   root.classList.toggle('mh-back', on); box.hidden = !on;
   const sub = $('#mhHi p'), np = $('#mhNew .mh-newP');
   for (const [el, k] of [[sub, on ? 'hb2.sub' : 'mh.sub'], [np, on ? 'hb2.newP' : 'mh.newP']]) if (el && el.dataset.i18n !== k){ el.dataset.i18n = k; el.textContent = _t(k); }
   if (!on){ hb2Key = ''; return; }
+  // (5/12, owner: « le menu principal pour ceux qui ont déjà un compte, je veux l'alléger […] seulement le bouton pour faire un
+  // snippet ») no cards under « New edit » any more (last edit, the week, badges, idea of the day): they stay in their tabs
+  if (HB2_LIGHT){ box.hidden = true; if (box.innerHTML) box.innerHTML = ''; hb2Key = ''; return; }
   hb2Spotify();
   // the last edit: the one kept on this phone, else the latest saved online (Creator Plus)
   const last = LP.offered, cl = CL && CL.list && CL.list.length ? CL.list[0] : null;

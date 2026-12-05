@@ -103,22 +103,21 @@ def run(b, base, PW):
     stats = {'spotify': {'state': 'ok'}, 'summary': {'facts': {'listeners': {'n': 1240, 'source': 'spotify', 'week': '2026-W49'}, 'listenersChange4w': 8}}}
     ctx, pg, errs = open_page(b, PW, base, me2, stats, 'try { localStorage.setItem("stalak:snips", "1"); } catch(e){}')
     sts = pg.evaluate("() => [...document.querySelectorAll('#hb2 .hb2-st')].map(s => s.textContent.replace(/\\s+/g, ' ').trim())")
-    check('artiste qui revient : « This week » = %s' % sts, vis(pg, '#hb2') and sts == ['3videos made', '1,240Spotify listeners+8 % in 4 weeks'], sts)
-    tm = txt(pg, '.hb2-timer p')
-    check('ses badges (3 sur 12) et celui qui attend : « %s »' % tm, pg.locator('#hb2 .hb2-bdg i').count() == 4 and txt(pg, '.hb2-n') == '3 of 12' and tm and 'Epic badge' in tm and '19 h left' in tm, tm)
+    # (5/12, owner) the main menu is light: no card any more (the week, the badges), only the lobby and its button
+    check('artiste qui revient : accueil léger, aucune carte (semaine, badges), le bouton seul', not vis(pg, '#hb2') and sts == [] and vis(pg, '#mhNew .mh-go') and vis(pg, '#lob'), sts)
     check('plus de « See an example », pas de carte « idée du jour » tant que la liste est vide',
           not vis(pg, '#mhEx') and not pg.evaluate("() => !!document.querySelector('#hb2Try')") and txt(pg, '#mhHi p') == 'Ready for today’s video?')
     # (3/12 22 h 15, bug seen on an iPhone) the editor opens (the example song): the new home's cards go away, and come back home
     pg.evaluate("() => document.querySelector('#heroDemo').click()"); pg.wait_for_function('() => __ev("S.step >= 1 && !!S.song")', timeout=120000); pg.wait_for_timeout(1200)
     check('l’éditeur s’ouvre (son d’exemple) : les cartes de l’accueil disparaissent', not vis(pg, '#hb2') and pg.evaluate("() => document.documentElement.classList.contains('medit')"))
     pg.evaluate("() => __ev('homeGo()')"); pg.wait_for_function('() => typeof window.__ev === "function" && window.StalakM && __ev("!!(ACCT && ACCT.state.user)")', timeout=60000); pg.wait_for_timeout(2500)
-    check('retour à l’accueil : les cartes reviennent', vis(pg, '#hb2') and pg.locator('#hb2 .hb2-card').count() >= 2)
+    check('retour à l’accueil : le lobby et son bouton reviennent, toujours sans cartes', not vis(pg, '#hb2') and vis(pg, '#lob') and vis(pg, '#mhNew .mh-go'))
     check('aucune erreur (accueil)', not errs, errs)
     ctx.close()
     me3 = {'user': {'id': 'u_new', 'email': 'new@example.com', 'displayName': 'lil b'}, 'entitlements': {'plan': 'free', 'features': [], 'limits': {}}}
     ctx, pg, errs = open_page(b, PW, base, me3)
-    check('nouveau compte (rien fait) : l’accueil d’avant, « See an example », pas de nouvelles cartes',
-          vis(pg, '#mhEx') and not vis(pg, '#hb2') and not pg.evaluate("() => document.documentElement.classList.contains('mh-back')") and not errs, errs)
+    check('nouveau compte (rien fait) : le même accueil léger (pas de « See an example », pas de cartes)',
+          not vis(pg, '#mhEx') and vis(pg, '#lob') and not vis(pg, '#hb2') and not pg.evaluate("() => document.documentElement.classList.contains('mh-back')") and not errs, errs)
     ctx.close()
 
 
