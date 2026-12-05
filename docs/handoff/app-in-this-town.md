@@ -1,0 +1,21 @@
+Statut : PRÊT
+Branche : app/in-this-town (partie de main, 5/12 vers 4 h 40). Rien dans l'app : sources de la vidéo « In this town ».
+
+Demande : message du Chef du 5/12 à 4 h. Script validé mot pour mot (4 h 10), voix du conteur « Puck » (4 h 21), décor validé (4 h 23).
+- Vidéo 30,2 s dans Studio Stalak (`videos/in-this-town`, statut `video`) et dans `Documents/STALAK VIDEO TIKTOK/demo/final`. Non publiée. Sans musique (le propriétaire l'ajoute).
+- Planche contact : 61 images, 0 problème restant.
+- Crédits : 0,078 $ (Flora). Images : ChatGPT (abonnement).
+- Goûts : la règle « promettre de se démarquer, jamais de percer » ne s'applique plus (`promesse-regle-abandonnee`) ; l'ancienne ligne reste à retirer par le propriétaire.
+- La démo de l'app est finie (v5, branche `app/demo-i-gotcha`).
+
+## Version 2 (5/12, 5 h 10)
+
+Sources dans `promo/in-this-town/v2/`. 40,4 s au lieu de 30 : voix de la mascotte ralentie, mascotte remontée, objets 3D au-dessus d'elle, comparaison gauche/droite, musique en 3 temps, « stalak.app » dit avec le logo. Aucun crédit nouveau. Rien à intégrer dans l'app : la branche ne contient que des sources de vidéo. Fiche Studio `videos/in-this-town` au tour 2, statut `video`.
+
+## Version 3 (5/12, 6 h 10)
+
+Mêmes sources (`promo/in-this-town/v2/`), 42,6 s. Deux ajouts demandés par le propriétaire : la mascotte crie « HEY ! » en arrivant, et la première phrase est exagérée (« DO NOT post ANYTHING before you WATCH THIS VIDEO! »), régénérée avec Flora (0,013 $). Fiche Studio au tour 3. Rien à intégrer dans l'app.
+
+## Version 4 (5/12, 6 h 30)
+
+Mêmes sources (`promo/in-this-town/v2/`), 42,6 s. Demande du propriétaire : le décor doit changer pendant que la mascotte parle. Ajout d'une couche `#fx` d'événements de fond (un par phrase) et de changements de teinte / miroir de la rue à chaque coupe. Voix et 3D inchangées, aucun crédit. Fiche Studio au tour 4. Rien à intégrer dans l'app.
