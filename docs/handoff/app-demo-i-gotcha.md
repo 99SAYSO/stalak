@@ -11,6 +11,9 @@ Demande : message du Chef de projet du 5/12 à 0 h 30 (vidéo de démo de Stalak
 - Fiche Studio `videos/demo-stalak-30s` en `video` (vidéo, planche, miniature déposées). Fichiers finaux dans `Documents/STALAK VIDEO TIKTOK/demo/final` (HD 11 Mbit/s, légère, miniature).
 - Rien n'est publié. Crédits : 0,13 $ au plus (Flora).
 
+## Version 3 (5/12, 2 h 30)
+- Brief détaillé du propriétaire (28 s, synchro beat, split-screen, preuve plein écran + karaoké, 30 montages en 3D, CTA « Free in your browser • No download »). Sources : `promo/demo-i-gotcha/v3/`. 2 poses de mascotte ajoutées (jongle, deux mains). Voix : 0,013 $ de plus.
+
 ## Goûts ajoutés (Mes goûts)
 - `pas-de-gros-mots` (règle), `accroche-flemme-promo-i-got-you`, `voix-mascotte-gamin`.
 - L'ancienne règle `regle-hook-liam-crie-juron` est toujours là : au propriétaire de la retirer.
