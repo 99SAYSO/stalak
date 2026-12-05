@@ -11,3 +11,7 @@ Demande : message du Chef du 5/12 à 4 h. Script validé mot pour mot (4 h 10), 
 ## Version 2 (5/12, 5 h 10)
 
 Sources dans `promo/in-this-town/v2/`. 40,4 s au lieu de 30 : voix de la mascotte ralentie, mascotte remontée, objets 3D au-dessus d'elle, comparaison gauche/droite, musique en 3 temps, « stalak.app » dit avec le logo. Aucun crédit nouveau. Rien à intégrer dans l'app : la branche ne contient que des sources de vidéo. Fiche Studio `videos/in-this-town` au tour 2, statut `video`.
+
+## Version 3 (5/12, 6 h 10)
+
+Mêmes sources (`promo/in-this-town/v2/`), 42,6 s. Deux ajouts demandés par le propriétaire : la mascotte crie « HEY ! » en arrivant, et la première phrase est exagérée (« DO NOT post ANYTHING before you WATCH THIS VIDEO! »), régénérée avec Flora (0,013 $). Fiche Studio au tour 3. Rien à intégrer dans l'app.

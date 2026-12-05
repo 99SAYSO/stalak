@@ -17,7 +17,13 @@ LINES = [('M1', 0, 4.10), ('M2', 4.50, 9.34), ('M3', 9.72, 16.55), ('M4', 16.95,
 GAP = 0.28; CLEAR = 2.9
 t = 4.10; place = {}; spans = {'N': [0.1, 3.631]}
 chunks = [('N', V + 'raw-Puck.wav', None, None, 1.0, 0.10)]
+HEY = json.load(open(V + 'hey.json')); AT1 = 1.04
 for name, a, b in LINES:
+    if name == 'M1':   # v3: a shouted "HEY!" breaks the calm intro, then the first line, exaggerated (new take)
+        chunks.append(('MH', V + 'hey.wav', 0, 1.0, 1.0, 4.0)); spans['MH'] = [4.0, 4.9]
+        t = 4.95; d = (7.2 - 1.84) / AT1
+        chunks.append(('M1', V + 'hey.wav', 1.84, 7.2 - 1.84, AT1, t)); place['M1'] = (t, 1.84); spans['M1'] = [t, t + d]; t += d + GAP
+        continue
     if name == 'M7':   # the app's name, said by the same voice (taken from the demo's recording, no new credit)
         chunks.append(('MS', '/home/claude/demo-video/voix/voix-v5.wav', 20.74, 1.22, 1.0, t)); place['MS'] = t; spans['MS'] = [t, t + 1.22]; t += 1.22 + GAP
     d = (b - a) / AT
@@ -29,13 +35,18 @@ vo = np.zeros((int(D * SR) + SR, 1), np.float32)
 for name, f, ss, dur, at, at_t in chunks:
     x = load(f, ss, dur, 'atempo=%.3f' % at if at != 1 else None, 1)
     if name == 'MS': x *= 0.95
+    if name == 'MH': x *= 1.5
+    if name == 'M1': x *= 1.1
     n = len(x); f_ = min(int(0.012 * SR), n // 4); x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
     i = int(at_t * SR); vo[i:i + n] += x
 vo = vo[:int(D * SR)]
 # words
 W = [w for w in OLD['words'] if w[0] == 'N']
-k = 8
-for (s, e, w) in M:
+W.append(['MH', 4.0, 'HEY!'])
+T1 = ['IF', 'YOUR', 'SONG', 'DROPS', 'FRIDAY,', 'DO', 'NOT', 'POST', 'ANYTHING', 'BEFORE', 'YOU', 'WATCH', 'THIS', 'VIDEO!']
+for (s, e, w), tx in zip(HEY[1:], T1): W.append(['M1', round(place['M1'][0] + max(0, s - 1.84) / AT1, 3), tx])
+k = 20
+for (s, e, w) in M[12:]:
     ln = [n for n, a, b in LINES if a - 0.15 <= s < b][-1]
     t0, a = place[ln]; W.append([ln, round(t0 + max(0, s - a) / AT, 3), TXT[k]]); k += 1
 ms = place['MS']; W += [['MS', round(ms + 0.02, 3), 'STALAK'], ['MS', round(ms + 0.58, 3), '.APP']]

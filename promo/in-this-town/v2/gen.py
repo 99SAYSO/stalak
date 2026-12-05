@@ -9,11 +9,12 @@ def wt(word, n=1, after=0.0):
             k += 1
             if k == n: return t
     raise KeyError(word)
-YEL = {'FLOPS…', 'ME.', "DON'T", '300', 'VIEWS.', 'SWIPE.', 'ONE', 'CARD.', 'STALAK,', 'BOOM.', 'BEAT.', '30', 'HAND.', 'SIGNAL.', 'FRIDAY,', 'STALAK', '.APP', 'MINUTES.'}
+YEL = {'FLOPS…', 'ME.', "DON'T", '300', 'VIEWS.', 'SWIPE.', 'ONE', 'CARD.', 'STALAK,', 'BOOM.', 'BEAT.', '30', 'HAND.', 'SIGNAL.', 'FRIDAY,', 'STALAK', '.APP', 'MINUTES.', 'HEY!', 'NOT', 'ANYTHING', 'WATCH', 'THIS', 'VIDEO!'}
 ch, cj = [], []
 for i, (c, t, w) in enumerate(W):
     end = W[i + 1][1] if i + 1 < len(W) and W[i + 1][1] - t < 0.9 else min(t + 0.75, D - 0.1)
-    ch.append('<div class="wd%s%s" id="w%d">%s</div>' % ('' if c == 'N' else ' m', ' y' if w in YEL else '', i, w))
+    ch.append('<div class="wd%s%s%s" id="w%d">%s</div>' % ('' if c == 'N' else ' m', ' y' if w in YEL else '', ' hey' if c == 'MH' else (' big' if c == 'M1' and w in YEL else ''), i, w))
+    if c == 'MH': cj.append('tl.fromTo("#w%d", {x: -22, rotation: -7}, {x: 22, rotation: -4, duration: 0.05, ease: "none", yoyo: true, repeat: 13}, %.3f);' % (i, t)); end = 4.88
     if i == 0: cj.append('tl.set("#w0", {opacity: 1}, 0);')
     else:
         cj.append('tl.set("#w%d", {opacity: 1}, %.3f);' % (i, t))
@@ -23,7 +24,7 @@ cj.append('tl.set("#w0", {opacity: 1, scale: 1}, %.3f);' % (D - 0.1))
 # ---- mascot: higher in the frame (feet around y = 1500, above TikTok's caption zone)
 POSES = ['surpris', 'clin', 'pointe', 'fier', 'rire', 'jongle', 'deuxmains']
 m = lambda k: SP[k][0]
-PS = [('surpris', 4.0), ('pointe', wt("DON'T")), ('fier', m('M2')), ('surpris', wt('300')), ('pointe', m('M3')), ('fier', wt('TIKTOK')), ('surpris', wt('ONE', 1, 17)), ('clin', m('M4')),
+PS = [('surpris', 4.0), ('pointe', wt('NOT')), ('fier', m('M2')), ('surpris', wt('300')), ('pointe', m('M3')), ('fier', wt('TIKTOK')), ('surpris', wt('ONE', 1, 17)), ('clin', m('M4')),
       ('pointe', m('M5')), ('rire', TC), ('fier', SP['M5'][1] + 0.1), ('jongle', m('M5b')), ('pointe', m('M6')), ('deuxmains', wt('NOW')), ('fier', m('MS')), ('clin', m('M7'))]
 PL = [(4.05, 230, 880, 620), (m('M2'), 320, 890, 610), (m('M3'), 110, 890, 610), (wt('TIKTOK'), 320, 890, 610), (m('M4'), 220, 860, 640), (m('M5'), 110, 890, 610),
       (TC, 350, 1075, 380), (CE - 0.05, 230, 880, 620), (m('M6'), 320, 890, 610), (wt('NOW'), 220, 870, 630), (m('MS'), 220, 860, 640)]
@@ -37,6 +38,7 @@ for k, (t, x, y, s) in enumerate(PL):
 mj.append('tl.set("#masc", {opacity: 0}, %.3f);' % (D - 0.1))
 mj.append('tl.set(".mo", {opacity: 0}, 0); tl.set(".mc", {opacity: 1}, 0);')
 for t, op in T['flips']: mj.append('tl.set(".mo", {opacity: %d}, %.3f); tl.set(".mc", {opacity: %d}, %.3f);' % (1 if op else 0, t, 0 if op else 1, t))
+mj.append('tl.fromTo("#masc-in", {scale: 2.3}, {scale: 1, duration: 0.55, ease: "elastic.out(1, 0.45)"}, 3.93);')
 mj.append('tl.fromTo("#masc-in", {rotation: -2.5}, {rotation: 2.5, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: %d}, 4.0);' % int((D - 4) / 0.5))
 ph = ''.join('<div class="pose" id="p-%s"><img class="mc" src="assets/mascot/%s-ferme.png" alt=""><img class="mo" src="assets/mascot/%s-ouvert.png" alt=""></div>' % (p, p, p) for p in POSES)
 RAP = [('r3', 470, 1290, 150), ('r2', 610, 1300, 170), ('r4', 160, 1330, 330), ('r1', 700, 1330, 360)]
@@ -86,11 +88,11 @@ for k in range(30):
 P.append('<div class="o3 top3" id="grid" style="left:540px;top:505px">%s</div>' % g)
 P.append('<div class="o3 top3" id="logo" style="left:540px;top:400px">' + ''.join('<img src="assets/brand/logo-s.png" alt="" style="position:absolute;width:360px;height:360px;margin:-180px 0 0 -180px;transform:translateZ(%dpx);%s">' % (-k * 6, 'filter:brightness(.25)' if k else '') for k in range(8, -1, -1)) + '</div>')
 P.append(cub('plate', 540, 720, 640, 140, 60, '<span class="plate">STALAK.APP</span>'))
-C = dict(every=wt('EVERY'), exc=wt('EXCEPT'), friday=wt('FRIDAY'), dont=wt("DON'T"), watch=wt('WATCH'), paid=m('M2'), mix=wt('MIX'), master=wt('MASTER'), cover=wt('COVER'), video=wt('VIDEO'), caps=wt('CAPS'),
+C = dict(every=wt('EVERY'), exc=wt('EXCEPT'), friday=wt('FRIDAY'), dont=wt('NOT'), watch=wt('WATCH'), paid=m('M2'), mix=wt('MIX'), master=wt('MASTER'), cover=wt('COVER'), video=wt('VIDEO', 1, 10.4), caps=wt('CAPS'),
          v300=wt('300'), views=wt('VIEWS'), its=m('M3'), song2=wt('SONG', 1, 13), tiktok=wt('TIKTOK'), end=wt('END'), strong=wt('STRONG'), one=wt('ONE', 1, 17), swipe=wt('SWIPE'), you4=m('M4'), card=wt('CARD'),
          drop=m('M5'), pick=wt('PICK'), film=wt('FILM'), boom=TC, lyrics=wt('LYRICS'), filters=wt('FILTERS'), pace=wt('PACE'), done=wt('DONE'), too=m('M6'), get=wt('GET'), n30=wt('30'), now=wt('NOW'), hand=wt('HAND'),
          stalak2=m('MS'), app=wt('APP'), thats=m('M7'))
-C['if'] = 4.1; C['and'] = wt('AND', 1, 10)
+C['if'] = wt('IF'); C['and'] = wt('AND', 1, 10)
 CUTS = [4.0, C['dont'], C['paid'], C['video'], C['its'], C['tiktok'], C['one'], C['you4'], C['drop'], CE, C['too'], C['get'], C['now'], C['stalak2'], C['thats']]
 BEATS = [TC + (0.10 + n * 60 / 116.0 - 15.089) for n in range(200)]; BEATS = [b for b in BEATS if TC + 0.7 < b < CE - 0.35]
 h = open('template.tpl', encoding='utf-8').read()

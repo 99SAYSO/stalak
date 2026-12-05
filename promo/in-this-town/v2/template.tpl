@@ -68,6 +68,8 @@
       .wd { position: absolute; left: 0; width: 1080px; top: 1050px; text-align: center; opacity: 0; font: 400 128px/1 "Lilita One", sans-serif; color: #fff; -webkit-text-stroke: 18px #0a0d14; paint-order: stroke fill; text-shadow: 0 12px 0 #0a0d14; }
       .wd.m { top: 1392px; font-size: 114px; }
       .wd.y { color: #ffe23f; }
+      .wd.big { font-size: 136px; top: 1380px; }
+      .wd.hey { top: 400px; font-size: 330px; -webkit-text-stroke: 30px #0a0d14; text-shadow: 0 20px 0 #0a0d14; }
       #flash { background: #fff; opacity: 0; }
       #masc { position: absolute; left: 0; top: 0; width: 600px; height: 600px; transform-origin: 0 0; }
       #masc-in { position: absolute; inset: 0; transform-origin: 50% 100%; }
@@ -130,7 +132,7 @@
         tl.fromTo("#tc3", { y: -400 }, { y: 0, duration: 0.4, ease: OUT }, @exc@ + 0.2);
         tl.to("#tc1, #tc2, #tc3", { scale: 1.08, duration: 0.3, ease: IO, yoyo: true, repeat: 1 }, @exc@ + 0.6);
         // ---- 4.0: the mascot takes over; the city stays behind, dimmed, the camera keeps moving and cuts
-        cut(4.0); S("#heroS", { opacity: 0 }, 4.0); S("#raps", { opacity: 1 }, 4.0);
+        tl.fromTo("#flash", { opacity: 0.85 }, { opacity: 0, duration: 0.22, immediateRender: false }, 4.0); tl.fromTo("#sky", { scale: 1.45 }, { scale: 1.16, duration: 0.5, ease: OUT, immediateRender: false }, 4.0); S("#heroS", { opacity: 0 }, 4.0); S("#raps", { opacity: 1 }, 4.0);
         tl.to("#dim", { backgroundColor: "rgba(3,12,45,.58)", duration: 0.2 }, 4.0);
         var CAM = [[1.25, 0, 0, 1.45, -80, 0], [1.9, 300, -160, 2.1, 220, -160], [1.3, -120, 0, 1.5, -40, 0], [2.1, -300, -200, 2.3, -380, -200], [1.2, 0, 0, 1.4, 60, 0], [1.8, 260, -120, 2.0, 180, -120], [1.4, -100, 0, 1.6, -180, 0]];
         var CT = [{{CUTS}}];
@@ -168,7 +170,7 @@
         out("#tow", @its@ - 0.2, { scale: 0.01 }); out("#odo", @its@ - 0.2);
         // ---- « It's not your song. »
         inn("#note", @its@, { y: -650, rotationY: -360 }, { rotationY: -18 }, 0.6, OUT);
-        inn("#okb", @song2@, { scale: 3, z: 400 }, {}, 0.2, "power3.in");
+        inn("#okb", @song2@, { scale: 1.8, z: 100 }, {}, 0.2, "power3.in");
         tl.to("#note", { rotationY: 18, duration: 0.8, ease: IO }, @song2@);
         out("#note", @tiktok@ - 0.2); out("#okb", @tiktok@ - 0.2);
         // ---- « TikTok says people watching to the end is a strong signal. »
