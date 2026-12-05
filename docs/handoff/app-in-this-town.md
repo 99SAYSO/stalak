@@ -7,3 +7,7 @@ Demande : message du Chef du 5/12 à 4 h. Script validé mot pour mot (4 h 10), 
 - Crédits : 0,078 $ (Flora). Images : ChatGPT (abonnement).
 - Goûts : la règle « promettre de se démarquer, jamais de percer » ne s'applique plus (`promesse-regle-abandonnee`) ; l'ancienne ligne reste à retirer par le propriétaire.
 - La démo de l'app est finie (v5, branche `app/demo-i-gotcha`).
+
+## Version 2 (5/12, 5 h 10)
+
+Sources dans `promo/in-this-town/v2/`. 40,4 s au lieu de 30 : voix de la mascotte ralentie, mascotte remontée, objets 3D au-dessus d'elle, comparaison gauche/droite, musique en 3 temps, « stalak.app » dit avec le logo. Aucun crédit nouveau. Rien à intégrer dans l'app : la branche ne contient que des sources de vidéo. Fiche Studio `videos/in-this-town` au tour 2, statut `video`.
