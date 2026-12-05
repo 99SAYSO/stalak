@@ -1,4 +1,4 @@
-# Démo « I gotcha » (5/12/2026) — 25,5 s, 9:16, anglais
+# Démo « I gotcha » (5/12/2026) — version 2 : 17,6 s, 9:16, anglais (voix accélérée ×1,25, vidéos en cartes qui bougent, mascotte qui se déplace)
 
 Vidéo de démo de Stalak pour TikTok et Discord. Script validé par le propriétaire (5/12, 1 h 16), mascotte validée (1 h 32), voix « Gamin 3 » choisie (1 h 37). Fiche Studio : `videos/demo-stalak-30s`.
 

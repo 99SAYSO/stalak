@@ -7,7 +7,7 @@ Demande : message du Chef de projet du 5/12 à 0 h 30 (vidéo de démo de Stalak
 - Script v2 d'après son idée (« Made a song but too lazy to promo it? I gotcha », puis les 3 prises qui s'assemblent en snippet) : validé 1 h 16.
 - Mascotte : 10 images ChatGPT d'après la planche officielle (surprise, pointe, fier, clin d'œil, rire ; bouche ouverte / fermée), détourées : validées 1 h 32. Rangées dans `docs/marque/mascotte/expressions/`.
 - Voix Flora « Gamin 3 » (Zephyr, petit gamin effronté de dessin animé) choisie 1 h 37, texte validé généré une seule fois.
-- Montage HyperFrames 25,5 s (boucle) : `promo/demo-i-gotcha/`. Planche contact : 52 images, 0 problème restant.
+- Version 2 (retour du propriétaire à 1 h 59 : trop lent) : 17,6 s, voix ×1,25, début raccourci, vidéos en cartes, mascotte qui se déplace. Montage HyperFrames (boucle) : `promo/demo-i-gotcha/`. Planche contact : 52 images, 0 problème restant.
 - Fiche Studio `videos/demo-stalak-30s` en `video` (vidéo, planche, miniature déposées). Fichiers finaux dans `Documents/STALAK VIDEO TIKTOK/demo/final` (HD 11 Mbit/s, légère, miniature).
 - Rien n'est publié. Crédits : 0,13 $ au plus (Flora).
 
