@@ -51,13 +51,19 @@ Sources : https://help.producthunt.com/posting/how-can-i-get-access-to-post · h
 
 Pourquoi ce texte : il dit qui tu es, le problème, ce que fait l'outil, le prix, puis il demande un **avis**, jamais des votes (Product Hunt pénalise les demandes de votes).
 
-## Réponses prêtes (en anglais, à adapter)
+## Réponses prêtes (en anglais, à adapter) — mises à jour le 5/12 (badges, essai Creator Plus, prix à l'année)
 
 - **« Is it AI? »** → No AI face, no fake mouth. Stalak edits your real takes: it lines each take up with the song and picks where to cut on the beat.
 - **« Does it upload my videos? »** → No. The edit happens in your browser, on your device. Only cloud projects (Creator Plus) and the audio sent for auto lyrics leave the device.
 - **« How is it different from a normal editor? »** → You don't place any cut. You bring the song and 2+ takes; Stalak finds the beat and the bars and plans the cuts. Shuffle gives you another edit in a second.
 - **« Is there a mobile app? »** → It's a web app: open stalak.app in Safari or Chrome and add it to your home screen.
-- **« Price? »** → Free with a small watermark. Stalak Pro is $7.99/month or $49.99/year, with a 7-day free trial. Creator Plus is $14.99/month.
+- **« Price? »** → Free, unlimited videos, with a small badge of our mascot in the corner. Stalak Pro is $7.99/month or $49.99/year, Creator Plus $14.99/month or $99.99/year, both with a 7-day free trial.
+- **« What are the badges? »** → On the free plan, the corner badge is random: 1 export in 3 drops a badge to collect (Common, Rare, Epic, Legendary). Go Pro within 24 h and you keep the one you dropped, or remove the badge.
+- **« Do I need an account? »** → No. Open stalak.app and make your first video. An account only saves your projects and plan.
+- **« Can I film inside the app? »** → Yes: tap « Film take », your song plays while you rap, and each take is synced by itself. You can also import videos filmed elsewhere with the song playing out loud.
+- **« Who made it? »** → 99Sayso, an independent rapper from France. I built it because cutting my own takes by hand took a whole evening per snippet.
+- **Critique / bug report** → Thank them, ask the phone and browser, say you'll look today. Never argue.
+
 - **« Like Triller? »** → Yes, that's the idea of Triller's original editor: several takes, one video cut to the music. Stalak does it in the browser.
 
 Réponds à **chaque** commentaire dans la journée, le plus vite possible.
