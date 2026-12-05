@@ -8,6 +8,8 @@ Demande : message du Chef de projet du 4/12 à 23 h 50 (2 points).
   coupé net. Le fondu ne capte aucun toucher.
 - Le bas de la page a assez de place pour que la dernière carte s'arrête au-dessus du fondu : en bas de page, « Continue » est
   entier et se touche (contrôlé au point près, iPhone 12 et iPhone SE, FR et EN).
+- (5/12 1 h, remarque du propriétaire) le fondu passait sur le rond bleu « + » de la barre : il est maintenant dessiné
+  sous les boutons de la barre (z-index -1 dans la barre), le « + » reste net. Capture avant / après envoyée ; contrôlé au pixel.
 - Seulement : téléphone, connecté, accueil (pas dans l'éditeur, les pages de réglages, le plein écran ni la présentation).
 - Capture avant / après sur iPhone 12 envoyée au propriétaire avant ce PRÊT.
 - Fichier : `src/mobile.css` (2 règles après `html.mpage > body > .help-cube`).
@@ -35,7 +37,7 @@ Demande : message du Chef de projet du 4/12 à 23 h 50 (2 points).
 | 5 prises, 30 s, 1080p | 46,0 s | 9,1 s |
 
 ## Tests
-- Nouveau `tests/ui/fondu_duree_ui.py` : 26/26 (fondu iPhone 12 / SE en FR et EN, absent hors connexion et sur ordinateur ;
+- Nouveau `tests/ui/fondu_duree_ui.py` : 30/30 (fondu, rond « + » net au pixel, iPhone 12 / SE en FR et EN, absent hors connexion et sur ordinateur ;
   export réel sur iPhone simulé : rendu en entier, `export_ok` avec ses cases ; ordinateur : rendu par prise gardé).
 - Après fusion de main : `exports_rates_ui` 100/100 (vérifie aussi les cases d'`export_ok`), `exports_ab_ui` 29/29, `guide_tous_ui` 101/101, `refonte_mobile_ui` 102/102, `parcours_guide_ui` 71/71,
   `place_pages_ui` 27/27. (`refonte_mobile4_ui` demande un serveur avec `/__test/login` : il échoue pareil sur main avec un

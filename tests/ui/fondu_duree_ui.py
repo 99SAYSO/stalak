@@ -5,6 +5,7 @@
 1. Signed-in home on a phone (iPhone 12 and iPhone SE, French and English): a soft fade just above the bottom bar (what scrolls
    under it melts into the background, never cut clean); scrolled to the bottom, « Continue » stops above the fade, whole and
    touchable. Not there when signed out, nor on a computer.
+   The fade is drawn under the round « + » of the bar, never over it.
 2. Export on a simulated iPhone (3 takes, 15 s passage): one video is made the whole-video way (« rendu par prise évité »), and
    export_ok carries its buckets (fmt, kind, path, dur, took, mem, res, takes; not the step). On a computer the stream per take
    stays."""
@@ -45,6 +46,11 @@ GO = """() => { const g = document.querySelector('#hb2Go'); if (!g) return null;
   return { top: r.top, bottom: r.bottom, hit: !!h && (h === g || g.contains(h)) }; }"""
 
 
+PLUS = """() => { const b = document.querySelector('#tabBar .tab-plus'), t = document.querySelector('#tabBar'); if (!b) return null;
+  const r = b.getBoundingClientRect(), y = t.getBoundingClientRect().top - 3.5 - 8, bg = getComputedStyle(b).backgroundColor.match(/\\d+/g).slice(0, 3).map(Number);
+  return { x: r.left + 14, y, bg }; }"""
+
+
 def home(b, base, dev, lang, signed, tag):
     ctx = b.new_context(**dev, locale='fr-FR' if lang == 'fr' else 'en-US')
     ctx.add_init_script(INIT)
@@ -59,6 +65,14 @@ def home(b, base, dev, lang, signed, tag):
     f = pg.evaluate(FADE)
     pg.evaluate(END); pg.wait_for_timeout(600)
     g = pg.evaluate(GO)
+    g = g or {}
+    # (5/12 1 h, the owner) the round « + » stays clean: a point of it inside the fade band keeps the colour of the button
+    p = pg.evaluate(PLUS)
+    if p:
+        from PIL import Image; import io
+        im = Image.open(io.BytesIO(pg.screenshot())).convert('RGB'); sc = im.width / pg.viewport_size['width'] if pg.viewport_size else 3
+        px = im.getpixel((int(p['x'] * sc), int(p['y'] * sc))); g['plus'] = (px, p['bg'])
+        g['plusOk'] = all(abs(a - b) <= 6 for a, b in zip(px, p['bg']))
     if SHOTS: pg.screenshot(path=os.path.join(SHOTS, 'fondu-%s.png' % tag))
     ctx.close()
     return f, g, errs
@@ -108,6 +122,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 check('%s %s connecté : fondu au-dessus de la barre' % (dn, lang), f['on'] and 24 <= f['h'] <= 48 and f['pe'] == 'none', f)
                 check('%s %s connecté : « Continue » au-dessus du fondu, en bas de page' % (dn, lang), g and g['bottom'] <= f['top'] - f['h'], (g, f))
                 check('%s %s connecté : « Continue » se touche' % (dn, lang), g and g['hit'], g)
+                check('%s %s connecté : le fondu ne passe pas sur le rond « + »' % (dn, lang), g.get('plusOk'), g.get('plus'))
                 check('%s %s connecté : pas d’erreur' % (dn, lang), not errs, errs)
         f, g, errs = home(wk, base, PW.devices['iPhone 12'], 'en', False, 'iphone12-out')
         check('iPhone 12 non connecté : pas de fondu', not f['on'], f)
