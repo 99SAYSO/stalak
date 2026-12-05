@@ -46,48 +46,41 @@ rap = ''
 for n, x, y, h in RAP:
     fs = max(22, h // 9)
     rap += '<img class="rap" src="assets/layers/%s.png" style="left:%dpx; top:%dpx; height:%dpx" alt=""><div class="tag" style="left:%dpx; top:%dpx; font-size:%dpx">300 views</div>' % (n, x, y, h, x - 10, y - int(fs * 2.1), fs)
+    cw = int(h * 0.62); P_ = 'M4 6 L26 20 L42 13 L64 40 L94 54'
+    rap += ('<svg class="crv" viewBox="0 0 100 60" style="left:%dpx; top:%dpx; width:%dpx; height:%dpx">'
+            '<path class="ln" d="%s" fill="none" stroke="#0a0d14" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>'
+            '<path class="ln" d="%s" fill="none" stroke="#ff3b3b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>'
+            '<path class="hd" d="M94 54 L76 53 M94 54 L88 37" fill="none" stroke="#ff3b3b" stroke-width="7" stroke-linecap="round"/></svg>') % (x + int(h * 0.02), y - int(fs * 2.1) - int(cw * 0.66), cw, int(cw * 0.6), P_, P_)
 random.seed(5)
 def snow(n, sizes, op): return ''.join('<i style="left:%dpx; top:%dpx; width:%dpx; height:%dpx; opacity:%.2f"></i>' % (random.randint(0, 1070), random.randint(0, 2500), s, s, random.uniform(*op)) for s in [random.choice(sizes) for _ in range(n)])
 fan = ''.join('<div class="fc" id="f%d"><img src="assets/tiles/t%d.jpg" alt=""></div>' % (i, i * 3) for i in range(9))
-# ---- 3D objects
-def cub(i, x, y, w, h, d, front='', top='', back='', cls='', st='', inner='', vis=True):
-    F = lambda c, fw, fh, tr, html: '<div class="f %s" style="width:%dpx;height:%dpx;margin:%dpx 0 0 %dpx;transform:%s">%s</div>' % (c, fw, fh, -fh // 2, -fw // 2, tr, html)
-    return ('<div class="o3 %s %s" id="%s" style="left:%dpx;top:%dpx;%s">' % ('top3' if vis else '', cls, i, x, y, st)
-            + F('fr', w, h, 'translateZ(%dpx)' % (d // 2), front) + F('bk', w, h, 'rotateY(180deg) translateZ(%dpx)' % (d // 2), back)
-            + F('rt', d, h, 'rotateY(90deg) translateZ(%dpx)' % (w // 2), '') + F('lf', d, h, 'rotateY(-90deg) translateZ(%dpx)' % (w // 2), '')
-            + F('tp', w, d, 'rotateX(90deg) translateZ(%dpx)' % (h // 2), top) + F('bt', w, d, 'rotateX(-90deg) translateZ(%dpx)' % (h // 2), '') + inner + '</div>')
-def ext(i, x, y, size, col, dark, html, n=7, step=7, z0=0, st=''):
-    L = ''.join('<div class="lay" style="width:%dpx;height:%dpx;margin:%dpx 0 0 %dpx;background:%s;transform:translateZ(%dpx);%s">%s</div>' % (size, size, -size // 2, -size // 2, col if k == 0 else dark, z0 - k * step, st, html if k == 0 else '') for k in range(n - 1, -1, -1))
-    return '<div class="o3 top3" id="%s" style="left:%dpx;top:%dpx">%s</div>' % (i, x, y, L)
-NOTE = '<svg viewBox="0 0 64 64" width="210" height="210"><path d="M24 46a9 9 0 1 1-6-8.5V10l30-6v34a9 9 0 1 1-6-8.5V14l-18 3.6z" fill="#1f6fd6" stroke="#0a0d14" stroke-width="4" stroke-linejoin="round"/></svg>'
+# ---- the one shape above the mascot
+NOTE = '<svg viewBox="0 0 64 64" width="250" height="250"><path d="M24 46a9 9 0 1 1-6-8.5V10l30-6v34a9 9 0 1 1-6-8.5V14l-18 3.6z" fill="#1f6fd6" stroke="#0a0d14" stroke-width="4" stroke-linejoin="round"/></svg>'
 strip = lambda i, ds: '<div class="win"><div class="strip" id="%s">%s</div></div>' % (i, ''.join('<i>%s</i>' % c for c in ds))
-P = []
-P.append(cub('cal', 540, 500, 340, 340, 340, '<div class="hd">TODAY</div><b>THU</b>', '<div class="hd">DROP DAY</div><b style="color:#1f6fd6">FRI</b>', cls='cal'))
-P.append(cub('slab', 775, 500, 280, 480, 40, '<div class="scrn"></div><div class="ln" style="top:70px;width:150px"></div><div class="ln" style="top:120px;width:200px"></div><div class="ln" style="top:170px;width:110px"></div><div class="btn">POST</div>', cls='r24', st='--cs:#2c3039;--ct:#5b6170;--c:#1b1e25'))
-P.append(ext('xs', 775, 480, 230, '#ff4d4d', '#8f1d1d', '<span style="font-size:170px;color:#fff;line-height:1;margin-top:10px">✕</span>', z0=90))
-P.append(ext('play', 540, 500, 340, '#1f6fd6', '#0e3f8f', '<svg viewBox="0 0 100 100" width="190" height="190"><path d="M30 14 L86 50 L30 86 Z" fill="#fff" stroke="#0a0d14" stroke-width="7" stroke-linejoin="round"/></svg>', n=9, step=8))
-bl = lambda i, y, t: cub(i, 0, y, 500, 150, 230, '<div class="row"><b>%s</b><small>$$</small></div>' % t, cls='bill')
-P.append('<div class="o3 top3" id="tow" style="left:540px;top:530px">' + bl('b1', 162, 'MIX') + bl('b2', 0, 'MASTER') + bl('b3', -162, 'COVER') + '</div>')
-P.append(cub('odo', 745, 500, 500, 260, 90, '<div class="wins">' + strip('od1', '8152973') + strip('od2', '49618350') + strip('od3', '271936840') + '</div><div class="vw">VIEWS</div>', cls='odo', st='--c:#3c4250;--ct:#565d6e;--cs:#2a2f3a'))
-P.append(cub('note', 540, 480, 330, 330, 110, NOTE, back=NOTE))
-P.append(ext('okb', 690, 630, 160, '#2ecc71', '#17703d', '<span style="font-size:110px;color:#fff;line-height:1">✓</span>', z0=120, n=5))
-P.append('<div class="o3 top3" id="railg" style="left:540px;top:480px"><div class="ttl" style="top:-190px">WATCHED TO THE END</div>'
-         + cub('rail', 0, 0, 820, 84, 84, st='--c:#0a2a63;--ct:#12408f;--cs:#071d47', vis=False)
-         + '<div class="o3" id="fillw" style="left:-410px;top:0">' + cub('fill', 410, 0, 820, 94, 94, st='--c:#3fb8ff;--ct:#9be6ff;--cs:#1f6fd6', vis=False) + '</div></div>')
-P.append(cub('sig', 540, 700, 640, 130, 60, '<span style="font-size:68px">STRONG SIGNAL</span>', st='--c:#ffd23f;--ct:#ffe98a;--cs:#d9a514'))
-P.append(cub('still', 540, 500, 320, 570, 44, '<div class="scrn"></div><img src="assets/layers/r1.png" alt="" style="position:absolute;left:50px;top:110px;height:430px">', cls='r24', st='--cs:#2c3039;--ct:#5b6170;--c:#1b1e25'))
-P.append(ext('thumb', 650, 690, 110, 'rgba(255,255,255,.94)', '#9aa3b5', '', n=2, z0=60))
-P.append(cub('onec', 540, 500, 310, 540, 16, '<img class="cardimg" src="assets/tiles/t4.jpg" alt="">', back='<span style="font-size:260px;color:#fff">S</span>', cls='r24 onec'))
-for k, (ic, lb) in enumerate((('Aa', 'LYRICS'), ('FX', 'FILTERS'), ('&gt;&gt;', 'PACE'))):
-    P.append(cub('t%d' % (k + 1), 255 + 285 * k, 490, 250, 250, 250, '<b>%s</b><span>%s</span>' % (ic, lb), '✓', cls='tile', st='--ct:#2ecc71'))
-g = ''
-for k in range(30):
-    c, r = k % 6, k // 6
-    g += ('<div class="o3 g" style="left:%dpx;top:%dpx"><div class="f fr" style="width:120px;height:120px;margin:-60px 0 0 -60px;transform:translateZ(1px)">%d</div>'
-          '<div class="f bk" style="width:120px;height:120px;margin:-60px 0 0 -60px;transform:rotateY(180deg) translateZ(1px)"><img src="assets/tiles/t%d.jpg" alt=""></div></div>') % (int((c - 2.5) * 134), int((r - 2) * 134), k + 1, k)
-P.append('<div class="o3 top3" id="grid" style="left:540px;top:505px">%s</div>' % g)
-P.append('<div class="o3 top3" id="logo" style="left:540px;top:400px">' + ''.join('<img src="assets/brand/logo-s.png" alt="" style="position:absolute;width:360px;height:360px;margin:-180px 0 0 -180px;transform:translateZ(%dpx);%s">' % (-k * 6, 'filter:brightness(.25)' if k else '') for k in range(8, -1, -1)) + '</div>')
-P.append(cub('plate', 540, 720, 640, 140, 60, '<span class="plate">STALAK.APP</span>'))
+K = {}
+K['k_dot'] = ''
+K['k_cal'] = '<div class="hd">DROP DAY</div><div class="dw"><div id="calS"><b>THU</b><b style="color:#1f6fd6">FRI</b></div></div>'
+K['k_post'] = '<div class="ln" style="top:70px;width:150px"></div><div class="ln" style="top:120px;width:200px"></div><div class="ln" style="top:170px;width:110px"></div><div class="btn">POST</div>'
+K['k_x'] = '✕'
+K['k_play'] = '<svg viewBox="0 0 100 100" width="190" height="190"><path d="M30 14 L86 50 L30 86 Z" fill="#fff" stroke="#0a0d14" stroke-width="7" stroke-linejoin="round"/></svg>'
+K['k_bills'] = '<div>MIX<small>$$</small></div><div>MASTER<small>$$</small></div><div>COVER<small>$$</small></div>'
+K['k_odo'] = '<div class="odo"><div class="wins">' + strip('od1', '8152973') + strip('od2', '49618350') + strip('od3', '271936840') + '</div><div class="vw">VIEWS</div></div>'
+K['k_note'] = NOTE + '<div id="okb2">✓</div>'
+K['k_bar'] = '<div id="barf2"></div><span>WATCHED TO THE END</span>'
+K['k_sig'] = 'STRONG SIGNAL'
+K['k_still'] = '<img id="stillI" src="assets/layers/r1.png" alt="">'
+K['k_card'] = '<img id="cardI" src="assets/tiles/t4.jpg" alt="">'
+K['k_app'] = '<img id="s-song" src="assets/scr/song.jpg" alt=""><img id="s-tempo" src="assets/scr/tempo.jpg" alt=""><img id="s-takes" src="assets/scr/takes.jpg" alt="">'
+K['k_cmp'] = ('<div class="vb" id="vbL"><video id="dL" class="clip" src="assets/media/take1.mp4" data-start="%.3f" data-duration="%.3f" data-media-start="15.089" data-track-index="9" muted playsinline></video><div class="vl" style="color:#c9d1de">RAW TAKE</div><div class="vs" style="background:#3c4250;color:#c9d1de">1 angle, no cuts</div></div>'
+              '<div class="vb" id="vbR"><video id="dR" class="clip" src="assets/media/snip.mp4" data-start="%.3f" data-duration="%.3f" data-media-start="15.163" data-track-index="10" muted playsinline></video><div class="vl" style="color:#ffd23f">STALAK EDIT</div><div class="vs" style="background:#ffd23f;color:#0a0d14">Cut on every beat</div></div>') % (TC, CE - TC + 0.03, TC, CE - TC + 0.03)
+K['k_chips'] = ''.join('<div class="cp" id="cp%d"><b>%s</b><span>%s</span></div>' % (i, a_, b_) for i, (a_, b_) in enumerate((('Aa', 'LYRICS'), ('FX', 'FILTERS'), ('&gt;&gt;', 'PACE'))))
+K['k_ok'] = '✓'
+K['k_grid'] = ''.join('<div class="gc">%d<img src="assets/tiles/t%d.jpg" alt=""></div>' % (i + 1, i) for i in range(30))
+K['k_fan'] = '<img src="assets/tiles/t12.jpg" alt="">'
+K['k_logo'] = '<img src="assets/brand/logo-s.png" alt="">'
+K['k_url'] = '<img src="assets/brand/logo-s.png" alt="">STALAK.APP'
+FILL = {'k_still', 'k_card', 'k_app', 'k_cmp', 'k_fan', 'k_logo'}
+MO = ''.join('<div class="k%s" id="%s">%s</div>' % (' fill' if k in FILL else '', k, v) for k, v in K.items())
 # ---- background events
 random.seed(11)
 fx = '<div id="fxAlarm"></div>'
@@ -103,12 +96,55 @@ C = dict(every=wt('EVERY'), exc=wt('EXCEPT'), friday=wt('FRIDAY'), dont=wt('NOT'
          v300=wt('300'), views=wt('VIEWS'), its=m('M3'), song2=wt('SONG', 1, 13), tiktok=wt('TIKTOK'), end=wt('END'), strong=wt('STRONG'), one=wt('ONE', 1, 17), swipe=wt('SWIPE'), you4=m('M4'), card=wt('CARD'),
          drop=m('M5'), pick=wt('PICK'), film=wt('FILM'), boom=TC, lyrics=wt('LYRICS'), filters=wt('FILTERS'), pace=wt('PACE'), done=wt('DONE'), too=m('M6'), get=wt('GET'), n30=wt('30'), now=wt('NOW'), hand=wt('HAND'),
          stalak2=m('MS'), app=wt('APP'), thats=m('M7'))
-C['if'] = wt('IF'); C['and'] = wt('AND', 1, 10)
+C['if'] = wt('IF'); C['not'] = wt('NOT')
+# states of the shape: (time, width, height, radius, colour, y, rotation, content)
+ST = [(C['if'], 340, 340, 46, '#f6faff', 0, 0, 'k_cal'), (C['dont'] - 0.34, 280, 470, 52, '#12306b', 0, 0, 'k_post'), (C['not'] + 0.12, 320, 320, 160, '#ff4d4d', 0, 0, 'k_x'),
+      (C['watch'] - 0.05, 320, 320, 160, '#1f6fd6', 0, 0, 'k_play'), (C['mix'] - 0.1, 520, 150, 32, '#f6faff', 0, 0, 'k_bills'), (C['master'] - 0.1, 520, 300, 36, '#f6faff', 0, 0, 'k_bills'),
+      (C['cover'] - 0.1, 520, 450, 40, '#f6faff', 0, 0, 'k_bills'), (C['video'] - 0.1, 520, 260, 38, '#3c4250', 0, 0, 'k_odo'), (C['its'], 320, 320, 160, '#f6faff', 0, 0, 'k_note'),
+      (C['tiktok'], 860, 120, 60, '#0a2a63', 0, 0, 'k_bar'), (C['strong'], 680, 140, 44, '#ffd23f', 0, 0, 'k_sig'), (C['one'], 300, 540, 46, '#12306b', 0, 0, 'k_still'),
+      (C['you4'] + 0.1, 310, 540, 32, '#0a0d14', 0, -5, 'k_card'), (C['drop'], 320, 660, 56, '#0a0d14', 20, 0, 'k_app'), (TC, 930, 800, 46, '#0a0d14', 150, 0, 'k_cmp'),
+      (CE - 0.12, 800, 220, 46, '#f6faff', 0, 0, 'k_chips'), (C['done'], 300, 300, 150, '#2ecc71', 0, 0, 'k_ok'), (C['too'], 730, 620, 36, '#f6faff', 0, 0, 'k_grid'),
+      (C['now'] - 0.05, 216, 372, 28, '#0a0d14', -12, 0, 'k_fan'), (C['stalak2'] - 0.08, 340, 340, 84, '#1f6fd6', -60, 0, 'k_logo'), (C['app'] - 0.1, 740, 190, 56, '#f6faff', 0, 0, 'k_url')]
+J = ['tl.set("#mo", {xPercent: -50, yPercent: -50}, 0); tl.set(".k:not(.fill):not(#k_bills):not(#k_bar):not(#k_dot)", {xPercent: -50, yPercent: -50}, 0); tl.set("#k_bills", {xPercent: -50}, 0);',
+     'tl.set("#mo", {opacity: 1}, 4.72); tl.fromTo("#mo", {scale: 0.01}, {scale: 1, duration: 0.3, ease: "back.out(2)"}, 4.72); tl.set("#k_dot", {opacity: 1}, 4.72);',
+     'tl.fromTo("#moW", {y: -10, rotation: -1.5}, {y: 10, rotation: 1.5, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: %d}, 4.72);' % int((D - 4.8) / 0.9)]
+prev = 'k_dot'
+for n_, (t_, w, h, r, bg, y, rot, k) in enumerate(ST):
+    nx = ST[n_ + 1][0] if n_ + 1 < len(ST) else 99
+    J.append('tl.to("#mo", {width: %d, height: %d, borderRadius: %d, backgroundColor: "%s", y: %d, rotation: %d, duration: 0.42, ease: "power3.inOut"}, %.3f);' % (w, h, r, bg, y, rot, t_ - 0.14))
+    if k != prev:
+        J.append('tl.to("#%s", {opacity: 0, scale: 0.6, duration: 0.16, ease: "power2.in"}, %.3f);' % (prev, t_ - 0.14))
+        J.append('tl.fromTo("#%s", {opacity: 0, scale: 0.6}, {opacity: 1, scale: 1, duration: %.3f, ease: "power3.out"}, %.3f);' % (k, max(0.08, min(0.26, nx - 0.16 - t_ - 0.04)), t_ + 0.04))
+        prev = k
+c = lambda k: C[k]
+J += [
+ 'tl.to("#calS", {y: -230, duration: 0.35, ease: "back.out(1.6)"}, %.3f);' % (c('friday') - 0.1),
+ 'tl.fromTo("#k_x", {rotation: -90}, {rotation: 0, duration: 0.3, ease: "back.out(2)", immediateRender: false}, %.3f);' % (c('not') + 0.16),
+ 'tl.to("#od1", {y: -840, duration: 0.55, ease: "power3.out"}, %.3f); tl.to("#od2", {y: -980, duration: 0.75, ease: "power3.out"}, %.3f); tl.to("#od3", {y: -1120, duration: 0.95, ease: "power3.out"}, %.3f);' % (c('caps'), c('caps'), c('caps')),
+ 'tl.fromTo("#okb2", {scale: 0}, {scale: 1, duration: 0.25, ease: "back.out(2.5)"}, %.3f);' % c('song2'),
+ 'tl.fromTo("#barf2", {scaleX: 0.04}, {scaleX: 1, duration: %.3f, ease: "power1.inOut"}, %.3f);' % (c('end') - c('tiktok') + 0.2, c('tiktok') + 0.15),
+ 'tl.to("#stillI", {y: -700, duration: 0.3, ease: "power3.in"}, %.3f);' % c('swipe'),
+ 'tl.fromTo("#cardI", {y: 620}, {y: 0, duration: 0.4, ease: "power3.out"}, %.3f);' % (c('you4') + 0.12),
+ 'tl.fromTo("#s-tempo", {opacity: 0, y: 80}, {opacity: 1, y: 0, duration: 0.22, ease: "power3.out"}, %.3f); tl.fromTo("#s-takes", {opacity: 0, y: 80}, {opacity: 1, y: 0, duration: 0.22, ease: "power3.out"}, %.3f);' % (c('pick'), c('film')),
+ 'tl.fromTo("#flash", {opacity: 0.5}, {opacity: 0, duration: 0.2, immediateRender: false}, %.3f); tl.to("#dim", {backgroundColor: "rgba(3,12,45,.72)", duration: 0.3}, %.3f); tl.to("#dim", {backgroundColor: "rgba(3,12,45,.4)", duration: 0.3}, %.3f);' % (TC, TC, CE - 0.1),
+] + ['tl.fromTo("#vbR", {scale: 1.03}, {scale: 1, duration: 0.2, ease: "power3.out", immediateRender: false}, %.3f);' % b for b in [TC + (0.10 + n * 60 / 116.0 - 15.089) for n in range(200)] if TC + 0.7 < b < CE - 0.35] + [
+ 'tl.fromTo("#cp%d", {opacity: 0, y: 60, scale: 0.6}, {opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "back.out(2)"}, %.3f);' % (i, c(k) - 0.02) for i, k in enumerate(('lyrics', 'filters', 'pace'))] + [
+ 'tl.fromTo("#k_ok", {rotation: -120}, {rotation: 0, duration: 0.35, ease: "back.out(2)", immediateRender: false}, %.3f);' % (c('done') + 0.04),
+ 'tl.fromTo(".gc", {scale: 0.3}, {scale: 1, duration: 0.2, ease: "back.out(2)", stagger: 0.012}, %.3f);' % (c('too') + 0.1),
+ 'tl.to(".gc img", {opacity: 1, duration: 0.12, stagger: 0.03}, %.3f);' % c('get'),
+ 'tl.set("#fanS", {opacity: 1}, %.3f); tl.set(".fc", {opacity: 1}, %.3f);' % (c('now') + 0.2, c('now') + 0.2),
+] + ['tl.fromTo("#f%d", {rotation: 0}, {rotation: %d, duration: 0.5, ease: "back.out(1.6)"}, %.3f); tl.to("#f%d", {rotation: 0, duration: 0.2, ease: "power2.in"}, %.3f);' % (i, (i - 4) * 11, c('now') + 0.22 + abs(i - 4) * 0.02, i, c('stalak2') - 0.42) for i in range(9)] + [
+ 'tl.fromTo("#f0, #f1, #f2, #f3, #f5, #f6, #f7, #f8", {scale: 1.07}, {scale: 1, duration: 0.3, ease: "power3.out", immediateRender: false}, %.3f);' % c('hand'),
+ 'tl.set("#fanS", {opacity: 0}, %.3f);' % (c('stalak2') - 0.2),
+ 'tl.fromTo("#mo", {scale: 1.08}, {scale: 1, duration: 0.25, ease: "power3.out", immediateRender: false}, %.3f);' % c('thats'),
+ 'tl.set("#mo", {opacity: 0}, %.3f);' % (D - 0.1)]
+MOJS = '\n        '.join(J)
+C['and'] = wt('AND', 1, 10)
 CUTS = [4.0, C['friday'], C['dont'], C['watch'], C['paid'], C['cover'], C['video'], C['its'], C['tiktok'], C['strong'], C['one'], C['you4'], C['drop'], C['film'], CE, C['done'], C['too'], C['get'], C['now'], C['stalak2'], C['thats']]
 HUES = [(4.0, 0, 1, 1), (C['dont'], -20, 1.2, 1), (C['paid'], 35, 1.1, -1), (C['its'], -45, 1.2, 1), (C['tiktok'], 20, 1, -1), (C['swipe'] + 0.02, 60, 1.25, -1), (C['drop'], 0, 1, 1), (CE, 0, 1.3, -1), (C['too'], 0, 1, 1), (C['now'], 40, 1.2, -1), (C['stalak2'], 0, 1.1, 1)]
 BEATS = [TC + (0.10 + n * 60 / 116.0 - 15.089) for n in range(200)]; BEATS = [b for b in BEATS if TC + 0.7 < b < CE - 0.35]
 h = open('template.tpl', encoding='utf-8').read()
-for k, v in (('{{WORDS}}', '\n'.join(ch)), ('{{WORDJS}}', '\n'.join(cj)), ('{{POSES}}', ph), ('{{MASCJS}}', '\n'.join(mj)), ('{{RAP}}', rap), ('{{FAN}}', fan), ('{{P3}}', '\n'.join(P)), ('{{FX}}', fx), ('{{HUES}}', ', '.join('[%.3f, %d, %.2f, %d]' % x for x in HUES)),
+for k, v in (('{{WORDS}}', '\n'.join(ch)), ('{{WORDJS}}', '\n'.join(cj)), ('{{POSES}}', ph), ('{{MASCJS}}', '\n'.join(mj)), ('{{RAP}}', rap), ('{{FAN}}', fan), ('{{MO}}', MO), ('{{MOJS}}', MOJS), ('{{FX}}', fx), ('{{HUES}}', ', '.join('[%.3f, %d, %.2f, %d]' % x for x in HUES)),
              ('{{SNOWF}}', snow(110, [4, 6, 8], (0.4, 0.9))), ('{{SNOWN}}', snow(16, [20, 28, 38], (0.5, 0.9))), ('{{D}}', str(D)), ('{{CE}}', '%.3f' % CE), ('{{CD}}', '%.3f' % (CE - TC + 0.03)),
              ('{{CUTS}}', ', '.join('%.3f' % c for c in CUTS)), ('{{BEATS}}', ', '.join('%.3f' % b for b in BEATS))): h = h.replace(k, v)
 for k in sorted(C, key=len, reverse=True): h = h.replace('@' + k + '@', '%.3f' % C[k])

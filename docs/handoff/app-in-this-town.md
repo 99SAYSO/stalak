@@ -23,3 +23,7 @@ Mêmes sources (`promo/in-this-town/v2/`), 42,6 s. Demande du propriétaire : le
 ## Version 5 (5/12, 7 h 10)
 
 Mêmes sources (`promo/in-this-town/v2/`), 39 s. Demandes du propriétaire : un seul objet 3D qui se transforme (fonction `flip()` du gabarit), lumière d'ambiance (`#amb`, `#mglow`), un angle de vue par plan (`ANG`, `PO`), pauses de la voix raccourcies (`tighten()` dans `build_audio.py`). Aucun crédit. Fiche Studio au tour 5. Rien à intégrer dans l'app.
+
+## Version 6 (5/12, 7 h 40)
+
+Mêmes sources (`promo/in-this-town/v2/`), 39 s. Le motion design au-dessus de la mascotte est refait en 2D : une seule forme `#mo` dont la taille, le rayon et la couleur changent d'état en état (liste `ST` de `gen.py`), le contenu se fondant à l'intérieur. Courbes rouges qui chutent au-dessus des rappeurs du début (`.crv`). Demande non réalisée : caricatures de rappeurs réels reconnaissables ; les rappeurs restent inventés. Aucun crédit. Fiche Studio au tour 6. Rien à intégrer dans l'app.
