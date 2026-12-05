@@ -45,7 +45,9 @@ for name, f, ss, dur, at, tg in PLAN:
     x = load(f, ss, dur, 'atempo=%.3f' % at if at != 1 else None, 1)
     tm = lambda v: v
     if tg: x, tm = tighten(x)
-    x = x * {'MS': 0.95, 'MH': 1.5, 'M1': 1.1, 'N3': 1.25}.get(name, 1.0)
+    x = x * {'MS': 0.95, 'MH': 1.5, 'M1': 1.1}.get(name, 1.0)
+    if name == 'N3':   # « except me »: clearly the loudest line of the intro (peak-normalised, soft-clipped)
+        r_ = float(np.sqrt(np.mean(x ** 2))); x = np.tanh(x / r_ * 0.55) * 0.45
     n = len(x); f_ = min(int(0.012 * SR), n // 4); x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
     if name == 'N2': t = 0.72
     if name == 'N3': t = 2.46

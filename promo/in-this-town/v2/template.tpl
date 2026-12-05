@@ -77,8 +77,7 @@
       .vc { position: absolute; left: 0; right: 0; bottom: 30px; font-size: 50px; text-align: center; }
       .wd.any { top: 1360px; font-size: 150px; display: flex; align-items: center; justify-content: center; gap: 6px; } .wd.any span { display: inline-block; }
       .neg { position: absolute; opacity: 0; font: 400 96px/1 "Lilita One", sans-serif; color: #ff3b3b; -webkit-text-stroke: 12px #0a0d14; paint-order: stroke fill; }
-      .sp { position: absolute; left: -99px; top: 0; width: 1279px; height: 1920px; opacity: 0; }
-      #cloud { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; mix-blend-mode: screen; opacity: 0; }
+      #space video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
       /* ---------- ambient light ---------- */
       #amb { opacity: 0; mix-blend-mode: screen; }
       #amb i { position: absolute; border-radius: 50%; filter: blur(70px); }
@@ -184,18 +183,9 @@
         tl.to(".tag", { y: -12, duration: 0.6, ease: IO, yoyo: true, repeat: 8, stagger: 0.15 }, 0);
         // ---- the camera falls from space: the globe, the ice floe, then the town; it is in the street when « every rapper flops » ends
         var G1 = {{FE}} * 0.42, G2 = {{FE}} * 0.74, FE = {{FE}}, EXC = {{EXC}}, TH = {{TH}};
-        // one continuous zoom: each image grows at a constant rate (exponential scale), and a ring of clouds rushes past at each change
-        var NS = 4, SEG = FE * 0.8 / NS, ZK = 2.7, zz = { p: 0 }, sps = [0, 1, 2, 3].map(function (i) { return document.getElementById("sp" + i); });
-        var zoomSet = function () {
-          var p = zz.p;
-          sps.forEach(function (el, i) { var q = p - i; gsap.set(el, { scale: Math.pow(ZK, Math.max(-0.2, Math.min(1.2, q))), opacity: i === 0 ? (q < 1.12 ? 1 : 0) : q < -0.12 ? 0 : q < 0.12 ? (q + 0.12) / 0.24 : q < 1.12 ? 1 : 0 }); });
-          var f = p - Math.round(p), near = Math.round(p) >= 1 && Math.round(p) <= NS;
-          gsap.set("#cloud", { opacity: near ? Math.max(0, 1 - Math.abs(f) / 0.3) : 0, scale: 1 + (f + 0.3) * 3.2 });
-          gsap.set("#space", { opacity: p >= NS + 0.12 ? 0 : p > NS - 0.12 ? (NS + 0.12 - p) / 0.24 : 1 });
-        };
-        tl.fromTo(zz, { p: 0 }, { p: NS + 0.12, duration: SEG * (NS + 0.12), ease: "none", onUpdate: zoomSet }, 0);
-        tl.fromTo("#sky", { scale: 1.0 }, { scale: 1.07, duration: FE - SEG * (NS - 0.12), ease: "none" }, SEG * (NS - 0.12));
-        tl.fromTo("#street", { scale: 1.0, x: 0, y: 0 }, { scale: 1.3, duration: FE - SEG * (NS - 0.12), ease: "none" }, SEG * (NS - 0.12));
+        // the dive from space to the street, animated by Kling from the validated images (sped up to end with « every rapper flops »)
+        S("#space", { opacity: 1 }, 0); S("#space", { opacity: 0 }, FE); S("#dvo", { opacity: 0 }, 0);
+        tl.fromTo("#sky", { scale: 1.0 }, { scale: 1.05, duration: 0.3, ease: "none" }, FE - 0.3);
         // the rappers, closer: a red falling curve draws itself over each one
         cut(FE + 0.04);
         tl.fromTo("#street", { scale: 2.0, x: 330, y: -150 }, { scale: 2.3, x: -200, y: -185, duration: EXC - FE, ease: "none", immediateRender: false }, FE + 0.04);
@@ -291,8 +281,9 @@
         tl.fromTo("#rays", { rotation: 0 }, { rotation: 70, duration: {{D}} - @stalak2@, ease: "none" }, @stalak2@);
         S(BG, { filter: "none" }, {{D}} - 0.1); S("#street > img.bg", { scaleX: 1 }, {{D}} - 0.1);
         // ---- the end: the camera flies back up to the globe, so the last image is the first one and the video loops
-        var Z = {{D}} - 0.95;
-        tl.fromTo(zz, { p: NS + 0.12 }, { p: 0, duration: 0.85, ease: "none", onUpdate: zoomSet, immediateRender: false }, Z);
+        var Z = {{D}} - 1.3;
+        tl.fromTo("#flash", { opacity: 0.4 }, { opacity: 0, duration: 0.15, immediateRender: false }, Z);
+        S("#space", { opacity: 1 }, Z); S("#dvi", { opacity: 0 }, Z); S("#dvo", { opacity: 1 }, Z);
         var E = {{D}} - 0.1;
 
         S("#dim", { backgroundColor: "rgba(3,12,45,0)" }, E); S("#street", { scale: 1, x: 0, y: 0, rotation: 0, rotationX: 0, rotationY: 0 }, E); S("#sky", { rotation: 0 }, E); S("#sky", { scale: 1 }, E); S(".tag", { y: 0 }, E);

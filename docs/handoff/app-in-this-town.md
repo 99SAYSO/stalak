@@ -35,3 +35,7 @@ Mêmes sources, 38,5 s. Arrivée depuis l'espace (globe et banquise dessinés pa
 ## Version 8 (5/12, 9 h 55)
 
 Mêmes sources, 38,5 s. Zoom continu sur 4 images ChatGPT (`zoomSet` dans le gabarit) avec nuages, « except me » du conteur d'origine, bruit de caisse et montants rouges, compteurs sous les vidéos de la comparaison, « A-NY-THING » par syllabes, plus de zoom dans la forme. Aucun crédit. Fiche Studio au tour 8. Rien à intégrer dans l'app.
+
+## Version 9 (5/12, 10 h 50)
+
+Zoom du début et dézoom de la fin animés par Kling 4.0 (1 génération, 50 crédits, 720p, filigrane du compte gratuit visible), « except me » plus fort. Fiche Studio au tour 9. Rien à intégrer dans l'app.
