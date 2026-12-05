@@ -200,7 +200,20 @@ var CSS = '@media (max-width:899px){'
 + '.m3-stack b{position:absolute;right:-10px;top:-10px;min-width:24px;height:24px;padding:0 5px;box-sizing:border-box;border-radius:12px;background:' + BLUE + ';border:2px solid #fff;color:#fff;font:800 12px/20px var(--body);text-align:center}'
 + 'html.m3cam #recCd{z-index:5}html.m3cam #recTime,html.m3cam #recN,html.m3cam #recCount{display:none !important}'
 /* 3. Paroles */
-+ 'html.m3.m3s3 #work .stage{display:none}html.m3.m3s3.m3lyw #work .stage{display:block}html.m3.m3s3.m3lyw #view{max-height:34svh}'
++ 'html.m3.m3s3 #work .stage{display:none}'
+/* (5/12, owner's video: the preview sat small on the left of a big empty blue block, stuck over the page, and the page jumped)
+   the preview of the lyrics step: in the page (not stuck), centred, no card behind it, the picture whole in its own frame */
++ 'html.m3.m3s3.m3lyw #work .stage{display:block;position:relative;top:auto;z-index:auto;width:100%;max-width:none;margin:0 auto 14px;padding:0;background:none;border:0;box-shadow:none;text-align:center;animation:none}html.m3.m3s3.m3lyw #work .stage > *{margin-left:auto;margin-right:auto}'
++ 'html.m3.m3s3.m3lyw #view{max-height:30svh;width:auto !important;max-width:100%;border-radius:20px}'
++ 'html.m3.m3s3 #tlHint,html.m3.m3s3 #pvNote{display:none}'
+/* nothing of the page stays under the fixed « Continue » */
++ 'html.m3.m3s3 .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}'
+/* « Sync by tapping »: one screen that does not move: the preview, the line to tap, TAP, and one « Stop » (the preview's own
+   play / stop button, the question, the three choices and « Continue » wait until the tapping is over) */
++ 'html.m3.m3s3.m3tap .m3-head,html.m3.m3s3.m3tap .m3-ly,html.m3.m3s3.m3tap #playBtn,html.m3.m3s3.m3tap .m3-play,html.m3.m3s3.m3tap .m3-nav,html.m3.m3s3.m3tap .m3-fade,html.m3.m3s3.m3tap .m3-tip{display:none !important}'
++ 'html.m3.m3s3.m3tap .wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}html.m3.m3s3.m3tap #view{max-height:clamp(12svh,calc(100svh - 455px),30svh)}'
++ 'html.m3.m3s3.m3tap #tapZone{gap:8px}html.m3.m3s3.m3tap #tapZone .hint{font-size:13px;line-height:1.3}html.m3.m3s3.m3tap .tapnow{font-size:22px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}html.m3.m3s3.m3tap .tapnext{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:17px}html.m3.m3s3.m3tap .tapbtn{padding:clamp(18px,4.2svh,34px)}html.m3.m3s3.m3tap #work .stage{margin-bottom:8px}html.m3.m3s3.m3tap #work{margin-top:0;padding-top:0;row-gap:8px;gap:8px}html.m3.m3s3.m3tap #status{display:none !important}html.m3.m3s3.m3tap #tapZone .hint{margin:0}'
++ 'html.m3.m3s3.m3tap #tapZone .hint{margin:0 0 8px}html.m3.m3s3.m3tap #tapCancel{width:100%;margin-top:10px;justify-content:center;text-align:center}'
 + 'html.m3 #lyrMode{display:none}html.m3.m3s3 #lyStyle{display:none}'
 + 'html.m3 .m3-ly{display:flex;flex-direction:column;gap:12px;margin:0 0 16px}'
 + '.m3-ly button{display:flex;align-items:center;gap:14px;width:100%;margin:0;padding:14px;text-align:left;border:3px solid ' + INK + ';border-radius:20px;background:#fff;box-shadow:0 5px 0 ' + INK + ';color:' + INK + ';cursor:pointer}'
@@ -554,7 +567,10 @@ function lyUi(){
   var k = { auto: 'lyA', paste: 'lyP', none: 'lyN' };
   $$('button', lyBox).forEach(function(b){ $('b', b).textContent = t(k[b.dataset.m]); $('small', b).textContent = t(k[b.dataset.m] + 's'); });
   var pro = $('em', lyBox); if (pro) pro.hidden = E.can('lyrics');
-  var w = ($('#lyEdit') && !$('#lyEdit').hidden) || ($('#tapZone') && !$('#tapZone').hidden); root.classList.toggle('m3lyw', !!w);
+  var tp = !!($('#tapZone') && !$('#tapZone').hidden), w = ($('#lyEdit') && !$('#lyEdit').hidden) || tp; root.classList.toggle('m3lyw', !!w); root.classList.toggle('m3tap', tp);
+  // (5/12) the layout changes (preview in or out, tapping on or off): start from the top, once, never half-way down the old page
+  var key = (w ? 'w' : '') + (tp ? 't' : ''); if (lyUi.key !== undefined && lyUi.key !== key) try { W.scrollTo(0, 0); var wr = $('.wrap'); if (wr) wr.scrollTop = 0; } catch(e){}
+  lyUi.key = key;
 }
 function thumbs(){
   // (25/11, crash at the 2nd take: each take still without a picture used to start its own retry, and each retry started one
@@ -700,7 +716,7 @@ function refresh(){
   var c = !!($('#recPanel') && !$('#recPanel').hidden);
   if (c !== root.classList.contains('m3cam')){ root.classList.toggle('m3cam', c); if (c) camLoop(); }
   if (c) camUi();
-  if (s === 3) lyUi(); else root.classList.remove('m3lyw');
+  if (s === 3) lyUi(); else { root.classList.remove('m3lyw', 'm3tap'); lyUi.key = undefined; }
   // Montage: the tools, the play button, the export button's words
   $$('button[data-tool]', tools).forEach(function(b){ $('span', b).textContent = t(b.dataset.tool); });
   if (playB){ var pl = E.playing(); playB.innerHTML = pl ? SVG_PAUSE : SVG_PLAY; playB.setAttribute('aria-label', $('#playBtn') ? $('#playBtn').textContent.trim() : t('play')); root.classList.toggle('m3playing', pl); }
@@ -742,7 +758,7 @@ function sync(){
   var want = M.phone() && root.classList.contains('medit') && !E.done() && !M.view();
   if (want && !built) build();
   if (want) place();
-  if (want !== on){ on = want; root.classList.toggle('m3', on); if (!on){ sheet(0); fsClose(); nudgeOff(); root.classList.remove('m3cam', 'm3song', 'm3lyw', 'm3playing'); } }
+  if (want !== on){ on = want; root.classList.toggle('m3', on); if (!on){ sheet(0); fsClose(); nudgeOff(); root.classList.remove('m3cam', 'm3song', 'm3lyw', 'm3tap', 'm3playing'); } }
   if (on){ ['m3s1', 'm3s2', 'm3s3', 'm3s4'].forEach(function(c, i){ root.classList.toggle(c, E.step() === i + 1); });
     // (4/12, owner) a step opens on its main tool and the mascot: never scrolled down
     var st = (E.song() ? 10 : 0) + E.step(); if (st !== sync.st){ sync.st = st; try { W.scrollTo(0, 0); var wr = $('.wrap'); if (wr) wr.scrollTop = 0; } catch(e){} }
