@@ -29,7 +29,7 @@ html.gd-h1:not(.medit) .gd-bub{display:flex;align-items:flex-end;justify-content
 html.gd-h1:not(.medit) .gd-bub > span{position:relative;box-sizing:border-box;max-width:calc(100% - 70px);margin-bottom:10px;padding:11px 16px;border:3.5px solid var(--ink);border-radius:26px;background:#bfe3ff;color:var(--ink);box-shadow:0 5px 0 var(--ink);font:400 17px/1.2 var(--display);text-align:left;animation:gdPop .35s cubic-bezier(.165,.84,.44,1) .45s both}
 html.gd-h1:not(.medit) .gd-bub > span::after{content:"";position:absolute;left:50%;bottom:-11px;width:15px;height:15px;margin-left:-8px;background:#bfe3ff;border-right:3.5px solid var(--ink);border-bottom:3.5px solid var(--ink);border-radius:0 0 5px 0;transform:rotate(45deg)}
 .gd-bub > i{display:none}
-html.gd-h1:not(.medit) .gd-bub > span{padding-right:26px}
+html.gd-h1:not(.medit) .gd-bub > span{padding-right:16px}
 .gd-x{position:absolute;z-index:1;top:-14px;right:-12px;width:30px;height:30px;margin:0;padding:0;box-sizing:border-box;border:3px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--ink);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gd-x::before{content:"";position:absolute;inset:-9px}.gd-x svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round}.gd-x:active{transform:translateY(2px);box-shadow:none}
 html.gd-h1:not(.msigned) #gdBubS,html.gd-h1.msigned #gdBub{display:none !important}
@@ -11136,9 +11136,9 @@ function homeAbUi(){
     const np = $('#mhNew .mh-newP'); if (np) setT(np, 'gd.newP');
     // the bubble: over « Make my video » (signed out), under the giant « New edit » (signed in); its ✕ closes the guide
     const bub = (id, up) => { const bb = document.createElement('p'); bb.className = 'gd-bub' + (up ? ' gd-up' : ''); bb.id = id;
-      bb.innerHTML = '<b class="gd-m" aria-hidden="true"></b><span><span></span><button type="button" class="gd-x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span><i aria-hidden="true"></i>';
-      setT(bb.querySelector('span > span'), up ? 'gd.homeS' : 'gd.home'); { const x = bb.querySelector('.gd-x'); x.dataset.i18nAttr = 'aria-label:gd.x'; x.setAttribute('aria-label', _t('gd.x')); }
-      bb.querySelector('.gd-x').onclick = e => { e.stopPropagation(); guideEnd(); }; return bb; };
+      // (5/12, owner) no ✕ on the home bubble any more: the little guide cannot be closed from the main menu
+      bb.innerHTML = '<b class="gd-m" aria-hidden="true"></b><span><span></span></span><i aria-hidden="true"></i>';
+      setT(bb.querySelector('span > span'), up ? 'gd.homeS' : 'gd.home'); return bb; };
     if (sg) sg.parentNode.insertBefore(bub('gdBub'), sg);
     const mn = $('#mhNew'); if (mn) mn.after(bub('gdBubS', true));
     const go = $('#mhNew .mh-go span'); if (go) setT(go, 'hero.make'); }
@@ -13033,6 +13033,7 @@ function hb2Spotify(){
   fetch('/api/stats?lang=' + (LANG === 'fr' ? 'fr' : 'en'), { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })
     .then(r => r.ok ? r.json() : null).then(j => { hb2Sp = j || null; hb2Key = ''; hb2Ui(); }).catch(() => {});
 }
+const HB2_LIGHT = true;
 function hb2Ui(){
   const box = $('#hb2'); if (!box) return;
   const on = MOB.matches && !!ACCT && hb2Back(), root = document.documentElement;
@@ -13040,6 +13041,9 @@ function hb2Ui(){
   const sub = $('#mhHi p'), np = $('#mhNew .mh-newP');
   for (const [el, k] of [[sub, on ? 'hb2.sub' : 'mh.sub'], [np, on ? 'hb2.newP' : 'mh.newP']]) if (el && el.dataset.i18n !== k){ el.dataset.i18n = k; el.textContent = _t(k); }
   if (!on){ hb2Key = ''; return; }
+  // (5/12, owner: « le menu principal pour ceux qui ont déjà un compte, je veux l'alléger […] seulement le bouton pour faire un
+  // snippet ») no cards under « New edit » any more (last edit, the week, badges, idea of the day): they stay in their tabs
+  if (HB2_LIGHT){ box.hidden = true; if (box.innerHTML) box.innerHTML = ''; hb2Key = ''; return; }
   hb2Spotify();
   // the last edit: the one kept on this phone, else the latest saved online (Creator Plus)
   const last = LP.offered, cl = CL && CL.list && CL.list.length ? CL.list[0] : null;

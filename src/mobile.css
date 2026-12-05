@@ -248,6 +248,8 @@ html.splash-on #splash{display:block}
 .hb2{display:none}
 @media (max-width:899px){
   html.mh-back #mhEx,html.mh-back #lpOffer,html.mh-back #mhLastT,html.mh-back #mhList{display:none !important}
+  /* (5/12, owner) the main menu of someone with an account: only the button to make a snippet (no subtitle, no description) */
+  html.mh-back #mhHi p,html.mh-back #mhNew .mh-newP{display:none !important}
   /* (3/12 22 h 15, bug seen on an iPhone) only on the home screen: gone as soon as the editor opens (a song imported, an edit
      resumed, the example, « Nouveau montage »), back with the home screen */
   html.mh-back:not(.medit) .hb2:not([hidden]){display:flex;flex-direction:column;gap:14px;margin:14px 0 8px}
