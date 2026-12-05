@@ -47,9 +47,9 @@ BASE_CFG = {'paddle': {'environment': 'sandbox', 'clientToken': 'test_x', 'price
 MEASURE = {'clarity': 'tstclar01', 'ga4': 'G-TEST12345', 'tiktok': None}
 MEASURE_TT = dict(MEASURE, tiktok='CPIXTEST1234567890AB')   # 25/11: the TikTok pixel's id
 USER = {'id': 'u1', 'email': 'a@example.com', 'createdAt': '2026-01-01T00:00:00Z'}
-T = {'fr': {'yes': 'Accepter', 'no': 'Refuser', 'ck': 'Gérer les cookies', 'go': 'Retire le filigrane pour', 'terms': ['aujourd’hui, puis', '/mois dans 7 jours.', 'Annulable à tout moment.'],
+T = {'fr': {'yes': 'Accepter', 'no': 'Refuser', 'ck': 'Gérer les cookies', 'go': 'Retire le filigrane pour', 'terms': ['Puis ', '/mois dès le ', ', sauf si tu annules. Annulable à tout moment.'],
             'trial': 'Essayer Pro 7 jours gratuits'},
-     'en': {'yes': 'Accept', 'no': 'Refuse', 'ck': 'Cookie settings', 'go': 'Remove the watermark for', 'terms': ['today, then', '/month in 7 days.', 'Cancel anytime.'],
+     'en': {'yes': 'Accept', 'no': 'Refuse', 'ck': 'Cookie settings', 'go': 'Remove the watermark for', 'terms': ['Then ', '/month from ', ' unless you cancel. Cancel anytime.'],
             'trial': 'Try Pro free for 7 days'}}
 
 
@@ -216,10 +216,11 @@ def fake_paddle(country):
 
 # 24/11: the end screen with the real amounts of the offer price, per country (Paddle.PricePreview imitated): what the owner asked
 WANT = {
-    ('fr', 'FR'): ('Retire le filigrane pour 1 €', '1 € aujourd’hui, puis 7,99 €/mois dans 7 jours. Annulable à tout moment.'),
-    ('fr', 'US'): ('Retire le filigrane pour 1 $', '1 $ aujourd’hui, puis 7,99 $/mois dans 7 jours. Annulable à tout moment.'),
-    ('en', 'US'): ('Remove the watermark for $1', '$1 today, then $7.99/month in 7 days. Cancel anytime.'),
-    ('en', 'DE'): ('Remove the watermark for €1', '€1 today, then €7.99/month in 7 days. Cancel anytime.'),
+    # (5/12, Juridique: docs/handoff/legal-ligne-essai.md) the short line, with the day of the first payment ({d}: in 7 days)
+    ('fr', 'FR'): ('Retire le filigrane pour 1 €', 'Puis 7,99 €/mois dès le {d}, sauf si tu annules. Annulable à tout moment.'),
+    ('fr', 'US'): ('Retire le filigrane pour 1 $', 'Puis 7,99 $/mois dès le {d}, sauf si tu annules. Annulable à tout moment.'),
+    ('en', 'US'): ('Remove the watermark for $1', 'Then $7.99/month from {d} unless you cancel. Cancel anytime.'),
+    ('en', 'DE'): ('Remove the watermark for €1', 'Then €7.99/month from {d} unless you cancel. Cancel anytime.'),
 }
 
 READ = """() => { const q = s => document.querySelector(s), go = q('#dvCmpGo'), of = q('#dvOffer1'), tr = q('#dvTrial');
@@ -248,6 +249,7 @@ def offer_run(b, PW, base, site, lang, dev, country, me='yes'):
     pg.wait_for_function('() => __ev("S.done && !S.exporting && cmpReady === lastBlob")', timeout=300000); pg.wait_for_timeout(2600)
     r = pg.evaluate(READ)
     want = WANT.get((lang, country)) if me == 'yes' else None
+    if want: want = (want[0], want[1].replace('{d}', pg.evaluate('() => __ev("trialDay(7)")').replace('\u00a0', ' ').replace('\u202f', ' ')))
     if want:
         check(tag + ' : le bouton dit « %s »' % want[0], r['goShown'] and r['go'] == want[0], r['go'])
         check(tag + ' : juste dessous, lisible : « %s »' % want[1], r['ofShown'] and r['of'] == want[1] and 0 <= r['gap'] <= 24 and r['fs'] >= 13.5, r)

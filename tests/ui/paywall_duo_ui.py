@@ -18,13 +18,13 @@ INIT = ('window.__stalakM2on = 1; window.__stalakM3on = 1; window.__stalakM4on =
         'localStorage.setItem("stalak:tuto", "1"); localStorage.setItem("stalak:onbdone", "1"); localStorage.setItem("stalak:hadAcct", "1"); } catch(e){}')
 T = {'en': {'most': 'Most popular', 'go': 'Start my free week', 'all': 'View all plans', 'allT': 'All plans', 'getPro': 'Get Pro', 'getCr': 'Get Creator Plus',
             'cy': ['$8.33/mo', '12 mo • $99.99'], 'py': ['$4.17/mo', '12 mo • $49.99'], 'cm': '$14.99/mo', 'pm': '$7.99/mo',
-            'legalY': 'Card required. Then %s/year plus tax on %s, unless you cancel before. Cancel anytime online. One trial per person.',
-            'legalM': 'Card required. Then %s/month plus tax on %s, unless you cancel before. Cancel anytime online. One trial per person.',
+            'legalY': 'Then %s/year from %s unless you cancel. Cancel anytime.',
+            'legalM': 'Then %s/month from %s unless you cancel. Cancel anytime.',
             'paidY': '%s a year. Cancel anytime online.', 'P49': '$49.99', 'C99': '$99.99', 'P7': '$7.99', 'title': 'Make your song take off'},
      'fr': {'most': 'Le plus choisi', 'go': 'Commencer ma semaine gratuite', 'all': 'Voir toutes les formules', 'allT': 'Toutes les formules', 'getPro': 'Prendre Pro', 'getCr': 'Prendre Creator Plus',
             'cy': ['8,33 $/mois', '12 mois • 99,99 $'], 'py': ['4,17 $/mois', '12 mois • 49,99 $'], 'cm': '14,99 $/mois', 'pm': '7,99 $/mois',
-            'legalY': 'Carte bancaire demandée. Ensuite %s/an TTC le %s, sauf si tu annules avant. Annulable à tout moment en ligne. Un seul essai par personne.',
-            'legalM': 'Carte bancaire demandée. Ensuite %s/mois TTC le %s, sauf si tu annules avant. Annulable à tout moment en ligne. Un seul essai par personne.',
+            'legalY': 'Puis %s/an dès le %s, sauf si tu annules. Annulable à tout moment.',
+            'legalM': 'Puis %s/mois dès le %s, sauf si tu annules. Annulable à tout moment.',
             'paidY': '%s par an. Annulable à tout moment en ligne.', 'P49': '49,99 $', 'C99': '99,99 $', 'P7': '7,99 $', 'title': 'Fais décoller ton son'}}
 
 

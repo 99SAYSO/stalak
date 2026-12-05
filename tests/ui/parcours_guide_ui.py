@@ -257,7 +257,7 @@ def main():
             # the 7-day trial, said only when the server gives it to Creator Plus and this account may have it
             ev(pg, "ppClose(), plCfg = Object.assign({}, plCfg || {}, { trial: { days: 7, plans: ['pro', 'creator'] } }), ACCT.state.entitlements = Object.assign({}, ACCT.state.entitlements || {}, { trialEligible: true }), ppOpen()"); pg.wait_for_timeout(800)
             check('12. avec l’essai côté serveur : « Try Creator Plus free for 7 days » (la ligne légale dit la suite)', txt(pg, '#proPopGo') == 'Try Creator Plus free for 7 days' and not vis(pg, '#ppBill'), (txt(pg, '#proPopGo'), txt(pg, '#ppBill')))
-            lgt = 'Card required. Then ' + cp + '/month plus tax, unless you cancel before the 7 days end. Cancel anytime online in your account. One trial per person.'
+            lgt = 'Then ' + cp + '/month from ' + ev(pg, 'trialDay(7)') + ' unless you cancel. Cancel anytime.'   # 5/12, Juridique: the short line
             lg, gb = rect(pg, '#ppLegal'), rect(pg, '#proPopGo')
             check('12. la ligne légale de l’essai, lisible, juste avant le bouton', vis(pg, '#ppLegal') and txt(pg, '#ppLegal') == lgt and lg[1] + lg[3] <= gb[1] + 1 and pg.evaluate("() => parseFloat(getComputedStyle(document.querySelector('#ppLegal')).fontSize)") >= 13, (txt(pg, '#ppLegal'), lg, gb))
             w = whole(pg, ['#ppLegal', '#proPopGo', '#ppBill'])
