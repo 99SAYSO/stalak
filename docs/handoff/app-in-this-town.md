@@ -27,3 +27,7 @@ Mêmes sources (`promo/in-this-town/v2/`), 39 s. Demandes du propriétaire : un 
 ## Version 6 (5/12, 7 h 40)
 
 Mêmes sources (`promo/in-this-town/v2/`), 39 s. Le motion design au-dessus de la mascotte est refait en 2D : une seule forme `#mo` dont la taille, le rayon et la couleur changent d'état en état (liste `ST` de `gen.py`), le contenu se fondant à l'intérieur. Courbes rouges qui chutent au-dessus des rappeurs du début (`.crv`). Demande non réalisée : caricatures de rappeurs réels reconnaissables ; les rappeurs restent inventés. Aucun crédit. Fiche Studio au tour 6. Rien à intégrer dans l'app.
+
+## Version 7 (5/12, 8 h 45)
+
+Mêmes sources, 38,5 s. Arrivée depuis l'espace (globe et banquise dessinés par ChatGPT, `assets/space/`), conteur plus rapide dès la première image, « except me ! » enthousiaste (nouvelle prise Flora, 0,013 $), motion design plus gros, téléphone du tuto plus grand, compteurs de vues rouge et vert sous la comparaison, fin qui remonte au globe pour boucler. Fiche Studio au tour 7. Rien à intégrer dans l'app.

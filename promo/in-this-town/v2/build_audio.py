@@ -36,21 +36,23 @@ def tighten(x):
     def tm(t): return t - sum(min(t, c1) - c0 for c0, c1 in cuts if t > c0)
     return y, tm
 SRC = {'M2': (4.50, 9.34), 'M3': (9.72, 16.55), 'M4': (16.95, 18.64), 'M5': (19.20, 24.82), 'M5b': (24.90, 27.25), 'M6': (27.62, 32.61), 'M7': (33.05, 34.72)}
-PLAN = [('N', V + 'raw-Puck.wav', None, None, 1.0, False), ('MH', V + 'hey.wav', 0, 1.0, 1.0, False), ('M1', V + 'hey.wav', 1.84, 5.36, AT1, True)]
+TH = 3.5   # v7: the narrator is faster and starts on the very first sample; « except me! » is a new, enthusiastic take
+PLAN = [('N1', V + 'raw-Puck.wav', 0.235, 0.80, 1.2, False), ('N2', V + 'raw-Puck.wav', 1.33, 1.40, 1.2, False), ('N3', V + 'except.wav', 3.50, 1.08, 1.0, False), ('MH', V + 'hey.wav', 0, 1.0, 1.0, False), ('M1', V + 'hey.wav', 1.84, 5.36, AT1, True)]
 for k in ('M2', 'M3', 'M4', 'M5', 'M5b', 'M6'): PLAN.append((k, V + 'mascotte.wav', SRC[k][0], SRC[k][1] - SRC[k][0], AT, True))
 PLAN += [('MS', '/home/claude/demo-video/voix/voix-v5.wav', 20.74, 1.22, 1.0, True), ('M7', V + 'mascotte.wav', SRC['M7'][0], SRC['M7'][1] - SRC['M7'][0], AT, True)]
-t = 0.10; spans = {}; place = {}; parts = []
+t = 0.0; spans = {}; place = {}; parts = []
 for name, f, ss, dur, at, tg in PLAN:
     x = load(f, ss, dur, 'atempo=%.3f' % at if at != 1 else None, 1)
     tm = lambda v: v
     if tg: x, tm = tighten(x)
-    x = x * {'MS': 0.95, 'MH': 1.5, 'M1': 1.1}.get(name, 1.0)
+    x = x * {'MS': 0.95, 'MH': 1.5, 'M1': 1.1, 'N3': 1.15}.get(name, 1.0)
     n = len(x); f_ = min(int(0.012 * SR), n // 4); x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
-    if name == 'MH': t = 4.0
-    if name == 'M1': t = 4.92
+    if name == 'N2': t = 0.72
+    if name == 'N3': t = 2.46
+    if name == 'MH': t = TH
+    if name == 'M1': t = TH + 0.92
     parts.append((t, x)); place[name] = (t, ss or 0, at, tm); spans[name] = [t, t + n / SR]
     t += n / SR + GAP
-    if name == 'N': spans['N'] = [0.1, 3.631]
     if name == 'M5': t += CLEAR
 D = round(t - GAP + 0.25, 2)
 vo = np.zeros((int(D * SR) + SR, 1), np.float32)
@@ -59,7 +61,8 @@ for at_t, x in parts:
 vo = vo[:int(D * SR)]
 def wtime(ln, s):
     t0, a, at, tm = place[ln]; return round(t0 + tm(max(0, s - a) / at), 3)
-W = [w for w in OLD['words'] if w[0] == 'N']; W.append(['MH', 4.0, 'HEY!'])
+W = [['N', 0.0, 'IN'], ['N', 0.12, 'THIS'], ['N', 0.30, 'TOWN,'], ['N', 0.76, 'EVERY'], ['N', 1.06, 'RAPPER'], ['N', 1.38, 'FLOPS…'], ['N', 2.50, 'EXCEPT'], ['N', 2.90, 'ME!']]; W.append(['MH', TH, 'HEY!'])
+spans['N'] = [0.0, spans['N3'][1]]
 for (s, e, w), tx in zip(HEY[1:], T1): W.append(['M1', wtime('M1', s), tx])
 k = 20
 for (s, e, w) in M[12:]:
@@ -71,7 +74,7 @@ W.sort(key=lambda w: w[1])
 m = vo[:, 0]; step = SR // 30; r = np.array([np.sqrt(np.mean(m[i:i + step] ** 2)) for i in range(0, len(m) - step, step)])
 thr = 0.5 * np.median(r[r > 0.01]); flips = []; st = 0
 for i, v in enumerate(r):
-    tt = i / 30; o = 1 if (v > thr and tt > 4.0) else 0
+    tt = i / 30; o = 1 if (v > thr and tt > TH) else 0
     if o != st: flips.append([round(tt, 3), o]); st = o
 json.dump({'D': D, 'words': W, 'flips': flips, 'spans': spans}, open('timing.json', 'w'))
 TC = [w[1] for w in W if w[2] == 'BOOM.'][0]; CE = spans['M5'][1] + CLEAR
@@ -81,7 +84,7 @@ N = int(D * SR); tt = np.arange(N) / SR
 rec = load('/home/claude/town/mus/rec.wav'); song = load('/home/claude/demo-video/work/song_full.wav')
 rms = lambda x: float(np.sqrt(np.mean(x ** 2)))
 rec *= 0.16 / rms(rec[:4 * SR]); song *= 0.16 / rms(song[10 * SR:25 * SR])
-SW = 4.02; PER = 16 * 60 / 116.0
+SW = TH + 0.02; PER = 16 * 60 / 116.0
 mus = np.zeros((N, 2), np.float32)
 n = int(SW * SR) + int(0.25 * SR); seg = rec[:n].copy(); f_ = int(0.25 * SR); seg[-f_:] *= np.linspace(1, 0, f_)[:, None]; mus[:n] += seg
 # end: the intro music comes back for the loop
@@ -112,10 +115,10 @@ w = np.clip((tt - TC) / 2.2, 0, 1) ** 1.5 * np.clip((CE - tt) / 0.7, 0, 1)
 env = np.abs(vo[:, 0]); kk = int(0.05 * SR); env = np.convolve(env, np.ones(kk) / kk, 'same'); env = np.clip(env / 0.06, 0, 1)
 kk = int(0.25 * SR); env = np.convolve(env, np.ones(kk) / kk, 'same')
 def lvl(x, a, b): return float(np.sqrt(np.mean(x[int(a * SR):int(b * SR)] ** 2)))
-print('levels lp', lvl(lp, 8, 20), 'clear', lvl(sg, TC + 2, CE), 'rec', lvl(mus, 0, 4), 'vo', lvl(vo, 4, 20))
+print('levels lp', lvl(lp, 8, 20), 'clear', lvl(sg, TC + 2, CE), 'rec', lvl(mus, 0, 3.4), 'vo', lvl(vo, 4, 20))
 gu = 0.085 / lvl(lp, 8, 20); gc = 0.21 / lvl(sg, TC + 2, CE)
 under = lp * gu * (1.0 - 0.35 * env)[:, None]; clear = sg * gc * (1.0 - 0.5 * env)[:, None]
 fin = np.clip((tt - SW) / 0.15, 0, 1); fout = np.clip((D - tt) / 0.5, 0, 1)
-out = mus * (0.15 / lvl(mus, 0, 4)) + (under * (1 - w)[:, None] + clear * w[:, None]) * (fin * fout)[:, None] + vo * 1.55
+out = mus * (0.15 / lvl(mus, 0, 3.4)) + (under * (1 - w)[:, None] + clear * w[:, None]) * (fin * fout)[:, None] + vo * 1.55
 sf.write('/home/claude/town/vo2.wav', vo, SR); sf.write('/home/claude/town/mix2_raw.wav', np.clip(out, -1, 1), SR)
-json.dump({'TC': TC, 'CE': CE, 'SW': SW}, open('marks.json', 'w'))
+json.dump({'TC': TC, 'CE': CE, 'SW': SW, 'TH': TH, 'FE': round(spans['N2'][1], 3)}, open('marks.json', 'w'))

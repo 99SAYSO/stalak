@@ -70,7 +70,12 @@
       #k_chips { width: 780px; display: flex; gap: 18px; justify-content: center; } .cp { width: 240px; height: 170px; border-radius: 30px; background: #d6ecff; border: 7px solid #0a0d14; box-sizing: border-box; opacity: 0; } .cp b { display: block; font-weight: 400; font-size: 76px; color: #1f6fd6; margin-top: 16px; } .cp span { font-size: 36px; }
       #k_grid { width: 672px; height: 558px; display: grid; grid-template-columns: repeat(6, 100px); gap: 14px; } .gc { position: relative; height: 100px; border-radius: 16px; background: #d6ecff; border: 5px solid #0a0d14; box-sizing: border-box; font-size: 50px; line-height: 92px; color: #0a2a63; overflow: hidden; } .gc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
       #k_url { width: 700px; display: flex; align-items: center; justify-content: center; gap: 22px; font-size: 88px; color: #1f6fd6; } #k_url img { width: 130px; height: 130px; }
-      .crv { position: absolute; overflow: visible; }
+      .crv { position: absolute; overflow: visible; } .crv .hd { opacity: 0; }
+      #space { background: #030a24; opacity: 0; overflow: hidden; }
+      #globe, #floe { position: absolute; left: -103px; top: 0; width: 1286px; height: 1920px; }
+      #globe { transform-origin: 541px 589px; } #floe { transform-origin: 533px 852px; }
+      .cc { position: absolute; left: 30px; bottom: 112px; height: 190px; width: 386px; overflow: visible; } .cl { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+      .vc { background: rgba(10,13,20,.9); font-size: 46px !important; min-width: 250px; }
       /* ---------- ambient light ---------- */
       #amb { opacity: 0; mix-blend-mode: screen; }
       #amb i { position: absolute; border-radius: 50%; filter: blur(70px); }
@@ -118,7 +123,7 @@
       #ph-k { position: absolute; left: 240px; top: -126px; width: 600px; height: 1252px; transform-style: preserve-3d; }
       #ph { left: 0; top: 0; }
       .scrimg { position: absolute; left: 0; top: 0; width: 560px; height: 1212px; opacity: 0; }
-      #fanS { opacity: 0; }
+      #fanS { opacity: 0; transform: scale(1.12); transform-origin: 540px 480px; }
       .fc { position: absolute; left: 440px; top: 302px; width: 200px; height: 356px; border: 8px solid #0a0d14; border-radius: 26px; overflow: hidden; background: #0a0d14; transform-origin: 50% 190%; opacity: 0; }
       .fc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
       #b30 { position: absolute; opacity: 0; left: 60px; top: 170px; width: 210px; height: 210px; border-radius: 50%; background: #ffd23f; border: 10px solid #0a0d14; box-shadow: 0 12px 0 #0a0d14; font: 400 120px/210px "Lilita One"; color: #0a0d14; text-align: center; }
@@ -153,6 +158,7 @@
       <div id="moW"><div id="mo">{{MO}}</div></div>
       <div class="snow" id="snowN">{{SNOWN}}</div>
       <div id="masc"><div id="mglow"></div><div id="masc-in">{{POSES}}</div></div>
+      <div class="L" id="space">{{SPACE}}</div>
       {{WORDS}}
       <div class="L" id="flash"></div>
     </div>
@@ -173,44 +179,50 @@
         tl.fromTo("#snowF", { y: -150 }, { y: 150, duration: {{D}}, ease: "none" }, 0);
         tl.fromTo("#snowN", { y: -300, x: 0 }, { y: 300, x: -40, duration: {{D}}, ease: "none" }, 0);
         tl.to(".tag", { y: -12, duration: 0.6, ease: IO, yoyo: true, repeat: 8, stagger: 0.15 }, 0);
-        // red falling curves over every rapper (drawn at the start, and again on the second shot)
+        // ---- the camera falls from space: the globe, the ice floe, then the town; it is in the street when « every rapper flops » ends
+        var G1 = {{FE}} * 0.42, G2 = {{FE}} * 0.74, FE = {{FE}}, EXC = {{EXC}}, TH = {{TH}};
+        S("#space", { opacity: 1 }, 0); S("#floe", { opacity: 0 }, 0);
+        tl.fromTo("#globe", { scale: 1, rotation: -6 }, { scale: 16, rotation: 0, duration: G1, ease: "power2.in" }, 0);
+        tl.to("#floe", { opacity: 1, duration: 0.1 }, G1 - 0.1);
+        tl.fromTo("#floe", { scale: 1, rotation: 6 }, { scale: 9, rotation: 0, duration: G2 - G1 + 0.1, ease: "power2.in" }, G1 - 0.1);
+        tl.fromTo("#flash", { opacity: 0.6 }, { opacity: 0, duration: 0.18, immediateRender: false }, G2); S("#space", { opacity: 0 }, G2);
+        tl.fromTo("#sky", { scale: 1.5 }, { scale: 1.05, duration: FE - G2, ease: "power3.out" }, G2);
+        tl.fromTo("#street", { scale: 2.6, x: 0, y: -260 }, { scale: 1.12, y: 0, duration: FE - G2, ease: "power3.out" }, G2);
+        // the rappers, closer: a red falling curve draws itself over each one
+        cut(FE + 0.04);
+        tl.fromTo("#street", { scale: 2.0, x: 330, y: -150 }, { scale: 2.3, x: -200, y: -185, duration: EXC - FE, ease: "none", immediateRender: false }, FE + 0.04);
+        tl.fromTo("#sky", { scale: 1.12 }, { scale: 1.16, duration: 1.2, ease: "none", immediateRender: false }, FE + 0.04);
         gsap.utils.toArray(".crv").forEach(function (c, i) {
-          [0.12 + i * 0.16, @every@ + 0.05 + i * 0.1].forEach(function (t0) {
-            tl.fromTo(c.querySelectorAll(".ln"), { attr: { "stroke-dashoffset": 100 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.45, ease: "power2.in", immediateRender: false }, t0);
-            tl.fromTo(c.querySelectorAll(".hd"), { opacity: 0 }, { opacity: 1, duration: 0.06, immediateRender: false }, t0 + 0.42);
-            tl.fromTo(c, { scale: 1.18 }, { scale: 1, duration: 0.2, ease: OUT, immediateRender: false }, t0 + 0.45);
-          });
+          var t0 = FE - 0.12 + i * 0.07;
+          tl.to(c.querySelectorAll(".ln"), { attr: { "stroke-dashoffset": 0 }, duration: 0.34, ease: "power2.in" }, t0);
+          tl.to(c.querySelectorAll(".hd"), { opacity: 1, duration: 0.05 }, t0 + 0.32);
+          tl.fromTo(c, { scale: 1.2 }, { scale: 1, duration: 0.2, ease: OUT }, t0 + 0.36);
         });
-        // ---- 0 - 4 s: the town
-        tl.fromTo("#sky", { scale: 1 }, { scale: 1.05, duration: @every@, ease: "none" }, 0);
-        tl.fromTo("#street", { scale: 1, x: 0, y: 0 }, { scale: 1.28, duration: @every@, ease: "none" }, 0);
-        cut(@every@);
-        tl.fromTo("#street", { scale: 2.0, x: 330, y: -150 }, { scale: 2.35, x: -260, y: -190, duration: @exc@ - @every@, ease: "none", immediateRender: false }, @every@);
-        tl.fromTo("#sky", { scale: 1.12 }, { scale: 1.16, duration: 1.8, ease: "none", immediateRender: false }, @every@);
-        cut(@exc@);
-        S("#heroS", { opacity: 1 }, @exc@); S("#raps", { opacity: 0 }, @exc@);
-        tl.fromTo("#street", { scale: 1.5, x: 0, y: 0 }, { scale: 1.7, duration: 1.2, ease: "none", immediateRender: false }, @exc@);
-        tl.fromTo("#hero", { scale: 0.86, transformOrigin: "50% 100%" }, { scale: 1.06, duration: 1.1, ease: OUT }, @exc@);
-        tl.fromTo("#glow", { scale: 0.85, opacity: 0.7 }, { scale: 1.12, opacity: 1, duration: 0.26, ease: IO, yoyo: true, repeat: 3 }, @exc@);
-        tl.fromTo("#tc1", { x: -260, rotation: -20 }, { x: 0, rotation: -8, duration: 0.4, ease: OUT }, @exc@);
-        tl.fromTo("#tc2", { x: 260, rotation: 20 }, { x: 0, rotation: 8, duration: 0.4, ease: OUT }, @exc@ + 0.1);
-        tl.fromTo("#tc3", { y: -400 }, { y: 0, duration: 0.4, ease: OUT }, @exc@ + 0.2);
-        tl.to("#tc1, #tc2, #tc3", { scale: 1.08, duration: 0.3, ease: IO, yoyo: true, repeat: 1 }, @exc@ + 0.6);
+        S(".crv", { opacity: 0 }, TH);
+        // « except me! »: the one in the ice-blue light
+        cut(EXC);
+        S("#heroS", { opacity: 1 }, EXC); S("#raps", { opacity: 0 }, EXC);
+        tl.fromTo("#street", { scale: 1.5, x: 0, y: 0 }, { scale: 1.7, duration: 1.2, ease: "none", immediateRender: false }, EXC);
+        tl.fromTo("#hero", { scale: 0.8, transformOrigin: "50% 100%" }, { scale: 1.1, duration: 0.5, ease: "back.out(2)" }, EXC);
+        tl.fromTo("#glow", { scale: 0.85, opacity: 0.7 }, { scale: 1.15, opacity: 1, duration: 0.2, ease: IO, yoyo: true, repeat: 3 }, EXC);
+        tl.fromTo("#tc1", { x: -260, rotation: -20 }, { x: 0, rotation: -8, duration: 0.3, ease: OUT }, EXC);
+        tl.fromTo("#tc2", { x: 260, rotation: 20 }, { x: 0, rotation: 8, duration: 0.3, ease: OUT }, EXC + 0.06);
+        tl.fromTo("#tc3", { y: -400 }, { y: 0, duration: 0.3, ease: OUT }, EXC + 0.12);
         // ---- 4.0: the mascot takes over; the city stays behind, dimmed, the camera keeps moving and cuts
-        tl.fromTo("#flash", { opacity: 0.85 }, { opacity: 0, duration: 0.22, immediateRender: false }, 4.0); tl.fromTo("#sky", { scale: 1.45 }, { scale: 1.16, duration: 0.5, ease: OUT, immediateRender: false }, 4.0); S("#heroS", { opacity: 0 }, 4.0); S("#raps", { opacity: 1 }, 4.0);
-        tl.to("#dim", { backgroundColor: "rgba(3,12,45,.4)", duration: 0.2 }, 4.0);
+        tl.fromTo("#flash", { opacity: 0.85 }, { opacity: 0, duration: 0.22, immediateRender: false }, {{TH}}); tl.fromTo("#sky", { scale: 1.45 }, { scale: 1.16, duration: 0.5, ease: OUT, immediateRender: false }, {{TH}}); S("#heroS", { opacity: 0 }, {{TH}}); S("#raps", { opacity: 1 }, {{TH}});
+        tl.to("#dim", { backgroundColor: "rgba(3,12,45,.4)", duration: 0.2 }, {{TH}});
         var CAM = [[1.25, 0, 0, 1.45, -80, 0], [1.9, 300, -160, 2.1, 220, -160], [1.3, -120, 0, 1.5, -40, 0], [2.1, -300, -200, 2.3, -380, -200], [1.2, 0, 0, 1.4, 60, 0], [1.8, 260, -120, 2.0, 180, -120], [1.4, -100, 0, 1.6, -180, 0]];
         var CT = [{{CUTS}}];
         // a different angle on each shot: low angle, dutch tilt, from the side; the 3D objects are seen from another point too
         var ANG = [[0, 0, 0], [-5, 0, 0], [0, -16, 0], [4, 0, 20], [0, 12, 0], [-4, 0, -20], [6, -10, 0], [0, 0, 14]];
         var PO = ["540px 500px", "140px 300px", "940px 320px", "540px 980px", "260px 820px", "820px 760px"];
         S("#street", { transformPerspective: 1500 }, 0);
-        S("#amb", { opacity: 1 }, 4.0); S("#mglow", { opacity: 1 }, 4.0); S("#amb, #mglow", { opacity: 0 }, {{D}} - 0.1);
-        tl.fromTo("#am1", { x: 0, y: 0 }, { x: 420, y: 500, duration: 5.5, ease: IO, yoyo: true, repeat: 6 }, 4.0);
-        tl.fromTo("#am2", { x: 0, y: 0 }, { x: -520, y: -420, duration: 4.3, ease: IO, yoyo: true, repeat: 8 }, 4.0);
-        tl.fromTo("#am3", { x: 0, scale: 1 }, { x: -380, scale: 1.3, duration: 3.6, ease: IO, yoyo: true, repeat: 10 }, 4.0);
-        tl.fromTo("#shafts", { rotation: -7 }, { rotation: 7, duration: 6, ease: IO, yoyo: true, repeat: 6 }, 4.0);
-        tl.fromTo("#mglow", { scale: 0.92 }, { scale: 1.1, duration: 0.2586, ease: IO, yoyo: true, repeat: Math.floor(({{D}} - 4.2) / 0.2586) }, 4.02);
+        S("#amb", { opacity: 1 }, {{TH}}); S("#mglow", { opacity: 1 }, {{TH}}); S("#amb, #mglow", { opacity: 0 }, {{D}} - 0.1);
+        tl.fromTo("#am1", { x: 0, y: 0 }, { x: 420, y: 500, duration: 5.5, ease: IO, yoyo: true, repeat: 6 }, {{TH}});
+        tl.fromTo("#am2", { x: 0, y: 0 }, { x: -520, y: -420, duration: 4.3, ease: IO, yoyo: true, repeat: 8 }, {{TH}});
+        tl.fromTo("#am3", { x: 0, scale: 1 }, { x: -380, scale: 1.3, duration: 3.6, ease: IO, yoyo: true, repeat: 10 }, {{TH}});
+        tl.fromTo("#shafts", { rotation: -7 }, { rotation: 7, duration: 6, ease: IO, yoyo: true, repeat: 6 }, {{TH}});
+        tl.fromTo("#mglow", { scale: 0.92 }, { scale: 1.1, duration: 0.2586, ease: IO, yoyo: true, repeat: Math.floor(({{D}} - 4.2) / 0.2586) }, {{TH}} + 0.02);
         CT.forEach(function (t, i) {
           var c = CAM[i % CAM.length], d = (CT[i + 1] || {{D}} - 0.1) - t;
           tl.fromTo("#street", { scale: c[0], x: c[1], y: c[2] }, { scale: c[3], x: c[4], y: c[5], duration: d, ease: "none", immediateRender: false }, t);
@@ -270,6 +282,13 @@
         tl.to("#fxRays", { opacity: 0.55, duration: 0.25 }, @stalak2@); S("#fxRays", { opacity: 0 }, {{D}} - 0.1);
         tl.fromTo("#rays", { rotation: 0 }, { rotation: 70, duration: {{D}} - @stalak2@, ease: "none" }, @stalak2@);
         S(BG, { filter: "none" }, {{D}} - 0.1); S("#street > img.bg", { scaleX: 1 }, {{D}} - 0.1);
+        // ---- the end: the camera flies back up to the globe, so the last image is the first one and the video loops
+        var Z = {{D}} - 0.8;
+        tl.fromTo("#flash", { opacity: 0.5 }, { opacity: 0, duration: 0.18, immediateRender: false }, Z);
+        S("#space", { opacity: 1 }, Z); S("#floe", { opacity: 1 }, Z);
+        tl.fromTo("#floe", { scale: 9, rotation: 0 }, { scale: 1, rotation: 6, duration: 0.34, ease: "power2.out", immediateRender: false }, Z);
+        tl.to("#floe", { opacity: 0, duration: 0.1 }, Z + 0.3);
+        tl.fromTo("#globe", { scale: 16, rotation: 0 }, { scale: 1, rotation: -6, duration: 0.42, ease: "power2.out", immediateRender: false }, Z + 0.3);
         var E = {{D}} - 0.1;
 
         S("#dim", { backgroundColor: "rgba(3,12,45,0)" }, E); S("#street", { scale: 1, x: 0, y: 0, rotation: 0, rotationX: 0, rotationY: 0 }, E); S("#sky", { rotation: 0 }, E); S("#sky", { scale: 1 }, E); S(".tag", { y: 0 }, E);
