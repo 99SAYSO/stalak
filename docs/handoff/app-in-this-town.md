@@ -15,3 +15,7 @@ Sources dans `promo/in-this-town/v2/`. 40,4 s au lieu de 30 : voix de la mascott
 ## Version 3 (5/12, 6 h 10)
 
 Mêmes sources (`promo/in-this-town/v2/`), 42,6 s. Deux ajouts demandés par le propriétaire : la mascotte crie « HEY ! » en arrivant, et la première phrase est exagérée (« DO NOT post ANYTHING before you WATCH THIS VIDEO! »), régénérée avec Flora (0,013 $). Fiche Studio au tour 3. Rien à intégrer dans l'app.
+
+## Version 4 (5/12, 6 h 30)
+
+Mêmes sources (`promo/in-this-town/v2/`), 42,6 s. Demande du propriétaire : le décor doit changer pendant que la mascotte parle. Ajout d'une couche `#fx` d'événements de fond (un par phrase) et de changements de teinte / miroir de la rue à chaque coupe. Voix et 3D inchangées, aucun crédit. Fiche Studio au tour 4. Rien à intégrer dans l'app.

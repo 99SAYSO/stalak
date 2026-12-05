@@ -88,15 +88,27 @@ for k in range(30):
 P.append('<div class="o3 top3" id="grid" style="left:540px;top:505px">%s</div>' % g)
 P.append('<div class="o3 top3" id="logo" style="left:540px;top:400px">' + ''.join('<img src="assets/brand/logo-s.png" alt="" style="position:absolute;width:360px;height:360px;margin:-180px 0 0 -180px;transform:translateZ(%dpx);%s">' % (-k * 6, 'filter:brightness(.25)' if k else '') for k in range(8, -1, -1)) + '</div>')
 P.append(cub('plate', 540, 720, 640, 140, 60, '<span class="plate">STALAK.APP</span>'))
+# ---- background events
+random.seed(11)
+fx = '<div id="fxAlarm"></div>'
+fx += '<div id="fxBills">' + ''.join('<div class="bl" style="left:%dpx">$</div>' % (30 + (i * 173) % 930) for i in range(14)) + '</div>'
+fx += '<div id="fxWall"><div id="wall">' + ''.join('<div class="wt"><i></i>300 views</div>' for i in range(40)) + '</div></div>'
+fx += '<div id="fxNotes">' + ''.join('<div class="nt" style="left:%dpx">%s</div>' % (40 + i * 170, '♪♫'[i % 2]) for i in range(6)) + '</div>'
+fx += '<div id="fxTun">' + ''.join('<div class="tn"><img src="assets/tiles/t%d.jpg" alt=""></div>' % (i % 30) for i in range(18)) + '</div>'
+fx += '<div id="fxSpot"><div id="cone"></div></div>'
+fx += '<div id="fxGrid"><div id="floor"></div>' + ''.join('<div class="ic" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx"></div>' % (random.randint(0, 1000), random.randint(1700, 2900), s, s) for s in [random.choice([60, 90, 130]) for _ in range(12)]) + '</div>'
+fx += '<div id="fxSun"><div id="tint"></div><div id="wheel"><div id="sun"></div><div id="moon"></div></div></div>'
+fx += '<div id="fxRays"><div id="rays"></div></div>'
 C = dict(every=wt('EVERY'), exc=wt('EXCEPT'), friday=wt('FRIDAY'), dont=wt('NOT'), watch=wt('WATCH'), paid=m('M2'), mix=wt('MIX'), master=wt('MASTER'), cover=wt('COVER'), video=wt('VIDEO', 1, 10.4), caps=wt('CAPS'),
          v300=wt('300'), views=wt('VIEWS'), its=m('M3'), song2=wt('SONG', 1, 13), tiktok=wt('TIKTOK'), end=wt('END'), strong=wt('STRONG'), one=wt('ONE', 1, 17), swipe=wt('SWIPE'), you4=m('M4'), card=wt('CARD'),
          drop=m('M5'), pick=wt('PICK'), film=wt('FILM'), boom=TC, lyrics=wt('LYRICS'), filters=wt('FILTERS'), pace=wt('PACE'), done=wt('DONE'), too=m('M6'), get=wt('GET'), n30=wt('30'), now=wt('NOW'), hand=wt('HAND'),
          stalak2=m('MS'), app=wt('APP'), thats=m('M7'))
 C['if'] = wt('IF'); C['and'] = wt('AND', 1, 10)
 CUTS = [4.0, C['dont'], C['paid'], C['video'], C['its'], C['tiktok'], C['one'], C['you4'], C['drop'], CE, C['too'], C['get'], C['now'], C['stalak2'], C['thats']]
+HUES = [(4.0, 0, 1, 1), (C['dont'], -20, 1.2, 1), (C['paid'], 35, 1.1, -1), (C['its'], -45, 1.2, 1), (C['tiktok'], 20, 1, -1), (C['swipe'] + 0.02, 60, 1.25, -1), (C['drop'], 0, 1, 1), (CE, 0, 1.3, -1), (C['too'], 0, 1, 1), (C['now'], 40, 1.2, -1), (C['stalak2'], 0, 1.1, 1)]
 BEATS = [TC + (0.10 + n * 60 / 116.0 - 15.089) for n in range(200)]; BEATS = [b for b in BEATS if TC + 0.7 < b < CE - 0.35]
 h = open('template.tpl', encoding='utf-8').read()
-for k, v in (('{{WORDS}}', '\n'.join(ch)), ('{{WORDJS}}', '\n'.join(cj)), ('{{POSES}}', ph), ('{{MASCJS}}', '\n'.join(mj)), ('{{RAP}}', rap), ('{{FAN}}', fan), ('{{P3}}', '\n'.join(P)),
+for k, v in (('{{WORDS}}', '\n'.join(ch)), ('{{WORDJS}}', '\n'.join(cj)), ('{{POSES}}', ph), ('{{MASCJS}}', '\n'.join(mj)), ('{{RAP}}', rap), ('{{FAN}}', fan), ('{{P3}}', '\n'.join(P)), ('{{FX}}', fx), ('{{HUES}}', ', '.join('[%.3f, %d, %.2f, %d]' % x for x in HUES)),
              ('{{SNOWF}}', snow(110, [4, 6, 8], (0.4, 0.9))), ('{{SNOWN}}', snow(16, [20, 28, 38], (0.5, 0.9))), ('{{D}}', str(D)), ('{{CE}}', '%.3f' % CE), ('{{CD}}', '%.3f' % (CE - TC + 0.03)),
              ('{{CUTS}}', ', '.join('%.3f' % c for c in CUTS)), ('{{BEATS}}', ', '.join('%.3f' % b for b in BEATS))): h = h.replace(k, v)
 for k in sorted(C, key=len, reverse=True): h = h.replace('@' + k + '@', '%.3f' % C[k])

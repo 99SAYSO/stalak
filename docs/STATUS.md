@@ -389,6 +389,7 @@
 - Supprimer l'ancien projet Cloudflare « stalak » en double.
 
 ### App & montage
+- 5/12 6 h 30 — `app/in-this-town` : v4 de « In this town » : le fond change à chaque phrase de la mascotte (demande du propriétaire). En attente de son avis. Rien à intégrer dans l'app.
 - 5/12 6 h 10 — `app/in-this-town` : v3 de « In this town » (42,6 s) : « HEY ! » crié à l'arrivée de la mascotte et première phrase exagérée ; le propriétaire a jugé le reste parfait. Rien à intégrer dans l'app.
 - 5/12 5 h 10 — `app/in-this-town` : v2 de la vidéo « In this town » (40 s) après les remarques du propriétaire (mascotte plus lente et plus haute, 3D, comparaison gauche/droite, musique, stalak.app). En attente de son avis. Rien à intégrer dans l'app.
 - Prêt (branche `app/in-this-town`, 5/12 vers 4 h 40, rien dans l'app) : **vidéo TikTok « In this town » (30 s, anglais)** — ville de glace en couches (ChatGPT), conteur + mascotte (Flora), HyperFrames ; script, voix et décor validés par le propriétaire ; fiche Studio `in-this-town` en `video`. Non publiée, sans musique. 0,078 $. Détail : `docs/handoff/app-in-this-town.md`.

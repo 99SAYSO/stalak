@@ -21,6 +21,30 @@
       #hero { position: absolute; left: 270px; top: 600px; height: 840px; }
       .tkc { position: absolute; width: 190px; height: 300px; border: 8px solid #0a0d14; border-radius: 26px; overflow: hidden; background: #0a2a63; box-shadow: 0 0 40px rgba(120,225,255,.8); }
       .tkc img { position: absolute; left: -40px; top: -10px; height: 420px; }
+
+      /* ---------- background events (between the dimmed city and the 3D objects) ---------- */
+      #fx > div { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0; overflow: hidden; }
+      #fxAlarm { background: radial-gradient(ellipse at 50% 45%, rgba(255,40,40,0) 30%, rgba(255,40,40,.75) 100%); }
+      .bl { position: absolute; top: -160px; width: 150px; height: 76px; border-radius: 12px; background: #ffd23f; border: 6px solid #0a0d14; font: 400 54px/66px "Lilita One"; color: #0a0d14; text-align: center; box-sizing: border-box; }
+      #fxWall { perspective: 1200px; background: rgba(4,8,20,.72); }
+      #wall { position: absolute; left: -60px; top: -100px; width: 1200px; transform: rotateX(18deg) rotateY(-10deg); transform-origin: 50% 40%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
+      .wt { height: 330px; border-radius: 26px; background: #171b26; border: 7px solid #0a0d14; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 26px; box-sizing: border-box; font: 400 34px/1 "Lilita One"; color: #8d95a6; }
+      .wt i { width: 86px; height: 86px; border-radius: 50%; background: #2a3040; margin-bottom: 60px; }
+      #fxTun { background: radial-gradient(circle at 50% 42%, rgba(63,184,255,.35), rgba(2,6,28,.86) 60%); }
+      .tn { position: absolute; left: 470px; top: 690px; width: 140px; height: 248px; border-radius: 20px; border: 6px solid #0a0d14; overflow: hidden; background: #0a0d14; }
+      .tn img { width: 100%; height: 100%; object-fit: cover; }
+      #fxSpot { background: radial-gradient(circle at 50% 27%, rgba(255,240,180,.16) 0, rgba(255,240,180,.1) 300px, rgba(0,0,8,.88) 520px); }
+      #cone { position: absolute; left: 240px; top: -200px; width: 600px; height: 1000px; background: linear-gradient(rgba(255,244,200,.34), rgba(255,244,200,0)); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); transform-origin: 50% 0; }
+      #fxGrid { background: linear-gradient(#1f6fd6 0%, #0e3f8f 55%, #0a2a63 100%); perspective: 700px; }
+      #floor { position: absolute; left: -1100px; top: 900px; width: 3280px; height: 2400px; transform: rotateX(72deg); transform-origin: 50% 0; background-image: linear-gradient(rgba(214,236,255,.55) 6px, transparent 6px), linear-gradient(90deg, rgba(214,236,255,.55) 6px, transparent 6px); background-size: 200px 200px; }
+      .ic { position: absolute; border-radius: 22%; background: linear-gradient(135deg, #ffffff, #bfe3ff); border: 6px solid #0a0d14; opacity: .9; }
+      .nt { position: absolute; top: 1500px; font: 400 150px/1 "Lilita One"; color: #6fe0ff; -webkit-text-stroke: 9px #0a0d14; paint-order: stroke fill; }
+      #fxSun { background: rgba(255,170,60,0); }
+      #wheel { position: absolute; left: 540px; top: 1500px; width: 0; height: 0; }
+      #sun, #moon { position: absolute; width: 260px; height: 260px; margin: -130px; border-radius: 50%; border: 9px solid #0a0d14; }
+      #sun { top: -1150px; background: #ffd23f; box-shadow: 0 0 120px 40px rgba(255,210,63,.7); } #moon { top: 1150px; background: #e8f4ff; box-shadow: 0 0 100px 30px rgba(200,230,255,.6); }
+      #tint { position: absolute; inset: 0; background: linear-gradient(rgba(255,190,90,.75), rgba(255,120,80,.35)); }
+      #rays { position: absolute; left: -960px; top: -1100px; width: 3000px; height: 3000px; background: repeating-conic-gradient(from 0deg, rgba(111,224,255,.5) 0 9deg, rgba(111,224,255,0) 9deg 18deg); border-radius: 50%; }
       /* ---------- 3D stage above the mascot ---------- */
       #p3 { perspective: 1500px; perspective-origin: 540px 500px; }
       .o3 { position: absolute; width: 0; height: 0; transform-style: preserve-3d; }
@@ -88,6 +112,7 @@
         <div class="tkc" id="tc3" style="left:445px; top:240px"><img src="assets/layers/heros.png" alt=""></div>
         <img id="hero" src="assets/layers/heros.png" alt="">
       </div>
+      <div class="L" id="fx">{{FX}}</div>
       <div class="L" id="p3">{{P3}}</div>
       <div class="L" id="appS"><div id="ph-k"><div class="phone" id="ph"><div class="body"></div><div class="bez"></div>
         <div class="scr"><img class="scrimg" id="s-song" src="assets/scr/song.jpg" alt=""><img class="scrimg" id="s-tempo" src="assets/scr/tempo.jpg" alt=""><img class="scrimg" id="s-takes" src="assets/scr/takes.jpg" alt=""></div>
@@ -241,6 +266,57 @@
         tl.to("#logo", { rotationY: 16, duration: 1.4, ease: IO }, @stalak2@ + 0.7);
         tl.fromTo("#plate", { rotationY: -10 }, { rotationY: 10, duration: 2.2, ease: IO, immediateRender: false }, @app@ + 0.3);
         tl.fromTo("#logo", { scale: 1.08 }, { scale: 1, duration: 0.25, ease: OUT, immediateRender: false }, @thats@);
+
+        // ================= the background changes with what she says =================
+        var FX = function (s, a, b, o) { tl.to(s, { opacity: o || 1, duration: 0.18 }, a); tl.to(s, { opacity: 0, duration: 0.18 }, b - 0.18); };
+        var BG = "#street > img.bg, #sky img";
+        [{{HUES}}].forEach(function (h) { S(BG, { filter: "hue-rotate(" + h[1] + "deg) saturate(" + h[2] + ")" }, h[0]); S("#street > img.bg", { scaleX: h[3] }, h[0]); });
+        // « DO NOT post ANYTHING… »: red alarm
+        tl.fromTo("#fxAlarm", { opacity: 0 }, { opacity: 0.9, duration: 0.16, ease: IO, yoyo: true, repeat: 2 * Math.round((@watch@ - @dont@) / 0.32) - 1 }, @dont@);
+        // « You paid for the mix, the master, the cover »: the money flies away
+        FX("#fxBills", @paid@, @video@);
+        gsap.utils.toArray(".bl").forEach(function (b, i) {
+          tl.fromTo(b, { y: 2200, rotation: (i % 2 ? 1 : -1) * 30 }, { y: -300, rotation: (i % 2 ? -1 : 1) * 200, duration: 1.1 + (i % 4) * 0.2, ease: "none", repeat: 2 }, @paid@ + (i % 7) * 0.13);
+        });
+        // « …and your video caps at 300 views »: a wall of dead screens
+        FX("#fxWall", @video@, @its@);
+        tl.fromTo("#wall", { y: 0 }, { y: -420, duration: @its@ - @video@, ease: "none" }, @video@);
+        tl.fromTo(".wt", { opacity: 1 }, { opacity: 0.35, duration: 0.09, yoyo: true, repeat: 3, stagger: { each: 0.11, from: "random" } }, @video@ + 0.2);
+        // « It's not your song »: notes rise in the street
+        gsap.utils.toArray(".nt").forEach(function (n, i) {
+          S(n, { opacity: 1 }, 0);
+          tl.fromTo(n, { y: 500, rotation: -20 }, { y: -1900, rotation: 25, duration: 1.5, ease: "none", immediateRender: false }, @its@ + i * 0.12);
+          tl.fromTo(n, { y: 500, rotation: 20 }, { y: -1900, rotation: -25, duration: 1.6, ease: "none", immediateRender: false }, @lyrics@ + i * 0.16);
+        });
+        FX("#fxNotes", @its@, @tiktok@); tl.to("#fxNotes", { opacity: 1, duration: 0.15 }, @lyrics@); tl.to("#fxNotes", { opacity: 0, duration: 0.15 }, @too@ - 0.15);
+        // « TikTok says people watching to the end… »: flying through the feed
+        FX("#fxTun", @tiktok@, @one@); FX("#fxTun", @now@, @stalak2@, 0.9);
+        gsap.utils.toArray(".tn").forEach(function (c, i) {
+          var a = i * 2.399, dx = Math.cos(a) * 780, dy = Math.sin(a) * 1250;
+          [@tiktok@, @now@].forEach(function (t0, k) {
+            tl.fromTo(c, { x: 0, y: 0, scale: 0.05, rotation: 0 }, { x: dx, y: dy, scale: 2.4, rotation: (i % 2 ? 30 : -30), duration: 0.95, ease: "power2.in", repeat: k ? 0 : 2, immediateRender: false }, t0 + (i % 9) * 0.105 + (k ? 0 : 0));
+          });
+        });
+        // « One take that doesn't move? » everything freezes, grey; « They swipe. » the whole street is swiped away
+        S(BG, { filter: "grayscale(1) brightness(.75)" }, @one@);
+        tl.fromTo("#street", { y: 1500 }, { y: 0, duration: 0.4, ease: "power3.out", immediateRender: false }, @swipe@ + 0.02);
+        // « You played one card. »: one spotlight
+        FX("#fxSpot", @you4@, @drop@);
+        tl.fromTo("#cone", { rotation: 22 }, { rotation: -6, duration: 0.6, ease: OUT }, @you4@); tl.to("#cone", { rotation: 5, duration: 0.9, ease: IO }, @you4@ + 0.6);
+        // « Drop your song on Stalak… »: inside Stalak's world
+        FX("#fxGrid", @drop@ - 0.05, @boom@ + 0.18);
+        tl.fromTo("#floor", { backgroundPosition: "0px 0px" }, { backgroundPosition: "0px 800px", duration: @boom@ - @drop@ + 0.3, ease: "none" }, @drop@ - 0.05);
+        gsap.utils.toArray(".ic").forEach(function (c, i) { tl.fromTo(c, { y: 0, rotation: 0 }, { y: -1500 - (i % 3) * 300, rotation: (i % 2 ? 160 : -160), duration: @boom@ - @drop@ + 0.3, ease: "none" }, @drop@ - 0.05); });
+        // « Lyrics, filters, pace »: the colours of the street run through every filter
+        tl.fromTo(BG, { filter: "hue-rotate(0deg) saturate(1.3)" }, { filter: "hue-rotate(360deg) saturate(1.3)", duration: @too@ - @lyrics@, ease: "none", immediateRender: false }, @lyrics@);
+        // « Too lazy to post every day? … for the month »: days and nights fly by
+        FX("#fxSun", @too@, @now@);
+        tl.fromTo("#wheel", { rotation: -60 }, { rotation: 1020, duration: @now@ - @too@, ease: "none" }, @too@);
+        tl.fromTo("#tint", { opacity: 0.9 }, { opacity: 0, duration: (@now@ - @too@) / 6, ease: IO, yoyo: true, repeat: 5 }, @too@);
+        // « Stalak dot app »: rays behind the logo
+        tl.to("#fxRays", { opacity: 0.55, duration: 0.25 }, @stalak2@); S("#fxRays", { opacity: 0 }, {{D}} - 0.1);
+        tl.fromTo("#rays", { rotation: 0 }, { rotation: 70, duration: {{D}} - @stalak2@, ease: "none" }, @stalak2@);
+        S(BG, { filter: "none" }, {{D}} - 0.1); S("#street > img.bg", { scaleX: 1 }, {{D}} - 0.1);
         var E = {{D}} - 0.1;
         S("#logo, #plate", { opacity: 0 }, E);
         S("#dim", { backgroundColor: "rgba(3,12,45,0)" }, E); S("#street", { scale: 1, x: 0, y: 0 }, E); S("#sky", { scale: 1 }, E); S(".tag", { y: 0 }, E);
