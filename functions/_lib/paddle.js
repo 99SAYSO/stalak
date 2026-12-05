@@ -133,6 +133,12 @@ async function applyTransaction(env, data) {
        ON CONFLICT(id) DO UPDATE SET user_id = COALESCE(?2, user_id), total = ?7, tax = ?8, earnings = COALESCE(?9, earnings), source = COALESCE(source, ?13)${withDiscount ? ', discount_id = COALESCE(discount_id, ?14)' : ''}`
     ).bind(...vals.concat(withDiscount ? [discountId] : [])).run();
     try { await write(true); } catch (e) { if (!/no column named discount_id|has no column/i.test(String(e && e.message))) throw e; await write(false); }
+    // 5/12 (« Mes versements »): what comes back to the owner in the currency of his Paddle balance (payout_totals: after tax and
+    // Paddle's fee, converted by Paddle), once migration 0032 is there
+    const pt = (data.details && data.details.payout_totals) || null;
+    if (pt && cents(pt.earnings) != null && /^[A-Z]{3}$/.test(String(pt.currency_code || ''))) {
+      await env.DB.prepare('UPDATE payments SET payout_earnings = ?2, payout_currency = ?3 WHERE id = ?1').bind(data.id, cents(pt.earnings), pt.currency_code).run().catch(() => {});
+    }
     if (discountId && total > 0) await partnerAfterPayment(env, userId, discountId, data.custom_data && data.custom_data.partner, ms(data.billed_at) || Date.now());
     // the last step of the funnel (dashboard): a first payment (not a renewal)
     if (!known && String(data.origin || '') !== 'subscription_recurring') await bump(env, 'paid_first');
@@ -164,6 +170,11 @@ async function applyAdjustment(env, data, occurredAt) {
   ).bind(data.id, data.transaction_id || null, String(data.action || ''), String(data.status || ''),
     String(t.currency_code || data.currency_code || 'EUR').toUpperCase().slice(0, 3), cents(t.total) || 0, occurredAt,
     ms(data.created_at) || occurredAt, payEnv(env)).run();
+  // 5/12: what the refund takes back from the owner's balance (payout_totals.earnings), when migration 0032 is there
+  const pt = data.payout_totals || null;
+  if (pt && cents(pt.earnings) != null && /^[A-Z]{3}$/.test(String(pt.currency_code || ''))) {
+    await env.DB.prepare('UPDATE refunds SET payout_earnings = ?2, payout_currency = ?3 WHERE id = ?1').bind(data.id, Math.abs(cents(pt.earnings)), pt.currency_code).run().catch(() => {});
+  }
   const stop = await refundStopsSubscription(env, data, occurredAt);
   return { applied: true, ...stop };
 }
