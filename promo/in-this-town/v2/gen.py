@@ -99,12 +99,12 @@ fx += '<div id="fxSpot"><div id="cone"></div></div>'
 fx += '<div id="fxGrid"><div id="floor"></div>' + ''.join('<div class="ic" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx"></div>' % (random.randint(0, 1000), random.randint(1700, 2900), s, s) for s in [random.choice([60, 90, 130]) for _ in range(12)]) + '</div>'
 fx += '<div id="fxSun"><div id="tint"></div><div id="wheel"><div id="sun"></div><div id="moon"></div></div></div>'
 fx += '<div id="fxRays"><div id="rays"></div></div>'
-C = dict(every=wt('EVERY'), exc=wt('EXCEPT'), friday=wt('FRIDAY'), dont=wt('NOT'), watch=wt('WATCH'), paid=m('M2'), mix=wt('MIX'), master=wt('MASTER'), cover=wt('COVER'), video=wt('VIDEO', 1, 10.4), caps=wt('CAPS'),
+C = dict(every=wt('EVERY'), exc=wt('EXCEPT'), friday=wt('FRIDAY'), dont=wt('NOT'), watch=wt('WATCH'), paid=m('M2'), mix=wt('MIX'), master=wt('MASTER'), cover=wt('COVER'), video=wt('VIDEO', 1, 10.2), caps=wt('CAPS'),
          v300=wt('300'), views=wt('VIEWS'), its=m('M3'), song2=wt('SONG', 1, 13), tiktok=wt('TIKTOK'), end=wt('END'), strong=wt('STRONG'), one=wt('ONE', 1, 17), swipe=wt('SWIPE'), you4=m('M4'), card=wt('CARD'),
          drop=m('M5'), pick=wt('PICK'), film=wt('FILM'), boom=TC, lyrics=wt('LYRICS'), filters=wt('FILTERS'), pace=wt('PACE'), done=wt('DONE'), too=m('M6'), get=wt('GET'), n30=wt('30'), now=wt('NOW'), hand=wt('HAND'),
          stalak2=m('MS'), app=wt('APP'), thats=m('M7'))
 C['if'] = wt('IF'); C['and'] = wt('AND', 1, 10)
-CUTS = [4.0, C['dont'], C['paid'], C['video'], C['its'], C['tiktok'], C['one'], C['you4'], C['drop'], CE, C['too'], C['get'], C['now'], C['stalak2'], C['thats']]
+CUTS = [4.0, C['friday'], C['dont'], C['watch'], C['paid'], C['cover'], C['video'], C['its'], C['tiktok'], C['strong'], C['one'], C['you4'], C['drop'], C['film'], CE, C['done'], C['too'], C['get'], C['now'], C['stalak2'], C['thats']]
 HUES = [(4.0, 0, 1, 1), (C['dont'], -20, 1.2, 1), (C['paid'], 35, 1.1, -1), (C['its'], -45, 1.2, 1), (C['tiktok'], 20, 1, -1), (C['swipe'] + 0.02, 60, 1.25, -1), (C['drop'], 0, 1, 1), (CE, 0, 1.3, -1), (C['too'], 0, 1, 1), (C['now'], 40, 1.2, -1), (C['stalak2'], 0, 1.1, 1)]
 BEATS = [TC + (0.10 + n * 60 / 116.0 - 15.089) for n in range(200)]; BEATS = [b for b in BEATS if TC + 0.7 < b < CE - 0.35]
 h = open('template.tpl', encoding='utf-8').read()

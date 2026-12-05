@@ -11,45 +11,61 @@ def load(f, ss=None, t=None, af=None, ch=2):
     a = np.frombuffer(subprocess.run(c, capture_output=True).stdout, np.float32)
     return a.reshape(-1, ch).copy()
 V = '/home/claude/town/voix/'
-M = json.load(open(V + 'mascotte.json')); OLD = json.load(open('../hf/timing.json'))
+M = json.load(open(V + 'mascotte.json')); OLD = json.load(open('../hf/timing.json')); HEY = json.load(open(V + 'hey.json'))
 TXT = [w[2] for w in OLD['words']]
-LINES = [('M1', 0, 4.10), ('M2', 4.50, 9.34), ('M3', 9.72, 16.55), ('M4', 16.95, 18.64), ('M5', 19.20, 24.82), ('M5b', 24.90, 27.25), ('M6', 27.62, 32.61), ('M7', 33.05, 34.72)]
-GAP = 0.28; CLEAR = 2.9
-t = 4.10; place = {}; spans = {'N': [0.1, 3.631]}
-chunks = [('N', V + 'raw-Puck.wav', None, None, 1.0, 0.10)]
-HEY = json.load(open(V + 'hey.json')); AT1 = 1.04
-for name, a, b in LINES:
-    if name == 'M1':   # v3: a shouted "HEY!" breaks the calm intro, then the first line, exaggerated (new take)
-        chunks.append(('MH', V + 'hey.wav', 0, 1.0, 1.0, 4.0)); spans['MH'] = [4.0, 4.9]
-        t = 4.95; d = (7.2 - 1.84) / AT1
-        chunks.append(('M1', V + 'hey.wav', 1.84, 7.2 - 1.84, AT1, t)); place['M1'] = (t, 1.84); spans['M1'] = [t, t + d]; t += d + GAP
-        continue
-    if name == 'M7':   # the app's name, said by the same voice (taken from the demo's recording, no new credit)
-        chunks.append(('MS', '/home/claude/demo-video/voix/voix-v5.wav', 20.74, 1.22, 1.0, t)); place['MS'] = t; spans['MS'] = [t, t + 1.22]; t += 1.22 + GAP
-    d = (b - a) / AT
-    chunks.append((name, V + 'mascotte.wav', a, b - a, AT, t)); place[name] = (t, a); spans[name] = [t, t + d]
-    t += d + GAP
+T1 = ['IF', 'YOUR', 'SONG', 'DROPS', 'FRIDAY,', 'DO', 'NOT', 'POST', 'ANYTHING', 'BEFORE', 'YOU', 'WATCH', 'THIS', 'VIDEO!']
+GAP = 0.10; CLEAR = 2.7; AT1 = 1.04; KEEP = 0.11
+def tighten(x):
+    """v5: shorten the pauses inside a line (silences > 0.2 s become 0.11 s). Returns the audio and a time map."""
+    m = np.abs(x[:, 0]); fr = int(0.005 * SR); n = len(m) // fr
+    e = np.array([m[i * fr:(i + 1) * fr].max() for i in range(n)]); sil = e < 0.035
+    cuts = []; i = 0
+    while i < n:
+        if sil[i]:
+            j = i
+            while j < n and sil[j]: j += 1
+            d = (j - i) * 0.005; lead = (i == 0) or (j == n)
+            keep = 0.02 if lead else KEEP
+            if d > (0.04 if lead else 0.2):
+                c0 = i * 0.005 + keep / 2; c1 = j * 0.005 - keep / 2; cuts.append((c0, c1))
+            i = j
+        else: i += 1
+    out = []; p = 0.0
+    for c0, c1 in cuts: out.append(x[int(p * SR):int(c0 * SR)]); p = c1
+    out.append(x[int(p * SR):]); y = np.concatenate(out)
+    def tm(t): return t - sum(min(t, c1) - c0 for c0, c1 in cuts if t > c0)
+    return y, tm
+SRC = {'M2': (4.50, 9.34), 'M3': (9.72, 16.55), 'M4': (16.95, 18.64), 'M5': (19.20, 24.82), 'M5b': (24.90, 27.25), 'M6': (27.62, 32.61), 'M7': (33.05, 34.72)}
+PLAN = [('N', V + 'raw-Puck.wav', None, None, 1.0, False), ('MH', V + 'hey.wav', 0, 1.0, 1.0, False), ('M1', V + 'hey.wav', 1.84, 5.36, AT1, True)]
+for k in ('M2', 'M3', 'M4', 'M5', 'M5b', 'M6'): PLAN.append((k, V + 'mascotte.wav', SRC[k][0], SRC[k][1] - SRC[k][0], AT, True))
+PLAN += [('MS', '/home/claude/demo-video/voix/voix-v5.wav', 20.74, 1.22, 1.0, True), ('M7', V + 'mascotte.wav', SRC['M7'][0], SRC['M7'][1] - SRC['M7'][0], AT, True)]
+t = 0.10; spans = {}; place = {}; parts = []
+for name, f, ss, dur, at, tg in PLAN:
+    x = load(f, ss, dur, 'atempo=%.3f' % at if at != 1 else None, 1)
+    tm = lambda v: v
+    if tg: x, tm = tighten(x)
+    x = x * {'MS': 0.95, 'MH': 1.5, 'M1': 1.1}.get(name, 1.0)
+    n = len(x); f_ = min(int(0.012 * SR), n // 4); x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
+    if name == 'MH': t = 4.0
+    if name == 'M1': t = 4.92
+    parts.append((t, x)); place[name] = (t, ss or 0, at, tm); spans[name] = [t, t + n / SR]
+    t += n / SR + GAP
+    if name == 'N': spans['N'] = [0.1, 3.631]
     if name == 'M5': t += CLEAR
 D = round(t - GAP + 0.25, 2)
 vo = np.zeros((int(D * SR) + SR, 1), np.float32)
-for name, f, ss, dur, at, at_t in chunks:
-    x = load(f, ss, dur, 'atempo=%.3f' % at if at != 1 else None, 1)
-    if name == 'MS': x *= 0.95
-    if name == 'MH': x *= 1.5
-    if name == 'M1': x *= 1.1
-    n = len(x); f_ = min(int(0.012 * SR), n // 4); x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
-    i = int(at_t * SR); vo[i:i + n] += x
+for at_t, x in parts:
+    i = int(at_t * SR); vo[i:i + len(x)] += x
 vo = vo[:int(D * SR)]
-# words
-W = [w for w in OLD['words'] if w[0] == 'N']
-W.append(['MH', 4.0, 'HEY!'])
-T1 = ['IF', 'YOUR', 'SONG', 'DROPS', 'FRIDAY,', 'DO', 'NOT', 'POST', 'ANYTHING', 'BEFORE', 'YOU', 'WATCH', 'THIS', 'VIDEO!']
-for (s, e, w), tx in zip(HEY[1:], T1): W.append(['M1', round(place['M1'][0] + max(0, s - 1.84) / AT1, 3), tx])
+def wtime(ln, s):
+    t0, a, at, tm = place[ln]; return round(t0 + tm(max(0, s - a) / at), 3)
+W = [w for w in OLD['words'] if w[0] == 'N']; W.append(['MH', 4.0, 'HEY!'])
+for (s, e, w), tx in zip(HEY[1:], T1): W.append(['M1', wtime('M1', s), tx])
 k = 20
 for (s, e, w) in M[12:]:
-    ln = [n for n, a, b in LINES if a - 0.15 <= s < b][-1]
-    t0, a = place[ln]; W.append([ln, round(t0 + max(0, s - a) / AT, 3), TXT[k]]); k += 1
-ms = place['MS']; W += [['MS', round(ms + 0.02, 3), 'STALAK'], ['MS', round(ms + 0.58, 3), '.APP']]
+    ln = [n for n, (a, b) in SRC.items() if a - 0.15 <= s < b][-1]
+    W.append([ln, wtime(ln, s), TXT[k]]); k += 1
+ms = place['MS'][0]; W += [['MS', round(ms + 0.02, 3), 'STALAK'], ['MS', round(spans['MS'][0] + (spans['MS'][1] - spans['MS'][0]) * 0.48, 3), '.APP']]
 W.sort(key=lambda w: w[1])
 # mouth flips (mascot only)
 m = vo[:, 0]; step = SR // 30; r = np.array([np.sqrt(np.mean(m[i:i + step] ** 2)) for i in range(0, len(m) - step, step)])

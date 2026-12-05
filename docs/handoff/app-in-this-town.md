@@ -19,3 +19,7 @@ Mêmes sources (`promo/in-this-town/v2/`), 42,6 s. Deux ajouts demandés par le 
 ## Version 4 (5/12, 6 h 30)
 
 Mêmes sources (`promo/in-this-town/v2/`), 42,6 s. Demande du propriétaire : le décor doit changer pendant que la mascotte parle. Ajout d'une couche `#fx` d'événements de fond (un par phrase) et de changements de teinte / miroir de la rue à chaque coupe. Voix et 3D inchangées, aucun crédit. Fiche Studio au tour 4. Rien à intégrer dans l'app.
+
+## Version 5 (5/12, 7 h 10)
+
+Mêmes sources (`promo/in-this-town/v2/`), 39 s. Demandes du propriétaire : un seul objet 3D qui se transforme (fonction `flip()` du gabarit), lumière d'ambiance (`#amb`, `#mglow`), un angle de vue par plan (`ANG`, `PO`), pauses de la voix raccourcies (`tighten()` dans `build_audio.py`). Aucun crédit. Fiche Studio au tour 5. Rien à intégrer dans l'app.

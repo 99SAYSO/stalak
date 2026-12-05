@@ -45,6 +45,14 @@
       #sun { top: -1150px; background: #ffd23f; box-shadow: 0 0 120px 40px rgba(255,210,63,.7); } #moon { top: 1150px; background: #e8f4ff; box-shadow: 0 0 100px 30px rgba(200,230,255,.6); }
       #tint { position: absolute; inset: 0; background: linear-gradient(rgba(255,190,90,.75), rgba(255,120,80,.35)); }
       #rays { position: absolute; left: -960px; top: -1100px; width: 3000px; height: 3000px; background: repeating-conic-gradient(from 0deg, rgba(111,224,255,.5) 0 9deg, rgba(111,224,255,0) 9deg 18deg); border-radius: 50%; }
+      /* ---------- ambient light ---------- */
+      #amb { opacity: 0; mix-blend-mode: screen; }
+      #amb i { position: absolute; border-radius: 50%; filter: blur(70px); }
+      #am1 { left: -420px; top: -100px; width: 1100px; height: 1100px; background: radial-gradient(circle, rgba(70,215,255,.75), rgba(70,215,255,0) 65%); }
+      #am2 { left: 380px; top: 900px; width: 1200px; height: 1200px; background: radial-gradient(circle, rgba(255,70,200,.6), rgba(255,70,200,0) 65%); }
+      #am3 { left: 500px; top: -300px; width: 900px; height: 900px; background: radial-gradient(circle, rgba(255,215,90,.5), rgba(255,215,90,0) 65%); }
+      #shafts { position: absolute; left: -400px; top: -500px; width: 1900px; height: 2200px; background: repeating-linear-gradient(100deg, rgba(190,235,255,0) 0 110px, rgba(190,235,255,.22) 150px 190px, rgba(190,235,255,0) 240px 330px); -webkit-mask-image: linear-gradient(#000, transparent 75%); mask-image: linear-gradient(#000, transparent 75%); transform-origin: 50% 0; }
+      #mglow { position: absolute; left: -200px; top: -180px; width: 1000px; height: 1000px; border-radius: 50%; background: radial-gradient(circle, rgba(150,235,255,.8), rgba(90,200,255,.3) 40%, rgba(90,200,255,0) 66%); opacity: 0; }
       /* ---------- 3D stage above the mascot ---------- */
       #p3 { perspective: 1500px; perspective-origin: 540px 500px; }
       .o3 { position: absolute; width: 0; height: 0; transform-style: preserve-3d; }
@@ -112,6 +120,7 @@
         <div class="tkc" id="tc3" style="left:445px; top:240px"><img src="assets/layers/heros.png" alt=""></div>
         <img id="hero" src="assets/layers/heros.png" alt="">
       </div>
+      <div class="L" id="amb"><i id="am1"></i><i id="am2"></i><i id="am3"></i><div id="shafts"></div></div>
       <div class="L" id="fx">{{FX}}</div>
       <div class="L" id="p3">{{P3}}</div>
       <div class="L" id="appS"><div id="ph-k"><div class="phone" id="ph"><div class="body"></div><div class="bez"></div>
@@ -126,7 +135,7 @@
       </div>
       <div class="L" id="fanS"><div id="fan">{{FAN}}</div><div id="b30">30</div></div>
       <div class="snow" id="snowN">{{SNOWN}}</div>
-      <div id="masc"><div id="masc-in">{{POSES}}</div></div>
+      <div id="masc"><div id="mglow"></div><div id="masc-in">{{POSES}}</div></div>
       {{WORDS}}
       <div class="L" id="flash"></div>
     </div>
@@ -137,6 +146,12 @@
         // 3D objects: shown/hidden with opacity sets only (a fade would flatten the 3D), they enter and leave by moving
         var inn = function (s, t, from, to, d, e) { S(s, { opacity: 1 }, t); tl.fromTo(s, from, Object.assign({ x: 0, y: 0, z: 0, scale: 1, rotationX: 0, rotationY: 0, rotationZ: 0, duration: d || 0.45, ease: e || SNAP }, to || {}), t); };
         var out = function (s, t, v) { tl.to(s, Object.assign({ scale: 0.01, duration: 0.18, ease: "power2.in" }, v || {}), t); S(s, { opacity: 0 }, t + 0.18); };
+        // one object that turns into the next: A is squeezed edge-on, B opens from the same edge, at the same place
+        var flip = function (a, b, t, to, av) {
+          tl.to(a, Object.assign({ x: 0, y: 0, scaleX: 0.02, scaleY: 0.82, duration: 0.16, ease: "power2.in" }, av || {}), t - 0.16); S(a, { opacity: 0 }, t);
+          S(b, { opacity: 1 }, t);
+          tl.fromTo(b, { scaleX: 0.02, scaleY: 0.82, x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0 }, Object.assign({ scaleX: 1, scaleY: 1, duration: 0.36, ease: "back.out(2)" }, to || {}), t);
+        };
         var sway = function (s, t, d, a, b) { tl.fromTo(s, { rotationY: a }, { rotationY: b, duration: d, ease: IO, immediateRender: false }, t); };
         tl.fromTo("#snowF", { y: -150 }, { y: 150, duration: {{D}}, ease: "none" }, 0);
         tl.fromTo("#snowN", { y: -300, x: 0 }, { y: 300, x: -40, duration: {{D}}, ease: "none" }, 0);
@@ -158,12 +173,25 @@
         tl.to("#tc1, #tc2, #tc3", { scale: 1.08, duration: 0.3, ease: IO, yoyo: true, repeat: 1 }, @exc@ + 0.6);
         // ---- 4.0: the mascot takes over; the city stays behind, dimmed, the camera keeps moving and cuts
         tl.fromTo("#flash", { opacity: 0.85 }, { opacity: 0, duration: 0.22, immediateRender: false }, 4.0); tl.fromTo("#sky", { scale: 1.45 }, { scale: 1.16, duration: 0.5, ease: OUT, immediateRender: false }, 4.0); S("#heroS", { opacity: 0 }, 4.0); S("#raps", { opacity: 1 }, 4.0);
-        tl.to("#dim", { backgroundColor: "rgba(3,12,45,.58)", duration: 0.2 }, 4.0);
+        tl.to("#dim", { backgroundColor: "rgba(3,12,45,.4)", duration: 0.2 }, 4.0);
         var CAM = [[1.25, 0, 0, 1.45, -80, 0], [1.9, 300, -160, 2.1, 220, -160], [1.3, -120, 0, 1.5, -40, 0], [2.1, -300, -200, 2.3, -380, -200], [1.2, 0, 0, 1.4, 60, 0], [1.8, 260, -120, 2.0, 180, -120], [1.4, -100, 0, 1.6, -180, 0]];
         var CT = [{{CUTS}}];
+        // a different angle on each shot: low angle, dutch tilt, from the side; the 3D objects are seen from another point too
+        var ANG = [[0, 0, 0], [-5, 0, 0], [0, -16, 0], [4, 0, 20], [0, 12, 0], [-4, 0, -20], [6, -10, 0], [0, 0, 14]];
+        var PO = ["540px 500px", "140px 300px", "940px 320px", "540px 980px", "260px 820px", "820px 760px"];
+        S("#street", { transformPerspective: 1500 }, 0);
+        S("#amb", { opacity: 1 }, 4.0); S("#mglow", { opacity: 1 }, 4.0); S("#amb, #mglow", { opacity: 0 }, {{D}} - 0.1);
+        tl.fromTo("#am1", { x: 0, y: 0 }, { x: 420, y: 500, duration: 5.5, ease: IO, yoyo: true, repeat: 6 }, 4.0);
+        tl.fromTo("#am2", { x: 0, y: 0 }, { x: -520, y: -420, duration: 4.3, ease: IO, yoyo: true, repeat: 8 }, 4.0);
+        tl.fromTo("#am3", { x: 0, scale: 1 }, { x: -380, scale: 1.3, duration: 3.6, ease: IO, yoyo: true, repeat: 10 }, 4.0);
+        tl.fromTo("#shafts", { rotation: -7 }, { rotation: 7, duration: 6, ease: IO, yoyo: true, repeat: 6 }, 4.0);
+        tl.fromTo("#mglow", { scale: 0.92 }, { scale: 1.1, duration: 0.2586, ease: IO, yoyo: true, repeat: Math.floor(({{D}} - 4.2) / 0.2586) }, 4.02);
         CT.forEach(function (t, i) {
           var c = CAM[i % CAM.length], d = (CT[i + 1] || {{D}} - 0.1) - t;
           tl.fromTo("#street", { scale: c[0], x: c[1], y: c[2] }, { scale: c[3], x: c[4], y: c[5], duration: d, ease: "none", immediateRender: false }, t);
+          var a = ANG[i % ANG.length], k = (a[0] || a[1] || a[2]) ? 1.22 : 1;
+          S("#street", { rotation: a[0], rotationX: a[1], rotationY: a[2] }, t); S("#sky", { rotation: a[0] * 0.6 }, t); S("#p3", { perspectiveOrigin: PO[i % PO.length] }, t);
+          if (k > 1) tl.fromTo("#street", { scale: c[0] * k }, { scale: c[3] * k, duration: d, ease: "none", immediateRender: false }, t);
           if (i) cut(t);
         });
         // ---- « If your song drops Friday, don't post anything before you watch this. »
@@ -173,16 +201,18 @@
         inn("#slab", @dont@ - 0.2, { x: 700, rotationY: -80 }, { rotationY: -24 }, 0.4);
         inn("#xs", @dont@ + 0.02, { scale: 1.9, z: 150, rotationZ: -40 }, { rotationZ: -10 }, 0.22, "power3.in");
         tl.to("#slab", { rotationY: -10, duration: 1.1, ease: IO }, @dont@ + 0.3);
-        out("#cal", @watch@ - 0.2); out("#slab", @watch@ - 0.2); out("#xs", @watch@ - 0.2);
-        inn("#play", @watch@ - 0.1, { scale: 0.2, rotationY: -400 }, { rotationY: 20 }, 0.6, OUT);
+        out("#slab", @watch@ - 0.32, { x: -470 }); out("#xs", @watch@ - 0.32, { x: -470 });
+        flip("#cal", "#play", @watch@ - 0.05, { rotationY: 20 });
         tl.to("#play", { rotationY: -20, duration: 0.5, ease: IO }, @watch@ + 0.5);
-        out("#play", @paid@ - 0.22);
+        tl.to("#play", { y: 190, scaleX: 0.02, scaleY: 0.5, duration: 0.16, ease: "power2.in" }, @mix@ - 0.2); S("#play", { opacity: 0 }, @mix@ - 0.04);
         // ---- « You paid for the mix, the master, the cover… and your video caps at 300 views. »
-        S("#tow", { opacity: 1 }, @paid@); sway("#tow", @paid@, 4.4, -28, 26);
+        S("#tow", { opacity: 1 }, @paid@); sway("#tow", @mix@ - 0.04, 3.6, -22, 26);
         tl.fromTo("#tow", { rotationX: -12 }, { rotationX: -6, duration: 3, ease: IO }, @paid@);
-        [["#b1", @mix@], ["#b2", @master@], ["#b3", @cover@]].forEach(function (b) {
-          S(b[0], { opacity: 1 }, b[1] - 0.26);
-          tl.fromTo(b[0], { y: -950, rotationZ: 14 }, { y: 0, rotationZ: 0, duration: 0.26, ease: "power2.in" }, b[1] - 0.26);
+        S("#b1", { opacity: 1 }, @mix@ - 0.04); tl.fromTo("#b1", { scaleX: 0.02, scaleY: 0.6 }, { scaleX: 1, scaleY: 1, duration: 0.34, ease: "back.out(2)" }, @mix@ - 0.04);
+        // each new block grows out of the one below
+        [["#b2", @master@], ["#b3", @cover@]].forEach(function (b) {
+          S(b[0], { opacity: 1 }, b[1] - 0.2);
+          tl.fromTo(b[0], { y: 162, scaleY: 0.3 }, { y: 0, scaleY: 1, duration: 0.3, ease: "back.out(1.8)" }, b[1] - 0.2);
           tl.fromTo("#tow", { scaleY: 0.9 }, { scaleY: 1, duration: 0.22, ease: OUT, immediateRender: false }, b[1]);
         });
         tl.to("#tow", { x: -262, scale: 0.52, duration: 0.3, ease: OUT }, @and@ - 0.05);
@@ -192,31 +222,31 @@
         tl.to("#od3", { y: -1120, duration: 0.95, ease: "power3.out" }, @caps@);
         tl.fromTo("#odo", { scale: 1.12 }, { scale: 1, duration: 0.25, ease: OUT, immediateRender: false }, @views@);
         tl.to("#odo", { rotationY: 12, duration: 1.2, ease: IO }, @v300@);
-        out("#tow", @its@ - 0.2, { scale: 0.01 }); out("#odo", @its@ - 0.2);
+        out("#tow", @its@ - 0.34, { scale: 0.01, x: 205 });
         // ---- « It's not your song. »
-        inn("#note", @its@, { y: -650, rotationY: -360 }, { rotationY: -18 }, 0.6, OUT);
+        flip("#odo", "#note", @its@, { rotationY: -18 }, { x: -205 });
         inn("#okb", @song2@, { scale: 1.8, z: 100 }, {}, 0.2, "power3.in");
         tl.to("#note", { rotationY: 18, duration: 0.8, ease: IO }, @song2@);
-        out("#note", @tiktok@ - 0.2); out("#okb", @tiktok@ - 0.2);
+        out("#okb", @tiktok@ - 0.3, { x: -150, y: -150 });
         // ---- « TikTok says people watching to the end is a strong signal. »
-        inn("#railg", @tiktok@, { y: -500, rotationX: 80 }, { rotationX: 16 }, 0.4);
+        flip("#note", "#railg", @tiktok@, { rotationX: 16 });
         sway("#railg", @tiktok@, 2.7, -20, 18);
         tl.fromTo("#fillw", { scaleX: 0.05 }, { scaleX: 1, duration: @end@ - @tiktok@ + 0.25, ease: "power1.inOut" }, @tiktok@ + 0.15);
         tl.fromTo("#fillw", { scaleY: 1.25 }, { scaleY: 1, duration: 0.25, ease: OUT, immediateRender: false }, @end@ + 0.4);
         inn("#sig", @strong@, { rotationX: 100, y: 60 }, { rotationX: 8 }, 0.35, "back.out(1.6)");
-        out("#railg", @one@ - 0.2); out("#sig", @one@ - 0.2);
+        out("#sig", @one@ - 0.3, { y: -220 });
         // ---- « One take that doesn't move? They swipe. »
-        inn("#still", @one@, { y: 500, rotationY: 60 }, { rotationY: 16 }, 0.4);
+        flip("#railg", "#still", @one@, { rotationY: 16 });
         tl.to("#still", { rotationY: -14, duration: 1.2, ease: IO }, @one@ + 0.35);
         inn("#thumb", @swipe@ - 0.3, { y: 320 }, {}, 0.22, OUT);
         tl.to("#still, #thumb", { y: -1250, rotationX: 55, duration: 0.32, ease: "power3.in" }, @swipe@); S("#still, #thumb", { opacity: 0 }, @swipe@ + 0.32);
         // ---- « You played one card. »
         inn("#onec", @you4@ + 0.1, { y: -750, rotationY: 540, rotationX: 50 }, { rotationY: -14, rotationZ: -4 }, 0.7, OUT);
         tl.to("#onec", { rotationY: 14, duration: 0.8, ease: IO }, @card@);
-        out("#onec", @drop@ - 0.22);
+        tl.to("#onec", { scaleX: 0.02, scaleY: 0.85, duration: 0.16, ease: "power2.in" }, @drop@ - 0.21); S("#onec", { opacity: 0 }, @drop@ - 0.05);
         // ---- « Drop your song on Stalak, pick the drop, film two takes… »
         S("#appS", { opacity: 1 }, @drop@ - 0.05); S("#s-song", { opacity: 1 }, 0);
-        tl.fromTo("#ph-k", { y: -1100, scale: 0.5, rotationY: -50, rotationX: 20 }, { y: 0, scale: 0.5, rotationY: -16, rotationX: 6, duration: 0.45, ease: SNAP }, @drop@ - 0.05);
+        tl.fromTo("#ph-k", { y: 0, scaleX: 0.01, scaleY: 0.42, rotationY: 0, rotationX: 0 }, { scaleX: 0.5, scaleY: 0.5, rotationY: -16, rotationX: 6, duration: 0.36, ease: "back.out(2)" }, @drop@ - 0.05);
         tl.to("#ph-k", { rotationY: 16, rotationX: 2, duration: 2.6, ease: IO }, @drop@ + 0.4);
         tl.fromTo("#s-tempo", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.2, ease: OUT }, @pick@);
         tl.fromTo("#s-takes", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.2, ease: OUT }, @film@);
@@ -235,33 +265,33 @@
         tl.to("#cardL", { x: -620, rotationY: 40, duration: 0.25, ease: "power2.in" }, CE - 0.25);
         tl.to("#cardR", { x: 620, rotationY: -40, duration: 0.25, ease: "power2.in" }, CE - 0.25);
         tl.to(".lab, .sub", { opacity: 0, duration: 0.15 }, CE - 0.25); S("#cmp", { opacity: 0 }, CE);
-        tl.to("#dim", { backgroundColor: "rgba(3,12,45,.58)", duration: 0.3 }, CE - 0.1);
+        tl.to("#dim", { backgroundColor: "rgba(3,12,45,.4)", duration: 0.3 }, CE - 0.1);
         // ---- « Lyrics, filters, pace, done in minutes. »
         [["#t1", @lyrics@], ["#t2", @filters@], ["#t3", @pace@]].forEach(function (b, i) {
           inn(b[0], b[1] - 0.08, { y: -600, rotationX: 200, rotationY: 30 }, { rotationY: (i - 1) * -14, rotationX: -8 }, 0.4);
           tl.to(b[0], { rotationX: -98, duration: 0.4, ease: "back.out(1.5)" }, @done@ + i * 0.09);
         });
-        out("#t1, #t2, #t3", @too@ - 0.2);
+        tl.to("#t1", { x: 285, duration: 0.14, ease: "power2.in" }, @too@ - 0.3); tl.to("#t3", { x: -285, duration: 0.14, ease: "power2.in" }, @too@ - 0.3); S("#t1, #t3", { opacity: 0 }, @too@ - 0.16);
         // ---- « Too lazy to post every day? Get 30 unique videos for the month. »
-        inn("#grid", @too@, { rotationX: 70, y: -300, scale: 0.7 }, { rotationX: 22 }, 0.45);
+        flip("#t2", "#grid", @too@, { rotationX: 22 });
         sway("#grid", @too@, 3.3, -16, 14);
-        tl.fromTo(".g", { z: 500, scale: 0.01 }, { z: 0, scale: 1, duration: 0.3, ease: OUT, stagger: { each: 0.018, from: "start" } }, @too@);
         tl.to(".g", { rotationY: 180, duration: 0.5, ease: "back.out(1.3)", stagger: { each: 0.03, grid: [5, 6], from: "start", axis: null } }, @get@);
         tl.fromTo("#b30", { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.25, ease: OUT }, @n30@);
         // ---- « Now you got a whole hand. »
-        tl.to("#grid", { scale: 0.01, y: 100, duration: 0.2, ease: "power2.in" }, @now@ - 0.22); S("#grid", { opacity: 0 }, @now@ - 0.02);
+        tl.to("#grid", { scaleX: 0.02, scaleY: 0.8, duration: 0.16, ease: "power2.in" }, @now@ - 0.21); S("#grid", { opacity: 0 }, @now@ - 0.05);
+        tl.fromTo("#fan", { scaleX: 0.02 }, { scaleX: 1, duration: 0.36, ease: "back.out(2)" }, @now@ - 0.05);
         tl.to("#b30", { opacity: 0, duration: 0.12 }, @now@ - 0.15);
         S("#fanS", { opacity: 1 }, @now@ - 0.05);
         tl.fromTo("#fan", { rotationX: 40 }, { rotationX: 14, duration: 0.6, ease: OUT }, @now@ - 0.05);
         tl.fromTo("#fan", { rotationY: -14 }, { rotationY: 12, duration: 1.4, ease: IO }, @now@ - 0.05);
         for (var i = 0; i < 9; i++) {
-          tl.fromTo("#f" + i, { opacity: 0, rotation: 0, y: 500 }, { opacity: 1, rotation: 0, y: 0, duration: 0.25, ease: OUT }, @now@ - 0.05 + i * 0.015);
+          S("#f" + i, { opacity: 1 }, @now@ - 0.05);
           tl.to("#f" + i, { rotation: (i - 4) * 11, duration: 0.5, ease: OUT }, @now@ + 0.2 + i * 0.02);
         }
         tl.fromTo(".fc", { scale: 1.07 }, { scale: 1, duration: 0.3, ease: OUT, immediateRender: false }, @hand@);
-        tl.to("#fanS", { opacity: 0, duration: 0.15 }, @stalak2@ - 0.2);
+        tl.to("#fan", { scaleX: 0.02, duration: 0.16, ease: "power2.in" }, @stalak2@ - 0.26); S("#fanS", { opacity: 0 }, @stalak2@ - 0.1);
         // ---- « Stalak dot app »: the logo and the address
-        inn("#logo", @stalak2@ - 0.1, { y: -700, rotationY: 720, scale: 0.6 }, { rotationY: -16 }, 0.7, OUT);
+        S("#logo", { opacity: 1 }, @stalak2@ - 0.1); tl.fromTo("#logo", { scaleX: 0.02, scaleY: 0.8, rotationY: 360 }, { scaleX: 1, scaleY: 1, rotationY: -16, duration: 0.6, ease: OUT }, @stalak2@ - 0.1);
         inn("#plate", @app@ - 0.12, { rotationX: 110, y: 80 }, { rotationX: 6 }, 0.4, "back.out(1.5)");
         tl.to("#logo", { rotationY: 16, duration: 1.4, ease: IO }, @stalak2@ + 0.7);
         tl.fromTo("#plate", { rotationY: -10 }, { rotationY: 10, duration: 2.2, ease: IO, immediateRender: false }, @app@ + 0.3);
@@ -319,7 +349,7 @@
         S(BG, { filter: "none" }, {{D}} - 0.1); S("#street > img.bg", { scaleX: 1 }, {{D}} - 0.1);
         var E = {{D}} - 0.1;
         S("#logo, #plate", { opacity: 0 }, E);
-        S("#dim", { backgroundColor: "rgba(3,12,45,0)" }, E); S("#street", { scale: 1, x: 0, y: 0 }, E); S("#sky", { scale: 1 }, E); S(".tag", { y: 0 }, E);
+        S("#dim", { backgroundColor: "rgba(3,12,45,0)" }, E); S("#street", { scale: 1, x: 0, y: 0, rotation: 0, rotationX: 0, rotationY: 0 }, E); S("#sky", { rotation: 0 }, E); S("#sky", { scale: 1 }, E); S(".tag", { y: 0 }, E);
         {{WORDJS}}
         {{MASCJS}}
         window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl;
