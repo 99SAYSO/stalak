@@ -6452,6 +6452,7 @@ function muxEdit(plan, k, total, audio, last){
 }
 /* renders several edits of the passage (one for a single video); onVideo(k, ArrayBuffer) receives each video as soon as it is
    ready. onProg(fraction, stage) */
+let MAX_PACK_STREAMS = 24;
 async function renderVideos(list, vcfg, acfg, onProg, onVideo){
   const T0 = performance.now(), total = Math.round((S.segEnd - S.segStart) * OUT_FPS);
   // free videos: the 3 s Stalak ending after the passage (all = frames of each video)
@@ -6465,6 +6466,9 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
   // or more. Until 4/12 most phone exports already went this way (the passage was the whole song, over 45 s: the safe way); the
   // guided journey's 15 s passage sent them to the stream per take. A pack (several videos from the same takes) keeps the streams.
   if (!why && PHONE_DEV && list.length === 1) why = 'téléphone, une vidéo : un décodeur et un encodeur à la fois';
+  // (6/12) a pack drawn from many takes (one encoder per take used and per video): past 24, the safe way from the start (the
+  // Mac of a Creator Plus subscriber refused new encoders around the fiftieth; one encoder per video never fails that way)
+  if (!why && list.length > 1 && plan.streams.length > MAX_PACK_STREAMS) why = plan.streams.length + ' flux pour le pack (plus de ' + MAX_PACK_STREAMS + ')';
   if (!why){
     // a few streams at a time: each has its own decoder and encoder, they work side by side.
     // (4/12, figures of the base) on iPhones every export with 4 takes or more failed (encoder error, crash, cancelled after the
@@ -6477,7 +6481,7 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
     const job = { total: all, outro0: total, done: 0, slow: 0, stop: false, yieldT: performance.now(), tm: { dec: 0, draw: 0, vf: 0, wait: 0 }, pass: 0, prog: () => onProg(0.92 * job.done / work, 'images') };
     setRes(1); job.t0 = performance.now();
     if (GL_EXPORT && !S.noGl){ try { job.gl = expGL(); } catch(e){ job.gl = null; diag('rendu WebGL impossible (' + (e && e.message || e) + '), dessin 2D'); } }
-    let audio = null, failed = null;
+    let audio = null, failed = null, fellBack = null;
     try {
       const aP = encodeAudio(acfg, total); aP.catch(() => {});
       let next = 0;
@@ -6501,13 +6505,17 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
         failed = null; job.stop = false; job.done = 0; job.noPass = true; if (job.gl){ job.gl.close(); job.gl = null; } job.running = 1; job.calm = false; job.solo = null;
         // (4/12) the encoders of the first try are let go first (Safari frees them a little later than close())
         plan.streams.forEach(s => { s.chunks = null; }); if (IOS_DEV) await sleep(400);
-        for (const s of plan.streams){ s.restarted = false; await encodeStream(s, plainCfg(vcfg), job); if (IOS_DEV) await sleep(120); }
+        // (6/12, pack of a Creator Plus subscriber on a Mac: « pack not working », 4 « encoder » failures that morning) a pack opens
+        // one encoder per take used and per video, about fifty for 5 videos: after a while the computer refuses to create one more,
+        // and this second go failed the same way. It now gives way to the safe way below (one encoder per video) instead of failing.
+        try { for (const s of plan.streams){ s.restarted = false; await encodeStream(s, plainCfg(vcfg), job); if (IOS_DEV) await sleep(120); } }
+        catch(e2){ if (S.cancel || (e2 && e2.message === 'annulé')) throw e2; fellBack = e2; }
       }
       if (failed) throw failed;
-      audio = acfg.rec ? await recWait(aP, p => onProg(0.92 + 0.07 * p, 'images')) : await aP;
+      if (!fellBack) audio = acfg.rec ? await recWait(aP, p => onProg(0.92 + 0.07 * p, 'images')) : await aP;
     } finally { setRes(PREV); if (job.gl) job.gl.close(); }
     const T1 = performance.now();
-    why = tilesCheck(plan, all);
+    why = fellBack ? 'rendu par prise en échec deux fois : ' + (fellBack && fellBack.message || fellBack) : tilesCheck(plan, all);
     if (!why){
       for (let k=0; k<list.length; k++){
         if (S.cancel) throw new Error('annulé');
