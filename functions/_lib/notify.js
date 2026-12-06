@@ -3,7 +3,8 @@
 //   - a new subscription: « 💸 Nouvel abonné Creator Plus » / « 14,99 $ / mois · États-Unis » (one per purchase, not one per
 //     Paddle event: subscription.created, .activated and transaction.completed all arrive for the same purchase);
 //   - a cancellation, quieter: « Abonnement Pro annulé » (once per subscription).
-// Never the customer's e-mail nor name. The channel name is a secret (NTFY_TOPIC, typed by the owner in Cloudflare):
+// 6/12, owner's request: each notice names the person (artist name, else display name, else e-mail) so he knows who
+// subscribes or cancels; it goes only to his own Telegram / ntfy channel. The channel name is a secret (NTFY_TOPIC, typed by the owner in Cloudflare):
 // empty = nothing sent. ntfy slow or down never blocks the webhook nor the account becoming Pro (3 s at most, errors swallowed,
 // sent after the answer when the runtime allows it).
 // docs.ntfy.sh/publish/#publish-as-json
@@ -61,6 +62,20 @@ export function priceText(item, interval) {
 const flag = (c) => (/^[A-Z]{2}$/.test(c || '') ? String.fromCodePoint(...[...c].map((x) => 0x1f1a5 + x.charCodeAt(0))) : '');
 export const countryText = (c) => (/^[A-Z]{2}$/.test(c || '') ? `${flag(c)} ${COUNTRY_NAMES_FR[c] || c}` : '');
 
+// « 👤 lilxyz » : who it is, for the owner (artist name, else display name, else e-mail). '' when unknown. Never throws.
+export async function whoText(env, userId) {
+  if (!userId) return '';
+  try {
+    const u = await env.DB.prepare(`SELECT u.email, u.display_name, a.artist_name FROM users u LEFT JOIN artist_profiles a ON a.user_id = u.id
+      WHERE u.id = ?1`).bind(userId).first();
+    if (!u) return '';
+    const name = String(u.artist_name || u.display_name || '').trim().slice(0, 40);
+    const mail = String(u.email || '').trim();
+    return '👤 ' + (name && mail ? `${name} (${mail})` : name || mail);
+  } catch { return ''; }
+}
+const withWho = (message, who) => [message, who].filter(Boolean).join('\n');
+
 // Once per key (a subscription id), even when Paddle sends several events at once or again: the key goes into
 // webhook_events (same table as Paddle's event ids, with a prefix), and only the request that wrote it sends.
 async function once(env, key) {
@@ -86,9 +101,10 @@ export async function trialNotice(env, sub, info, kind) {
   const test = info.test ? '[TEST] ' : '';
   const item = (sub.items || []).find((i) => i && i.status !== 'inactive') || (sub.items || [])[0];
   const price = priceText(item, info.interval) || (info.interval === 'year' ? 'annuel' : 'mensuel');
-  if (kind === 'started') return notifyOwner(env, { title: `${test}🎁 Essai Pro commencé`, message: `7 jours, puis ${price}`, tags: ['gift'], quiet: true });
-  if (kind === 'paid') return notifyOwner(env, { title: `${test}💸 Essai Pro devenu payant`, message: price, tags: ['moneybag'] });
-  return notifyOwner(env, { title: `${test}Essai Pro : 1er prélèvement raté`, message: 'Paddle réessaie ; Pro est coupé en attendant.', tags: ['warning'], quiet: true });
+  const who = await whoText(env, info.userId);
+  if (kind === 'started') return notifyOwner(env, { title: `${test}🎁 Essai Pro commencé`, message: withWho(`7 jours, puis ${price}`, who), tags: ['gift'], quiet: true });
+  if (kind === 'paid') return notifyOwner(env, { title: `${test}💸 Essai Pro devenu payant`, message: withWho(price, who), tags: ['moneybag'] });
+  return notifyOwner(env, { title: `${test}Essai Pro : 1er prélèvement raté`, message: withWho('Paddle réessaie ; Pro est coupé en attendant.', who), tags: ['warning'], quiet: true });
 }
 
 // Called by the Paddle webhook after a subscription was written. sub: the Paddle data; info: {plan, interval, isNew,
@@ -108,7 +124,7 @@ export async function subscriptionNotice(env, sub, info) {
     }
     const item = (sub.items || []).find((i) => i && i.status !== 'inactive') || (sub.items || [])[0];
     const price = priceText(item, info.interval) || (info.interval === 'year' ? 'annuel' : 'mensuel');
-    return notifyOwner(env, { title: `${test}💸 Nouvel abonné ${plan}`, message: [price, country].filter(Boolean).join(' · '), tags: ['moneybag'] });
+    return notifyOwner(env, { title: `${test}💸 Nouvel abonné ${plan}`, message: withWho([price, country].filter(Boolean).join(' · '), await whoText(env, info.userId)), tags: ['moneybag'] });
   }
   // cancelled: when the person stops it (end of the paid period planned) or it ends at once; once per subscription
   const sc = sub.scheduled_change;
@@ -117,7 +133,7 @@ export async function subscriptionNotice(env, sub, info) {
     const end = sc && sc.action === 'cancel' && sc.effective_at ? new Date(sc.effective_at) : null;
     const day = end && !Number.isNaN(end.getTime()) ? end.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }) : '';
     const trial = status === 'trialing' || info.trial === 'canceled';
-    return notifyOwner(env, { title: `${test}${trial ? 'Essai' : 'Abonnement'} ${plan} annulé`, message: day ? `Fin le ${day}${trial ? ', rien prélevé' : ''}.` : '', tags: ['wave'], quiet: true });
+    return notifyOwner(env, { title: `${test}${trial ? 'Essai' : 'Abonnement'} ${plan} annulé`, message: withWho(day ? `Fin le ${day}${trial ? ', rien prélevé' : ''}.` : '', await whoText(env, info.userId)), tags: ['wave'], quiet: true });
   }
   return null;
 }

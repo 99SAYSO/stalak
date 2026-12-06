@@ -272,8 +272,10 @@ export async function handleWebhook(request, env, ctx) {
         // the thank-you e-mail (thanks.js): same trigger, real payments only, once per person, sent ~3 hours later
         isNewPurchase(event.data, info) ? thanksAfterPurchase(env, { ...info, live: !info.test }) : null,
         // 23/11, free trial: its own notices; the thank-you e-mail once it is paid (a trial is not a purchase yet)
-        r.trial ? trialNotice(env, event.data, info, r.trial).catch(() => null) : null,
-        r.trial === 'paid' ? thanksAfterPurchase(env, { ...info, live: !info.test }) : null,
+        r.trial && r.trial !== 'paid' ? trialNotice(env, event.data, info, r.trial).catch(() => null) : null,
+        // 6/12: « paid » waits 15 s and is said only if it is still paid (Paddle's « past_due » comes a second after
+        // « active » when the card is refused): no false « devenu payant », no thank-you e-mail for nothing
+        r.trial === 'paid' ? trialPaidLater(env, event.data, info) : null,
         // 2/12: the welcome e-mail of a trial that really started (off until TRIAL_EMAILS = "1", real payments only)
         r.trial === 'started' ? trialWelcome(env, event.data.id) : null,
       ]);
@@ -292,6 +294,14 @@ export async function handleWebhook(request, env, ctx) {
     if (event.event_id) await env.DB.prepare('DELETE FROM webhook_events WHERE event_id = ?1').bind(event.event_id).run().catch(() => {});
     throw e;
   }
+}
+
+export const TRIAL_PAID_WAIT_MS = { ms: 15000 };
+async function trialPaidLater(env, data, info) {
+  await new Promise((ok) => setTimeout(ok, TRIAL_PAID_WAIT_MS.ms));
+  const s = await env.DB.prepare('SELECT trial_result FROM subscriptions WHERE id = ?1').bind(data.id).first().catch(() => null);
+  if (!s || s.trial_result !== 'paid') return null;
+  return Promise.all([trialNotice(env, data, info, 'paid').catch(() => null), thanksAfterPurchase(env, { ...info, live: !info.test })]);
 }
 
 // 25/11 (test payant): where the browser that paid came from the first time (src/account.js → customData.src, e.g.

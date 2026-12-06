@@ -102,6 +102,13 @@ const trialStartOf = (data) => {
   return ms(it && it.trial_dates.starts_at) || ms(data.started_at) || Date.now();
 };
 
+// a real payment (more than 0) of this subscription billed since the end of its trial (1 h of margin)
+export async function paidSinceTrialEnd(env, subId, trialEndsAt) {
+  const r = await env.DB.prepare('SELECT 1 AS x FROM payments WHERE subscription_id = ?1 AND total > 0 AND billed_at >= ?2 LIMIT 1')
+    .bind(subId, (Number(trialEndsAt) || 0) - 3600e3).first().catch(() => null);
+  return !!r;
+}
+
 // After each subscription.* webhook already written (paddle.js applySubscription): the life of a trial.
 export async function trialAfterWebhook(env, data, r, now = Date.now()) {
   if (!r || !r.applied || !data || !data.id) return null;
@@ -136,6 +143,10 @@ export async function trialAfterWebhook(env, data, r, now = Date.now()) {
   let result = null;
   if (status === 'active' && sub.trial_result !== 'paid') result = 'paid';
   else if (sub.trial_result == null && status === 'past_due') result = 'failed';
+  // 6/12: at the end of a trial Paddle says « active » first, then « past_due » a second later when the card is refused:
+  // « paid » was written too early (Pro kept without any payment, a false « devenu payant »). No payment since the end of the
+  // trial = the first payment failed.
+  else if (sub.trial_result === 'paid' && status === 'past_due' && !(await paidSinceTrialEnd(env, data.id, sub.trial_ends_at))) result = 'failed';
   else if (sub.trial_result == null && (status === 'canceled' || (status === 'trialing' && data.scheduled_change && data.scheduled_change.action === 'cancel'))) result = 'canceled';
   // cancel undone during the trial: the trial goes on
   else if (sub.trial_result === 'canceled' && status === 'trialing' && !data.scheduled_change) {

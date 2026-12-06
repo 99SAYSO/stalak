@@ -9,7 +9,8 @@ import { createD1 } from './fake-d1.mjs';
 import { createR2 } from './fake-r2.mjs';
 import { onRequest } from '../../functions/api/[[path]].js';
 import { hmacSha256Hex, sha256Hex, base64url } from '../../functions/_lib/crypto.js';
-import { verifySignature } from '../../functions/_lib/paddle.js';
+import { verifySignature, TRIAL_PAID_WAIT_MS } from '../../functions/_lib/paddle.js';
+TRIAL_PAID_WAIT_MS.ms = 0;   // the 15 s wait before « devenu payant » (6/12), none in tests
 import { FEATURES, LIMITS, planHas, entitlementsOf } from '../../functions/_lib/entitlements.js';
 import { verifyJwtSignature, decodeJwt } from '../../functions/_lib/jwt.js';
 import { resetJwksCache } from '../../functions/_lib/oauth.js';
@@ -745,6 +746,40 @@ test('23/11 free trial: paid after 7 days, or 1st payment failed (Pro stops unti
     assert.equal(r.data.trial, 'resumed');
     s = (await adminCall(env, 'GET', '/api/admin/stats?days=7', { token })).data.usage.funnel.trial;
     assert.deepEqual(s, { started: 3, canceled: 0, paid: 2, failed: 0, running: 1, paidRate: 100 });
+  } finally { extraFetch = null; }
+});
+
+test('6/12 end of trial: Paddle says « active » then « past_due » (card refused) → failed, no Pro, no « devenu payant »; paid → said, with who', async () => {
+  const sent = [];
+  const env = makeEnv({ ...ADMIN_ENV, AUTH_SECRET: TRIAL_SECRET, NTFY_TOPIC: 'stalak-test-topic' });
+  const calls = []; const fake = paddleFake(calls);
+  extraFetch = async (url, init) => { if (String(url).startsWith('https://ntfy.sh')) { sent.push(JSON.parse(init.body)); return new Response('{}'); } return fake(url, init); };
+  try {
+    const a = await login(env, 'trial61@example.com'), b = await login(env, 'trial62@example.com');
+    const ta = trialSub(a.user.id), tb = trialSub(b.user.id);
+    for (const t of [ta, tb]) await webhook(env, subEvent('subscription.created', t));
+    // a: activated, then past_due one second later, no payment → failed, Pro stops
+    // (as in production: « active » then « past_due » a second later, while « devenu payant » waits)
+    TRIAL_PAID_WAIT_MS.ms = 400;
+    const pa = webhook(env, subEvent('subscription.activated', { ...ta, status: 'active' }));
+    await new Promise((ok) => setTimeout(ok, 100));
+    let r = await webhook(env, subEvent('subscription.past_due', { ...ta, status: 'past_due' }));
+    assert.equal(r.data.trial, 'failed');
+    assert.equal((await pa).data.trial, 'paid');
+    TRIAL_PAID_WAIT_MS.ms = 0;
+    assert.equal((await me(env, a)).entitlements.plan, 'free');
+    // b: activated and really paid → still paid on a later past_due (a renewal that fails keeps the dunning access)
+    r = await webhook(env, subEvent('subscription.activated', { ...tb, status: 'active' }));
+    await env.DB.prepare("INSERT INTO payments (id, user_id, subscription_id, price_id, origin, currency, total, tax, earnings, billed_at, created_at, env) VALUES ('txn_t62', ?1, ?2, 'p', 'web', 'USD', 4999, 0, 4500, ?3, ?3, 'sandbox')")
+      .bind(b.user.id, tb.id, Date.now() + 30 * 864e5).run();
+    r = await webhook(env, subEvent('subscription.past_due', { ...tb, status: 'past_due' }));
+    assert.notEqual(r.data.trial, 'failed');
+    assert.equal((await me(env, b)).entitlements.plan, 'pro');
+    const titles = sent.map((x) => x.title);
+    assert.equal(titles.filter((x) => x.includes('devenu payant')).length, 1, JSON.stringify(titles));
+    const paid = sent.find((x) => x.title.includes('devenu payant'));
+    assert.ok(paid.message.includes('👤') && paid.message.includes('trial62@example.com'), paid.message);
+    assert.ok(titles.some((x) => x.includes('1er prélèvement raté')), JSON.stringify(titles));
   } finally { extraFetch = null; }
 });
 
@@ -3539,7 +3574,7 @@ test('dashboard: country (Cloudflare) and device at sign-up and on visits, never
 // ---- ntfy: a notification on the owner's phone for each new subscription and each cancellation (5/11) ----
 const ntfySent = (from) => outbound.slice(from).filter((o) => o.url === 'https://ntfy.sh');
 const settle = () => new Promise((res) => setTimeout(res, 30));   // the notification goes after the answer (waitUntil)
-test('ntfy: one notification per new subscription (plan, price, interval, country), one per cancellation, never e-mail nor name', async () => {
+test('ntfy: one notification per new subscription (plan, price, interval, country), one per cancellation; since 6/12 (owner request) who it is (name, e-mail), never ids', async () => {
   const env = makeEnv({ NTFY_TOPIC: 'stalak-owner-Xy7_secret' });
   const sent = [];
   extraFetch = async (url, init) => { if (url === 'https://ntfy.sh') { sent.push(JSON.parse(init.body)); return Response.json({ id: 'n1' }); } return null; };
@@ -3557,7 +3592,7 @@ test('ntfy: one notification per new subscription (plan, price, interval, countr
     assert.equal(sent.length, 1, 'one notification per purchase');
     assert.equal(sent[0].topic, 'stalak-owner-Xy7_secret');
     assert.equal(sent[0].title, '[TEST] 💸 Nouvel abonné Creator Plus');
-    assert.equal(sent[0].message, '14,99 $ / mois · 🇺🇸 États-Unis');
+    assert.equal(sent[0].message, '14,99 $ / mois · 🇺🇸 États-Unis\n👤 Jane Buyer (buyer.name@example.com)');
     assert.ok(sent[0].priority >= 4);
     // the person cancels (end of the paid period planned): one quiet notification, even if Paddle repeats it
     const end = new Date(Date.now() + 20 * 864e5).toISOString();
@@ -3572,7 +3607,7 @@ test('ntfy: one notification per new subscription (plan, price, interval, countr
     await webhook(prod, subEvent('subscription.created', sub(u2.user.id, { id: 'sub_n2', started_at: new Date().toISOString(),
       items: [{ status: 'active', quantity: 1, price: { id: 'pri_pro_y', product_id: 'pro_pro', unit_price: { amount: '4999', currency_code: 'USD' } } }] })));
     await settle();
-    assert.equal(sent[2].title, '💸 Nouvel abonné Pro'); assert.equal(sent[2].message, '49,99 $ / an');
+    assert.equal(sent[2].title, '💸 Nouvel abonné Pro'); assert.equal(sent[2].message, '49,99 $ / an\n👤 second@example.com');
     // a renewal of a subscription that existed before (started long ago): never « new »
     env.DB.raw.prepare("INSERT INTO subscriptions (id, user_id, status, price_id, last_event_at, updated_at, plan, env) VALUES ('sub_old', ?, 'active', 'pri_pro_m', 0, 0, 'pro', 'production')").run(u2.user.id);
     await webhook(prod, subEvent('subscription.updated', sub(u2.user.id, { id: 'sub_old', started_at: new Date(Date.now() - 60 * 864e5).toISOString(),
@@ -3580,7 +3615,7 @@ test('ntfy: one notification per new subscription (plan, price, interval, countr
     await settle();
     assert.equal(sent.length, 3, 'an older subscription is not announced as new');
     const all = JSON.stringify(sent);
-    assert.ok(!/buyer\.name|example\.com|Jane|Buyer|ctm_|sub_n/.test(all), 'never e-mail, name or ids');
+    assert.ok(!/ctm_|sub_n/.test(all), 'never ids');
   } finally { extraFetch = null; }
 });
 
@@ -3703,7 +3738,7 @@ test('Telegram: « Relier mon Telegram » keeps only the private chat that sent 
   } finally { extraFetch = null; }
 });
 
-test('Telegram: a message per new subscription and a silent one per cancellation; never e-mail nor name; ntfy too when set', async () => {
+test('Telegram: a message per new subscription and a silent one per cancellation; since 6/12 who it is (name, e-mail), never ids; ntfy too when set', async () => {
   const env = makeEnv({ TELEGRAM_BOT_TOKEN: TG_TOKEN, NTFY_TOPIC: 'stalak-owner' });
   env.DB.raw.prepare("INSERT INTO admin_state (key, value, updated_at) VALUES ('telegram_chat', '424242', 0)").run();
   const calls = [], nt = [];
@@ -3721,12 +3756,12 @@ test('Telegram: a message per new subscription and a silent one per cancellation
     await settle();
     assert.equal(calls.length, 1, 'one message per purchase'); assert.equal(nt.length, 1, 'ntfy too, when NTFY_TOPIC is set');
     assert.equal(calls[0].chat_id, '424242');
-    assert.equal(calls[0].text, '[TEST] 💸 Nouvel abonné Pro\n49,99 $ / an · 🇬🇧 Royaume-Uni');
+    assert.equal(calls[0].text, '[TEST] 💸 Nouvel abonné Pro\n49,99 $ / an · 🇬🇧 Royaume-Uni\n👤 Jane Doe (jane.doe@example.com)');
     assert.equal(calls[0].disable_notification, false);
     await webhook(env, subEvent('subscription.updated', { ...s1, scheduled_change: { action: 'cancel', effective_at: new Date(Date.now() + 200 * 864e5).toISOString() } }));
     await settle();
-    assert.equal(calls.length, 2); assert.match(calls[1].text, /^\[TEST\] Abonnement Pro annulé\nFin le /); assert.equal(calls[1].disable_notification, true, 'silent');
-    assert.ok(!/jane|doe|example\.com|sub_tg|ctm_/i.test(JSON.stringify(calls) + JSON.stringify(nt)), 'never e-mail, name or ids');
+    assert.equal(calls.length, 2); assert.match(calls[1].text, /^\[TEST\] Abonnement Pro annulé\nFin le .*\n👤 Jane Doe \(jane\.doe@example\.com\)$/); assert.equal(calls[1].disable_notification, true, 'silent');
+    assert.ok(!/sub_tg|ctm_|u_[0-9a-f]{8}/i.test(JSON.stringify(calls) + JSON.stringify(nt)), 'never ids');
   } finally { extraFetch = null; }
 });
 
