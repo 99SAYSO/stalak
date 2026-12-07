@@ -33,4 +33,4 @@ Ce statut est celui de Paddle, recopié à chaque message. Il est `past_due` par
 Paddle (mode Live) → **Subscriptions** → coller l'identifiant complet (`sub_01m8az5eddp2br3zms8nv38bma`, puis `sub_01m8m1strrhd840kfsp47brfby`, puis `sub_01m8jfqr0mk86sywfekk5xmqkv`) → onglet des transactions : il doit n'y avoir que la transaction de départ « Completed » et une transaction de renouvellement « Past due » (ou annulée), **aucune « Completed » après la fin de l'essai**.
 
 ## Tests
-`node tests/backend/run.mjs` → 173/173 (le test du 6/12 vérifie maintenant aussi « canceled » après « failed » ; nouveau test de la migration 0034 : passe à « failed » sans paiement, garde « paid » avec un paiement, Pro coupé, sans effet si relancée).
+`node tests/backend/run.mjs` → 172/172 (le test du 6/12 vérifie maintenant aussi « canceled » après « failed » ; nouveau test de la migration 0034 : passe à « failed » sans paiement, garde « paid » avec un paiement, Pro coupé, sans effet si relancée).
