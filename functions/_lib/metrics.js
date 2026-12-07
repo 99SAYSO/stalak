@@ -32,7 +32,13 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   // impossible, closed with no take at all, a take imported from the phone
   'take_cam_open', 'take_cam_denied', 'take_cam_none', 'take_import',
   // 3/12 (App, écran de montage): plein écran ouvert, prise changée depuis les vignettes (une fois par page côté app)
-  'edit_fullscreen', 'cut_take_pick'];
+  'edit_fullscreen', 'cut_take_pick',
+  // 7/12 (App, « Sprint conversion », docs/handoff/chef-sprint-conversion.md): the new screens. export_ask: « Export your snippet »
+  // shown before a free export, export_ask_free / export_ask_pro: the button chosen; recap_*: « How your free week works » before
+  // Paddle (opened, « Continue to payment », back); sync_done / preview_auto: the takes synced and the preview opened by itself;
+  // export_light_*: the lighter export offered after a memory failure, and made. Nothing about the person or the video.
+  'export_ask', 'export_ask_free', 'export_ask_pro', 'recap_open', 'recap_continue', 'recap_back',
+  'sync_done', 'preview_auto', 'export_light_offer', 'export_light_ok'];
 export const TAKE_STEPS = ['take_cam_open', 'take_cam_denied', 'take_cam_none', 'take_import'];
 // the A/B test of the phone's home screen (App draws a version per device and sends it as body.ab with home_* and step_*):
 // one counter per step and version, once per visit: ab:<step>:<a|b>. Nothing else is kept.

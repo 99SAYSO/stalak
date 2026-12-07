@@ -8914,6 +8914,10 @@ async function exportOne(again){
       sayNear(expNearAt(), mp.sMax ? 'exp.mem' : 'exp.mem0', { s: secs, smax: mp.sMax }); acctEvent('export_refused', { cat: 'memory' }); return; } } }
   S.lightNextWas = !!S.lightNext; S.lightNext = false; try { localStorage.removeItem('stalak:expLight'); } catch(e){}
   // (2/12) the badge drop of this export, drawn before the video is made (a free video carries it); its automatic second go keeps it
+  // (7/12, Sprint conversion, screen 8) a free export first shows « Export your snippet » (src/sprint.js): the free video, a real
+  // button, or Pro. Nothing is exported until the person chooses; « free » goes on exactly as before.
+  if (!again && wmOn() && SPRINT.exportAsk){ let c = null; exportGate = true; try { c = await SPRINT.exportAsk(); } catch(e){} finally { exportGate = false; }
+    if (c !== 'free' || !S.cuts.length || S.exporting) return; S.askedExp = true; }
   if (!again){ exportGate = true; try { await badgeRoll(); } finally { exportGate = false; } if (!S.cuts.length || S.exporting) return; }
   S.packN = 1; S.wm = wmOn(); S.wmB = wmMark(); beginExport(!!again); const TX = performance.now(); await fontsReady();
   if (again){ setT('#expRetry', 'exp.retry'); $('#expRetry').hidden = false; }
@@ -11597,8 +11601,14 @@ function plResume(){
   // (4/12) the free week asked before signing in stays a free week (the paywall's « Start my free week »), when the new account has it
   setTimeout(() => apRun(async () => { const trial = trialFor(w.plan, w.int) > 0; apSay('acct.paying'); diag('compte : paiement après connexion ' + w.plan + ' ' + w.int + (trial ? ' (essai)' : '')); await ACCT.checkout(w.plan, w.int, trial ? { trial: true } : undefined); apSay(null); }), 60);
 }
-function plBuy(plan, btn){
+function plBuy(plan, btn, recapOk){
   plan = plNorm(plan);
+  // (7/12, Sprint conversion, screen 13) a free trial: « How your free week works » (src/sprint.js) before the sign-in and Paddle;
+  // « Continue to payment » comes back here. The date and the amount shown are those of this offer (trialFor, plAmounts).
+  if (!recapOk && SPRINT.recap && !acctPaid() && !plCodeOn() && trialFor(plan, plInt) > 0){
+    const int = plInt; SPRINT.recap({ plan, int }).then(ok => { if (ok){ if (plInt !== int){ const ib = $('#plInt [data-int="' + int + '"]'); if (ib) ib.click(); } plBuy(plan, btn, true); } }, () => {});
+    return;
+  }
   if (!ACCT.state.user){ plWant(plan, plInt); apAfter = 'pro'; apGo('login', { mode: store.get('stalak:hadAcct') ? 'in' : 'up' }); return; }
   if (acctPaid()){
     // a subscriber: another plan on the same subscription. First tap: what it costs today (Paddle's preview) or when it
@@ -13251,6 +13261,15 @@ function mobInit(){
   m5(); try { MOB.addEventListener('change', m5); } catch(e){}
 }
 mobInit();
+
+/* ---- App & montage (7/12, « Sprint conversion », docs/handoff/chef-sprint-conversion.md): the new screens of the journey are in
+   src/sprint.js (stalak.app only, every width), loaded after the app. The app asks them through this object: exportAsk() before
+   a free export (resolves 'free', or null: nothing exported), recap({plan, int}) before the payment of a free trial (resolves
+   true to go on). Without the file (the claude.ai version, an older page) both are null and nothing changes. ---- */
+const SPRINT = window.StalakSprint = { exportAsk: null, recap: null,
+  ev: n => acctEvent(n, VISIT_ID ? { vid: VISIT_ID } : undefined),
+  plans: () => lockOpen('nowm'), busy: () => !!S.exporting, clip: () => isClip() };
+if (ACCT && window.STALAK_SC){ const e = document.createElement('script'); e.src = window.STALAK_SC; e.async = false; document.head.appendChild(e); }
 
 /* ---- Réseaux sociaux (21/11): what « Publier sur TikTok » and « Mes stats » (src/tiktok.js, stalak.app only) may read and
    open. Read-only: the exported file and its caption, the plan, the language; nothing here changes the edit. ---- */

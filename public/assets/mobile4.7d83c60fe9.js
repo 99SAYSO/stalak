@@ -26,6 +26,7 @@ fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', t1: 'Choisis ton s
   pwT: 'Fais décoller {ts}', pwTs: 'ton son', codeS: '−{p} % le 1er mois', codeT: '−{p} % sur ton 1er mois avec {c}, puis {m} par mois. Annulable à tout moment.', or: 'ou', nothing: 'Rien à payer aujourd’hui · Annulable en 1 geste', payY: '{y} par an. Annulable à tout moment.', payM: '{m} par mois. Annulable à tout moment.', best: 'Meilleur prix · -{p} %', year: 'Pro · à l’année', month: 'Pro · au mois', free: '{n} jours gratuits',
   perM: '{m}/mois', perY: '{y} par an', creator: 'Voir Creator Plus (packs, sauvegarde en ligne)', tryF: 'Essayer gratuitement', choose: 'Choisir Pro',
   most: 'Le plus choisi', nCr: 'Creator Plus', nPro: 'Pro', sCr: 'Packs de 10 vidéos · tout Pro', sPro: 'Sans logo · filtres · mode Clip', per12: '12 mois • {y}',
+  rcToday: 'Aujourd’hui', rcThenY: 'Le {d}, puis chaque année', rcThenM: 'Le {d}, puis chaque mois', rcNowY: 'Aujourd’hui, puis chaque année', rcNowM: 'Aujourd’hui, puis chaque mois', keep: 'Garder la version gratuite',
   week: 'Commencer ma semaine gratuite', tryN: 'Essayer {n} jours gratuits', getPro: 'Prendre Pro', getCr: 'Prendre Creator Plus',
   legalY: 'Puis {a}/an dès le {d}, sauf si tu annules. Annulable à tout moment.',
   legalM: 'Puis {a}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
@@ -41,6 +42,7 @@ en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: '
   pwT: 'Make {ts} take off', pwTs: 'your song', codeS: '−{p} % on the 1st month', codeT: '−{p} % on your 1st month with {c}, then {m} a month. Cancel anytime.', or: 'or', nothing: 'Nothing to pay today · Cancel in 1 tap', payY: '{y} a year. Cancel anytime.', payM: '{m} a month. Cancel anytime.', best: 'Best price · -{p}%', year: 'Pro · yearly', month: 'Pro · monthly', free: '{n} days free',
   perM: '{m}/mo', perY: '{y} a year', creator: 'See Creator Plus (packs, online saving)', tryF: 'Try it free', choose: 'Choose Pro',
   most: 'Most popular', nCr: 'Creator Plus', nPro: 'Pro', sCr: 'Packs of 10 videos · everything in Pro', sPro: 'No logo · all filters · Clip mode', per12: '12 mo • {y}',
+  rcToday: 'Today', rcThenY: '{d}, then every year', rcThenM: '{d}, then every month', rcNowY: 'Today, then every year', rcNowM: 'Today, then every month', keep: 'Keep the free version',
   week: 'Start my free week', tryN: 'Try {n} days free', getPro: 'Get Pro', getCr: 'Get Creator Plus',
   legalY: 'Then {a}/year from {d} unless you cancel. Cancel anytime.',
   legalM: 'Then {a}/month from {d} unless you cancel. Cancel anytime.',
@@ -128,6 +130,10 @@ var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-h
 + '@keyframes m4glint{0%{transform:translateX(0) skewX(-18deg)}45%,100%{transform:translateX(560%) skewX(-18deg)}}'
 + '.m4-go.pulse{animation:m4pulse 2.4s ease-in-out infinite}@keyframes m4pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}'
 + '.m4-terms{margin:10px 0 0;text-align:center;font:600 13px/1.4 var(--body);color:rgba(255,255,255,.8)}.m4-terms:empty{display:none}'
+/* (7/12, Sprint conversion, screen 12) under the offers: what is paid today and at the end of the trial; « Keep the free version » */
++ '.m4-rc{margin:16px 2px 2px;padding:9px 14px;border:2px solid rgba(255,255,255,.28);border-radius:14px;background:rgba(6,20,54,.38);font:600 14px/1.3 var(--body);color:#fff}.m4-rc:empty{display:none}'
++ '.m4-rc div{display:flex;justify-content:space-between;gap:12px}.m4-rc div + div{margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.22)}.m4-rc b{font-weight:800;white-space:nowrap}'
++ '.m4-pw .m4-keep{margin-top:0;color:#fff}'
 + '.m4-link{display:block;margin:4px auto 0;min-height:44px;padding:0 8px;border:0;background:none;color:#9cc6f5;font:700 14px/1.2 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
 // (4/12, owner) the paywall « façon Duolingo »: 2 yearly offers, the legal line just above the one button, « View all plans » (a sheet)
 + '.m4-pw .m4-pt{margin-bottom:8px}.m4-pw .m4-rv li{padding:8px 14px}.m4-pw .m4-rv blockquote{-webkit-line-clamp:2}.m4-pw .m4-dots{margin:3px 0 9px}'
@@ -276,7 +282,7 @@ function pwBuild(){
       + '<div class="m4-pb"><h2 class="m4-pt"></h2><ul class="m4-rv" aria-roledescription="carrousel"></ul><div class="m4-dots" aria-hidden="true"></div>'
       + '<button type="button" class="m4-opt" role="radio" data-plan="creator" data-int="year"><i aria-hidden="true"></i><span><b></b><small></small></span><strong></strong></button>'
       + '<button type="button" class="m4-opt m4-pop" role="radio" data-plan="pro" data-int="year"><em class="m4-tag"></em><i aria-hidden="true"></i><span><b></b><small></small></span><strong></strong></button>'
-      + '<p class="m4-terms"></p><button type="button" class="m4-cta m4-go"></button><button type="button" class="m4-link m4-all"></button></div>';
+      + '<p class="m4-terms"></p><button type="button" class="m4-cta m4-go"></button><div class="m4-rc"></div><button type="button" class="m4-link m4-all"></button><button type="button" class="m4-link m4-keep"></button></div>';
     ap.insertBefore(pw, ap.firstChild);
     // the drawn hall and the sticker: loaded only now, when the paywall opens
     $('.m4-bg', pw).style.backgroundImage = 'url("/decors/scene-salle.webp")'; $('.m4-star', pw).src = '/emoji/star.webp';
@@ -286,6 +292,7 @@ function pwBuild(){
     // a card: that yearly offer (a partner code in use, monthly only, is put aside: the code's own box brings it back)
     $$('.m4-opt', pw).forEach(function(b){ b.onclick = function(){ sel = b.dataset.plan; P.setInt('year'); pwUi(); }; });
     $('.m4-all', pw).onclick = function(){ shOpen(); };
+    $('.m4-keep', pw).onclick = function(){ $('.m4-x', pw).click(); };
     $('.m4-go', pw).onclick = function(){ var c = P.code ? P.code() : null; if (c && c.use) P.buy($('.m4-go', pw)); else P.buyOf(sel, 'year', $('.m4-go', pw)); };
     // the reviews: the real ones of the page (avis.json, word for word), moved with the finger; the dots follow
     var rv = $('.m4-rv', pw), src = $$('.rv-list > li').slice(0, 6);
@@ -347,7 +354,8 @@ function offer(plan, int){
   var a = P.amountsOf(plan), n = P.trialFor(plan, int), amt = P.money(int === 'year' ? a.y : a.m, a.cur), o = { plan: plan, int: int, trial: n > 0 };
   o.price = t('perM', { m: P.money(int === 'year' ? Math.round(a.y / 12 * 100) / 100 : a.m, a.cur) });
   o.sub12 = int === 'year' ? t('per12', { y: amt }) : '';
-  if (n > 0){ var d = new Date(Date.now() + n * 864e5), ds = d.toLocaleDateString(M.lang() === 'fr' ? 'fr-FR' : 'en-US', { month: 'short', day: 'numeric' });
+  o.amt = amt; o.n = n;
+  if (n > 0){ var d = new Date(Date.now() + n * 864e5), ds = d.toLocaleDateString(M.lang() === 'fr' ? 'fr-FR' : 'en-US', { month: 'short', day: 'numeric' }); o.date = ds;
     o.line = t(int === 'year' ? 'legalY' : 'legalM', { a: amt, d: ds }); o.go = n === 7 ? t('week') : t('tryN', { n: n }); }
   else { o.line = t(int === 'year' ? 'paidY' : 'paidM', { a: amt }); o.go = t(plan === 'creator' ? 'getCr' : 'getPro'); }
   return o;
@@ -366,7 +374,12 @@ function pwUi(){
   var cb = $('.m4-opt[data-plan="creator"]', pw), pb = $('.m4-opt[data-plan="pro"]', pw), oc = offer('creator', 'year'), op = offer('pro', code ? 'month' : 'year'), cur = sel === 'creator' ? oc : op;
   $('.m4-tag', pb).textContent = t('most');
   optFill(cb, oc, sel === 'creator', t('sCr')); optFill(pb, op, sel !== 'creator', code ? t('codeS', { p: cd.pct }) : t('sPro'));
-  $('.m4-all', pw).textContent = t('all');
+  $('.m4-all', pw).textContent = t('all'); $('.m4-keep', pw).textContent = t('keep');
+  // (7/12, screen 12) the recap of the chosen offer: today, then the day and the amount of the first payment (never written by hand)
+  { var z = '0.00'; try { z = new Intl.NumberFormat(M.lang() === 'fr' ? 'fr-FR' : 'en-US', { style: 'currency', currency: P.amountsOf(cur.plan).cur || 'USD', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2 }).format(0); } catch(e){}
+    var yr = cur.int === 'year';
+    $('.m4-rc', pw).innerHTML = code ? '' : cur.n > 0 ? '<div><span>' + esc(t('rcToday')) + '</span><b>' + esc(z) + '</b></div><div><span>' + esc(t(yr ? 'rcThenY' : 'rcThenM', { d: cur.date })) + '</span><b>' + esc(cur.amt) + '</b></div>'
+      : '<div><span>' + esc(t(yr ? 'rcNowY' : 'rcNowM')) + '</span><b>' + esc(cur.amt) + '</b></div>'; }
   // just above the one button: the legal line of the chosen offer (the exact amount and the day it is charged); without a trial
   // (an account that already had one, or an offer without it): what is paid, and the button names the plan
   $('.m4-go', pw).textContent = code ? t('getPro') : cur.go;

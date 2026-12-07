@@ -1,0 +1,189 @@
+/* App & montage, « Sprint conversion » (7/12/2026, docs/handoff/chef-sprint-conversion.md; target picture:
+   docs/audit/2026-12-07-maquettes-parcours-v2-reference.png, its layout and words, with the real mascot, backgrounds and fonts).
+   stalak.app only, every width (a full screen on a phone, a column in the middle of the same sky on a computer). Loaded by the
+   app after itself: /assets/sprint.<hash>.js. It carries its own style and words (EN / FR) and talks to the app through
+   window.StalakSprint (src/app.js) and window.StalakM.pw: every price, trial and payment is the app's (the server's settings);
+   nothing here sets a price or opens a payment of its own.
+   Lot 1:
+   - screen 8, « Export your snippet »: before every free export, the free video (a real button) or Pro;
+   - screen 13, « How your free week works »: before the sign-in and Paddle, when the offer chosen has a free trial. The date
+     and the amount are computed from that offer.
+   Under test (navigator.webdriver) it stays off unless the test asks (window.__stalakSCon), so the older tests keep the
+   journey they know. */
+(function(){
+'use strict';
+var M = window.StalakM, P = M && M.pw, H = window.StalakSprint, D = document, W = window;
+if (!M || !P || !H || W.__stalakSC) return;
+if (navigator.webdriver && !W.__stalakSCon) return;
+W.__stalakSC = 1;
+var $ = function(s, r){ return (r || D).querySelector(s); }, $$ = function(s, r){ return Array.prototype.slice.call((r || D).querySelectorAll(s)); };
+function el(tag, cls, html){ var e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+/* ---- words (the target picture's, word for word; « MOST POPULAR » and « Higher quality »: the owner's decision of 7/12) ---- */
+var TX = {
+en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most: 'Most popular', perM: '{m}/mo',
+  unl: 'Unlimited exports', wm: 'With Stalak watermark', nowm: 'No watermark', hq: 'Higher quality', goFree: 'Export for free',
+  week: 'Start my free week', tryN: 'Try {n} days free', getPro: 'Get Pro',
+  fine: '{n} days free then {m}/month. Auto-renews until canceled.',
+  legalY: 'Then {a}/year from {d} unless you cancel. Cancel anytime.', legalM: 'Then {a}/month from {d} unless you cancel. Cancel anytime.',
+  paidM: '{a} a month. Cancel anytime online.', all: 'See all plans',
+  rcT: 'How your free week works', rcTn: 'How your {n} free days work', rc1: 'Today: {z}', rc2: 'Before {d}: a reminder email',
+  rc3Y: '{d}: {a} for 1 year', rc3M: '{d}: {a} for 1 month', rc4: 'Card needed, not charged today', rc5: 'Cancel in 2 taps',
+  rcGo: 'Continue to payment', rcBack: 'Back to my video' },
+fr: { back: 'Retour', expT: 'Exporte ton snippet', free: 'Gratuit', pro: 'Pro', most: 'Le plus choisi', perM: '{m}/mois',
+  unl: 'Exports illimités', wm: 'Avec le filigrane Stalak', nowm: 'Sans filigrane', hq: 'Meilleure qualité', goFree: 'Exporter gratuitement',
+  week: 'Commencer ma semaine gratuite', tryN: 'Essayer {n} jours gratuits', getPro: 'Prendre Pro',
+  fine: '{n} jours gratuits puis {m}/mois. Renouvelé automatiquement jusqu’à l’annulation.',
+  legalY: 'Puis {a}/an dès le {d}, sauf si tu annules. Annulable à tout moment.', legalM: 'Puis {a}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
+  paidM: '{a} par mois. Annulable à tout moment en ligne.', all: 'Voir toutes les formules',
+  rcT: 'Comment marche ta semaine gratuite', rcTn: 'Comment marchent tes {n} jours gratuits', rc1: 'Aujourd’hui : {z}', rc2: 'Avant le {d} : un e\u2011mail de rappel',
+  rc3Y: 'Le {d} : {a} pour 1\u00a0an', rc3M: 'Le {d} : {a} pour 1\u00a0mois', rc4: 'Carte demandée, rien n’est débité aujourd’hui', rc5: 'Annulable en 2 gestes',
+  rcGo: 'Continuer vers le paiement', rcBack: 'Retour à ma vidéo' }
+};
+function t(k, v){ var s = (TX[M.lang()] || TX.en)[k] || TX.en[k] || k; if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
+function loc(){ return M.lang() === 'fr' ? 'fr-FR' : 'en-US'; }
+function zero(cur){ try { return new Intl.NumberFormat(loc(), { style: 'currency', currency: cur || 'USD', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2 }).format(0); } catch(e){ return '0.00'; } }
+function dayAfter(n){ return new Date(Date.now() + n * 864e5).toLocaleDateString(loc(), { month: 'short', day: 'numeric' }); }
+
+/* ---- drawings: stroke icons (no emoji), the same hand as the app's ---- */
+var I = {
+  bk: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>',
+  go: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
+  cube: '<svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M14 3l10 5.5v11L14 25 4 19.5v-11z" fill="#bfe3ff"/><path d="M4 8.5L14 14l10-5.5M14 14v11" fill="none"/></svg>',
+  crown: '<svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M4 21l-1.5-12 6.5 5L14 5l5 9 6.5-5L24 21z" fill="#ffd23f"/><path d="M5 24.5h18"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13.5" rx="3"/><path d="M4 8l8 6 8-6"/></svg>',
+  card: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13.5" rx="3"/><path d="M3 10.5h18M7 15h4"/></svg>',
+  x: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>'
+};
+
+var INK = '#0a0d14';
+var FLAKES = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='18' cy='22' r='3' opacity='.9'/%3E%3Ccircle cx='96' cy='12' r='2' opacity='.6'/%3E%3Ccircle cx='170' cy='40' r='3.5' opacity='.85'/%3E%3Ccircle cx='222' cy='96' r='2' opacity='.6'/%3E%3Ccircle cx='60' cy='88' r='2.5' opacity='.7'/%3E%3Ccircle cx='128' cy='120' r='3' opacity='.9'/%3E%3Ccircle cx='30' cy='160' r='2' opacity='.6'/%3E%3Ccircle cx='196' cy='176' r='3' opacity='.8'/%3E%3Ccircle cx='92' cy='204' r='2.5' opacity='.7'/%3E%3Ccircle cx='150' cy='224' r='2' opacity='.6'/%3E%3C/g%3E%3C/svg%3E\")";
+// the snow at the bottom of every screen of the target picture: two rounded drifts, the near one white
+var DRIFT = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 90' preserveAspectRatio='none'%3E%3Cpath d='M0 46 Q60 14 120 40 T250 34 T370 30 T430 44 V90 H0z' fill='%23cfe8ff'/%3E%3Cpath d='M0 66 Q70 36 150 58 T300 52 T430 60 V90 H0z' fill='%23ffffff'/%3E%3C/svg%3E\")";
+var CSS = ''
++ '.sc{position:fixed;inset:0;z-index:66;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;'
++   'background:radial-gradient(90vw 36vh at 50% 22%,rgba(255,255,255,.22),transparent 70%),linear-gradient(180deg,#0b2f73 0%,#1f6fd6 48%,#6fb6ff 80%,#cfe8ff 100%);background-color:#1f6fd6;'
++   'font:500 15px/1.35 var(--body);color:' + INK + ';-webkit-tap-highlight-color:transparent}'
++ '.sc.sc-rc{z-index:80}html.sc-on .tabbar,html.sc-on .help-cube{display:none !important}'
++ '.sc::before,.sc::after{content:"";position:fixed;left:-60px;right:-60px;top:-240px;height:calc(100vh + 480px);background:' + FLAKES + ' 0 0/240px 240px;pointer-events:none;will-change:transform}'
++ '.sc::before{background-size:150px 150px;background-position:70px 40px;opacity:.45;animation:al-snow-far 19s linear infinite}'
++ '.sc::after{animation:al-snow-near 13s linear infinite}'
++ '.sc-dr{position:fixed;left:0;right:0;bottom:0;height:86px;background:' + DRIFT + ' center bottom/100% 100% no-repeat;pointer-events:none}'
++ '.sc-in{position:relative;z-index:1;box-sizing:border-box;display:flex;flex-direction:column;width:100%;max-width:430px;min-height:100%;margin:0 auto;'
++   'padding:max(10px,env(safe-area-inset-top,0px)) 18px calc(max(14px,env(safe-area-inset-bottom,0px)) + 40px)}'
++ '.sc-top{display:flex;align-items:center;gap:12px;min-height:44px}'
++ '.sc-bk{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:3px solid ' + INK + ';border-radius:50%;background:#fff;box-shadow:0 3px 0 ' + INK + ';cursor:pointer}'
++ '.sc-bk svg{width:22px;height:22px;fill:none;stroke:' + INK + ';stroke-width:3;stroke-linecap:round;stroke-linejoin:round}'
++ '.sc-bk:active,.sc-btn:active{transform:translateY(3px);box-shadow:0 1px 0 ' + INK + '}'
++ '.sc-bars{flex:1;display:flex;gap:7px}.sc-bars i{flex:1;height:10px;border:2.5px solid ' + INK + ';border-radius:99px;background:#fff}.sc-bars i.on{background:#4a93ea}'
++ '.sc-sp{flex:none;width:44px}'
++ '.sc-hd{position:relative;display:flex;align-items:flex-end;min-height:66px;margin:8px 0 0;padding-right:88px}'
++ '.sc-h{margin:0 0 10px;font:400 clamp(24px,7.4vw,30px)/1.08 var(--display);color:#fff;-webkit-text-stroke:6px ' + INK + ';paint-order:stroke fill;text-shadow:0 3px 0 ' + INK + ';text-wrap:balance}'
++ '.sc-m{position:absolute;right:-2px;bottom:-14px;z-index:2;width:86px;height:86px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(10,13,20,.25));pointer-events:none}'
++ '.sc-card{position:relative;box-sizing:border-box;margin:0 0 14px;padding:11px 14px 14px;border:3.5px solid ' + INK + ';border-radius:22px;background:#fff;box-shadow:0 5px 0 ' + INK + '}'
++ '.sc-ch{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;min-height:30px}'
++ '.sc-ic{flex:none;width:30px;height:30px}.sc-ic svg{display:block;width:100%;height:100%;fill:none;stroke:' + INK + ';stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}'
++ '.sc-ch b{font:400 23px/1 var(--display)}'
++ '.sc-tag{padding:4px 8px 3px;border:2.5px solid ' + INK + ';border-radius:8px;background:#ffd23f;font:400 clamp(10px,2.9vw,11.5px)/1 var(--display);font-style:normal;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}'
++ '.sc-ch strong{margin-left:auto;padding-left:2px;font:400 clamp(17px,5.2vw,21px)/1 var(--display);white-space:nowrap}'
++ '.sc-ck{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}'
++ '.sc-ck li{display:flex;align-items:center;gap:9px;font:500 15px/1.25 var(--body)}'
++ '.sc-ck svg{flex:none;width:20px;height:20px;fill:#2fbf5b;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.sc-ck svg circle{stroke:' + INK + ';stroke-width:1.6}'
++ '.sc-btn{display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:100%;min-height:46px;margin:10px 0 0;padding:6px 14px;border:3.5px solid ' + INK + ';border-radius:16px;'
++   'background:#fff;color:' + INK + ';box-shadow:0 4px 0 ' + INK + ';font:400 18px/1.1 var(--display);cursor:pointer;text-align:center}'
++ '.sc-btn svg{flex:none;width:22px;height:22px;fill:none;stroke:' + INK + ';stroke-width:3;stroke-linecap:round;stroke-linejoin:round}'
++ '.sc-btn.sc-y{min-height:54px;background:#ffd23f;box-shadow:0 5px 0 ' + INK + ';font-size:clamp(17px,5.4vw,22px)}'
++ '.sc-btn:focus-visible,.sc-bk:focus-visible,.sc-lnk:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}'
++ '.sc-fine{margin:9px 0 0;font:500 12px/1.35 var(--body);color:#3d4a63;text-align:center;text-wrap:balance}.sc-fine + .sc-fine{margin-top:2px}'
++ '.sc-lnk{align-self:center;min-height:44px;margin:-6px 0 0;padding:6px 12px;border:0;background:none;color:#0e3f8f;font:700 15.5px/1.2 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
++ '.sc-rows{list-style:none;margin:0;padding:0}'
++ '.sc-rows li{display:flex;align-items:center;gap:14px;min-height:50px;padding:6px 2px;font:600 16px/1.25 var(--body)}.sc-rows li + li{border-top:2px solid #e3ecf7}'
++ '.sc-rows .sc-ic{width:28px;height:28px}.sc-rows .sc-ic.y svg path:first-child{fill:#ffd23f}'
++ '.sc-rc .sc-card{margin-top:4px;padding:6px 16px}.sc-rc .sc-btn.sc-y{margin-top:6px;min-height:58px}.sc-rc .sc-fine{color:#0a2350;margin:14px 6px 2px;font-size:12.5px}.sc-rc .sc-lnk{margin-top:4px}'
++ '.sc-rc .sc-hd{min-height:88px;margin-top:14px}'
++ '@media (min-width:900px) and (hover:hover),(min-width:900px) and (pointer:fine),(min-width:900px) and (pointer:none),(min-width:900px) and (min-height:500.02px){.sc-in{justify-content:center;padding-top:28px}.sc-top{margin-bottom:6px}}'
++ '@media (max-height:600px){.sc-rows li{min-height:44px}}'
++ '@media (prefers-reduced-motion: reduce){.sc::before,.sc::after{animation:none}}';
+D.head.appendChild(el('style', null, CSS)).id = 'scStyle';
+
+/* ---- a screen: opened over the app, closed by its own buttons; the focus goes in and comes back; Escape = its back button ---- */
+function screen(cls, label){
+  var s = el('div', 'sc ' + cls); s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-labelledby', label); s.tabIndex = -1;
+  s.appendChild(el('div', 'sc-dr')).setAttribute('aria-hidden', 'true');
+  s.appendChild(el('div', 'sc-in'));
+  s.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); var b = $('.sc-bk', s); if (b) b.click(); } });
+  return s;
+}
+function top(n){ return '<div class="sc-top"><button type="button" class="sc-bk" aria-label="' + esc(t('back')) + '">' + I.bk + '</button><div class="sc-bars" aria-hidden="true">'
+  + [0, 1, 2].map(function(i){ return '<i' + (i < n ? ' class="on"' : '') + '></i>'; }).join('') + '</div><span class="sc-sp"></span></div>'; }
+function show(s){
+  var back = D.activeElement; D.body.appendChild(s); D.documentElement.classList.add('sc-on');
+  setTimeout(function(){ try { s.focus({ preventScroll: true }); } catch(e){} }, 30);
+  // (skill motion-design) the blocks come in from just below, ease-out, 60 ms apart; the mascot keeps moving; nothing when motion is not welcome
+  M.gsap().then(function(){ if (!s.isConnected) return; M.play(function(g){
+    var tl = g.timeline();
+    tl.fromTo($$('.sc-in > *', s), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity,transform' }, 0);
+    var m = $('.sc-m', s); if (m) g.to(m, { y: -5, rotation: 3, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 90%' });
+    return tl; }); });
+  return function(){ try { if (W.gsap) W.gsap.killTweensOf($$('.sc-m, .sc-in > *', s)); } catch(e){} s.remove(); if (!$('.sc')) D.documentElement.classList.remove('sc-on'); try { if (back && back.isConnected) back.focus({ preventScroll: true }); } catch(e){} };
+}
+function checks(list){ return '<ul class="sc-ck">' + list.map(function(k){ return '<li>' + I.ok + '<span>' + esc(t(k)) + '</span></li>'; }).join('') + '</ul>'; }
+
+/* ---- screen 8: « Export your snippet » ---------------------------------------------------------------------------------- */
+var ask = null;   // { s, close, done }
+function askFill(){
+  if (!ask) return;
+  var a = P.amountsOf('pro'), n = P.trialFor('pro', 'month'), m = P.money(a.m, a.cur), box = $('.sc-in', ask.s);
+  var fine = n > 0 ? '<p class="sc-fine">' + esc(t('fine', { n: n, m: m })) + '</p><p class="sc-fine">' + esc(t('legalM', { a: m, d: dayAfter(n) })) + '</p>'
+    : '<p class="sc-fine">' + esc(t('paidM', { a: m })) + '</p>';
+  box.innerHTML = top(3)
+    + '<div class="sc-hd"><h2 class="sc-h" id="scExpT">' + esc(t('expT')) + '</h2><img class="sc-m" src="/emoji/cool.webp" alt="" width="96" height="96"></div>'
+    + '<section class="sc-card sc-free"><div class="sc-ch"><span class="sc-ic">' + I.cube + '</span><b>' + esc(t('free')) + '</b><strong>' + esc(P.money(0, a.cur)) + '</strong></div>'
+    +   checks(['unl', 'wm']) + '<button type="button" class="sc-btn sc-gofree">' + esc(t('goFree')) + '</button></section>'
+    + '<section class="sc-card sc-pro"><div class="sc-ch"><span class="sc-ic">' + I.crown + '</span><b>' + esc(t('pro')) + '</b><em class="sc-tag">' + esc(t('most')) + '</em><strong>' + esc(t('perM', { m: m })) + '</strong></div>'
+    +   checks(['unl', 'nowm', 'hq']) + '<button type="button" class="sc-btn sc-y sc-gopro"><span>' + esc(n === 7 ? t('week') : n > 0 ? t('tryN', { n: n }) : t('getPro')) + '</span>' + I.go + '</button>' + fine + '</section>'
+    + '<button type="button" class="sc-lnk sc-all">' + esc(t('all')) + '</button>';
+  $('.sc-bk', box).onclick = function(){ askDone(null); };
+  $('.sc-gofree', box).onclick = function(){ H.ev('export_ask_free'); askDone('free'); };
+  $('.sc-gopro', box).onclick = function(){ H.ev('export_ask_pro'); P.buyOf('pro', 'month', this); };
+  $('.sc-all', box).onclick = function(){ H.plans(); };
+}
+function askDone(v){ if (!ask) return; var a = ask; ask = null; a.close(); a.done(v); }
+H.exportAsk = function(){
+  if (ask) return Promise.resolve(null);
+  return new Promise(function(res){
+    var s = screen('sc-exp', 'scExpT'); ask = { s: s, done: res, close: null };
+    askFill(); ask.close = show(s); H.ev('export_ask');
+  });
+};
+// the plan paid while the screen is open (Paddle, the thank-you comes over it): the screen goes, the next export has no watermark;
+// the server's settings arriving late (prices, the trial): the figures are written again
+if (M.acct && M.acct.onChange) M.acct.onChange(function(){ if (!ask) return; if (M.paid()){ askDone(null); return; } var f = D.activeElement && ask.s.contains(D.activeElement) ? D.activeElement.className : ''; askFill();
+  if (f){ var n = $('.' + f.split(' ').join('.'), ask.s); if (n) try { n.focus({ preventScroll: true }); } catch(e){} } });
+D.addEventListener('stalak:plans', function(){ if (ask) askFill(); });
+
+/* ---- screen 13: « How your free week works », before the sign-in and Paddle ----------------------------------------------- */
+var rc = null;
+H.recap = function(o){
+  var plan = o && o.plan === 'creator' ? 'creator' : 'pro', int = o && o.int === 'month' ? 'month' : 'year';
+  var n = P.trialFor(plan, int); if (!(n > 0) || rc) return Promise.resolve(true);
+  return new Promise(function(res){
+    var a = P.amountsOf(plan), amt = P.money(int === 'year' ? a.y : a.m, a.cur), d = dayAfter(n), s = screen('sc-rc', 'scRcT'), box = $('.sc-in', s);
+    function row(ic, txt, y){ return '<li><span class="sc-ic' + (y ? ' y' : '') + '">' + ic + '</span><span>' + esc(txt) + '</span></li>'; }
+    box.innerHTML = top(3)
+      + '<div class="sc-hd"><h2 class="sc-h" id="scRcT">' + esc(n === 7 ? t('rcT') : t('rcTn', { n: n })) + '</h2><img class="sc-m" src="/emoji/hello.webp" alt="" width="96" height="96"></div>'
+      + '<section class="sc-card"><ul class="sc-rows">' + row(I.cal, t('rc1', { z: zero(a.cur) })) + row(I.mail, t('rc2', { d: d })) + row(I.crown, t(int === 'year' ? 'rc3Y' : 'rc3M', { d: d, a: amt }), 1)
+      +   row(I.card, t('rc4')) + row(I.x, t('rc5')) + '</ul></section>'
+      + '<button type="button" class="sc-btn sc-y sc-rcgo">' + esc(t('rcGo')) + '</button>'
+      + '<p class="sc-fine">' + esc(t(int === 'year' ? 'legalY' : 'legalM', { a: amt, d: d })) + '</p>'
+      + '<button type="button" class="sc-lnk sc-rcback">' + esc(t('rcBack')) + '</button>';
+    var close = show(s); rc = s; H.ev('recap_open');
+    function end(ok){ if (rc !== s) return; rc = null; H.ev(ok ? 'recap_continue' : 'recap_back'); close(); res(ok); }
+    $('.sc-rcgo', box).onclick = function(){ end(true); };
+    $('.sc-rcback', box).onclick = $('.sc-bk', box).onclick = function(){ end(false); };
+  });
+};
+})();
