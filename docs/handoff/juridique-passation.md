@@ -1,67 +1,68 @@
 Statut : PRÊT
-Branche : legal/passation
+Branche : legal/passation-juridique
 
-# Passation de « 6. Juridique & business » (mise à jour : 29/11/2026)
+# Passation de « 6. Juridique & business » (07/12/2026, 6 h 40, heure de Paris)
 
-À lire par la nouvelle conversation Juridique, après `STALAK_CONTEXTE.md` et `docs/STATUS.md` (section Juridique & business).
+À lire après `STALAK_CONTEXTE.md` et le haut de `docs/STATUS.md` (section « Juridique & business »).
 
-## Mon rôle
-- Donner au propriétaire des **informations pour décider, pas un avis juridique** ; dire quand il faut un vrai professionnel (avocat, expert-comptable).
-- Mon domaine : statut (micro-entreprise), Paddle en réel, mentions légales, conditions de vente, remboursement, confidentialité et cookies, conformité (RGPD/CNIL, consommation, lois américaines, règles des plateformes et des influenceurs).
-- Les pages légales se changent sur une branche `legal/…`. **Je ne publie jamais** : seul le Chef de projet fusionne et publie.
-- Règles du projet : répondre en français, simplement (le propriétaire n'est pas développeur) ; ne pas remettre en cause une décision sans le dire ; dire quels skills j'utilise (je n'en utilise presque pas : lecture du code, recherche web, scripts Playwright) ; **jamais de mot de passe ni de clé secrète** dans le code ou la conversation.
-- Règle 3 en fin de tâche : mettre à jour `docs/STATUS.md` (section Juridique & business seulement), écrire `docs/handoff/<branche-avec-tirets>.md` avec `Statut : PRÊT`, pousser, vérifier avec `git ls-remote --heads origin <branche>`, puis dire « c'est prêt, le Chef de projet va l'intégrer ».
+## Rôle et règles
+- Des **infos pour décider, pas un avis juridique** ; dire quand il faut un vrai pro (avocat, expert-comptable, SIE).
+- Domaine : micro-entreprise, Paddle, mentions légales, conditions, remboursement, confidentialité, cookies, conformité
+  (RGPD/CNIL, consommation, lois US : FTC, CAN-SPAM, renouvellements automatiques ; règles TikTok/Meta, influenceurs).
+- Travail sur une branche `legal/…`, **jamais de publication** (le Chef fusionne). Fin de tâche : STATUS (section Juridique
+  seulement), `docs/handoff/<branche-avec-tirets>.md` avec `Statut : PRÊT`, push, `git ls-remote`, maquette vérifiée si visible.
+- **Les pages ne disent que des choses vraies** : relire le code (`functions/_lib/*.js`, `src/`, `migrations/`) avant d'écrire.
+- Dépôt **public** : jamais d'e-mail, de capture avec une adresse, de mot de passe ni de clé. Le propriétaire saisit les secrets.
+- Français simple avec « tu ». Dire les skills utilisés (`built-in-browser` pour ouvrir le site ; sinon aucun).
 
-## Ma façon de travailler
-1. `git fetch`, puis une branche neuve sur `origin/main` (ou sur la branche d'une demande encore non fusionnée si le texte en dépend, comme `legal/coach-ia`). Lire le `docs/handoff/chef-….md` de la demande.
-2. Modifier **site_src/** seulement : `privacy.html`, `terms.html`, `refunds.html`, `legal-notice.html` et les versions `fr/` (`confidentialite`, `conditions`, `remboursement`, `mentions-legales`). Je fais les remplacements par de petits scripts Python avec contrôle (`assert` : le texte à remplacer doit exister une seule fois). Anglais d'abord à la racine, français dans `/fr/`, tutoiement en français.
-3. Gabarits : `{{EMAIL}}`, `{{URL}}`, `{{SELLER}}` ; blocs de build `<!--PRO-->…`, `<!--PARTICULIER-->…`, `<!--MED-->…`, `<!--NOMED-->…`. `vendeur.json` (racine) : encore **vide** sur main (nom, siret, adresse, téléphone, médiateur).
-4. Reconstruire : `python3 build_site.py --domain stalak.app --email contact@stalak.app` (écrit `public/`, à pousser) puis `python3 build.py`. Tests : `node tests/backend/run.mjs` (dernier : 137/137). Contrôle des 8 pages légales à 390 et 1280 px (pas de défilement horizontal, aucune erreur, aucun `{{…}}`) : script Playwright `check.js` du dossier de travail (à recréer si besoin : serveur `python3 -m http.server 8765` dans `public/`, ouvrir les 8 pages). `LC_ALL=C.UTF-8 sh docs/handoff/check.sh` montre les branches « PRÊT » (sans le réglage, l'accent de « PRÊT » n'est pas reconnu).
-5. Date « dernière mise à jour » à changer dans les 4 pages modifiées. Conflit sur `public/sitemap.xml` : le régénérer avec le build, jamais à la main.
-6. Documents de fond : `docs/juridique/` (`ETATS_UNIS.md`, `PADDLE.md`, `EMAIL_CONSEILS.md`, `TIKTOK.md`, `ESSAI_GRATUIT.md`, `MESURE_ET_OFFRE_1_EURO.md`, `STATS_ANALYSE.md`, `INFLUENCEURS_ET_PIXEL.md`, et `COACH_IA.md` sur la branche `legal/coach-ia`). Ne pas modifier `STALAK_CONTEXTE.md` (c'est au Chef).
-7. Principe : **les pages ne doivent dire que des choses vraies**. Quand une page annonce un comportement du code (durées, suppressions, ce qui part chez un tiers), je le note dans STATUS et dans le compte rendu pour Comptes, App ou Réseaux sociaux, et je demande de me prévenir si le code diffère (je change la page, pas l'inverse).
+## Outils et repères
+- Remplacements par petits scripts Python avec `assert` (texte présent une seule fois). Pages : `site_src/{privacy,terms,refunds,
+  legal-notice,drop-rates}.html` et `site_src/fr/{confidentialite,conditions,remboursement,mentions-legales,taux-de-drop}.html`.
+- Build : `python3 build_site.py --domain stalak.app --email contact@stalak.app` puis `python3 build.py` ; tests
+  `node tests/backend/run.mjs` (154/154 au 2/12) ; contrôle Playwright des pages à 390 et 1280 px (serveur
+  `python3 -m http.server` dans `public/`). Conflit `public/sitemap.xml` : rebuild, jamais à la main.
+- `build_site.py` contient un bloc « Juridique » : la table de `/drop-rates` est **calculée depuis
+  `docs/marque/filigranes/badges.json`** (affiche `dropDailyLimit` s'il existe).
+- Clone superficiel : récupérer les branches avec `git fetch --depth 200 origin 'refs/heads/legal/*:refs/remotes/origin/legal/*'`.
+- Maquettes : `https://<branche-avec-tirets>.stalak-site.pages.dev`. Paiement Paddle : visible seulement connecté avec un compte
+  sans essai (le propriétaire se connecte dans le navigateur intégré ; ne jamais payer ni taper de code postal sans accord).
+- Docs de fond : `docs/juridique/` (ETATS_UNIS, PADDLE, ESSAI_GRATUIT, MESURE_ET_OFFRE_1_EURO, STATS_ANALYSE,
+  INFLUENCEURS_ET_PIXEL, RELANCE_EMAIL, BADGES, `rappeurs-vues/README.md` + `AGREEMENT.md`).
+- Aucune tâche planifiée ni rappel propre à cette conversation.
 
-## Ce qui est fait (état du texte dans `main` au 29/11)
-- Offre : Gratuit (filigrane toujours présent), Pro 7,99 $/mois ou 49,99 $/an, Creator Plus 14,99 $/mois ou 99,99 $/an ; prix gardé, montée immédiate au prorata, descente au renouvellement, annuel → mensuel en deux temps, remboursement intégral sous 14 jours après **chaque** paiement. Pas de pub, pas d'âge minimum (accord d'un parent pour un mineur qui s'abonne).
-- Conditions et remboursement FR/EN : essai gratuit de Stalak Pro 7 jours (carte, prélèvement automatique, rappel 2 jours avant, une fois par personne, `#trial`) ; offre « retirer le filigrane » à 1 € (7 jours de Pro puis Pro mensuel, `#intro-offer`) ; renouvellement automatique (règles californiennes appliquées à tous) ; publication TikTok réservée à Pro et Creator Plus, sans filigrane ; chiffres de « Stats » = pas de promesse de résultats.
-- Confidentialité FR/EN (dans `main`) : comptes et durées, pays/appareil/provenance (totaux anonymes), conseils par e-mail (double opt-in), e-mail de remerciement, TikTok (liaison, durées, délier = tout effacer), cookies (nécessaires / facultatifs après « Accepter » : Clarity, GA4, pixel TikTok + API de conversion), « Your Privacy Choices » et section États-Unis (EN), essai et offre 1 €, profil d'artiste et analyse Stats (Apify, API Spotify, liens, champ libre), prestataires et transferts.
-- Mentions légales : mécanisme `vendeur.json` prêt (éditeur « particulier » tant qu'il est vide).
-- Documents : audit des adresses pour Paddle (`PADDLE.md`), bouton « Renoncer au contrat ici » (analyse), médiateur de la consommation, ACRE, règles de renouvellement (Californie), CCPA/COPPA, pixel et #ad pour les influenceurs.
+## Fait depuis la dernière passation (29/11 → 7/12), tout dans `main` sauf mention
+- 2/12 `legal/compteurs-compte` : confidentialité « Activité de ton compte » (compteurs par compte, 120 jours).
+- 2/12 `legal/rappeurs-vues` : règles FTC/TikTok (#ad + « Branded content », 18+, payé aux vues jamais pour l'avis), accord
+  d'1 page en anglais, paiement PayPal/Wise, pas de SSN, **question TVA à poser au SIE avant le 1er paiement**.
+- 2/12 `legal/badges` : conditions §4 « Filigrane et badges », confidentialité `#badges`, page publique Drop rates / Taux de drop.
+  Badge gratuit gardé au **1er vrai paiement** dans les 24 h (offre à 1 € = paiement ; pendant un essai il attend, perdu si
+  l'essai est annulé). Lignes rouges : jamais vendre un drop, une chance ou un badge ; mêmes chances pour tous.
+- 2/12 phrase d'essai sur la création de compte : ajouter juste dessous carte demandée, prix après l'essai, annulation, un par personne.
+- 5/12 `legal/ligne-essai` : ligne sous « Start my free week » **gardée mais raccourcie** (sur téléphone, Paddle cache prix, date
+  et « Cancel anytime » derrière « Show order summary »). App l'a mise en place dans `src/mobile4.js`.
 
-## En cours : branche à intégrer
-- **`legal/coach-ia`** (poussée, compte rendu PRÊT `docs/handoff/legal-coach-ia.md`, **pas encore dans `main`** : `id="coach"` absent de la confidentialité de main). Construite sur `legal/stats-analyse` : confidentialité `#coach` (coach IA Pro/Creator Plus, Anthropic, ce qui part ou non, 12 semaines), section TikTok corrigée (« jamais partagées » remplacé par l'exception Anthropic), conditions section 10 « suggestions, pas promesses ». Conflit attendu seulement sur `public/sitemap.xml` (régénérer). **Ne pas publier les pages `#coach` avant que Comptes et App aient fait ce qui est annoncé** (activation explicite, rien d'envoyé sans accord, étiquette « écrit par une IA »).
-- Les anciennes branches `legal/…` (adresses-vendeur, audit-6-11, essai-gratuit, etat-des-lieux, etats-unis, mesure-et-offre-1-euro, nouvelle-offre, provenance, sans-pub, tiktok, video-offerte, video-par-email) peuvent apparaître « pas dans main » à cause des fusions par la branche `integ` : **vérifier par le contenu** (`git show origin/main:site_src/privacy.html | grep -c 'id="…"'`) avant de croire qu'une branche manque. `legal/video-offerte` est **annulée** (ne jamais la fusionner) ; `legal/provenance` est périmée (ne pas la fusionner telle quelle).
+## En cours / à intégrer
+- **`legal/relance-email`** (PRÊT, **pas dans main**, à jour avec main au 2/12) : section « Rappel d'un montage pas fini ».
+  **Ne pas allumer `NUDGE_EMAIL`** tant que : (1) App n'a pas la case de consentement non cochée ; (2) Comptes n'a pas retiré
+  le repli sur `email_optins` dans `projectNudges` ; (3) une adresse postale n'est pas en pied des e-mails de conseils et de
+  relance (CAN-SPAM). Détail : `docs/juridique/RELANCE_EMAIL.md`.
+- **`legal/coach-ia`** (PRÊT, pas dans main) : ne publier qu'avec le code du coach (activation, rien d'envoyé sans accord).
+- Recommandation à Comptes (non bloquante) : ne compter les prises (`takes`) que si `email_tips = 1`, puis j'enlève « prises filmées ».
+- Pas encore traité : texte sur la **caméra** (vérifier dans le code que rien n'est envoyé), relecture du partenariat
+  **12Thousand** (`docs/handoff/chef-partenariat-12k.md`) ; la ligne « récapitulatif avant Paddle » du sprint conversion d'App
+  doit garder la ligne Juridique (`chef-passation.md`).
 
-## Demandes du Chef reçues dans sa passation, pas encore faites
-- **E-mail de relance** (`NUDGE_EMAIL`, éteint) : règles de consentement et de désabonnement (e-mail de service ou marketing ? lien de désabonnement en un clic, `List-Unsubscribe`, adresse postale, base légale), puis texte dans la confidentialité si besoin.
-- **Texte sur la caméra** (accès à la caméra pour filmer les prises) : information claire (rien n'est envoyé, le montage reste dans le navigateur), permission du navigateur ; à écrire dans la confidentialité FR/EN si le code le confirme.
-- À venir : règles du **programme « rappeurs US payés aux vues »** (contrat écrit, mention de partenariat #ad, paiement, âge, impôt/formulaire W-8/W-9 pour des Américains, Spark Ads), à partir de `docs/IDEES.md` et du message de contact en anglais ; offre de partenariat **12Thousand** (`docs/handoff/chef-partenariat-12k.md`) : relire côté droit (contrat, #ad, exclusivité, paiement).
-
-## Ce qui attend une réponse du propriétaire
-1. **Cumul** de l'essai gratuit de 7 jours et de l'offre à 1 € : la même personne peut-elle prendre les deux ? (les pages disent seulement « une fois par personne » pour l'essai et « une fois par compte » pour l'offre).
-2. **Passer à Creator Plus pendant l'essai** : l'essai s'arrête-t-il avec prélèvement immédiat ? (pas écrit).
-3. **Choix « Publicité (TikTok) » séparé** dans le bandeau (recommandé par la CNIL) : oui ou non ? Et le **retargeting** TikTok est-il prévu un jour (alors je l'écris avant) ?
-4. **`vendeur.json`** : donner nom, SIRET (SIREN 132 399 932, micro-entreprise immatriculée le 4/11/2026), adresse (ou domiciliation, jamais celle des parents si non voulue), téléphone, puis **médiateur** de la consommation (adhésion ≈ 25 à 50 €/an).
-5. **ACRE** : à demander dans les **60 jours** après le début d'activité (≈ **3 janvier 2027** si début le 4/11/2026).
-6. **Durées proposées** à confirmer : empreinte d'e-mail de l'essai **12 mois après la suppression du compte** ; analyses du coach **12 semaines** ; pas de suppression automatique des comptes inactifs (en vouloir une ? ex. 24 mois).
-7. **Écrire à Paddle** (support vendeur) : (a) la fonction de rétractation de l'UE est-elle fournie ou à ajouter ? (b) positionnement « aide au marketing pour rappeurs » compatible avec leurs règles du 13/04/2026 (pas de pub vendue ni de marketing automatisé sur les réseaux) ? (c) essai avec carte et rappel réglés comme annoncé. Garder les réponses écrites.
-8. **TikTok** : accord écrit avant d'envoyer des données de son API à Anthropic (coach) ; vérifier les noms et durées des cookies du pixel à la mise en ligne.
-9. **Anthropic** : accepter l'accord de traitement des données dans la console, vérifier « pas d'entraînement » et la durée de conservation (les pages le disent) ; **Apify** : accepter son accord de traitement ; secrets `ANTHROPIC_API_KEY`, `APIFY_TOKEN`, `TIKTOK_EVENTS_TOKEN` saisis par lui dans Cloudflare.
-10. **Relecture par un professionnel** (avocat ou expert-comptable) avant les vrais paiements, avant d'activer TikTok (transferts) et avant le relevé Apify.
+## À faire par le propriétaire / décisions attendues
+1. **Nom, adresse (domiciliation ou boîte postale, pas celle des parents), téléphone, médiateur** pour `vendeur.json` (encore
+   vide) et pour le pied des e-mails. Il a dit le 2/12 qu'il répondrait directement.
+2. **Question TVA au SIE d'Albi** (texte prêt dans `rappeurs-vues/README.md` § 4) avant de payer un rappeur ou des pubs TikTok/Meta.
+3. **ACRE** avant le ~3/01/2027 ; **CFE** (1447-C-SD) avant le 1/01/2027 ; numéro URSSAF à surveiller.
+4. Restent ouverts de la passation du 29/11 : cumul essai + offre à 1 € ; passage à Creator Plus pendant l'essai ; choix
+   « Publicité (TikTok) » séparé dans le bandeau ; durées (empreinte d'e-mail 12 mois, coach 12 semaines) ; questions écrites à
+   Paddle ; accords de traitement Anthropic et Apify ; relecture par un pro avant TikTok et Apify.
 
 ## Décisions à ne pas remettre en cause
-- **Micro-entreprise** (pas de LLC) ; Paddle vendeur légal (Merchant of Record) ; prix en dollars ; on vise les **États-Unis d'abord** (pages anglaises de référence) ; vidéos et pages en anglais (29/11).
-- **Aucune pub** sur Stalak (6/11) ; gratuit = filigrane toujours présent, sauf pendant l'essai ou l'offre à 1 € ; **pas d'âge minimum** (30/10).
-- **Publication TikTok réservée à Pro et Creator Plus** (21/11, filigrane interdit par TikTok).
-- La « vidéo offerte » est **annulée** (23/11) ; la remplace l'essai Pro 7 jours (carte demandée) et l'offre à 1 € (7 jours de Pro puis 7,99 $/mois).
-- Mesure : bandeau avec « Refuser » aussi simple qu'« Accepter », rien avant le choix, choix gardé 6 mois, GPC = refus ; Clarity (champs et paroles masqués) et GA4 ; pixel TikTok seulement après accord ; jamais de données du questionnaire envoyées à GA4, Clarity ou TikTok.
-- Les liens de plateformes du profil sont seulement **gardés**, sauf Spotify (relevé hebdomadaire public par Apify, décision du Chef, risque contractuel signalé : Spotify peut bloquer) ; **jamais de chiffre inventé** ; aucune connexion à des comptes autres que TikTok (liaison OAuth).
-- Les **30 avis sont réels** (ne plus le redemander) ; le paywall et l'offre doivent dire : carte demandée, prix, date du 1er prélèvement, annulation, en clair.
-- Le coach IA : facultatif (activation), jamais d'e-mail, de nom ni de média envoyés à Anthropic, conseils sans promesse.
-
-## Pièges rencontrés
-- Une annonce de la page sur un comportement du code qui n'existe pas encore = page fausse : toujours relire le code (`functions/_lib/*.js`, `src/consent.js`, `migrations/`).
-- « Anonyme » est faux pour une empreinte d'e-mail : écrire « forme brouillée (empreinte) ».
-- Le bandeau doit **nommer** chaque outil (Clarity, GA4, TikTok) ; un nouvel outil = nouvelle version du consentement.
-- WebFetch refuse certaines pages de TikTok (robots) : ne pas contourner ; citer le lien seulement.
-- `pkill` dans la même commande qu'un serveur de test peut tuer la commande : le faire dans un appel séparé.
+- Micro-entreprise (SIREN 132 399 932), Paddle vendeur légal, prix en dollars, États-Unis d'abord, pas de pub, pas d'âge minimum.
+- Fin d'abonnement : collection de badges gardée mais inutilisable, revient au réabonnement (OK du 2/12).
+- Page publique des taux de drop validée (2/12) ; ligne d'essai courte obligatoire sous le bouton (5/12).
+- Publication TikTok réservée à Pro et Creator Plus ; 30 avis réels ; jamais de chiffre inventé.
