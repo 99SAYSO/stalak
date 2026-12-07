@@ -150,7 +150,7 @@ def run(b, base, lang, dev):
     check(tag + ' : « %s » en bas, jaune (Sprint conversion, 7/12)' % t['exp'], pg.locator('#expFab .m3-el').inner_text().strip() == t['exp'] and bb and bb[0] == 'rgb(255, 210, 63)' and bb[2], bb)
     check(tag + ' : rien ne dépasse de l’écran (étape 4)', no_hscroll(pg))
     shot(pg, 'm3-montage-%s-%s' % (dev.replace(' ', ''), lang))
-    for k, sel in (('cuts', '#modeSeg'), ('filt', '#filtRow'), ('ly', '#stPos'), ('fmt', '#fmtSeg')):
+    for k, sel in (('cuts', '#modeSeg'), ('filt', '#filtRow'), ('ly', '.m3-lq-t'), ('fmt', '#fmtSeg')):   # (7/12) the lyrics: a box to paste them, the style once they are on the video
         pg.locator('.m3-tools button[data-tool="%s"]' % k).click(); pg.wait_for_timeout(500)
         check(tag + ' : outil « %s » : sa feuille et ses réglages' % k, vis(pg, '#m3Sh_' + k) and vis(pg, sel) and pg.locator('.m3-tools button[data-tool="%s"]' % k).get_attribute('aria-expanded') == 'true')
         if k == 'filt':
@@ -169,8 +169,12 @@ def run(b, base, lang, dev):
     check(tag + ' : en mode Snippet, pas d’outil « Effets »', not pg.locator('.m3-tools button[data-tool="fx"]').is_visible())
     v0 = ev(pg, 'S.version'); pg.locator('.m3-tools button[data-tool="mix"]').click(); pg.wait_for_timeout(800)
     check(tag + ' : « Remixer » : un nouveau montage (version suivante)', ev(pg, 'S.version') == v0 + 1, (v0, ev(pg, 'S.version')))
-    pg.locator('.m3-tools button[data-tool="ly"]').click(); pg.wait_for_timeout(400); pg.locator('.m3-lyedit').click(); pg.wait_for_timeout(1000)
-    check(tag + ' : « Modifier les paroles » ramène à l’étape 3', ev(pg, 'S.step') == 3)
+    # (7/12) the lyrics are pasted in the panel; « Corriger une phrase » (once they are on the video) opens the lines one by one
+    pg.locator('.m3-tools button[data-tool="ly"]').click(); pg.wait_for_timeout(400)
+    pg.locator('.m3-lq-t').fill('Une phrase de mon son\nUne autre phrase ici'); pg.locator('.m3-lq-ok').click(); pg.wait_for_function("() => !document.querySelector('.m3-lq.busy')", timeout=90000); pg.wait_for_timeout(600)
+    check(tag + ' : paroles collées dans le panneau : calées, toujours à l’étape 4', ev(pg, 'S.step') == 4 and ev(pg, 'S.lyrics.lines.length === 2 && S.lyrics.lines.every(l => l.t != null)'))
+    pg.locator('.m3-lyedit').click(); pg.wait_for_timeout(1000)
+    check(tag + ' : « Corriger une phrase » ramène à l’étape 3', ev(pg, 'S.step') == 3)
     pg.locator('.m3-back').click(); pg.wait_for_timeout(1000)
     check(tag + ' : « retour » : l’étape d’avant', ev(pg, 'S.step') == 2)
     # the bubble: the first time only

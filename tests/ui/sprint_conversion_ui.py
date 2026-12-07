@@ -279,6 +279,9 @@ def run_lot2_computer(b, PW, base):
     ev(pg, 'go(2)'); pg.wait_for_timeout(800)
     check('lot 2 · ordinateur (1280 px) : l’étape des prises ne change pas (« Film 2 takes to continue », pas d’écran d’attente), pas de défilement sur le côté',
           txt(pg, '#next2') == 'Film 2 takes to continue' and pg.locator('#next2').is_disabled() and pg.locator('.m3-bn').count() == 0 and pg.evaluate('() => document.documentElement.scrollWidth <= document.documentElement.clientWidth') and not errs, [txt(pg, '#next2'), errs])
+    pg.set_input_files('#takeFiles', os.path.join(PUBLIC, 'demo', 'example', 'take1.mp4')); pg.wait_for_function("() => __ev('readyTakes().length === 1')", timeout=90000); pg.wait_for_timeout(600)
+    btns = pg.evaluate("() => [...document.querySelectorAll('#takeList li.take .ctl .btn')].filter(b => b.getClientRects().length).map(b => b.textContent.trim())")
+    check('lot 2 · ordinateur : plus de − ni de + sur une prise (décision du 7/12), la croix reste', '−' not in btns and '+' not in btns and '×' in btns, btns)
     ctx.close()
 
 
@@ -395,6 +398,8 @@ def run_lot4(b, PW, base, lang, dev, song):
     lay = pg.evaluate("() => { const r = s => document.querySelector(s).getBoundingClientRect(), a = r('#lob .lob-l'), b = r('#lob .lob-r'), w = r('#lob .lob-arw'), c = r('#lob .lob-c'), p = r('#tabBar .tab-plus'); return { order: a.left < b.left && b.right <= w.left + 2 && w.right <= c.left + 2, big: c.height > a.height * 1.25, plus: Math.abs((p.left + p.right) / 2 - innerWidth / 2), glow: getComputedStyle(document.querySelector('#lob .lob-c .lob-v'), '::before').animationName, m: getComputedStyle(document.querySelector('#gdBubS .gd-m')).display }; }")
     check(tag + ' · 1 : les 2 prises à gauche, une flèche, le résultat plus grand à droite avec sa lueur animée', lay['order'] and lay['big'] and lay['glow'] == 'lobGlow', lay)
     check(tag + ' · 1 : le « + » au milieu de la barre, pas de mascotte guide à côté de la bulle', lay['plus'] <= 2 and lay['m'] == 'none', lay)
+    bar = pg.evaluate("() => [...document.querySelectorAll('#tabBar button')].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return (r.left + r.right) / 2 / innerWidth; })")
+    check(tag + ' · 1 : la barre sans trou : Accueil et Montages à gauche à égale distance, le « + » au milieu, Compte au milieu de la moitié droite', len(bar) == 4 and abs((bar[1] - bar[0]) - (bar[2] - bar[1])) <= 0.03 and abs(bar[3] - 0.5 - (1 - bar[3])) <= 0.09, bar)
     rate = norm(pg.locator('#lobRate').inner_text()).replace('\n', ' ')
     check(tag + ' · 1 : sous le bouton, la vraie note des avis avec ses étoiles jaunes (« %s »)' % rate, pg.evaluate(VISIBLE, '#lobRate') and '★★★★★' in rate and ('4.7/5' in rate or '4,7/5' in rate) and pg.evaluate("() => getComputedStyle(document.querySelector('#lobRate i')).color") == 'rgb(255, 210, 63)'
           and pg.evaluate("() => { const a = document.querySelector('#mhNew .mh-go').getBoundingClientRect(), b = document.querySelector('#lobRate').getBoundingClientRect(), c = document.querySelector('#lobFree').getBoundingClientRect(); return b.top >= a.bottom && c.top >= b.bottom - 1; }"), rate)
@@ -444,6 +449,20 @@ def run_lot4(b, PW, base, lang, dev, song):
     takes = [os.path.join(PUBLIC, 'demo', 'example', 'take%d.mp4' % i) for i in (1, 2)]
     pg.set_input_files('#takeFiles', takes); pg.wait_for_function("() => __ev('readyTakes().length === 2')", timeout=90000); pg.wait_for_timeout(600)
     pg.locator('#next2').click(force=True); pg.wait_for_function("() => __ev('S.step === 4 && S.cuts.length > 0')", timeout=60000); pg.wait_for_timeout(700); ev(pg, 'stop(true)')
+    # ---- (7/12 15 h, the owner: « l'ajout de lyrics ouvre une fenêtre différente ») the lyrics in the edit's own panel
+    q = LQ[lang]
+    pg.locator('.m3-tools button[data-tool="ly"]').click(); pg.wait_for_timeout(700)
+    check(tag + ' · paroles : l’outil ouvre un panneau sur le montage (« %s », un champ, « %s »), sans changer d’écran' % (q['h'], q['ok']), ev(pg, 'S.step === 4') and txt(pg, '.m3-lq-h') == q['h'] and txt(pg, '.m3-lq-ok') == q['ok'] and all(pg.evaluate(VISIBLE, x) for x in ('.m3-lq-t', '.m3-lq-ok', '#view')) and not pg.evaluate(VISIBLE, '#lyStyle'), [txt(pg, '.m3-lq-h'), txt(pg, '.m3-lq-ok')])
+    pg.locator('.m3-lq-ok').click(); pg.wait_for_timeout(300)
+    check(tag + ' · paroles : sans texte, « %s »' % q['empty'], txt(pg, '.m3-lq-st') == q['empty'] and pg.evaluate(VISIBLE, '.m3-lq-st'), txt(pg, '.m3-lq-st'))
+    pg.locator('.m3-lq-t').fill('First line of my song\nSecond line right here\nThird one for the hook'); pg.locator('.m3-lq-ok').click()
+    pg.wait_for_function("() => !document.querySelector('.m3-lq.busy')", timeout=90000); pg.wait_for_timeout(800)
+    shot(pg, 'paroles-%s-%s' % (dev.replace(' ', ''), lang))
+    ly = ev(pg, '[S.lyrics.mode, S.lyrics.lines.length, S.lyrics.lines.every(l => l.t != null), S.step]')
+    check(tag + ' · paroles : « %s » les cale sur la voix, toujours sur le montage ; « %s », changer, retirer, le style dessous' % (q['ok'], q['on']), ly == ['paste', 3, True, 4] and norm(txt(pg, '.m3-lq-on span')) == q['on'] and texts(pg, '.m3-lq-r button') == [q['ch'], q['rm']] and pg.evaluate(VISIBLE, '#lyStyle') and not pg.evaluate(VISIBLE, '.m3-lq-t'), [ly, txt(pg, '.m3-lq-on span')])
+    pg.locator('.m3-lq-rm').click(); pg.wait_for_timeout(400)
+    check(tag + ' · paroles : « %s » les enlève de la vidéo et garde le texte dans le champ' % q['rm'], ev(pg, 'S.lyrics.mode') == 'none' and pg.evaluate(VISIBLE, '.m3-lq-t') and pg.locator('.m3-lq-t').input_value().startswith('First line'))
+    pg.locator('#m3Sh_ly .m3-rd').click(); pg.wait_for_timeout(500)
     pg.evaluate('() => { __ev("exportOne()"); }'); pg.wait_for_selector('.sc-gofree', timeout=10000); pg.wait_for_timeout(800); pg.locator('.sc-gofree').click()
     pg.wait_for_function('() => __ev("S.done === true && !S.exporting")', timeout=240000); pg.wait_for_selector('.m4-same', timeout=20000); pg.wait_for_timeout(2500)
     shot(pg, 'ecran11-%s-%s' % (dev.replace(' ', ''), lang))
@@ -451,12 +470,52 @@ def run_lot4(b, PW, base, lang, dev, song):
     check(tag + ' · 11 : « %s », « %s » en jaune' % (t['ready'], t['save']), norm(txt(pg, '.m4-of1h span')) == t['ready'] and t['save'] in norm(pg.locator('#saveBtn').inner_text()) and sb == ['rgb(255, 210, 63)', 'rgb(10, 13, 20)'], [txt(pg, '.m4-of1h span'), sb])
     check(tag + ' · 11 : « %s » sous le bouton, rien de coupé' % t['again'], txt(pg, '.m4-same') == t['again'] and pg.evaluate(VISIBLE, '.m4-same') and pg.evaluate("() => { const a = document.querySelector('#saveBtn').getBoundingClientRect(), b = document.querySelector('.m4-same').getBoundingClientRect(); return b.top >= a.bottom + 4 && b.left >= 0 && b.right <= innerWidth; }") and pg.evaluate('() => document.documentElement.scrollWidth <= document.documentElement.clientWidth'))
     check(tag + ' · 11 : « Post on TikTok » reste caché tant que TikTok n’a pas validé l’appli', not pg.evaluate(VISIBLE, '#ttkPub'))
+    # ---- (7/12 15 h, the owner: « make a pack, trop timide » → idea A) the pack as a card on the end screen
+    pk = pg.evaluate("() => { const e = document.querySelector('.m4-pk'), a = document.querySelector('.m4-same').getBoundingClientRect(), r = e.getBoundingClientRect(), g = e.querySelector('.m4-pk-go'); return { under: r.top >= a.bottom, in: r.left >= 0 && r.right <= innerWidth, n: e.querySelectorAll('.m4-pk-f canvas').length, drawn: [...e.querySelectorAll('.m4-pk-f canvas')].every(c => { const d = c.getContext('2d').getImageData(40, 80, 1, 1).data; return d[3] === 255; }), bg: getComputedStyle(g).backgroundColor, tag: !g.querySelector('i').hidden }; }")
+    check(tag + ' · 11 : la carte « %s » sous ce bouton : 5 images de ses prises en éventail, « %s » en jaune, réservé à Creator Plus' % (q['pkT'], q['pkGo']), txt(pg, '.m4-pk b') == q['pkT'] and txt(pg, '.m4-pk small') == q['pkS'] and txt(pg, '.m4-pk-go span') == q['pkGo'] and pk == {'under': True, 'in': True, 'n': 5, 'drawn': True, 'bg': 'rgb(255, 210, 63)', 'tag': True}, [txt(pg, '.m4-pk b'), pk])
+    pg.locator('.m4-pk-go').scroll_into_view_if_needed(); pg.wait_for_timeout(300); shot(pg, 'pack-%s-%s' % (dev.replace(' ', ''), lang))
+    pg.locator('.m4-pk-go').click(); pg.wait_for_selector('.m4-pw', state='visible', timeout=10000); pg.wait_for_timeout(1200)
+    ph = pg.evaluate("() => { const r = document.querySelector('.m4-ph').getBoundingClientRect(); return r.height / innerHeight; }")
+    check(tag + ' · 11 : sans Creator Plus, ce bouton ouvre les offres (la vidéo finie reste derrière) ; le décor du haut des offres réduit d’un quart (%d %% de l’écran)' % round(ph * 100), ev(pg, 'S.done === true && !S.exporting') and 'plans_open' in sent and ph <= 0.32, [ev(pg, 'S.done'), ph])
+    shot(pg, 'offres-%s-%s' % (dev.replace(' ', ''), lang))
+    pg.locator('.m4-x').click(); pg.wait_for_timeout(900)
     a0 = ev(pg, '[S.song.name, S.segStart, S.segEnd]')
     pg.locator('.m4-same').click(force=True); pg.wait_for_timeout(1200)
     check(tag + ' · 11 : ce bouton garde le son et le passage et ramène aux prises', ev(pg, 'S.step === 2 && !S.done') and ev(pg, '[S.song.name, S.segStart, S.segEnd]') == a0 and pg.evaluate(VISIBLE, '.m3-bn'), ev(pg, '[S.step, S.done]'))
     check(tag + ' : compteurs de l’accueil et du parcours toujours envoyés', all(n in sent for n in ('home_view', 'home_song', 'home_src_msg', 'home_src_voice', 'home_src_files', 'step_song', 'step_passage', 'step_preview', 'export_ok')), sent)
     check(tag + ' : aucune erreur', not errs, errs)
     ctx.close()
+
+
+LQ = {'en': {'h': 'Paste your lyrics. Stalak puts them on your voice by itself.', 'ok': 'Done', 'empty': 'Paste your lyrics first.', 'on': 'Your lyrics are on the video', 'ch': 'Change the lyrics', 'rm': 'Remove',
+             'pkT': 'Make a pack', 'pkS': '5 different videos from this song. One to post each day.', 'pkGo': 'Make my 5 videos'},
+      'fr': {'h': 'Colle tes paroles. Stalak les cale tout seul sur ta voix.', 'ok': 'Terminé', 'empty': 'Colle d’abord tes paroles.', 'on': 'Tes paroles sont sur la vidéo', 'ch': 'Changer les paroles', 'rm': 'Retirer',
+             'pkT': 'Fais un pack', 'pkS': '5 vidéos différentes avec ce son. Une à poster chaque jour.', 'pkGo': 'Faire mes 5 vidéos'}}
+
+
+# (7/12 15 h, the owner: « dès que j'enregistre 3 prises, une des prises est beaucoup plus foncée ») a take is shown from its
+# original, then from its light copy: both must have the same light. A copy made darker on purpose (the tests' hook) is corrected.
+MEAN = "(() => { const L = S.takes[0].live, c = L.cv, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0, n = 0; for (let i = 0; i < d.length; i += 16){ s += 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2]; n++; } return [L.kind, s / n]; })()"
+def run_copy_light(b, PW, base):
+    for tint in (None, 0.72):
+        ctx, pg, errs, sent = open_page(b, PW, base, 'en', 'iPhone 12', guide=True)
+        if tint: pg.evaluate('window.__stalakCopyTint = %s' % tint)
+        pg.set_input_files('#songFile', SONG); pg.wait_for_function('() => __ev("!!S.song")', timeout=60000); pg.wait_for_timeout(1200)
+        ev(pg, 'go(2)'); pg.wait_for_timeout(500); ev(pg, 'proxyQueue.length = 0'); hold = pg.evaluate('() => { __ev("S.exporting = true"); }')
+        pg.set_input_files('#takeFiles', os.path.join(PUBLIC, 'demo', 'example', 'take1.mp4')); pg.wait_for_function("() => __ev('S.takes.length === 1 && !!S.takes[0].live')", timeout=90000)
+        ev(pg, 'showFrame(S.segStart + 1)'); pg.wait_for_timeout(900); o = ev(pg, MEAN)
+        pg.evaluate('() => { __ev("S.exporting = false"); }')
+        try: pg.wait_for_function("() => __ev('S.takes[0].live.kind === \"copy\"')", timeout=60000)
+        except Exception: pass
+        c = o
+        for _ in range(8):
+            ev(pg, 'showFrame(S.segStart + 1)'); pg.wait_for_timeout(600); c = ev(pg, MEAN)
+            if c[0] == 'copy' and abs(c[1] - o[1]) <= 3: break
+        said = [l for l in ev(pg, 'DIAG') if 'copie légère :' in l and 'prise 1' in l]
+        want = 'corrigée à l’affichage' if tint else 'mêmes couleurs que l’original'
+        check('prise sombre · copie légère %s : la prise a la même lumière depuis l’original (%.0f) et depuis sa copie (%.0f)%s' % ('assombrie exprès' if tint else 'normale', o[1], c[1], ', copie corrigée à l’affichage' if tint else ', rien à corriger'),
+              o[0] == 'orig' and c[0] == 'copy' and abs(c[1] - o[1]) <= 3 and any(want in l for l in said) and not errs, [o, c, said, errs])
+        ctx.close()
 
 
 def run_lot4_signed(b, PW, base, lang):
@@ -498,6 +557,8 @@ def main():
         for lang in ('en', 'fr'):
             try: run_lot4_signed(b, PW, base, lang)
             except Exception as e: check('lot 4 · connecté %s : déroulé complet' % lang, False, str(e)[:300])
+        try: run_copy_light(b, PW, base)
+        except Exception as e: check('prise sombre : déroulé complet', False, str(e)[:300])
         b.close()
     srv.shutdown()
     print('%d/%d' % (sum(results), len(results)))

@@ -398,8 +398,8 @@ const I18N_EN = /*@EN*/{
   "tk.ok": "<span class=\"ok\">Synced to the song</span>",
   "tk.rec": "<span class=\"ok\">Filmed here, synced</span>",
   "tk.ambig": "<span class=\"warn\">Repeated part in the song</span> · try ⇄ if the lips don’t match",
-  "tk.check": "<span class=\"warn\">Check this one</span> · adjust with − / +",
-  "tk.manual": "<span class=\"warn\">Can’t read the video’s sound</span> · sync with − / +",
+  "tk.check": "<span class=\"warn\">Check this one</span> · film it again if the lips don’t match",
+  "tk.manual": "<span class=\"warn\">Can’t read the video’s sound</span> · film this take again",
   "tk.unreadable": "<span class=\"warn\">Can’t show the picture in this browser</span> · export it as MP4 H.264 or HEVC",
   "tk.proxy": " · smooth preview {pct}%",
   "tk.alt": "Try the other possible spot in the song",
@@ -531,6 +531,7 @@ const I18N_EN = /*@EN*/{
   "auto.novoice": "There isn’t enough voice in this song to sync the lyrics automatically. Use “Sync by tapping”.",
   "auto.changed": "The song changed while syncing: run “Sync automatically” again.",
   "auto.done": "Lyrics synced automatically to the voice. It’s a suggestion: listen with ▶ and fix with − / + if needed",
+  "ly.onVideo": "Your lyrics are on the video.",
   "auto.unsure": " ({n} line to check)",
   "auto.unsure_p": " ({n} lines to check)",
   "auto.fail": "Auto sync failed. Use “Sync by tapping”.",
@@ -1466,8 +1467,8 @@ const I18N_FR = /*@FR*/{
   "tk.ok": "<span class=\"ok\">Calée sur le son</span>",
   "tk.rec": "<span class=\"ok\">Filmée ici, calée</span>",
   "tk.ambig": "<span class=\"warn\">Passage répété dans le son</span> · essaie ⇄ si la bouche ne suit pas",
-  "tk.check": "<span class=\"warn\">À vérifier</span> · ajuste avec − / +",
-  "tk.manual": "<span class=\"warn\">Son de la vidéo illisible</span> · cale avec − / +",
+  "tk.check": "<span class=\"warn\">À vérifier</span> · refais-la si la bouche ne suit pas",
+  "tk.manual": "<span class=\"warn\">Son de la vidéo illisible</span> · refais cette prise",
   "tk.unreadable": "<span class=\"warn\">Images illisibles sur ce navigateur</span> · exporte-la en MP4 H.264 ou HEVC",
   "tk.proxy": " · aperçu fluide {pct} %",
   "tk.alt": "Essayer l’autre position possible dans le son",
@@ -1599,6 +1600,7 @@ const I18N_FR = /*@FR*/{
   "auto.novoice": "Je n’entends pas assez de voix dans ce son pour caler les paroles. Utilise « Caler au tap ».",
   "auto.changed": "Le son a changé pendant le calage : relance « Caler automatiquement ».",
   "auto.done": "Paroles calées automatiquement sur la voix. C’est une proposition : écoute avec ▶ et corrige avec − / + si besoin",
+  "ly.onVideo": "Tes paroles sont sur la vidéo.",
   "auto.unsure": " ({n} phrase à vérifier)",
   "auto.unsure_p": " ({n} phrases à vérifier)",
   "auto.fail": "Le calage automatique a échoué. Utilise « Caler au tap ».",
@@ -3665,7 +3667,7 @@ function renderTakes(){
     const ctl = li.querySelector('.ctl');
     if (tk.kind === 'video' && tk.status !== 'pending'){
       if (tk.cands && tk.cands.length > 1) ctl.append(mkBtn('⇄', _t('tk.alt'), () => { tk.ci = (tk.ci + 1) % tk.cands.length; tk.offset = tk.cands[tk.ci]; S.locks = []; rebuild(false); }));
-      ctl.append(mkBtn('−', _t('tk.earlier'), () => nudge(tk, -1/30)), mkBtn('+', _t('tk.later'), () => nudge(tk, 1/30)));
+      // (7/12, owner: « tout doit être simple », and « oui » for the computer too) no more − and + on a take
     }
     ctl.append(mkBtn('×', _t('tk.remove'), () => removeTake(tk)));
     ul.append(li);
@@ -6799,6 +6801,7 @@ async function makeProxy(tk){
       chunks.push({ cts: c.timestamp, dts: c.timestamp, duration: c.duration || Math.round(1e6 / 30), timescale: 1e6, is_sync: c.type === 'key', offset: 0, size: data.length, data });
     }, error: e => { err = e; } }); venc.configure(enc.cfg);
   const total = Math.max(1, Math.floor((tk.duration || r.vS.length / fps) * 30));
+  const refI = Math.min(total - 1, Math.floor(total / 2)), tint = window.__stalakCopyTint; let refL = null;   // (tint: the tests only, a copy made darker on purpose)
   try {
     for (let i=0; i<total; i++){
       if (err) throw err;
@@ -6807,13 +6810,16 @@ async function makeProxy(tk){
       // the preview comes first: nothing is made while it plays
       if (S.playing || liveRecent()){ const w0 = performance.now(); while ((S.playing || liveRecent()) && !S.exporting) await sleep(100); waitMs += performance.now() - w0; if (S.exporting) throw new Error('pause'); }
       const f = await fs.frameAt(i / 30); if (!f) break;
+      // (7/12) one picture of the original, as the preview shows it, kept to compare the copy with (see colorFit)
+      if (i === refI){ try { const rc = document.createElement('canvas'); rc.width = PW; rc.height = PH; refL = { cv: rc, cx: rc.getContext('2d', { willReadFrequently: true }), rot: r.rot, img: null }; await liveShow(refL, f, true); } catch(e){ refL = null; } }
       const way = convWay(CONV_COPY, f), ts = Math.round(i * 1e6 / 30), dur = Math.round(1e6 / 30);
       let vf, c0 = performance.now(), ms0 = 0;
-      if (way === 'planes'){ ms0 = await shrinkPlanes(f, r.rot, PW, PH, yuv, keep); c0 = performance.now(); vf = new VideoFrame(yuv, { format: 'I420', codedWidth: PW, codedHeight: PH, timestamp: ts, duration: dur, colorSpace: colorInit(f) }); }
+      if (way === 'planes'){ ms0 = await shrinkPlanes(f, r.rot, PW, PH, yuv, keep); if (tint) for (let k=0, n=PW*PH; k<n; k++) yuv[k] = yuv[k] * tint; c0 = performance.now(); vf = new VideoFrame(yuv, { format: 'I420', codedWidth: PW, codedHeight: PH, timestamp: ts, duration: dur, colorSpace: colorInit(f) }); }
       else {
         const sw = f.displayWidth, sh = f.displayHeight, sc = side ? PW / sh : PW / sw;
         cx.save(); cx.translate(PW / 2, PH / 2); if (r.rot) cx.rotate(r.rot * Math.PI / 180);
         cx.drawImage(f, -sw * sc / 2, -sh * sc / 2, sw * sc, sh * sc); cx.restore();
+        if (tint){ cx.fillStyle = 'rgba(0,0,0,' + (1 - tint) + ')'; cx.fillRect(0, 0, PW, PH); }
         vf = new VideoFrame(cv, { timestamp: ts, duration: dur });
       }
       convNote(CONV_COPY, way, ms0 + performance.now() - c0);
@@ -6825,6 +6831,7 @@ async function makeProxy(tk){
   } finally { fs.close(); try { venc.close(); } catch(e){} }
   muxer.finalize();
   const L = await makeLive(tk, chunks, dcfg, enc.cfg, PW, PH);
+  if (L && refL) try { const g = await L.src.frameAt(refI / 30); if (g){ const c = g.clone(); try { await liveShow(L, c, true); } finally { c.close(); } colorFit(tk, refL, L); } } catch(e){ diagT(tk, 'copie légère : couleurs non comparées (' + (e && e.message || e) + ')'); }
   if (!tk.duration && chunks.length) tk.duration = chunks.length / 30;
   const how = chunks.length + ' images, ' + PW + '×' + PH + ', ' + enc.cfg.codec + ', fait en ' + ((performance.now() - t0 - waitMs) / 1000).toFixed(1) + ' s' + (waitMs > 500 ? ' (+ ' + (waitMs / 1000).toFixed(0) + ' s de pause pendant la lecture)' : '');
   if (L){
@@ -6879,18 +6886,42 @@ async function liveOrig(tk){
   return true;
 }
 /* puts a decoded picture into the take's small canvas */
-async function liveShow(L, f){
-  const way = convWay(CONV_LIVE, f), W2 = L.cv.width, H2 = L.cv.height; let ms;
+async function liveShow(L, f, quiet){
+  const way = convWay(CONV_LIVE, f), W2 = L.cv.width, H2 = L.cv.height, lut = L.lut; let ms;
   if (way === 'planes'){
     if (!L.img) L.img = L.cx.createImageData(W2, H2);
     ms = await planesRGBA(f, L.rot, W2, H2, L.img.data, L);
-    const t0 = performance.now(); L.cx.putImageData(L.img, 0, 0); ms += performance.now() - t0;
+    const t0 = performance.now(); if (lut) lutApply(L.img.data, lut); L.cx.putImageData(L.img, 0, 0); ms += performance.now() - t0;
   } else {
     const t0 = performance.now(), sw = f.displayWidth, sh = f.displayHeight, sc = L.rot % 180 !== 0 ? W2 / sh : W2 / sw, c = L.cx;
     c.save(); c.translate(W2 / 2, H2 / 2); if (L.rot) c.rotate(L.rot * Math.PI / 180); c.drawImage(f, -sw * sc / 2, -sh * sc / 2, sw * sc, sh * sc); c.restore();
+    if (lut){ const im = c.getImageData(0, 0, W2, H2); lutApply(im.data, lut); c.putImageData(im, 0, 0); }
     ms = performance.now() - t0;
   }
-  convNote(CONV_LIVE, way, ms);
+  if (!quiet) convNote(CONV_LIVE, way, ms);
+}
+/* (7/12, owner: « dès que j'enregistre 3 prises, une des prises est beaucoup plus foncée ; avec 2, non ») the light copies are
+   made two at a time and never while the preview plays: with 3 takes, one take is still shown from its original while the two
+   others are shown from their copy. On a browser whose copy does not come out with the light of the original (colour range
+   read differently), that take looks darker or lighter than the others. So each copy is compared with its original, on the
+   same picture, both as the preview shows them: when they differ, the copy is corrected as it is drawn (one straight line per
+   colour, fitted on that picture). The export never used the copies: it was always right. */
+function lutApply(d, lut){ const r = lut[0], g = lut[1], b = lut[2]; for (let i=0, n=d.length; i<n; i+=4){ d[i] = r[d[i]]; d[i+1] = g[d[i+1]]; d[i+2] = b[d[i+2]]; } }
+function colorFit(tk, ref, L){
+  const w = Math.min(ref.cv.width, L.cv.width), h = Math.min(ref.cv.height, L.cv.height); if (w < 16 || h < 16) return;
+  const A = ref.cx.getImageData(0, 0, w, h).data, B = L.cv.getContext('2d').getImageData(0, 0, w, h).data, fit = [];
+  for (let c=0; c<3; c++){
+    let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (let i=c; i<A.length; i+=28){ const x = B[i], y = A[i]; n++; sx += x; sy += y; sxx += x*x; sxy += x*y; }
+    const mx = sx / n, my = sy / n, vx = sxx / n - mx*mx, a = vx > 60 ? (sxy / n - mx*my) / vx : 1;
+    fit.push([a, my - a * mx, mx, my]);
+  }
+  const off = Math.max(...fit.map(([a, b]) => Math.max(...[40, 128, 215].map(v => Math.abs(a * v + b - v)))));
+  const txt = fit.map(([a, b, mx, my]) => Math.round(my) + ' / ' + Math.round(mx) + ' (×' + a.toFixed(2) + ' ' + (b < 0 ? '−' : '+') + ' ' + Math.abs(b).toFixed(0) + ')').join(', ');
+  if (off <= 5){ diagT(tk, 'copie légère : mêmes couleurs que l’original (rouge, vert, bleu : ' + txt + ')'); return; }
+  if (fit.some(([a, b]) => !(a > 0.55 && a < 1.8 && Math.abs(b) < 80))){ diagT(tk, 'copie légère : couleurs trop loin de l’original pour être corrigées (' + txt + ')'); return; }
+  L.lut = fit.map(([a, b]) => { const t = new Uint8ClampedArray(256); for (let v=0; v<256; v++) t[v] = a * v + b; return t; });
+  diagT(tk, 'copie légère : lumière différente de l’original sur cet appareil, corrigée à l’affichage (original / copie : ' + txt + ')');
 }
 /* a take changes source only when it cannot be seen: not while its picture is on screen or about to be */
 function liveSet(tk, L){
@@ -13272,8 +13303,24 @@ function mobInit(){
       demoSong: () => !!(S.song && S.song.demo) || S.takes.some(t => t.demoReal),   // (3/12) the example: no goal of takes
       // (7/12, Sprint conversion, screen 11) « Same song, new version »: the song and its passage stay, back to the takes
       again: () => { if (S.exporting) return; doneHide(); if (S.song) go(2); },
+      // (7/12, owner: « make a pack, trop timide ») the pack offered on the end screen (src/mobile4.js): same takes, same passage
+      pack: n => { if (S.exporting) return; const f = packFeat(n); if (!can(f)){ lockOpen(f, 'pack'); return; } doneHide(); const ps = $('#packSel'); if (ps) ps.value = String(n); exportPack(); },
+      packOk: () => readyTakes().length >= 2 && S.cuts.length > 0, packFree: n => can(packFeat(n)),
       segPlay: () => { const b = $('#segPlay'); if (b) b.click(); }, segOn: () => !!(S.playing && listenSeg), part: () => ($('#wPart') ? $('#wPart').textContent : ''),
       can: f => can(f), playing: () => !!S.playing, lyr: () => S.lyrics.mode, exporting: () => !!S.exporting,
+      // (7/12, owner: « l'ajout de lyrics complique la tâche, ça ouvre une fenêtre différente ») the lyrics from the edit's own panel
+      // (src/mobile3.js): pasted and placed on the voice in one go, written by Stalak (Pro), or taken off
+      ly: () => ({ mode: S.lyrics.mode, on: S.lyrics.mode !== 'none' && S.lyrics.lines.some(l => l.t != null), text: S.lyrics.lines.length ? S.lyrics.lines.map(l => l.text).join('\n') : $('#lyText').value, busy: autoBusy || trBusy, auto: trAvail(), pro: can('lyrics') }),
+      lyPaste: async text => { if (!S.song || autoBusy || trBusy || S.exporting) return 'busy';
+        $('#lyText').value = String(text || ''); S.lyrics.mode = 'paste'; S.lyrUser = true; stop(true); lyricsView();
+        const was = S.lyrics.lines; await autoSync(false);
+        const ok = S.lyrics.lines !== was && S.lyrics.lines.some(l => l.t != null); if (ok) say('ly.onVideo'); showFrame(S.cursor); return ok ? 'ok' : 'fail'; },
+      lyAuto: async () => { if (!S.song || autoBusy || trBusy || S.exporting) return 'busy'; if (!trAvail()) return 'na';
+        if (!can('lyrics')){ lockOpen('lyrics'); return 'lock'; }
+        S.lyrics.mode = 'auto'; S.lyrUser = true; stop(true); lyricsView();
+        const was = S.lyrics.lines; await transcribeLyrics();
+        const ok = S.lyrics.lines !== was && S.lyrics.lines.some(l => l.t != null); showFrame(S.cursor); return ok ? 'ok' : 'fail'; },
+      lyOff: () => { const b = $('#lyrMode button[data-mode="none"]'); if (b) b.click(); },
       takes: () => S.takes.filter(t => !t.broll).map(t => ({ el: t.kind === 'video' ? t.el || null : null, thumb: t.thumb || (t.live && t.live.ts != null ? t.live.cv : null) || null, demo: t.kind === 'demo', look: t.look || null, stars: t.qual ? qualSummary(t).stars : 0, pend: t.status === 'pending', dur: t.duration || 0 })),
       filtThumbs: () => filtThumbs(),
       // (3/12) the full-screen preview (src/mobile3.js): where the playhead is, in which shot and take, and moving it

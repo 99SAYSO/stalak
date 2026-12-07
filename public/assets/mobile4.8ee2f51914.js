@@ -32,7 +32,7 @@ fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', t1: 'Choisis ton s
   legalM: 'Puis {a}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
   paidY: '{a} par an. Annulable à tout moment en ligne.', paidM: '{a} par mois. Annulable à tout moment en ligne.', all: 'Voir toutes les formules', allT: 'Toutes les formules', secY: 'À l’année', secM: 'Au mois',
   termsY: 'Rien aujourd’hui. Puis {y} par an dans {n} jours. Annulable à tout moment.', termsM: 'Rien aujourd’hui. Puis {m} par mois dans {n} jours. Annulable à tout moment.',
-  reviews: 'Avis clients', home: 'Retour au menu principal', same: 'Même son, nouvelle version', ready: 'Ta vidéo est prête', of1T: 'Retire le filigrane pour {p}', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement (avec filigrane)', rmWm: 'Retirer le filigrane',
+  reviews: 'Avis clients', home: 'Retour au menu principal', same: 'Même son, nouvelle version', pkT: 'Fais un pack', pkS: '5 vidéos différentes avec ce son. Une à poster chaque jour.', pkGo: 'Faire mes 5 vidéos', ready: 'Ta vidéo est prête', of1T: 'Retire le filigrane pour {p}', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement (avec filigrane)', rmWm: 'Retirer le filigrane',
   thxT: 'Bienvenue dans Stalak {plan} !', thxP: 'Plus de filigrane. Tous les effets et les paroles automatiques sont débloqués.',
   thxPc: 'Plus de filigrane. Les effets, les paroles automatiques, les packs et la sauvegarde en ligne sont débloqués.', thxGo: 'Faire un montage', thxPlan: 'Voir ma formule' },
 en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: 'Keep the part you want to post.', bpm: '144 BPM', sec: '24 seconds picked',
@@ -48,7 +48,7 @@ en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: '
   legalM: 'Then {a}/month from {d} unless you cancel. Cancel anytime.',
   paidY: '{a} a year. Cancel anytime online.', paidM: '{a} a month. Cancel anytime online.', all: 'View all plans', allT: 'All plans', secY: 'Yearly', secM: 'Monthly',
   termsY: 'Nothing today. Then {y} a year in {n} days. Cancel anytime.', termsM: 'Nothing today. Then {m} a month in {n} days. Cancel anytime.',
-  reviews: 'Customer reviews', home: 'Back to home', same: 'Same song, new version', ready: 'Your video is ready', of1T: 'Remove the watermark for {p}', of1Go: 'Remove for {p}', saveWm: 'Save for free (with watermark)', rmWm: 'Remove the watermark',
+  reviews: 'Customer reviews', home: 'Back to home', same: 'Same song, new version', pkT: 'Make a pack', pkS: '5 different videos from this song. One to post each day.', pkGo: 'Make my 5 videos', ready: 'Your video is ready', of1T: 'Remove the watermark for {p}', of1Go: 'Remove for {p}', saveWm: 'Save for free (with watermark)', rmWm: 'Remove the watermark',
   thxT: 'Welcome to Stalak {plan}!', thxP: 'No more watermark. All the effects and the automatic lyrics are unlocked.',
   thxPc: 'No more watermark. The effects, the automatic lyrics, the packs and online saving are unlocked.', thxGo: 'Make an edit', thxPlan: 'See my plan' }
 };
@@ -103,14 +103,14 @@ var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-h
 /* the paywall « Salle » (maquette D, owner 24/11 18 h 18): the drawn concert hall, the star sticker, the night blue */
 + 'html.m4pw:not(.m4pwall) #apPro > :not(.m4-pw){display:none !important}html.m4pw .m4-pw{display:block;margin:calc(-1 * max(14px,env(safe-area-inset-top,0px))) -16px 0;padding-bottom:max(18px,env(safe-area-inset-bottom,0px));color:#fff}'
 + 'html.m4pw:not(.m4pwall) #acctPage .ap-top{display:none}html.m4pw:not(.m4pwall) #acctPage,html.m4pw:not(.m4pwall) #acctPage .ap-in{background:#081a45 !important;background-image:none !important}'
-+ '.m4-ph{position:relative;height:min(42svh,340px);overflow:hidden;background:#081a45}'
++ '.m4-ph{position:relative;height:min(31.5svh,255px);overflow:hidden;background:#081a45}'
 + '.m4-bg{position:absolute;inset:0;background:#0b2a6b center 30%/cover no-repeat;transform-origin:50% 40%}'
 + '.m4-ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(rgba(8,26,69,0),#081a45);pointer-events:none}'
 + '.m4-beam{position:absolute;top:-10%;width:34%;height:95%;background:linear-gradient(rgba(180,220,255,.55),rgba(180,220,255,0) 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);mix-blend-mode:screen;opacity:.7;transform-origin:50% 0}'
 + '.m4-beam.l{left:8%;transform:rotate(18deg)}.m4-beam.r{right:8%;transform:rotate(-18deg)}'
 + '.m4-fl{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px rgba(255,255,255,.85);opacity:0}'
 + '.m4-cf{position:absolute;top:-14px;width:7px;height:12px;border-radius:2px}'
-+ '.m4-star{position:absolute;left:50%;top:14%;width:min(34vw,140px);margin-left:calc(min(34vw,140px) / -2);transform-origin:50% 100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}'
++ '.m4-star{position:absolute;left:50%;top:14%;width:min(26vw,106px);margin-left:calc(min(26vw,106px) / -2);transform-origin:50% 100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}'
 + '.m4-x{position:absolute;z-index:3;right:16px;top:max(14px,env(safe-area-inset-top,0px));width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:0;background:rgba(8,26,69,.45);color:#fff;display:grid;place-items:center;cursor:pointer}.m4-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}'
 + '.m4-pb{position:relative;z-index:1;margin-top:-30px;padding:0 16px}'
 + '.m4-pt{margin:0 0 14px;text-align:center;white-space:nowrap;font:900 clamp(22px,7.2vw,30px)/1.1 var(--body);letter-spacing:-.02em;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);-webkit-text-stroke:0}.m4-pt .m4-ts{color:#ffd23f}'
@@ -191,6 +191,15 @@ var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-h
 /* (7/12, Sprint conversion, screen 11) the end of an export: a yellow « Save video », « Same song, new version » in white under it,
    and « PRO » on « Post on TikTok » for a free account (it opens the Pro offer) */
 + 'html.m4fe:not(.m4of1) #saveBtn{background:#ffd23f !important;color:' + INK + ' !important;font-size:22px}'
+/* (7/12, owner: « make a pack, trop timide, les gens s'en foutent ») the pack as a real card on the end screen: 5 small pictures
+   of the person's own takes, fanned out, and a yellow button */
++ '.m4-pk{display:none}html.m4fe .m4-pk:not([hidden]){display:block;box-sizing:border-box;width:100%;margin:16px 0 0;padding:14px 14px 14px;border:3px solid ' + INK + ';border-radius:20px;background:linear-gradient(160deg,#eaf3ff,#d6e8ff);box-shadow:0 4px 0 ' + INK + ';text-align:center;color:' + INK + '}'
++ '.m4-pk-f{position:relative;display:block;height:92px;margin:2px 0 10px}.m4-pk-f canvas{position:absolute;left:50%;top:6px;width:46px;height:80px;margin-left:-23px;border:2.5px solid ' + INK + ';border-radius:9px;background:#9fc4f5;box-shadow:0 3px 0 rgba(10,13,20,.35);transform-origin:50% 120%}'
++ '.m4-pk-f canvas:nth-child(1){transform:rotate(-24deg)}.m4-pk-f canvas:nth-child(2){transform:rotate(-12deg)}.m4-pk-f canvas:nth-child(3){transform:rotate(0deg)}.m4-pk-f canvas:nth-child(4){transform:rotate(12deg)}.m4-pk-f canvas:nth-child(5){transform:rotate(24deg)}'
++ '.m4-pk-f em{position:absolute;right:calc(50% - 92px);top:-4px;padding:4px 8px;border:2.5px solid ' + INK + ';border-radius:10px;background:#ffd23f;font:400 15px/1 var(--display);font-style:normal;transform:rotate(8deg)}'
++ '.m4-pk b{display:block;font:400 21px/1.1 var(--display)}.m4-pk small{display:block;margin:5px 0 12px;font:600 14px/1.35 var(--body);color:#3d4a63}'
++ '.m4-pk-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:3px solid ' + INK + ';border-radius:16px;background:#ffd23f;box-shadow:0 4px 0 ' + INK + ';font:400 18px/1 var(--display);color:' + INK + ';cursor:pointer}.m4-pk-go:active{transform:translateY(3px);box-shadow:0 1px 0 ' + INK + '}'
++ '.m4-pk-go i{padding:3px 7px;border:2px solid ' + INK + ';border-radius:8px;background:#fff;font:800 10.5px/1 var(--body);font-style:normal;letter-spacing:.04em}.m4-pk-go i[hidden]{display:none}'
 + '.m4-same{display:none}html.m4fe .m4-same:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:100%;min-height:56px;margin:14px 0 0;padding:8px 12px;border:3px solid ' + INK + ';border-radius:18px;background:#fff;box-shadow:0 4px 0 ' + INK + ';color:' + INK + ';font:400 18.5px/1.1 var(--display);cursor:pointer}'
 + 'html.m4fe .m4-same svg{flex:none;width:22px;height:22px;fill:none;stroke:' + INK + ';stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}html.m4fe .m4-same:active{transform:translateY(3px);box-shadow:0 1px 0 ' + INK + '}'
 + 'html.m4fe #ttkPub.m4-pro::after{content:"PRO";display:inline-block;margin-left:10px;padding:3px 7px 2px;border-radius:7px;background:#ffd23f;color:' + INK + ';font:400 12px/1 var(--display);letter-spacing:.04em;vertical-align:2px}'
@@ -397,13 +406,21 @@ function pwUi(){
 }
 
 /* ---- the end of an export (all cases): the sky, the halo, the mascot, the cards; with the 1 € offer, the offer's card --------- */
-var of1Moved = [], feWas = '', fbg = null, halo = null, fem = null, feHome = null, feAgain = null;
+var of1Moved = [], feWas = '', fbg = null, halo = null, fem = null, feHome = null, feAgain = null, fePack = null;
 (function(){ var sb = $('#saveBtn'); if (sb) sb.addEventListener('click', function(){ if (feHome && feWas) feHome.hidden = false; }); })();
 function feBack(){
   var tk = $('#ttkPub'), tin = !!(tk && of1s && of1s.contains(tk));
   for (var i = of1Moved.length - 1; i >= 0; i--){ var m = of1Moved[i]; try { m[1].insertBefore(m[0], m[2] && m[2].parentNode === m[1] ? m[2] : null); } catch(e){} } of1Moved = [];
   $$('.m4-o1g, .m4-sw').forEach(function(n){ n.remove(); });
   var sr = $('#saveRow'); if (tin && sr) sr.after(tk);
+}
+// the 5 small pictures of the pack card: the person's own takes, one after the other, each framed a little differently
+function pkDraw(n){
+  var tk = (M.ed && M.ed.takes ? M.ed.takes() : []).filter(function(x){ return x.thumb || (x.el && x.el.videoWidth); }), cs = $$('.m4-pk-f canvas', fePack);
+  if (!tk.length){ if (!(n > 5)) setTimeout(function(){ if (fePack && fePack.parentNode) pkDraw((n || 0) + 1); }, 700); return; }
+  cs.forEach(function(c, i){ var x = tk[i % tk.length], src = x.thumb || x.el, sw = src.videoWidth || src.width, sh = src.videoHeight || src.height; if (!sw || !sh) return;
+    var z = 1 + (i % 3) * 0.14, k = Math.max(c.width / sw, c.height / sh) * z, w = sw * k, h = sh * k, g = c.getContext('2d');
+    try { g.drawImage(src, (c.width - w) / 2, (c.height - h) * (0.3 + 0.1 * (i % 3)), w, h); } catch(e){} });
 }
 // mode: 'of1' (the offer), 'wm' (watermark, no offer this time), 'plain' (nothing to sell), '' (not the end of an export)
 function feOn(mode){
@@ -428,6 +445,13 @@ function feOn(mode){
       feAgain.onclick = function(){ if (M.ed && M.ed.again) M.ed.again(); }; }
     $('span', feAgain).textContent = t('same'); feAgain.hidden = !(M.ed && M.ed.again) || mode === 'of1';
     if (feAgain.parentNode !== of1s) of1s.appendChild(feAgain);
+    if (!fePack){ fePack = el('div', 'm4-pk', '<span class="m4-pk-f" aria-hidden="true"><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><em>×5</em></span><b></b><small></small><button type="button" class="m4-pk-go"><span></span><i>CREATOR+</i></button>');
+      $('.m4-pk-go', fePack).onclick = function(){ if (M.ed && M.ed.pack) M.ed.pack(5); }; }
+    $('b', fePack).textContent = t('pkT'); $('small', fePack).textContent = t('pkS'); $('span', $('.m4-pk-go', fePack)).textContent = t('pkGo');
+    $('i', $('.m4-pk-go', fePack)).hidden = !!(M.ed && M.ed.packFree && M.ed.packFree(5));
+    fePack.hidden = !(M.ed && M.ed.pack && M.ed.packOk && M.ed.packOk()) || mode === 'of1';
+    if (fePack.parentNode !== of1s) of1s.appendChild(fePack);
+    if (!fePack.hidden && mode !== feWas) pkDraw();
     { var tkp = $('#ttkPub'); if (tkp) tkp.classList.toggle('m4-pro', !M.paid()); }
     $('span', feHome).textContent = t('home'); if (feHome.parentNode !== of1s || feHome.nextSibling) of1s.appendChild(feHome);
     var pr = mode === 'of1' && P.of1();
@@ -440,7 +464,7 @@ function feOn(mode){
     if (!feWas) feParty();
   } else if (feWas || of1Moved.length){
     root.classList.remove('m4fe', 'm4of1'); feBack(); if (feHome) feHome.hidden = true;
-    if (of1s) of1s.remove(); if (of1h) of1h.remove(); if (halo) halo.remove(); if (feAgain) feAgain.remove();
+    if (of1s) of1s.remove(); if (of1h) of1h.remove(); if (halo) halo.remove(); if (feAgain) feAgain.remove(); if (fePack) fePack.remove();
   }
   feWas = mode && res ? mode : '';
 }

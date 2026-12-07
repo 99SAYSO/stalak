@@ -222,7 +222,7 @@ def main():
             check('10. la fois suivante : le bouton pulse, sans la bulle', pulses(pg) == ['btn expbar-go gd-pulse'] and not vis(pg, '.m3-nudge'), pulses(pg))
             # 9. the lyrics, a tool of the edit
             pg.evaluate("() => document.querySelector('.m3-tools button[data-tool=\"ly\"]').click()"); pg.wait_for_timeout(700)
-            check('9. l’outil « Paroles » du montage', vis(pg, '.m3-lyedit'))
+            check('9. l’outil « Paroles » du montage (7/12 : un champ pour les coller et « Done », dans le panneau)', vis(pg, '.m3-lq-t') and vis(pg, '.m3-lq-ok'))
             pg.evaluate("() => document.querySelector('.m3-lyedit').click()"); pg.wait_for_timeout(1200)
             check('9. les paroles s’ouvrent depuis l’outil du montage', ev(pg, 'S.step') == 3 and txt(pg, '.m3-k') == 'Step 3 of 3', (ev(pg, 'S.step'), txt(pg, '.m3-k')))
             pg.locator('.m3-back').tap(force=True); pg.wait_for_timeout(1200)

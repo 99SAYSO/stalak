@@ -38,7 +38,9 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h1g: 'Choisis tes 15 
   sonVoT: 'Une note vocale', sonVoH: 'Ta note doit d’abord aller dans Fichiers.', sonVo1: 'Dans Dictaphone, touche ta note, puis « … ».', sonVo2: 'Touche « Enregistrer dans Fichiers ».', sonVo3: 'Reviens ici et touche « Ouvrir Fichiers ».',
   sonViT: 'On garde le son', sonViH: 'De ta vidéo, seul le son est utilisé.', sonViW: 'On récupère le son…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak construit ton igloo', igD: 'Igloo terminé ! Ta vidéo est prête',
   cuts: 'Coupes', fx: 'Effets', filt: 'Filtres', ly: 'Paroles', mix: 'Remixer', fmt: 'Format', exp: 'Exporter ma vidéo', wmi: 'avec filigrane',
-  lyEdit: 'Modifier les paroles', fxNo: 'Les effets se posent dans un clip 16:9 (mode Clip).', back: 'Retour', help: 'Aide', close: 'Fermer',
+  lyEdit: 'Corriger une phrase', lqH: 'Colle tes paroles. Stalak les cale tout seul sur ta voix.', lqPh: 'Une phrase par ligne…', lqOk: 'Terminé', lqAu: 'Écris-les pour moi',
+  lqBusy: 'Je cale tes paroles sur ta voix…', lqBusyA: 'J’écoute ton son…', lqOn: 'Tes paroles sont sur la vidéo', lqCh: 'Changer les paroles', lqRm: 'Retirer', lqEmpty: 'Colle d’abord tes paroles.',
+  lqFail: 'Je n’ai pas entendu la voix dans ce passage. Réessaie.', lqSt: 'Le style', fxNo: 'Les effets se posent dans un clip 16:9 (mode Clip).', back: 'Retour', help: 'Aide', close: 'Fermer',
   // (7/12, Sprint conversion, screens 4 and 5) the banner of the takes (green only once they are synced), the two ways to add one
   bn1: '1 prise ajoutée. Encore 1\u00a0!', bnS: 'On cale tes prises sur le rythme…', bnOk: '{n} prises prêtes. C’est parti\u00a0!', film: 'Filmer', gal: 'Ma galerie', opt: 'Facultatif', rm: 'Retirer la prise {n}', addA: 'Ajouter une prise',
   g0: '3 prises conseillées', g1: '1 prise · encore 1 pour continuer', g2: '2 prises · tu peux continuer', gN: '{n} prises ✓',
@@ -62,7 +64,9 @@ en: { kick: 'Step {n} of 4', h1: 'Pick your part', h1g: 'Pick your best 15 secon
   sonVoT: 'A voice memo', sonVoH: 'Your memo first has to go to Files.', sonVo1: 'In Voice Memos, tap your memo, then “…”.', sonVo2: 'Tap “Save to Files”.', sonVo3: 'Come back here and tap “Open Files”.',
   sonViT: 'We keep the sound', sonViH: 'From your video, only the sound is used.', sonViW: 'Getting the sound…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak is building your igloo', igD: 'Igloo finished! Your video is ready',
   cuts: 'Cuts', fx: 'Effects', filt: 'Filters', ly: 'Lyrics', mix: 'Remix', fmt: 'Format', exp: 'Export my video', wmi: 'with watermark',
-  lyEdit: 'Edit the lyrics', fxNo: 'Effects are added in a 16:9 clip (Music video mode).', back: 'Back', help: 'Help', close: 'Close',
+  lyEdit: 'Fix a line', lqH: 'Paste your lyrics. Stalak puts them on your voice by itself.', lqPh: 'One line of the song per line…', lqOk: 'Done', lqAu: 'Write them for me',
+  lqBusy: 'Placing your lyrics on your voice…', lqBusyA: 'Listening to your song…', lqOn: 'Your lyrics are on the video', lqCh: 'Change the lyrics', lqRm: 'Remove', lqEmpty: 'Paste your lyrics first.',
+  lqFail: 'I couldn’t hear the voice in this part. Try again.', lqSt: 'The style', fxNo: 'Effects are added in a 16:9 clip (Music video mode).', back: 'Back', help: 'Help', close: 'Close',
   bn1: '1 take added. Add 1 more!', bnS: 'Syncing your takes to the beat…', bnOk: '{n} takes ready. You’re good to go!', film: 'Film now', gal: 'My gallery', opt: 'Optional', rm: 'Remove take {n}', addA: 'Add a take',
   g0: '3 takes recommended', g1: '1 take · 1 more to continue', g2: '2 takes · you can continue', gN: '{n} takes ✓',
   b1: 'Nice take! 1 more and I cut between them.', b1s: 'For the next one: another spot or a closer angle.',
@@ -281,6 +285,16 @@ var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-h
 + '.m3-sheet .m3-rows > .seg{display:flex;flex-wrap:wrap;width:100%;box-sizing:border-box}.m3-sheet .m3-rows > .seg[hidden]{display:none}.m3-sheet .m3-rows > .seg button{flex:1 1 auto;min-height:44px}'
 + '.m3-sheet #lyStyle{margin:0;padding:0;border:0;background:none;box-shadow:none}.m3-sheet #lyStyle::before,.m3-sheet #lyStyle::after,.m3-sheet #lyStyle > h2{display:none}'
 + '.m3-sheet #filtBox{margin:0}.m3-sheet .m3-note{margin:6px 0 0;font:500 15px/1.4 var(--body);color:#3d4a63}.m3-sheet .m3-note[hidden]{display:none}'
+/* (7/12, owner: « l'ajout de lyrics complique la tâche, ça ouvre une fenêtre différente ») the lyrics in the edit's own panel */
++ '.m3-lq-h{margin:2px 0 10px;font:600 15px/1.35 var(--body);color:#3d4a63}.m3-lq-t{display:block;box-sizing:border-box;width:100%;height:132px;margin:0;padding:12px 14px;border:3px solid ' + INK + ';border-radius:16px;background:#f4f9ff;font:500 16px/1.4 var(--body);color:' + INK + ';resize:none}.m3-lq-t:focus{outline:3px solid #4a93ea;outline-offset:2px}'
++ '.m3-lq .m3-lq-ok{margin-top:12px;min-height:54px;background:#ffd23f;font:400 20px/1 var(--display)}.m3-lq button:disabled{opacity:.55}.m3-lq-ok:active,.m3-lq-au:active{transform:translateY(3px);box-shadow:0 1px 0 ' + INK + '}'
++ '.m3-lq-au{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:12px 0 0;border:3px solid ' + INK + ';border-radius:16px;background:#e6f0ff;box-shadow:0 4px 0 ' + INK + ';font:800 15px/1 var(--body);color:' + INK + ';cursor:pointer}.m3-lq-au[hidden]{display:none}'
++ '.m3-lq-au em{padding:3px 7px;border:2px solid ' + INK + ';border-radius:8px;background:#ffd23f;font:800 11px/1 var(--body);font-style:normal;letter-spacing:.04em}.m3-lq-au em[hidden]{display:none}'
++ '.m3-lq-on{display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:12px 14px;border:3px solid ' + INK + ';border-radius:16px;background:#d9f7e3;font:800 16px/1.25 var(--body);color:' + INK + '}.m3-lq-on i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1faa59;color:#fff;font:800 15px/1 var(--body);font-style:normal}'
++ '.m3-lq-r{display:flex;gap:10px}.m3-lq-r button{flex:1;min-height:48px;border:3px solid ' + INK + ';border-radius:14px;background:#fff;box-shadow:0 3px 0 ' + INK + ';font:800 15px/1 var(--body);color:' + INK + ';cursor:pointer}.m3-lq-r .m3-lq-rm{flex:0 0 34%;background:#ffe3e3}'
++ '.m3-lq-st{min-height:20px;margin:10px 0 0;font:700 14px/1.35 var(--body);color:#1f6fd6;text-align:center}.m3-lq-st:empty{display:none}.m3-lq-st.err{color:#c62828}'
++ '.m3-lq:not(.has) .m3-lq-b,.m3-lq.has .m3-lq-a{display:none}.m3-lq.has ~ #lyStyle{margin-top:16px}.m3-lq:not(.has) ~ #lyStyle,.m3-lq:not(.has) ~ .m3-lyedit{display:none}'
++ '.m3-sheet .m3-lyedit{min-height:44px;margin-top:12px;border:0;box-shadow:none;background:none;font:700 14.5px/1 var(--body);color:#1f6fd6;text-decoration:underline}'
 + '.m3-go{display:block;width:100%;min-height:52px;margin:18px 0 0;border:3px solid ' + INK + ';border-radius:16px;background:#fff;box-shadow:0 4px 0 ' + INK + ';font:800 16px/1 var(--body);color:' + INK + ';cursor:pointer}'
 // (25/11, owner: the panel of a shot never closed and moved everything below) the shot and the effect open in a sheet from the
 // bottom, over a veil: it closes with ✕, by sliding it down or by touching beside it, and nothing under it moves
@@ -417,7 +431,7 @@ var CSS_SC = ''
 + 'html.m3 .m3-tools button[data-tool="ly"] i{background:#b9f0cb}html.m3 .m3-tools button[data-tool="mix"] i{background:#a9d6ff}html.m3 .m3-tools button[data-tool="fmt"] i{background:#d9c4ff}'
 + 'html.m3 .m3-tools button[aria-expanded="true"] i{background:' + BLUE + '}'
 + '@media (prefers-reduced-motion:reduce){html.m3 .m3-bn[data-st="sync"] i,html.m3 .m3-grid li.take[data-pend="1"]::before{animation:none}}';
-var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more, phs = [], galL;
+var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, lq = null, lqEdit = false, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more, phs = [], galL;
 /* a control moved somewhere else on a phone; put back where it was when the page becomes a computer's */
 function move(node, into, before){ if (!node) return; moved.push([node, node.parentNode, node.nextSibling]); if (before) into.insertBefore(node, before); else into.appendChild(node); }
 function moveBack(){ for (var i = moved.length - 1; i >= 0; i--){ var m = moved[i]; try { m[1].insertBefore(m[0], m[2] && m[2].parentNode === m[1] ? m[2] : null); } catch(e){} } moved = []; }
@@ -501,6 +515,23 @@ function build(){
     D.body.appendChild(s); sheets[k] = s;
   });
   $('.m3-rows', sheets.fx).appendChild(el('p', 'm3-note m3-fxno'));
+  lq = el('div', 'm3-lq', '<div class="m3-lq-a"><p class="m3-lq-h"></p><textarea class="m3-lq-t" rows="5" autocapitalize="sentences" spellcheck="false"></textarea><button type="button" class="m3-go m3-lq-ok"></button>'
+    + '<button type="button" class="m3-lq-au"><span></span><em>PRO</em></button></div><div class="m3-lq-b"><p class="m3-lq-on"><i aria-hidden="true">✓</i><span></span></p><div class="m3-lq-r"><button type="button" class="m3-lq-ch"></button><button type="button" class="m3-lq-rm"></button></div></div>'
+    + '<p class="m3-lq-st" role="status"></p>');
+  $('.m3-rows', sheets.ly).appendChild(lq);
+  var lqRun = function(busyKey, fn){ var st = $('.m3-lq-st', lq); st.className = 'm3-lq-st'; st.textContent = t(busyKey); lq.classList.add('busy'); $$('button, textarea', lq).forEach(function(b){ b.disabled = true; });
+    Promise.resolve().then(fn).then(function(r){ return r; }, function(){ return 'fail'; }).then(function(r){ lq.classList.remove('busy'); $$('button, textarea', lq).forEach(function(b){ b.disabled = false; });
+      if (r === 'ok'){ lqEdit = false; st.textContent = ''; } else if (r === 'fail'){ st.className = 'm3-lq-st err'; st.textContent = t('lqFail'); } else st.textContent = '';
+      lqUi(); if (r === 'lock') sheet(0); }); };
+  $('.m3-lq-ok', lq).onclick = function(){ var v = $('.m3-lq-t', lq).value.trim(), st = $('.m3-lq-st', lq); if (!v){ st.className = 'm3-lq-st err'; st.textContent = t('lqEmpty'); return; }
+    try { $('.m3-lq-t', lq).blur(); } catch(e){} lqRun('lqBusy', function(){ return E.lyPaste(v); }); };
+  $('.m3-lq-au', lq).onclick = function(){ if (!E.can('lyrics')){ E.lyAuto(); sheet(0); return; } lqRun('lqBusyA', function(){ return E.lyAuto(); }); };
+  $('.m3-lq-ch', lq).onclick = function(){ lqEdit = true; lqUi(); try { $('.m3-lq-t', lq).focus(); } catch(e){} };
+  $('.m3-lq-rm', lq).onclick = function(){ E.lyOff(); lqEdit = true; $('.m3-lq-st', lq).textContent = ''; lqUi(); };
+  // the keyboard of a phone covers the bottom of the screen: the panel is lifted just above it, as wide as the screen
+  if (W.visualViewport){ var kb = function(){ var s = sheets.ly, vv = W.visualViewport; if (!s) return; var up = cur === 'ly' ? Math.max(0, W.innerHeight - vv.height - vv.offsetTop) : 0;
+      s.style.bottom = up > 40 ? up + 'px' : ''; s.style.maxHeight = up > 40 ? Math.max(200, vv.height - 10) + 'px' : ''; };
+    W.visualViewport.addEventListener('resize', kb); W.visualViewport.addEventListener('scroll', kb); }
   var lg = el('button', 'm3-go m3-lyedit'); lg.type = 'button'; lg.onclick = function(){ sheet(0); E.go(3); }; $('.m3-rows', sheets.ly).appendChild(lg);
   var eb = $('#expFab .expbar-go'); if (eb && !$('.m3-el', eb)) eb.appendChild(el('span', 'm3-el'));
   /* (2/12, docs/handoff/chef-exports-par-visite.md) on a phone, « Exporter ma vidéo » exports. Before, it only scrolled down to
@@ -589,13 +620,24 @@ function sheet(k){
   Object.keys(sheets).forEach(function(x){ sheets[x].classList.toggle('on', x === k); });
   scrim.classList.toggle('on', !!k);
   $$('button[data-tool]', tools).forEach(function(b){ if (b.dataset.tool !== 'mix') b.setAttribute('aria-expanded', String(b.dataset.tool === k)); });
+  if (k === 'ly' && was !== 'ly' && lq){ lqEdit = false; $('.m3-lq-st', lq).textContent = ''; lqUi(true); }
   if (k){ sheetUi(k); M.play(function(g){ return g.fromTo(sheets[k], { yPercent: 100 }, { yPercent: 0, duration: 0.28, ease: 'power3.out', clearProps: 'transform' }); }); try { $('.m3-rd', sheets[k]).focus({ preventScroll: true }); } catch(e){} }
   else if (was){ var b = $('button[data-tool="' + was + '"]', tools); try { b && b.focus({ preventScroll: true }); } catch(e){} }
 }
 function sheetUi(k){
   var s = sheets[k]; if (!s) return; $('h3', s).textContent = t(k);
   if (k === 'fx'){ var fs = $('#fxSeg'), no = $('.m3-fxno', s); no.hidden = !!(fs && !fs.hidden); no.textContent = t('fxNo'); }
-  if (k === 'ly') $('.m3-lyedit', s).textContent = t('lyEdit');
+  if (k === 'ly'){ $('.m3-lyedit', s).textContent = t('lyEdit'); lqUi(); }
+}
+/* the lyrics' panel: nothing yet → a box to paste them and « Done » (Stalak places them on the voice); once on the video →
+   « Your lyrics are on the video », change, remove, and the style under it */
+function lqUi(fresh){
+  if (!lq || !E.ly) return; var x = E.ly(), has = x.on && !lqEdit, ta = $('.m3-lq-t', lq);
+  lq.classList.toggle('has', has);
+  $('.m3-lq-h', lq).textContent = t('lqH'); ta.placeholder = t('lqPh'); $('.m3-lq-ok', lq).textContent = t('lqOk');
+  $('span', $('.m3-lq-au', lq)).textContent = t('lqAu'); $('.m3-lq-au', lq).hidden = !x.auto; $('em', $('.m3-lq-au', lq)).hidden = !!x.pro;
+  $('span', $('.m3-lq-on', lq)).textContent = t('lqOn'); $('.m3-lq-ch', lq).textContent = t('lqCh'); $('.m3-lq-rm', lq).textContent = t('lqRm');
+  if (fresh || (!ta.value && D.activeElement !== ta)) ta.value = x.mode === 'none' && !x.on ? (ta.value || x.text || '') : (x.text || '');
 }
 
 /* ---- (3/12, guided journey) the nudge towards the export: 8 s without touching anything on the edit, « Exporter ma vidéo » beats

@@ -1,6 +1,6 @@
 # Compte rendu : Sprint conversion (`app/sprint-conversion`)
 
-Statut : EN COURS (les 4 lots sont validés par le propriétaire : lot 2 à 11 h 29, lot 3 à 12 h 03, lot 4 à 13 h 56 le 7/12/2026 ; des retouches demandées à 13 h 56 sont sur la maquette et attendent son « ok », puis ce compte rendu passera à PRÊT)
+Statut : EN COURS (les 4 lots sont validés par le propriétaire le 7/12/2026 ; deux séries de retouches, demandées à 13 h 56 puis à 14 h 43, sont sur la maquette et attendent son « ok », puis ce compte rendu passera à PRÊT)
 
 Demande : `docs/handoff/chef-sprint-conversion.md` (branche `chef/sprint-conversion`). Lot 1 : conversation « Marketing & croissance ». À partir du lot 2 : conversation « App & montage ».
 
@@ -90,6 +90,15 @@ Pas de code, réponses données au propriétaire :
 - « Make a pack » plus visible et paroles plus simples : idées proposées, en attente de son choix.
 
 Tests : `sprint_conversion_ui` lot 4 seul 91/91 (15 vérifications ajoutées), serveur 171/171.
+
+## Retouches du 7/12, 2e série (demandées par le propriétaire à 14 h 43, à valider sur la maquette)
+
+- **Accueil** : la ligne de note est plus légère et plus basse (étoiles 12,5 px sans contour, texte fin). Barre du bas : l'onglet Stats ne garde plus sa place vide ; Accueil et Montages se partagent la moitié gauche, le « + » reste au milieu, Compte est au milieu de la moitié droite. À savoir : avec 3 onglets autour d'un « + » centré, des écarts tous égaux sont impossibles ; pour ça il faudrait un 4e onglet à droite.
+- **Prise plus sombre que les autres dès 3 prises** (le propriétaire : avec 2 prises, non). Cause la plus probable, trouvée dans le code : les copies légères de l'aperçu se font 2 à la fois et jamais pendant la lecture ; avec 3 prises, une prise reste montrée depuis son original pendant que les deux autres le sont depuis leur copie. Sur un appareil où la copie ne ressort pas avec la lumière de l'original, cette prise paraît plus sombre. Correction : chaque copie est comparée à son original sur la même image (`colorFit`, `src/app.js`) ; si la lumière diffère, la copie est corrigée à l'affichage (`lutApply`). L'export n'a jamais utilisé les copies. Le journal d'aide dit maintenant « copie légère : mêmes couleurs que l'original » ou « lumière différente… corrigée ». **Non vérifié sur un vrai iPhone** : non reproduit sur Chrome (les copies y ont la bonne lumière) ; vérifié avec une copie assombrie exprès (crochet de test `__stalakCopyTint`).
+- **Paroles** (« oui fais ça ») : l'outil Paroles du montage ouvre un panneau du bas, la vidéo reste visible : un champ pour coller, « Done » (Stalak cale sur la voix avec le calage automatique existant), puis « Your lyrics are on the video », « Change the lyrics », « Remove » et le style dessous. « Write them for me » (Pro) lance la transcription existante. « Fix a line » garde l'ancien écran pour corriger phrase par phrase. Le panneau remonte au-dessus du clavier (`visualViewport`), à vérifier sur iPhone.
+- **« Make a pack », idée A** : carte sur l'écran de fin, sous « Same song, new version » : 5 images de ses prises en éventail, « ×5 », « Make my 5 videos » en jaune avec l'étiquette CREATOR+. Sans Creator Plus : ouvre les offres, la vidéo finie reste derrière. Avec : lance le pack de 5. Cachée avec l'offre à 1 € et avec moins de 2 prises.
+- **+ et − d'une prise** : enlevés aussi sur ordinateur (« oui »). Les messages « À vérifier » et « Son illisible » disent maintenant de refaire la prise. Il n'y a plus de moyen de recaler une prise à la main (⇄ reste pour un passage répété).
+- **Écran des offres** : décor du haut réduit d'un quart (« réduis-le ») : 31,5 % de l'écran au lieu de 42 %, mascotte réduite de même. Remplace pour cet écran la règle du 4/12 « le haut ne change pas » (notée dans « Mes goûts »).
 
 ## Fichiers
 

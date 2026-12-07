@@ -308,7 +308,9 @@ html.splash-on #splash{display:block}
   .hb2-try{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:14px;border:3px solid var(--ink);border-radius:18px;background:#1f6fd6;color:#fff;box-shadow:0 4px 0 var(--ink);font:400 18px/1 var(--display);cursor:pointer}
   /* ---- (7/12, Sprint conversion, screen 1: docs/handoff/chef-sprint-conversion.md) one home screen for everyone: the lobby with its
      headline, « Free forever · No signup needed » for someone signed out, and a bar without « Stats » (its page is kept) ---- */
-  html.nostats .tabbar [data-tab="stats"]{visibility:hidden;pointer-events:none}   /* its place stays: the « + » sits in the middle of the bar */
+  html.nostats .tabbar [data-tab="stats"]{display:none}
+  /* (7/12, owner: « les espaces entre les boutons doivent être égaux ») the « + » stays in the middle: Home and Edits share the left half, Account sits in the middle of the right half */
+  html.nostats .tabbar [data-tab="account"]{flex:2 1 0;max-width:none}
   .lob-h,.lob-free,.lob-rate,.lob-arw{display:none}
   /* the headline: bigger, leaning a little, its last words in yellow */
   html.lob.msigned:not(.medit) .lob-h{display:block;margin:8px 2px 0;font:400 clamp(27px,8.4vw,35px)/1.02 var(--display);letter-spacing:.005em;color:#fff;text-align:center;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);transform:rotate(-2deg)}
@@ -331,16 +333,16 @@ html.splash-on #splash{display:block}
   html.lob.msigned:not(.medit):has(#lobH) #gdBubS .gd-m{display:none !important}
   html.lob.msigned:not(.medit):has(#lobH) #gdBubS{margin-top:10px}
   /* under the button: the reviews' average (stars in yellow), then, signed out, « Free forever · No signup needed » */
-  html.lob.msigned:not(.medit) .lob-rate:not([hidden]){display:flex;justify-content:center;align-items:center;gap:8px;margin:42px 0 0;font:800 14.5px/1.2 var(--body);color:#0a2350}
-  .lob-rate i{font-style:normal;font-size:17px;letter-spacing:1px;color:#ffd23f;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
-  html.lob.lob-out:not(.medit) .lob-free{display:block;margin:5px 0 0;font:700 13.5px/1.3 var(--body);color:#0a2350;text-align:center}
+  html.lob.msigned:not(.medit) .lob-rate:not([hidden]){display:flex;justify-content:center;align-items:center;gap:6px;margin:50px 0 0;font:600 12.5px/1.2 var(--body);color:#0a2350;opacity:.9}
+  .lob-rate i{font-style:normal;font-size:12.5px;letter-spacing:1.5px;color:#ffd23f;text-shadow:0 1px 0 rgba(10,35,80,.45)}
+  html.lob.lob-out:not(.medit) .lob-free{display:block;margin:3px 0 0;font:700 13.5px/1.3 var(--body);color:#0a2350;text-align:center}
   html.lob.lob-out:not(.medit) .mh-top{min-height:44px}
   html.lob.lob-out:not(.medit):has(#lobH) .lob-show{--lc:clamp(88px,calc((100svh - 580px) * .5625),38vw)}
   @media (max-height:600px){ html.lob.msigned:not(.medit) .lob-h{font-size:24px;margin-top:0}
     html.lob.msigned:not(.medit):has(#lobH) .lob-show{--lc:clamp(72px,calc((100svh - 500px) * .5625),38vw);margin-top:8px}
     html.lob.lob-out:not(.medit):has(#lobH) .lob-show{--lc:clamp(64px,calc((100svh - 536px) * .5625),38vw)}
     html.lob.msigned:not(.medit):has(#lobH) #mhNew{margin-top:8px}html.lob.msigned:not(.medit):has(#lobH) #mhNew .mh-go{min-height:64px;font-size:24px}
-    html.lob.msigned:not(.medit) .lob-rate:not([hidden]){margin-top:38px;font-size:13.5px}html.lob.msigned:not(.medit):has(#lobH) #gdBubS{margin-top:6px} }
+    html.lob.msigned:not(.medit) .lob-rate:not([hidden]){margin-top:44px;font-size:12px}html.lob.msigned:not(.medit):has(#lobH) .lob-s .lob-lab{padding:3px 5px 1px;font-size:9.5px}html.lob.msigned:not(.medit):has(#lobH) #gdBubS{margin-top:6px} }
   html.lob.msigned:not(.medit) .lob-ba .lob-c{isolation:isolate}
   /* the first time, the bubble needs its room under the button: smaller videos, the bubble on one line when it fits */
   html.lob.gd-h1.msigned:not(.medit):has(#lobH) .lob-show{--lc:clamp(84px,calc((100svh - 566px) * .5625),38vw)}
