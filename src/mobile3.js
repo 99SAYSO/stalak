@@ -24,7 +24,7 @@ var store = { get: function(k){ try { return localStorage.getItem(k); } catch(e)
 
 /* ---- words (the demo's own, word for word in French) ------------------------------------------------------------------ */
 var TX = {
-fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2: 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', h3: 'Des paroles à l’écran ?',
+fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Ajoute tes prises', s2: 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', h3: 'Des paroles à l’écran ?',
   kick3: 'Étape {n} sur 3', tipT: 'Appuie, rappe ton passage, appuie encore.', nudge: 'Ça rend bien. Exporte-la !', gdX: 'Fermer le guide', tipR: 'On a choisi le refrain. Glisse pour le changer.', tipP: 'On a choisi un passage. Glisse pour le changer.', tip2: 'Filme le même passage sous plusieurs angles.',
   lyA: 'Automatiques', lyAs: 'Stalak écoute ton son et écrit tout.', lyP: 'Je colle mon texte', lyPs: 'Puis tu tapes le rythme avec ton pouce.',
   lyN: 'Sans paroles', lyNs: 'Tu pourras en ajouter plus tard.', rec: 'Filmer une prise', add: 'Importer des vidéos', more: 'Plus de réglages',
@@ -38,6 +38,8 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2:
   sonViT: 'On garde le son', sonViH: 'De ta vidéo, seul le son est utilisé.', sonViW: 'On récupère le son…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak construit ton igloo', igD: 'Igloo terminé ! Ta vidéo est prête',
   cuts: 'Coupes', fx: 'Effets', filt: 'Filtres', ly: 'Paroles', mix: 'Remixer', fmt: 'Format', exp: 'Exporter ma vidéo', wmi: 'avec filigrane',
   lyEdit: 'Modifier les paroles', fxNo: 'Les effets se posent dans un clip 16:9 (mode Clip).', back: 'Retour', help: 'Aide', close: 'Fermer',
+  // (7/12, Sprint conversion, screens 4 and 5) the banner of the takes (green only once they are synced), the two ways to add one
+  bn1: '1 prise ajoutée. Encore 1\u00a0!', bnS: 'On cale tes prises sur le rythme…', bnOk: '{n} prises prêtes. C’est parti\u00a0!', film: 'Filmer', gal: 'Ma galerie', opt: 'Facultatif', rm: 'Retirer la prise {n}', addA: 'Ajouter une prise',
   g0: '3 prises conseillées', g1: '1 prise · encore 1 pour continuer', g2: '2 prises · tu peux continuer', gN: '{n} prises ✓',
   b1: 'Belle prise ! Encore 1 et je coupe entre elles.', b1s: 'Pour la prochaine : un autre endroit ou un plan plus serré.',
   b2: 'Tu peux continuer ! Une 3e prise, c’est encore mieux.', b2s: 'Plus elles sont différentes, plus les coupes sont belles.',
@@ -45,7 +47,7 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2:
   done: 'Terminer', steps: 'Étapes', take: 'Prise {n}', timer: 'Minuteur', timerOff: 'Sans', takes: 'Tes prises', play: 'Lecture',
   fs: 'Plein écran', fsx: 'Quitter le plein écran', plan: 'Plan {n}', pause: 'Pause', seek: 'Position dans la vidéo',
   tkH: 'Plan {n} · {a} – {b} s', tkP: 'Choisis la prise de ce passage : l’aperçu change tout de suite.', tkUsedW: 'utilisée', tkOff: 'Pas à ce moment', tkMore: 'Plus de réglages' },
-en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'At least 2 takes: Stalak cuts between them on the beat.', h3: 'Lyrics on screen?',
+en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Add your takes', s2: 'At least 2 takes: Stalak cuts between them on the beat.', h3: 'Lyrics on screen?',
   kick3: 'Step {n} of 3', tipT: 'Tap, rap your part, tap again.', nudge: 'Looks fire. Export it!', gdX: 'Close the guide', tipR: 'We picked the chorus. Drag to change it.', tipP: 'We picked a part. Drag to change it.', tip2: 'Film the same part from several angles.',
   lyA: 'Automatic', lyAs: 'Stalak listens to your song and writes it all.', lyP: 'I paste my lyrics', lyPs: 'Then you tap the rhythm with your thumb.',
   lyN: 'No lyrics', lyNs: 'You can add some later.', rec: 'Film a take', add: 'Import videos', more: 'More settings',
@@ -59,6 +61,7 @@ en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'At lea
   sonViT: 'We keep the sound', sonViH: 'From your video, only the sound is used.', sonViW: 'Getting the sound…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak is building your igloo', igD: 'Igloo finished! Your video is ready',
   cuts: 'Cuts', fx: 'Effects', filt: 'Filters', ly: 'Lyrics', mix: 'Remix', fmt: 'Format', exp: 'Export my video', wmi: 'with watermark',
   lyEdit: 'Edit the lyrics', fxNo: 'Effects are added in a 16:9 clip (Music video mode).', back: 'Back', help: 'Help', close: 'Close',
+  bn1: '1 take added. Add 1 more!', bnS: 'Syncing your takes to the beat…', bnOk: '{n} takes ready. You’re good to go!', film: 'Film now', gal: 'My gallery', opt: 'Optional', rm: 'Remove take {n}', addA: 'Add a take',
   g0: '3 takes recommended', g1: '1 take · 1 more to continue', g2: '2 takes · you can continue', gN: '{n} takes ✓',
   b1: 'Nice take! 1 more and I cut between them.', b1s: 'For the next one: another spot or a closer angle.',
   b2: 'You can continue! A 3rd take is even better.', b2s: 'The more different they are, the better the cuts.',
@@ -352,7 +355,51 @@ var SVG_X = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path
 var SVG_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>';
 var SVG_FS = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 var SVG_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
-var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more;
+var CSS_SC = ''
+/* ==== (7/12, Sprint conversion, lot 2: docs/handoff/chef-sprint-conversion.md, screens 4, 5 and 7 of the target picture) ====
+   Takes: « Add your takes », a banner (green only when the takes are synced), 3 places (the 3rd « Optional »), each take with
+   its number, its length and one small cross (no + and −: owner, 7/12), « Film now » and « My gallery » side by side, one
+   yellow button « Make my snippet ». Edit: the preview, the shots and the tools on one screen (no « Version 1 », no count of
+   shots, no « Zoom + »), a yellow « Export my video ». */
++ 'html.m3 .m3-goal{order:0;margin:0 0 14px}html.m3 .m3-bn{display:flex;align-items:center;gap:10px;margin:0;padding:10px 14px;border:3px solid ' + INK + ';border-radius:16px;background:#fff;color:' + INK + ';box-shadow:0 4px 0 ' + INK + ';font:700 clamp(13px,4vw,15.5px)/1.25 var(--body);text-wrap:balance}'
++ 'html.m3 .m3-bn i{flex:none;width:24px;height:24px;border-radius:50%;border:2.5px solid ' + INK + ';background:#fff;box-sizing:border-box}'
++ 'html.m3 .m3-bn[data-st="ok"]{background:#8ef0a4}html.m3 .m3-bn[data-st="ok"] i{background:#2fbf5b url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'3.4\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M6.5 12.5l3.5 3.5 7.5-8\'/%3E%3C/svg%3E") center/100% no-repeat}'
++ 'html.m3 .m3-bn[data-st="sync"] i{border-color:' + BLUE + ';border-top-color:transparent;animation:m3turn .9s linear infinite}@keyframes m3turn{to{transform:rotate(360deg)}}'
++ 'html.m3 .m3-bn[data-st="one"] i{background:' + BLUE + ';box-shadow:inset 0 0 0 4px #fff}'
++ 'html.m3.m3s2 .m3-s{display:none}html.m3 .m3-grid li.empty{display:none}'
++ 'html.m3 .m3-grid li.take{padding:6px 4px 8px;align-items:center;text-align:center;border-radius:18px}html.m3 .m3-grid li.take .st{display:none}'
++ 'html.m3 .m3-grid li.take .name{font:400 16px/1.1 var(--display);letter-spacing:.01em}html.m3 .m3-du{display:block;margin-top:2px;font:700 12.5px/1.1 var(--body);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}'
++ 'html.m3 .m3-grid li.take .ctl{position:absolute;z-index:2;top:0;right:0;width:auto;margin:0;gap:0}html.m3 .m3-grid li.take .ctl .btn:not(:last-child){display:none !important}'
++ 'html.m3 .m3-grid li.take .ctl .btn{display:grid;place-items:center;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0;border:0 !important;background:none !important;box-shadow:none !important;color:transparent;font-size:0}'
++ 'html.m3 .m3-grid li.take .ctl .btn::before{content:"";width:26px;height:26px;border-radius:50%;border:2.5px solid ' + INK + ';background:#fff url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%230a0d14\' stroke-width=\'3.6\' stroke-linecap=\'round\'%3E%3Cpath d=\'M7.5 7.5l9 9M16.5 7.5l-9 9\'/%3E%3C/svg%3E") center/78% no-repeat;box-sizing:border-box}'
++ 'html.m3 .m3-grid li.take[data-pend="1"] .m3-th{opacity:.55}html.m3 .m3-grid li.take[data-pend="1"]::before{content:"";position:absolute;z-index:1;left:50%;top:38%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:4px solid #fff;border-top-color:transparent;animation:m3turn .9s linear infinite}'
++ 'html.m3 .m3-add,html.m3 .m3-ph{aspect-ratio:9/16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:0;padding:0;border:3px dashed ' + INK + ' !important;border-radius:18px;background:rgba(214,236,255,.92) !important;box-shadow:none !important;cursor:pointer;min-height:0}'
++ 'html.m3 .m3-ph{order:7}html.m3 .m3-ph[hidden]{display:none}.m3-ph{display:none}html.m3 .m3-add::before,html.m3 .m3-ph::before{content:"+";font:400 44px/.8 var(--display);color:' + BLUE + '}'
++ 'html.m3 .m3-add::after{content:attr(data-opt);font:800 13px/1 var(--body);color:' + INK + '}html.m3 .m3-add:active,html.m3 .m3-ph:active{transform:scale(.97)}'
++ 'html.m3.m3s2:not(.m3cam) body > #takeChoices:not([hidden]){display:flex;gap:10px;bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 78px)}'
++ 'html.m3 #recOpen,html.m3 .m3-gal{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;width:auto;min-width:0;min-height:54px;margin:0;padding:0 8px;border:3px solid ' + INK + ' !important;border-radius:18px;background:#fff !important;box-shadow:0 5px 0 ' + INK + ' !important;color:' + INK + ';font:400 clamp(15px,4.6vw,18px)/1 var(--display);cursor:pointer}'
++ '.m3-gal{display:none}html.m3 #recOpen:active,html.m3 .m3-gal:active{transform:translateY(3px);box-shadow:0 2px 0 ' + INK + ' !important}'
++ 'html.m3 #recOpen .m3-rl{font:inherit;color:' + INK + ' !important;-webkit-text-stroke:0 !important}html.m3 #recOpen .m3-rl::before{display:none}'
++ 'html.m3 #recOpen::before,html.m3 .m3-gal::before{content:"";flex:none;width:26px;height:26px;background:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%230a0d14\' stroke-width=\'2.4\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M3 8.5h3.5l1.8-2.5h7.4l1.8 2.5H21v10.5H3z\'/%3E%3Ccircle cx=\'12\' cy=\'13.5\' r=\'3.3\'/%3E%3C/svg%3E\") center/contain no-repeat}html.m3 .m3-gal::before{background-image:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%230a0d14\' stroke-width=\'2.4\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Crect x=\'3\' y=\'4.5\' width=\'18\' height=\'15\' rx=\'3\'/%3E%3Ccircle cx=\'8.5\' cy=\'10\' r=\'1.6\'/%3E%3Cpath d=\'M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4\'/%3E%3C/svg%3E\")}'
++ 'html.m3 #recOpen.m3-main{background:#fff !important}'
++ 'html.m3.m3s2 #next2,html.m3 #expFab .expbar-go{display:flex;align-items:center;justify-content:center;gap:10px;background:#ffd23f;color:' + INK + ';font-size:22px}'
++ 'html.m3.m3s2 #next2:not(:disabled)::after{display:block !important;content:"";position:static;flex:none;width:24px;height:24px;margin:0;border:0;border-radius:0;transform:none;opacity:1;animation:none;background:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%230a0d14\' stroke-width=\'2.4\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M4 12h15M13 6l6 6-6 6\' stroke-width=\'3\'/%3E%3C/svg%3E\") center/contain no-repeat}'
++ 'html.m3.m3s2 #next2:disabled{background:#d6ecff;color:#5b6884;font-size:22px;box-shadow:0 6px 0 #5b6884;border-color:#5b6884}'
++ 'html.m3.m3s2 .wrap{padding-bottom:210px}html.m3.m3s2 .m3-fade{height:196px}'
+/* the edit: nothing but the preview, the shots, the tools and the export on one screen */
++ 'html.m3.m3s4 #p4 .row:has(> #verLbl){display:none !important}html.m3.m3s4 #tlZoom{display:none !important}'
++ 'html.m3.m3s4 #view{max-height:clamp(24svh,calc(100svh - 382px),56svh)}html.m3.m3s4:has(#status:not(:empty)) #view{max-height:clamp(27svh,calc(100svh - 486px),54svh)}'
++ 'html.m3.m3s4 #work{row-gap:12px}html.m3 .m3-tools{margin:10px -4px 0;padding:2px 4px 6px}html.m3.m3s4 .m3-tools{margin-bottom:136px}html.m3 .m3-tools button{flex:1 1 0;min-width:0;gap:5px;font-size:12.5px}'
++ 'html.m3 .m3-tools i svg{width:27px;height:27px;fill:none;stroke:' + INK + ';stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}html.m3 .m3-tools button[aria-expanded="true"] i svg{stroke:#fff}'
++ 'html.m3 #recOpen{flex-direction:row;flex-wrap:nowrap}html.m3 #recOpen::before,html.m3 #recOpen::after{position:static;transform:none;opacity:1;animation:none;border:0;border-radius:0;margin:0}html.m3 #recOpen::after{display:none !important}'
+/* the banner says where the takes are: the news line of the top stays for the other steps; the edit keeps the screen for the video */
++ 'html.m3.m3s2 #status,html.m3.m3s2 #wSteps{display:none !important}html.m3.m3s4 #wsSlot4,html.m3.m3s4 #lyState{display:none !important}'
+/* the guide's bubble before the first take: shorter places, so the whole screen stays in sight */
++ 'html.m3 #p2 > .card:has(.m3-tip) .m3-ph,html.m3 #p2 > .card:has(.m3-tip) .m3-add{aspect-ratio:1/1.2}'
+/* a small phone: the takes never go under the two buttons */
++ 'html.m3 .m3-grid li.take,html.m3 .m3-ph,html.m3 .m3-add{max-height:max(112px,calc(100svh - 436px))}'
++ '@media (prefers-reduced-motion:reduce){html.m3 .m3-bn[data-st="sync"] i,html.m3 .m3-grid li.take[data-pend="1"]::before{animation:none}}';
+var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more, phs = [], galL;
 /* a control moved somewhere else on a phone; put back where it was when the page becomes a computer's */
 function move(node, into, before){ if (!node) return; moved.push([node, node.parentNode, node.nextSibling]); if (before) into.insertBefore(node, before); else into.appendChild(node); }
 function moveBack(){ for (var i = moved.length - 1; i >= 0; i--){ var m = moved[i]; try { m[1].insertBefore(m[0], m[2] && m[2].parentNode === m[1] ? m[2] : null); } catch(e){} } moved = []; }
@@ -361,7 +408,7 @@ function pair(sel, into, before){ var c = $(sel); if (!c) return; var l = c.prev
 
 function build(){
   if (built) return; built = true;
-  var st = el('style'); st.textContent = CSS; D.head.appendChild(st);
+  var st = el('style'); st.textContent = CSS + CSS_SC; D.head.appendChild(st);
   // the top bar
   bar = el('div', 'm3-bar'); bar.setAttribute('role', 'navigation');
   bar.innerHTML = '<button type="button" class="m3-rd m3-back">' + SVG_BACK + '</button><ol class="m3-segs"><li></li><li></li><li></li><li></li></ol><button type="button" class="m3-rd m3-cube"></button>';
@@ -378,6 +425,9 @@ function build(){
   grid = el('div', 'm3-grid'); var tl = $('#takeList'); if (tl) tl.parentNode.insertBefore(grid, tl);
   addL = $('#takeChoices label.drop[for="takeFiles"]');
   var ro = $('#recOpen'); if (ro && !$('.m3-rl', ro)) ro.appendChild(el('span', 'm3-rl'));
+  // (7/12, Sprint conversion) 3 places in sight (the 3rd, and any after, « Optional »), and « My gallery » beside « Film now »
+  phs = [0, 1].map(function(){ var l = el('label', 'm3-ph'); l.htmlFor = 'takeFiles'; grid.appendChild(l); return l; });
+  galL = el('label', 'm3-gal', '<span></span>'); galL.htmlFor = 'takeFiles'; var tc = $('#takeChoices'); if (tc) tc.appendChild(galL);
   // the camera's own screen: progress of the song, close, take number, timer, the stack of takes
   cam = el('div', 'm3-cam', '<div class="m3-cp"><i></i></div><button type="button" class="m3-cb m3-cx">' + SVG_X + '</button><div class="m3-pill" aria-live="polite"></div>'
     + '<button type="button" class="m3-cb m3-ct"></button><button type="button" class="m3-stack"><b></b></button>');
@@ -398,7 +448,14 @@ function build(){
     var vw = $('#view'); if (vw && W.ResizeObserver) new ResizeObserver(pvPos).observe(vw); W.addEventListener('resize', pvPos); }
   fsBuild();
   tools = el('div', 'm3-tools'); tools.setAttribute('role', 'toolbar');
+  var TI = { cuts: '<circle cx="6.5" cy="7" r="2.8"/><circle cx="6.5" cy="17" r="2.8"/><path d="M8.8 8.6L20 16.5M8.8 15.4L20 7.5"/>',
+    fx: '<path d="M13.5 3L5.5 13.5h5.5l-1 7.5 8.5-11h-5.5z"/>',
+    filt: '<path d="M12 3.5c-5 0-8.5 3.6-8.5 8.3 0 4.7 3.8 8.7 8.5 8.7 1.5 0 2.3-.9 2.3-2 0-1.3-.9-1.7-.9-2.8 0-1 .8-1.7 1.9-1.7h1.7c2.2 0 4-1.6 4-4 0-3.7-4-6.5-9-6.5z"/><circle cx="8" cy="10.5" r="1.1"/><circle cx="12" cy="8" r="1.1"/><circle cx="16" cy="10" r="1.1"/>',
+    ly: '<path d="M5.5 5h13a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17H5.5A2.5 2.5 0 0 1 3 14.5v-7A2.5 2.5 0 0 1 5.5 5z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>',
+    mix: '<path d="M4 9a7 7 0 0 1 12.5-2.5L19 9M20 15a7 7 0 0 1-12.5 2.5L5 15"/><path d="M19 4.5V9h-4.5M5 19.5V15h4.5"/>',
+    fmt: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 6.5h3"/>' };
   [['cuts', '✂️'], ['fx', '⚡'], ['filt', '🎨'], ['ly', '💬'], ['mix', '🔀'], ['fmt', '📐']].forEach(function(x){
+    x[1] = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + TI[x[0]] + '</svg>';
     var b = el('button', null, '<i aria-hidden="true">' + x[1] + '</i><span></span>'); b.type = 'button'; b.dataset.tool = x[0];
     if (x[0] !== 'mix'){ b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'm3Sh_' + x[0]); }
     b.onclick = function(){ if (x[0] === 'mix'){ var s = $('#shuffleBtn'); if (s) s.click(); return; } sheet(cur === x[0] ? 0 : x[0]); };
@@ -577,6 +634,9 @@ function thumbs(){
   // per take again: thousands of timers in a few seconds, the page ran out of memory) one retry at a time
   var tk = E.takes(), wait = false; $$('#takeList li.take').forEach(function(li, i){
     var x = tk[i]; if (!x) return; var c = $('.m3-th', li);
+    if (!$('.m3-du', li)){ var nm = $('.name', li), du = el('span', 'm3-du'); du.textContent = x.dur ? dur(x.dur) : ''; if (nm) nm.parentNode.insertBefore(du, nm.nextSibling);
+      var rmB = $('.ctl .btn:last-child', li); if (rmB) rmB.setAttribute('aria-label', t('rm', { n: i + 1 })); }
+    var pd = x.pend ? '1' : '0'; if (li.dataset.pend !== pd) li.dataset.pend = pd;
     if (!c){ c = el('canvas', 'm3-th'); c.width = 180; c.height = 320; c.setAttribute('aria-hidden', 'true'); li.insertBefore(c, li.firstChild); }
     if (c.dataset.ok) return;
     var src = x.thumb, sw = src && src.width, sh = src && src.height, v = x.el;
@@ -588,6 +648,7 @@ function thumbs(){
   if (!wait || thumbs.t) return;
   thumbs.t = setTimeout(function(){ thumbs.t = 0; if (on && E.step() === 2) thumbs(); }, 900);
 }
+function dur(x){ var m = Math.floor(x / 60), sec = x - m * 60, a = sec.toFixed(2); if (+a >= 60){ m++; a = '0.00'; } return m + ':' + (+a < 10 ? '0' : '') + (M.lang() === 'fr' ? a.replace('.', ',') : a); }
 var camRaf = 0;
 function camUi(){
   var v = E.timer(); ctimer.textContent = v ? v + ' s' : '⏱';
@@ -605,25 +666,26 @@ function camLoop(){ cancelAnimationFrame(camRaf); var go = function(){ if (!root
 var cdots, goal, gPrev = -1;
 function dots(box, n){ var k = Math.max(3, n), h = ''; for (var i = 0; i < k; i++) h += '<i' + (i < n ? ' class="on">✓' : '>') + '</i>'; if (box.dataset.k !== k + ':' + n){ box.dataset.k = k + ':' + n; box.innerHTML = h; } }
 function goalUi(){
+  // (7/12, Sprint conversion, screens 4 and 5) one banner instead of the rounds and the bubble: nothing at 0 take, « 1 take
+  // added », « syncing » while 2 takes or more are not all synced, green « ready » only once they all are
   var card = $('#p2 > .card'); if (!card) return;
-  if (!goal){ goal = el('div', 'm3-goal', '<div class="m3-gr"><div class="m3-dots" aria-hidden="true"></div><span class="m3-gl" role="status"></span></div><p class="m3-gb" hidden><img alt="" width="42" height="42"><span><b></b><small></small></span></p>'); }
+  if (!goal){ goal = el('div', 'm3-goal', '<p class="m3-bn" role="status"><i aria-hidden="true"></i><span></span></p>'); }
   if (goal.parentNode !== card || goal.previousElementSibling !== head) card.insertBefore(goal, head.parentNode === card ? head.nextSibling : card.firstChild);
-  var tk = E.takes(), demo = (E.demoSong && E.demoSong()) || tk.some(function(x){ return x.demo; }), n = tk.length;
-  goal.hidden = demo || !E.song();
+  var tk = E.takes(), demo = (E.demoSong && E.demoSong()) || tk.some(function(x){ return x.demo; }), n = tk.length, pend = tk.filter(function(x){ return x.pend; }).length;
   var ro = $('#recOpen'), rl = ro && $('.m3-rl', ro);
-  if (ro) ro.classList.toggle('m3-main', !demo && n < 2);
-  if (rl) rl.textContent = demo ? t('rec') : t('recN', { n: n + 1 });
-  if (goal.hidden) return;
-  dots($('.m3-dots', goal), n);
-  $('.m3-gl', goal).textContent = n === 0 ? t('g0') : n === 1 ? t('g1') : n === 2 ? t('g2') : t('gN', { n: n });
-  var gb = $('.m3-gb', goal), k = n >= 3 ? 3 : n;
-  gb.hidden = !n;
-  if (n){ $('img', gb).src = '/emoji/' + (n >= 3 ? 'hype' : 'cool') + '.webp?v=2'; $('b', gb).textContent = t('b' + k, { n: n }); $('small', gb).textContent = t('b' + k + 's'); }
-  if (n !== gPrev){ var was = gPrev; gPrev = n;
-    if (was >= 0 && n > was && !M.calm()) M.gsap().then(function(g){ if (g) M.play(function(g){ var tl = g.timeline(), last = $$('.m3-dots i.on', goal).pop();
-      if (last) tl.fromTo(last, { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(3)' }, 0);
-      if (n) tl.fromTo(gb, { opacity: 0, scale: 0.8, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'opacity,transform' }, 0.1);
-      return tl; }); }); }
+  if (ro) ro.classList.remove('m3-main');
+  if (rl) rl.textContent = t('film');
+  if (galL){ $('span', galL).textContent = t('gal'); }
+  if (addL){ addL.dataset.opt = n >= 2 ? t('opt') : ''; addL.setAttribute('aria-label', t('addA')); }
+  phs.forEach(function(l, i){ l.hidden = n + i + 1 >= 3; l.setAttribute('aria-label', t('addA')); });
+  goal.hidden = demo || !E.song() || n === 0;
+  if (goal.hidden){ gPrev = n; return; }
+  var st = n === 1 ? 'one' : pend ? 'sync' : 'ok', bn = $('.m3-bn', goal), w = st === 'one' ? t('bn1') : st === 'sync' ? t('bnS') : t('bnOk', { n: n });
+  if (bn.dataset.st !== st) bn.dataset.st = st; var sp = $('span', bn); if (sp.textContent !== w) sp.textContent = w;
+  var key = st + n;
+  if (key !== gPrev){ var was = gPrev; gPrev = key;
+    if (was !== -1 && st !== 'sync' && !M.calm()) M.gsap().then(function(g){ if (g) M.play(function(g){
+      return g.timeline().fromTo(bn, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power3.out', clearProps: 'opacity,transform' }, 0); }); }); }
 }
 /* ---- (3/12) the full-screen preview ----------------------------------------------------------------------------------------
    The preview's own canvas goes into a layer over the whole screen (the app keeps drawing in it, nothing is drawn twice) and
@@ -694,7 +756,7 @@ function refresh(){
   $('.m3-back', bar).setAttribute('aria-label', t('back')); $('.m3-cube', bar).setAttribute('aria-label', t('help'));
   var into = s === 1 ? $('#p1 > .card:not(.lpoffer)') : s === 2 ? $('#p2 > .card') : s === 3 ? $('#p3') : $('#p4');
   if (s === 4){ if (head.parentNode) head.remove(); }
-  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = t('h' + s); $('.m3-s', head).textContent = s === 2 ? t('s2') : '';
+  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = t('h' + s); $('.m3-s', head).textContent = '';   // (7/12) the takes step: its banner says it
     if (head.parentNode !== into) into.insertBefore(head, into.firstChild); }
   var sd = $('#songDrop'); if (sd && sd.parentNode) sd.parentNode.appendChild(sd);
   more.hidden = !E.song(); $('summary', more).textContent = t('more');
@@ -710,7 +772,7 @@ function refresh(){
   var pu = !gd ? null : s === 1 ? (E.song() ? n1 : null) : s === 2 ? (ok2 ? n2 : ro) : null;
   [n1, n2, ro].forEach(function(b){ if (b) b.classList.toggle('gd-pulse', b === pu); });
   nudgeSync();
-  var rl = $('#recOpen .m3-rl'); if (rl) rl.textContent = t('rec'); if (addL) addL.setAttribute('aria-label', t('add'));
+  var rl = $('#recOpen .m3-rl'); if (rl) rl.textContent = t('film'); if (addL) addL.setAttribute('aria-label', t('addA'));
   if (s === 2){ thumbs(); goalUi(); }
   // the camera
   var c = !!($('#recPanel') && !$('#recPanel').hidden);

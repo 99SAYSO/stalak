@@ -723,6 +723,7 @@ const I18N_EN = /*@EN*/{
   "rec.cancel": "✕ Cancel",
   "rec.done": "Take {n} saved ✓ · for take {m}, try another spot or get closer",
   "nav.more1": "One more take and I cut between them", "nav.more2": "Film 2 takes to continue",
+  "sc.make": "Make my snippet",
   "rec.count": "{n} take filmed",
   "rec.count_p": "{n} takes filmed",
   "rec.goN": "● Start take {n}",
@@ -1787,6 +1788,7 @@ const I18N_FR = /*@FR*/{
   "rec.cancel": "✕ Annuler",
   "rec.done": "Prise {n} enregistrée ✓ · pour la {m}, change d’endroit ou rapproche-toi",
   "nav.more1": "Encore 1 prise et je coupe entre elles", "nav.more2": "Filme 2 prises pour continuer",
+  "sc.make": "Créer mon snippet",
   "rec.count": "{n} prise filmée",
   "rec.count_p": "{n} prises filmées",
   "rec.goN": "● Lancer la prise {n}",
@@ -3520,9 +3522,11 @@ async function addVideo(file, hint){
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline',''); v.preload = hint && hint.filmed && recStream ? 'metadata' : 'auto';
   v.src = URL.createObjectURL(file); tk.el = v; tk.file = file; $('#vpool').append(v); watchSeeks(tk, v);
   if (hint && hint.thumb) tk.thumb = hint.thumb;
+  tk.sp = 0.08;   // (7/12, Sprint conversion, screen 6) how far its sync is: the real stages (file opened, index read, sound decoded, set on the song)
   S.takes.push(tk); renderTakes();
   // the browser's own player is only asked for the size and length; the page reads the file itself anyway
   await new Promise(r => { v.onloadedmetadata = r; v.onerror = r; setTimeout(r, 4000); });
+  tk.sp = 0.25;
   tk.duration = isFinite(v.duration) && v.duration > 0 ? v.duration : (hint && hint.duration) || 0;
   diagT(tk, (file.type || 'type inconnu') + ' · ' + (file.size/1048576).toFixed(1) + ' Mo' + (v.videoWidth ? ' · ' + v.videoWidth + '×' + v.videoHeight + ' · ' + tk.duration.toFixed(1) + ' s' : '') + (tk.mirror ? ' · miroir (caméra selfie)' : ''));
   let res = null;
@@ -3531,7 +3535,7 @@ async function addVideo(file, hint){
   if (!tk.duration && tk.meta && tk.meta.dur) tk.duration = tk.meta.dur;
   const an = res ? analyse(res.mono, res.sr) : null; tk.on = an ? an.on : null; tk.bands = an ? an.bands : null;
   if (res && !tk.duration) tk.duration = res.mono.length / res.sr;
-  alignTake(tk);
+  tk.sp = 0.92; alignTake(tk); tk.sp = 1;
   diagT(tk, tk.status === 'manual' ? 'non calée automatiquement' : 'calée à ' + tk.offset.toFixed(3) + ' s du son' + (tk.conf ? ' (fiabilité ' + tk.conf.toFixed(1) + ')' : ''));
   // (25/11) a take filmed here: its pictures are decoded once the camera is closed, one take after the other (see proxyWorker)
   if (hint && hint.filmed){
@@ -6427,6 +6431,7 @@ async function takeAudio(tk){
   const f = tk.file; let res = null, r = null;
   // 1. through the file's index: fast and light whatever the size
   try { r = await withTimeout(readMp4Indexed(f), 60000, 'lecture de l’index'); } catch(e){ diagT(tk, 'son : ' + (e && e.message)); }
+  if (tk.sp < 0.45) tk.sp = 0.45;
   if (r){
     tk.meta = { vW: r.vW, vH: r.vH, rot: r.rot, dur: r.vDur, vcodec: r.vt ? r.vt.codec : null };
     diagT(tk, 'MP4/MOV · vidéo ' + (r.vt ? r.vt.codec + ' ' + r.vW + '×' + r.vH + (r.vDur ? ' · ' + r.vDur.toFixed(1) + ' s' : '') : 'aucune') + ' · son ' + (r.at ? r.at.codec + (r.at.audio ? ' ' + r.at.audio.sample_rate + ' Hz' : '') : 'aucun'));
@@ -6447,6 +6452,7 @@ async function takeAudio(tk){
       else if (r.aS.length) res = await trackAudio(r, tk);
     } else diagT(tk, 'format non reconnu pour la lecture de la piste son');
   }
+  if (tk.sp < 0.8) tk.sp = 0.8;
   if (res) diagT(tk, 'son lu (' + res.how + ', ' + (res.mono.length / res.sr).toFixed(1) + ' s)');
   else diagT(tk, 'son de la vidéo illisible : à caler à la main');
   return res;
@@ -9565,11 +9571,16 @@ function excludeCut(){
 /* ---------- steps ---------- */
 /* (3/12, owner) at least 2 takes to go on (Stalak cuts between them), no maximum; 3 are a tip, not a limit (mobile3 says it) */
 const MIN_TAKES = 2;
+const sprintSync = () => !!(window.StalakSprint && window.StalakSprint.sync && guideOn());
 function canGo(n){ if (n <= 1) return true; if (!S.song) return false; if (n === 2) return true; return readyTakes().length >= MIN_TAKES; }
 function updateNav(){
   mobUi();
   $('#next1').disabled = !canGo(2); $('#next2').disabled = !canGo(3);
-  { const n = readyTakes().length, k = !S.song || n >= MIN_TAKES ? 'nav.next' : n === MIN_TAKES - 1 ? 'nav.more1' : 'nav.more2';   // (3/12) the button says why it waits
+  // (7/12, Sprint conversion, screens 4 to 6) on a phone: « Make my snippet », to touch as soon as 2 takes are there; if they are
+  // still being synced, « Syncing your takes to the beat » (src/sprint.js) waits for them and opens the preview by itself
+  const scSync = sprintSync();
+  if (scSync) $('#next2').disabled = !S.song || S.takes.filter(t => !t.broll).length < MIN_TAKES;
+  { const n = readyTakes().length, k = scSync ? 'sc.make' : !S.song || n >= MIN_TAKES ? 'nav.next' : n === MIN_TAKES - 1 ? 'nav.more1' : 'nav.more2';   // (3/12) the button says why it waits
     const b2 = $('#next2'); if (b2.dataset.i18n !== k || b2.textContent !== _t(k)){ b2.dataset.i18n = k; b2.textContent = _t(k); } }
   $$('#stepper button').forEach(b => { const n = +b.dataset.go; b.disabled = S.exporting || !canGo(n); b.setAttribute('aria-current', n === S.step ? 'step' : 'false'); b.classList.toggle('done', n < S.step); });
   wmUI();
@@ -9931,7 +9942,7 @@ function styleChanged(){
 /* ---------- events ---------- */
 $$('#stepper button').forEach(b => b.onclick = () => go(+b.dataset.go));
 $$('[data-back]').forEach(b => b.onclick = () => go(+b.dataset.back));
-$('#next1').onclick = () => go(2); $('#next2').onclick = () => { if (guideOn()) go(4); /* (3/12, guided journey) no lyrics step: they are set in the edit */ else if (window.StalakM3 && StalakM3.on()) go(3); else lyAsk(); }; $('#next3').onclick = () => go(4);   // (refonte mobile, lot 3) on a phone, step 3 is the question itself
+$('#next1').onclick = () => go(2); $('#next2').onclick = () => { if (sprintSync()) window.StalakSprint.sync(); else if (guideOn()) go(4); /* (3/12, guided journey) no lyrics step: they are set in the edit */ else if (window.StalakM3 && StalakM3.on()) go(3); else lyAsk(); }; $('#next3').onclick = () => go(4);   // (refonte mobile, lot 3) on a phone, step 3 is the question itself
 /* « Continuer » after the takes (owner, 06/11): « Tu veux ajouter les paroles à la vidéo ? » Oui: the Lyrics step; Non: straight
    to the edit. Lyrics already there (a project picked up): the Lyrics step, as before. Échap or a tap beside: nothing changes */
 function lyAsk(){
@@ -13222,7 +13233,7 @@ function mobInit(){
     ed: Object.freeze({ step: () => S.step, go: n => go(n), done: () => document.body.classList.contains('isdone'), song: () => !!S.song, kind: () => S.kind,
       demoSong: () => !!(S.song && S.song.demo) || S.takes.some(t => t.demoReal),   // (3/12) the example: no goal of takes
       can: f => can(f), playing: () => !!S.playing, lyr: () => S.lyrics.mode, exporting: () => !!S.exporting,
-      takes: () => S.takes.filter(t => !t.broll).map(t => ({ el: t.kind === 'video' ? t.el || null : null, thumb: t.thumb || (t.live && t.live.ts != null ? t.live.cv : null) || null, demo: t.kind === 'demo', look: t.look || null, stars: t.qual ? qualSummary(t).stars : 0 })),
+      takes: () => S.takes.filter(t => !t.broll).map(t => ({ el: t.kind === 'video' ? t.el || null : null, thumb: t.thumb || (t.live && t.live.ts != null ? t.live.cv : null) || null, demo: t.kind === 'demo', look: t.look || null, stars: t.qual ? qualSummary(t).stars : 0, pend: t.status === 'pending', dur: t.duration || 0 })),
       filtThumbs: () => filtThumbs(),
       // (3/12) the full-screen preview (src/mobile3.js): where the playhead is, in which shot and take, and moving it
       pv: () => { if (!S.song) return null; const t = S.cursor, i = S.cuts.length ? cutAt(t) : -1, c = i >= 0 ? S.cuts[i] : null;
@@ -13266,7 +13277,11 @@ mobInit();
    src/sprint.js (stalak.app only, every width), loaded after the app. The app asks them through this object: exportAsk() before
    a free export (resolves 'free', or null: nothing exported), recap({plan, int}) before the payment of a free trial (resolves
    true to go on). Without the file (the claude.ai version, an older page) both are null and nothing changes. ---- */
-const SPRINT = window.StalakSprint = { exportAsk: null, recap: null,
+const SPRINT = window.StalakSprint = { exportAsk: null, recap: null, sync: null,
+  // (lot 2, screen 6) the takes being synced (the real stage of each), the edit once they are, the preview opened and played
+  takes: () => S.takes.filter(t => !t.broll).map((t, i) => ({ n: i + 1, pend: t.status === 'pending', p: t.status === 'pending' ? Math.min(0.97, t.sp || 0) : 1 })),
+  step: () => S.step, cuts: () => S.cuts.length, edit: () => { if (S.step !== 4) go(4); return S.step === 4; },
+  play: () => { try { if (S.step === 4 && !S.playing && !S.exporting && S.cuts.length) $('#playBtn').click(); } catch(e){} }, nav: () => updateNav(), quiet: () => status(''),
   ev: n => acctEvent(n, VISIT_ID ? { vid: VISIT_ID } : undefined),
   plans: () => lockOpen('nowm'), busy: () => !!S.exporting, clip: () => isClip() };
 if (ACCT && window.STALAK_SC){ const e = document.createElement('script'); e.src = window.STALAK_SC; e.async = false; document.head.appendChild(e); }

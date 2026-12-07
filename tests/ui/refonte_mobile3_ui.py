@@ -18,11 +18,11 @@ from playwright.sync_api import sync_playwright
 PUBLIC = os.path.abspath(sys.argv[1])
 SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
 results = []
-T = {'fr': {'k': 'Étape {n} sur 4', 'h1': 'Choisis ton passage', 'h2': 'Tes prises', 's2': 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', 'h3': 'Des paroles à l’écran ?',
-            'tip2': 'Filme le même passage sous plusieurs angles.', 'exp': 'Exporter ma vidéo', 'rec': 'Filmer une prise', 'done': 'Terminer',
+T = {'fr': {'k': 'Étape {n} sur 4', 'h1': 'Choisis ton passage', 'h2': 'Ajoute tes prises', 's2': '', 'h3': 'Des paroles à l’écran ?',
+            'tip2': 'Filme le même passage sous plusieurs angles.', 'exp': 'Exporter ma vidéo', 'rec': 'Filmer', 'done': 'Terminer',
             'ly': ['Automatiques', 'Je colle mon texte', 'Sans paroles'], 'tools': ['Coupes', 'Effets', 'Filtres', 'Paroles', 'Remixer', 'Format']},
-     'en': {'k': 'Step {n} of 4', 'h1': 'Pick your part', 'h2': 'Your takes', 's2': 'At least 2 takes: Stalak cuts between them on the beat.', 'h3': 'Lyrics on screen?',
-            'tip2': 'Film the same part from several angles.', 'exp': 'Export my video', 'rec': 'Film a take', 'done': 'Done',
+     'en': {'k': 'Step {n} of 4', 'h1': 'Pick your part', 'h2': 'Add your takes', 's2': '', 'h3': 'Lyrics on screen?',
+            'tip2': 'Film the same part from several angles.', 'exp': 'Export my video', 'rec': 'Film now', 'done': 'Done',
             'ly': ['Automatic', 'I paste my lyrics', 'No lyrics'], 'tools': ['Cuts', 'Effects', 'Filters', 'Lyrics', 'Remix', 'Format']}}
 # every control of the editor (inventory of docs/handoff/app-refonte-mobile.md, lot 3)
 CONTROLS = ['#kindSeg', '#songPlay', '#segPlay', '#wave', '#barPrev', '#barNext', '#endPrev', '#endNext', '#barsSel', '#bpmTap', '#bpmTapOk', '#beatTest', '#songFile',
@@ -147,7 +147,7 @@ def run(b, base, lang, dev):
     five = [x for x in t['tools'] if x not in ('Effets', 'Effects')]
     check(tag + ' : 5 outils en Snippet : %s' % ', '.join(five), tools == five and vis(pg, '.m3-tools'), tools)
     bb = bottom_button(pg, '#expFab .expbar-go')
-    check(tag + ' : « %s » en bas, bleu' % t['exp'], pg.locator('#expFab .m3-el').inner_text().strip() == t['exp'] and bb and bb[0] == 'rgb(31, 111, 214)' and bb[2], bb)
+    check(tag + ' : « %s » en bas, jaune (Sprint conversion, 7/12)' % t['exp'], pg.locator('#expFab .m3-el').inner_text().strip() == t['exp'] and bb and bb[0] == 'rgb(255, 210, 63)' and bb[2], bb)
     check(tag + ' : rien ne dépasse de l’écran (étape 4)', no_hscroll(pg))
     shot(pg, 'm3-montage-%s-%s' % (dev.replace(' ', ''), lang))
     for k, sel in (('cuts', '#modeSeg'), ('filt', '#filtRow'), ('ly', '#stPos'), ('fmt', '#fmtSeg')):

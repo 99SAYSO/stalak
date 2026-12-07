@@ -1,4 +1,4 @@
-"""Test of the « Sprint conversion » (7/12/2026, docs/handoff/chef-sprint-conversion.md; src/sprint.js, src/mobile4.js, src/app.js).
+"""Test of the « Sprint conversion » (lots 1 and 2) (7/12/2026, docs/handoff/chef-sprint-conversion.md; src/sprint.js, src/mobile4.js, src/app.js).
 Lot 1: screen 8 « Export your snippet » (before every free export: a real free button, or Pro), screen 13 « How your free week
 works » (before Paddle, the date and the amount of the offer chosen), screen 12 (the paywall: the small recap under the offers,
 « Keep the free version »). Phone (390 px) and computer (1280 px), EN and FR: the words, the figures, nothing cut, no sideways
@@ -49,9 +49,9 @@ def shot(pg, name):
     if SHOTS: os.makedirs(SHOTS, exist_ok=True); pg.screenshot(path=os.path.join(SHOTS, name + '.png'))
 
 
-def open_page(b, PW, base, lang, dev, eligible=True):
+def open_page(b, PW, base, lang, dev, eligible=True, guide=False):
     kw = dict(PW.devices[dev]) if dev != 'desktop' else {'viewport': {'width': 1280, 'height': 800}}
-    ctx = b.new_context(**kw, locale='fr-FR' if lang == 'fr' else 'en-US'); ctx.add_init_script(INIT)
+    ctx = b.new_context(**kw, locale='fr-FR' if lang == 'fr' else 'en-US'); ctx.add_init_script(('window.__stalakGuideOn = 1; ' if guide else '') + INIT)
     cfg = {'paddle': {'environment': 'sandbox', 'clientToken': 'test_x', 'prices': PRICES}, 'plans': PLANS, 'trial': {'days': 7, 'plans': ['pro'], 'offers': ['pro:month', 'pro:year', 'creator:month', 'creator:year']}}
     me = {'user': {'id': 'u_free', 'email': 'a@example.com', 'displayName': 'sayso'}, 'entitlements': {'plan': 'free', 'features': [], 'limits': {}, 'trialEligible': eligible}}
     sent = []
@@ -192,6 +192,96 @@ def run_real_export(b, PW, base):
     ctx.close()
 
 
+# ---------------------------------------------------------------------------------------------------------------------------
+# Lot 2 (screens 4 to 7): the takes (« Add your takes », the banner green only once the takes are synced, 3 places, one cross per
+# take, « Film now » / « My gallery », « Make my snippet »), « Syncing your takes to the beat » with the real stage of each take
+# and the preview that opens and plays by itself, the edit on one screen (5 tools in sight, a yellow « Export my video »).
+HERE = os.path.dirname(os.path.abspath(__file__))
+SONG = os.path.join(HERE, '..', '..', 'site_src', 'demo', 'example', 'song.mp3')
+L2 = {'en': {'k': 'Step 2 of 3', 'h': 'Add your takes', 'film': 'Film now', 'gal': 'My gallery', 'make': 'Make my snippet', 'opt': 'Optional', 'b1': '1 take added. Add 1 more!',
+             'bs': 'Syncing your takes to the beat…', 'ok': '2 takes ready. You’re good to go!', 'syT': 'Syncing your takes to the beat', 'syB': 'Nothing to do. Your preview opens by itself in a few seconds.',
+             'rows': ['Take 1 · Ready', 'Take 2 · 62%'], 'tools': ['Cuts', 'Filters', 'Lyrics', 'Remix', 'Format'], 'exp': 'Export my video'},
+      'fr': {'k': 'Étape 2 sur 3', 'h': 'Ajoute tes prises', 'film': 'Filmer', 'gal': 'Ma galerie', 'make': 'Créer mon snippet', 'opt': 'Facultatif', 'b1': '1 prise ajoutée. Encore 1 !',
+             'bs': 'On cale tes prises sur le rythme…', 'ok': '2 prises prêtes. C’est parti !', 'syT': 'On cale tes prises sur le rythme', 'syB': 'Rien à faire. Ton aperçu s’ouvre tout seul dans quelques secondes.',
+             'rows': ['Prise 1 · Prête', 'Prise 2 · 62 %'], 'tools': ['Coupes', 'Filtres', 'Paroles', 'Remixer', 'Format'], 'exp': 'Exporter ma vidéo'}}
+VISIBLE = "s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }"
+PLACES = "() => [...document.querySelectorAll('.m3-grid li.take, .m3-grid .m3-ph, .m3-grid .m3-add')].filter(e => e.getClientRects().length).length"
+HOLD = "(window.__k = S.takes.filter(t => !t.broll)[1], __k.status = 'pending', __k.sp = 0.62, renderTakes(), 0)"     # a take still being synced, at a known stage
+FREE = "(__k.status = 'ok', __k.sp = 1, renderTakes(), 0)"
+
+
+def run_lot2(b, PW, base, lang, dev):
+    t = L2[lang]; tag = 'lot 2 · %s %s' % (dev, lang)
+    ctx, pg, errs, sent = open_page(b, PW, base, lang, dev, guide=True)
+    takes = [os.path.join(PUBLIC, 'demo', 'example', 'take%d.mp4' % i) for i in (1, 2)]
+    pg.set_input_files('#songFile', SONG); pg.wait_for_function('() => __ev("!!S.song")', timeout=60000); pg.wait_for_timeout(1500)
+    ev(pg, 'go(2)'); pg.wait_for_timeout(1300)
+    n2 = pg.locator('#next2')
+    head = pg.evaluate("() => [document.querySelector('.m3-k').textContent, document.querySelector('.m3-h').textContent]")
+    check(tag + ' · 4 : « %s », « %s »' % (t['k'], t['h']), [norm(x) for x in head] == [t['k'], t['h']], head)
+    side = pg.evaluate("() => { const a = document.querySelector('#recOpen').getBoundingClientRect(), b = document.querySelector('.m3-gal').getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 && a.right <= b.left && a.height >= 44 && b.height >= 44; }")
+    check(tag + ' · 4 : « %s » et « %s », deux boutons séparés côte à côte' % (t['film'], t['gal']), txt(pg, '#recOpen .m3-rl') == t['film'] and txt(pg, '.m3-gal') == t['gal'] and side, [txt(pg, '#recOpen .m3-rl'), txt(pg, '.m3-gal'), side])
+    check(tag + ' · 4 : 3 places, « %s » grisé tant qu’il n’y a pas 2 prises' % t['make'], pg.evaluate(PLACES) == 3 and n2.is_disabled() and txt(pg, '#next2') == t['make'], [pg.evaluate(PLACES), txt(pg, '#next2')])
+    shot(pg, 'ecran4-%s-%s' % (dev.replace(' ', ''), lang))
+    pg.set_input_files('#takeFiles', takes[0]); pg.wait_for_function("() => __ev('readyTakes().length === 1')", timeout=90000); pg.wait_for_timeout(800)
+    check(tag + ' · 4 : 1 prise : « %s », le bouton attend toujours' % t['b1'], txt(pg, '.m3-bn') == t['b1'] and n2.is_disabled() and pg.evaluate(PLACES) == 3, txt(pg, '.m3-bn'))
+    pg.set_input_files('#takeFiles', takes[1]); pg.wait_for_function("() => __ev('readyTakes().length === 2')", timeout=90000); pg.wait_for_timeout(800)
+    ev(pg, HOLD); pg.wait_for_timeout(500)
+    check(tag + ' · 5 : 2 prises importées mais pas encore calées : « %s », pas de bandeau vert, le bouton se touche' % t['bs'],
+          txt(pg, '.m3-bn') == t['bs'] and pg.evaluate("document.querySelector('.m3-bn').dataset.st") == 'sync' and not n2.is_disabled() and pg.evaluate("document.querySelectorAll('.m3-grid li.take[data-pend=\"1\"]').length") == 1, txt(pg, '.m3-bn'))
+    # ---- screen 6
+    n2.click(force=True); pg.wait_for_timeout(1300)
+    shot(pg, 'ecran6-%s-%s' % (dev.replace(' ', ''), lang))
+    check(tag + ' · 6 : « %s » s’ouvre, la bulle « %s »' % (t['syT'], t['syB']), pg.locator('.sc-sy').count() == 1 and txt(pg, '.sc-sy .sc-h') == t['syT'] and txt(pg, '.sc-say p') == t['syB'] and ev(pg, 'S.step') == 2)
+    check(tag + ' · 6 : la vraie progression de chaque prise (%s)' % ' / '.join(t['rows']), texts(pg, '.sc-tks li b') == t['rows'] and pg.locator('.sc-tks li.ok').count() == 1, texts(pg, '.sc-tks li b'))
+    check(tag + ' · 6 : la vraie mascotte, rien de coupé, pas de défilement sur le côté', pg.evaluate("() => { const m = document.querySelector('.sc-say img'); return m.getAttribute('src') === '/emoji/coffee.webp' && m.naturalWidth > 0; }")
+          and pg.evaluate(WHOLE, '.sc-sy .sc-card, .sc-sy .sc-h, .sc-sy .sc-say p, .sc-sy .sc-tks li b') == [] and pg.evaluate(NOSIDE), pg.evaluate(WHOLE, '.sc-sy .sc-card, .sc-sy .sc-h, .sc-sy .sc-say p, .sc-sy .sc-tks li b'))
+    check(tag + ' · 6 : les blocs ne se touchent pas, tout tient dans l’écran', pg.evaluate(APART, '.sc-sy .sc-in > *') == [] and pg.evaluate("() => document.querySelector('.sc-sy .sc-card').getBoundingClientRect().bottom <= innerHeight - 8"))
+    ev(pg, FREE)
+    pg.wait_for_function("() => !document.querySelector('.sc-sy') && __ev('S.step === 4 && S.cuts.length > 0')", timeout=30000); pg.wait_for_timeout(900)
+    check(tag + ' · 6 : les prises prêtes, l’aperçu s’ouvre tout seul et se lance', ev(pg, 'S.step === 4 && !!S.playing'))
+    check(tag + ' · 6 : compteurs sync_done et preview_auto envoyés une fois', sent.count('sync_done') == 1 and sent.count('preview_auto') == 1, [x for x in sent if x in ('sync_done', 'preview_auto')])
+    # ---- screen 7
+    ev(pg, 'stop(true)'); pg.wait_for_timeout(500)
+    shot(pg, 'ecran7-%s-%s' % (dev.replace(' ', ''), lang))
+    gone = [s for s in ('#verLbl', '#tlMeta', '#tlZoom', '#lyState', '#wSteps') if pg.evaluate(VISIBLE, s)]
+    check(tag + ' · 7 : plus de « Version 1 », de nombre de plans ni de « Zoom + » dans la vue principale', gone == [], gone)
+    lay = pg.evaluate("() => { const r = s => document.querySelector(s).getBoundingClientRect(), v = r('#view'), tl = r('#tl'), f = r('#expFab .expbar-go'); const tb = [...document.querySelectorAll('.m3-tools button')].filter(b => b.getClientRects().length).map(b => b.getBoundingClientRect()); return { v: [v.width, v.height], tl: tl.bottom, n: tb.length, tb: Math.max(...tb.map(x => x.bottom)), tl0: Math.min(...tb.map(x => x.left)), tr: Math.max(...tb.map(x => x.right)), f: f.top, sy: scrollY, w: innerWidth }; }")
+    labels = [norm(x) for x in pg.evaluate("() => [...document.querySelectorAll('.m3-tools button')].filter(b => b.getClientRects().length).map(b => b.querySelector('span').textContent)")]
+    check(tag + ' · 7 : la vidéo, la frise et les 5 outils (%s) visibles sans défiler, au-dessus du bouton' % ', '.join(t['tools']),
+          labels == t['tools'] and lay['n'] == 5 and lay['tb'] <= lay['f'] - 4 and lay['tl0'] >= 0 and lay['tr'] <= lay['w'] and lay['sy'] == 0 and lay['v'][1] >= (260 if dev == 'iPhone 12' else 170), [labels, lay])
+    check(tag + ' · 7 : des icônes dessinées (pas d’emoji) sur les outils', pg.evaluate("() => [...document.querySelectorAll('.m3-tools button i')].every(i => !!i.querySelector('svg') && !i.textContent.trim())"))
+    bb = pg.evaluate("() => { const b = document.querySelector('#expFab .expbar-go'), s = getComputedStyle(b); return [s.backgroundColor, s.color, b.offsetHeight]; }")
+    check(tag + ' · 7 : un seul bouton principal, « %s », jaune' % t['exp'], txt(pg, '#expFab .m3-el') == t['exp'] and bb[0] == 'rgb(255, 210, 63)' and bb[1] == 'rgb(10, 13, 20)' and bb[2] >= 56, bb)
+    check(tag + ' · 7 : pas de défilement sur le côté', pg.evaluate('() => document.documentElement.scrollWidth <= document.documentElement.clientWidth'))
+    # ---- back to the takes: green banner, « Optional », one cross per take
+    ev(pg, 'go(2)'); pg.wait_for_timeout(1200)
+    shot(pg, 'ecran5-%s-%s' % (dev.replace(' ', ''), lang))
+    check(tag + ' · 5 : 2 prises calées : le bandeau vert « %s », la 3e place « %s »' % (t['ok'], t['opt']), txt(pg, '.m3-bn') == t['ok'] and pg.evaluate("document.querySelector('.m3-bn').dataset.st") == 'ok'
+          and pg.evaluate("document.querySelector('.m3-add').dataset.opt") == t['opt'] and pg.evaluate(PLACES) == 3, txt(pg, '.m3-bn'))
+    one = pg.evaluate("() => [...document.querySelectorAll('.m3-grid li.take')].every(li => [...li.querySelectorAll('.ctl .btn')].filter(b => b.getClientRects().length).length === 1 && li.querySelector('.ctl .btn:last-child').getBoundingClientRect().width >= 44 && !!li.querySelector('.m3-du').textContent)")
+    check(tag + ' · 5 : chaque prise : son numéro, sa durée, une seule petite croix (plus de + ni de −)', one)
+    fit = pg.evaluate("() => { const g = [...document.querySelectorAll('.m3-grid li.take')].map(e => e.getBoundingClientRect().bottom), c = document.querySelector('#takeChoices').getBoundingClientRect(), n = document.querySelector('#next2').getBoundingClientRect(); return Math.max(...g) <= c.top - 4 && c.bottom <= n.top - 4 && n.bottom <= innerHeight; }")
+    check(tag + ' · 5 : les prises, les deux boutons et « %s » tiennent dans l’écran sans se toucher' % t['make'], fit and pg.evaluate('() => document.documentElement.scrollWidth <= document.documentElement.clientWidth'))
+    # the back arrow of the sync screen: nothing opens by itself any more
+    ev(pg, HOLD); pg.wait_for_timeout(400); n2.click(force=True); pg.wait_for_timeout(900)
+    pg.locator('.sc-sy .sc-bk').click(); pg.wait_for_timeout(400); ev(pg, FREE); pg.wait_for_timeout(1500)
+    check(tag + ' · 6 : la flèche retour : on reste aux prises, rien ne s’ouvre tout seul', pg.locator('.sc-sy').count() == 0 and ev(pg, 'S.step') == 2 and sent.count('preview_auto') == 1)
+    n2.click(force=True); pg.wait_for_timeout(1000)
+    check(tag + ' · 5 → 7 : prises déjà calées : « %s » ouvre le montage tout de suite, sans écran d’attente' % t['make'], ev(pg, 'S.step') == 4 and pg.locator('.sc-sy').count() == 0 and sent.count('preview_auto') == 1)
+    check(tag + ' : aucune erreur', not errs, errs)
+    ctx.close()
+
+
+def run_lot2_computer(b, PW, base):
+    ctx, pg, errs, sent = open_page(b, PW, base, 'en', 'desktop')
+    pg.set_input_files('#songFile', SONG); pg.wait_for_function('() => __ev("!!S.song")', timeout=60000); pg.wait_for_timeout(1200)
+    ev(pg, 'go(2)'); pg.wait_for_timeout(800)
+    check('lot 2 · ordinateur (1280 px) : l’étape des prises ne change pas (« Film 2 takes to continue », pas d’écran d’attente), pas de défilement sur le côté',
+          txt(pg, '#next2') == 'Film 2 takes to continue' and pg.locator('#next2').is_disabled() and pg.locator('.m3-bn').count() == 0 and pg.evaluate('() => document.documentElement.scrollWidth <= document.documentElement.clientWidth') and not errs, [txt(pg, '#next2'), errs])
+    ctx.close()
+
+
 def main():
     site = os.path.join(tempfile.mkdtemp(prefix='stalak-sc-'), 'site'); shutil.copytree(PUBLIC, site)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -204,6 +294,11 @@ def main():
             for lang in ('en', 'fr'): run(b, PW, base, lang, dev)
         run_no_trial(b, PW, base)
         run_real_export(b, PW, base)
+        for dev in ('iPhone 12', 'iPhone SE'):
+            for lang in ('en', 'fr'):
+                try: run_lot2(b, PW, base, lang, dev)
+                except Exception as e: check('lot 2 · %s %s : déroulé complet' % (dev, lang), False, str(e)[:300])
+        run_lot2_computer(b, PW, base)
         b.close()
     srv.shutdown()
     print('%d/%d' % (sum(results), len(results)))

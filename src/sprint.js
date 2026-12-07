@@ -8,6 +8,9 @@
    - screen 8, « Export your snippet »: before every free export, the free video (a real button) or Pro;
    - screen 13, « How your free week works »: before the sign-in and Paddle, when the offer chosen has a free trial. The date
      and the amount are computed from that offer.
+   Lot 2:
+   - screen 6, « Syncing your takes to the beat »: after « Make my snippet » when the takes are still being synced: the real
+     stage of each take, nothing to do, and the preview opens (and plays) by itself once they are all ready.
    Under test (navigator.webdriver) it stays off unless the test asks (window.__stalakSCon), so the older tests keep the
    journey they know. */
 (function(){
@@ -30,7 +33,8 @@ en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most:
   paidM: '{a} a month. Cancel anytime online.', all: 'See all plans',
   rcT: 'How your free week works', rcTn: 'How your {n} free days work', rc1: 'Today: {z}', rc2: 'Before {d}: a reminder email',
   rc3Y: '{d}: {a} for 1 year', rc3M: '{d}: {a} for 1 month', rc4: 'Card needed, not charged today', rc5: 'Cancel in 2 taps',
-  rcGo: 'Continue to payment', rcBack: 'Back to my video' },
+  rcGo: 'Continue to payment', rcBack: 'Back to my video',
+  syT: 'Syncing your takes to the beat', syB: 'Nothing to do. Your preview opens by itself in a few seconds.', syTk: 'Take {n}', syOk: 'Ready', syCut: 'Making the cuts' },
 fr: { back: 'Retour', expT: 'Exporte ton snippet', free: 'Gratuit', pro: 'Pro', most: 'Le plus choisi', perM: '{m}/mois',
   unl: 'Exports illimités', wm: 'Avec le filigrane Stalak', nowm: 'Sans filigrane', goFree: 'Exporter gratuitement',
   week: 'Commencer ma semaine gratuite', tryN: 'Essayer {n} jours gratuits', getPro: 'Prendre Pro',
@@ -39,7 +43,8 @@ fr: { back: 'Retour', expT: 'Exporte ton snippet', free: 'Gratuit', pro: 'Pro', 
   paidM: '{a} par mois. Annulable à tout moment en ligne.', all: 'Voir toutes les formules',
   rcT: 'Comment marche ta semaine gratuite', rcTn: 'Comment marchent tes {n} jours gratuits', rc1: 'Aujourd’hui : {z}', rc2: 'Avant le {d} : un e\u2011mail de rappel',
   rc3Y: 'Le {d} : {a} pour 1\u00a0an', rc3M: 'Le {d} : {a} pour 1\u00a0mois', rc4: 'Carte demandée, rien n’est débité aujourd’hui', rc5: 'Annulable en 2 gestes',
-  rcGo: 'Continuer vers le paiement', rcBack: 'Retour à ma vidéo' }
+  rcGo: 'Continuer vers le paiement', rcBack: 'Retour à ma vidéo',
+  syT: 'On cale tes prises sur le rythme', syB: 'Rien à faire. Ton aperçu s’ouvre tout seul dans quelques secondes.', syTk: 'Prise {n}', syOk: 'Prête', syCut: 'On fait les coupes' }
 };
 function t(k, v){ var s = (TX[M.lang()] || TX.en)[k] || TX.en[k] || k; if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
 function loc(){ return M.lang() === 'fr' ? 'fr-FR' : 'en-US'; }
@@ -56,7 +61,8 @@ var I = {
   cal: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
   mail: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13.5" rx="3"/><path d="M4 8l8 6 8-6"/></svg>',
   card: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13.5" rx="3"/><path d="M3 10.5h18M7 15h4"/></svg>',
-  x: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>'
+  x: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  spin: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.5 9A8 8 0 0 0 5 8.5M4.5 15A8 8 0 0 0 19 15.500"/><path d="M5 4v4.5h4.500M19 20v-4.500h-4.500"/></svg>'
 };
 
 var INK = '#0a0d14';
@@ -104,9 +110,22 @@ var CSS = ''
 + '.sc-rows .sc-ic{width:28px;height:28px}.sc-rows .sc-ic.y svg path:first-child{fill:#ffd23f}'
 + '.sc-rc .sc-card{margin-top:4px;padding:6px 16px}.sc-rc .sc-btn.sc-y{margin-top:6px;min-height:58px}.sc-rc .sc-fine{color:#0a2350;margin:14px 6px 2px;font-size:12.5px}.sc-rc .sc-lnk{margin-top:4px}'
 + '.sc-rc .sc-hd{min-height:88px;margin-top:14px}'
+/* screen 6: the mascot and her bubble, one row per take (a tick or the turning arrows, « Take 2 · 62% », its bar) */
++ '.sc-sy .sc-h{margin:22px 0 0;font-size:clamp(26px,8vw,32px)}'
++ '.sc-say{display:flex;align-items:center;gap:6px;margin:18px 0 16px}.sc-say img{flex:none;width:104px;height:104px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(10,13,20,.25))}'
++ '.sc-say p{position:relative;flex:1;min-width:0;margin:0;padding:12px 14px;border:3.5px solid ' + INK + ';border-radius:22px;background:#d6ecff;box-shadow:0 4px 0 ' + INK + ';font:400 17px/1.25 var(--display);text-wrap:balance}'
++ '.sc-say p::after{content:"";position:absolute;left:-10px;top:50%;width:14px;height:14px;margin-top:-7px;background:#d6ecff;border-left:3.5px solid ' + INK + ';border-bottom:3.5px solid ' + INK + ';border-radius:0 0 0 5px;transform:rotate(45deg)}'
++ '.sc-tks{list-style:none;margin:0;padding:0}.sc-tks li{display:flex;align-items:center;gap:14px;padding:13px 2px}.sc-tks li + li{border-top:2px solid #e3ecf7}'
++ '.sc-tks .sc-st{flex:none;width:30px;height:30px}.sc-tks .sc-st svg{display:block;width:100%;height:100%;fill:none;stroke:#1f6fd6;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}'
++ '.sc-tks li.ok .sc-st svg{fill:#2fbf5b;stroke:#fff;stroke-width:2.6}.sc-tks li.ok .sc-st svg circle{stroke:' + INK + ';stroke-width:1.6}.sc-tks li:not(.ok) .sc-st svg{animation:sc-turn 1.1s linear infinite}'
++ '@keyframes sc-turn{to{transform:rotate(360deg)}}'
++ '.sc-tks div{flex:1;min-width:0}.sc-tks b{display:block;font:700 16.5px/1.2 var(--body)}'
++ '.sc-pb{display:block;height:12px;margin-top:8px;border:2.5px solid ' + INK + ';border-radius:99px;background:#e3ecf7;overflow:hidden}'
++ '.sc-pb i{display:block;height:100%;width:100%;background:#1f6fd6;transform-origin:0 50%;transform:scaleX(0);transition:transform .35s cubic-bezier(.165,.84,.44,1),background-color .2s ease}.sc-tks li.ok .sc-pb i{background:#2fbf5b}'
++ '.sc-sy.out{opacity:0;transition:opacity .22s ease-out}'
 + '@media (min-width:900px){.sc-in{justify-content:center;padding-top:28px}.sc-top{margin-bottom:6px}}'
 + '@media (max-height:600px){.sc-rows li{min-height:44px}}'
-+ '@media (prefers-reduced-motion: reduce){.sc::before,.sc::after{animation:none}}';
++ '@media (prefers-reduced-motion: reduce){.sc::before,.sc::after{animation:none}.sc-tks li:not(.ok) .sc-st svg{animation:none}.sc-pb i,.sc-sy.out{transition:none}}';
 D.head.appendChild(el('style', null, CSS)).id = 'scStyle';
 
 /* ---- a screen: opened over the app, closed by its own buttons; the focus goes in and comes back; Escape = its back button ---- */
@@ -126,9 +145,9 @@ function show(s){
   M.gsap().then(function(){ if (!s.isConnected) return; M.play(function(g){
     var tl = g.timeline();
     tl.fromTo($$('.sc-in > *', s), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity,transform' }, 0);
-    var m = $('.sc-m', s); if (m) g.to(m, { y: -5, rotation: 3, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 90%' });
+    var m = $('.sc-m, .sc-say img', s); if (m) g.to(m, { y: -5, rotation: 3, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 90%' });
     return tl; }); });
-  return function(){ try { if (W.gsap) W.gsap.killTweensOf($$('.sc-m, .sc-in > *', s)); } catch(e){} s.remove(); if (!$('.sc')) D.documentElement.classList.remove('sc-on'); try { if (back && back.isConnected) back.focus({ preventScroll: true }); } catch(e){} };
+  return function(){ try { if (W.gsap) W.gsap.killTweensOf($$('.sc-m, .sc-say img, .sc-in > *', s)); } catch(e){} s.remove(); if (!$('.sc')) D.documentElement.classList.remove('sc-on'); try { if (back && back.isConnected) back.focus({ preventScroll: true }); } catch(e){} };
 }
 function checks(list){ return '<ul class="sc-ck">' + list.map(function(k){ return '<li>' + I.ok + '<span>' + esc(t(k)) + '</span></li>'; }).join('') + '</ul>'; }
 
@@ -186,4 +205,52 @@ H.recap = function(o){
     $('.sc-rcback', box).onclick = $('.sc-bk', box).onclick = function(){ end(false); };
   });
 };
+
+/* ---- screen 6: « Syncing your takes to the beat » (lot 2) ------------------------------------------------------------------
+   « Make my snippet » can be touched as soon as 2 takes are there. Takes all synced: the edit opens at once. Otherwise this
+   screen: each take with its real stage (the app's: file opened, index read, sound decoded, set on the song), nothing to
+   touch; once they are all ready the edit is made under the screen, then the screen fades and the preview plays by itself.
+   The back arrow: back to the takes, nothing opens by itself any more. sync_done: the takes were synced after a wait here;
+   preview_auto: the preview opened by itself. ---- */
+var sy = null;
+function syRows(){
+  if (!sy) return; var tk = H.takes(), ul = $('.sc-tks', sy.s), key = tk.length;
+  if (ul.dataset.k !== String(key)){ ul.dataset.k = String(key);
+    ul.innerHTML = tk.map(function(){ return '<li><span class="sc-st"></span><div><b></b><span class="sc-pb"><i></i></span></div></li>'; }).join(''); }
+  $$('li', ul).forEach(function(li, i){ var x = tk[i]; if (!x) return; var ok = !x.pend, pct = Math.round(x.p * 100);
+    var w = t('syTk', { n: x.n }) + ' · ' + (ok ? t('syOk') : pct + (M.lang() === 'fr' ? '\u00a0%' : '%')), b = $('b', li); if (b.textContent !== w) b.textContent = w;
+    if (li.dataset.ok !== String(ok)){ li.dataset.ok = String(ok); li.classList.toggle('ok', ok); $('.sc-st', li).innerHTML = ok ? I.ok : I.spin; }
+    $('.sc-pb i', li).style.transform = 'scaleX(' + (ok ? 1 : x.p).toFixed(3) + ')'; });
+}
+function syEnd(open){
+  if (!sy) return; var a = sy; sy = null; clearInterval(a.iv);
+  if (!open){ a.close(); return; }
+  H.ev('preview_auto'); H.quiet(); a.s.classList.add('out');
+  setTimeout(function(){ a.close(); H.play(); }, M.calm() ? 0 : 230);
+}
+function syTick(){
+  if (!sy) return; var tk = H.takes();
+  if (tk.length < 2 || H.busy()){ syEnd(false); return; }
+  syRows();
+  if (tk.some(function(x){ return x.pend; })) return;
+  if (!sy.synced){ sy.synced = Date.now(); H.ev('sync_done'); }
+  // every take is ready: the edit, under this screen; it stays a moment with every row ticked (never a flash), then goes
+  if (H.step() !== 4 && !H.edit()){ syEnd(false); return; }
+  var now = Date.now();
+  if (H.cuts() > 0 && now - sy.at > 1400 && now - sy.synced > 700) syEnd(true);
+  else if (now - sy.synced > 20000) syEnd(true);
+}
+H.sync = function(){
+  if (sy || H.busy()) return; var tk = H.takes(); if (tk.length < 2) return;
+  if (!tk.some(function(x){ return x.pend; })){ H.edit(); return; }
+  var s = screen('sc-sy', 'scSyT'), box = $('.sc-in', s);
+  box.innerHTML = top(2)
+    + '<h2 class="sc-h" id="scSyT">' + esc(t('syT')) + '</h2>'
+    + '<div class="sc-say"><img src="/emoji/coffee.webp" alt="" width="104" height="104"><p>' + esc(t('syB')) + '</p></div>'
+    + '<section class="sc-card"><ul class="sc-tks" role="status" aria-live="polite"></ul></section>';
+  sy = { s: s, at: Date.now(), synced: 0, close: null, iv: 0 };
+  $('.sc-bk', box).onclick = function(){ syEnd(false); };
+  syRows(); sy.close = show(s); sy.iv = setInterval(syTick, 200);
+};
+try { H.nav(); } catch(e){}
 })();

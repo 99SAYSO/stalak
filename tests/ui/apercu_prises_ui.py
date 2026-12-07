@@ -129,7 +129,7 @@ def run(b, base, PW):
     ctx, pg, errs, sent = setup(b, base, PW, 'iPhone SE')
     sizes(pg, 'iPhone SE', 150, room=False)   # the message's 5 lines take the room, as before this branch
     ev(pg, "status('')"); pg.wait_for_timeout(600)
-    sizes(pg, 'iPhone SE', 195)
+    sizes(pg, 'iPhone SE', 185)   # (7/12, Sprint conversion) the 5 tools stay in sight above « Export »: 10 px less on the smallest phone
     ctx.close()
 
 
