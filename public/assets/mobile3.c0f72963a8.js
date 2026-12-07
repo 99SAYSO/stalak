@@ -412,6 +412,10 @@ var CSS_SC = ''
 + 'html.m3 .m3-lis #wPart{margin:0;font:800 14.5px/1.2 var(--body);color:' + BLUE + ';text-align:right;white-space:nowrap}'
 + 'html.gd.m3.m3song #songDrop strong{color:#0a2350 !important}'
 + 'html.gd.m3.m3s1 #next1{background:#ffd23f;color:' + INK + ';font-size:22px}'
+/* (7/12 14 h, owner) a colour on each tool of the edit */
++ 'html.m3 .m3-tools button[data-tool="cuts"] i{background:#ffc9dc}html.m3 .m3-tools button[data-tool="fx"] i{background:#ffd9a8}html.m3 .m3-tools button[data-tool="filt"] i{background:#ffe27a}'
++ 'html.m3 .m3-tools button[data-tool="ly"] i{background:#b9f0cb}html.m3 .m3-tools button[data-tool="mix"] i{background:#a9d6ff}html.m3 .m3-tools button[data-tool="fmt"] i{background:#d9c4ff}'
++ 'html.m3 .m3-tools button[aria-expanded="true"] i{background:' + BLUE + '}'
 + '@media (prefers-reduced-motion:reduce){html.m3 .m3-bn[data-st="sync"] i,html.m3 .m3-grid li.take[data-pend="1"]::before{animation:none}}';
 var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more, phs = [], galL;
 /* a control moved somewhere else on a phone; put back where it was when the page becomes a computer's */
@@ -901,7 +905,17 @@ var SON_CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (m
 + '.m3-son .go{min-height:60px;margin:0;border-width:3.5px;border-radius:20px;background:#ffd23f;color:' + INK + ';font-size:22px;box-shadow:0 6px 0 ' + INK + '}.m3-son .go:active{transform:translateY(4px);box-shadow:0 2px 0 ' + INK + '}'
 + '.m3-son .op:focus-visible,.m3-son .go:focus-visible,.m3-son .st-bk:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}'
 + '@media (max-height:700px){.m3-son .tp p,.m3-son .op small{display:block}.m3-son .op{min-height:66px;margin-bottom:10px}.m3-son .ic{width:44px;height:44px}.m3-son .st-hd img{width:68px;height:68px}}'
-+ '@media (prefers-reduced-motion:reduce){.m3-son .sh,.m3-son .sv{animation:none}.m3-son .pg i{animation:none;width:100%}}'
+/* (7/12 14 h, owner on the mock-up) the snow falls on this screen too; each way in has its own light colour; the steps of the help
+   have room (a round number, its line beside it, never one on the other) */
++ '.m3-son .sh{background:radial-gradient(90vw 36vh at 50% 20%,rgba(255,255,255,.2),transparent 70%),linear-gradient(180deg,#0b2f73 0%,#1f6fd6 50%,#6fb6ff 82%,#cfe8ff 100%);background-color:#1f6fd6;overflow-x:hidden}'
++ '.m3-son .sh::before,.m3-son .sh::after{content:"";position:fixed;z-index:0;left:-60px;right:-60px;top:-240px;height:calc(100vh + 480px);background:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'240\' height=\'240\' viewBox=\'0 0 240 240\'%3E%3Cg fill=\'%23ffffff\'%3E%3Ccircle cx=\'18\' cy=\'22\' r=\'3\' opacity=\'.9\'/%3E%3Ccircle cx=\'96\' cy=\'12\' r=\'2\' opacity=\'.6\'/%3E%3Ccircle cx=\'170\' cy=\'40\' r=\'3.5\' opacity=\'.85\'/%3E%3Ccircle cx=\'222\' cy=\'96\' r=\'2\' opacity=\'.6\'/%3E%3Ccircle cx=\'60\' cy=\'88\' r=\'2.5\' opacity=\'.7\'/%3E%3Ccircle cx=\'128\' cy=\'120\' r=\'3\' opacity=\'.9\'/%3E%3Ccircle cx=\'30\' cy=\'160\' r=\'2\' opacity=\'.6\'/%3E%3Ccircle cx=\'196\' cy=\'176\' r=\'3\' opacity=\'.8\'/%3E%3Ccircle cx=\'92\' cy=\'204\' r=\'2.5\' opacity=\'.7\'/%3E%3Ccircle cx=\'150\' cy=\'224\' r=\'2\' opacity=\'.6\'/%3E%3C/g%3E%3C/svg%3E\") 0 0/240px 240px;pointer-events:none;will-change:transform}'
++ '.m3-son .sh::before{background-size:150px 150px;background-position:70px 40px;opacity:.45;animation:al-snow-far 19s linear infinite}.m3-son .sh::after{animation:al-snow-near 13s linear infinite}.m3-son .sh > *{position:relative;z-index:1}'
++ '.m3-son .op[data-k="fi"]{background:#e6f3ff}.m3-son .op[data-k="fi"] .ic{background:#9fd0ff !important}'
++ '.m3-son .op[data-k="vi"]{background:#f1e8ff}.m3-son .op[data-k="vi"] .ic{background:#cfb2ff !important}'
++ '.m3-son .op[data-k="help"]{background:#fff5cf}.m3-son .op[data-k="help"] .ic{background:#ffd23f !important}'
++ '.m3-son ol{margin:4px 0 0}.m3-son ol li{display:flex;align-items:center;box-sizing:border-box;min-height:58px;padding:11px 0 11px 50px;font:600 15.5px/1.35 var(--body)}'
++ '.m3-son ol li::before{top:50%;margin-top:-17px;width:34px;height:34px;box-sizing:border-box;font:400 18px/1 var(--display)}'
++ '@media (prefers-reduced-motion:reduce){.m3-son .sh,.m3-son .sv{animation:none}.m3-son .pg i{animation:none;width:100%}.m3-son .sh::before,.m3-son .sh::after{animation:none}}'
 + '}';
 function hev(n){ try { if (M.homeEv) M.homeEv(n); } catch(e){} }   // (2/12) the home screen's counters (src/app.js homeEv)
 /* (3/12, owner on an iPhone) « Dans Fichiers » opens the Files app directly: an iPhone shows its menu « Photothèque / Prendre une

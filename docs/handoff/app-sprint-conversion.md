@@ -1,6 +1,6 @@
 # Compte rendu : Sprint conversion (`app/sprint-conversion`)
 
-Statut : EN COURS (les 4 lots sont livrés le 7/12/2026 ; le lot 4 attend le « ok » du propriétaire sur la maquette, puis ce compte rendu passera à PRÊT)
+Statut : EN COURS (les 4 lots sont validés par le propriétaire : lot 2 à 11 h 29, lot 3 à 12 h 03, lot 4 à 13 h 56 le 7/12/2026 ; des retouches demandées à 13 h 56 sont sur la maquette et attendent son « ok », puis ce compte rendu passera à PRÊT)
 
 Demande : `docs/handoff/chef-sprint-conversion.md` (branche `chef/sprint-conversion`). Lot 1 : conversation « Marketing & croissance ». À partir du lot 2 : conversation « App & montage ».
 
@@ -72,6 +72,24 @@ Lot 3 validé par le propriétaire le 7/12 à 12 h 03.
 - **Ordinateur : rien ne change** (accueil, son, passage, fin).
 - Anciens tests mis à jour : `ou_est_ton_son_ui` et `compteurs_accueil_ui` (nouvel écran du son), `parcours_guide_ui` (plus de bouton « Chorus »), `suite_clarity_ui` (il comptait 3 choix rapides alors qu'il y en a 4 depuis le « 60 s » du 4/12 : il échouait déjà sur main).
 - Tests qui échouent **aussi sur main** (vérifié en les lançant sur main le 7/12, sans rapport avec le sprint) : `export_igloo_ui`, `fin_export_belle_ui`, et 2 lignes de `refonte_mobile4_ui`.
+
+## Retouches du 7/12 après-midi (demandées par le propriétaire à 13 h 56, à valider sur la maquette)
+
+Fait, sur téléphone :
+
+- Accueil : le « + » est au milieu de la barre du bas (la place de Stats reste, vide) ; plus de mascotte guide à côté de la bulle ; les 2 prises à gauche, une flèche, le résultat « Made with Stalak » plus grand à droite avec une lueur jaune animée ; titre plus gros, penché, en deux couleurs (« Your song. Your takes. » blanc, « Your music video. » jaune).
+- Sous « Make my snippet » : une ligne légère « ★★★★★ 4.7/5 · Rated by rappers » (étoiles jaunes), puis « Free forever · No signup needed ». La note est lue dans la page (moyenne réelle des 30 avis). Le propriétaire avait proposé « recommandé par des milliers de rappeurs » : le compteur réel est de 453 vidéos montées, donc la phrase dit seulement ce qui est vrai ; à lui de trancher s'il veut une autre phrase.
+- « Add your song » : une couleur légère par entrée (bleu, vert, jaune), la neige tombe en fond.
+- « Can't find your song? » : chaque étape a sa place (58 px au moins), les ronds ne passent plus sur le texte.
+- Montage : une couleur par outil dans la barre du bas.
+- Écran « Export your snippet » : glaçon et couronne redessinés (SVG), qui bougent doucement (GSAP, rien si « réduire les animations »). Les animations de l'app sont en GSAP ; HyperFrames sert aux vidéos (décision du 3/12).
+
+Pas de code, réponses données au propriétaire :
+
+- Prise plus sombre que les autres après un tournage dans Stalak : aucun filtre n'est posé par l'app sur une prise filmée (`look` ne sert qu'aux prises de démonstration). Pistes : une prise passée par un autre chemin de lecture (copie légère ré-encodée, plage de couleurs) ou filmée en HDR. Non reproduit ici : il faut le « Copy info for the team » d'un projet où ça arrive.
+- « Make a pack » plus visible et paroles plus simples : idées proposées, en attente de son choix.
+
+Tests : `sprint_conversion_ui` lot 4 seul 91/91 (15 vérifications ajoutées), serveur 171/171.
 
 ## Fichiers
 

@@ -64,8 +64,17 @@ var I = {
   bk: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>',
   ok: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>',
   go: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
-  cube: '<svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M14 3l10 5.5v11L14 25 4 19.5v-11z" fill="#bfe3ff"/><path d="M4 8.5L14 14l10-5.5M14 14v11" fill="none"/></svg>',
-  crown: '<svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M4 21l-1.5-12 6.5 5L14 5l5 9 6.5-5L24 21z" fill="#ffd23f"/><path d="M5 24.5h18"/></svg>',
+  // (7/12 14 h, owner: « mieux dessinés, dans le style de Stalak, et qui bougent un peu ») an ice cube and a crown drawn with their
+  // faces, lights and a sparkle; their small moves are in show()
+  cube: '<svg class="sc-art sc-cube" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="a-body"><path d="M24 4.5L42 14v20L24 43.5 6 34V14z" fill="#8fd0ff" stroke="#0a0d14" stroke-width="3.2" stroke-linejoin="round"/>'
+    + '<path d="M24 4.5L42 14 24 23.5 6 14z" fill="#e8f6ff" stroke="none"/><path d="M24 23.5V43.5L6 34V14z" fill="#b9e2ff" stroke="none"/><path d="M6 14l18 9.5L42 14M24 23.5v20" fill="none" stroke="#0a0d14" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'
+    + '<path d="M24 4.5L42 14v20L24 43.5 6 34V14z" fill="none" stroke="#0a0d14" stroke-width="3.2" stroke-linejoin="round"/><path d="M11 20.5v8M15.5 23v4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M30 28.5l7-3.7" fill="none" stroke="#e8f6ff" stroke-width="2.4" stroke-linecap="round"/></g>'
+    + '<path class="a-spark" d="M39 3.5l1.5 3.5 3.5 1.5-3.5 1.5L39 13.5 37.5 10 34 8.5 37.5 7z" fill="#fff" stroke="#0a0d14" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  crown: '<svg class="sc-art sc-crown" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="a-body"><path d="M7 36L4.5 14.5 15.5 23 24 8l8.5 15 11-8.5L41 36z" fill="#ffd23f" stroke="#0a0d14" stroke-width="3.2" stroke-linejoin="round"/>'
+    + '<path d="M24 8l8.5 15 11-8.5L41 36H24z" fill="#f2b400" stroke="none"/><path d="M7 36L4.5 14.5 15.5 23 24 8l8.5 15 11-8.5L41 36z" fill="none" stroke="#0a0d14" stroke-width="3.2" stroke-linejoin="round"/>'
+    + '<rect x="6.5" y="34" width="35" height="8" rx="3" fill="#ffe27a" stroke="#0a0d14" stroke-width="3"/><circle cx="24" cy="38" r="2.2" fill="#ff6b9a" stroke="#0a0d14" stroke-width="1.6"/><circle cx="14" cy="38" r="1.7" fill="#6fd0ff" stroke="#0a0d14" stroke-width="1.4"/><circle cx="34" cy="38" r="1.7" fill="#6fd0ff" stroke="#0a0d14" stroke-width="1.4"/>'
+    + '<circle cx="4.5" cy="14" r="2.8" fill="#fff" stroke="#0a0d14" stroke-width="2.2"/><circle cx="24" cy="7.5" r="3.2" fill="#fff" stroke="#0a0d14" stroke-width="2.2"/><circle cx="43.5" cy="14" r="2.8" fill="#fff" stroke="#0a0d14" stroke-width="2.2"/><path d="M12 24.5l1.5 6" fill="none" stroke="#fff5c2" stroke-width="2.4" stroke-linecap="round"/></g>'
+    + '<path class="a-spark" d="M40 22.5l1.2 2.8 2.8 1.2-2.8 1.2L40 30.5l-1.2-2.8-2.8-1.2 2.8-1.2z" fill="#fff" stroke="#0a0d14" stroke-width="1.5" stroke-linejoin="round"/></svg>',
   cal: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
   mail: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13.5" rx="3"/><path d="M4 8l8 6 8-6"/></svg>',
   card: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13.5" rx="3"/><path d="M3 10.5h18M7 15h4"/></svg>',
@@ -100,6 +109,7 @@ var CSS = ''
 + '.sc-card{position:relative;box-sizing:border-box;margin:0 0 14px;padding:11px 14px 14px;border:3.5px solid ' + INK + ';border-radius:22px;background:#fff;box-shadow:0 5px 0 ' + INK + '}'
 + '.sc-ch{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;min-height:30px}'
 + '.sc-ic{flex:none;width:30px;height:30px}.sc-ic svg{display:block;width:100%;height:100%;fill:none;stroke:' + INK + ';stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}'
++ '.sc-ch .sc-ic{width:40px;height:40px;margin:-4px 0 -4px -3px}.sc-ic svg.sc-art{fill:initial;stroke:initial;stroke-width:initial;overflow:visible}.sc-ic svg.sc-art *{vector-effect:none}.sc-art .a-body,.sc-art .a-spark{transform-box:fill-box;transform-origin:50% 60%}'
 + '.sc-ch b{font:400 23px/1 var(--display)}'
 + '.sc-tag{padding:4px 8px 3px;border:2.5px solid ' + INK + ';border-radius:8px;background:#ffd23f;font:400 clamp(10px,2.9vw,11.5px)/1 var(--display);font-style:normal;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}'
 + '.sc-ch strong{margin-left:auto;padding-left:2px;font:400 clamp(17px,5.2vw,21px)/1 var(--display);white-space:nowrap}'
@@ -158,9 +168,13 @@ function show(s){
   M.gsap().then(function(){ if (!s.isConnected) return; M.play(function(g){
     var tl = g.timeline();
     tl.fromTo($$('.sc-in > *', s), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity,transform' }, 0);
+    // the ice cube rocks and its light blinks; the crown lifts a little and shines (never with « reduce motion »)
+    $$('.sc-art', s).forEach(function(a, i){ var b = $('.a-body', a), sp = $('.a-spark', a), crown = a.classList.contains('sc-crown');
+      if (b) g.to(b, crown ? { y: -2.5, rotation: -5, duration: 1.3, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 0.3 } : { rotation: 7, y: -1.5, duration: 1.5, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+      if (sp) g.fromTo(sp, { scale: 0.3, opacity: 0, rotation: -30 }, { scale: 1.15, opacity: 1, rotation: 20, duration: 0.7, ease: 'sine.inOut', yoyo: true, repeat: -1, repeatDelay: 0.5, delay: 0.4 + i * 0.5 }); });
     var m = $('.sc-m, .sc-say img', s); if (m) g.to(m, { y: -5, rotation: 3, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 90%' });
     return tl; }); });
-  return function(){ try { if (W.gsap) W.gsap.killTweensOf($$('.sc-m, .sc-say img, .sc-in > *', s)); } catch(e){} s.remove(); if (!$('.sc')) D.documentElement.classList.remove('sc-on'); try { if (back && back.isConnected) back.focus({ preventScroll: true }); } catch(e){} };
+  return function(){ try { if (W.gsap) W.gsap.killTweensOf($$('.sc-m, .sc-say img, .sc-in > *, .sc-art .a-body, .sc-art .a-spark', s)); } catch(e){} s.remove(); if (!$('.sc')) D.documentElement.classList.remove('sc-on'); try { if (back && back.isConnected) back.focus({ preventScroll: true }); } catch(e){} };
 }
 function checks(list){ return '<ul class="sc-ck">' + list.map(function(k){ return '<li>' + I.ok + '<span>' + esc(t(k)) + '</span></li>'; }).join('') + '</ul>'; }
 

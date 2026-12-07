@@ -387,10 +387,17 @@ def run_lot4(b, PW, base, lang, dev, song):
     vids = pg.evaluate("() => [...document.querySelectorAll('#lob video')].map(v => new URL(v.src).pathname)")
     check(tag + ' · 1 : pas connecté : le même accueil (« %s », l’exemple du propriétaire : son snippet et 2 prises)' % t['h'], txt(pg, '#lobH') == t['h'] and '/demo/edit.mp4' in vids and all(v.startswith('/demo/') for v in vids) and not pg.evaluate(VISIBLE, '#heroPitch'), vids)
     check(tag + ' · 1 : un seul bouton principal « %s », « %s », la bulle « %s »' % (t['go'], t['free'], t['bub']), txt(pg, '#mhNew .mh-go span') == t['go'] and txt(pg, '#lobFree') == t['free'] and pg.evaluate(VISIBLE, '#lobFree') and norm(pg.locator('#gdBubS').inner_text()) == t['bub'] and pg.evaluate(VISIBLE, '#gdBubS'), [txt(pg, '#lobFree'), norm(pg.locator('#gdBubS').inner_text())])
-    tabs = [norm(x) for x in pg.evaluate("() => [...document.querySelectorAll('#tabBar button')].filter(e => e.getClientRects().length).map(b => b.querySelector('span') ? b.querySelector('span').textContent : '+')")]
+    tabs = [norm(x) for x in pg.evaluate("() => [...document.querySelectorAll('#tabBar button')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map(b => b.querySelector('span') ? b.querySelector('span').textContent : '+')")]
     check(tag + ' · 1 : la barre du bas sans Stats (%s, +, %s)' % (', '.join(t['tabs'][:2]), t['tabs'][2]), tabs == [t['tabs'][0], t['tabs'][1], '+', t['tabs'][2]], tabs)
-    fit = pg.evaluate("() => { const top = document.querySelector('#tabBar').getBoundingClientRect().top, W = innerWidth; return ['#lobH', '#lob', '#mhNew .mh-go', '#lobFree', '#gdBubS'].map(s => document.querySelector(s).getBoundingClientRect()).every(r => r.bottom <= top + 1 && r.left >= -1 && r.right <= W + 1) && document.documentElement.scrollWidth <= document.documentElement.clientWidth; }")
+    fit = pg.evaluate("() => { const top = document.querySelector('#tabBar').getBoundingClientRect().top, W = innerWidth; return ['#lobH', '#lob', '#mhNew .mh-go', '#lobRate', '#lobFree', '#gdBubS'].map(s => document.querySelector(s).getBoundingClientRect()).every(r => r.bottom <= top + 1 && r.left >= -1 && r.right <= W + 1) && document.documentElement.scrollWidth <= document.documentElement.clientWidth; }")
     check(tag + ' · 1 : tout tient au-dessus de la barre, rien de coupé, pas de défilement sur le côté', fit)
+    # (7/12 14 h, the owner's remarks on the mock-up)
+    lay = pg.evaluate("() => { const r = s => document.querySelector(s).getBoundingClientRect(), a = r('#lob .lob-l'), b = r('#lob .lob-r'), w = r('#lob .lob-arw'), c = r('#lob .lob-c'), p = r('#tabBar .tab-plus'); return { order: a.left < b.left && b.right <= w.left + 2 && w.right <= c.left + 2, big: c.height > a.height * 1.25, plus: Math.abs((p.left + p.right) / 2 - innerWidth / 2), glow: getComputedStyle(document.querySelector('#lob .lob-c .lob-v'), '::before').animationName, m: getComputedStyle(document.querySelector('#gdBubS .gd-m')).display }; }")
+    check(tag + ' · 1 : les 2 prises à gauche, une flèche, le résultat plus grand à droite avec sa lueur animée', lay['order'] and lay['big'] and lay['glow'] == 'lobGlow', lay)
+    check(tag + ' · 1 : le « + » au milieu de la barre, pas de mascotte guide à côté de la bulle', lay['plus'] <= 2 and lay['m'] == 'none', lay)
+    rate = norm(pg.locator('#lobRate').inner_text()).replace('\n', ' ')
+    check(tag + ' · 1 : sous le bouton, la vraie note des avis avec ses étoiles jaunes (« %s »)' % rate, pg.evaluate(VISIBLE, '#lobRate') and '★★★★★' in rate and ('4.7/5' in rate or '4,7/5' in rate) and pg.evaluate("() => getComputedStyle(document.querySelector('#lobRate i')).color") == 'rgb(255, 210, 63)'
+          and pg.evaluate("() => { const a = document.querySelector('#mhNew .mh-go').getBoundingClientRect(), b = document.querySelector('#lobRate').getBoundingClientRect(), c = document.querySelector('#lobFree').getBoundingClientRect(); return b.top >= a.bottom && c.top >= b.bottom - 1; }"), rate)
     check(tag + ' · 1 : plus de tirage A/B (rien de gardé dans le téléphone, aucune version envoyée), le compteur home_view reste', pg.evaluate("() => localStorage.getItem('stalak:homeAB2')") is None and 'home_view' in sent and not any('"ab"' in x for x in bodies), [x for x in bodies if '"ab"' in x][:2])
     check(tag + ' · 1 : pas de « Try a demo » ni de « See an example »', not pg.evaluate(VISIBLE, '#mhEx') and not pg.evaluate(VISIBLE, '#heroDemo'))
     # ---- screen 2
@@ -400,10 +407,15 @@ def run_lot4(b, PW, base, lang, dev, song):
     check(tag + ' · 2 : 3 entrées (%s), des icônes dessinées' % ' / '.join(t['ops']), texts(pg, '.m3-son .op b') == t['ops'] and pg.locator('.m3-son .op .ic svg').count() == 3, texts(pg, '.m3-son .op b'))
     low = pg.locator('.m3-son').inner_text().lower()
     check(tag + ' · 2 : plus de son d’exemple (« Try a demo »)', pg.locator('.m3-son .dm').count() == 0 and 'example' not in low and 'exemple' not in low)
+    check(tag + ' · 2 : la neige tombe, une couleur légère par entrée', pg.evaluate("() => { const sh = document.querySelector('.m3-son .sh'); return getComputedStyle(sh, '::after').animationName === 'al-snow-near' && new Set([...sh.querySelectorAll('.op')].map(o => getComputedStyle(o).backgroundColor)).size === 3; }"))
     check(tag + ' · 2 : rien de coupé, tout tient dans l’écran', pg.evaluate("() => { const W = innerWidth; return [...document.querySelectorAll('.m3-son .op, .m3-son h2, .m3-son .st-top')].every(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= W && r.bottom <= innerHeight; }) && document.querySelector('.m3-son .sh').scrollWidth <= document.querySelector('.m3-son .sh').clientWidth; }"))
     pg.locator('.m3-son .op[data-k="help"]').click(); pg.wait_for_timeout(500)
     check(tag + ' · 2 : « %s » : %s, « %s »' % (t['ops'][2], ', '.join(t['help']), t['open']), txt(pg, '.m3-son h2') == t['ops'][2] and texts(pg, '.m3-son .tb button') == t['help'] and txt(pg, '.m3-son .go') == t['open'] and pg.locator('.m3-son ol li').count() == 3, texts(pg, '.m3-son .tb button'))
-    pg.locator('.m3-son .tb button[data-t="vo"]').click(); pg.wait_for_timeout(300); pg.locator('.m3-son .st-bk').click(); pg.wait_for_timeout(400)
+    gaps = "() => { const li = [...document.querySelectorAll('.m3-son ol li')].map(e => e.getBoundingClientRect()); return li.every((r, i) => r.height >= 54 && (!i || r.top >= li[i - 1].bottom - 0.5)); }"
+    ok_wa = pg.evaluate(gaps)
+    pg.locator('.m3-son .tb button[data-t="vo"]').click(); pg.wait_for_timeout(300)
+    check(tag + ' · 2 : les étapes de l’aide ont leur place (les ronds ne se marchent plus dessus)', ok_wa and pg.evaluate(gaps))
+    pg.locator('.m3-son .st-bk').click(); pg.wait_for_timeout(400)
     check(tag + ' · 2 : la flèche retour ramène aux 3 entrées', texts(pg, '.m3-son .op b') == t['ops'])
     with pg.expect_file_chooser() as fc: pg.locator('.m3-son .op[data-k="fi"]').click()
     fc.value.set_files(song); pg.wait_for_function('() => __ev("!!S.song") && !document.querySelector(".m3-son.on")', timeout=60000); pg.wait_for_timeout(2200)

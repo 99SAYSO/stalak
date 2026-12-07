@@ -1393,7 +1393,7 @@ const I18N_EN = /*@EN*/{
   "tr.menu_p": "Pro trial: {n} days left",
   "tab.aria": "Navigation", "tab.home": "Home", "tab.gallery": "Edits", "tab.stats": "Stats", "tab.account": "Account",
   "mh.hi": "Hey {name}", "mh.sub": "Ready for your next snippet?", "mh.pill": "Stalak Pro",
-  "lob.h": "Your song. Your takes. Your music video.", "lob.free": "Free forever · No signup needed", "sc.use": "Use this part",
+  "lob.h": "Your song. Your takes. Your music video.", "lob.h1": "Your song. Your takes.", "lob.h2": "Your music video.", "lob.rate": "{n}/5 · Rated by rappers", "lob.free": "Free forever · No signup needed", "sc.use": "Use this part",
   "lob.go": "Make my snippet", "lob.made": "Made with Stalak", "lob.yours": "Your snippet", "lob.take": "Take {n}", "lob.aria": "Example: two takes and the video Stalak made from them",
   "hb2.sub": "Ready for today’s video?", "hb2.newP": "Pick a song, film 2 takes, Stalak cuts it on the beat",
   "hb2.res": "Pick up where you left off", "hb2.all": "All", "hb2.go": "Continue", "hb2.here": "On this phone · {when}", "hb2.takes": "{n} takes · {when}", "hb2.take1": "1 take · {when}",
@@ -2201,7 +2201,7 @@ const I18N_FR = /*@FR*/{
   "tr.menu": "Essai Pro : encore {n} jour",
   "tr.menu_p": "Essai Pro : encore {n} jours",
   "mh.hi": "Salut {name}", "mh.pill": "Stalak Pro",
-  "lob.h": "Ton son. Tes prises. Ton clip.", "lob.free": "Gratuit pour toujours · Sans inscription", "sc.use": "Utiliser ce passage",
+  "lob.h": "Ton son. Tes prises. Ton clip.", "lob.h1": "Ton son. Tes prises.", "lob.h2": "Ton clip.", "lob.rate": "{n}/5 · Noté par des rappeurs", "lob.free": "Gratuit pour toujours · Sans inscription", "sc.use": "Utiliser ce passage",
   "lob.go": "Créer mon snippet", "lob.made": "Fait avec Stalak", "lob.yours": "Ton snippet", "lob.take": "Prise {n}", "lob.aria": "Exemple : deux prises et la vidéo que Stalak en a faite",
   "hb2.sub": "Prêt pour la vidéo du jour ?", "hb2.newP": "Choisis un son, filme 2 prises, Stalak coupe sur le rythme",
   "hb2.res": "Reprends où tu t’es arrêté", "hb2.all": "Tout", "hb2.go": "Continuer", "hb2.here": "Sur ce téléphone · {when}", "hb2.takes": "{n} prises · {when}", "hb2.take1": "1 prise · {when}",
@@ -13145,14 +13145,18 @@ function lobUi(){
   if (!box){ box = document.createElement('div'); box.id = 'lob'; box.className = 'lob-show'; box.setAttribute('role', 'img'); mn.before(box); }
   const go = mn.querySelector('.mh-go span'); if (go && go.dataset.i18n !== 'lob.go') setT(go, 'lob.go');
   if (lobAll()){
-    let h = $('#lobH'); if (!h){ h = document.createElement('h2'); h.id = 'lobH'; h.className = 'lob-h'; setT(h, 'lob.h'); box.before(h); }
-    let f = $('#lobFree'); if (!f){ f = document.createElement('p'); f.id = 'lobFree'; f.className = 'lob-free'; setT(f, 'lob.free'); mn.after(f); }
+    let h = $('#lobH'); if (!h){ h = document.createElement('h2'); h.id = 'lobH'; h.className = 'lob-h'; h.innerHTML = '<span></span> <b></b>'; setT(h.firstChild, 'lob.h1'); setT(h.lastChild, 'lob.h2'); box.before(h); }
+    // (7/12 14 h, owner) under the button, light: the real average of the reviews, its stars in yellow
+    let r = $('#lobRate'); if (!r){ r = document.createElement('p'); r.id = 'lobRate'; r.className = 'lob-rate'; r.innerHTML = '<i aria-hidden="true">★★★★★</i><span></span>'; mn.after(r); }
+    { const hp = $('#heroProof'), mean = hp ? parseFloat(hp.dataset.mean) : NaN, ok = mean >= 1 && mean <= 5; r.hidden = !ok;
+      if (ok){ const w = _t('lob.rate', { n: mean.toLocaleString(LANG === 'en' ? 'en-US' : 'fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }); if (r.lastChild.textContent !== w) r.lastChild.textContent = w; } }
+    let f = $('#lobFree'); if (!f){ f = document.createElement('p'); f.id = 'lobFree'; f.className = 'lob-free'; setT(f, 'lob.free'); ($('#lobRate') || mn).after(f); }
   }
   // only while the home screen is on screen
   if (!mobHome() || root.classList.contains('medit')){ if (box.innerHTML) lobFree(); return; }
   if (LOB.busy) return; LOB.busy = true;
   lobMine().then(m => {
-    const own = snipMade() && (!!m.snip || m.takes.length > 0), key = LANG + '|' + (own ? 'own' + (m.snip ? m.snip.size : 0) + '/' + m.takes.map(t => t.size).join(',') : 'demo');
+    const own = snipMade() && (!!m.snip || m.takes.length > 0), key = LANG + '|' + (lobAll() ? 'ba|' : '') + (own ? 'own' + (m.snip ? m.snip.size : 0) + '/' + m.takes.map(t => t.size).join(',') : 'demo');
     if (key === LOB.key && box.innerHTML) return;
     lobFree(); LOB.key = key;
     const url = b => { const u = URL.createObjectURL(b); LOB.urls.push(u); return u; };
@@ -13163,8 +13167,10 @@ function lobUi(){
       return '<video src="' + esc(src) + (calm || big ? '#t=0.5' : '') + '" muted loop playsinline webkit-playsinline disablepictureinpicture preload="' + (calm || big ? 'metadata' : 'auto') + '"' + (calm || big ? '' : ' autoplay') + '></video>'; };
     const card = (x, cls, lab, y) => '<div class="lob-card ' + cls + '"><span class="lob-lab' + (y ? ' y' : '') + '">' + esc(lab) + '</span><div class="lob-v">' + vid(x) + '</div></div>';
     box.setAttribute('aria-label', _t(own ? 'lob.yours' : 'lob.aria'));
-    box.innerHTML = (side[0] ? card(side[0], 'lob-s lob-l', _t('lob.take', { n: 1 })) : '') + card(mid, 'lob-c', _t(own && m.snip ? 'lob.yours' : own ? 'lob.take' : 'lob.made', { n: 1 }), true)
-      + (side[1] ? card(side[1], 'lob-s lob-r', _t('lob.take', { n: 2 })) : '');
+    // (7/12 14 h, owner on the mock-up) the sprint's home: the takes on the left, an arrow, the result on the right with a glow
+    const midC = card(mid, 'lob-c', _t(own && m.snip ? 'lob.yours' : own ? 'lob.take' : 'lob.made', { n: 1 }), true), s0 = side[0] ? card(side[0], 'lob-s lob-l', _t('lob.take', { n: 1 })) : '', s1 = side[1] ? card(side[1], 'lob-s lob-r', _t('lob.take', { n: 2 })) : '';
+    box.classList.toggle('lob-ba', lobAll());
+    box.innerHTML = lobAll() ? s0 + s1 + (s0 || s1 ? '<span class="lob-arw" aria-hidden="true"><svg viewBox="0 0 40 32" focusable="false"><path d="M4 12h17V4l15 12-15 12v-8H4z"/></svg></span>' : '') + midC : s0 + midC + s1;
     box.querySelectorAll('video').forEach(v => { v.muted = true; if (v.autoplay){ const p = v.play(); if (p && p.catch) p.catch(() => {}); } });
   }).catch(() => {}).finally(() => { LOB.busy = false; });
 }
