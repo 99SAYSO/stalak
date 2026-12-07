@@ -1,5 +1,8 @@
 Statut : PRÊT
 Branche : legal/passation-juridique
+Ancienne conversation : https://claude.ai/chat/b950b772-ca1c-4fa6-a2cb-c5d26a399ffb
+Titre : Juridique v2
+Nouvelle conversation : https://claude.ai/chat/ace3382f-0da9-4b21-b807-dbeb5302bed5 (« Juridique v3 »)
 
 # Passation de « 6. Juridique & business » (07/12/2026, 6 h 40, heure de Paris)
 
