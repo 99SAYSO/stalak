@@ -21,20 +21,30 @@ function shown(e){ return !!(e && e.getClientRects().length); }
 var TX = {
 fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', t1: 'Choisis ton son', p1: 'Garde le passage que tu veux poster.', bpm: '144 BPM', sec: '24 secondes choisies',
   t2: 'Filme tes prises', p2: 'Le même passage, sous plusieurs angles.', take: 'Prise {n}', t3: 'Stalak coupe', t3b: 'sur le rythme', p3: 'Tout seul, lèvres synchro, prêt pour TikTok et Reels.',
-  t4: 'Exporte et poste', p4: 'Ta vidéo est prête pour TikTok et Reels.', again: 'Revoir le tutoriel', tuto: 'Tutoriel',
+  t4: 'Exporte et poste', p4: 'Ta vidéo est prête pour TikTok et Reels.', again: 'Revoir le tutoriel', againG: 'Revoir le guide', tuto: 'Tutoriel',
   hT: 'Le glaçon d’aide', hS: 'Répond tout de suite', today: 'Aujourd’hui', back: 'Retour', close: 'Fermer',
-  pwT: 'Fais décoller {ts}', pwTs: 'ton son', or: 'ou', nothing: 'Rien à payer aujourd’hui · Annulable en 1 geste', payY: '{y} par an. Annulable à tout moment.', payM: '{m} par mois. Annulable à tout moment.', best: 'Meilleur prix · -{p} %', year: 'Pro · à l’année', month: 'Pro · au mois', free: '{n} jours gratuits',
+  pwT: 'Fais décoller {ts}', pwTs: 'ton son', codeS: '−{p} % le 1er mois', codeT: '−{p} % sur ton 1er mois avec {c}, puis {m} par mois. Annulable à tout moment.', or: 'ou', nothing: 'Rien à payer aujourd’hui · Annulable en 1 geste', payY: '{y} par an. Annulable à tout moment.', payM: '{m} par mois. Annulable à tout moment.', best: 'Meilleur prix · -{p} %', year: 'Pro · à l’année', month: 'Pro · au mois', free: '{n} jours gratuits',
   perM: '{m}/mois', perY: '{y} par an', creator: 'Voir Creator Plus (packs, sauvegarde en ligne)', tryF: 'Essayer gratuitement', choose: 'Choisir Pro',
+  most: 'Le plus choisi', nCr: 'Creator Plus', nPro: 'Pro', sCr: 'Packs de 10 vidéos · tout Pro', sPro: 'Sans logo · filtres · mode Clip', per12: '12 mois • {y}',
+  week: 'Commencer ma semaine gratuite', tryN: 'Essayer {n} jours gratuits', getPro: 'Prendre Pro', getCr: 'Prendre Creator Plus',
+  legalY: 'Puis {a}/an dès le {d}, sauf si tu annules. Annulable à tout moment.',
+  legalM: 'Puis {a}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
+  paidY: '{a} par an. Annulable à tout moment en ligne.', paidM: '{a} par mois. Annulable à tout moment en ligne.', all: 'Voir toutes les formules', allT: 'Toutes les formules', secY: 'À l’année', secM: 'Au mois',
   termsY: 'Rien aujourd’hui. Puis {y} par an dans {n} jours. Annulable à tout moment.', termsM: 'Rien aujourd’hui. Puis {m} par mois dans {n} jours. Annulable à tout moment.',
   reviews: 'Avis clients', home: 'Retour au menu principal', ready: 'Ta vidéo est prête', of1T: 'Retire le filigrane pour {p}', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement (avec filigrane)', rmWm: 'Retirer le filigrane',
   thxT: 'Bienvenue dans Stalak {plan} !', thxP: 'Plus de filigrane. Tous les effets et les paroles automatiques sont débloqués.',
   thxPc: 'Plus de filigrane. Les effets, les paroles automatiques, les packs et la sauvegarde en ligne sont débloqués.', thxGo: 'Faire un montage', thxPlan: 'Voir ma formule' },
 en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: 'Keep the part you want to post.', bpm: '144 BPM', sec: '24 seconds picked',
   t2: 'Film your takes', p2: 'The same part, from several angles.', take: 'Take {n}', t3: 'Stalak cuts', t3b: 'to the beat', p3: 'By itself, lips in sync, ready for TikTok and Reels.',
-  t4: 'Export and post', p4: 'Your video is ready for TikTok and Reels.', again: 'See the tutorial again', tuto: 'Tutorial',
+  t4: 'Export and post', p4: 'Your video is ready for TikTok and Reels.', again: 'See the tutorial again', againG: 'See the guide again', tuto: 'Tutorial',
   hT: 'The help ice cube', hS: 'Answers right away', today: 'Today', back: 'Back', close: 'Close',
-  pwT: 'Make {ts} take off', pwTs: 'your song', or: 'or', nothing: 'Nothing to pay today · Cancel in 1 tap', payY: '{y} a year. Cancel anytime.', payM: '{m} a month. Cancel anytime.', best: 'Best price · -{p}%', year: 'Pro · yearly', month: 'Pro · monthly', free: '{n} days free',
+  pwT: 'Make {ts} take off', pwTs: 'your song', codeS: '−{p} % on the 1st month', codeT: '−{p} % on your 1st month with {c}, then {m} a month. Cancel anytime.', or: 'or', nothing: 'Nothing to pay today · Cancel in 1 tap', payY: '{y} a year. Cancel anytime.', payM: '{m} a month. Cancel anytime.', best: 'Best price · -{p}%', year: 'Pro · yearly', month: 'Pro · monthly', free: '{n} days free',
   perM: '{m}/mo', perY: '{y} a year', creator: 'See Creator Plus (packs, online saving)', tryF: 'Try it free', choose: 'Choose Pro',
+  most: 'Most popular', nCr: 'Creator Plus', nPro: 'Pro', sCr: 'Packs of 10 videos · everything in Pro', sPro: 'No logo · all filters · Clip mode', per12: '12 mo • {y}',
+  week: 'Start my free week', tryN: 'Try {n} days free', getPro: 'Get Pro', getCr: 'Get Creator Plus',
+  legalY: 'Then {a}/year from {d} unless you cancel. Cancel anytime.',
+  legalM: 'Then {a}/month from {d} unless you cancel. Cancel anytime.',
+  paidY: '{a} a year. Cancel anytime online.', paidM: '{a} a month. Cancel anytime online.', all: 'View all plans', allT: 'All plans', secY: 'Yearly', secM: 'Monthly',
   termsY: 'Nothing today. Then {y} a year in {n} days. Cancel anytime.', termsM: 'Nothing today. Then {m} a month in {n} days. Cancel anytime.',
   reviews: 'Customer reviews', home: 'Back to home', ready: 'Your video is ready', of1T: 'Remove the watermark for {p}', of1Go: 'Remove for {p}', saveWm: 'Save for free (with watermark)', rmWm: 'Remove the watermark',
   thxT: 'Welcome to Stalak {plan}!', thxP: 'No more watermark. All the effects and the automatic lyrics are unlocked.',
@@ -114,14 +124,25 @@ var CSS = '@media (max-width:899px){'
 + '.m4-opt span{flex:1;min-width:0}.m4-opt b{display:block;font:800 17px/1.15 var(--body)}.m4-opt small{display:block;margin-top:3px;font:500 13px/1.3 var(--body);color:#3d4a63}'
 + '.m4-opt strong{flex:none;text-align:right;font:900 18px/1.1 var(--body)}.m4-opt strong small{font:500 12px/1.3 var(--body);color:#7a8aa6}'
 + '.m4-tag{position:absolute;left:16px;top:-14px;padding:3px 9px;border:2.5px solid #0a0d14;border-radius:9px;background:#ffd23f;font:700 12.5px/1.1 var(--body);color:#0a0d14}'
-+ '.m4-ou{display:block;width:max-content;margin:-4px auto 8px;padding:3px 10px;border:2.5px solid #0a0d14;border-radius:999px;background:#ffd23f;color:#0a0d14;font:900 12px/1.1 var(--body)}'
 + '.m4-go{position:relative;overflow:hidden;margin-top:0}.m4-go::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));transform:skewX(-18deg);animation:m4glint 3.2s ease-in-out 1s infinite;pointer-events:none}'
 + '@keyframes m4glint{0%{transform:translateX(0) skewX(-18deg)}45%,100%{transform:translateX(560%) skewX(-18deg)}}'
 + '.m4-go.pulse{animation:m4pulse 2.4s ease-in-out infinite}@keyframes m4pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}'
 + '.m4-terms{margin:10px 0 0;text-align:center;font:600 13px/1.4 var(--body);color:rgba(255,255,255,.8)}.m4-terms:empty{display:none}'
 + '.m4-link{display:block;margin:4px auto 0;min-height:44px;padding:0 8px;border:0;background:none;color:#9cc6f5;font:700 14px/1.2 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
-+ '@media (prefers-reduced-motion:reduce){.m4-go::after,.m4-go.pulse{animation:none}.m4-dots i{transition:none}}'
+// (4/12, owner) the paywall « façon Duolingo »: 2 yearly offers, the legal line just above the one button, « View all plans » (a sheet)
++ '.m4-pw .m4-pt{margin-bottom:8px}.m4-pw .m4-rv li{padding:8px 14px}.m4-pw .m4-rv blockquote{-webkit-line-clamp:2}.m4-pw .m4-dots{margin:3px 0 9px}'
++ '.m4-pw .m4-opt{margin-bottom:8px;padding:8px 14px}.m4-pw .m4-opt span small{font-size:11.5px;letter-spacing:-.01em}.m4-pw .m4-opt strong{font-size:17px}'
++ '.m4-opt.m4-pop{margin-top:19px}.m4-pw .m4-opt.m4-pop{padding-top:13px}.m4-opt strong{white-space:nowrap}.m4-pw .m4-all{margin-top:10px}.m4-pw .m4-terms,.m4-sh .m4-terms{text-wrap:balance}.m4-pw .m4-terms{margin:0 4px 8px;text-align:center;font:500 12.5px/1.42 var(--body);color:#dbe7ff}'
++ '.m4-dim{position:fixed;inset:0;z-index:9998;background:rgba(5,10,30,.6);opacity:0;pointer-events:none;transition:opacity .24s ease}html.m4sh .m4-dim{opacity:1;pointer-events:auto}'
++ '.m4-sh{position:fixed;left:0;right:0;bottom:0;z-index:9999;max-height:92svh;overflow-y:auto;box-sizing:border-box;padding:0 16px max(18px,env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;border-top:3px solid #0a0d14;background:#0f2a66;color:#fff;transform:translateY(105%);visibility:hidden;transition:transform .3s cubic-bezier(.165,.84,.44,1),visibility 0s .3s}'
++ 'html.m4sh .m4-sh{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.165,.84,.44,1)}'
++ '.m4-grab{display:block;width:100%;height:30px;margin:0;padding:0;border:0;background:none;cursor:pointer}.m4-grab::before{content:"";display:block;width:45px;height:5px;margin:0 auto;border-radius:3px;background:rgba(255,255,255,.4)}'
++ '.m4-sh h3{margin:0 0 14px;text-align:center;font:900 22px/1.1 var(--body);letter-spacing:-.01em;color:#fff}.m4-sec{margin:0 0 8px 4px;font:800 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:#9fc4ff}'
++ '.m4-sh .m4-opt{margin-bottom:11px;padding:10px 14px;min-height:54px;box-sizing:border-box}.m4-sh .m4-sec + .m4-opt ~ .m4-sec{margin-top:16px}.m4-sh .m4-terms{margin:6px 4px 0;text-align:center;font:500 12.5px/1.42 var(--body);color:#dbe7ff}.m4-sh .m4-cta{margin-top:14px}'
++ '@media (prefers-reduced-motion:reduce){.m4-go::after,.m4-go.pulse{animation:none}.m4-dots i{transition:none}.m4-sh,html.m4sh .m4-sh,.m4-dim{transition:none}}'
 + 'html.m4pwall .m4-pw{display:none}'
+// (3/12) the partner code in the paywall (night blue): the link in white, the box like the plans page
++ '.m4-pw .pl-code{margin:14px auto 26px}.m4-pw .pl-code-open{color:#fff}.m4-pw .pl-code-err{text-align:left}'
 /* (25/11, owner, 2nd time: « l'écran pour enregistrer la vidéo est tout noir et moche. Je veux une belle page comme les autres »;
    Chef: docs/handoff/chef-fin-export-belle-page.md) the end of an export, with or without the 1 € offer, for everyone: a party
    sky in the family of the gradient A (night blue at the top, royal blue, light blue at the bottom; never darker than #0e3f8f),
@@ -190,7 +211,7 @@ function build(){
 function addAgain(){
   var h = $('#m2Help'); if (!h || $('#m4Again')) return;
   var a = h.cloneNode(true); a.id = 'm4Again'; var ic = $('svg', a); if (ic) ic.innerHTML = '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.2v4.3c1.5 1.3 3.2 2 5 2s3.5-.7 5-2v-4.3"/>';
-  h.parentNode.insertBefore(a, h.nextSibling); a.onclick = function(){ tuOpen(true); };
+  h.parentNode.insertBefore(a, h.nextSibling); a.onclick = function(){ if (M.guide && M.guide() && M.gdAgain) M.gdAgain(); else tuOpen(true); };   // (4/12) with the guide: « Revoir le guide »
 }
 
 /* ---- the tutorial (26/11, Chef: 3 screens at most, one message each, each can be skipped): 3 screens at the first launch (after the onboarding), and from the profile ---------------------------- */
@@ -237,6 +258,7 @@ function tuOpen(again){
 // the first launch (24/11: the tutorial takes the questionnaire's place, which now opens from « Stats »), on the home screen,
 // never over an edit or a page
 function tuMaybe(){
+  if (M.guide && M.guide()) return;   // (3/12, guided journey) no tutorial at the first launch: the mascot guides on each screen (it stays in the profile)
   if (tu || store.get('stalak:tuto') || !M.phone() || !M.home() || M.view() || location.hash) return;
   if (root.classList.contains('splash-on') || root.classList.contains('m2-onb') || $('#m2Onb')){ setTimeout(tuMaybe, 500); return; }
   tuOpen(false);
@@ -252,18 +274,19 @@ function pwBuild(){
     pw.innerHTML = '<div class="m4-ph" aria-hidden="true"><div class="m4-bg"></div><i class="m4-beam l"></i><i class="m4-beam r"></i><img class="m4-star" alt=""></div>'
       + '<button type="button" class="m4-x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
       + '<div class="m4-pb"><h2 class="m4-pt"></h2><ul class="m4-rv" aria-roledescription="carrousel"></ul><div class="m4-dots" aria-hidden="true"></div>'
-      + '<button type="button" class="m4-opt" role="radio" data-int="year"><em class="m4-tag"></em><i aria-hidden="true"></i><span><b></b><small></small></span><strong></strong></button>'
-      + '<button type="button" class="m4-opt" role="radio" data-int="month"><i aria-hidden="true"></i><span><b></b><small></small></span><strong></strong></button>'
-      + '<span class="m4-ou" aria-hidden="true"></span><button type="button" class="m4-cta m4-go"></button><p class="m4-terms"></p><button type="button" class="m4-link m4-cr"></button></div>';
+      + '<button type="button" class="m4-opt" role="radio" data-plan="creator" data-int="year"><i aria-hidden="true"></i><span><b></b><small></small></span><strong></strong></button>'
+      + '<button type="button" class="m4-opt m4-pop" role="radio" data-plan="pro" data-int="year"><em class="m4-tag"></em><i aria-hidden="true"></i><span><b></b><small></small></span><strong></strong></button>'
+      + '<p class="m4-terms"></p><button type="button" class="m4-cta m4-go"></button><button type="button" class="m4-link m4-all"></button></div>';
     ap.insertBefore(pw, ap.firstChild);
     // the drawn hall and the sticker: loaded only now, when the paywall opens
     $('.m4-bg', pw).style.backgroundImage = 'url("/decors/scene-salle.webp")'; $('.m4-star', pw).src = '/emoji/star.webp';
     var ph = $('.m4-ph', pw);
     [[14, 72], [28, 84], [47, 78], [63, 88], [79, 74], [90, 86], [36, 92]].forEach(function(p){ var f = el('i', 'm4-fl'); f.style.left = p[0] + '%'; f.style.top = p[1] + '%'; ph.appendChild(f); });
     $('.m4-x', pw).onclick = function(){ var b = $('#apBack'); if (b) b.click(); else M.hide(); };
-    $$('.m4-opt', pw).forEach(function(b){ b.onclick = function(){ P.setInt(b.dataset.int); pwUi(); }; });
-    $('.m4-cr', pw).onclick = function(){ root.classList.add('m4pwall'); var c = $('#apPro .pl-creator'); try { (c || ap).scrollIntoView({ block: 'start' }); } catch(e){} };
-    $('.m4-go', pw).onclick = function(){ P.buy($('.m4-go', pw)); };
+    // a card: that yearly offer (a partner code in use, monthly only, is put aside: the code's own box brings it back)
+    $$('.m4-opt', pw).forEach(function(b){ b.onclick = function(){ sel = b.dataset.plan; P.setInt('year'); pwUi(); }; });
+    $('.m4-all', pw).onclick = function(){ shOpen(); };
+    $('.m4-go', pw).onclick = function(){ var c = P.code ? P.code() : null; if (c && c.use) P.buy($('.m4-go', pw)); else P.buyOf(sel, 'year', $('.m4-go', pw)); };
     // the reviews: the real ones of the page (avis.json, word for word), moved with the finger; the dots follow
     var rv = $('.m4-rv', pw), src = $$('.rv-list > li').slice(0, 6);
     src.forEach(function(li){ var n = el('li'), note = $('.rv-note', li), q = $('blockquote', li), who = $('.rv-who', li);
@@ -273,8 +296,19 @@ function pwBuild(){
     var rvRaf = 0; rv.addEventListener('scroll', function(){ cancelAnimationFrame(rvRaf); rvRaf = requestAnimationFrame(rvDots); }, { passive: true });
     rv.addEventListener('pointerdown', function(){ clearInterval(rvTimer); rvTimer = 0; }, { passive: true });
   }
+  // opened for a plan (a pack → Creator Plus; the logo, a filter, the menu → Pro, the most popular)
+  if (fresh || !root.classList.contains('m4pw')) sel = (P.want && P.want() === 'creator') ? 'creator' : 'pro';
+  codeHome(true);
   pwUi();
   if (fresh || !root.classList.contains('m4pw')) pwIntro();
+}
+/* (3/12) the partner code (src/app.js plCode*, the same box and the same state as the full plans page): in the paywall, under
+   the monthly / yearly choice; back in the full plans page when « Creator Plus » opens it */
+D.addEventListener('stalak:plans', function(){ if (pw && root.classList.contains('m4pw')) pwUi(); });
+function codeHome(inPw){
+  var c = $('#plCode'); if (!c || !pw) return;
+  if (inPw){ if (c.parentNode !== $('.m4-pb', pw)) $('.m4-pb', pw).appendChild(c); }
+  else { var pl = $('#apBuy .pl-plans'); if (pl && c.parentNode !== pl.parentNode) pl.parentNode.insertBefore(c, pl); }
 }
 function rvDots(){
   var rv = $('.m4-rv', pw), items = $$('li', rv); if (!items.length) return;
@@ -307,22 +341,37 @@ function pwIntro(){
     return tl; });
   var go = $('.m4-go', pw); go.classList.toggle('pulse', !M.calm());
 }
+/* one offer (plan + billing): its figures, its trial, the line above the button and the button's words. Every price and right
+   comes from the app (P): the server's settings. */
+function offer(plan, int){
+  var a = P.amountsOf(plan), n = P.trialFor(plan, int), amt = P.money(int === 'year' ? a.y : a.m, a.cur), o = { plan: plan, int: int, trial: n > 0 };
+  o.price = t('perM', { m: P.money(int === 'year' ? Math.round(a.y / 12 * 100) / 100 : a.m, a.cur) });
+  o.sub12 = int === 'year' ? t('per12', { y: amt }) : '';
+  if (n > 0){ var d = new Date(Date.now() + n * 864e5), ds = d.toLocaleDateString(M.lang() === 'fr' ? 'fr-FR' : 'en-US', { month: 'short', day: 'numeric' });
+    o.line = t(int === 'year' ? 'legalY' : 'legalM', { a: amt, d: ds }); o.go = n === 7 ? t('week') : t('tryN', { n: n }); }
+  else { o.line = t(int === 'year' ? 'paidY' : 'paidM', { a: amt }); o.go = t(plan === 'creator' ? 'getCr' : 'getPro'); }
+  return o;
+}
+function optFill(b, o, on, sub){
+  $('b', b).textContent = t(o.plan === 'creator' ? 'nCr' : 'nPro'); $('span small', b).textContent = sub || '';
+  $('strong', b).innerHTML = esc(o.price) + (o.sub12 ? '<small>' + esc(o.sub12) + '</small>' : '');
+  b.setAttribute('aria-checked', String(!!on));
+}
+var sel = 'pro', sh = null, shSel = null, shBack = null;
 function pwUi(){
   if (!pw) return;
-  var a = P.amounts(), int = P.int(), tr = P.trial(), days = P.days();
-  var m = P.money(a.m, a.cur), y = P.money(a.y, a.cur), ym = P.money(Math.round(a.y / 12 * 100) / 100, a.cur), save = a.m > 0 ? Math.round((1 - a.y / (a.m * 12)) * 100) : 0;
+  var cd = P.code ? P.code() : null, code = !!(cd && cd.use);
+  if (code) sel = 'pro';
   $('.m4-pt', pw).innerHTML = esc(t('pwT')).replace('{ts}', '<span class="m4-ts">' + esc(t('pwTs')) + '</span>');
-  var yb = $('.m4-opt[data-int="year"]', pw), mb = $('.m4-opt[data-int="month"]', pw);
-  $('.m4-tag', yb).textContent = t('best', { p: save }); $('.m4-tag', yb).hidden = save <= 0;
-  $('b', yb).textContent = t('year'); $('b', mb).textContent = t('month');
-  $('span small', yb).textContent = tr ? t('free', { n: days }) : ''; $('span small', mb).textContent = tr ? t('free', { n: days }) : '';
-  $('strong', yb).innerHTML = esc(t('perM', { m: ym })) + '<small>' + esc(t('perY', { y: y })) + '</small>'; $('strong', mb).textContent = t('perM', { m: m });
-  yb.setAttribute('aria-checked', String(int === 'year')); mb.setAttribute('aria-checked', String(int !== 'year'));
-  $('.m4-ou', pw).textContent = t('or');
-  $('.m4-cr', pw).textContent = t('creator');
-  $('.m4-go', pw).textContent = tr ? t('tryF') : t('choose');
-  // under the button: with the free trial, the demo's line; without it, what is paid (the yearly or the monthly amount)
-  $('.m4-terms', pw).textContent = tr ? t('nothing') : t(int === 'year' ? 'payY' : 'payM', { y: y, m: m });
+  var cb = $('.m4-opt[data-plan="creator"]', pw), pb = $('.m4-opt[data-plan="pro"]', pw), oc = offer('creator', 'year'), op = offer('pro', code ? 'month' : 'year'), cur = sel === 'creator' ? oc : op;
+  $('.m4-tag', pb).textContent = t('most');
+  optFill(cb, oc, sel === 'creator', t('sCr')); optFill(pb, op, sel !== 'creator', code ? t('codeS', { p: cd.pct }) : t('sPro'));
+  $('.m4-all', pw).textContent = t('all');
+  // just above the one button: the legal line of the chosen offer (the exact amount and the day it is charged); without a trial
+  // (an account that already had one, or an offer without it): what is paid, and the button names the plan
+  $('.m4-go', pw).textContent = code ? t('getPro') : cur.go;
+  $('.m4-terms', pw).textContent = code ? t('codeT', { p: cd.pct, c: cd.code, m: P.money(P.amountsOf('pro').m, P.amountsOf('pro').cur) }) : cur.line;
+  if (sh) shUi();
   $('.m4-x', pw).setAttribute('aria-label', t('close'));
   $('.m4-rv', pw).setAttribute('aria-label', t('reviews'));
   clearInterval(rvTimer); rvTimer = 0; if (!M.calm()) rvTimer = setInterval(function(){ if (root.classList.contains('m4pw')) rvShow(rvI + 1); }, 5200);
@@ -410,17 +459,48 @@ function thxOn(){
 }
 function thxOff(){ if (!thx) return; thx.remove(); thx = null; root.classList.remove('m4thx'); }
 
+/* (4/12, owner) « View all plans »: a sheet from the bottom with the 4 offers (yearly, monthly), its own legal line and button */
+function shBuild(){
+  if (sh) return;
+  var dim = el('div', 'm4-dim'); sh = el('div', 'm4-sh'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+  var opt = function(plan, int){ return '<button type="button" class="m4-opt" role="radio" data-plan="' + plan + '" data-int="' + int + '"><i aria-hidden="true"></i><span><b></b><small></small></span><strong></strong></button>'; };
+  sh.innerHTML = '<button type="button" class="m4-grab"></button><h3></h3><p class="m4-sec" data-k="secY"></p>' + opt('creator', 'year') + opt('pro', 'year')
+    + '<p class="m4-sec" data-k="secM"></p>' + opt('creator', 'month') + opt('pro', 'month') + '<p class="m4-terms"></p><button type="button" class="m4-cta m4-sgo"></button>';
+  D.body.appendChild(dim); D.body.appendChild(sh);
+  dim.onclick = shClose; $('.m4-grab', sh).onclick = shClose;
+  sh.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ e.stopPropagation(); shClose(); } });
+  $$('.m4-opt', sh).forEach(function(b){ b.onclick = function(){ shSel = { plan: b.dataset.plan, int: b.dataset.int }; shUi(); }; });
+  $('.m4-sgo', sh).onclick = function(){ var s = shSel, b = $('.m4-go', pw); shClose(); if (P.code && P.code().use) P.codeUse(false); if (s.int === 'year') sel = s.plan; pwUi(); P.buyOf(s.plan, s.int, b); };
+}
+function shUi(){
+  if (!sh || !shSel) return;
+  $('h3', sh).textContent = t('allT'); $('.m4-grab', sh).setAttribute('aria-label', t('close')); sh.setAttribute('aria-label', t('allT'));
+  $$('.m4-sec', sh).forEach(function(p){ p.textContent = t(p.dataset.k); });
+  var cur = null;
+  $$('.m4-opt', sh).forEach(function(b){ var o = offer(b.dataset.plan, b.dataset.int), on = b.dataset.plan === shSel.plan && b.dataset.int === shSel.int; optFill(b, o, on, ''); if (on) cur = o; });
+  if (cur){ $('.m4-terms', sh).textContent = cur.line; $('.m4-sgo', sh).textContent = cur.go; }
+}
+function shOpen(){
+  shBuild(); shSel = { plan: sel, int: 'year' }; shBack = D.activeElement; shUi();
+  void sh.offsetWidth; root.classList.add('m4sh');
+  try { $('.m4-opt[aria-checked="true"]', sh).focus({ preventScroll: true }); } catch(e){}
+}
+function shClose(){
+  if (!root.classList.contains('m4sh')) return;
+  root.classList.remove('m4sh'); try { if (shBack && shBack.focus) shBack.focus({ preventScroll: true }); } catch(e){} shBack = null;
+}
+
 /* ---- what is shown ------------------------------------------------------------------------------------------------------- */
 function sync(){
-  if (!M.phone()){ root.classList.remove('m4', 'm4pw', 'm4pwall', 'm4help', 'm4thx', 'm4wm'); feOn(''); return; }
+  if (!M.phone()){ root.classList.remove('m4', 'm4pw', 'm4pwall', 'm4help', 'm4thx', 'm4wm', 'm4sh'); feOn(''); return; }
   build(); root.classList.add('m4'); addAgain();
   if (hh){ $('b', hh).textContent = t('hT'); $('span', hh).textContent = t('hS'); $('.m4-hb', hh).setAttribute('aria-label', t('back'));
     var lg = $('#helpLog'); if (lg && !lg.dataset.m4d){ var d = new Date(); lg.dataset.m4d = t('today') + ' · ' + d.toLocaleTimeString(M.lang() === 'fr' ? 'fr-FR' : 'en-US', { hour: '2-digit', minute: '2-digit' }); } }
   root.classList.toggle('m4help', !!($('#helpPanel') && !$('#helpPanel').hidden));
-  var again = $('#m4Again span'); if (again) again.textContent = t('again');
+  var again = $('#m4Again span'); if (again) again.textContent = t(M.guide && M.guide() ? 'againG' : 'again');
   // the paywall: the plans page of someone without a plan
   var onPw = M.view() === 'pro' && !M.paid() && !!M.acct;
-  if (onPw){ pwBuild(); root.classList.add('m4pw'); } else { root.classList.remove('m4pw', 'm4pwall'); }
+  if (onPw){ pwBuild(); root.classList.add('m4pw'); } else { root.classList.remove('m4pw', 'm4pwall'); shClose(); }
   // the end of an export: the 1 € offer, or the save with the small link, or the save alone (a subscriber)
   var dv = $('#doneView'), o1 = $('#dvOffer1'), go = $('#dvCmpGo'), fin = !!(dv && !dv.hidden);
   var of = fin && !!(o1 && (!o1.hidden || (feWas === 'of1' && of1Moved.length)) && P.of1());

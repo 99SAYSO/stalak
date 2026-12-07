@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Lilita;src:url(lilitaone.ttf)}
+@font-face{font-family:DM;src:url(dmsans.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;font-family:DM,sans-serif}
+.s{position:relative;width:1270px;height:760px;overflow:hidden;margin:0 0 20px;
+  background:radial-gradient(ellipse 60% 70% at 72% 55%,rgba(150,205,255,.45),transparent 70%),linear-gradient(180deg,#0a2766 0%,#123f9c 45%,#2f7ae0 80%,#5aa2f0 100%)}
+.s.v2{background:radial-gradient(ellipse 55% 65% at 30% 55%,rgba(150,205,255,.42),transparent 70%),linear-gradient(180deg,#0a2766 0%,#173f9e 50%,#3a86e8 100%)}
+.s.v3{background:radial-gradient(ellipse 70% 60% at 50% 60%,rgba(255,215,120,.22),transparent 70%),linear-gradient(180deg,#0b1f5a 0%,#1a3f9a 55%,#2f7ae0 100%)}
+.snow{position:absolute;inset:0;pointer-events:none}
+.snow i{position:absolute;border-radius:50%;background:#fff;opacity:.7}
+.brand{position:absolute;left:56px;top:44px;display:flex;align-items:center;gap:12px;font-family:Lilita;color:#fff;font-size:30px;-webkit-text-stroke:5px #0a0d14;paint-order:stroke fill;letter-spacing:.5px}
+.brand img{width:46px;height:46px}
+.h{font-family:Lilita;color:#fff;line-height:.98;-webkit-text-stroke:9px #0a0d14;paint-order:stroke fill;letter-spacing:.5px}
+.h .a{color:#9fd8ff}
+.h .y{color:#ffd23f}
+.sub{color:#eaf4ff;font-size:23px;line-height:1.38;font-weight:500}
+.sub b{color:#fff;font-weight:800}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:8px 18px;font-size:18px;font-weight:700}
+.url{position:absolute;right:56px;bottom:40px;font-family:Lilita;color:#fff;font-size:30px;-webkit-text-stroke:5px #0a0d14;paint-order:stroke fill}
+.phone{position:absolute;width:250px;height:526px;border-radius:44px;background:#0a0d14;padding:10px;box-shadow:0 30px 60px rgba(4,14,50,.55),0 0 0 3px rgba(255,255,255,.12)}
+.phone .scr{width:100%;height:100%;border-radius:35px;overflow:hidden;position:relative;background:#000}
+.phone .scr img{width:100%;height:100%;object-fit:cover;display:block}
+.phone .isl{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:78px;height:22px;border-radius:12px;background:#0a0d14;z-index:3}
+.m{position:absolute;filter:drop-shadow(0 16px 24px rgba(4,14,50,.45))}
+.bub{position:absolute;background:#bfe6ff;color:#0a0d14;border:4px solid #0a0d14;border-radius:30px;padding:12px 22px;font-family:Lilita;font-size:26px;line-height:1.1;box-shadow:0 6px 0 #0a0d14;white-space:nowrap}
+.bub:after{content:"";position:absolute;width:22px;height:22px;background:#bfe6ff;border:4px solid #0a0d14;border-top:0;border-left:0;transform:rotate(45deg)}
+.bub.bl:after{left:30px;bottom:-15px}
+.bub.br:after{right:30px;bottom:-15px}
+.card{background:#fff;border:4px solid #0a0d14;border-radius:24px;box-shadow:0 8px 0 #0a0d14}
+</style></head><body>
+
+<!-- 1 HERO -->
+<section class="s" id="s1">
+  <div class="brand"><img src="logo.png">Stalak</div>
+  <div class="h" style="position:absolute;left:56px;top:140px;font-size:84px">Your takes.<br><span class="a">On the beat.</span></div>
+  <div class="sub" style="position:absolute;left:58px;top:345px;width:520px">Film 2 or 3 takes of your song. <b>Stalak cuts them on every bar</b>, lips in sync, ready for TikTok.</div>
+  <div class="chips" style="position:absolute;left:58px;top:470px"><span class="chip">Free to start</span><span class="chip">Nothing to install</span><span class="chip">iPhone · Android · PC</span></div>
+  <div class="phone" style="left:700px;top:150px;transform:rotate(-7deg);opacity:.96"><div class="isl"></div><div class="scr"><img src="b_5etape2.jpg"></div></div>
+  <div class="phone" style="left:860px;top:110px;transform:rotate(5deg)"><div class="isl"></div><div class="scr"><img src="edit_2.4.jpg"></div></div>
+  <img class="m" src="m1.png" style="left:430px;top:510px;height:230px;transform:scaleX(-1)">
+  <div class="bub br" style="left:150px;top:575px">Tap. Film. Post.</div>
+  <div class="url">stalak.app</div>
+</section>
+
+<!-- 2 TAKES -> EDIT -->
+<section class="s v2" id="s2">
+  <div class="brand"><img src="logo.png">Stalak</div>
+  <div class="h" style="position:absolute;left:56px;top:120px;font-size:76px">3 takes in.<br><span class="a">1 edit out.</span></div>
+  <div class="sub" style="position:absolute;left:58px;top:300px;width:440px">Real takes, real edit: Stalak picks a new take <b>on every bar</b> and keeps your lips in sync.</div>
+  <div style="position:absolute;left:500px;top:180px;display:flex;gap:12px">
+    <div class="card" style="width:128px;height:228px;overflow:hidden;transform:rotate(-6deg)"><img src="take1.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+    <div class="card" style="width:128px;height:228px;overflow:hidden;transform:rotate(2deg) translateY(30px)"><img src="take2.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+    <div class="card" style="width:128px;height:228px;overflow:hidden;transform:rotate(7deg)"><img src="take3.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+  </div>
+  <div class="h" style="position:absolute;left:560px;top:470px;font-size:30px">Take 1 · Take 2 · Take 3</div>
+  <div style="position:absolute;left:905px;top:300px;font-family:Lilita;font-size:70px;color:#ffd23f;-webkit-text-stroke:6px #0a0d14;paint-order:stroke fill">→</div>
+  <div class="phone" style="left:980px;top:130px;width:220px;height:462px;transform:rotate(4deg)"><div class="isl"></div><div class="scr"><img src="edit_3.6.jpg"></div></div>
+  <img class="m" src="m2.png" style="left:150px;top:420px;height:310px">
+  <div class="bub bl" style="left:380px;top:560px">You rap. I edit.</div>
+  <div class="url">stalak.app</div>
+</section>
+
+<!-- 3 ON THE BEAT -->
+<section class="s" id="s3">
+  <div class="brand"><img src="logo.png">Stalak</div>
+  <div class="h" style="position:absolute;left:56px;top:120px;font-size:80px">Every cut<br><span class="a">on the beat.</span></div>
+  <div class="sub" style="position:absolute;left:58px;top:310px;width:470px">Stalak finds the tempo of your song and switches takes <b>right on the bar</b>. Add lyrics, filters and effects in one tap.</div>
+  <div class="chips" style="position:absolute;left:58px;top:450px"><span class="chip">Auto tempo</span><span class="chip">Lips in sync</span><span class="chip">Lyrics on screen</span></div>
+  <div class="phone" style="left:640px;top:110px;transform:rotate(-4deg)"><div class="isl"></div><div class="scr"><img src="b_8etape4.jpg"></div></div>
+  <img class="m" src="m3.png" style="left:920px;top:230px;height:380px">
+  <div class="bub br" style="left:930px;top:150px">Feel that bar?</div>
+  <div class="url">stalak.app</div>
+</section>
+
+<!-- 4 A WEEK OF SNIPPETS -->
+<section class="s v2" id="s4">
+  <div class="brand"><img src="logo.png">Stalak</div>
+  <div class="h" style="position:absolute;left:56px;top:120px;font-size:72px">One session.<br><span class="a">A week of snippets.</span></div>
+  <div class="sub" style="position:absolute;left:58px;top:300px;width:470px">Same takes, new cut: tap <b>Shuffle</b> for another edit. With <b>Creator Plus</b>, make a pack of 5 to 30 videos at once.</div>
+  <div style="position:absolute;left:600px;top:250px;width:640px;height:480px;transform:scale(.88);transform-origin:top left">
+    <div class="phone" style="left:0;top:60px;width:170px;height:358px;border-radius:32px;padding:7px;transform:rotate(-10deg)"><div class="scr" style="border-radius:26px"><img src="edit_1.0.jpg"></div></div>
+    <div class="phone" style="left:150px;top:20px;width:170px;height:358px;border-radius:32px;padding:7px;transform:rotate(-3deg)"><div class="scr" style="border-radius:26px"><img src="edit_2.4.jpg"></div></div>
+    <div class="phone" style="left:300px;top:20px;width:170px;height:358px;border-radius:32px;padding:7px;transform:rotate(4deg)"><div class="scr" style="border-radius:26px"><img src="edit_3.6.jpg"></div></div>
+    <div class="phone" style="left:450px;top:60px;width:170px;height:358px;border-radius:32px;padding:7px;transform:rotate(11deg)"><div class="scr" style="border-radius:26px"><img src="edit_4.8.jpg"></div></div>
+    <div style="position:absolute;left:20px;top:445px;width:610px;display:flex;justify-content:space-around" class="h"><span style="font-size:30px">Mon</span><span style="font-size:30px">Tue</span><span style="font-size:30px">Wed</span><span style="font-size:30px">Thu</span></div>
+  </div>
+  <img class="m" src="m4.png" style="left:150px;top:440px;height:290px">
+  <div class="bub bl" style="left:370px;top:470px">Post every day!</div>
+  <div class="url" style="top:44px;bottom:auto">stalak.app</div>
+</section>
+
+<!-- 5 BADGES -->
+<section class="s v3" id="s5">
+  <div class="brand"><img src="logo.png">Stalak</div>
+  <div class="h" style="position:absolute;left:56px;top:120px;font-size:80px">Collect<br><span class="y">rare badges.</span></div>
+  <div class="sub" style="position:absolute;left:58px;top:310px;width:460px">About <b>1 export in 3 drops a badge</b>. Subscribers keep them and pick the one on their video.</div>
+  <div id="grid" style="position:absolute;left:530px;top:130px;display:grid;grid-template-columns:repeat(3,132px);gap:16px">
+    <div class="card bd" style="background:#5d7aa8"><img src="b_lunettes.png"><span>Common</span></div>
+    <div class="card bd" style="background:#5d7aa8"><img src="b_micro.png"><span>Common</span></div>
+    <div class="card bd" style="background:#1f6fd6"><img src="b_grillz.png"><span>Rare</span></div>
+    <div class="card bd" style="background:#1f6fd6"><img src="b_vener.png"><span>Rare</span></div>
+    <div class="card bd" style="background:#7b3fd1"><img src="b_chaine.png"><span>Epic</span></div>
+    <div class="card bd" style="background:#e8a20c"><img src="b_couronne.png"><span>Legendary</span></div>
+  </div>
+  <style>.bd{height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.bd img{width:100px;height:110px;object-fit:contain}.bd span{font-family:Lilita;color:#fff;font-size:20px;-webkit-text-stroke:4px #0a0d14;paint-order:stroke fill}</style>
+  <img class="m" src="m5.png" style="left:945px;top:330px;height:340px">
+  <div class="bub br" style="left:975px;top:240px">Legendary!</div>
+  <div class="chips" style="position:absolute;left:58px;top:440px"><span class="chip">Common</span><span class="chip">Rare</span><span class="chip">Epic</span><span class="chip">Legendary</span></div>
+  <div class="url" style="left:56px;right:auto">stalak.app</div>
+</section>
+
+<!-- 6 PRICING -->
+<section class="s" id="s6">
+  <div class="brand"><img src="logo.png">Stalak</div>
+  <div class="h" style="position:absolute;left:56px;top:115px;font-size:76px">Free <span class="a">to start.</span></div>
+  <div class="sub" style="position:absolute;left:58px;top:205px;width:700px">Prices in US dollars. Taxes added at checkout where they apply.</div>
+  <div style="position:absolute;left:56px;top:270px;display:flex;gap:22px">
+    <div class="card pc"><h3>Free</h3><p class="pr">$0 · no account</p><ul><li>Unlimited videos</li><li>Auto cuts on the beat</li><li>Lyrics on screen</li><li>9:16 export</li><li>Small watermark</li></ul></div>
+    <div class="card pc"><h3>Pro</h3><p class="pr">$7.99/mo · 7-day trial</p><ul><li>No watermark</li><li>16:9 music video mode</li><li>Karaoke &amp; auto lyrics</li><li>All filters &amp; effects</li><li>Keep your badges</li></ul></div>
+    <div class="card pc" style="outline:5px solid #ffd23f;outline-offset:3px"><h3>Creator Plus</h3><p class="pr">$14.99/mo</p><ul><li>Everything in Pro</li><li>Packs of 5 to 30 videos</li><li>Exclusive badges</li><li>Cloud saving</li><li>Talk to a human</li></ul></div>
+  </div>
+  <style>.pc{width:250px;height:350px;padding:22px 22px}.pc h3{font-family:Lilita;font-size:32px;color:#0a0d14}.pc .pr{color:#1f6fd6;font-weight:800;font-size:18px;margin:4px 0 14px}.pc ul{list-style:none}.pc li{font-size:17px;color:#0a0d14;padding:6px 0 6px 26px;position:relative;font-weight:600}.pc li:before{content:"";position:absolute;left:0;top:10px;width:14px;height:14px;border-radius:50%;background:#1f6fd6;border:2px solid #0a0d14}</style>
+  <img class="m" src="m6.png" style="left:935px;top:270px;height:380px">
+  <div class="bub br" style="left:900px;top:150px">Try it free!</div>
+  <div class="url">stalak.app</div>
+</section>
+
+<script>
+for (const s of document.querySelectorAll('.s')) { const d = document.createElement('div'); d.className = 'snow'; let seed = s.id.charCodeAt(1) * 9301; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < 70; i++) { const e = document.createElement('i'); const z = 2 + r() * 6; e.style.cssText = `left:${r()*1270}px;top:${r()*760}px;width:${z}px;height:${z}px;opacity:${.35 + r()*.55}`; d.appendChild(e); } s.prepend(d); }
+</script>
+</body></html>

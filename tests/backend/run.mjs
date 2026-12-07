@@ -9,7 +9,8 @@ import { createD1 } from './fake-d1.mjs';
 import { createR2 } from './fake-r2.mjs';
 import { onRequest } from '../../functions/api/[[path]].js';
 import { hmacSha256Hex, sha256Hex, base64url } from '../../functions/_lib/crypto.js';
-import { verifySignature } from '../../functions/_lib/paddle.js';
+import { verifySignature, TRIAL_PAID_WAIT_MS } from '../../functions/_lib/paddle.js';
+TRIAL_PAID_WAIT_MS.ms = 0;   // the 15 s wait before « devenu payant » (6/12), none in tests
 import { FEATURES, LIMITS, planHas, entitlementsOf } from '../../functions/_lib/entitlements.js';
 import { verifyJwtSignature, decodeJwt } from '../../functions/_lib/jwt.js';
 import { resetJwksCache } from '../../functions/_lib/oauth.js';
@@ -195,17 +196,17 @@ function sub(userId, over = {}) {
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 const FREE_ENT = { plan: 'free', features: ['unlimited'], limits: { lyricsPerDay: 0, lyricsMinutesPerDay: 0, cloudBytes: 0 },
-  outro: false, cloudSave: false, clipMode: false, autoLyrics: false, packs: false, trialEligible: false, offer1Eligible: false, trialDays: 7 };
+  outro: false, cloudSave: false, clipMode: false, autoLyrics: false, packs: false, trialEligible: false, offer1Eligible: false, trialDays: 7, trialPlans: [] };
 const PRO_ENT = { plan: 'pro', features: ['nowm', 'clip', 'fx', 'text', 'filters', 'lyrics', 'tiktok', 'nologo', 'unlimited'],
   limits: { lyricsPerDay: 20, lyricsMinutesPerDay: 90, cloudBytes: 0 },
-  outro: false, cloudSave: false, clipMode: true, autoLyrics: true, packs: false, trialEligible: false, offer1Eligible: false, trialDays: 7 };
+  outro: false, cloudSave: false, clipMode: true, autoLyrics: true, packs: false, trialEligible: false, offer1Eligible: false, trialDays: 7, trialPlans: [] };
 
 test('config exposes only public settings; sign-in providers only when configured', async () => {
   let r = await call(makeEnv(), 'GET', '/api/config');
   assert.equal(r.status, 200);
   assert.deepEqual(r.data.paddle, { environment: 'sandbox', clientToken: 'test_clienttoken', prices: {
     pro: { month: 'pri_pro_m', year: 'pri_pro_y' }, creator: { month: 'pri_creator_m', year: 'pri_creator_y' },
-    month: 'pri_pro_m', year: 'pri_pro_y', proTrial: { month: 'pri_pro_m_trial', year: 'pri_pro_y_trial' }, proOffer1: 'pri_pro_offer1' }, trialDays: 7 });
+    month: 'pri_pro_m', year: 'pri_pro_y', proTrial: { month: 'pri_pro_m_trial', year: 'pri_pro_y_trial' }, creatorTrial: { month: null, year: null }, proOffer1: 'pri_pro_offer1' }, trialDays: 7 });
   assert.deepEqual(Object.keys(r.data.plans), ['pro', 'creator']);
   assert.deepEqual(r.data.plans.pro.month, { amount: '7.99', currency: 'USD' });
   assert.deepEqual(r.data.plans.creator.year, { amount: '99.99', currency: 'USD' });
@@ -748,13 +749,47 @@ test('23/11 free trial: paid after 7 days, or 1st payment failed (Pro stops unti
   } finally { extraFetch = null; }
 });
 
+test('6/12 end of trial: Paddle says « active » then « past_due » (card refused) → failed, no Pro, no « devenu payant »; paid → said, with who', async () => {
+  const sent = [];
+  const env = makeEnv({ ...ADMIN_ENV, AUTH_SECRET: TRIAL_SECRET, NTFY_TOPIC: 'stalak-test-topic' });
+  const calls = []; const fake = paddleFake(calls);
+  extraFetch = async (url, init) => { if (String(url).startsWith('https://ntfy.sh')) { sent.push(JSON.parse(init.body)); return new Response('{}'); } return fake(url, init); };
+  try {
+    const a = await login(env, 'trial61@example.com'), b = await login(env, 'trial62@example.com');
+    const ta = trialSub(a.user.id), tb = trialSub(b.user.id);
+    for (const t of [ta, tb]) await webhook(env, subEvent('subscription.created', t));
+    // a: activated, then past_due one second later, no payment → failed, Pro stops
+    // (as in production: « active » then « past_due » a second later, while « devenu payant » waits)
+    TRIAL_PAID_WAIT_MS.ms = 400;
+    const pa = webhook(env, subEvent('subscription.activated', { ...ta, status: 'active' }));
+    await new Promise((ok) => setTimeout(ok, 100));
+    let r = await webhook(env, subEvent('subscription.past_due', { ...ta, status: 'past_due' }));
+    assert.equal(r.data.trial, 'failed');
+    assert.equal((await pa).data.trial, 'paid');
+    TRIAL_PAID_WAIT_MS.ms = 0;
+    assert.equal((await me(env, a)).entitlements.plan, 'free');
+    // b: activated and really paid → still paid on a later past_due (a renewal that fails keeps the dunning access)
+    r = await webhook(env, subEvent('subscription.activated', { ...tb, status: 'active' }));
+    await env.DB.prepare("INSERT INTO payments (id, user_id, subscription_id, price_id, origin, currency, total, tax, earnings, billed_at, created_at, env) VALUES ('txn_t62', ?1, ?2, 'p', 'web', 'USD', 4999, 0, 4500, ?3, ?3, 'sandbox')")
+      .bind(b.user.id, tb.id, Date.now() + 30 * 864e5).run();
+    r = await webhook(env, subEvent('subscription.past_due', { ...tb, status: 'past_due' }));
+    assert.notEqual(r.data.trial, 'failed');
+    assert.equal((await me(env, b)).entitlements.plan, 'pro');
+    const titles = sent.map((x) => x.title);
+    assert.equal(titles.filter((x) => x.includes('devenu payant')).length, 1, JSON.stringify(titles));
+    const paid = sent.find((x) => x.title.includes('devenu payant'));
+    assert.ok(paid.message.includes('👤') && paid.message.includes('trial62@example.com'), paid.message);
+    assert.ok(titles.some((x) => x.includes('1er prélèvement raté')), JSON.stringify(titles));
+  } finally { extraFetch = null; }
+});
+
 // ---- 23/11 (evening): measuring after consent, TikTok conversion API, the 1 € offer ----
 test('23/11 measure: config gives the Clarity / GA4 ids (not secrets) and whether TikTok is on, never the TikTok token; the banner answers are counted', async () => {
   let env = makeEnv();
   let r = await call(env, 'GET', '/api/config');
   assert.deepEqual(r.data.measure, { clarity: null, ga4: null, tiktok: null });
   // the free trial as the app reads it (app/essai-pro): { days, plans }
-  assert.deepEqual(r.data.trial, { days: 7, plans: ['pro'] });
+  assert.deepEqual(r.data.trial, { days: 7, plans: ['pro'], offers: ['pro:month', 'pro:year'] });
   assert.equal((await call(makeEnv({ PADDLE_PRICE_PRO_MONTH_TRIAL: '', PADDLE_PRICE_PRO_YEAR_TRIAL: '' }), 'GET', '/api/config')).data.trial, null);
   env = makeEnv({ CLARITY_PROJECT_ID: 'abc123def4', GA4_MEASUREMENT_ID: 'G-TEST12345', TIKTOK_PIXEL_ID: 'CPIX1234567890ABCDEF', TIKTOK_EVENTS_TOKEN: 'tt-secret-token-123', ...ADMIN_ENV });
   r = await call(env, 'GET', '/api/config');
@@ -876,12 +911,12 @@ test('23/11 onboarding answers on the account: closed lists, links of their own 
   r = await call(env, 'GET', '/api/artist', { cookie: a.cookie });
   assert.equal(r.data.profile, null); assert.deepEqual(r.data.listeners, []); assert.equal(r.data.listenersDue, true);
   r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { artistName: '  T-Crazy​  ', genres: ['rap', 'drill', 'jazz', 'rap'], onPlatforms: true,
-    links: { spotify: 'open.spotify.com/artist/7abc', instagram: '@t.crazy', soundcloud: '' }, listenersNow: '100_1k', postsOn: ['tiktok', 'reels'],
+    links: { spotify: 'open.spotify.com/artist/7abcdefghijklmnopqrstu?si=abc', instagram: '@t.crazy', soundcloud: '' }, listenersNow: '100_1k', postsOn: ['tiktok', 'reels'],
     blockers: ['few_views', 'hack'], listenersGoal: '10k', goals: ['song_launch'] } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   const p = r.data.profile;
   assert.equal(p.artistName, 'T-Crazy'); assert.deepEqual(p.genres, ['rap', 'drill']); assert.equal(p.onPlatforms, true);
-  assert.deepEqual(p.links, { spotify: 'https://open.spotify.com/artist/7abc', appleMusic: '', soundcloud: '', instagram: 'https://www.instagram.com/t.crazy/', tiktok: '', youtube: '' });
+  assert.deepEqual(p.links, { spotify: 'https://open.spotify.com/artist/7abcdefghijklmnopqrstu', appleMusic: '', soundcloud: '', instagram: 'https://www.instagram.com/t.crazy/', tiktok: '', youtube: '' });
   assert.equal(p.listenersNow, '100_1k'); assert.deepEqual(p.postsOn, ['tiktok', 'reels']); assert.deepEqual(p.blockers, ['few_views']);
   assert.equal(p.listenersGoal, '10k'); assert.deepEqual(p.goals, ['song_launch']); assert.ok(p.answeredAt);
   // a link of another site: refused, nothing changed
@@ -2815,7 +2850,7 @@ test('visits: one row per page load and day, live count, limited new visits per 
   assert.equal(r.status, 200);
   // no IP in the table
   const cols = env.DB.raw.prepare('SELECT * FROM visits LIMIT 1').get();
-  assert.deepEqual(Object.keys(cols).sort(), ['came_back', 'country', 'day', 'device', 'first_at', 'lang', 'last_at', 'source', 'vid'], 'no IP, no city');
+  assert.deepEqual(Object.keys(cols).sort(), ['av', 'came_back', 'country', 'day', 'device', 'first_at', 'lang', 'last_at', 'source', 'vid'], 'no IP, no city');
 });
 
 test('payments and refunds from Paddle → revenue, Pro by plan and day-by-day stats on the dashboard', async () => {
@@ -3236,6 +3271,39 @@ test('Turnstile: off without keys; with keys, sign-up and forgot password need a
   } finally { extraFetch = null; }
 });
 
+test('home screen steps (2/12): home_* accepted, once per visit and per device, every tap counted, unknown names refused', async () => {
+  const env = makeEnv(ADMIN_ENV);
+  const iphone = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1' };
+  const vid = 'v_home_steps_0000000001';
+  for (const name of ['home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none', 'home_song']) {
+    const r = await call(env, 'POST', '/api/event', { body: { name, vid }, ip: '10.62.0.1', headers: iphone });
+    assert.equal(r.status, 200, name + JSON.stringify(r.data));
+  }
+  let r = await call(env, 'POST', '/api/event', { body: { name: 'home_song' }, ip: '10.62.0.2' });   // no visit id: counted
+  assert.equal(r.status, 200);
+  r = await call(env, 'POST', '/api/event', { body: { name: 'home_evil', vid }, ip: '10.62.0.1' });
+  assert.equal(r.status, 400);
+  const n = (k) => (env.DB.raw.prepare('SELECT SUM(n) AS n FROM daily_counts WHERE name = ?').get(k) || {}).n || 0;
+  assert.equal(n('ev_home_song'), 3, 'every tap'); assert.equal(n('st:home_song:ios'), 1, 'once per visit'); assert.equal(n('st:home_song:desktop'), 1);
+  assert.equal(n('st:home_src_gallery:ios'), 1); assert.equal(n('st:home_pick_none:ios'), 1);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM step_visits WHERE step LIKE 'home_%'").get().n, 8);
+  assert.equal(n('st:step_song:ios'), 0, 'the steps of the editor are not touched');
+});
+
+test('A/B test of the home screen (2/12): ab:<step>:<a|b> once per visit, for home_* and step_*, known versions only', async () => {
+  const env = makeEnv(ADMIN_ENV);
+  const post = (name, vid, ab) => call(env, 'POST', '/api/event', { body: { name, vid, ab }, ip: '10.63.0.1' });
+  for (const [name, vid, ab] of [['home_view', 'v_ab_test_00000000001', 'a'], ['home_view', 'v_ab_test_00000000002', 'b'], ['home_view', 'v_ab_test_00000000002', 'b'],
+    ['home_song', 'v_ab_test_00000000002', 'b'], ['step_song', 'v_ab_test_00000000002', 'b'], ['step_export_ok', 'v_ab_test_00000000002', 'b'], ['home_song', 'v_ab_test_00000000003', 'evil'], ['step_song', 'v_ab_test_00000000001', undefined]]) {
+    const r = await post(name, vid, ab); assert.equal(r.status, 200, name);
+  }
+  const n = (k) => (env.DB.raw.prepare('SELECT SUM(n) AS n FROM daily_counts WHERE name = ?').get(k) || {}).n || 0;
+  assert.equal(n('ab:home_view:a'), 1); assert.equal(n('ab:home_view:b'), 1, 'once per visit'); assert.equal(n('ab:home_song:b'), 1);
+  assert.equal(n('ab:step_song:b'), 1); assert.equal(n('ab:step_export_ok:b'), 1); assert.equal(n('ab:step_song:a'), 0);
+  const names = env.DB.raw.prepare("SELECT DISTINCT name FROM daily_counts WHERE name LIKE 'ab:%'").all().map((x) => x.name);
+  assert.ok(names.every((x) => /:(a|b)$/.test(x)), names);
+});
+
 test('steps of a visit (26/11): step_* accepted, per device, the time to the wow as a bucket only', async () => {
   const env = makeEnv(ADMIN_ENV);
   const iphone = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1' };
@@ -3506,7 +3574,7 @@ test('dashboard: country (Cloudflare) and device at sign-up and on visits, never
 // ---- ntfy: a notification on the owner's phone for each new subscription and each cancellation (5/11) ----
 const ntfySent = (from) => outbound.slice(from).filter((o) => o.url === 'https://ntfy.sh');
 const settle = () => new Promise((res) => setTimeout(res, 30));   // the notification goes after the answer (waitUntil)
-test('ntfy: one notification per new subscription (plan, price, interval, country), one per cancellation, never e-mail nor name', async () => {
+test('ntfy: one notification per new subscription (plan, price, interval, country), one per cancellation; since 6/12 (owner request) who it is (name, e-mail), never ids', async () => {
   const env = makeEnv({ NTFY_TOPIC: 'stalak-owner-Xy7_secret' });
   const sent = [];
   extraFetch = async (url, init) => { if (url === 'https://ntfy.sh') { sent.push(JSON.parse(init.body)); return Response.json({ id: 'n1' }); } return null; };
@@ -3524,7 +3592,7 @@ test('ntfy: one notification per new subscription (plan, price, interval, countr
     assert.equal(sent.length, 1, 'one notification per purchase');
     assert.equal(sent[0].topic, 'stalak-owner-Xy7_secret');
     assert.equal(sent[0].title, '[TEST] 💸 Nouvel abonné Creator Plus');
-    assert.equal(sent[0].message, '14,99 $ / mois · 🇺🇸 États-Unis');
+    assert.equal(sent[0].message, '14,99 $ / mois · 🇺🇸 États-Unis\n👤 Jane Buyer (buyer.name@example.com)');
     assert.ok(sent[0].priority >= 4);
     // the person cancels (end of the paid period planned): one quiet notification, even if Paddle repeats it
     const end = new Date(Date.now() + 20 * 864e5).toISOString();
@@ -3539,7 +3607,7 @@ test('ntfy: one notification per new subscription (plan, price, interval, countr
     await webhook(prod, subEvent('subscription.created', sub(u2.user.id, { id: 'sub_n2', started_at: new Date().toISOString(),
       items: [{ status: 'active', quantity: 1, price: { id: 'pri_pro_y', product_id: 'pro_pro', unit_price: { amount: '4999', currency_code: 'USD' } } }] })));
     await settle();
-    assert.equal(sent[2].title, '💸 Nouvel abonné Pro'); assert.equal(sent[2].message, '49,99 $ / an');
+    assert.equal(sent[2].title, '💸 Nouvel abonné Pro'); assert.equal(sent[2].message, '49,99 $ / an\n👤 second@example.com');
     // a renewal of a subscription that existed before (started long ago): never « new »
     env.DB.raw.prepare("INSERT INTO subscriptions (id, user_id, status, price_id, last_event_at, updated_at, plan, env) VALUES ('sub_old', ?, 'active', 'pri_pro_m', 0, 0, 'pro', 'production')").run(u2.user.id);
     await webhook(prod, subEvent('subscription.updated', sub(u2.user.id, { id: 'sub_old', started_at: new Date(Date.now() - 60 * 864e5).toISOString(),
@@ -3547,7 +3615,7 @@ test('ntfy: one notification per new subscription (plan, price, interval, countr
     await settle();
     assert.equal(sent.length, 3, 'an older subscription is not announced as new');
     const all = JSON.stringify(sent);
-    assert.ok(!/buyer\.name|example\.com|Jane|Buyer|ctm_|sub_n/.test(all), 'never e-mail, name or ids');
+    assert.ok(!/ctm_|sub_n/.test(all), 'never ids');
   } finally { extraFetch = null; }
 });
 
@@ -3670,7 +3738,7 @@ test('Telegram: « Relier mon Telegram » keeps only the private chat that sent 
   } finally { extraFetch = null; }
 });
 
-test('Telegram: a message per new subscription and a silent one per cancellation; never e-mail nor name; ntfy too when set', async () => {
+test('Telegram: a message per new subscription and a silent one per cancellation; since 6/12 who it is (name, e-mail), never ids; ntfy too when set', async () => {
   const env = makeEnv({ TELEGRAM_BOT_TOKEN: TG_TOKEN, NTFY_TOPIC: 'stalak-owner' });
   env.DB.raw.prepare("INSERT INTO admin_state (key, value, updated_at) VALUES ('telegram_chat', '424242', 0)").run();
   const calls = [], nt = [];
@@ -3688,12 +3756,12 @@ test('Telegram: a message per new subscription and a silent one per cancellation
     await settle();
     assert.equal(calls.length, 1, 'one message per purchase'); assert.equal(nt.length, 1, 'ntfy too, when NTFY_TOPIC is set');
     assert.equal(calls[0].chat_id, '424242');
-    assert.equal(calls[0].text, '[TEST] 💸 Nouvel abonné Pro\n49,99 $ / an · 🇬🇧 Royaume-Uni');
+    assert.equal(calls[0].text, '[TEST] 💸 Nouvel abonné Pro\n49,99 $ / an · 🇬🇧 Royaume-Uni\n👤 Jane Doe (jane.doe@example.com)');
     assert.equal(calls[0].disable_notification, false);
     await webhook(env, subEvent('subscription.updated', { ...s1, scheduled_change: { action: 'cancel', effective_at: new Date(Date.now() + 200 * 864e5).toISOString() } }));
     await settle();
-    assert.equal(calls.length, 2); assert.match(calls[1].text, /^\[TEST\] Abonnement Pro annulé\nFin le /); assert.equal(calls[1].disable_notification, true, 'silent');
-    assert.ok(!/jane|doe|example\.com|sub_tg|ctm_/i.test(JSON.stringify(calls) + JSON.stringify(nt)), 'never e-mail, name or ids');
+    assert.equal(calls.length, 2); assert.match(calls[1].text, /^\[TEST\] Abonnement Pro annulé\nFin le .*\n👤 Jane Doe \(jane\.doe@example\.com\)$/); assert.equal(calls[1].disable_notification, true, 'silent');
+    assert.ok(!/sub_tg|ctm_|u_[0-9a-f]{8}/i.test(JSON.stringify(calls) + JSON.stringify(nt)), 'never ids');
   } finally { extraFetch = null; }
 });
 
@@ -3796,8 +3864,13 @@ test('dashboard demo: only on previews (and localhost), made-up figures, asks th
   assert.equal(res.status, 200);
   const csp = res.headers.get('Content-Security-Policy'), html = await res.text();
   assert.match(csp, /connect-src 'none'/); assert.match(csp, /script-src 'nonce-/);
-  assert.ok(html.includes('DÉMO avec de fausses données') && html.includes('var DEMO = true'));
+  // 3/12: /admin-demo/ = the dashboard v2 (the real page, made-up figures); /admin-demo/v1/ = the first dashboard; /admin-demo/v2/ = the mock-up
+  assert.ok(html.includes('DÉMO du tableau de bord v2') && html.includes('var DEMO = true') && html.includes('"v2":'));
   assert.ok(!html.includes('__NONCE__') && !/__[A-Z]+_?[A-Z]*__/.test(html.replace(/__proto__/g, '')));
+  const v1 = await (await adminDemo({ request: new Request('https://compte-x.stalak-site.pages.dev/admin-demo/v1/'), env: makeEnv(ADMIN_ENV) })).text();
+  assert.ok(v1.includes('DÉMO avec de fausses données') && v1.includes('var DEMO = true'));
+  const mk = await (await adminDemo({ request: new Request('https://compte-x.stalak-site.pages.dev/admin-demo/v2/'), env: makeEnv(ADMIN_ENV) })).text();
+  assert.ok(mk.includes('MAQUETTE du tableau de bord v2'));
   assert.ok(!/@example\.com/.test(JSON.stringify(DEMO_DATA)), 'demo addresses are made-up (@demo.stalak)');
   const demoMails = DEMO_DATA.signups.flatMap((p) => p.signups.map((x) => x.email));
   assert.ok(demoMails.length > 10 && demoMails.every((e) => /^fan\d+_\d+@demo\.stalak$/.test(e)), 'every e-mail of the demo is @demo.stalak');
@@ -3806,6 +3879,10 @@ test('dashboard demo: only on previews (and localhost), made-up figures, asks th
   const real = await adminPage({ request: new Request('https://admin.stalak.app/admin/', { headers: { 'Cf-Access-Jwt-Assertion': await accessToken() } }), env: makeEnv(ADMIN_ENV) });
   const rh = await real.text();
   assert.ok(rh.includes('var DEMO = false') && !rh.includes('DÉMO avec') && !rh.includes('@demo.stalak'), 'no demo data in the real page');
+  assert.ok(rh.includes("'v2?from='") && !rh.includes('DÉMO du tableau'), 'the real page is the v2 and asks the server');
+  const r1 = await adminPage({ request: new Request('https://admin.stalak.app/admin/v1/', { headers: { 'Cf-Access-Jwt-Assertion': await accessToken() } }), env: makeEnv(ADMIN_ENV) });
+  const h1 = await r1.text();
+  assert.equal(r1.status, 200); assert.ok(h1.includes('var DEMO = false') && !h1.includes('@demo.stalak') && !h1.includes("'v2?from='"), 'the first dashboard stays at /admin/v1/');
 });
 
 // ---- thank-you e-mail after a new subscription (5/11) ----
@@ -4121,7 +4198,7 @@ test('audit 6/11 n°12: lyrics use 90 days and with the account, thank-you hashe
   db.prepare('INSERT INTO webhook_events (event_id, event_type, received_at) VALUES (?, ?, ?)').run('thanks:old', 'thanks', now - 3 * 365 * 864e5 - 864e5);
   db.prepare('INSERT INTO rate_limits (key, window_start, count) VALUES (?, ?, 1)').run('visit:ip:abc', now - 2 * 864e5);
   const r = await dailyRetention(env, now);
-  assert.deepEqual(r, { thanks: 1, trialMarks: 0, lyricsUsage: 1, rateLimits: true, optins: 0, userDays: 0 });
+  assert.deepEqual(r, { thanks: 1, trialMarks: 0, lyricsUsage: 1, rateLimits: true, optins: 0, userDays: 0, whyTexts: 0, badgesPending: 0 });
   assert.deepEqual(db.prepare('SELECT day FROM lyrics_usage').all().map((x) => x.day), [day(10)]);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key = 'visit:ip:abc'").get().n, 0);
   assert.match(readFileSync(join(root, 'functions/_lib/cloud.js'), 'utf8'), /dailyRetention\(env, now\)/);
@@ -4894,7 +4971,11 @@ test('stats 24/11: GET /api/stats — signed in only; what is missing said; a fr
   assert.deepEqual(r.data.missing, ['tiktok', 'spotify']); assert.equal(r.data.spotify.state, 'no_link');
   assert.ok(r.data.summary.sentences.some((s) => s.includes('lien Spotify')) && r.data.summary.sentences.some((s) => s.includes('TikTok')));
   // a song link, not the artist profile: said
-  await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: 'https://open.spotify.com/track/' + SP_REL[0], tiktok: '@stats2' } } });
+  // 3/12: a song link is refused now (artist profile only); an older one already saved still says « not_artist_link »
+  let bad = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: 'https://open.spotify.com/track/' + SP_REL[0], tiktok: '@stats2' } } });
+  assert.equal(bad.status, 400); assert.equal(bad.data.error, 'bad_link'); assert.equal(bad.data.field, 'spotify'); assert.equal(bad.data.reason, 'not_artist');
+  await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { tiktok: '@stats2' } } });
+  env.DB.raw.prepare('UPDATE artist_profiles SET spotify_url = ? WHERE user_id = ?').run('https://open.spotify.com/trabull', a.user.id);
   r = await call(env, 'GET', '/api/stats?lang=en', { cookie: a.cookie });
   assert.deepEqual(r.data.missing, []); assert.equal(r.data.spotify.state, 'not_artist_link');
   assert.ok(r.data.summary.sentences[0].includes('artist profile'));
@@ -5367,6 +5448,827 @@ test('activation 26/11: the buttons of the « tips » e-mail pages (plain HTML f
   assert.equal(g.status, 403);
   g = await call(env, 'POST', '/api/optin/stop?t=' + token, { ct: 'text/plain', raw: '' });
   assert.equal(g.status, 415);
+});
+
+
+// ---- 2/12: e-mails of the trial and « Pourquoi tu arrêtes ? » (functions/_lib/trialmail.js) ----
+import { trialMails, cleanWhyText, cancelStats, trialMailPreview, PREVIEW_KEYS, REASONS } from '../../functions/_lib/trialmail.js';
+import { seedCancels } from '../fixtures/cancels-seed.mjs';
+const TM_ENV = { AUTH_SECRET: TRIAL_SECRET, PADDLE_ENV: 'production', TRIAL_EMAILS: '1' };
+const tick = () => new Promise((r) => setTimeout(r, 30));
+const mailsTo = (email, from = 0) => outbound.slice(from).filter((o) => o.url === 'https://api.resend.com/emails' && o.body.to[0] === email);
+
+test('trial mails 2/12: welcome once when a trial really starts, in the account language, with the real amount and the 2-tap cancel; off / sandbox: nothing', async () => {
+  const calls = []; extraFetch = paddleFake(calls, { amount: '959', currency: 'USD' });
+  try {
+    // off (no TRIAL_EMAILS) and sandbox: no e-mail
+    for (const extra of [{ AUTH_SECRET: TRIAL_SECRET, PADDLE_ENV: 'production' }, { AUTH_SECRET: TRIAL_SECRET, TRIAL_EMAILS: '1' }]) {
+      const env = makeEnv(extra), a = await login(env, 'tmoff' + Object.keys(extra).length + '@example.com', 'en'), from = outbound.length;
+      const r = await webhook(env, subEvent('subscription.created', trialSub(a.user.id))); await tick();
+      assert.equal(r.data.trial, 'started'); assert.equal(mailsTo(a.user.email, from).length, 0);
+    }
+    const env = makeEnv(TM_ENV), a = await login(env, 'tmwelcome@example.com', 'en'), from = outbound.length;
+    const ts = trialSub(a.user.id);
+    let r = await webhook(env, subEvent('subscription.created', ts)); await tick();
+    assert.equal(r.data.trial, 'started'); assert.equal(r.data.prevStatus, undefined);
+    let m = mailsTo(a.user.email, from);
+    assert.equal(m.length, 1);
+    assert.equal(m[0].body.subject, 'Your Stalak Pro trial is on'); assert.match(m[0].body.from, /99sayso de Stalak/); assert.equal(m[0].body.reply_to, 'contact@stalak.app');
+    assert.match(m[0].body.text, /Paddle \(our payment provider\) charges \$9\.59 that day, then \$9\.59 a month until you cancel/);
+    assert.match(m[0].body.text, new RegExp('Cancel my trial: https://stalak\\.app/api/trial/cancel\\?s=' + ts.id + '&t=[0-9a-f]{64}&l=en'));
+    assert.match(m[0].body.text, /Film 3 takes of the same part/); assert.doesNotMatch(m[0].body.text, /24\/7|24 h\/24/);
+    assert.ok(env.DB.raw.prepare('SELECT trial_welcomed_at FROM subscriptions WHERE id = ?').get(ts.id).trial_welcomed_at > 0);
+    // the same trial again (another Paddle message), then the daily jobs: no second e-mail
+    await webhook(env, subEvent('subscription.trialing', ts)); await tick();
+    await trialMails(env);
+    assert.equal(mailsTo(a.user.email, from).length, 1);
+    // French account, yearly trial, Paddle not answering: no amount, but the e-mail still says how it goes
+    extraFetch = paddleFake(calls, { amount: null });
+    const f = await login(env, 'tmfr@example.com', 'fr'), f0 = outbound.length;
+    const fy = trialSub(f.user.id, { items: [{ status: 'trialing', quantity: 1, price: { id: 'pri_pro_y_trial', product_id: 'pro_pro' }, trial_dates: ts.items[0].trial_dates }] });
+    await webhook(env, subEvent('subscription.created', fy)); await tick();
+    m = mailsTo(f.user.email, f0);
+    assert.equal(m.length, 1); assert.equal(m[0].body.subject, 'Ton essai Stalak Pro a commencé');
+    assert.match(m[0].body.text, /ton abonnement Stalak Pro annuel démarre ce jour-là, au prix affiché au paiement, puis se renouvelle par an/);
+    assert.match(m[0].body.text, /Rien ne sera prélevé, et tu gardes Pro jusqu’au/);
+    // the 1 € offer: its own words (the conditions promise this confirmation)
+    extraFetch = paddleFake(calls, { amount: '799' });
+    const o = await login(env, 'tmoffer@example.com', 'en'), o0 = outbound.length;
+    await webhook(env, subEvent('subscription.created', trialSub(o.user.id, { items: [{ status: 'trialing', quantity: 1, price: { id: 'pri_pro_offer1', product_id: 'pro_pro' }, trial_dates: ts.items[0].trial_dates }] })));
+    await tick();
+    m = mailsTo(o.user.email, o0);
+    assert.equal(m[0].body.subject, 'Your 7 days of Stalak Pro are on');
+    assert.match(m[0].body.text, /Then your monthly Stalak Pro starts: Paddle \(our payment provider\) charges \$7\.99 that day/);
+    // Resend down: the claim is taken back, the daily jobs send it later
+    const d = await login(env, 'tmdown@example.com', 'en');
+    extraFetch = async (url, init) => (url === 'https://api.resend.com/emails' && JSON.parse(init.body).to[0] === 'tmdown@example.com' ? new Response('down', { status: 500 }) : paddleFake(calls)(url, init));
+    const ds = trialSub(d.user.id);
+    await webhook(env, subEvent('subscription.created', ds)); await tick();
+    assert.equal(env.DB.raw.prepare('SELECT trial_welcomed_at FROM subscriptions WHERE id = ?').get(ds.id).trial_welcomed_at, null);
+    extraFetch = paddleFake(calls);
+    const d0 = outbound.length, out = await trialMails(env);
+    assert.equal(out.trialMails.welcome, 1); assert.equal(mailsTo(d.user.email, d0).length, 1);
+  } finally { extraFetch = null; }
+});
+
+test('trial mails 2/12: day 3 « first video without the watermark », only without such a video, never after a cancel nor an unsubscribe; no unsubscribe link (owner, 2/12)', async () => {
+  const env = makeEnv(TM_ENV), db = env.DB.raw, now = Date.now(), calls = [];
+  extraFetch = paddleFake(calls);
+  try {
+    const mk = async (email) => {
+      const a = await login(env, email, 'en'), ts = trialSub(a.user.id);
+      await webhook(env, subEvent('subscription.created', ts)); await tick();
+      db.prepare('UPDATE subscriptions SET trial_started_at = ? WHERE id = ?').run(now - 2.5 * 864e5, ts.id);
+      return { a, ts };
+    };
+    const none = await mk('mid-none@example.com'), made = await mk('mid-made@example.com'), unsub = await mk('mid-unsub@example.com'), canc = await mk('mid-cancel@example.com');
+    const fresh = await login(env, 'mid-fresh@example.com', 'en'); await webhook(env, subEvent('subscription.created', trialSub(fresh.user.id))); await tick();
+    db.prepare("INSERT INTO user_day_counts (user_id, day, name, n, first_at, last_at) VALUES (?, ?, 'export_nowm', 1, ?, ?)").run(made.a.user.id, new Date(now).toISOString().slice(0, 10), now - 864e5, now - 864e5);
+    db.prepare('UPDATE users SET email_tips = 0 WHERE id = ?').run(unsub.a.user.id);
+    await webhook(env, subEvent('subscription.updated', { ...canc.ts, scheduled_change: { action: 'cancel', effective_at: canc.ts.next_billed_at } }));
+    const from = outbound.length, r = await trialMails(env, now);
+    assert.equal(r.trialMails.mid, 1, JSON.stringify(r));
+    const m = mailsTo('mid-none@example.com', from);
+    assert.equal(m.length, 1); assert.equal(m[0].body.subject, 'Your first video without the watermark');
+    assert.equal(m[0].body.headers, undefined); assert.doesNotMatch(m[0].body.text, /emails\/stop|Unsubscribe/);
+    for (const e of ['mid-made@example.com', 'mid-unsub@example.com', 'mid-cancel@example.com', 'mid-fresh@example.com']) assert.equal(mailsTo(e, from).filter((x) => /watermark/.test(x.body.subject)).length, 0, e);
+    // once
+    await trialMails(env, now + 3600e3);
+    assert.equal(mailsTo('mid-none@example.com', from).filter((x) => /watermark/.test(x.body.subject)).length, 1);
+  } finally { extraFetch = null; }
+});
+
+test('trial mails 2/12: « why are you stopping? » — seen once at the cancel (not a failed payment, not a deleted account), asked in the app or by ONE e-mail, answered once, counted without the person', async () => {
+  const env = makeEnv(TM_ENV), db = env.DB.raw, calls = [];
+  extraFetch = paddleFake(calls);
+  try {
+    // 1. cancelled during the trial, from Paddle's page: /api/me asks, the card answers once
+    const a = await login(env, 'why-app@example.com', 'en'), ts = trialSub(a.user.id);
+    await webhook(env, subEvent('subscription.created', ts)); await tick();
+    assert.equal((await me(env, a)).cancelAsk, undefined);
+    let r = await webhook(env, subEvent('subscription.updated', { ...ts, scheduled_change: { action: 'cancel', effective_at: ts.next_billed_at } }));
+    assert.equal(r.data.cancel, 'seen');
+    let d = await me(env, a);
+    assert.deepEqual(d.cancelAsk.reasons, REASONS); assert.equal(d.cancelAsk.trial, true);
+    r = await call(env, 'POST', '/api/account/cancel-why', { cookie: a.cookie, body: { r: 'nope' } }); assert.equal(r.status, 400);
+    r = await call(env, 'POST', '/api/account/cancel-why', { cookie: a.cookie, body: { r: 'other', x: 'too slow, mail me at me@x.com or 06 12 34 56 78' } });
+    assert.deepEqual(r.data, { ok: true });
+    r = await call(env, 'POST', '/api/account/cancel-why', { cookie: a.cookie, body: { r: 'too_expensive' } }); assert.deepEqual(r.data, { ok: true, already: true });
+    assert.equal((await me(env, a)).cancelAsk, undefined);
+    assert.deepEqual(db.prepare('SELECT reason, kind, delay, n FROM cancel_reasons').all().map((x) => ({ ...x })), [{ reason: 'other', kind: 'trial', delay: 'lt1h', n: 1 }]);
+    assert.equal(db.prepare('SELECT text FROM cancel_texts').get().text, 'too slow, mail me at [e-mail] or […]');
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM cancel_texts WHERE text LIKE '%why-app%'").get().n, 0);
+    // no e-mail after an answer in the app
+    const from = outbound.length;
+    await trialMails(env, Date.now() + 3 * 3600e3);
+    assert.equal(mailsTo(a.user.email, from).length, 0);
+    // 2. a paid subscription cancelled, no answer in the app: ONE e-mail 2 h later, a signed link per answer
+    const b = await login(env, 'why-mail@example.com', 'fr');
+    const ps = sub(b.user.id, { id: 'sub_whymail00000001', items: [{ status: 'active', quantity: 1, price: { id: 'pri_pro_m', product_id: 'pro_1' } }], started_at: new Date(Date.now() - 40 * 864e5).toISOString() });
+    await webhook(env, subEvent('subscription.created', ps));
+    const until = Date.now() + 20 * 864e5;
+    await webhook(env, subEvent('subscription.updated', { ...ps, scheduled_change: { action: 'cancel', effective_at: new Date(until).toISOString() } }));
+    const b0 = outbound.length;
+    let out = await trialMails(env, Date.now() + 3600e3);   // 1 h: too early
+    assert.equal(out.trialMails.why, 0);
+    out = await trialMails(env, Date.now() + 2.5 * 3600e3);
+    assert.equal(out.trialMails.why, 1);
+    const m = mailsTo(b.user.email, b0);
+    assert.equal(m.length, 1); assert.equal(m[0].body.subject, 'Pourquoi tu arrêtes ? (1 clic)');
+    assert.match(m[0].body.text, /Ton abonnement Stalak Pro est arrêté : plus rien ne sera prélevé, et tu le gardes jusqu’au/);
+    assert.doesNotMatch(m[0].body.text, /why-mail@example\.com/);
+    const link = /https:\/\/stalak\.app\/api\/cancel-why\?s=(sub_\w+)&t=([0-9a-f]{64})&l=fr&r=phone_issue/.exec(m[0].body.text);
+    assert.ok(link, m[0].body.text);
+    assert.equal(mailsTo(b.user.email, b0).length, 1);
+    await trialMails(env, Date.now() + 5 * 3600e3);
+    assert.equal(mailsTo(b.user.email, b0).length, 1);   // never twice
+    // the page: GET writes nothing, the answer from the e-mail already ticked
+    let g = await call(env, 'GET', link[0].replace('https://stalak.app', ''));
+    assert.equal(g.status, 200); assert.match(g.data, /Pourquoi tu arrêtes/); assert.match(g.data, /value="phone_issue" checked/);
+    assert.match(g.headers.get('Content-Security-Policy'), /script-src 'nonce-/); assert.equal(db.prepare("SELECT COUNT(*) AS n FROM cancel_reasons WHERE reason = 'phone_issue'").get().n, 0);
+    // a wrong token, another subscription with this token, a token of the cancel link: refused, and nothing said about the account
+    for (const bad of [{ s: link[1], t: '0'.repeat(64) }, { s: ts.id, t: link[2] }]) {
+      r = await call(env, 'POST', '/api/cancel-why', { body: { ...bad, r: 'other' } }); assert.equal(r.status, 404); assert.doesNotMatch(JSON.stringify(r.data), /@/);
+    }
+    r = await call(env, 'POST', '/api/cancel-why', { body: { s: link[1], t: link[2], r: 'phone_issue' }, origin: 'https://evil.example' }); assert.equal(r.status, 403);
+    r = await call(env, 'POST', '/api/cancel-why', { body: { s: link[1], t: link[2], r: 'phone_issue' } }); assert.deepEqual(r.data, { ok: true });
+    r = await call(env, 'POST', '/api/cancel-why', { body: { s: link[1], t: link[2], r: 'too_expensive' } }); assert.deepEqual(r.data, { ok: true, already: true });
+    g = await call(env, 'GET', link[0].replace('https://stalak.app', '')); assert.match(g.data, /déjà notée/);
+    assert.equal(db.prepare("SELECT kind || ':' || delay AS k FROM cancel_reasons WHERE reason = 'phone_issue'").get().k, 'paid:more');
+    // 3. not asked: a payment that failed (past_due → canceled), a trial refused by the server, a cancel undone, a deleted account
+    const c = await login(env, 'why-failed@example.com', 'en'), cs = sub(c.user.id, { id: 'sub_whyfailed000001' });
+    await webhook(env, subEvent('subscription.created', cs)); await webhook(env, subEvent('subscription.past_due', { ...cs, status: 'past_due' }));
+    r = await webhook(env, subEvent('subscription.canceled', { ...cs, status: 'canceled' }));
+    assert.equal(r.data.cancel, undefined);
+    const e = await login(env, 'why-undo@example.com', 'en'), es = sub(e.user.id, { id: 'sub_whyundo00000001' });
+    await webhook(env, subEvent('subscription.created', es));
+    await webhook(env, subEvent('subscription.updated', { ...es, scheduled_change: { action: 'cancel', effective_at: new Date(until).toISOString() } }));
+    r = await webhook(env, subEvent('subscription.updated', { ...es, scheduled_change: null }));
+    assert.equal(r.data.cancel, 'undone'); assert.equal(db.prepare('SELECT cancel_seen_at FROM subscriptions WHERE id = ?').get(es.id).cancel_seen_at, null);
+    // 4. the trial page (link of the reminder): once cancelled, it offers the question
+    const t2 = await login(env, 'why-page@example.com', 'en'), tps = trialSub(t2.user.id);
+    await webhook(env, subEvent('subscription.created', tps)); await tick();
+    const tok = await hmacSha256Hex(TRIAL_SECRET, 'trialcancel:' + tps.id);
+    r = await call(env, 'POST', '/api/trial/cancel', { body: { s: tps.id, t: tok, l: 'en' } });
+    assert.equal(r.status, 200, JSON.stringify(r.data)); assert.match(r.data.why, /^https:\/\/stalak\.app\/api\/cancel-why\?s=sub_\w+&t=[0-9a-f]{64}&l=en$/);
+    // off: no question anywhere
+    const off = makeEnv({ AUTH_SECRET: TRIAL_SECRET, PADDLE_ENV: 'production' });
+    r = await call(off, 'POST', '/api/cancel-why', { body: { s: link[1], t: link[2], r: 'other' } }); assert.equal(r.status, 404);
+    assert.deepEqual(await trialMails(off), { trialMails: 'off' });
+    // the dashboard figures
+    const st = await cancelStats(env);
+    assert.equal(st.on, true); assert.ok(st.d7.cancels >= 3, JSON.stringify(st.d7)); assert.equal(st.d7.answered, 2); assert.equal(st.mails30.why, 1);
+    assert.deepEqual(st.texts.map((x) => x.text), ['too slow, mail me at [e-mail] or […]']);
+  } finally { extraFetch = null; }
+});
+
+test('trial mails 2/12: the free text is cleaned, texts erased after 90 days, previews of every e-mail (EN and FR) with made-up data, the dashboard card and its demo', async () => {
+  assert.equal(cleanWhyText('  hi\u0000 ‮ there  '), 'hi there');
+  assert.equal(cleanWhyText('x'.repeat(300)).length, 120);
+  const env = makeEnv(TM_ENV), db = env.DB.raw, now = Date.now();
+  db.prepare("INSERT INTO cancel_texts (day, reason, text, created_at) VALUES ('2026-01-01', 'other', 'old', ?), ('2026-01-01', 'other', 'new', ?)").run(now - 91 * 864e5, now - 864e5);
+  const r = await dailyRetention(env, now);
+  assert.equal(r.whyTexts, 1); assert.deepEqual(db.prepare('SELECT text FROM cancel_texts').all().map((x) => x.text), ['new']);
+  for (const k of PREVIEW_KEYS) for (const l of ['en', 'fr']) {
+    const m = await trialMailPreview(env, k, l, now);
+    assert.ok(m && m.html.length > 500, k + l); assert.doesNotMatch(m.html, /undefined|null|NaN/, k + l);
+  }
+  // the dashboard: its route, and the preview pages (only behind Access on the real dashboard; on previews in the demo)
+  const ad = makeEnv({ ...TM_ENV, ...ADMIN_ENV });
+  seedTrials(ad.DB.raw, now, 'production'); seedCancels(ad.DB.raw, now, 'production');
+  const c = await adminCall(ad, 'GET', '/api/admin/cancels', { token: await accessToken() });
+  assert.equal(c.status, 200, JSON.stringify(c.data)); assert.equal(c.data.d30.cancels, 8); assert.equal(c.data.d30.delay.lt1h, 1);
+  const demoReq = (p) => adminDemo({ request: new Request('https://compte-emails-essai.stalak-site.pages.dev' + p), env: {} });
+  let res = await demoReq('/admin-demo/emails/welcome-fr');
+  assert.equal(res.status, 200); assert.match(await res.text(), /Tes 7 jours de Pro commencent/);
+  assert.match(res.headers.get('Content-Security-Policy'), /frame-ancestors 'self'/); assert.equal(res.headers.get('X-Frame-Options'), 'SAMEORIGIN');
+  res = await demoReq('/admin-demo/emails/nope-en'); assert.match(await res.text(), /<!doctype html>/i);   // unknown: the dashboard page itself
+  res = await adminDemo({ request: new Request('https://stalak.app/admin-demo/emails/welcome-en'), env: {} }); assert.equal(res.status, 404);
+  assert.ok(DEMO_DATA.cancels && DEMO_DATA.cancels.d30.reasons.length >= 4);
+  // the real dashboard: behind Access only
+  let pv = await adminCall(ad, 'GET', '/admin/emails/why-trial-en', { token: await accessToken(), page: true });
+  assert.equal(pv.status, 200); assert.match(pv.data, /Why are you stopping\?/);
+  pv = await adminCall(ad, 'GET', '/admin/emails/why-trial-en', { page: true }); assert.equal(pv.status, 403); assert.doesNotMatch(pv.data, /Why are you/);
+  pv = await adminCall(ad, 'GET', '/admin/', { token: await accessToken(), page: true }); assert.match(pv.headers.get('Content-Security-Policy'), /frame-src 'self'/);
+});
+
+// ---- 2/12: « Pro offert » (COMP_EMAILS, entitlements.js compListed) ----
+test('pro offert 2/12: COMP_EMAILS gives Creator Plus to a verified listed address, no Paddle, never counted as a paying subscriber', async () => {
+  const env = makeEnv({ ...ADMIN_ENV, PADDLE_ENV: 'production', COMP_EMAILS: ' Comp@Example.com ,friend@example.com' });
+  const token = await accessToken();
+  const a = await login(env, 'comp@example.com', 'fr');
+  let d = await me(env, a);
+  assert.equal(d.entitlements.plan, 'creator'); assert.equal(d.entitlements.offered, true); assert.equal(d.subscription, null);
+  assert.ok(d.entitlements.features.includes('cloud') && d.entitlements.features.includes('nowm'));
+  assert.equal(d.entitlements.trialEligible, false); assert.equal(d.entitlements.offer1Eligible, false);
+  // the server checks too (online projects are Creator Plus)
+  let r = await call(env, 'GET', '/api/projects', { cookie: a.cookie });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  // nothing asked to Paddle, nothing written as a subscription
+  assert.equal(outbound.filter((o) => /paddle\.com/.test(o.url) && o.body && JSON.stringify(o.body).includes(a.user.id)).length, 0);
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM subscriptions WHERE user_id = ?').get(a.user.id).n, 0);
+  // not listed, other spellings: nothing (exact address only)
+  for (const e of ['comp+x@example.com', 'c.omp@example.com', 'other@example.com']) {
+    const b = await login(env, e, 'en'); d = await me(env, b);
+    assert.equal(d.entitlements.plan, 'free', e); assert.equal(d.entitlements.offered, undefined, e);
+    r = await call(env, 'GET', '/api/projects', { cookie: b.cookie }); assert.equal(r.status, 403, e);
+  }
+  // an address not verified (old account made before the codes): nothing
+  const legacy = await legacyUser(env, 'friend@example.com');
+  env.DB.raw.prepare('UPDATE users SET email_verified_at = NULL WHERE id = ?').run(legacy.id);
+  assert.equal((await call(env, 'GET', '/api/me', { cookie: legacy.cookie })).data.entitlements.plan, 'free');
+  // a paid Creator Plus stays as it is (subscription shown), and a paid Pro is not lowered but lifted to Creator Plus
+  const p = await proUser(env, 'friend2@example.com', 'pro');
+  env.COMP_EMAILS += ',friend2@example.com';
+  d = await me(env, p);
+  assert.equal(d.entitlements.plan, 'creator'); assert.equal(d.subscription.plan, 'pro');
+  // the dashboard: only the paid one is a subscriber
+  const st = (await adminCall(env, 'GET', '/api/admin/stats?days=7', { token })).data;
+  assert.equal(st.totals.pro.total, 1, JSON.stringify(st.totals.pro));
+  assert.equal(st.recentUsers.find((u) => u.email === 'comp@example.com').pro, false);
+  // removed from the list: back to free at once
+  env.COMP_EMAILS = 'friend@example.com';
+  assert.equal((await me(env, a)).entitlements.plan, 'free');
+  // no secret: nobody
+  delete env.COMP_EMAILS;
+  assert.equal((await me(env, a)).entitlements.plan, 'free');
+});
+
+
+test('trial mails 2/12 (19 h 05): GET /api/me also runs the e-mails of the trial, at most once an hour, never when off', async () => {
+  const calls = []; extraFetch = paddleFake(calls);
+  try {
+    const env = makeEnv(TM_ENV), db = env.DB.raw;
+    const a = await login(env, 'tm-hourly@example.com', 'en'), ts = trialSub(a.user.id);
+    // a trial whose welcome could not leave (Resend down at the webhook)
+    extraFetch = async (url, init) => (url === 'https://api.resend.com/emails' ? new Response('down', { status: 500 }) : paddleFake(calls)(url, init));
+    await webhook(env, subEvent('subscription.created', ts)); await tick();
+    assert.equal(db.prepare('SELECT trial_welcomed_at FROM subscriptions WHERE id = ?').get(ts.id).trial_welcomed_at, null);
+    extraFetch = paddleFake(calls);
+    db.prepare("DELETE FROM rate_limits WHERE key = 'cron:trialmails'").run();
+    const from = outbound.length;
+    await me(env, a); await tick();
+    assert.equal(mailsTo(a.user.email, from).length, 1);
+    assert.ok(db.prepare('SELECT trial_welcomed_at FROM subscriptions WHERE id = ?').get(ts.id).trial_welcomed_at > 0);
+    // within the hour: not again (the claim column also prevents a second e-mail)
+    db.prepare('UPDATE subscriptions SET trial_welcomed_at = NULL WHERE id = ?').run(ts.id);
+    await me(env, a); await tick();
+    assert.equal(mailsTo(a.user.email, from).length, 1);
+    // a branch preview (shared database): never
+    db.prepare("DELETE FROM rate_limits WHERE key = 'cron:trialmails'").run();
+    const res = await onRequest({ request: new Request('https://compte-x.stalak-site.pages.dev/api/me', { headers: { Cookie: a.cookie } }), env, params: {}, waitUntil() {} });
+    assert.equal(res.status, 200); await tick();
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key = 'cron:trialmails'").get().n, 0);
+    // off: nothing, and no hour used
+    const off = makeEnv({ AUTH_SECRET: TRIAL_SECRET, PADDLE_ENV: 'production' }), b = await login(off, 'tm-hourly-off@example.com', 'en');
+    await me(off, b);
+    assert.equal(off.DB.raw.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key = 'cron:trialmails'").get().n, 0);
+  } finally { extraFetch = null; }
+});
+
+test('dashboard v2 3/12: the version of the page with each visit and step, the days, filters, cuts and versions; works before migration 0029', async () => {
+  const env = makeEnv(ADMIN_ENV), token = await accessToken(), db = env.DB.raw;
+  const IOS = { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', 'CF-IPCountry': 'US' };
+  const AND = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14)', 'CF-IPCountry': 'FR' };
+  const a = 'v_dash2_' + 'a'.repeat(16), b = 'v_dash2_' + 'b'.repeat(16), c = 'v_dash2_' + 'c'.repeat(16);
+  // the page sends its version (av); a made-up or unknown version is not kept: the version of the day instead
+  let r = await call(env, 'POST', '/api/presence', { body: { vid: a, lang: 'en', av: 'v6', ref: 'tiktok' }, headers: IOS });
+  assert.equal(r.status, 200);
+  await call(env, 'POST', '/api/presence', { body: { vid: b, lang: 'fr', av: 'v99' }, headers: AND });
+  await call(env, 'POST', '/api/presence', { body: { vid: c, lang: 'en', av: "v6'; DROP TABLE visits; --" }, headers: IOS });
+  const avs = Object.fromEntries(db.prepare("SELECT vid, av FROM visits WHERE vid LIKE 'v_dash2_%'").all().map((x) => [x.vid, x.av]));
+  const { versionOf } = await import('../../functions/_lib/releases.js');
+  const day = new Date().toISOString().slice(0, 10);
+  assert.equal(avs[a], 'v6'); assert.equal(avs[b], versionOf(day)); assert.equal(avs[c], versionOf(day));
+  // steps with the page's version: counted per version (av:v6:export_ok), unknown versions never make a counter name
+  for (const [vid, h] of [[a, IOS], [b, AND]]) {
+    for (const name of ['step_take1', 'step_export_start', 'step_export_ok']) await call(env, 'POST', '/api/event', { body: { name, vid, av: 'v6' }, headers: h });
+  }
+  await call(env, 'POST', '/api/event', { body: { name: 'export_ok', av: 'v6' }, headers: IOS });
+  await call(env, 'POST', '/api/event', { body: { name: 'export_ok', av: 'v77' }, headers: IOS });
+  assert.equal(db.prepare("SELECT n FROM daily_counts WHERE name = 'av:v6:export_ok'").get().n, 1);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM daily_counts WHERE name LIKE 'av:v77%'").get().n, 0);
+  // the dashboard: admin only (Access), one row per day since 31/10 (at most 120 days)
+  r = await adminCall(env, 'GET', '/api/admin/v2');
+  assert.equal(r.status, 403);
+  r = await adminCall(env, 'GET', '/api/admin/v2?from=2020-01-01&to=2999-01-01', { token });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const D = r.data, last = D.days[D.days.length - 1];
+  assert.equal(last.d, day); assert.ok(D.days.length <= 120); assert.ok(D.range.from >= '2026-10-31'); assert.equal(D.range.to, day);
+  assert.equal(D.hasAv, true); assert.equal(D.filtered, false);
+  assert.equal(last.vis, 3); assert.equal(last.ed, 2); assert.equal(last.ok, 2); assert.equal(last.exOk, 2); assert.equal(typeof last.acc, 'number');
+  assert.equal(D.cuts.device.find((x) => x.k === 'ios').vis, 2);
+  assert.equal(D.cuts.source.find((x) => x.k === 'tiktok').ed, 1);
+  assert.equal(D.cuts.source.find((x) => x.k === 'direct').vis, 2);
+  assert.equal(D.versions.find((x) => x.v === 'v6').events.export_ok, 1);
+  assert.equal(D.heat.length, 7); assert.equal(D.heat.flat().reduce((x, y) => x + y, 0), 3);
+  // a filter: only Android visits, and accounts / payments become « non filtrable » (null)
+  r = await adminCall(env, 'GET', '/api/admin/v2?device=android&country=FR', { token });
+  const L = r.data.days[r.data.days.length - 1];
+  assert.equal(r.data.filtered, true); assert.equal(L.vis, 1); assert.equal(L.ed, 1); assert.equal(L.acc, null); assert.equal(L.pay, null); assert.equal(L.exOk, null);
+  // filters outside their lists are ignored (no SQL from the address)
+  r = await adminCall(env, 'GET', '/api/admin/v2?device=' + encodeURIComponent("ios' OR 1=1 --") + '&country=usa&source=' + encodeURIComponent('a b'), { token });
+  assert.equal(r.status, 200); assert.equal(r.data.filtered, false);
+  r = await adminCall(env, 'GET', '/api/admin/v2?source=direct', { token });
+  assert.equal(r.data.days[r.data.days.length - 1].vis, 2);
+  // before migration 0029 (no visits.av): visits still written, the dashboard uses the date
+  db.prepare('ALTER TABLE visits DROP COLUMN av').run();
+  r = await call(env, 'POST', '/api/presence', { body: { vid: 'v_dash2_' + 'd'.repeat(16), lang: 'en', av: 'v6' }, headers: IOS });
+  assert.equal(r.status, 200);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM visits WHERE vid LIKE 'v_dash2_%'").get().n, 4);
+  // 4/12: today's summary is kept 1 minute (dash_days): the test makes it again at once
+  db.prepare('DELETE FROM dash_days').run();
+  r = await adminCall(env, 'GET', '/api/admin/v2', { token });
+  assert.equal(r.status, 200); assert.equal(r.data.hasAv, false); assert.equal(r.data.days[r.data.days.length - 1].vis, 4);
+  assert.equal(r.data.cuts.version.find((x) => x.k === versionOf(day)).vis, 4);
+});
+
+test('partenaires 3/12: codes typed on Stalak, the payment prepared by the server with the discount, once per account, never with the trial; who brought whom; commission on what Stalak gets', async () => {
+  const env = makeEnv({ ...ADMIN_ENV, PADDLE_ENV: 'production' }), token = await accessToken(), db = env.DB.raw;
+  // the 5 Discord servers and 12k are there (migration 0030); a code without its Paddle discount is not usable yet
+  let r = await call(env, 'GET', '/api/partner?code=coa');
+  assert.deepEqual(r.data, { found: true, ref: 'coa', name: 'COA Song Wars', code: 'COA', pct: 35, available: false });
+  r = await call(env, 'GET', '/api/partner?ref=ug808'); assert.equal(r.data.code, 'UG808');
+  r = await call(env, 'GET', '/api/partner?code=' + encodeURIComponent("COA' OR 1=1")); assert.deepEqual(r.data, { found: false });
+  const a = await login(env, 'disc-a@example.com', 'en');
+  r = await call(env, 'POST', '/api/partner/checkout', { cookie: a.cookie, body: { code: 'COA', plan: 'pro' } });
+  assert.equal(r.status, 409); assert.equal(r.data.error, 'code_not_ready');
+  // the owner adds the Paddle discount (dashboard, no redeploy); bad values refused
+  for (const bad of [{ ref: 'coa', name: 'x', discount_id: 'nope' }, { ref: 'A B', name: 'x' }, { ref: 'zz', name: 'x', rate_pct: 120 }, { ref: 'zz', name: 'x', code: 'COA' }]) {
+    r = await adminCall(env, 'POST', '/api/admin/partners', { token, body: bad }); assert.ok([400, 409].includes(r.status), JSON.stringify(bad));
+  }
+  r = await adminCall(env, 'POST', '/api/admin/partners', { token, body: { ref: 'coa', name: 'COA Song Wars', code: 'COA', discount_id: 'dsc_01coadiscount000000' } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  r = await adminCall(env, 'POST', '/api/admin/partners', { token, body: { ref: 'newsrv', name: 'New <b>Server</b>', code: 'NEW' } });
+  assert.equal(r.data.partners.find((x) => x.ref === 'newsrv').name, 'New bServer/b');
+  assert.equal((await call(env, 'GET', '/api/partner?code=COA')).data.available, true);
+  // the checkout: a Paddle transaction made by the server, normal monthly price (no trial), the discount, the partner
+  const calls = [];
+  extraFetch = async (url, init) => {
+    if (/paddle\.com\/transactions$/.test(url) && init.method === 'POST') { calls.push(JSON.parse(init.body)); return Response.json({ data: { id: 'txn_part' + calls.length } }, { status: 201 }); }
+    return null;
+  };
+  try {
+    r = await call(env, 'POST', '/api/partner/checkout', { cookie: a.cookie, body: { code: 'coa', plan: 'creator', src: 'ref:umh', mc: 1 } });
+    assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.transactionId, 'txn_part1');
+    assert.deepEqual(calls[0].items, [{ price_id: 'pri_creator_m', quantity: 1 }]); assert.equal(calls[0].discount_id, 'dsc_01coadiscount000000');
+    assert.deepEqual(calls[0].custom_data, { user_id: a.user.id, partner: 'coa', src: 'ref:umh', mc: 1 });
+    r = await call(env, 'POST', '/api/partner/checkout', { body: { code: 'COA', plan: 'pro' } }); assert.equal(r.status, 401);
+    r = await call(env, 'POST', '/api/partner/checkout', { cookie: a.cookie, body: { code: 'COA', plan: 'max' } }); assert.equal(r.status, 400);
+    // paid with the code: the payment keeps the discount, the account belongs to COA (even if it came from umh's link)
+    db.prepare("UPDATE users SET signup_source = 'ref:umh' WHERE id = ?").run(a.user.id);
+    await webhook(env, subEvent('subscription.created', sub(a.user.id, { id: 'sub_pa', customer_id: 'ctm_pa', items: [{ status: 'active', price: { id: 'pri_creator_m' } }] })));
+    const txn = (id, uid, total, earnings, extra = {}) => subEvent('transaction.completed', { id, status: 'completed', customer_id: 'ctm_pa', subscription_id: 'sub_pa', origin: 'web',
+      billed_at: new Date().toISOString(), currency_code: 'USD', custom_data: { user_id: uid }, items: [{ price: { id: 'pri_creator_m' } }],
+      details: { totals: { total: String(total), grand_total: String(total), tax: '0', earnings: String(earnings), currency_code: 'USD' } }, ...extra });
+    r = await webhook(env, txn('txn_pa1', a.user.id, 974, 800, { discount_id: 'dsc_01coadiscount000000', custom_data: { user_id: a.user.id, partner: 'coa' } }));
+    assert.equal(r.status, 200);
+    assert.equal(db.prepare('SELECT discount_id FROM payments WHERE id = ?').get('txn_pa1').discount_id, 'dsc_01coadiscount000000');
+    assert.equal(db.prepare('SELECT partner_ref FROM users WHERE id = ?').get(a.user.id).partner_ref, 'coa');
+    // once per account: no second code, nor a code for an account that already pays
+    r = await call(env, 'POST', '/api/partner/checkout', { cookie: a.cookie, body: { code: 'COA', plan: 'pro' } });
+    assert.equal(r.status, 409); assert.equal(r.data.error, 'code_not_allowed');
+    assert.equal(calls.length, 1, 'no Paddle transaction when refused');
+    // another account came by umh's link (no code): umh's; a renewal and a half refund
+    const b = await login(env, 'disc-b@example.com', 'en');
+    db.prepare("UPDATE users SET signup_source = 'ref:umh' WHERE id = ?").run(b.user.id);
+    await webhook(env, subEvent('subscription.created', sub(b.user.id, { id: 'sub_pb', customer_id: 'ctm_pb' })));
+    await webhook(env, txn('txn_pb1', b.user.id, 799, 600, { subscription_id: 'sub_pb', customer_id: 'ctm_pb' }));
+    await webhook(env, txn('txn_pb2', b.user.id, 799, 600, { subscription_id: 'sub_pb', customer_id: 'ctm_pb', origin: 'subscription_recurring' }));
+    db.prepare("INSERT INTO refunds (id, transaction_id, action, status, currency, total, last_event_at, created_at, env) VALUES ('adj_p1', 'txn_pb2', 'refund', 'approved', 'USD', 400, 0, 0, 'production')").run();
+    db.prepare("INSERT INTO daily_counts (day, name, n) VALUES ('2026-12-03', 'fs:visit:ref:umh', 40), ('2026-12-03', 'fs:export_ok:ref:umh', 7)").run();
+    r = await adminCall(env, 'GET', '/api/admin/partners', { token });
+    assert.equal(r.status, 200);
+    const coa = r.data.partners.find((x) => x.ref === 'coa'), umh = r.data.partners.find((x) => x.ref === 'umh'), k12 = r.data.partners.find((x) => x.ref === '12k');
+    assert.equal(coa.subscribers, 1); assert.equal(coa.codeUsers, 1); assert.deepEqual(coa.cashed, { USD: 9.74 }); assert.deepEqual(coa.commission, { USD: 2.4 });
+    assert.equal(umh.clicks, 40); assert.equal(umh.videos, 7); assert.equal(umh.subscribers, 1); assert.equal(umh.accounts, 1, 'a (code COA) no longer counts for umh');
+    assert.deepEqual(umh.cashed, { USD: 15.98 }); assert.deepEqual(umh.net, { USD: 9 });   // 6 + 6 × (1 − 4 / 7,99) ≈ 9
+    assert.deepEqual(umh.commission, { USD: 2.7 }); assert.equal(umh.rateNow, 30);
+    assert.deepEqual(k12.rate, { fixed: 50 }); assert.equal(k12.link, '/?ref=12k');
+    assert.ok(!JSON.stringify(r.data).includes('@'), 'no e-mail in the partners card');
+  } finally { extraFetch = null; }
+  // the Discord steps
+  const { stepRate } = await import('../../functions/_lib/partners.js');
+  assert.deepEqual([0, 9, 10, 24, 25, 99].map(stepRate), [30, 30, 35, 35, 40, 40]);
+  // before migration 0030: payments still written, the partner routes answer « nothing »
+  const old = makeEnv({ PADDLE_ENV: 'production' }), od = old.DB.raw, c = await login(old, 'disc-c@example.com', 'en');
+  od.prepare('DROP TABLE partners').run(); od.prepare('ALTER TABLE payments DROP COLUMN discount_id').run();
+  r = await webhook(old, subEvent('transaction.completed', { id: 'txn_old', customer_id: 'ctm_o', custom_data: { user_id: c.user.id }, discount_id: 'dsc_01coadiscount000000',
+    details: { totals: { total: '799', grand_total: '799', tax: '0', currency_code: 'USD' } } }));
+  assert.equal(r.status, 200); assert.equal(od.prepare("SELECT COUNT(*) AS n FROM payments WHERE id = 'txn_old'").get().n, 1);
+  assert.deepEqual((await call(old, 'GET', '/api/partner?code=COA')).data, { found: false });
+});
+
+// ---- 2/12: badges à collectionner (drops, functions/_lib/badges.js) ----
+import { rollDrop, dropBadge, BADGES, DROP_CHANCE, RARITY_WEIGHTS, STARTER, dropStats, DROP_DAY_MAX } from '../../functions/_lib/badges.js';
+import { seedDrops } from '../fixtures/drops-seed.mjs';
+import { readFileSync as readBadgesJson } from 'node:fs';
+
+test('badges 2/12: the list and the odds are those of docs/marque/filigranes/badges.json; the draw follows them', async () => {
+  const j = JSON.parse(readBadgesJson(new URL('../../docs/marque/filigranes/badges.json', import.meta.url), 'utf8'));
+  assert.deepEqual(BADGES.map((b) => b.id + ':' + b.rarity), j.badges.map((b) => b.id + ':' + b.rarete));
+  assert.ok(Math.abs(DROP_CHANCE - j.dropChance) < 0.001); assert.deepEqual(RARITY_WEIGHTS, j.rarityWeights);
+  assert.deepEqual(STARTER, ['glace', 'gun', 'dollars', 'spirale']);
+  // a seeded random source: 300 000 draws close to the published rates; never a starter badge
+  let seed = 7; const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };   // mulberry32
+  const n = 300000, got = {};
+  for (let i = 0; i < n; i++) { const d = rollDrop('pro', r); if (d) got[d.id] = (got[d.id] || 0) + 1; }
+  for (const id of STARTER) assert.equal(got[id], undefined);
+  const near = (id, p) => assert.ok(Math.abs(got[id] / n - p) < p * 0.08, id + ' ' + (got[id] / n) + ' vs ' + p);
+  near('lunettes', (1 / 3) * 0.65 / 4); near('grillz', (1 / 3) * 0.25 / 2); near('chaine', (1 / 3) * 0.08); near('couronne', (1 / 3) * 0.02);
+  // forced values: no drop at the edge, each rarity
+  assert.equal(rollDrop('free', () => 0.34), null);
+  const seq = (...v) => { let i = 0; return () => v[i++]; };
+  assert.deepEqual(rollDrop('free', seq(0.1, 0.995, 0)), { id: 'couronne', rarity: 'legendaire' });
+  assert.deepEqual(rollDrop('free', seq(0.1, 0.0, 0.99)), { id: 'micro', rarity: 'commun' });
+});
+
+test('badges 2/12: POST /api/badges/drop — drawn on the server, kept for subscribers only, once per export, limited per day; /api/me gives the collection; deleted with the account', async () => {
+  // 4/12: the draw fixed in advance (a seeded sequence instead of crypto.getRandomValues, the source of badges.js rnd), so the
+  // test gives the same result at each run (it failed on 3/12 and 4/12: one more « new » badge than counted, because the free
+  // account, Pro since, can draw too)
+  const realRandom = crypto.getRandomValues;
+  let seed = 20261202;
+  crypto.getRandomValues = (a) => { for (let i = 0; i < a.length; i++) { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; a[i] = seed; } return a; };
+  try {
+  const env = makeEnv({ ...ADMIN_ENV }), db = env.DB.raw;
+  // signed out: refused (the app draws by itself)
+  let r = await call(env, 'POST', '/api/badges/drop', { body: { exportId: 'exp_00000001' } }); assert.equal(r.status, 401);
+  const free = await login(env, 'drop-free@example.com', 'en');
+  let d = await me(env, free);
+  assert.deepEqual(d.badges, { starter: [], owned: [], keep: false, pending: [] });
+  r = await call(env, 'POST', '/api/badges/drop', { cookie: free.cookie, body: { exportId: 'bad id!' } }); assert.equal(r.status, 400);
+  // many exports (the gap of 15 s and the day limit are moved aside by changing the clock through separate accounts below)
+  let dropsFree = 0;
+  for (let i = 0; i < 40; i++) {
+    db.prepare("DELETE FROM rate_limits WHERE key LIKE 'drop:gap:%' OR key LIKE 'drop:day:%'").run();
+    r = await call(env, 'POST', '/api/badges/drop', { cookie: free.cookie, body: { exportId: 'exp_free_' + i } });
+    assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.keep, false);
+    if (r.data.drop) {
+      dropsFree++; assert.equal(r.data.drop.kept, false); assert.equal(r.data.drop.isNew, false); assert.ok(!STARTER.includes(r.data.drop.id));
+      assert.ok(Math.abs(Date.parse(r.data.drop.pendingUntil) - Date.now() - 24 * 3600e3) < 60e3);   // waits 24 h (owner, 2/12)
+    }
+  }
+  assert.ok(dropsFree > 3 && dropsFree < 28, String(dropsFree));
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badges').get().n, 0);   // nothing kept for a free account
+  // … but each badge dropped waits 24 h, once per badge (no duplicate)
+  const waiting = db.prepare('SELECT badge_id FROM user_badge_pending WHERE user_id = ?').all(free.user.id).map((x) => x.badge_id);
+  assert.ok(waiting.length >= 1 && waiting.length === new Set(waiting).size);
+  d = await me(env, free); assert.deepEqual(d.badges.pending.map((x) => x.id).sort(), [...waiting].sort());
+  // he takes Pro within 24 h: the waiting badges go into his collection (Paddle webhook), counted « récupérés »
+  let wr = await webhook(env, subEvent('subscription.created', sub(free.user.id, { id: 'sub_dropfree0000001' })));
+  assert.equal(wr.data.badgesClaimed, waiting.length);
+  assert.deepEqual(db.prepare('SELECT badge_id FROM user_badges WHERE user_id = ? ORDER BY badge_id').all(free.user.id).map((x) => x.badge_id), [...waiting].sort());
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badge_pending WHERE user_id = ?').get(free.user.id).n, 0);
+  d = await me(env, free); assert.deepEqual(new Set(d.badges.owned), new Set(waiting)); assert.deepEqual(d.badges.pending, []);
+  // too late (more than 24 h): nothing taken, erased by the daily jobs
+  const late = await login(env, 'drop-late@example.com', 'en');
+  db.prepare("INSERT INTO user_badge_pending (user_id, badge_id, dropped_at, expires_at) VALUES (?, 'couronne', ?, ?)").run(late.user.id, Date.now() - 25 * 3600e3, Date.now() - 3600e3);
+  wr = await webhook(env, subEvent('subscription.created', sub(late.user.id, { id: 'sub_droplate0000001' })));
+  assert.equal(wr.data.badgesClaimed, undefined); assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badges WHERE user_id = ?').get(late.user.id).n, 0);
+  // a free trial taken within 24 h: the badge waits until the trial ends, then is taken at the first payment
+  const tr = await login(env, 'drop-trial@example.com', 'en');
+  db.prepare("INSERT INTO user_badge_pending (user_id, badge_id, dropped_at, expires_at) VALUES (?, 'grillz', ?, ?)").run(tr.user.id, Date.now() - 3600e3, Date.now() + 23 * 3600e3);
+  const ts = trialSub(tr.user.id);
+  await webhook(env, subEvent('subscription.created', ts));
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badges WHERE user_id = ?').get(tr.user.id).n, 0);
+  assert.ok(db.prepare('SELECT expires_at FROM user_badge_pending WHERE user_id = ?').get(tr.user.id).expires_at > Date.now() + 6 * 864e5);
+  wr = await webhook(env, subEvent('subscription.updated', { ...ts, status: 'active', items: [{ ...ts.items[0], status: 'active' }] }));
+  assert.deepEqual(db.prepare('SELECT badge_id FROM user_badges WHERE user_id = ?').all(tr.user.id).map((x) => x.badge_id), ['grillz']);
+  // the daily jobs erase what no longer waits
+  db.prepare("INSERT INTO user_badge_pending (user_id, badge_id, dropped_at, expires_at) VALUES (?, 'micro', 1, 2)").run(late.user.id);
+  assert.ok((await dailyRetention(env)).badgesPending >= 1);
+  // the same export twice: one draw only
+  db.prepare("DELETE FROM rate_limits WHERE key LIKE 'drop:gap:%'").run();
+  r = await call(env, 'POST', '/api/badges/drop', { cookie: free.cookie, body: { exportId: 'exp_free_3' } }); assert.equal(r.data.repeat, true); assert.equal(r.data.drop, null);
+  // two draws within 15 s: the second gets nothing
+  r = await call(env, 'POST', '/api/badges/drop', { cookie: free.cookie, body: { exportId: 'exp_free_gap1' } });
+  r = await call(env, 'POST', '/api/badges/drop', { cookie: free.cookie, body: { exportId: 'exp_free_gap2' } }); assert.equal(r.data.limited, true); assert.equal(r.data.drop, null);
+  // the day limit
+  const lim = await login(env, 'drop-limit@example.com', 'en');
+  for (let i = 0; i < DROP_DAY_MAX; i++) { db.prepare("DELETE FROM rate_limits WHERE key LIKE 'drop:gap:%'").run(); await call(env, 'POST', '/api/badges/drop', { cookie: lim.cookie, body: { exportId: 'exp_lim_' + i } }); }
+  db.prepare("DELETE FROM rate_limits WHERE key LIKE 'drop:gap:%'").run();
+  r = await call(env, 'POST', '/api/badges/drop', { cookie: lim.cookie, body: { exportId: 'exp_lim_last' } }); assert.equal(r.data.limited, true);
+  // a subscriber keeps what drops; /api/me lists it with the 4 starter badges
+  const pro = await proUser(env, 'drop-pro@example.com', 'pro');
+  const kept = new Set();
+  for (let i = 0; i < 60; i++) {
+    db.prepare("DELETE FROM rate_limits WHERE key LIKE 'drop:gap:%' OR key LIKE 'drop:day:%'").run();
+    r = await call(env, 'POST', '/api/badges/drop', { cookie: pro.cookie, body: { exportId: 'exp_pro_' + i } });
+    if (r.data.drop) { assert.equal(r.data.drop.kept, true); assert.equal(r.data.drop.isNew, !kept.has(r.data.drop.id)); kept.add(r.data.drop.id); }
+  }
+  assert.ok(kept.size >= 3, String(kept.size));
+  d = await me(env, pro);
+  assert.deepEqual(d.badges.starter, STARTER); assert.equal(d.badges.keep, true); assert.deepEqual(new Set(d.badges.owned), kept);
+  // the dashboard: counted without the person
+  const st = await dropStats(env);
+  assert.ok(st.d7.roll >= 100); assert.equal(st.d7.drops, st.d7.kept + st.d7.lost); assert.equal(st.collectors, 3);
+  assert.equal(st.d7.claimed, waiting.length + 1);
+  // « new »: every badge entered a collection by a drop (not by a claim)
+  assert.equal(st.d7.new, db.prepare('SELECT COUNT(*) AS n FROM user_badges').get().n - st.d7.claimed);
+  assert.ok(kept.size >= 3 && st.d7.new >= kept.size);
+  const ad = await adminCall(env, 'GET', '/api/admin/drops', { token: await accessToken() }); assert.equal(ad.status, 200); assert.equal(ad.data.collectors, 3);
+  // on a branch preview (shared database): drawn, nothing written nor counted
+  const before = db.prepare("SELECT COALESCE(SUM(n), 0) AS n FROM daily_counts WHERE name = 'drop_roll'").get().n;
+  const urow = db.prepare('SELECT * FROM users WHERE id = ?').get(pro.user.id);
+  const pv = await dropBadge(env, urow, { exportId: 'exp_preview_1' }, { preview: true, r: () => 0 });
+  assert.equal(pv.preview, true); assert.deepEqual(pv.drop, { id: 'lunettes', rarity: 'commun', isNew: true, kept: true });
+  assert.equal(db.prepare("SELECT COALESCE(SUM(n), 0) AS n FROM daily_counts WHERE name = 'drop_roll'").get().n, before);
+  // deleted with the account
+  const del = await call(env, 'DELETE', '/api/account', { cookie: pro.cookie, body: { confirm: true } });
+  assert.equal(del.status, 200, JSON.stringify(del.data)); assert.equal(db.prepare('SELECT COUNT(*) AS n FROM user_badges WHERE user_id = ?').get(pro.user.id).n, 0);
+  // the demo card
+  assert.ok(DEMO_DATA.drops && DEMO_DATA.drops.d30.drops === DEMO_DATA.drops.d30.kept + DEMO_DATA.drops.d30.lost);
+  } finally { crypto.getRandomValues = realRandom; }
+});
+
+// ---- 3/12: Spotify artist links only, short links followed, the onboarding's « Stats » line, the camera counters ----
+test('spotify link 3/12: only an artist profile is kept (clean, without ?si=), a spotify.link is followed once, else refused; /api/me says if the weekly figures run', async () => {
+  const env = makeEnv({}), a = await login(env, 'splink@example.com', 'en');
+  const ID = '16DsE2FfUtuGnIBXcBjKuU';
+  for (const [v, ok] of [['https://open.spotify.com/trabull', false], ['https://open.spotify.com/album/' + ID, false], ['https://open.spotify.com/user/abc', false],
+    ['https://open.spotify.com/intl-fr/artist/' + ID + '?si=tM&utm_source=copy-link', true], ['open.spotify.com/artist/' + ID, true]]) {
+    const r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: v } } });
+    if (ok) { assert.equal(r.status, 200, v); assert.equal(r.data.profile.links.spotify, 'https://open.spotify.com/artist/' + ID); }
+    else { assert.equal(r.status, 400, v); assert.equal(r.data.reason, 'not_artist'); }
+  }
+  // a short link: one request to spotify.link, its Location used; a Location elsewhere, or no answer: refused
+  const seen = [];
+  extraFetch = async (url, init) => {
+    if (String(url).startsWith('https://spotify.link/')) {
+      seen.push([url, init && init.redirect]);
+      if (url.endsWith('/good')) return new Response(null, { status: 302, headers: { Location: 'https://open.spotify.com/artist/' + ID + '?si=1' } });
+      if (url.endsWith('/evil')) return new Response(null, { status: 302, headers: { Location: 'https://evil.example/artist/' + ID } });
+      throw new Error('down');
+    }
+    return null;
+  };
+  try {
+    let r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: 'https://spotify.link/good' } } });
+    assert.equal(r.status, 200); assert.equal(r.data.profile.links.spotify, 'https://open.spotify.com/artist/' + ID);
+    assert.deepEqual(seen[0], ['https://spotify.link/good', 'manual']);
+    for (const x of ['evil', 'down']) { r = await call(env, 'PUT', '/api/artist', { cookie: a.cookie, body: { links: { spotify: 'https://spotify.link/' + x } } }); assert.equal(r.status, 400, x); }
+  } finally { extraFetch = null; }
+  // the onboarding's line: « tracked every week » only with the robot's key
+  assert.deepEqual((await me(env, a)).stats, { spotifyTracking: false, videosWeek: 0 });
+  const on = makeEnv({ APIFY_TOKEN: 'apify_api_test_0123456789' }), b = await login(on, 'splink2@example.com', 'en');
+  assert.deepEqual((await me(on, b)).stats, { spotifyTracking: true, videosWeek: 0 });
+  const anon = await call(env, 'GET', '/api/me'); assert.deepEqual(anon.data.stats, { spotifyTracking: false });
+});
+
+test('camera counters 3/12 (App, P3): take_cam_open, take_cam_denied, take_cam_none, take_import are counted; an unknown name is not', async () => {
+  const env = makeEnv({});
+  for (const n of ['take_cam_open', 'take_cam_denied', 'take_cam_none', 'take_import', 'take_cam_unknown']) {
+    const r = await call(env, 'POST', '/api/event', { body: { name: n, vid: 'v_cam_' + n } });
+    assert.ok(n === 'take_cam_unknown' ? r.status === 400 : (r.status === 200 || r.status === 204), n + ' ' + r.status);
+  }
+  const names = env.DB.raw.prepare("SELECT name FROM daily_counts WHERE name LIKE 'ev_cam%' OR name LIKE 'ev_take%' OR name LIKE 'cam%' OR name LIKE 'take%'").all().map((x) => x.name);
+  for (const n of ['take_cam_open', 'take_cam_denied', 'take_cam_none', 'take_import']) assert.ok(names.some((x) => x.endsWith(n)), n + ' in ' + names);
+  assert.ok(!names.some((x) => x.includes('take_cam_unknown')));
+});
+
+test('écran de montage 3/12: edit_fullscreen and cut_take_pick accepted, counted per day, on the dashboard v2 (not filtrable)', async () => {
+  const env = makeEnv(ADMIN_ENV), token = await accessToken();
+  for (const name of ['edit_fullscreen', 'edit_fullscreen', 'cut_take_pick']) {
+    const r = await call(env, 'POST', '/api/event', { body: { name, av: 'v6' } }); assert.equal(r.status, 200, name);
+  }
+  assert.equal((await call(env, 'POST', '/api/event', { body: { name: 'edit_fullscreen_x' } })).status, 400);
+  let r = await adminCall(env, 'GET', '/api/admin/v2', { token });
+  const L = r.data.days[r.data.days.length - 1];
+  assert.equal(L.full, 2); assert.equal(L.takePick, 1);
+  r = await adminCall(env, 'GET', '/api/admin/v2?device=ios', { token });
+  assert.equal(r.data.days[r.data.days.length - 1].full, null);
+});
+
+test('essai Creator Plus 4/12: 7 free days of Creator Plus monthly, same rules as Pro (one trial per person, either plan), its own e-mails and cancel page', async () => {
+  const calls = []; extraFetch = paddleFake(calls, { amount: '1499', currency: 'USD' });
+  try {
+    // without its price: nothing changes (plans: ['pro'])
+    assert.deepEqual((await call(makeEnv(), 'GET', '/api/config')).data.trial, { days: 7, plans: ['pro'], offers: ['pro:month', 'pro:year'] });
+    const env = makeEnv({ ...TM_ENV, PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_cr_m_trial', PADDLE_PRICE_CREATOR_YEAR_TRIAL: 'pri_cr_y_trial' });
+    let r = await call(env, 'GET', '/api/config');
+    assert.deepEqual(r.data.trial, { days: 7, plans: ['pro', 'creator'], offers: ['pro:month', 'pro:year', 'creator:month', 'creator:year'] });
+    assert.deepEqual(r.data.paddle.prices.creatorTrial, { month: 'pri_cr_m_trial', year: 'pri_cr_y_trial' });
+    // only Creator's trial set: the trial is still offered
+    assert.deepEqual((await call(makeEnv({ PADDLE_PRICE_PRO_MONTH_TRIAL: '', PADDLE_PRICE_PRO_YEAR_TRIAL: '', PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_cr_m_trial' }), 'GET', '/api/config')).data.trial, { days: 7, plans: ['creator'], offers: ['creator:month'] });
+    const a = await login(env, 'crtrial@example.com', 'fr'), from = outbound.length;
+    let d = await me(env, a);
+    assert.equal(d.entitlements.trialEligible, true); assert.deepEqual(d.entitlements.trialPlans, ['pro', 'creator']);
+    const end = new Date(Date.now() + 7 * 864e5).toISOString();
+    const ts = trialSub(a.user.id, { items: [{ status: 'trialing', quantity: 1, price: { id: 'pri_cr_m_trial', product_id: 'pro_creator', billing_cycle: { interval: 'month', frequency: 1 } },
+      trial_dates: { starts_at: new Date().toISOString(), ends_at: end } }] });
+    r = await webhook(env, subEvent('subscription.created', ts)); await tick();
+    assert.equal(r.data.trial, 'started');
+    d = await me(env, a);
+    assert.equal(d.entitlements.plan, 'creator'); assert.ok(d.entitlements.features.includes('packs')); assert.equal(d.subscription.status, 'trialing');
+    assert.equal(d.subscription.plan, 'creator'); assert.equal(d.subscription.interval, 'month'); assert.equal(d.entitlements.trialEligible, false);
+    const m = mailsTo(a.user.email, from);
+    assert.equal(m.length, 1); assert.equal(m[0].body.subject, 'Ton essai Stalak Creator Plus a commencé');
+    assert.match(m[0].body.text, /Pendant 7 jours, tu as tout Stalak Creator Plus/); assert.match(m[0].body.text, /Les packs : 5, 10 ou 30 vidéos/);
+    assert.match(m[0].body.text, /Rien ne sera prélevé, et tu gardes Creator Plus jusqu’au/); assert.match(m[0].body.text, /14,99/);
+    // the cancel page says Creator Plus
+    const link = m[0].body.text.match(/https:\/\/stalak\.app\/api\/trial\/cancel\?[^\s)]+/)[0].replace('https://stalak.app', '');
+    const page = (await call(env, 'GET', link)).data;
+    assert.match(page, /Annuler ton essai Stalak Creator Plus/); assert.match(page, /Tu gardes Stalak Creator Plus jusqu’au/);
+    // one trial per person: a Pro trial after it is refused and stopped at once by the server
+    const pro = trialSub(a.user.id);
+    r = await webhook(env, subEvent('subscription.created', pro));
+    assert.equal(r.data.trial, 'refused'); assert.ok(calls.some((c) => c[0] === 'cancel' && c[1] === pro.id));
+    // the reminder and the day-3 e-mail in Creator Plus words (previews)
+    const { trialMailPreview } = await import('../../functions/_lib/trialmail.js');
+    assert.match((await trialMailPreview(env, 'reminder-creator', 'en')).subject, /Your Stalak Creator Plus trial ends on/);
+    assert.match((await trialMailPreview(env, 'midtrial-creator', 'fr')).text, /Tu as Stalak Creator Plus depuis 2 jours/);
+    assert.match((await trialMailPreview(env, 'welcome', 'en')).text, /For 7 days, you have all of Stalak Pro/);
+  } finally { extraFetch = null; }
+});
+
+test('exports qui plantent 3/12: details kept for crashes AND videos made, per device (closed lists, res and takes), crash rate in the dashboard v2', async () => {
+  const env = makeEnv(ADMIN_ENV), db = env.DB.raw, token = await accessToken();
+  const IOS = { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' }, AND = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14)' };
+  const x = { st: 'frames', path: 'wc', dur: 'dlong', took: 't10', mem: 'unk', fmt: '916', kind: 'one', res: 'r4k', takes: 'k4p' };
+  for (let i = 0; i < 3; i++) assert.equal((await call(env, 'POST', '/api/event', { headers: IOS, body: { name: 'export_fail', cat: 'crash', x } })).status, 200);
+  await call(env, 'POST', '/api/event', { headers: IOS, body: { name: 'export_fail', cat: 'cancel', x } });               // stopped by the person: not a crash
+  for (let i = 0; i < 9; i++) await call(env, 'POST', '/api/event', { headers: IOS, body: { name: 'export_ok', cat: 'reel', x: { ...x, st: undefined, res: 'r1080', takes: 'k2' } } });
+  await call(env, 'POST', '/api/event', { headers: AND, body: { name: 'export_ok', x: { res: 'r8k', takes: '<b>', mem: 'm2', dur: 'd15' } } });   // unknown values: not kept
+  const n = (name) => (db.prepare('SELECT COALESCE(SUM(n), 0) AS n FROM daily_counts WHERE name = ?').get(name) || {}).n;
+  assert.equal(n('ev_xk_ios_all'), 3); assert.equal(n('ev_xk_ios_res_r4k'), 3); assert.equal(n('ev_xk_ios_takes_k4p'), 3); assert.equal(n('ev_xk_ios_st_frames'), 0);
+  assert.equal(n('ev_xo_ios_all'), 9); assert.equal(n('ev_xo_ios_res_r1080'), 9); assert.equal(n('ev_xo_android_all'), 1); assert.equal(n('ev_xo_android_mem_m2'), 1);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM daily_counts WHERE name LIKE '%r8k%' OR name LIKE '%<b>%'").get().n, 0);
+  assert.equal(n('ev_xf_res_r4k'), 4, 'the old per-detail counters of the failed ones get res too');
+  let r = await adminCall(env, 'GET', '/api/admin/v2', { token });
+  assert.deepEqual(r.data.crash.dev, { ios: { k: 3, o: 9 }, android: { k: 0, o: 1 } });
+  assert.deepEqual(r.data.crash.dims.res, { r4k: { k: 3, o: 0 }, r1080: { k: 0, o: 9 } });
+  assert.deepEqual(r.data.crash.dims.dur, { dlong: { k: 3, o: 9 }, d15: { k: 0, o: 1 } });
+  r = await adminCall(env, 'GET', '/api/admin/v2?device=android', { token });
+  assert.deepEqual(r.data.crash.dev, { android: { k: 0, o: 1 } });
+});
+
+test('accueil 3/12: /api/me stats.videosWeek = the videos exported by the account over the last 7 days (today + 6 days before)', async () => {
+  const env = makeEnv(), db = env.DB.raw, a = await login(env, 'week-a@example.com', 'en'), b = await login(env, 'week-b@example.com', 'en');
+  const day = (k) => new Date(Date.now() - k * 864e5).toISOString().slice(0, 10);
+  const add = (uid, k, name, n) => db.prepare('INSERT INTO user_day_counts (user_id, day, name, n, first_at, last_at) VALUES (?, ?, ?, ?, 0, 0)').run(uid, day(k), name, n);
+  add(a.user.id, 0, 'export_ok', 2); add(a.user.id, 6, 'export_ok', 3); add(a.user.id, 7, 'export_ok', 50);   // 7 days ago: outside
+  add(a.user.id, 1, 'export_nowm', 9); add(a.user.id, 1, 'open', 4); add(b.user.id, 0, 'export_ok', 5);       // other counters, other account
+  assert.equal((await me(env, a)).stats.videosWeek, 5);
+  // a video finished now (signed in) counts at once
+  const r = await call(env, 'POST', '/api/event', { cookie: a.cookie, body: { name: 'export_ok' } }); assert.equal(r.status, 200);
+  assert.equal((await me(env, a)).stats.videosWeek, 6);
+  assert.equal((await call(env, 'GET', '/api/me')).data.stats.videosWeek, undefined);   // signed out: not given
+});
+
+test('essai Creator Plus annuel 4/12: 7 free days of Creator Plus yearly, same rules (one trial per person, any plan), its e-mail in yearly words', async () => {
+  const calls = []; extraFetch = paddleFake(calls, { amount: '9999', currency: 'USD' });
+  try {
+    // only the yearly trial price set: the trial is offered for Creator Plus
+    let r = await call(makeEnv({ PADDLE_PRICE_PRO_MONTH_TRIAL: '', PADDLE_PRICE_PRO_YEAR_TRIAL: '', PADDLE_PRICE_CREATOR_YEAR_TRIAL: 'pri_cr_y_trial' }), 'GET', '/api/config');
+    assert.deepEqual(r.data.trial, { days: 7, plans: ['creator'], offers: ['creator:year'] }); assert.deepEqual(r.data.paddle.prices.creatorTrial, { month: null, year: 'pri_cr_y_trial' });
+    const env = makeEnv({ ...TM_ENV, PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_cr_m_trial', PADDLE_PRICE_CREATOR_YEAR_TRIAL: 'pri_cr_y_trial' });
+    const a = await login(env, 'cryear@example.com', 'en'), from = outbound.length;
+    const end = new Date(Date.now() + 7 * 864e5).toISOString();
+    const ts = trialSub(a.user.id, { items: [{ status: 'trialing', quantity: 1, price: { id: 'pri_cr_y_trial', product_id: 'pro_creator', billing_cycle: { interval: 'year', frequency: 1 } },
+      trial_dates: { starts_at: new Date().toISOString(), ends_at: end } }] });
+    r = await webhook(env, subEvent('subscription.created', ts)); await tick();
+    assert.equal(r.data.trial, 'started');
+    const d = await me(env, a);
+    assert.equal(d.entitlements.plan, 'creator'); assert.equal(d.subscription.status, 'trialing'); assert.equal(d.subscription.interval, 'year'); assert.equal(d.entitlements.trialEligible, false);
+    const m = mailsTo(a.user.email, from);
+    assert.equal(m.length, 1); assert.equal(m[0].body.subject, 'Your Stalak Creator Plus trial is on');
+    assert.match(m[0].body.text, /then \$99\.99 a year until you cancel/); assert.match(m[0].body.text, /For 7 days, you have all of Stalak Creator Plus/);
+    // one trial per person, any plan: a monthly Creator trial or a Pro trial after it is refused and stopped
+    for (const s of [trialSub(a.user.id), trialSub(a.user.id, { items: [{ status: 'trialing', quantity: 1, price: { id: 'pri_cr_m_trial', product_id: 'pro_creator', billing_cycle: { interval: 'month', frequency: 1 } } }] })]) {
+      r = await webhook(env, subEvent('subscription.created', s));
+      assert.equal(r.data.trial, 'refused'); assert.ok(calls.some((c) => c[0] === 'cancel' && c[1] === s.id));
+    }
+    const { trialMailPreview } = await import('../../functions/_lib/trialmail.js');
+    assert.match((await trialMailPreview(env, 'welcome-creator-year', 'fr')).text, /puis \$99\.99 par an jusqu’à ce que tu arrêtes/);
+  } finally { extraFetch = null; }
+});
+
+test('incident D1 4/12: an opening of the dashboard v2 reads few rows (each closed day summed up once, then kept); same figures; no loop', async () => {
+  const env = makeEnv(ADMIN_ENV), db = env.DB.raw, token = await accessToken(), DAYMS = 864e5, now = Date.now();
+  // 40 days × 150 visits (6 000), with steps and videos: like the real base on 4/12 (3 203 visits), a bit more
+  const dayOf = (k) => new Date(now - k * DAYMS).toISOString().slice(0, 10);
+  const iv = db.prepare('INSERT INTO visits (day, vid, first_at, last_at, lang, country, device, source, came_back, av) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  const is = db.prepare('INSERT INTO step_visits (day, vid, step) VALUES (?, ?, ?)');
+  const ic = db.prepare("INSERT INTO video_counts (day, vid, name, n) VALUES (?, ?, 'export_ok', 1)");
+  for (let k = 0; k < 40; k++) for (let i = 0; i < 150; i++) {
+    const d = dayOf(k), vid = `v_cost_${k}_${i}`, t = Date.parse(d + 'T00:00:00Z') + i * 400e3;
+    iv.run(d, vid, t, t + 60e3, i % 3 ? 'en' : 'fr', ['US', 'FR', 'GB'][i % 3], ['ios', 'android', 'desktop'][i % 3], i % 4 ? null : 'tiktok', i % 5 === 0 ? 1 : 0, null);
+    if (i % 2) { is.run(d, vid, 'step_take1'); if (i % 4 === 1) { is.run(d, vid, 'step_export_ok'); ic.run(d, vid); } }
+  }
+  // what D1 counts as « rows read », estimated: the rows of each day (or range of days) a query touches, per table
+  const TABLES = ['visits', 'step_visits', 'video_counts', 'daily_counts', 'wow_times', 'dash_days', 'users', 'subscriptions', 'payments'];
+  let read = 0, perDayQueries = 0, wideQueries = 0;
+  const real = env.DB.prepare.bind(env.DB);
+  env.DB.prepare = (sql) => {
+    const st = real(sql), bind = st.bind.bind(st);
+    st.bind = (...b) => {
+      const tables = TABLES.filter((x) => new RegExp('\\b(FROM|JOIN)\\s+' + x + '\\b').test(sql));
+      for (const x of tables) {
+        if (['users', 'subscriptions', 'payments'].includes(x)) { read += db.prepare(`SELECT COUNT(*) AS n FROM ${x}`).get().n; continue; }
+        if (/\.?day = \?1/.test(sql)) { read += db.prepare(`SELECT COUNT(*) AS n FROM ${x} WHERE day = ?`).get(b[0]).n; if (x !== 'dash_days') perDayQueries++; }
+        else if (/day >= \?1/.test(sql)) { read += db.prepare(`SELECT COUNT(*) AS n FROM ${x} WHERE day >= ?`).get(b[0]).n; if (x !== 'dash_days') wideQueries++; }
+      }
+      return bind(...b);
+    };
+    return st;
+  };
+  const open = async (q = '') => { read = 0; perDayQueries = 0; wideQueries = 0; const r = await adminCall(env, 'GET', '/api/admin/v2' + q, { token }); assert.equal(r.status, 200); return { r: r.data, read, perDayQueries, wideQueries }; };
+  const visits = db.prepare('SELECT COUNT(*) AS n FROM visits').get().n;
+  // 1st opening: each day summed up once from its own rows (never the whole table again and again)
+  const a = await open();
+  assert.equal(a.wideQueries, 0, 'no query over all the days of visits / steps / videos');
+  assert.ok(a.read < visits * 8, `1st opening: ${a.read} rows read for ${visits} visits`);
+  // the next openings, other periods and filters: the kept summaries + today's rows only
+  let most = 0;
+  for (const q of ['?from=' + dayOf(29), '?device=ios&country=US', '?source=tiktok&lang=fr', '?from=' + dayOf(6) + '&tz=ny']) {
+    const b = await open(q); most = Math.max(most, b.read);
+    assert.equal(b.wideQueries, 0);
+    assert.ok(b.read < 1500, `opening ${q}: ${b.read} rows read (was about ${visits * 15} before 4/12)`);
+  }
+  console.log(`       lignes lues : 1re ouverture ${a.read}, suivantes ${most} au plus (avant le 4/12 : ≈ ${visits * 15}) pour ${visits} visites`);
+  // the same figures as when everything is made again from the rows
+  const kept = (await open('?device=android')).r;
+  db.prepare('DELETE FROM dash_days').run();
+  const fresh = (await open('?device=android')).r;
+  delete kept.now; delete fresh.now;
+  assert.deepEqual(kept, fresh);
+  const L = fresh.days[fresh.days.length - 2];
+  assert.equal(L.vis, 50); assert.equal(L.ed, db.prepare("SELECT COUNT(*) AS n FROM step_visits s JOIN visits v USING (day, vid) WHERE s.day = ? AND s.step = 'step_take1' AND v.device = 'android'").get(L.d).n);
+  // a closed day is kept for good; today is made again after a minute
+  const keptDays = db.prepare('SELECT COUNT(*) AS n FROM dash_days').get().n;
+  assert.equal(keptDays, fresh.days.length);   // one summary per day since the first day (31/10)
+  // the page: no timer that asks the server by itself (v2), the old page's 10 s timer slows down in a hidden tab
+  const { ADMIN_V2_HTML } = await import('../../functions/_lib/admin-v2-page.js');
+  assert.ok(!/setInterval/.test(ADMIN_V2_HTML), 'the v2 page never asks again by itself');
+  const { ADMIN_HTML } = await import('../../functions/_lib/admin-page.js');
+  assert.match(ADMIN_HTML, /if \(!document\.hidden \|\| S\.liveN % 6 === 0\) live\(\)/);
+});
+
+test('versements 5/12: month by month what customers paid and what comes back (Paddle payout_totals), Paddle payouts read in its report, the next one estimated, the threshold; only totals', async () => {
+  const env = makeEnv({ ...ADMIN_ENV, PADDLE_ENV: 'production', PADDLE_API_KEY: 'pdl_test_key' }), db = env.DB.raw, token = await accessToken();
+  const NOW = Date.now(), d = new Date(NOW), M = (k) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + k, 5, 12);
+  const u = await login(env, 'payout-u@example.com', 'en');
+  const txn = (id, at, total, tax, earnings, pt, cur = 'USD') => subEvent('transaction.completed', { id, status: 'completed', customer_id: 'ctm_po', origin: 'web',
+    billed_at: new Date(at).toISOString(), currency_code: cur, custom_data: { user_id: u.user.id }, items: [{ price: { id: 'pri_pro_m' } }],
+    details: { totals: { total: String(total), grand_total: String(total), tax: String(tax), earnings: String(earnings), currency_code: cur }, ...(pt ? { payout_totals: { earnings: String(pt), currency_code: 'USD' } } : {}) } });
+  // two months ago: 3 × 50 $ (net 40 each, 120 $ ≥ 100 $: paid out on the 1st); last month: 30 $ net (below 100 $, carried); this month: 25 € paid, 24 $ net
+  for (const [id, at] of [['txn_po1', M(-2)], ['txn_po2', M(-2) + 1e6], ['txn_po3', M(-2) + 2e6]]) assert.equal((await webhook(env, txn(id, at, 5000, 800, 4000, 4000))).status, 200);
+  await webhook(env, txn('txn_po4', M(-1), 3500, 0, 3000, null));                         // no payout_totals yet: read in Paddle later
+  await webhook(env, txn('txn_po5', NOW - 3600e3, 2500, 400, 1900, 2400, 'EUR'));
+  assert.equal(db.prepare("SELECT payout_earnings FROM payments WHERE id = 'txn_po1'").get().payout_earnings, 4000);
+  // Paddle: the missing payout_totals, the report (pending, then ready), its CSV (with customers' e-mails: never kept)
+  const created = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1, 6)).toISOString();
+  const pEnd = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString();
+  const csv = 'remittance_reference,payout_created_at,payout_period_starts_at,payout_period_ends_at,payout_currency_code,balance_currency_code,balance_movement_in_balance_currency,customer_email,transaction_id\n'
+    + ['txn_po1', 'txn_po2', 'txn_po3'].map((t) => `RA-1001,${created},2026-10-01T00:00:00Z,${pEnd},USD,USD,40.00,"fan, the ""best""@example.com",${t}`).join('\n')
+    + `\n,,,,,USD,30.00,someone@example.com,txn_po4\n`;
+  let reportStatus = 'pending'; const calls = [];
+  extraFetch = async (url, init = {}) => {
+    const m = init.method || 'GET'; calls.push(m + ' ' + url.replace(/^https:\/\/[^/]+/, ''));
+    if (/\/transactions\?/.test(url)) return Response.json({ data: [{ id: 'txn_po4', details: { payout_totals: { earnings: '2900', currency_code: 'USD' } } }] });
+    if (/\/reports$/.test(url) && m === 'POST') { assert.match(init.body, /payout_reconciliation/); return Response.json({ data: { id: 'rep_01test', status: 'pending' } }, { status: 201 }); }
+    if (/\/reports\/rep_01test$/.test(url)) return Response.json({ data: { id: 'rep_01test', status: reportStatus } });
+    if (/\/reports\/rep_01test\/download-url$/.test(url)) return Response.json({ data: { url: 'https://paddle-reports.example/rep.csv' } });
+    if (url === 'https://paddle-reports.example/rep.csv') return new Response(csv);
+    return null;
+  };
+  try {
+    let r = await adminCall(env, 'POST', '/api/admin/payouts/sync', { token });
+    assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.sync.filled, 1); assert.equal(r.data.sync.report.status, 'pending');
+    r = await adminCall(env, 'POST', '/api/admin/payouts/sync', { token });
+    assert.equal(r.data.sync.report.status, 'pending');
+    reportStatus = 'ready';
+    r = await adminCall(env, 'POST', '/api/admin/payouts/sync', { token });
+    assert.equal(r.data.sync.report.status, 'done'); assert.equal(r.data.sync.report.payouts, 1);
+    const P = db.prepare('SELECT * FROM payouts').all();
+    assert.equal(P.length, 1); assert.equal(P[0].ref, 'RA-1001'); assert.equal(P[0].amount, 12000); assert.equal(P[0].movements, 3);
+    assert.ok(!JSON.stringify(db.prepare('SELECT * FROM payouts').all()).includes('@'));
+    // the card
+    r = await adminCall(env, 'GET', '/api/admin/payouts', { token });
+    const V = r.data, mon = (k) => V.months.find((x) => x.month === new Date(M(k)).toISOString().slice(0, 7));
+    assert.equal(V.balanceCurrency, 'USD'); assert.equal(V.threshold, 100);
+    assert.deepEqual(mon(-2).paid, { USD: 150 }); assert.deepEqual(mon(-2).tax, { USD: 24 }); assert.equal(mon(-2).net, 120);
+    assert.equal(mon(-2).payout.ref, 'RA-1001'); assert.equal(mon(-2).payout.amount, 120); assert.equal(mon(-2).payout.estimated, false);
+    assert.equal(mon(-1).net, 29); assert.equal(mon(-1).payout.status, 'carried'); assert.equal(mon(-1).payout.below, true);
+    assert.deepEqual(mon(0).paid, { EUR: 25 }); assert.equal(mon(0).net, 24);
+    assert.equal(mon(0).payout.status, 'running'); assert.equal(mon(0).payout.amount, 53); assert.equal(mon(0).payout.below, true);
+    assert.equal(V.next.amount, 53); assert.equal(V.next.below, true); assert.equal(V.next.estimated, true);
+    assert.equal(new Date(V.next.created).getUTCDate(), 1); assert.equal(new Date(V.next.sentBy).getUTCDate(), 15);
+    assert.ok(!JSON.stringify(V).includes('@'), 'no customer data in the card');
+    // a refund of a this-month payment takes its payout earnings back
+    db.prepare("INSERT INTO refunds (id, transaction_id, action, status, currency, total, last_event_at, created_at, env, payout_earnings, payout_currency) VALUES ('adj_po1', 'txn_po5', 'refund', 'approved', 'EUR', 2500, ?, ?, 'production', 2400, 'USD')").run(NOW, NOW);
+    r = await adminCall(env, 'GET', '/api/admin/payouts', { token });
+    assert.equal(r.data.months.find((x) => x.month === new Date(M(0)).toISOString().slice(0, 7)).net, 0);
+    // Paddle says no (the key may not read reports): said in the card, nothing breaks
+    extraFetch = async () => Response.json({ error: { code: 'forbidden' } }, { status: 403 });
+    db.prepare("UPDATE paddle_reports SET done_at = 0 WHERE id LIKE 'rep_%'").run();
+    r = await adminCall(env, 'POST', '/api/admin/payouts/sync', { token });
+    assert.equal(r.status, 200); assert.equal(r.data.sync.error, 'forbidden'); assert.equal(r.data.view.sync.error, 'forbidden');
+    assert.equal((await adminCall(env, 'POST', '/api/admin/payouts/sync')).status, 403);
+  } finally { extraFetch = null; }
+  const { csvRows } = await import('../../functions/_lib/payouts.js');
+  assert.deepEqual(csvRows('a,b\n"x, ""y""",2\r\n'), [['a', 'b'], ['x, "y"', '2']]);
 });
 
 // ---- runner --------------------------------------------------------------------------

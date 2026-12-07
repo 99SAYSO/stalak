@@ -45,7 +45,7 @@
 (function () {
   'use strict';
   var FREE = { plan: 'free', features: ['unlimited'], limits: {}, outro: false, cloudSave: false, clipMode: false, autoLyrics: false, packs: false };
-  var state = { user: null, session: null, entitlements: FREE, subscription: null };
+  var state = { user: null, session: null, entitlements: FREE, subscription: null, badges: { starter: [], owned: [], keep: false, pending: [] }, stats: { spotifyTracking: false } };
   // a server from before the 30/10 offer sends no features list: its Pro had everything
   var OLD_PRO = ['nowm', 'clip', 'fx', 'text', 'filters', 'lyrics', 'pack5', 'pack10', 'pack30', 'packs', 'cloud', 'human', 'nologo', 'unlimited'];
   function has(feature) {
@@ -90,7 +90,11 @@
 
   function setState(next) {
     var before = JSON.stringify(state);
-    state = { user: next.user || null, session: next.session || null, entitlements: next.entitlements || FREE, subscription: next.subscription || null };
+    state = { user: next.user || null, session: next.session || null, entitlements: next.entitlements || FREE, subscription: next.subscription || null,
+      // 2/12 (Comptes): the badge collection, { starter: [ids], owned: [ids], keep: bool }; signed out: nothing
+      badges: next.badges || { starter: [], owned: [], keep: false, pending: [] },
+      // 3/12 (Comptes): { spotifyTracking }: the weekly Spotify figures really run (the robot's key is set)
+      stats: next.stats || (state && state.stats) || { spotifyTracking: false } };
     if (JSON.stringify(state) !== before) {
       listeners.slice().forEach(function (cb) { try { cb(state); } catch (e) { console.error(e); } });
     }
@@ -98,8 +102,83 @@
   }
 
   function me() {
-    return api('GET', 'me').then(setState).then(function (st) { sendSource(st); return st; });
+    return api('GET', 'me').then(function (d) { whyAsk = d && d.cancelAsk || null; return setState(d); })
+      .then(function (st) { sendSource(st); whyMaybe(); return st; });
   }
+
+  // ---- 2/12 (Comptes, functions/_lib/trialmail.js): « Pourquoi tu arrêtes ? » ----
+  // After a cancel not answered yet, /api/me gives cancelAsk. The card shows only when the person comes back to Stalak from
+  // « Gérer mon abonnement » (Paddle's page) within 2 hours: the cancel started from Stalak. Otherwise the server sends one
+  // short e-mail instead. One question, optional: closing it (×) counts as « skipped » and it is never asked again.
+  var whyAsk = null, whyShown = false, WHY_FLAG = 'stalak:portal';
+  var WHY_T = {
+    en: { title: 'Why are you stopping?', lead: 'One question, optional. Counted without your name or email.', more: 'Tell me more (optional)', send: 'Send', close: 'Close',
+      thanks: 'Thanks, got it. It really helps.', err: 'That didn’t work. Try again.',
+      r: { too_expensive: 'Too expensive', just_trying: 'I just wanted to try it / I don’t need it right now', phone_issue: 'It doesn’t work well on my phone',
+        missing_feature: 'Something is missing', found_other: 'I found something else', other: 'Other' } },
+    fr: { title: 'Pourquoi tu arrêtes ?', lead: 'Une seule question, facultative. Comptée sans ton nom ni ton e-mail.', more: 'Dis-m’en plus (facultatif)', send: 'Envoyer', close: 'Fermer',
+      thanks: 'Merci, c’est noté. Ça m’aide vraiment.', err: 'Ça n’a pas marché. Réessaie.',
+      r: { too_expensive: 'Trop cher', just_trying: 'Je voulais juste essayer / pas besoin maintenant', phone_issue: 'Ça ne marche pas bien sur mon téléphone',
+        missing_feature: 'Il manque quelque chose', found_other: 'J’ai trouvé autre chose', other: 'Autre' } }
+  };
+  function fromPortal() {
+    try { var t = Number(sessionStorage.getItem(WHY_FLAG) || 0); return t > 0 && Date.now() - t < 2 * 3600e3; } catch (e) { return false; }
+  }
+  function whyMaybe() {
+    if (!whyAsk || whyShown || !fromPortal() || !document.body) return;
+    whyShown = true;
+    try { sessionStorage.removeItem(WHY_FLAG); } catch (e) {}
+    whyCard(whyAsk);
+  }
+  function whyCard(ask) {
+    var T = WHY_T[lang()], chosen = null, d = document;
+    var ink = '#0a0d14', sky = '#1f6fd6', ice = '#eef7ff';
+    function el(tag, css, text) { var e = d.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; }
+    var box = el('div', 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));pointer-events:none');
+    var card = el('section', 'pointer-events:auto;position:relative;width:100%;max-width:440px;max-height:85vh;overflow:auto;box-sizing:border-box;background:#fff;color:' + ink + ';border:3px solid ' + ink + ';border-radius:20px;box-shadow:0 5px 0 ' + ink + ';padding:18px 18px 16px;font:16px/1.45 Rubik,system-ui,sans-serif');
+    card.setAttribute('role', 'dialog'); card.setAttribute('aria-labelledby', 'stalakWhyT');
+    var h = el('h2', 'margin:0 40px 4px 0;font:900 22px/1.15 "Lilita One",Rubik,system-ui,sans-serif', T.title); h.id = 'stalakWhyT';
+    var x = el('button', 'position:absolute;top:10px;right:10px;width:40px;height:40px;border:3px solid ' + ink + ';border-radius:50%;background:#fff;color:' + ink + ';font:700 20px/1 system-ui;cursor:pointer', '×');
+    x.type = 'button'; x.setAttribute('aria-label', T.close);
+    var lead = el('p', 'margin:0 0 12px;font-size:14px;color:#3f5170', T.lead), list = el('div', ''), more = el('div', 'display:none;margin:4px 0 0');
+    var lab = el('label', 'display:block;font-size:14px;font-weight:600;margin:0 0 4px', T.more), ta = el('textarea', 'width:100%;height:64px;min-height:0;max-height:none;resize:none;box-sizing:border-box;font:inherit;border:3px solid ' + ink + ';border-radius:12px;padding:8px 10px');
+    ta.rows = 2; ta.maxLength = ask.textMax || 120; ta.id = 'stalakWhyX'; lab.htmlFor = 'stalakWhyX'; more.append(lab, ta);
+    var send = el('button', 'display:block;width:100%;margin:10px 0 0;min-height:48px;font:800 17px/1 Rubik,system-ui;background:' + sky + ';color:#fff;border:3px solid ' + ink + ';border-radius:14px;box-shadow:0 4px 0 ' + ink + ';cursor:pointer;opacity:.5', T.send);
+    send.type = 'button'; send.disabled = true;
+    var msg = el('p', 'margin:8px 0 0;font-weight:700;min-height:1.2em'); msg.setAttribute('role', 'status');
+    var btns = [];
+    (ask.reasons || []).forEach(function (k) {
+      if (!T.r[k]) return;
+      var b = el('button', 'display:block;width:100%;text-align:left;margin:0 0 8px;min-height:46px;padding:10px 14px;font:700 15px/1.3 Rubik,system-ui;border:3px solid ' + ink + ';border-radius:14px;background:' + ice + ';color:' + ink + ';cursor:pointer', T.r[k]);
+      b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      b.onclick = function () {
+        chosen = k;
+        btns.forEach(function (o) { var on = o === b; o.setAttribute('aria-pressed', on ? 'true' : 'false'); o.style.background = on ? sky : ice; o.style.color = on ? '#fff' : ink; });
+        more.style.display = (ask.textFor || []).indexOf(k) >= 0 ? 'block' : 'none';
+        send.disabled = false; send.style.opacity = '1';
+      };
+      btns.push(b); list.append(b);
+    });
+    function done() { setTimeout(function () { box.remove(); }, 2200); }
+    send.onclick = function () {
+      if (!chosen) return;
+      send.disabled = true;
+      api('POST', 'account/cancel-why', { r: chosen, x: more.style.display === 'none' ? '' : ta.value })
+        .then(function () { whyAsk = null; card.replaceChildren(h, el('p', 'margin:6px 0 0;font-weight:700', T.thanks)); done(); })
+        .catch(function () { msg.textContent = T.err; send.disabled = false; });
+    };
+    x.onclick = function () { whyAsk = null; box.remove(); api('POST', 'account/cancel-why', { r: 'skip' }).catch(function () {}); };
+    card.append(x, h, lead, list, more, send, msg); box.append(card); d.body.append(box);
+    try { btns[0] && btns[0].focus({ preventScroll: true }); } catch (e) {}
+  }
+  // back from Paddle's page (another tab, or the same one): ask the server again; Paddle's message can take a few seconds
+  var whyChecks = 0;
+  function whyRecheck() {
+    if (whyShown || !fromPortal() || document.visibilityState === 'hidden' || ++whyChecks > 3) return;
+    me().catch(function () {});
+    setTimeout(function () { if (!whyShown) me().catch(function () {}); }, 6000);
+  }
+  try { document.addEventListener('visibilitychange', whyRecheck); window.addEventListener('pageshow', whyRecheck); } catch (e) {}
   // a new account (made less than an hour ago): where this browser first came from (src/app.js FIRST_SRC), sent once
   var sourceSent = false;
   function sendSource(st) {
@@ -200,15 +279,18 @@
   var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   // report of 7/11, n°2: the source of this visit (the page's VISIT_SRC, for this tab only) goes with each step, for the
   // anonymous funnel per source of the dashboard
+  // 3/12 (tableau de bord v2): the version of Stalak of this page (<meta name="stalak-version">, from the VERSION file)
+  var AV = (function () { try { var m = document.querySelector('meta[name="stalak-version"]'); return m && /^v[0-9]{1,3}$/.test(m.content) ? m.content : null; } catch (e) { return null; } })();
   var visitSrc = null;
   function setSource(v) { visitSrc = typeof v === 'string' && v.length <= 60 ? v : null; }
   function event(name, extra) {
     try {
       // 23/11: the same step in GA4, only after « Accepter » (consent.js); the anonymous counter below stays
       try { if (window.StalakConsent) window.StalakConsent.counter(String(name), extra); } catch (e) {}
-      var b = { name: String(name) }; if (IOS) b.ios = true; if (visitSrc) b.src = visitSrc;
+      var b = { name: String(name) }; if (IOS) b.ios = true; if (visitSrc) b.src = visitSrc; if (AV) b.av = AV;
       if (extra && typeof extra === 'object') { if (extra.cat) b.cat = String(extra.cat); if (extra.why) b.why = String(extra.why); if (extra.vid) b.vid = String(extra.vid); if (extra.stage) b.stage = String(extra.stage);
         if (typeof extra.wm === 'boolean') b.wm = extra.wm;
+        if (extra.ab === 'a' || extra.ab === 'b') b.ab = extra.ab;   // 2/12 (App): the version of the phone's home screen (A/B test), nothing else
         if (typeof extra.ms === 'number' && isFinite(extra.ms) && extra.ms >= 0) b.ms = Math.round(extra.ms);   // 26/11: step_preview, ms since the arrival   // 26/11: the finished video has the watermark or not (« Essais Pro »)
         // (7/11) the details of a failed export: short words only (the server keeps the ones of its closed lists)
         if (extra.x && typeof extra.x === 'object') { b.x = {}; for (var k in extra.x) if (typeof extra.x[k] === 'string' && extra.x[k].length <= 12 && /^[a-z0-9]+$/.test(k)) b.x[k] = extra.x[k]; } }
@@ -272,6 +354,9 @@
     if (opts.trial === true && !opts.kind) opts.kind = 'trial';   // the app's call (app/essai-pro): { trial: true }
     if (plan === 'month' || plan === 'year') { interval = plan; plan = 'pro'; }   // the older call
     if (opts.kind === 'offer1') { plan = 'pro'; interval = 'month'; }
+    // 3/12 (Partenaires): opts.partner = a partner's code (« COA ») or link (« ref:coa »): −35 % on the first month of Pro or
+    // Creator Plus, monthly, never with the free trial; the server prepares the payment (POST /api/partner/checkout)
+    if (opts.partner) { interval = 'month'; opts.kind = 'partner'; }
     if (plan === 'basic') plan = 'pro'; else if (plan === 'max') plan = 'creator';   // names of the earlier offer
     if (PLANS.indexOf(plan) < 0 || (interval !== 'month' && interval !== 'year')) {
       return Promise.reject(Object.assign(new Error('plan: pro or creator; interval: month or year'), { code: 'invalid_plan' }));
@@ -281,7 +366,10 @@
       if (!st.user) throw Object.assign(new Error('Sign in first.'), { code: 'not_logged_in', status: 401 });
       var p = cfg.paddle.prices[plan], priceId = p && typeof p === 'object' ? p[interval] : null;
       // 23/11: the free trial and the 1 € offer have their own Paddle prices (the server checks the right to them again)
-      if (opts.kind === 'trial') priceId = plan === 'pro' && cfg.paddle.prices.proTrial ? cfg.paddle.prices.proTrial[interval] : null;
+      if (opts.kind === 'partner') priceId = 'partner';
+      // 4/12: the free trial of Creator Plus too, monthly or yearly: config.paddle.prices.creatorTrial[interval]
+      else if (opts.kind === 'trial') priceId = plan === 'pro' && cfg.paddle.prices.proTrial ? cfg.paddle.prices.proTrial[interval]
+        : plan === 'creator' && cfg.paddle.prices.creatorTrial ? cfg.paddle.prices.creatorTrial[interval] || null : null;
       else if (opts.kind === 'offer1') priceId = cfg.paddle.prices.proOffer1 || null;
       buying = plan; buyingInfo = { plan: plan, interval: interval, kind: opts.kind || 'normal' };
       if (!priceId) throw Object.assign(new Error('Payments are not configured yet.'), { code: 'not_configured' });
@@ -295,16 +383,28 @@
         // 25/11 (test payant): where this browser came from the first time (« ref:ttads »…), else this visit's source: the payment
         // is counted for that link on the dashboard (anonymous total; nothing about the person)
         try { var fs = localStorage.getItem('stalak:src') || visitSrc; if (fs && fs !== 'direct' && fs.length <= 60) cd.src = fs; } catch (e) { if (visitSrc && visitSrc !== 'direct') cd.src = visitSrc; }
-        var settings = { displayMode: 'overlay', locale: lang(), allowLogout: false };   // the page's language, not the one at sign-up
+        // 3/12: no « add a discount » field in Paddle's window: partner codes are typed on Stalak (checked once per account)
+        var settings = { displayMode: 'overlay', locale: lang(), allowLogout: false, showAddDiscounts: false };   // the page's language, not the one at sign-up
         if (Array.isArray(opts.methods) && opts.methods.length) settings.allowedPaymentMethods = opts.methods.map(String);
+        if (opts.kind === 'partner') {
+          var pc = String(opts.partner), pb = /^ref:/.test(pc) ? { ref: pc.slice(4) } : { code: pc.toUpperCase() };
+          pb.plan = plan; if (cd.src) pb.src = cd.src; if (cd.mc === 1 || cd.mc === 0) pb.mc = cd.mc; if (cd.ttclid) pb.ttclid = cd.ttclid;
+          return api('POST', 'partner/checkout', pb).then(function (d) {
+            P.Checkout.open({ transactionId: d.transactionId, customer: { email: st.user.email }, settings: settings });
+            return waitFrame();
+          }, function (e) { checkoutOpen = false; throw e; });
+        }
         P.Checkout.open({
           items: [{ priceId: priceId, quantity: 1 }],
           customer: { email: st.user.email },
           customData: cd,
           settings: settings
         });
-        // audit of 6/11, point 20: the window can be blocked (an ad blocker) after paddle.js loaded: no « checkout.loaded »
-        // and no Paddle frame on the page after a while → a clear message instead of nothing
+        return waitFrame();
+      });
+      // audit of 6/11, point 20: the window can be blocked (an ad blocker) after paddle.js loaded: no « checkout.loaded »
+      // and no Paddle frame on the page after a while → a clear message instead of nothing
+      function waitFrame() {
         return new Promise(function (resolve, reject) {
           var t = setTimeout(function () {
             loadedWait = null;
@@ -313,7 +413,7 @@
           }, CHECKOUT_WAIT_MS);
           loadedWait = function (ok, err) { clearTimeout(t); loadedWait = null; if (ok) resolve(); else reject(err); };
         });
-      });
+      }
     });
   }
 
@@ -498,6 +598,15 @@
     removeAvatar: function () { return api('DELETE', 'me/avatar').then(me); },
     logout: function () { return api('POST', 'auth/logout').then(function () { return setState({}); }); },
     checkout: checkout, offerPrices: offerPrices, offerMoney: offerMoney,
+    // 3/12 (Partenaires): partner(code) → { found, ref, name, code, pct: 35, available } for a typed code; partner() alone: the
+    // partner of the link this browser came from (« ref:<ref> »), or { found: false }. Then checkout(plan, 'month', { partner: code
+    // or 'ref:<ref>' }). A refusal comes back as code 'code_not_allowed' (data.reason: already_used | has_subscription | already_paid).
+    partner: function (code) {
+      var q = null;
+      if (code) q = 'code=' + encodeURIComponent(String(code).trim().toUpperCase());
+      else { try { var s = localStorage.getItem('stalak:src') || visitSrc; if (s && /^ref:[a-z0-9_-]{2,24}$/.test(s)) q = 'ref=' + encodeURIComponent(s.slice(4)); } catch (e) {} }
+      return q ? api('GET', 'partner?' + q) : Promise.resolve({ found: false });
+    },
     // 23/11: the onboarding answers (mobile redesign, point 13) and the monthly listeners given each week in « Stats ».
     // artist() → { profile, listeners: [{week, platform, listeners}], week, listenersDue }; saveArtist({artistName, genres,
     // onPlatforms, links: {spotify, appleMusic, soundcloud, instagram}, listenersNow, postsOn, blockers, listenersGoal, goals})
@@ -506,7 +615,24 @@
     saveArtist: function (answers) { return api('PUT', 'artist', answers || {}); },
     saveListeners: function (n, week) { var b = { listeners: n }; if (week) b.week = week; return api('PUT', 'artist/listeners', b); },
     event: event, setSource: setSource,
-    portal: function () { return api('POST', 'paddle/portal'); },
+    // 2/12 (Comptes, functions/_lib/badges.js): after a successful export, signed in: the server draws the drop.
+    // exportId: a random id made once per export (8 to 64 letters, digits, - or _). Answer: { drop: null | { id, rarity,
+    // isNew, kept, pendingUntil? }, keep, repeat?, limited?, preview? }. Free: pendingUntil = the badge waits until then. Signed out: not called (the app draws by itself, nothing kept).
+    dropBadge: function (exportId) {
+      return api('POST', 'badges/drop', { exportId: exportId }).then(function (d) {
+        var b = state.badges, nb = null;
+        if (d && d.drop && d.drop.kept && b.owned.indexOf(d.drop.id) < 0) nb = Object.assign({}, b, { owned: b.owned.concat(d.drop.id) });
+        // (owner, 2/12 9 h 10) free: the badge waits 24 h (pendingUntil); taken if Pro or Creator Plus is bought in time
+        if (d && d.drop && !d.drop.kept && d.drop.pendingUntil)
+          nb = Object.assign({}, b, { pending: (b.pending || []).filter(function (p) { return p.id !== d.drop.id; }).concat({ id: d.drop.id, until: d.drop.pendingUntil }) });
+        if (nb) {
+          state = Object.assign({}, state, { badges: nb });
+          listeners.slice().forEach(function (cb) { try { cb(state); } catch (e) { console.error(e); } });
+        }
+        return d;
+      });
+    },
+    portal: function () { try { sessionStorage.setItem(WHY_FLAG, String(Date.now())); } catch (e) {} return api('POST', 'paddle/portal'); },
     // a subscriber moves to another plan (same subscription, the difference billed now): then wait for the webhook
     changePlan: function (plan, interval, preview) {
       if (preview) return api('POST', 'paddle/change', { plan: plan, interval: interval, preview: true });

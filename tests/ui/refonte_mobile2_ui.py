@@ -25,12 +25,12 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1].rstrip('/')
 SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
 results = []
-T = {'fr': {'in': 'Connecte-toi pour garder tes montages', 'inS': 'Retrouve-les sur tous tes appareils.', 'hint': 'On s’en sert pour suivre tes écoutes', 'ln': 'Rap et drill : coupes calées sur des tempos rapides',
-            'plan5': ['Rap et drill, sur TikTok et Reels', 'De 100-1 000 à 10 000 auditeurs par mois', '3 vidéos par semaine, coupées sur le rythme', 'Tes auditeurs suivis chaque semaine dans « Stats »', 'Ta 1re vidéo en 1 minute'], 'up': 'Crée ton compte Stalak', 'cont': 'Continuer', 'plan': 'Ma formule', 'free': 'Gratuit', 'out': 'Se déconnecter', 'gal': 'Mes montages',
+T = {'fr': {'in': 'Content de te revoir', 'inS': 'Retrouve tes montages et tes badges.', 'hint': 'On s’en sert pour suivre tes écoutes', 'ln': 'Rap et drill : coupes calées sur des tempos rapides',
+            'plan5': ['Rap et drill, sur TikTok et Reels', 'De 100-1 000 à 10 000 auditeurs par mois', '3 vidéos par semaine, coupées sur le rythme', 'Tes auditeurs suivis chaque semaine dans « Stats »', 'Ta 1re vidéo en 1 minute'], 'up': 'Crée ton compte, c’est gratuit', 'cont': 'Continuer', 'plan': 'Ma formule', 'free': 'Gratuit', 'out': 'Se déconnecter', 'gal': 'Mes montages',
             'legal': ['/fr/conditions', '/fr/confidentialite', '/fr/remboursement'], 'q0': 'Ton nom d’artiste ?', 'skip': 'Passer', 'go': 'Faire ma 1re vidéo', 'ready': 'Ton plan est prêt, T-Crazy !',
             'readyN': 'Ton plan est prêt !', 'from': '100 à 1 000', 'to': '10 000', 'who': 'Rap et Drill, sur TikTok et Reels', 'temps': 'Stalak coupe tes prises sur le rythme à ta place', 'aud': 'auditeurs'},
-     'en': {'in': 'Sign in to keep your edits', 'inS': 'Find them on all your devices.', 'hint': 'We use them to track your streams', 'ln': 'Rap and drill: cuts set to fast tempos',
-            'plan5': ['Rap and drill, on TikTok and Reels', 'From 100-1,000 to 10,000 monthly listeners', '3 videos a week, cut to the beat', 'Your listeners tracked every week in “Stats”', 'Your 1st video in 1 minute'], 'up': 'Create your Stalak account', 'cont': 'Continue', 'plan': 'My plan', 'free': 'Free', 'out': 'Sign out', 'gal': 'My edits',
+     'en': {'in': 'Good to see you again', 'inS': 'Find your edits and your badges.', 'hint': 'We use them to track your streams', 'ln': 'Rap and drill: cuts set to fast tempos',
+            'plan5': ['Rap and drill, on TikTok and Reels', 'From 100-1,000 to 10,000 monthly listeners', '3 videos a week, cut to the beat', 'Your listeners tracked every week in “Stats”', 'Your 1st video in 1 minute'], 'up': 'Sign up, it’s free', 'cont': 'Continue', 'plan': 'My plan', 'free': 'Free', 'out': 'Sign out', 'gal': 'My edits',
             'legal': ['/terms', '/privacy', '/refunds'], 'q0': 'Your artist name?', 'skip': 'Skip', 'go': 'Make my first video', 'ready': 'Your plan is ready, T-Crazy!',
             'readyN': 'Your plan is ready!', 'from': '100 to 1,000', 'to': '10,000', 'who': 'Rap and Drill, on TikTok and Reels', 'temps': 'Stalak cuts your takes to the beat for you', 'aud': 'listeners'}}
 
@@ -76,6 +76,7 @@ def exists(path):
 def login(b, PW, dev, lang):
     tag = dev + ' ' + lang + ' (connexion)'; t = T[lang]
     ctx, pg, errs = page(b, PW, dev, lang)
+    pg.evaluate("localStorage.setItem('stalak:hadAcct', '1')")   # (2/12) someone who already had an account here: « Se connecter » first (a new person lands on « Créer un compte »: connexion_vivante_ui.py)
     pg.tap('#tabBar [data-tab=account]'); pg.wait_for_selector('#apLogin:not([hidden]) .m2-scene', timeout=8000); pg.wait_for_timeout(1100)
     check(tag + ' : plein écran, la barre du bas est partie', not vis(pg, '#tabBar') and pg.evaluate("document.documentElement.classList.contains('m2-login')"))
     title = pg.locator('.m2-lt').inner_text().replace('\n', ' ').strip()
@@ -121,8 +122,9 @@ def profile(b, PW, dev, lang):
     check(tag + ' : son écran à lui : photo, nom, e-mail, la barre du bas reste', vis(pg, '#m2Av') and pg.locator('#m2Name').inner_text().strip() == mail.split('@')[0] and mail in txt and vis(pg, '#tabBar'), txt[:200])
     check(tag + ' : les anciennes cartes sont rangées dans les réglages', not vis(pg, '#apNameF') and not vis(pg, '#apOut') and not vis(pg, '#apDel'))
     check(tag + ' : « %s » : %s' % (t['plan'], t['free']), t['plan'] in pg.locator('#m2Plan').inner_text() and t['free'] in pg.locator('#m2Plan').inner_text())
-    rows = pg.evaluate("() => [...document.querySelectorAll('.m2-list .m2-row')].map(r => Math.round(r.getBoundingClientRect().height))")
-    check(tag + ' : la liste : 5 lignes de 44 px au moins', len(rows) == 5 and min(rows) >= 44, rows)
+    # (3/12, reglages.png) the rows in groups: one per subject (TikTok only once its card is there)
+    rows = pg.evaluate("() => [...document.querySelectorAll('.m2-pf .m2-list .m2-row')].filter(r => !r.hidden).map(r => Math.round(r.getBoundingClientRect().height))")
+    check(tag + ' : la liste : une ligne par sujet, 44 px au moins', len(rows) >= 9 and min(rows) >= 44, rows)
     check(tag + ' : rien ne dépasse de l’écran', no_hscroll(pg))
     shot(pg, 'profil-%s-%s' % (dev.replace(' ', ''), lang))
     # the legal links
@@ -134,25 +136,33 @@ def profile(b, PW, dev, lang):
     shot(pg, 'legal-%s-%s' % (dev.replace(' ', ''), lang))
     pg.tap('.m2-sheet .m2-x'); pg.wait_for_timeout(700)
     check(tag + ' : la feuille se ferme', pg.locator('.m2-sheet').count() == 0)
-    # the settings and back
-    pg.tap('#m2Gear'); pg.wait_for_timeout(800)
-    check(tag + ' : réglages : photo, pseudo, mot de passe, « Supprimer mon compte », rien ne manque', vis(pg, '#apNameF') and vis(pg, '#apAvIn') is not None and vis(pg, '#apPwEdit') and vis(pg, '#apDel') and vis(pg, '#apOut') and not vis(pg, '.m2-pf'))
-    pg.locator('#apBack').tap(); pg.wait_for_timeout(700)
+    # the settings (3/12): one page per subject, and back
+    pg.locator('#m2Prof').scroll_into_view_if_needed(); pg.tap('#m2Prof'); pg.wait_for_timeout(800)
+    prof = vis(pg, '#apNameF') and not vis(pg, '.m2-pf')
+    pg.tap('.m2-spb'); pg.wait_for_timeout(800)
+    pg.locator('#m2Sec').scroll_into_view_if_needed(); pg.tap('#m2Sec'); pg.wait_for_timeout(800)
+    sec = vis(pg, '#apPwEdit'); pg.tap('.m2-spb'); pg.wait_for_timeout(800)
+    pg.locator('#m2Del').scroll_into_view_if_needed(); pg.tap('#m2Del'); pg.wait_for_timeout(800)
+    dl = vis(pg, '#m2DelGo'); pg.tap('.m2-spb'); pg.wait_for_timeout(800)
+    check(tag + ' : réglages : photo et pseudo, mot de passe, « Supprimer mon compte », chacun sa page, rien ne manque', prof and sec and dl, (prof, sec, dl))
     check(tag + ' : « Retour » revient au profil', vis(pg, '.m2-pf') and not vis(pg, '#apNameF'))
-    # the plans
-    pg.tap('#m2Plan'); pg.wait_for_selector('#apPro:not([hidden])', timeout=5000); pg.wait_for_timeout(600)
+    # the plans: « Ma formule », then « Voir les formules »
+    pg.locator('#m2Plan').scroll_into_view_if_needed(); pg.tap('#m2Plan'); pg.wait_for_timeout(700); pg.tap('#m2PlChange'); pg.wait_for_selector('#apPro:not([hidden])', timeout=5000); pg.wait_for_timeout(600)
     check(tag + ' : « %s » ouvre les formules' % t['plan'], vis(pg, '#apBuy') and not vis(pg, '.m2-pf'))
     pg.go_back(); pg.wait_for_selector('#apAccount:not([hidden])', timeout=5000); pg.wait_for_timeout(600)
+    if vis(pg, '.m2-sp'): pg.tap('.m2-spb'); pg.wait_for_timeout(700)
     # « Mes montages »
-    pg.tap('#m2Gal'); pg.wait_for_selector('#apGallery:not([hidden])', timeout=5000)
+    pg.locator('#m2Gal').scroll_into_view_if_needed(); pg.tap('#m2Gal'); pg.wait_for_selector('#apGallery:not([hidden])', timeout=5000)
     check(tag + ' : « %s » ouvre la galerie' % t['gal'], True)
     pg.go_back(); pg.wait_for_selector('#apAccount:not([hidden])', timeout=5000); pg.wait_for_timeout(600)
     # the language
     other = 'en' if lang == 'fr' else 'fr'
-    pg.locator('.m2-pf .langsw button[data-lang="%s"]' % other).tap(); pg.wait_for_timeout(900)
+    pg.locator('#m2Lang').scroll_into_view_if_needed(); pg.tap('#m2Lang'); pg.wait_for_timeout(700)
+    pg.locator('.m2-spc [data-lang="%s"]' % other).tap(); pg.wait_for_timeout(1400)   # (3/12) the page closes by itself
     check(tag + ' : la langue : tout le profil change, l’adresse aussi', T[other]['plan'] in pg.locator('#m2Plan').inner_text() and pg.locator('#m2Out').inner_text().strip() == T[other]['out']
-          and pg.evaluate('location.pathname') == ('/fr/' if other == 'fr' else '/'), pg.locator('#m2Plan').inner_text())
-    pg.locator('.m2-pf .langsw button[data-lang="%s"]' % lang).tap(); pg.wait_for_timeout(700)
+          and pg.evaluate('location.pathname') == ('/fr/' if other == 'fr' else '/'), (pg.locator('#m2Plan').inner_text(), pg.locator('#m2Out').inner_text(), pg.evaluate('location.pathname')))
+    pg.locator('#m2Lang').scroll_into_view_if_needed(); pg.tap('#m2Lang'); pg.wait_for_timeout(700)
+    pg.locator('.m2-spc [data-lang="%s"]' % lang).tap(); pg.wait_for_timeout(1400)   # (3/12) the page closes by itself
     # sign out
     pg.locator('#m2Out').scroll_into_view_if_needed(); pg.tap('#m2Out')
     pg.wait_for_function("() => !window.StalakAccount.state.user", timeout=8000); pg.wait_for_timeout(900)

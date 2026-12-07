@@ -4,6 +4,7 @@
 //   - (23/11) the marks of the addresses of deleted accounts that had a subscription or a free trial (« trial:… », HMAC
 //     with AUTH_SECRET): 12 months after the deletion (trial.js);
 //   - the daily use of the automatic lyrics (lyrics_usage): 90 days;
+//   - (2/12) the optional texts of « Pourquoi tu arrêtes ? » (trialmail.js): 90 days;
 //   - the e-mails given at the end of a video (optin.js): unconfirmed 7 days, confirmed 3 years;
 //   - the rate-limit counters (rate_limits: hashed IP addresses and e-mails), expired codes, sessions, devices: 24 hours after
 //     their window or their end (ratelimit.js cleanup, which before only ran at random, 5 % of the sign-ins).
@@ -11,6 +12,8 @@ import { purgeOldThanks } from './thanks.js';
 import { purgeOldTrialMarks } from './trial.js';
 import { cleanup } from './ratelimit.js';
 import { purgeOptins } from './optin.js';
+import { purgeWhyTexts } from './trialmail.js';
+import { purgePending } from './badges.js';
 
 export const LYRICS_USAGE_KEEP_DAYS = 90;
 
@@ -31,5 +34,9 @@ export async function dailyRetention(env, now = Date.now()) {
   const d90 = new Date(now - 90 * 864e5).toISOString().slice(0, 10);
   await env.DB.prepare('DELETE FROM step_visits WHERE day < ?1').bind(d90).run().catch(() => null);
   await env.DB.prepare('DELETE FROM wow_times WHERE day < ?1').bind(d90).run().catch(() => null);
+  // 2/12: the optional short texts of « Pourquoi tu arrêtes ? » (cancel_texts, no link to an account) after 90 days
+  out.whyTexts = await purgeWhyTexts(env, now).catch(() => null);
+  // 2/12: the badges dropped while free and not taken within 24 h (badges.js)
+  out.badgesPending = await purgePending(env, now).catch(() => null);
   return out;
 }

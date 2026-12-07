@@ -78,10 +78,25 @@ ${b.box.label ? `<p class="st-muted" style="margin:0 0 6px;font:700 13px/1.3 ${B
         `<td class="st-text" style="padding:0 0 6px;font:700 17px/1.5 ${BODY_FONT};color:${MAIL_INK};word-break:break-word">${esc(it)}</td></tr>`).join('') +
       `</table>`;
   }
+  // 2/12 (e-mails de l'essai): numbered steps (« 3 choses à essayer »)
+  if (b.steps) {
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px">` +
+      b.steps.map((it, i) => `<tr><td width="38" valign="top" style="padding:0 0 10px"><div style="width:28px;height:28px;border:3px solid ${MAIL_INK};border-radius:50%;background:${ICE};text-align:center;font:400 17px/28px ${TITLE_FONT};font-weight:900;color:${MAIL_INK}">${i + 1}</div></td>` +
+        `<td class="st-text" valign="top" style="padding:3px 0 10px;font:400 17px/1.5 ${BODY_FONT};color:${MAIL_INK};word-break:break-word">${esc(it)}</td></tr>`).join('') +
+      `</table>`;
+  }
+  // 2/12 (« Pourquoi tu arrêtes ? »): one link per answer, stacked, each a big tap target
+  if (b.choices) {
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px">` +
+      b.choices.map((c) => `<tr><td style="padding:0 0 10px"><a href="${esc(c.href)}" target="_blank" class="st-box st-text" style="display:block;background:${ICE};border:3px solid ${MAIL_INK};border-radius:14px;padding:12px 16px;font:700 17px/1.3 ${BODY_FONT};color:${MAIL_INK};text-decoration:none">${esc(c.label)}</a></td></tr>`).join('') +
+      `</table>`;
+  }
   return '';
 }
 
 function blockText(b, fr) {
+  if (b.steps) return b.steps.map((x, i) => `${i + 1}. ${x}`).join('\n');
+  if (b.choices) return b.choices.map((c) => `• ${c.label}${fr ? ' : ' : ': '}${c.href}`).join('\n');
   if (b.p != null) return b.p;
   if (b.small != null) return b.small;
   if (b.code != null) return '    ' + b.code;

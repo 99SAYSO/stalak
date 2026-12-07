@@ -3,12 +3,15 @@
 //       https://developer.paddle.com/api-reference/customer-portals/create-customer-portal-session
 import { tiktokPurchase, tiktokConversionsOn } from './conversions.js';
 import { trialAfterWebhook } from './trial.js';
+import { cancelAfterWebhook, trialWelcome } from './trialmail.js';
+import { claimPending } from './badges.js';
 import { HttpError, readText } from './http.js';
 import { hmacSha256Hex, timingSafeEqual } from './crypto.js';
 import { planOfPrice, normPlan, salePrices, priceTable, subscriptionActive, planOfSub, payEnv, intervalOf } from './entitlements.js';
 import { bump } from './metrics.js';
 import { subscriptionNotice, isNewPurchase, notifyOwner, trialNotice } from './notify.js';
 import { thanksAfterPurchase } from './thanks.js';
+import { partnerAfterPayment } from './partners.js';
 
 export const SIGNATURE_TOLERANCE_S = 300;
 
@@ -70,7 +73,7 @@ async function linkCustomer(env, userId, customerId) {
 // subscription.created / updated / activated / canceled / past_due / paused / resumed / trialing
 async function applySubscription(env, data, occurredAt) {
   if (!data || !data.id) throw new HttpError(400, 'bad_event', 'Missing subscription data.');
-  const prev = await env.DB.prepare('SELECT last_event_at, user_id FROM subscriptions WHERE id = ?1').bind(data.id).first();
+  const prev = await env.DB.prepare('SELECT last_event_at, user_id, status FROM subscriptions WHERE id = ?1').bind(data.id).first();
   if (prev && prev.last_event_at > occurredAt) return { applied: false, reason: 'older_event' };
 
   const userId = (await findUserId(env, data)) || (prev && prev.user_id) || null;
@@ -101,7 +104,7 @@ async function applySubscription(env, data, occurredAt) {
   if (prev && w.meta && w.meta.changes === 0) return { applied: false, reason: 'older_event' };
   await linkCustomer(env, userId, data.customer_id);
   if (!userId) console.warn('[stalak] subscription without known user', data.id, data.customer_id);
-  return { applied: true, userId, plan, isNew: !prev };
+  return { applied: true, userId, plan, isNew: !prev, prevStatus: prev ? prev.status : null };
 }
 
 // transaction.completed: links the Paddle customer to the user (custom_data.user_id), and keeps the payment for the
@@ -119,13 +122,24 @@ async function applyTransaction(env, data) {
   if (data && data.id && total != null) {
     const item = (data.items || []).find((i) => i && i.price) || null;
     const known = await env.DB.prepare('SELECT 1 FROM payments WHERE id = ?1').bind(data.id).first();
-    await env.DB.prepare(
-      `INSERT INTO payments (id, user_id, subscription_id, price_id, origin, currency, total, tax, earnings, billed_at, created_at, env, source)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
-       ON CONFLICT(id) DO UPDATE SET user_id = COALESCE(?2, user_id), total = ?7, tax = ?8, earnings = COALESCE(?9, earnings), source = COALESCE(source, ?13)`
-    ).bind(data.id, userId, data.subscription_id || null, item ? item.price.id : null, String(data.origin || ''),
+    // 3/12 (Partenaires): the discount of the payment (a partner's code), when migration 0030 is there
+    const discountId = typeof data.discount_id === 'string' && /^dsc_\w{4,60}$/.test(data.discount_id) ? data.discount_id : null;
+    const vals = [data.id, userId, data.subscription_id || null, item ? item.price.id : null, String(data.origin || ''),
       String(totals.currency_code || data.currency_code || 'EUR').toUpperCase().slice(0, 3), total, cents(totals.tax) || 0, cents(totals.earnings),
-      ms(data.billed_at) || ms(data.updated_at) || Date.now(), Date.now(), payEnv(env), paySource(data)).run();
+      ms(data.billed_at) || ms(data.updated_at) || Date.now(), Date.now(), payEnv(env), paySource(data)];
+    const write = (withDiscount) => env.DB.prepare(
+      `INSERT INTO payments (id, user_id, subscription_id, price_id, origin, currency, total, tax, earnings, billed_at, created_at, env, source${withDiscount ? ', discount_id' : ''})
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13${withDiscount ? ', ?14' : ''})
+       ON CONFLICT(id) DO UPDATE SET user_id = COALESCE(?2, user_id), total = ?7, tax = ?8, earnings = COALESCE(?9, earnings), source = COALESCE(source, ?13)${withDiscount ? ', discount_id = COALESCE(discount_id, ?14)' : ''}`
+    ).bind(...vals.concat(withDiscount ? [discountId] : [])).run();
+    try { await write(true); } catch (e) { if (!/no column named discount_id|has no column/i.test(String(e && e.message))) throw e; await write(false); }
+    // 5/12 (« Mes versements »): what comes back to the owner in the currency of his Paddle balance (payout_totals: after tax and
+    // Paddle's fee, converted by Paddle), once migration 0032 is there
+    const pt = (data.details && data.details.payout_totals) || null;
+    if (pt && cents(pt.earnings) != null && /^[A-Z]{3}$/.test(String(pt.currency_code || ''))) {
+      await env.DB.prepare('UPDATE payments SET payout_earnings = ?2, payout_currency = ?3 WHERE id = ?1').bind(data.id, cents(pt.earnings), pt.currency_code).run().catch(() => {});
+    }
+    if (discountId && total > 0) await partnerAfterPayment(env, userId, discountId, data.custom_data && data.custom_data.partner, ms(data.billed_at) || Date.now());
     // the last step of the funnel (dashboard): a first payment (not a renewal)
     if (!known && String(data.origin || '') !== 'subscription_recurring') await bump(env, 'paid_first');
     // 23/11: the TikTok conversion (conversions.js, sent after the answer to Paddle): the first real payment of a subscription
@@ -156,6 +170,11 @@ async function applyAdjustment(env, data, occurredAt) {
   ).bind(data.id, data.transaction_id || null, String(data.action || ''), String(data.status || ''),
     String(t.currency_code || data.currency_code || 'EUR').toUpperCase().slice(0, 3), cents(t.total) || 0, occurredAt,
     ms(data.created_at) || occurredAt, payEnv(env)).run();
+  // 5/12: what the refund takes back from the owner's balance (payout_totals.earnings), when migration 0032 is there
+  const pt = data.payout_totals || null;
+  if (pt && cents(pt.earnings) != null && /^[A-Z]{3}$/.test(String(pt.currency_code || ''))) {
+    await env.DB.prepare('UPDATE refunds SET payout_earnings = ?2, payout_currency = ?3 WHERE id = ?1').bind(data.id, Math.abs(cents(pt.earnings)), pt.currency_code).run().catch(() => {});
+  }
   const stop = await refundStopsSubscription(env, data, occurredAt);
   return { applied: true, ...stop };
 }
@@ -236,6 +255,13 @@ export async function handleWebhook(request, env, ctx) {
       : type.startsWith('adjustment.') ? await applyAdjustment(env, event.data, occurredAt) : await applyTransaction(env, event.data);
     // 23/11: the free trial (trial.js): start (and the once-per-person check), cancelled, paid, first payment failed
     if (type.startsWith('subscription.')) Object.assign(r, (await trialAfterWebhook(env, event.data, r)) || {});
+    // 2/12 (trialmail.js): the moment a trial or a subscription is cancelled, for « Pourquoi tu arrêtes ? »
+    if (type.startsWith('subscription.')) Object.assign(r, (await cancelAfterWebhook(env, event.data, r)) || {});
+    // 2/12 (badges.js): the badges dropped while free in the last 24 h go into the collection at the first payment
+    if (type.startsWith('subscription.') && r.applied && r.userId) {
+      const u = await env.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(r.userId).first();
+      if (u) { const n = await claimPending(env, u).catch(() => 0); if (n) r.badgesClaimed = n; }
+    }
     // the owner's phone (ntfy): new subscription or cancellation, after the answer to Paddle; it can never fail the webhook
     if (type.startsWith('subscription.') && r.applied) {
       const item = (event.data.items || []).find((i) => i && i.status !== 'inactive') || (event.data.items || [])[0];
@@ -246,8 +272,12 @@ export async function handleWebhook(request, env, ctx) {
         // the thank-you e-mail (thanks.js): same trigger, real payments only, once per person, sent ~3 hours later
         isNewPurchase(event.data, info) ? thanksAfterPurchase(env, { ...info, live: !info.test }) : null,
         // 23/11, free trial: its own notices; the thank-you e-mail once it is paid (a trial is not a purchase yet)
-        r.trial ? trialNotice(env, event.data, info, r.trial).catch(() => null) : null,
-        r.trial === 'paid' ? thanksAfterPurchase(env, { ...info, live: !info.test }) : null,
+        r.trial && r.trial !== 'paid' ? trialNotice(env, event.data, info, r.trial).catch(() => null) : null,
+        // 6/12: « paid » waits 15 s and is said only if it is still paid (Paddle's « past_due » comes a second after
+        // « active » when the card is refused): no false « devenu payant », no thank-you e-mail for nothing
+        r.trial === 'paid' ? trialPaidLater(env, event.data, info) : null,
+        // 2/12: the welcome e-mail of a trial that really started (off until TRIAL_EMAILS = "1", real payments only)
+        r.trial === 'started' ? trialWelcome(env, event.data.id) : null,
       ]);
       if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p); else await p;
     }
@@ -257,12 +287,21 @@ export async function handleWebhook(request, env, ctx) {
       const p = tiktokPurchase(env, c.data, c).catch(() => null);
       if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p); else await p;
     }
+    delete r.prevStatus;
     return { ok: true, ...r };
   } catch (e) {
     // Let Paddle retry: forget the event id so the retry is not seen as a duplicate.
     if (event.event_id) await env.DB.prepare('DELETE FROM webhook_events WHERE event_id = ?1').bind(event.event_id).run().catch(() => {});
     throw e;
   }
+}
+
+export const TRIAL_PAID_WAIT_MS = { ms: 15000 };
+async function trialPaidLater(env, data, info) {
+  await new Promise((ok) => setTimeout(ok, TRIAL_PAID_WAIT_MS.ms));
+  const s = await env.DB.prepare('SELECT trial_result FROM subscriptions WHERE id = ?1').bind(data.id).first().catch(() => null);
+  if (!s || s.trial_result !== 'paid') return null;
+  return Promise.all([trialNotice(env, data, info, 'paid').catch(() => null), thanksAfterPurchase(env, { ...info, live: !info.test })]);
 }
 
 // 25/11 (test payant): where the browser that paid came from the first time (src/account.js → customData.src, e.g.

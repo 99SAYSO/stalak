@@ -31,12 +31,19 @@ FAKE = """(window.__runs = [], window.__go = null, window.__failN = %d, window._
   })"""
 T = {
     'fr': {'retry': 'Stalak le refait avec des réglages plus sûrs', 'back': 'Il repart tout seul dès que tu reviens', 'fail': 'L’export n’a pas marché',
-           'crash': 'Ton dernier export s’est arrêté en route'},
+           'crash': 'Ton dernier export s’est arrêté en route', 'cbt': 'Ton export s’est arrêté', 'cbgo': 'Reprendre mon montage'},
     'en': {'retry': 'Stalak is making it again with safer settings', 'back': 'It starts again by itself as soon as you’re back', 'fail': 'The export didn’t work',
-           'crash': 'Your last export stopped halfway'},
+           'crash': 'Your last export stopped halfway', 'cbt': 'Your export stopped', 'cbgo': 'Resume my edit'},
 }
-X_KEYS = {'st': ['start', 'prepare', 'frames', 'assemble', 'file', 'realtime'], 'fmt': ['916', '45', '11', '169'], 'kind': ['one', 'pack'], 'path': ['wc', 'rt', 'none'],
-          'dur': ['d15', 'd30', 'd60', 'dlong'], 'took': ['t10', 't30', 't60', 't180', 'tlong'], 'mem': ['m1', 'm2', 'm4', 'm8', 'unk']}
+X_KEYS = {'st': ['start', 'prepare', 'frames', 'assemble', 'file', 'realtime'], 'fmt': ['916', '45', '11', '169'], 'kind': ['one', 'pack'], 'path': ['wc', 'wr', 'rt', 'none'],
+          'dur': ['d15', 'd30', 'd60', 'dlong'], 'took': ['t10', 't30', 't60', 't180', 'tlong'], 'mem': ['m1', 'm2', 'm4', 'm8', 'unk'],
+          # (3/12 22 h, owner: measure the crashes) the biggest take used and the number of takes
+          'res': ['r720', 'r1080', 'r4k'], 'takes': ['k2', 'k3', 'k4p']}
+RT = {'res': X_KEYS['res'], 'takes': X_KEYS['takes']}
+
+
+def rt_ok(x):
+    return isinstance(x, dict) and set(x) == set(RT) and all(x[k] in RT[k] for k in RT)
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -110,6 +117,12 @@ def run(b, base, lang, iphone, PW):
     check(tag + ' : 1 échec → nouvel essai automatique, dit sur l’écran d’export : « %s »' % t['retry'], t['retry'] in msg, msg)
     pg.wait_for_function('() => __ev("S.done === true && !S.exporting")', timeout=60000); pg.wait_for_timeout(300)
     runs = pg.evaluate('window.__runs'); hw0 = runs[0]['hw']
+    st0, ok0 = names(events, 'export_start'), names(events, 'export_ok')
+    # (5/12) export_ok also carries the time from the click and the passage (took, dur…): the same closed lists as a failure, without « st »
+    okx = ok0[0].get('x') if len(ok0) == 1 else None
+    check(tag + ' : export_start porte la taille de la plus grande prise et le nombre de prises ; export_ok aussi, plus la durée de l’export et du passage (listes fermées), rien d’autre',
+          len(st0) == 1 and len(ok0) == 1 and rt_ok(st0[0].get('x')) and isinstance(okx, dict) and set(okx) == set(X_KEYS) - {'st'}
+          and all(okx[k] in X_KEYS[k] for k in okx) and {k: okx[k] for k in RT} == st0[0]['x'] and st0[0]['x']['takes'] == 'k3', (st0, ok0))
     check(tag + ' : 2e essai avec des réglages plus sûrs (encodeur au choix du navigateur, une prise à la fois, dessin 2D)', runs[0]['noTiles'] is False and runs[1]['hw'] is None and runs[1]['noTiles'] and runs[1]['noGl'], runs)
     check(tag + ' : réglages remis comme avant ensuite', ev(pg, '!S.noTiles && !S.noGl'))
     r = names(events, 'export_retry')
@@ -187,7 +200,7 @@ def run(b, base, lang, iphone, PW):
     print('·', tag, '4', flush=True)
     # 4. the browser closed the tab (no pagehide): found at the next visit
     del events[:]
-    pg.evaluate("""() => localStorage.setItem('stalak:expRun', JSON.stringify({ st: 'frames', fmt: '916', kind: 'one', path: 'wc', dur: 'd30', took: 't60', mem: 'unk', left: false }))""")
+    pg.evaluate("""() => localStorage.setItem('stalak:expRun', JSON.stringify({ st: 'frames', fmt: '916', kind: 'one', path: 'wc', dur: 'd30', took: 't60', mem: 'unk', res: 'r1080', takes: 'k3', left: false }))""")
     open_app(pg, base, lang)
     # (the message comes 0.8 s after the app has started: waited for, up to 6 s, instead of a fixed time)
     try: pg.wait_for_function('t => document.body.innerText.includes(t)', arg=t['crash'], timeout=6000)
@@ -196,7 +209,17 @@ def run(b, base, lang, iphone, PW):
     c = names(events, 'export_fail')
     check(tag + ' : onglet fermé par le navigateur : compté « plantage » à la visite suivante, avec les détails, et dit', [e.get('cat') for e in c] == ['crash'] and x_ok(c[0].get('x')) and t['crash'] in text(pg), (c, text(pg)[-300:]))
     shot(pg, 'plantage-%s-%s.png' % (dev, lang))
+    # (3/12 22 h) the banner « Reprendre mon montage »: only when an edit is kept on this device (the example is never kept)
+    check(tag + ' : après le plantage, rien à reprendre (l’exemple n’est pas gardé) : pas de bandeau', pg.evaluate("() => !document.querySelector('#crashBar') || document.querySelector('#crashBar').hidden"))
+    ev(pg, "crashWas = true, LP.offered = { name: 'Mon son', takes: 3, at: Date.now() - 60000, files: [], state: {}, step: 4 }, crashBarUi(), 0"); pg.wait_for_timeout(400)
+    cb = pg.evaluate("() => { const b = document.querySelector('#crashBar'); return b && !b.hidden && b.getClientRects().length ? [b.querySelector('b').textContent, b.querySelector('.cb-go').textContent] : null; }")
+    check(tag + ' : un montage gardé : le bandeau « %s » en haut' % t['cbgo'], cb == [t['cbt'], t['cbgo']], cb)
+    shot(pg, 'bandeau-plantage-%s-%s.png' % (dev, lang))
+    pg.locator('#crashBar .cb-x').click(); pg.wait_for_timeout(300)
+    check(tag + ' : ✕ le ferme', pg.evaluate("() => document.querySelector('#crashBar').hidden"))
+    ev(pg, "LP.offered = null, 0")
     open_app(pg, base, lang); pg.wait_for_timeout(600)
+    check(tag + ' : rechargé ensuite : plus de bandeau', pg.evaluate("() => !document.querySelector('#crashBar') || document.querySelector('#crashBar').hidden") and not ev(pg, 'crashWas'))
     check(tag + ' : compté une seule fois (rechargé ensuite : rien de plus)', len(names(events, 'export_fail')) == 1 and ev(pg, 'S.lightNext') == 'crash')
     demo(pg); del events[:]
     ev(pg, FAKE % (0, json.dumps('x'), 0))

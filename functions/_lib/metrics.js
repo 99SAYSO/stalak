@@ -3,6 +3,7 @@
 import { HttpError, json, readJson, clientIp } from './http.js';
 import { limit } from './ratelimit.js';
 import { sha256Hex } from './crypto.js';
+import { cleanAv, versionOf } from './releases.js';
 
 export const today = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
 export const METRICS = ['help_q', 'help_fail', 'cloud_save', 'ticket', 'ticket_msg', 'code_mail', 'alert', 'err_5xx', 'paid_first'];
@@ -20,7 +21,23 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   'consent_yes', 'consent_no',   // 23/11: the cookie banner answered (consent.js): « Accepter » / « Refuser », nothing else
   // 26/11 (« le wow en moins d'une minute », docs/handoff/chef-activation-rapide.md n°5-6): the steps of the editor, each once per
   // visit (vid); step_preview = the « wow » (1st preview of the edit), with the seconds since the arrival ({ms})
-  'step_song', 'step_passage', 'step_take1', 'step_take3', 'step_preview', 'step_lyrics', 'step_export_start', 'step_export_ok'];
+  'step_song', 'step_passage', 'step_take1', 'step_take3', 'step_preview', 'step_lyrics', 'step_export_start', 'step_export_ok',
+  // 2/12 (App, owner's « ok »: 770 visits, 97 editors opened, and nothing counted in between): the home screen, each once per
+  // visit (vid). home_song: « Choisir mon son » tapped; home_demo: « Voir un exemple »; home_src_*: the choice in « Où est ton
+  // son ? » (files, a video of the gallery, a message app, a voice note, the example); home_pick_none: the file chooser closed
+  // with nothing picked. Nothing about the person, the song or the file.
+  'home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none',
+  'home_view',   // 2/12 (A/B test of the home screen, owner's « ok »): the home screen shown on a phone, once per visit
+  // 3/12 (owner's « ok », P3): the takes step, once per visit, while one's own song is loaded: the camera opened, refused or
+  // impossible, closed with no take at all, a take imported from the phone
+  'take_cam_open', 'take_cam_denied', 'take_cam_none', 'take_import',
+  // 3/12 (App, écran de montage): plein écran ouvert, prise changée depuis les vignettes (une fois par page côté app)
+  'edit_fullscreen', 'cut_take_pick'];
+export const TAKE_STEPS = ['take_cam_open', 'take_cam_denied', 'take_cam_none', 'take_import'];
+// the A/B test of the phone's home screen (App draws a version per device and sends it as body.ab with home_* and step_*):
+// one counter per step and version, once per visit: ab:<step>:<a|b>. Nothing else is kept.
+export const AB = ['a', 'b'];
+export const HOME_STEPS = ['home_view', 'home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none'];
 export const STEPS = ['step_song', 'step_passage', 'step_take1', 'step_take3', 'step_preview', 'step_lyrics', 'step_export_start', 'step_export_ok'];
 export const DEVICES = ['ios', 'android', 'desktop'];
 // the time from the arrival to step_preview (cat), a bucket only (app/activation-rapide); the exact seconds go in wow_times ({ms})
@@ -38,15 +55,30 @@ export const EXPORT_X = {
   st: ['start', 'prepare', 'frames', 'assemble', 'file', 'realtime'],
   fmt: ['916', '45', '11', '169'],
   kind: ['one', 'pack'],
-  path: ['wc', 'rt', 'none'],
+  path: ['wc', 'wr', 'rt', 'none'],   // wr (2/12, App): pictures by WebCodecs, sound recorded (no AudioEncoder: iPhone before iOS 26)
   dur: ['d15', 'd30', 'd60', 'dlong'],
   took: ['t10', 't30', 't60', 't180', 'tlong'],
   mem: ['m1', 'm2', 'm4', 'm8', 'unk'],
+  // 3/12 (App): the biggest take (its height: up to 720, 1080, more) and the number of takes (2, 3, 4 or more)
+  res: ['r720', 'r1080', 'r4k'],
+  takes: ['k2', 'k3', 'k4p'],
 };
+// 3/12 (« Exports qui plantent »): the same details for the exports that crash AND those that work, per device, so the dashboard
+// can give a crash rate per bucket: ev_xk_<device>_<key>_<value> (failed, all but « cancel »: the person stopped it) and
+// ev_xo_<device>_<key>_<value> (made); <device>_all for the totals. The st (where it broke) is only for the failed ones.
+export const CRASH_KEYS = ['fmt', 'kind', 'path', 'dur', 'took', 'mem', 'res', 'takes'];
 export const EVENTS_PER_IP_HOUR = 120;
 // audit of 13/11: the plans opened without a feature are no longer all « other »: from the account menu or the header (menu),
 // from the account page (account), from the pricing page's « Choose Pro » (pricing), from a #pro link (link)
 export const EVENT_REASONS = ['filters', 'clip', 'fx', 'text', 'lyrics', 'pack', 'cloud', 'human', 'wm', 'menu', 'account', 'pricing', 'link', 'other'];
+
+// 3/12: <prefix><device>_all and <prefix><device>_<key>_<value> for each known value of body.x (closed lists only)
+async function bumpCrossed(env, p, dev, x) {
+  x = x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+  const names = [dev + '_all'];
+  for (const k of CRASH_KEYS) if (EXPORT_X[k].includes(x[k])) names.push(dev + '_' + k + '_' + x[k]);
+  for (const n of names) await bump(env, p + n);
+}
 
 // +1 on today's counter `name`. Never breaks the request that counts (the counter is only for the dashboard).
 export async function bump(env, name, n = 1) {
@@ -112,6 +144,8 @@ export const AI_ASSISTANTS = ['chatgpt', 'perplexity', 'claude', 'gemini', 'copi
 export const SRC_PLATFORMS = ['tiktok', 'ig', 'yt', 'google', 'discord', 'triller', 'x', 'reddit', 'facebook', 'bing', 'ai', 'direct', 'other'];
 export const VISIT_SRC = new RegExp('^(?:ref:[a-z0-9._-]{1,40}|site:[a-z0-9.-]{3,48}|ai:(?:' + AI_ASSISTANTS.join('|') + '))$');
 export const srcOf = (v) => (typeof v === 'string' && (SRC_PLATFORMS.includes(v) || VISIT_SRC.test(v)) ? v : null);
+// 3/12: the steps also counted per version of the page (av:<version>:<name>), for « Versions » of the dashboard
+export const AV_EVENTS = ['export_start', 'export_ok', 'export_fail', 'plans_open', 'checkout_open', 'checkout_done'];
 export const FUNNEL_STEPS = ['export_ok', 'plans_open', 'checkout_open', 'checkout_done'];
 // where the payment window was closed without buying (24/11, account.js onPaddleEvent): only saw the price / changed their
 // details / chose a payment way / tried to pay. The 3 old names (before 24/11: 'details' was wrong, Paddle sends the e-mail
@@ -132,13 +166,16 @@ export async function bumpUserDay(env, userId, name, now = Date.now()) {
 // POST /api/event {name, cat?, ios?, why?}: one step of the funnel. Unknown names are refused (400), so the table holds
 // only the names above. Limited per connection (hashed, like the visits).
 export async function event(request, env, excluded = null, who = null) {
-  const body = await readJson(request, 512);
+  const body = await readJson(request, 640);
   const name = typeof body.name === 'string' && EVENTS.includes(body.name) ? body.name : null;
   if (!name) throw new HttpError(400, 'invalid_event', 'Unknown event name.');
   const ipKey = (await sha256Hex('ip:' + clientIp(request))).slice(0, 32);
   await limit(env, `event:ip:${ipKey}`, EVENTS_PER_IP_HOUR, 3600e3);
   await bump(env, 'ev_' + name);
-  if (name === 'export_ok') await bumpHour(env, 'export_ok');   // the hour of the export (« Heure par heure »)
+  if (name === 'export_ok') await bumpHour(env, 'export_ok');
+  // 3/12 (tableau de bord v2): the steps that tell a version from another, counted per version of the page (`av`)
+  const av = cleanAv(body.av);
+  if (av && AV_EVENTS.includes(name)) await bump(env, 'av:' + av + ':' + name);   // the hour of the export (« Heure par heure »)
   // 26/11 (« le wow »): a step of the editor, once per visit (vid) when the page gives it; per device; the seconds to the wow
   if (STEPS.includes(name)) {
     const dev = deviceOf(request) || 'desktop';
@@ -149,6 +186,7 @@ export async function event(request, env, excluded = null, who = null) {
     }
     if (!first) return json({ ok: true, again: true });
     await bump(env, 'st:' + name + ':' + dev);
+    if (AB.includes(body.ab)) await bump(env, 'ab:' + name + ':' + body.ab);   // 2/12: the same step for the version of the home screen
     const secs = Number(body.ms) / 1000;
     if (name === 'step_preview' && Number.isFinite(secs) && secs >= 0 && secs <= 6 * 3600) {
       await env.DB.prepare('INSERT INTO wow_times (day, device, secs) VALUES (?1, ?2, ?3)').bind(today(), dev, Math.round(secs)).run().catch(() => {});
@@ -158,6 +196,17 @@ export async function event(request, env, excluded = null, who = null) {
       const u = await who().catch(() => null);
       if (u && u.id) await bumpUserDay(env, u.id, name === 'step_take3' ? 'takes3' : 'takes');
     }
+  }
+  // 2/12: the home screen's steps, once per visit and per device (st:home_*:<device>); ev_home_* counts every tap
+  if (HOME_STEPS.includes(name) || TAKE_STEPS.includes(name)) {
+    let first = true;
+    if (typeof body.vid === 'string' && VID.test(body.vid)) {
+      const w = await env.DB.prepare('INSERT OR IGNORE INTO step_visits (day, vid, step) VALUES (?1, ?2, ?3)').bind(today(), body.vid, name).run().catch(() => null);
+      first = !!(w && w.meta && w.meta.changes === 1);
+    }
+    if (!first) return json({ ok: true, again: true });
+    await bump(env, 'st:' + name + ':' + (deviceOf(request) || 'desktop'));
+    if (AB.includes(body.ab)) await bump(env, 'ab:' + name + ':' + body.ab);
   }
   // 26/11 (« Essais Pro »): a finished video of a signed-in account (the session goes with it, account.js), per account and day.
   // Without the watermark: what the page says (wm: false), else what the account may do (no watermark for Pro and the trial).
@@ -189,7 +238,9 @@ export async function event(request, env, excluded = null, who = null) {
       for (const k in EXPORT_X) if (EXPORT_X[k].includes(x[k])) names.push(k + '_' + x[k]);
       for (const n of names) await bump(env, p + n);
     }
+    if (name === 'export_fail' && cat !== 'cancel') await bumpCrossed(env, 'ev_xk_', deviceOf(request) || 'desktop', body.x);
   }
+  if (name === 'export_ok') await bumpCrossed(env, 'ev_xo_', deviceOf(request) || 'desktop', body.x);
   // the same device split for the starts and the videos made, so the dashboard can tell the share that fails on each device
   if (name === 'export_start' || name === 'export_ok') {
     const p = name === 'export_start' ? 'ev_xs_' : 'ev_xo_';
@@ -220,10 +271,17 @@ export async function presence(request, env) {
   const source = typeof body.ref === 'string' && SOURCE.test(body.ref) ? body.ref : null;
   const back = body.back === true ? 1 : body.back === false ? 0 : null;
   const now = Date.now(), day = today(now);
-  const row = await env.DB.prepare(
-    `INSERT INTO visits (day, vid, first_at, last_at, lang, country, device, source, came_back) VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8)
+  // 3/12 (tableau de bord v2): the version of Stalak this page runs (`av`, from the VERSION file); else the version of the day
+  const av = cleanAv(body.av) || versionOf(day);
+  const ins = (withAv) => env.DB.prepare(withAv
+    ? `INSERT INTO visits (day, vid, first_at, last_at, lang, country, device, source, came_back, av) VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8, ?10)
      ON CONFLICT(day, vid) DO UPDATE SET last_at = ?3 WHERE visits.last_at < ?3 - ?9 RETURNING first_at`
-  ).bind(day, vid, now, lang, countryOf(request), deviceOf(request), source, back, PRESENCE_GAP_MS).first();
+    : `INSERT INTO visits (day, vid, first_at, last_at, lang, country, device, source, came_back) VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8)
+     ON CONFLICT(day, vid) DO UPDATE SET last_at = ?3 WHERE visits.last_at < ?3 - ?9 RETURNING first_at`
+  ).bind(...[day, vid, now, lang, countryOf(request), deviceOf(request), source, back, PRESENCE_GAP_MS].concat(withAv ? [av] : [])).first();
+  // until migration 0029 is run (visits.av), the row is written without the version (the dashboard then uses the date)
+  let row;
+  try { row = await ins(true); } catch (e) { if (!/no column named av|has no column/i.test(String(e && e.message))) throw e; row = await ins(false); }
   // audit of 6/11, point 3: a sign of life less than 4 minutes after the last one writes nothing (the page sends one every
   // 5 minutes): one visitor sending thousands of them can no longer use up the database's daily writes
   if (row && row.first_at === now) {

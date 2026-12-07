@@ -34,6 +34,15 @@ const list = (v, allowed) => Array.isArray(v) ? [...new Set(v.map((x) => String(
 const parse = (s) => { try { const a = JSON.parse(s || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
 
 // a link of that site only (https), « @name » allowed for Instagram; '' = removed; undefined = not a link of that site
+// a spotify.link short link: one request to spotify.link only (never another host), not followed further; the address it
+// points to, or '' (then refused as not an artist link)
+export async function followSpotifyShort(link) {
+  try {
+    const res = await fetch(link, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(5000), headers: { 'User-Agent': 'Stalak' } });
+    const to = res.headers.get('location') || '';
+    return /^https:\/\/open\.spotify\.com\//.test(to) ? to.slice(0, 300) : '';
+  } catch { return ''; }
+}
 export function cleanLink(kind, v) {
   if (v == null || String(v).trim() === '') return '';
   let s = String(v).trim().slice(0, 300);
@@ -98,8 +107,15 @@ export async function putArtist(env, user, b, now = Date.now()) {
   if ('listenersGoal' in b) set.listeners_goal = LISTENERS_GOAL.includes(b.listenersGoal) ? b.listenersGoal : null;
   if (b.links && typeof b.links === 'object') {
     for (const k in LINKS) if (k in b.links) {
-      const v = cleanLink(k, b.links[k]);
+      let v = cleanLink(k, b.links[k]);
       if (v === undefined) throw new HttpError(400, 'bad_link', `This is not a ${k} link.`, { field: k });
+      // 3/12 (owner, 2/12 21 h 15): Spotify takes only the link of an ARTIST profile (« Stats » reads its figures); a short
+      // spotify.link is followed once to its address; a song, an album, a playlist or a user page is refused
+      if (k === 'spotify' && v) {
+        if (new URL(v).hostname === 'spotify.link') v = await followSpotifyShort(v);
+        if (!spotifyArtistId(v)) throw new HttpError(400, 'bad_link', 'Paste the link of your Spotify artist profile (open.spotify.com/artist/…).', { field: k, reason: 'not_artist' });
+        v = 'https://open.spotify.com/artist/' + spotifyArtistId(v);   // without « ?si=… » (who shared it)
+      }
       set[LINKS[k].col] = v || null;
     }
   }

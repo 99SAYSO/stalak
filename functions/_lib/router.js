@@ -8,15 +8,18 @@ import { alertOwner } from './alerts.js';
 import { turnstileSiteKey } from './turnstile.js';
 import { yearlyReminders } from './reminders.js';
 import { handleWebhook, portalLinks, cancelSubscriptionNow, changePlan } from './paddle.js';
+import { partnerInfo, partnerCheckout } from './partners.js';
 import { getArtist, putArtist, putListeners, spotifyArtistId } from './artist.js';
 import { statsFor } from './stats.js';
-import { spotifyNow, spotifyWeekly } from './spotify.js';
-import { trialPrices, trialMarkOnDelete, cancelTrial, cancelPage, trialReminders, TRIAL_DAYS } from './trial.js';
+import { spotifyNow, spotifyWeekly, apifyOn } from './spotify.js';
+import { trialPrices, creatorTrialPrices, trialPlans, trialMarkOnDelete, cancelTrial, cancelPage, trialReminders, TRIAL_DAYS } from './trial.js';
 import { social, socialWebhook, isSocialWebhook, socialProviders, socialVisible, deleteSocialAccounts } from './social.js';
 import { tiktok } from './tiktok.js';   // Réseaux sociaux: « Publier sur TikTok », « Mes stats »
 import { clarityDaily } from './clarity.js';
 import { saveHeard } from './heard.js';
 import { saveTips, emailsStop, projectNudges } from './activation.js';
+import { trialMails, maybeTrialMails, answerWhy, answerWhyAccount, whyPage, cancelAsk } from './trialmail.js';
+import { dropBadge, badgesFor } from './badges.js';
 import { projectCover, coverUrl, COVER_TYPES, projectFiles, storageInfo, checkProjectFiles, dropUnusedFiles, readyFiles, deleteProjectMedia, deleteUserMedia, maybeCleanup, cleanupCloud, cloudAvailable } from './cloud.js';
 import { timingSafeEqual, sha256Hex } from './crypto.js';
 import { limit } from './ratelimit.js';
@@ -52,19 +55,38 @@ function publicSession(u) {
   return u ? { method: u.s_method || null, recentCode: recentCodeSession(u) } : null;
 }
 
+export async function videosWeek(env, userId, now = Date.now()) {
+  const from = new Date(now - 6 * 864e5).toISOString().slice(0, 10);
+  const r = await env.DB.prepare("SELECT COALESCE(SUM(n), 0) AS n FROM user_day_counts WHERE user_id = ?1 AND name = 'export_ok' AND day >= ?2")
+    .bind(userId, from).first().catch(() => null);
+  return r ? r.n || 0 : 0;
+}
+
 async function meResponse(env, user, headers) {
   const { entitlements, subscription } = await entitlementsFor(env, user);
   if (user) {
     const { results } = await env.DB.prepare('SELECT provider FROM identities WHERE user_id = ?1 ORDER BY created_at').bind(user.id).all();
     user.providers = results.map((r) => r.provider);
   }
-  return json({ user: publicUser(user), session: publicSession(user), entitlements, subscription }, 200, headers);
+  // 2/12 (trialmail.js): « Pourquoi tu arrêtes ? » to ask in the app (only while on, and only after a cancel not answered yet)
+  const ask = user ? await cancelAsk(env, user) : null;
+  // 2/12 (badges.js): the badge collection of the account
+  // 3/12: what « Stats » really does now (onboarding plan): the weekly Spotify figures only when the robot's key is there
+  const stats = { spotifyTracking: apifyOn(env) };
+  // 3/12 (App, accueil « vidéos faites »): the videos exported by this account over the last 7 days (today and the 6 days
+  // before, UTC), from the per-account day counters (user_day_counts « export_ok »: a finished video, signed in)
+  if (user) stats.videosWeek = await videosWeek(env, user.id);
+  const badges = user ? await badgesFor(env, user, entitlements.plan) : null;
+  return json({ user: publicUser(user), session: publicSession(user), entitlements, subscription, stats, ...(badges ? { badges } : {}), ...(ask ? { cancelAsk: ask } : {}) }, 200, headers);
 }
 
 function config(env, social) {
   return {
     // 23/11: the free trial as the app reads it (App, app/essai-pro: config.trial = {days, plans}); null without its prices
-    trial: (trialPrices(env).month || trialPrices(env).year) ? { days: TRIAL_DAYS, plans: ['pro'] } : null,
+    // 4/12: plans = ['pro', 'creator'] once a Creator Plus trial price is set (PADDLE_PRICE_CREATOR_MONTH_TRIAL / _YEAR_TRIAL)
+    trial: trialPlans(env).length ? { days: TRIAL_DAYS, plans: trialPlans(env),
+      // 4/12 (Chef): the offers (plan:billing) that have a 7-day trial, read by the Pro paywall « façon Duolingo » (app/paywall-duo)
+      offers: [['pro', trialPrices(env)], ['creator', creatorTrialPrices(env)]].flatMap(([p, t]) => ['month', 'year'].filter((i) => t[i]).map((i) => p + ':' + i)) } : null,
     // 23/11 (owner): the measuring tools, loaded by src/consent.js only after « Accepter » (ids, not secrets; none = no banner)
     measure: {
       clarity: env.CLARITY_PROJECT_ID || null, ga4: env.GA4_MEASUREMENT_ID || null,
@@ -83,6 +105,8 @@ function config(env, social) {
         // 23/11: Stalak Pro with a 7-day free trial (same amounts). Only for an account with entitlements.trialEligible;
         // a trial taken without the right to it is ended at once by the server (trial.js)
         proTrial: trialPrices(env),
+        // 4/12: Creator Plus monthly with a 7-day free trial (same amount); same right as the Pro trial (one per person)
+        creatorTrial: creatorTrialPrices(env),
         // 23/11 (evening): « Retire le filigrane pour 1 € » (end screen with the watermark only): 7 days of Pro for 1 €, then
         // Pro monthly. Only with entitlements.offer1Eligible (checked again by the server at the webhook)
         proOffer1: env.PADDLE_PRICE_PRO_OFFER1 || null,
@@ -191,7 +215,7 @@ function cronAuth(request, env) {
 }
 async function cronCleanup(request, env) {
   cronAuth(request, env);
-  return json({ ok: true, ...(await cleanupCloud(env)), ...(await yearlyReminders(env)), ...(await trialReminders(env)), ...(await clarityDaily(env)), ...(await spotifyWeekly(env)), ...(await projectNudges(env)) });
+  return json({ ok: true, ...(await cleanupCloud(env)), ...(await yearlyReminders(env)), ...(await trialReminders(env)), ...(await clarityDaily(env)), ...(await spotifyWeekly(env)), ...(await projectNudges(env)), ...(await trialMails(env)) });
 }
 
 // Signed in: the session cookie (and the trusted-device cookie), then the same answer as GET /api/me.
@@ -248,6 +272,8 @@ async function deleteAccount(request, env) {
     env.DB.prepare('DELETE FROM artist_profiles WHERE user_id = ?1').bind(user.id),
     env.DB.prepare('DELETE FROM listener_counts WHERE user_id = ?1').bind(user.id),
     env.DB.prepare('DELETE FROM user_day_counts WHERE user_id = ?1').bind(user.id),
+    env.DB.prepare('DELETE FROM user_badges WHERE user_id = ?1').bind(user.id),   // 2/12: the badge collection
+    env.DB.prepare('DELETE FROM user_badge_pending WHERE user_id = ?1').bind(user.id),
     ...['spotify_snapshots', 'spotify_releases', 'spotify_track_counts', 'spotify_sync'].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?1`).bind(user.id)),
     env.DB.prepare('DELETE FROM identities WHERE user_id = ?1').bind(user.id),
     env.DB.prepare('DELETE FROM rate_limits WHERE key = ?1').bind(await failKey(user.email)),
@@ -268,7 +294,7 @@ export const SIGNUP_SOURCE = /^(?:(?:ref|utm|dir):[a-z0-9._-]{1,40}|site:[a-z0-9
 // <branch or id>.<project>.pages.dev = a preview deployment of Cloudflare Pages (the bare <project>.pages.dev is production)
 export const isPreviewHost = (h) => /^[^.]+\.[^.]+\.pages\.dev$/i.test(String(h || ''));
 const PREVIEW_BLOCKED = (route, parts, method) => route === 'paddle/webhook' || route.startsWith('cron/') || route === 'paddle/change' ||
-  (route === 'trial/cancel' && method === 'POST') ||
+  (route === 'trial/cancel' && method === 'POST') || ((route === 'cancel-why' || route === 'account/cancel-why') && method === 'POST') ||
   (route === 'account' && method === 'DELETE') || isSocialWebhook(parts);
 
 export async function handle(request, env, ctx) {
@@ -384,6 +410,26 @@ async function dispatch(request, env, ctx) {
         if (method !== 'POST') break;
         await limit(env, 'trialcancel:' + (await sha256Hex('ip:' + clientIp(request))).slice(0, 32), 20, 3600e3, 'Too many requests, try again later.');
         return json(await cancelTrial(env, await readJson(request, 1024), await currentUser(request, env).catch(() => null)));
+      // 2/12 (trialmail.js): « Pourquoi tu arrêtes ? » from the e-mail (GET: the page, nothing written; POST {s, t, r, x?}: the answer,
+      // taken once) and from the card of the app, signed in (POST {r, x?})
+      // 2/12 (badges.js): the drop of a badge after a successful export, drawn here (signed in only; signed out, the app draws)
+      case 'badges/drop': {
+        if (method !== 'POST') break;
+        const u = await requireUser(request, env);
+        const pv = isPreviewHost(url.hostname) && env.PREVIEW_ISOLATED !== '1';
+        return json(await dropBadge(env, u, await readJson(request, 512), { preview: pv }));
+      }
+      case 'cancel-why':
+        if (method === 'GET') return whyPage(env, new URL(request.url));
+        if (method !== 'POST') break;
+        await limit(env, 'cancelwhy:' + (await sha256Hex('ip:' + clientIp(request))).slice(0, 32), 20, 3600e3, 'Too many requests, try again later.');
+        return json(await answerWhy(env, await readJson(request, 1024)));
+      case 'account/cancel-why': {
+        if (method !== 'POST') break;
+        const u = await requireUser(request, env);
+        await limit(env, `cancelwhy:${u.id}`, 20, 3600e3, 'Too many requests, try again later.');
+        return json(await answerWhyAccount(env, u, await readJson(request, 1024)));
+      }
       case 'config':
         if (method !== 'GET') break;
         // 26/11: TikTok hidden while the app is in Sandbox, except for the test accounts (social.js, socialVisible)
@@ -393,6 +439,8 @@ async function dispatch(request, env, ctx) {
           const u = await currentUser(request, env);
           // 26/11 (« Essais Pro »): the app opened while signed in, once more today for this account (a counter, nothing else)
           if (u) await bumpUserDay(env, u.id, 'open');
+          // 2/12 (owner, 19 h 05): the e-mails of the trial, at most once an hour, never from a branch preview (trialmail.js)
+          if (!isPreviewHost(url.hostname)) await maybeTrialMails(env, ctx);
           return meResponse(env, u);
         }
         if (method !== 'PATCH') break;
@@ -434,6 +482,18 @@ async function dispatch(request, env, ctx) {
       case 'auth/logout':
         if (method !== 'POST') break;
         return json({ ok: true }, 200, { 'Set-Cookie': await logout(request, env) });
+      // 3/12 (Partenaires): what a partner's code or link gives (public), and the first month with its discount (prepared here)
+      case 'partner': {
+        if (method !== 'GET') break;
+        await limit(env, 'partner:ip:' + (await sha256Hex('ip:' + clientIp(request))).slice(0, 32), 60, 3600e3, 'Too many requests, try again later.');
+        return json(await partnerInfo(env, url));
+      }
+      case 'partner/checkout': {
+        if (method !== 'POST') break;
+        const u = await requireUser(request, env);
+        await limit(env, `partner-checkout:${u.id}`, 10, 3600e3, 'Too many tries, try again later.');
+        return json(await partnerCheckout(env, u, await readJson(request, 1024)));
+      }
       case 'paddle/portal':
         if (method !== 'POST') break;
         return json(await portalLinks(env, await requireUser(request, env)));

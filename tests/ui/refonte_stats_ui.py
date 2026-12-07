@@ -85,7 +85,7 @@ def signed_out(b, PW, dev, lang):
     msgs = pg.evaluate("() => [...document.querySelectorAll('.ob-q.on .ob-bad:not([hidden])')].map(m => m.textContent)")
     check(tag + ' : sans eux, « Continuer » reste ici et le dit sous chaque champ', int(pg.locator('.ob-q.on').get_attribute('data-i')) == i and msgs == [t['needTt'], t['needSp']], msgs)
     shot(pg, 'stats-liens-%s' % lang)
-    pg.fill('.ob-in[data-l=tiktok] input', '@tcrazy'); pg.fill('.ob-in[data-l=spotify] input', 'open.spotify.com/artist/abc'); pg.fill('.ob-in[data-l=youtube] input', 'youtube.com/@tcrazy')
+    pg.fill('.ob-in[data-l=tiktok] input', '@tcrazy'); pg.fill('.ob-in[data-l=spotify] input', 'open.spotify.com/artist/16DsE2FfUtuGnIBXcBjKuU'); pg.fill('.ob-in[data-l=youtube] input', 'youtube.com/@tcrazy')
     j = nxt(pg)
     check(tag + ' : un lien Spotify donné : la question des auditeurs n’est pas posée', j != 4 and j > i, j)
     for k in range(4):

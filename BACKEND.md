@@ -988,3 +988,29 @@ Demande : `docs/handoff/chef-stats-analyse.md`. Contrat avec App : `docs/contrat
 - **`GET|POST /api/emails/stop?u=&t=`** : t = HMAC(`AUTH_SECRET`, `nudge-stop:<id>`) 40 hex ; GET = page avec bouton, POST = `email_tips = 0` ; hors contrôle CSRF (les messageries postent sans Origin), la signature fait foi.
 - **« heard »** (`heard.js`) : `POST /api/account/heard {answer, text?}` une fois (`heard_at IS NULL`) ; `/api/me` → `heardAsked` ; `GET /api/admin/heard` (comptes / essais / premiers paiements par réponse, 7 et 30 j, textes « Autre ») ; `recentUsers` → `heard`, `heardText`.
 - **Formulaires e-mail** : `POST /api/optin/confirm|stop` acceptent `application/x-www-form-urlencoded` (Origin toujours vérifié).
+
+## E-mails de l'essai et « Pourquoi tu arrêtes ? » (2/12)
+- **Module** : `functions/_lib/trialmail.js`. Migration **0027** (colonnes `trial_welcomed_at`, `trial_midmail_at`, `cancel_seen_at`, `cancel_asked_at`, `cancel_answered_at` sur `subscriptions` ; tables `cancel_reasons` et `cancel_texts`).
+- **Éteint** tant que `TRIAL_EMAILS ≠ "1"` (wrangler.toml), et seulement si `PADDLE_ENV = "production"`.
+- **Bienvenue** : webhook (`trial === 'started'`, après la réponse à Paddle) puis rattrapage par les tâches du jour sous 24 h. Montant de `nextAmount` (Paddle), sinon texte sans montant. Expéditeur `99sayso de Stalak <99sayso@stalak.app>`, réponses à contact@stalak.app.
+- **3e jour** : 48 h à 4 j après le début, sans `export_nowm` depuis le début, essai pas annulé, `email_tips ≠ 0` ; sans lien de désinscription ni en-tête `List-Unsubscribe` (décision du propriétaire, 2/12).
+- **Annulation vue** (`cancelAfterWebhook`, après `trialAfterWebhook`) : `scheduled_change.action = cancel` ou `status = canceled` → `cancel_seen_at` ; pas pour un essai refusé, un paiement échoué (`past_due` avant), un compte supprimé ; annulation retirée → oubliée. Aussi posé par `POST /api/trial/cancel` (qui renvoie alors `why`).
+- **Question** : `/api/me` → `cancelAsk {reasons, trial, textFor, textMax}` pendant 3 jours si pas de réponse. `src/account.js` montre la carte seulement au retour de « Gérer mon abonnement » (drapeau `sessionStorage['stalak:portal']`, 2 h). `POST /api/account/cancel-why {r, x?}` (`r = skip` : fermée). Sinon e-mail unique 2 h à 3 j après (`cancel_asked_at`), un lien par réponse : `GET /api/cancel-why?s&t&l&r` (page, n'écrit rien) et `POST /api/cancel-why {s, t, r, x?}` ; t = HMAC(`AUTH_SECRET`, `cancelwhy:<sub>`), 30 jours, une seule réponse.
+- **Comptage** : `cancel_reasons (day, reason, kind, delay, n)` sans compte ; `cancel_texts` (« Autre », « Il manque quelque chose », 120 caractères, e-mails et numéros masqués) effacés à 90 jours (`retention.js`).
+- **Tableau de bord** : `GET /api/admin/cancels` → carte « Pourquoi ils annulent » (Entonnoir) ; carte « E-mails de l'essai » avec les aperçus `/admin/emails/<clé>-<en|fr>` (fausses données ; `/admin-demo/emails/…` sur les maquettes). Démo : `tests/fixtures/cancels-seed.mjs`.
+- **Rappel avant le prélèvement** : inchangé et éteint (`TRIAL_REMINDER_EMAIL`).
+## « Pro offert » (2/12)
+- Secret `COMP_EMAILS` (adresses séparées par des virgules, jamais dans le dépôt) : `entitlements.js compListed` → Creator Plus dans `planFor`, pour une adresse **vérifiée** et exacte. Aucune ligne `subscriptions`, donc jamais compté comme payant au tableau de bord. `/api/me` → `entitlements.offered`. Un plan payé plus grand n'est jamais baissé.
+
+## E-mails de l'essai : déclenchement (2/12, 19 h 05)
+- `GET /api/me` → `trialmail.js maybeTrialMails` : `trialMails` au plus 1 fois par heure (`cron:trialmails`), jamais sur une maquette, après la réponse.
+- Worker `workers/cloud-cleanup` (pas encore déployé au 2/12) : `TRIAL_EMAILS` et prix des essais dans son wrangler.toml ; secrets `AUTH_SECRET` (même valeur que le site), `RESEND_API_KEY`, `PADDLE_API_KEY` (facultatif) dans Workers & Pages → stalak-cloud-cleanup → Settings → Variables and Secrets.
+## Badges à collectionner (2/12)
+- `functions/_lib/badges.js`, migration **0028** (`user_badges`). Liste = `docs/marque/filigranes/badges.json` (test).
+- `POST /api/badges/drop {exportId}` (connecté) : tirage sur le serveur (`crypto`), 1 par export, 1 / 15 s, 30 / jour / compte. Abonné → `user_badges` ; gratuit → `user_badge_pending` 24 h (`pendingUntil`), récupéré par `claimPending` au premier paiement (webhook, `/api/me` ; pendant un essai : attente prolongée jusqu'à la fin), effacé par `purgePending` (retention.js) ; maquette → tiré, rien écrit. Compteur `drop_claimed`. Compteurs `daily_counts` `drop_roll`, `drop_<rareté>`, `drop_kept`, `drop_lost`, `drop_new`.
+- `/api/me` → `badges {starter, owned, keep}`. `src/account.js` → `dropBadge(exportId)`. Tableau de bord : `GET /api/admin/drops`, carte « Drops de badges ».
+
+## Liens Spotify et phrase « Stats » (3/12)
+- `PUT /api/artist` : Spotify = profil d'artiste seulement (`artist.js`, rangé sans `?si=`), `spotify.link` suivi une fois (`followSpotifyShort`), sinon `400 bad_link` `reason: not_artist`.
+- `/api/me` → `stats.spotifyTracking` (= `APIFY_TOKEN` saisi) : la phrase du plan de l'accueil (`src/mobile2.js`).
+- `/api/event` : `cam_open`, `cam_denied`, `cam_close_empty`, `take_gallery` (P3).

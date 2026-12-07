@@ -1,5 +1,8 @@
 // The free trial of Stalak Pro (owner's decision of 23/11), Comptes:
-//   - 7 days, card asked at the start by Paddle, Stalak Pro only (monthly and yearly; Creator Plus is paid from day 1);
+//   - 7 days, card asked at the start by Paddle, Stalak Pro (monthly and yearly);
+//   - 4/12 (owner's decision, 2 h 40; replaces « Creator Plus paid from day 1 » of 23/11): Creator Plus monthly too, same rules,
+//     a Paddle price of its own (PADDLE_PRICE_CREATOR_MONTH_TRIAL); one trial per person, of either plan;
+//   - 4/12 5 h 30 (owner's decision): Creator Plus yearly too (PADDLE_PRICE_CREATOR_YEAR_TRIAL), same rules;
 //   - two Paddle prices of their own, with a 7-day trial (PADDLE_PRICE_PRO_MONTH_TRIAL / _YEAR_TRIAL in wrangler.toml):
 //     the page opens the checkout with them only when the account has the right to a trial (entitlements.trialEligible);
 //   - once per person: an account that already had a subscription or a trial has no right to it. The server checks it
@@ -27,7 +30,14 @@ const REMIND_SLACK_MS = 3 * 3600e3;                       // the daily tasks run
 
 // the two trial prices (public ids, not secrets)
 export const trialPrices = (env) => ({ month: env.PADDLE_PRICE_PRO_MONTH_TRIAL || null, year: env.PADDLE_PRICE_PRO_YEAR_TRIAL || null });
-export const isTrialPrice = (env, id) => !!id && (id === env.PADDLE_PRICE_PRO_MONTH_TRIAL || id === env.PADDLE_PRICE_PRO_YEAR_TRIAL || id === env.PADDLE_PRICE_PRO_OFFER1);
+// 4/12: Creator Plus, monthly and (4/12 5 h 30) yearly
+export const creatorTrialPrices = (env) => ({ month: env.PADDLE_PRICE_CREATOR_MONTH_TRIAL || null, year: env.PADDLE_PRICE_CREATOR_YEAR_TRIAL || null });
+// the plans that have a free trial now (pro, creator), for the page
+export const trialPlans = (env) => [trialPrices(env).month || trialPrices(env).year ? 'pro' : null, creatorTrialPrices(env).month || creatorTrialPrices(env).year ? 'creator' : null].filter(Boolean);
+export const isTrialPrice = (env, id) => !!id && (id === env.PADDLE_PRICE_PRO_MONTH_TRIAL || id === env.PADDLE_PRICE_PRO_YEAR_TRIAL || id === env.PADDLE_PRICE_CREATOR_MONTH_TRIAL || id === env.PADDLE_PRICE_CREATOR_YEAR_TRIAL || id === env.PADDLE_PRICE_PRO_OFFER1);
+// the plan of a trial price (for the e-mails and the cancel page)
+export const trialPlanOf = (env, id) => (id && (id === env.PADDLE_PRICE_CREATOR_MONTH_TRIAL || id === env.PADDLE_PRICE_CREATOR_YEAR_TRIAL) ? 'creator' : 'pro');
+const NAME = { pro: ['Stalak Pro', 'Pro'], creator: ['Stalak Creator Plus', 'Creator Plus'] };
 // 23/11 (evening), the 1 € offer (only on the end screen of an export with the watermark): a Paddle price of its own, Stalak Pro
 // monthly with a PAID trial of 7 days (trial_period.unit_price = 1 €). Same rules as the free trial: once per person (one trial
 // of either kind per account), checked again at the webhook (a refused one is stopped and its 1 € paid back), same refunds.
@@ -52,8 +62,7 @@ export async function trialMark(env, email) {
 // Has this account still the right to a trial? (never a subscription nor a trial, here or on a deleted account with the
 // same address; and the trial prices exist)
 export async function trialEligible(env, user) {
-  const p = trialPrices(env);
-  if (!user || !user.id || !(p.month || p.year)) return false;
+  if (!user || !user.id || !trialPlans(env).length) return false;
   return trialRight(env, user);
 }
 // the 1 € offer: the same right (one trial of either kind per person) and its price set
@@ -93,6 +102,13 @@ const trialStartOf = (data) => {
   return ms(it && it.trial_dates.starts_at) || ms(data.started_at) || Date.now();
 };
 
+// a real payment (more than 0) of this subscription billed since the end of its trial (1 h of margin)
+export async function paidSinceTrialEnd(env, subId, trialEndsAt) {
+  const r = await env.DB.prepare('SELECT 1 AS x FROM payments WHERE subscription_id = ?1 AND total > 0 AND billed_at >= ?2 LIMIT 1')
+    .bind(subId, (Number(trialEndsAt) || 0) - 3600e3).first().catch(() => null);
+  return !!r;
+}
+
 // After each subscription.* webhook already written (paddle.js applySubscription): the life of a trial.
 export async function trialAfterWebhook(env, data, r, now = Date.now()) {
   if (!r || !r.applied || !data || !data.id) return null;
@@ -127,6 +143,10 @@ export async function trialAfterWebhook(env, data, r, now = Date.now()) {
   let result = null;
   if (status === 'active' && sub.trial_result !== 'paid') result = 'paid';
   else if (sub.trial_result == null && status === 'past_due') result = 'failed';
+  // 6/12: at the end of a trial Paddle says « active » first, then « past_due » a second later when the card is refused:
+  // « paid » was written too early (Pro kept without any payment, a false « devenu payant »). No payment since the end of the
+  // trial = the first payment failed.
+  else if (sub.trial_result === 'paid' && status === 'past_due' && !(await paidSinceTrialEnd(env, data.id, sub.trial_ends_at))) result = 'failed';
   else if (sub.trial_result == null && (status === 'canceled' || (status === 'trialing' && data.scheduled_change && data.scheduled_change.action === 'cancel'))) result = 'canceled';
   // cancel undone during the trial: the trial goes on
   else if (sub.trial_result === 'canceled' && status === 'trialing' && !data.scheduled_change) {
@@ -163,7 +183,7 @@ export async function cancelLink(env, subId, lang) {
 }
 async function subForCancel(env, subId, token, user) {
   if (!/^sub_[a-z0-9]{10,40}$/i.test(String(subId || ''))) throw new HttpError(404, 'not_found', 'Unknown trial.');
-  const sub = await env.DB.prepare('SELECT id, user_id, status, cancel_at, trial_ends_at, trial_result FROM subscriptions WHERE id = ?1 AND env = ?2')
+  const sub = await env.DB.prepare('SELECT id, user_id, status, price_id, cancel_at, trial_ends_at, trial_result FROM subscriptions WHERE id = ?1 AND env = ?2')
     .bind(subId, payEnv(env)).first();
   const want = await cancelToken(env, subId);
   const byLink = !!(want && token && timingSafeEqual(String(token), want));
@@ -173,6 +193,17 @@ async function subForCancel(env, subId, token, user) {
 }
 const trialState = (sub, now = Date.now()) => sub.status === 'trialing' && sub.trial_ends_at > now
   ? (sub.cancel_at ? 'canceled' : 'running') : 'over';
+
+// 2/12: the link of « Pourquoi tu arrêtes ? » (trialmail.js): signed with the server's secret, names only the subscription
+// (never the e-mail); its answer is taken once (subscriptions.cancel_answered_at). null without the secret or when the
+// question is off (TRIAL_EMAILS ≠ "1").
+export const whyToken = async (env, subId) => (env.AUTH_SECRET ? hmacSha256Hex(env.AUTH_SECRET, 'cancelwhy:' + subId) : null);
+export async function whyLink(env, subId, lang, reason) {
+  if (String(env.TRIAL_EMAILS || '') !== '1' || payEnv(env) !== 'production') return null;
+  const t = await whyToken(env, subId);
+  if (!t) return null;
+  return `${appOrigin(env)}/api/cancel-why?s=${encodeURIComponent(subId)}&t=${t}&l=${lang === 'fr' ? 'fr' : 'en'}${reason ? '&r=' + encodeURIComponent(reason) : ''}`;
+}
 
 // POST /api/trial/cancel {s, t}: Paddle cancels at the next billing date (the end of the trial): nothing billed, Pro until then
 export async function cancelTrial(env, body, user, now = Date.now()) {
@@ -184,28 +215,34 @@ export async function cancelTrial(env, body, user, now = Date.now()) {
   // written now (the webhook confirms it): the page and the reminder see it at once
   await env.DB.prepare("UPDATE subscriptions SET cancel_at = COALESCE(cancel_at, ?2), trial_result = COALESCE(trial_result, 'canceled') WHERE id = ?1")
     .bind(sub.id, sub.trial_ends_at).run();
+  // 2/12 (« Pourquoi tu arrêtes ? », trialmail.js): the moment the cancel was seen; the page then asks the one question
+  await env.DB.prepare('UPDATE subscriptions SET cancel_seen_at = COALESCE(cancel_seen_at, ?2) WHERE id = ?1').bind(sub.id, now).run().catch(() => {});
+  const why = await whyLink(env, sub.id, body && body.l === 'fr' ? 'fr' : 'en');
   await bump(env, 'trial_cancel_link').catch(() => {});
-  return { ok: true, endsAt: new Date(sub.trial_ends_at).toISOString() };
+  return { ok: true, endsAt: new Date(sub.trial_ends_at).toISOString(), ...(why ? { why } : {}) };
 }
 
 // GET /api/trial/cancel?s&t&l: a small page with one button (no cancel on a GET: mail scanners open links)
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const dayOf = (t, fr) => new Date(t).toLocaleDateString(fr ? 'fr-FR' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+export const dayOf = (t, fr) => new Date(t).toLocaleDateString(fr ? 'fr-FR' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 export async function cancelPage(env, url, now = Date.now()) {
   const fr = url.searchParams.get('l') !== 'en';
   let sub = null;
   try { sub = await subForCancel(env, url.searchParams.get('s'), url.searchParams.get('t'), null); } catch { sub = null; }
   const st = sub ? trialState(sub, now) : 'unknown';
+  const [N, n] = NAME[trialPlanOf(env, sub && sub.price_id)];
   const T = fr ? {
-    title: 'Annuler ton essai Stalak Pro', running: `Si tu annules, <b>rien ne sera prélevé</b>. Tu gardes Stalak Pro jusqu’au ${esc(dayOf(sub ? sub.trial_ends_at : now, true))}, puis ton compte repasse en Gratuit.`,
-    btn: 'Annuler mon essai', done: 'C’est annulé. Rien ne sera prélevé, et tu gardes Pro jusqu’à la fin de l’essai.', canceled: 'Ton essai est déjà annulé : rien ne sera prélevé.',
+    title: `Annuler ton essai ${N}`, running: `Si tu annules, <b>rien ne sera prélevé</b>. Tu gardes ${N} jusqu’au ${esc(dayOf(sub ? sub.trial_ends_at : now, true))}, puis ton compte repasse en Gratuit.`,
+    btn: 'Annuler mon essai', done: `C’est annulé. Rien ne sera prélevé, et tu gardes ${n} jusqu’à la fin de l’essai.`, canceled: 'Ton essai est déjà annulé : rien ne sera prélevé.',
     over: 'Cet essai est terminé. Pour gérer ton abonnement : Stalak → menu du compte → Gérer mon abonnement.', unknown: 'Ce lien ne marche pas (ou plus). Pour gérer ton abonnement : Stalak → menu du compte → Gérer mon abonnement.',
     err: 'Ça n’a pas marché. Réessaie dans un instant, ou écris à contact@stalak.app.', back: 'Retour à Stalak',
+    why: 'Une seule question, si tu veux : pourquoi tu arrêtes ? →',
   } : {
-    title: 'Cancel your Stalak Pro trial', running: `If you cancel, <b>you won’t be charged</b>. You keep Stalak Pro until ${esc(dayOf(sub ? sub.trial_ends_at : now, false))}, then your account goes back to Free.`,
-    btn: 'Cancel my trial', done: 'Done. You won’t be charged, and you keep Pro until the end of the trial.', canceled: 'Your trial is already cancelled: you won’t be charged.',
+    title: `Cancel your ${N} trial`, running: `If you cancel, <b>you won’t be charged</b>. You keep ${N} until ${esc(dayOf(sub ? sub.trial_ends_at : now, false))}, then your account goes back to Free.`,
+    btn: 'Cancel my trial', done: `Done. You won’t be charged, and you keep ${n} until the end of the trial.`, canceled: 'Your trial is already cancelled: you won’t be charged.',
     over: 'This trial is over. To manage your subscription: Stalak → account menu → Manage my subscription.', unknown: 'This link doesn’t work (anymore). To manage your subscription: Stalak → account menu → Manage my subscription.',
     err: 'That didn’t work. Try again in a moment, or write to contact@stalak.app.', back: 'Back to Stalak',
+    why: 'One quick question, if you want: why are you stopping? →',
   };
   const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
   const msg = st === 'running' ? T.running : st === 'canceled' ? T.canceled : st === 'over' ? T.over : T.unknown;
@@ -215,13 +252,13 @@ export async function cancelPage(env, url, now = Date.now()) {
 body{margin:0;background:#d6ecff;font:17px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0a0d14}
 main{max-width:460px;margin:8vh auto;padding:0 16px}.card{background:#fff;border:3px solid #0a0d14;border-radius:18px;box-shadow:0 5px 0 #0a0d14;padding:24px}
 h1{font-size:24px;margin:0 0 12px}button{font:inherit;font-weight:800;background:#1f6fd6;color:#fff;border:3px solid #0a0d14;border-radius:14px;box-shadow:0 4px 0 #0a0d14;padding:12px 20px;width:100%;cursor:pointer;margin-top:12px}
-button[disabled]{opacity:.6}a{color:#0e3f8f}</style></head><body><main><div class="card"><h1>${esc(T.title)}</h1>
+button[disabled]{opacity:.6}a{color:#0e3f8f}a.why{display:block;font-weight:800;margin:4px 0 12px}</style></head><body><main><div class="card"><h1>${esc(T.title)}</h1>
 <p id="m">${msg}</p>${st === 'running' ? `<button id="b" type="button">${esc(T.btn)}</button>` : ''}<p><a href="${esc(home)}">${esc(T.back)}</a></p></div></main>
 ${st === 'running' ? `<script nonce="${nonce}">
 var b=document.getElementById('b'),m=document.getElementById('m');
 b.addEventListener('click',function(){b.disabled=true;fetch('/api/trial/cancel',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
-body:JSON.stringify({s:${JSON.stringify(sub.id)},t:${JSON.stringify(url.searchParams.get('t') || '')}})}).then(function(r){return r.json().then(function(d){return [r.ok,d];});})
-.then(function(x){if(x[0]){m.textContent=${JSON.stringify(T.done)};b.remove();}else{m.textContent=${JSON.stringify(T.err)};b.disabled=false;}})
+body:JSON.stringify({s:${JSON.stringify(sub.id)},t:${JSON.stringify(url.searchParams.get('t') || '')},l:${JSON.stringify(fr ? 'fr' : 'en')}})}).then(function(r){return r.json().then(function(d){return [r.ok,d];});})
+.then(function(x){if(x[0]){m.textContent=${JSON.stringify(T.done)};b.remove();if(x[1]&&typeof x[1].why==='string'&&x[1].why.indexOf(${JSON.stringify(appOrigin(env) + '/api/cancel-why?')})===0){var a=document.createElement('a');a.href=x[1].why;a.className='why';a.textContent=${JSON.stringify(T.why)};m.after(a);}}else{m.textContent=${JSON.stringify(T.err)};b.disabled=false;}})
 .catch(function(){m.textContent=${JSON.stringify(T.err)};b.disabled=false;});});
 </script>` : ''}</body></html>`;
   return new Response(html, { status: 200, headers: {
@@ -231,33 +268,33 @@ body:JSON.stringify({s:${JSON.stringify(sub.id)},t:${JSON.stringify(url.searchPa
 }
 
 // ---- the reminder, 2 days before the first payment ----
-function money(cents, currency, fr) {
+export function money(cents, currency, fr) {
   try {
     const f = new Intl.NumberFormat(fr ? 'fr-FR' : 'en-US', { style: 'currency', currency });
     const digits = f.resolvedOptions().maximumFractionDigits;
     return f.format(Number(cents) / 10 ** digits);
   } catch { return null; }
 }
-export function trialReminderEmail(env, lang, { endsAt, amount, interval, link }) {
-  const fr = lang === 'fr', site = appOrigin(env), when = dayOf(endsAt, fr);
+export function trialReminderEmail(env, lang, { endsAt, amount, interval, link, plan = 'pro' }) {
+  const fr = lang === 'fr', site = appOrigin(env), when = dayOf(endsAt, fr), [N, n] = NAME[plan] || NAME.pro;
   const per = interval === 'year' ? (fr ? 'par an' : 'a year') : (fr ? 'par mois' : 'a month');
   const blocks = fr ? [
-    { p: `Ton essai gratuit de Stalak Pro se termine le ${when}. Ce jour-là, Paddle (notre service de paiement) prélèvera ${amount} sur ta carte, puis ${amount} ${per} jusqu’à ce que tu arrêtes.` },
-    { p: 'Pour garder Pro, tu n’as rien à faire. Pour ne rien payer, annule avant cette date : tu gardes Pro jusqu’à la fin de l’essai.' },
+    { p: `Ton essai gratuit de ${N} se termine le ${when}. Ce jour-là, Paddle (notre service de paiement) prélèvera ${amount} sur ta carte, puis ${amount} ${per} jusqu’à ce que tu arrêtes.` },
+    { p: `Pour garder ${n}, tu n’as rien à faire. Pour ne rien payer, annule avant cette date : tu gardes ${n} jusqu’à la fin de l’essai.` },
     { button: { href: link, label: 'Annuler mon essai' } },
     { small: 'Une question ? Réponds simplement à cet e-mail ou écris à contact@stalak.app.' },
   ] : [
-    { p: `Your free Stalak Pro trial ends on ${when}. That day, Paddle (our payment provider) will charge ${amount} to your card, then ${amount} ${per} until you cancel.` },
-    { p: 'To keep Pro, there is nothing to do. To pay nothing, cancel before that date: you keep Pro until the end of the trial.' },
+    { p: `Your free ${N} trial ends on ${when}. That day, Paddle (our payment provider) will charge ${amount} to your card, then ${amount} ${per} until you cancel.` },
+    { p: `To keep ${n}, there is nothing to do. To pay nothing, cancel before that date: you keep ${n} until the end of the trial.` },
     { button: { href: link, label: 'Cancel my trial' } },
     { small: 'Questions? Just reply to this email or write to contact@stalak.app.' },
   ];
   return mail({
     lang: fr ? 'fr' : 'en', site,
-    subject: fr ? `Ton essai Stalak Pro se termine le ${when}` : `Your Stalak Pro trial ends on ${when}`,
+    subject: fr ? `Ton essai ${N} se termine le ${when}` : `Your ${N} trial ends on ${when}`,
     preheader: fr ? `${amount} seront prélevés ce jour-là, sauf si tu annules.` : `${amount} will be charged that day unless you cancel.`,
     title: fr ? 'Ton essai se termine bientôt' : 'Your trial ends soon', mascot: 'coffee', blocks,
-    reason: fr ? 'Tu as commencé un essai gratuit de Stalak Pro. Ce rappel part une seule fois.' : 'You started a free Stalak Pro trial. We send this reminder once.',
+    reason: fr ? `Tu as commencé un essai gratuit de ${N}. Ce rappel part une seule fois.` : `You started a free ${N} trial. We send this reminder once.`,
   });
 }
 async function sendMail(env, to, msg) {
@@ -274,7 +311,7 @@ async function sendMail(env, to, msg) {
   return res.ok;
 }
 // the exact amount of the first payment (tax included), asked to Paddle: GET /subscriptions/{id}?include=next_transaction
-async function nextAmount(env, subId, fr) {
+export async function nextAmount(env, subId, fr) {
   const r = await paddleApi(env, 'GET', `/subscriptions/${encodeURIComponent(subId)}?include=next_transaction`);
   const nt = r && r.data && r.data.next_transaction, t = nt && nt.details && nt.details.totals;
   const cents = t && (t.grand_total != null ? t.grand_total : t.total);
@@ -303,7 +340,7 @@ export async function trialReminders(env, now = Date.now(), { max = 20 } = {}) {
     const c = await env.DB.prepare('UPDATE subscriptions SET trial_reminded_at = ?2 WHERE id = ?1 AND trial_reminded_at IS NULL').bind(s.id, now).run();
     if (!(c.meta && c.meta.changes === 1)) continue;
     let ok = false;
-    try { ok = await sendMail(env, s.email, trialReminderEmail(env, fr ? 'fr' : 'en', { endsAt: s.trial_ends_at, amount, interval: intervalOf(env, s.price_id), link })); } catch { ok = false; }
+    try { ok = await sendMail(env, s.email, trialReminderEmail(env, fr ? 'fr' : 'en', { endsAt: s.trial_ends_at, amount, interval: intervalOf(env, s.price_id), link, plan: trialPlanOf(env, s.price_id) })); } catch { ok = false; }
     if (!ok) { await env.DB.prepare('UPDATE subscriptions SET trial_reminded_at = NULL WHERE id = ?1').bind(s.id).run(); continue; }
     out.trialReminded++;
   }

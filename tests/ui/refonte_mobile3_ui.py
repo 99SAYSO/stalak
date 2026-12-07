@@ -18,10 +18,10 @@ from playwright.sync_api import sync_playwright
 PUBLIC = os.path.abspath(sys.argv[1])
 SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
 results = []
-T = {'fr': {'k': 'Étape {n} sur 4', 'h1': 'Choisis ton passage', 'h2': 'Tes prises', 's2': 'Plus tu en as, plus le montage est varié.', 'h3': 'Des paroles à l’écran ?',
+T = {'fr': {'k': 'Étape {n} sur 4', 'h1': 'Choisis ton passage', 'h2': 'Tes prises', 's2': 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', 'h3': 'Des paroles à l’écran ?',
             'tip2': 'Filme le même passage sous plusieurs angles.', 'exp': 'Exporter ma vidéo', 'rec': 'Filmer une prise', 'done': 'Terminer',
             'ly': ['Automatiques', 'Je colle mon texte', 'Sans paroles'], 'tools': ['Coupes', 'Effets', 'Filtres', 'Paroles', 'Remixer', 'Format']},
-     'en': {'k': 'Step {n} of 4', 'h1': 'Pick your part', 'h2': 'Your takes', 's2': 'The more you have, the more varied the edit.', 'h3': 'Lyrics on screen?',
+     'en': {'k': 'Step {n} of 4', 'h1': 'Pick your part', 'h2': 'Your takes', 's2': 'At least 2 takes: Stalak cuts between them on the beat.', 'h3': 'Lyrics on screen?',
             'tip2': 'Film the same part from several angles.', 'exp': 'Export my video', 'rec': 'Film a take', 'done': 'Done',
             'ly': ['Automatic', 'I paste my lyrics', 'No lyrics'], 'tools': ['Cuts', 'Effects', 'Filters', 'Lyrics', 'Remix', 'Format']}}
 # every control of the editor (inventory of docs/handoff/app-refonte-mobile.md, lot 3)
@@ -89,10 +89,10 @@ def run(b, base, lang, dev):
     check(tag + ' : étape 1 : « %s »' % t['h1'], head(pg) == [t['k'].replace('{n}', '1'), t['h1'], ''], head(pg))
     bb = bottom_button(pg, '#next1')
     check(tag + ' : un seul bouton en bas, bleu à contour encre', bb and bb[0] == 'rgb(31, 111, 214)' and bb[1] == 'rgb(10, 13, 20)' and bb[2] and bb[3] >= 56, bb)
-    check(tag + ' : la carte du son (onde, poignées, écoute) et TikTok / Clip', vis(pg, '#wave') and vis(pg, '#segPlay') and vis(pg, '#kindSeg'))
-    pg.locator('.m3-more > summary').click(); pg.wait_for_timeout(400)
-    pg.locator('#barsSel').scroll_into_view_if_needed()
-    check(tag + ' : « Début, durée et rythme » : les mesures, la durée et le rythme sont là', vis(pg, '#barsSel') and pg.evaluate("() => !!document.querySelector('.m3-more #barNext') && !!document.querySelector('.m3-more #beatFix')"))
+    # (3/12, guided journey, step 1 validated by the owner) the frame in place of the handles, no « Écouter », no TikTok / Clip choice
+    check(tag + ' : la carte du son (onde, grand cadre) sans « Écouter » ni TikTok / Clip', vis(pg, '#wave') and vis(pg, '#wFrame') and not vis(pg, '#segPlay') and not vis(pg, '#kindSeg'))
+    # (4/12, owner in the viewing room: « enlever le more settings ») the fold is no longer shown at step 1 on a phone
+    check(tag + ' : plus de « Plus de réglages » à l’étape 1, les 4 choix rapides à la place', not vis(pg, '.m3-more') and not vis(pg, '#barsSel') and pg.evaluate("() => [...document.querySelectorAll('#segQuick button')].filter(b => b.getClientRects().length).length") == 4)
     shot(pg, 'm3-son-%s-%s' % (dev.replace(' ', ''), lang))
     pg.locator('.m3-back').click(); pg.wait_for_timeout(600)
     check(tag + ' : « retour » à l’étape 1 : la question avant de quitter le projet', vis(pg, '#homeAsk') if pg.evaluate("() => !!document.querySelector('#homeAsk')") else True)

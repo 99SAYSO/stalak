@@ -7,6 +7,9 @@
 //     for this application (aud = ACCESS_AUD), not expired, for an e-mail listed in ADMIN_EMAILS.
 // Missing settings = the dashboard is off (404). Changes (POST, DELETE) also need JSON and the dashboard's own Origin.
 // Docs: developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/
+import { dash2, readFilters } from './dash2.js';
+import { partnerStats, savePartner } from './partners.js';
+import { payoutsView, syncPayouts } from './payouts.js';
 import { artistTotals } from './artist.js';
 import { trialCounts } from './trial.js';
 import { HttpError, json, readJson } from './http.js';
@@ -17,6 +20,8 @@ import { getState, setState, isAvailable, messagesOf, deliverReply, catchUpRepli
 import { LIVE_MS, today } from './metrics.js';
 import { paidTests, savePaidTest } from './paidtest.js';
 import { trialStats } from './trialstats.js';
+import { cancelStats } from './trialmail.js';
+import { dropStats } from './badges.js';
 import { stepsStats } from './activation.js';
 import { heardStats } from './heard.js';
 import { notifyOwner, ntfyOn } from './notify.js';
@@ -205,7 +210,7 @@ export async function stats(env, days = 30, now = Date.now()) {
         ios: { exportOk: ev.ios_export_ok || 0, exportFail: ev.ios_export_fail || 0 },
         // (7/11) the failed exports in detail (metrics.js EXPORT_X): { dev_ios: n, ios_memory: n, st_frames: n, fmt_916: n, … },
         // the same for the first go of the exports made again by themselves, and starts / videos made per device
-        exportX: pick('ev_xf_'), retryX: pick('ev_xr_'), startDev: pick('ev_xs_'), okDev: pick('ev_xo_'),
+        exportX: pick('ev_xf_'), retryX: pick('ev_xr_'), startDev: pick('ev_xs_'), okDev: Object.fromEntries(Object.entries(pick('ev_xo_')).filter(([k]) => !/^(ios|android|desktop)_/.test(k))),   // 3/12: not the details (ev_xo_<device>_…, the v2's « Exports qui plantent »)
         retry: pick('ev_export_retry_'), saved: pick('ev_export_saved_'), refused: pick('ev_export_refused_'),
         // (7/11, Clip mode) exports per kind (startDev.kind_clip / okDev.kind_clip) and the answer to the Clip question without Pro
         clipAsk: pick('ev_clip_ask_'),
@@ -578,6 +583,14 @@ export async function admin(request, env, method, rest) {
     return json(await stats(env, Math.min(730, Math.max(7, Number.isFinite(d) ? d : 30))));
   }
   if (route === 'home' && method === 'GET') return json(await home(env));
+  // 3/12: the dashboard v2 (dash2.js): days, cuts, versions, hours, with the common filters
+  if (route === 'v2' && method === 'GET') return json(await dash2(env, readFilters(url)));
+  // 5/12: « Mes versements » (payouts.js): months, Paddle's payouts, the next one; sync = read Paddle again (at most every 12 h)
+  if (route === 'payouts' && method === 'GET') return json(await payoutsView(env));
+  if (route === 'payouts/sync' && method === 'POST') { await limit(env, 'admin:payouts-sync', 20, 3600e3, 'Too many tries, try again later.'); return json({ sync: await syncPayouts(env), view: await payoutsView(env) }); }
+  // 3/12: « Partenaires » (partners.js): one line per Discord server or creator, and add / change one without redeploying
+  if (route === 'partners' && method === 'GET') return json(await partnerStats(env));
+  if (route === 'partners' && method === 'POST') return json(await savePartner(env, await readJson(request, 1024)));
   if (route === 'videos' && method === 'GET') return json(await videosPerPerson(env, url.searchParams.get('period') || '7'));
   if (route === 'hours' && method === 'GET') return json(await hourly(env, url.searchParams.get('period') || 'today', url.searchParams.get('tz') || 'paris'));
   if (route === 'signups' && method === 'GET') {
@@ -662,6 +675,10 @@ export async function admin(request, env, method, rest) {
   }
   // 26/11: « Essais Pro » (activation J1, conversion at the end of the trial, active during the trial)
   if (route === 'trials' && method === 'GET') return json(await trialStats(env));
+  // 2/12: « Pourquoi ils annulent » (trialmail.js): cancels seen, the answers (counted without the person), the e-mails sent
+  if (route === 'cancels' && method === 'GET') return json(await cancelStats(env));
+  // 2/12: the drops of badges (badges.js), counted without the person
+  if (route === 'drops' && method === 'GET') return json(await dropStats(env));
   // 26/11: « Du son au wow » (the editor's steps, anonymous) and « Comment ils nous ont connus »
   if (route === 'steps' && method === 'GET') return json(await stepsStats(env, Number.parseInt(url.searchParams.get('days') || '7', 10), url.searchParams.get('device') || 'all'));
   if (route === 'heard' && method === 'GET') return json(await heardStats(env));

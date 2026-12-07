@@ -19,6 +19,14 @@ PADDLE_PRICE_PRO_YEAR = "pri_01m6gz30pd9aec87fvy833wdgj"
 PADDLE_PRICE_CREATOR_MONTH = "pri_01m6gyzb1ddqj8egyahphxgtd4"
 PADDLE_PRICE_CREATOR_YEAR = "pri_01m6gz1aabr7h5tyyfwkbgvjpk"
 PADDLE_PRICES_OLD = ""
+# 2/12 (owner, 19 h 05): the e-mails of the trial also leave at night (trialmail.js trialMails, called by index.js). The same
+# values as the site's wrangler.toml; change them in both files together. Needs the SECRETS of this Worker (typed by the
+# owner, never here): AUTH_SECRET (the SAME value as the site's) and RESEND_API_KEY; PADDLE_API_KEY too for the amount in the
+# welcome e-mail (without it: the e-mail says « the price shown at checkout »).
+PADDLE_PRICE_PRO_MONTH_TRIAL = "pri_01m83ym8a56t4y0bw8f1yctfdn"
+PADDLE_PRICE_PRO_YEAR_TRIAL = "pri_01m83yp2zyyfz76tnnz1f23ykn"
+PADDLE_PRICE_PRO_OFFER1 = "pri_01m85jpx3p0vmnxevfyysgtj1h"
+TRIAL_EMAILS = "1"
 
 # The same database and bucket as the site (wrangler.toml at the root).
 [[d1_databases]]

@@ -11,6 +11,7 @@ import { dailyRetention } from '../../functions/_lib/retention.js';
 import { clarityDaily } from '../../functions/_lib/clarity.js';
 import { spotifyWeekly } from '../../functions/_lib/spotify.js';
 import { projectNudges } from '../../functions/_lib/activation.js';
+import { trialMails } from '../../functions/_lib/trialmail.js';
 
 export default {
   async scheduled(controller, env, ctx) {
@@ -23,6 +24,8 @@ export default {
       .then(() => clarityDaily(env, Date.now())).then((r) => console.log('[stalak] clarity', JSON.stringify(r)))
       // 24/11: the weekly Spotify figures (needs APIFY_TOKEN, SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET on this Worker too)
       .then(() => spotifyWeekly(env, Date.now())).then((r) => console.log('[stalak] spotify', JSON.stringify(r)))
-      .then(() => projectNudges(env, Date.now())).then((r) => console.log('[stalak] nudges', JSON.stringify(r))));
+      .then(() => projectNudges(env, Date.now())).then((r) => console.log('[stalak] nudges', JSON.stringify(r)))
+      // 2/12: e-mails of the trial (needs TRIAL_EMAILS, PADDLE_ENV, AUTH_SECRET and the trial prices on this Worker too; else « off »)
+      .then(() => trialMails(env, Date.now())).then((r) => console.log('[stalak] trial mails', JSON.stringify(r))));
   },
 };

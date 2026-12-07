@@ -18,12 +18,19 @@ function play(build){ return M.play(build); }
 /* ---- words ---------------------------------------------------------------------------------------------------------- */
 var TX = {
 fr: {
-  'lg.in': 'Connecte-toi pour <b>garder tes montages</b>', 'lg.inS': 'Retrouve-les sur tous tes appareils.', 'lg.up': 'Crée ton compte <b>Stalak</b>', 'lg.code': 'Regarde <b>tes e-mails</b>', 'lg.forgot': 'Mot de passe <b>oublié ?</b>', 'lg.newpw': 'Nouveau <b>mot de passe</b>',
+  'lg.in': 'Content de te <b>revoir</b>', 'lg.inS': 'Retrouve tes montages et tes badges.', 'lg.up': 'Crée ton compte, <b>c’est gratuit</b>', 'lg.code': 'Regarde <b>tes e-mails</b>', 'lg.forgot': 'Mot de passe <b>oublié ?</b>', 'lg.newpw': 'Nouveau <b>mot de passe</b>',
   'lg.bIn': 'Content de te voir !', 'lg.bUp': 'Bienvenue !', 'lg.bCode': 'Presque fini !', 'lg.bPw': 'Ça arrive à tout le monde',
   'lg.cont': 'Continuer', 'lg.mailPh': 'Ton e-mail', 'lg.close': 'Fermer',
+  'lg.bListen': 'Je t’écoute…', 'lg.bAt': 'Il manque le @', 'lg.bOk': 'Parfait !', 'lg.bGo': 'C’est parti !', 'lg.w1': 'Des vidéos sans limite, même en gratuit', 'lg.w2': 'Un badge drop ? 24 h pour le garder', 'lg.w3': 'Ton profil d’artiste sur tous tes appareils', 'lg.vids': 'déjà {n} vidéos montées avec Stalak',
   'pf.set': 'Réglages du compte', 'pf.back': 'Retour', 'pf.plan': 'Ma formule', 'pf.free': 'Gratuit', 'pf.plans': 'Voir les formules', 'pf.tt': 'TikTok', 'pf.ttNo': 'Pas relié', 'pf.ttLink': 'Relier', 'pf.ttStats': 'Mes stats',
   'pf.gal': 'Mes montages', 'pf.lang': 'Langue', 'pf.help': 'Aide', 'pf.legal': 'Infos légales et guides', 'pf.acct': 'Photo, pseudo, mot de passe', 'pf.out': 'Se déconnecter', 'pf.setT': 'Réglages du compte',
   'lgl.t': 'Infos légales et guides', 'lgl.x': 'Fermer',
+  'sg.acc': 'Compte', 'sg.stk': 'Stalak', 'sg.more': 'Plus', 'sg.prof': 'Profil', 'sg.profV': 'Photo, pseudo', 'sg.sec': 'Connexion et sécurité', 'sg.secV': 'E-mail',
+  'sg.again': 'Revoir le tutoriel', 'sg.del': 'Supprimer mon compte', 'sg.name': 'Nom d’artiste', 'sg.nameP': 'Affiché sur ton profil. Jamais sur tes vidéos.',
+  'sg.incl': 'Inclus', 'sg.bill': 'Paiement', 'sg.change': 'Changer de formule', 'sg.portal': 'Paiement, factures, résiliation', 'sg.portalS': 'Ouvre Paddle, notre partenaire de paiement',
+  'sg.perM': '/mois', 'sg.perY': '/an', 'sg.freeP': 'Les vidéos sans limite, avec le filigrane Stalak.', 'sg.see': 'Voir les formules',
+  'sg.delT': 'Ton compte et tes montages enregistrés en ligne seront supprimés.', 'sg.delP': 'Ta formule s’arrête à la fin de la période déjà payée. C’est définitif.',
+  'sg.delGo': 'Supprimer mon compte', 'sg.keep': 'Garder mon compte', 'sg.mail': 'E-mail', 'sg.pw': 'Mot de passe', 'sg.linked': 'Comptes liés',
   'ptr.pull': 'Tire encore un peu…', 'ptr.go': 'Quoi de neuf ?', 'ptr.done': 'C’est à jour',
   'ob.skip': 'Passer', 'ob.back': 'Question précédente', 'ob.next': 'Continuer', 'ob.go': 'Faire ma 1re vidéo', 'ob.multi': 'Plusieurs choix possibles',
   'ob.q0': 'Ton nom d’artiste ?', 'ob.q0ph': 'Ton nom',
@@ -42,16 +49,23 @@ fr: {
   'ob.plan': 'Ton plan est prêt, {name} !', 'ob.planN': 'Ton plan est prêt !',
   'ob.pl.who': '{genres}, sur {posts}', 'ob.pl.whoG': '{genres}', 'ob.pl.whoP': 'Sur {posts}', 'ob.pl.path': 'De {from} à {to} auditeurs par mois', 'ob.pl.to': 'Objectif : {to} auditeurs par mois',
   'ob.f.lt100': 'moins de 100', 'ob.f.100_1k': '100-1 000', 'ob.f.1k_10k': '1 000-10 000', 'ob.f.gt10k': 'plus de 10 000',
-  'ob.pl.week': '3 vidéos par semaine, coupées sur le rythme', 'ob.pl.stats': 'Tes auditeurs suivis chaque semaine dans « Stats »', 'ob.pl.first': 'Ta 1re vidéo en 1 minute',
+  'ob.pl.week': '3 vidéos par semaine, coupées sur le rythme', 'ob.pl.stats': 'Tes auditeurs suivis chaque semaine dans « Stats »', 'ob.pl.stats0': 'Tes auditeurs notés chaque semaine dans « Stats »', 'ob.badsp': 'Colle le lien de ton profil d’artiste Spotify (open.spotify.com/artist/…).', 'ob.pl.first': 'Ta 1re vidéo en 1 minute',
   'and': ' et '
 },
 en: {
-  'lg.in': 'Sign in to <b>keep your edits</b>', 'lg.inS': 'Find them on all your devices.', 'lg.up': 'Create your <b>Stalak</b> account', 'lg.code': 'Check <b>your e-mail</b>', 'lg.forgot': 'Forgot your <b>password?</b>', 'lg.newpw': 'New <b>password</b>',
+  'lg.in': 'Good to see you <b>again</b>', 'lg.inS': 'Find your edits and your badges.', 'lg.up': 'Sign up, <b>it’s free</b>', 'lg.code': 'Check <b>your e-mail</b>', 'lg.forgot': 'Forgot your <b>password?</b>', 'lg.newpw': 'New <b>password</b>',
   'lg.bIn': 'Good to see you!', 'lg.bUp': 'Welcome!', 'lg.bCode': 'Almost done!', 'lg.bPw': 'Happens to everyone',
   'lg.cont': 'Continue', 'lg.mailPh': 'Your e-mail', 'lg.close': 'Close',
+  'lg.bListen': 'I’m listening…', 'lg.bAt': 'The @ is missing', 'lg.bOk': 'Perfect!', 'lg.bGo': 'Let’s go!', 'lg.w1': 'Unlimited videos, even on free', 'lg.w2': 'Dropped a badge? 24 h to keep it', 'lg.w3': 'Your artist profile on every device', 'lg.vids': '{n} videos already made with Stalak',
   'pf.set': 'Account settings', 'pf.back': 'Back', 'pf.plan': 'My plan', 'pf.free': 'Free', 'pf.plans': 'See the plans', 'pf.tt': 'TikTok', 'pf.ttNo': 'Not linked', 'pf.ttLink': 'Link', 'pf.ttStats': 'My stats',
   'pf.gal': 'My edits', 'pf.lang': 'Language', 'pf.help': 'Help', 'pf.legal': 'Legal info and guides', 'pf.acct': 'Photo, name, password', 'pf.out': 'Sign out', 'pf.setT': 'Account settings',
   'lgl.t': 'Legal info and guides', 'lgl.x': 'Close',
+  'sg.acc': 'Account', 'sg.stk': 'Stalak', 'sg.more': 'More', 'sg.prof': 'Profile', 'sg.profV': 'Photo, name', 'sg.sec': 'Sign-in & security', 'sg.secV': 'Email',
+  'sg.again': 'See the tutorial again', 'sg.del': 'Delete my account', 'sg.name': 'Artist name', 'sg.nameP': 'Shown on your profile. Never on your videos.',
+  'sg.incl': 'Included', 'sg.bill': 'Billing', 'sg.change': 'Change plan', 'sg.portal': 'Payment, invoices, cancel', 'sg.portalS': 'Opens Paddle, our payment partner',
+  'sg.perM': '/month', 'sg.perY': '/year', 'sg.freeP': 'Unlimited videos, with the Stalak watermark.', 'sg.see': 'See the plans',
+  'sg.delT': 'Your account and your edits saved online will be deleted.', 'sg.delP': 'Your plan stops at the end of the period already paid. This can’t be undone.',
+  'sg.delGo': 'Delete my account', 'sg.keep': 'Keep my account', 'sg.mail': 'Email', 'sg.pw': 'Password', 'sg.linked': 'Linked accounts',
   'ptr.pull': 'Pull a bit more…', 'ptr.go': 'What’s new?', 'ptr.done': 'Up to date',
   'ob.skip': 'Skip', 'ob.back': 'Previous question', 'ob.next': 'Continue', 'ob.go': 'Make my first video', 'ob.multi': 'Pick as many as you like',
   'ob.q0': 'Your artist name?', 'ob.q0ph': 'Your name',
@@ -70,7 +84,7 @@ en: {
   'ob.plan': 'Your plan is ready, {name}!', 'ob.planN': 'Your plan is ready!',
   'ob.pl.who': '{genres}, on {posts}', 'ob.pl.whoG': '{genres}', 'ob.pl.whoP': 'On {posts}', 'ob.pl.path': 'From {from} to {to} monthly listeners', 'ob.pl.to': 'Goal: {to} monthly listeners',
   'ob.f.lt100': 'under 100', 'ob.f.100_1k': '100-1,000', 'ob.f.1k_10k': '1,000-10,000', 'ob.f.gt10k': 'over 10,000',
-  'ob.pl.week': '3 videos a week, cut to the beat', 'ob.pl.stats': 'Your listeners tracked every week in “Stats”', 'ob.pl.first': 'Your 1st video in 1 minute',
+  'ob.pl.week': '3 videos a week, cut to the beat', 'ob.pl.stats': 'Your listeners tracked every week in “Stats”', 'ob.pl.stats0': 'Your listeners logged every week in “Stats”', 'ob.badsp': 'Paste the link of your Spotify artist profile (open.spotify.com/artist/…).', 'ob.pl.first': 'Your 1st video in 1 minute',
   'and': ' and '
 } };
 function t(k, v){ var s = (TX[M.lang()] || TX.en)[k]; if (s == null) s = TX.en[k] || k; if (v) for (var n in v) s = s.split('{' + n + '}').join(v[n]); return s; }
@@ -118,6 +132,29 @@ var CSS = '@media (max-width:899px){'
 + '.m2-cont svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 0 #0a0d14)}'
 + 'html.m2-login .ap-sso{min-height:58px;border-radius:18px;border:3px solid #0a0d14;background:#fff;box-shadow:0 5px 0 #d6ecff;font:600 17px var(--body)}'
 + 'html.m2-login .ap-uplegal{margin-top:14px;text-align:center;font-size:12.5px;color:#7a8aa6}'
+// (2/12, « connexion vivante », demo v2) the scene is taller and alive: the badges turn around the mascot, the bubble has a face,
+// the field says right or wrong, three lines say what an account is for, a line of trust under the form
++ 'html.m2-login #apLogin .m2-scene{height:var(--lgH,300px)}'
++ 'html.m2-login #apLogin{gap:0}html.m2-login #apLogin .m2-ls[hidden]{display:none}html.m2-login #apLogin .ap-auth{margin-top:20px}'
++ 'html.m2-login #apLogin .m2-masc{bottom:12px;height:calc(var(--lgH,300px)*.6);width:calc(var(--lgH,300px)*.4986);margin-left:calc(var(--lgH,300px)*-.2493);transform-origin:50% 100%}'
++ 'html.m2-login #apLogin .m2-bub{left:auto;right:max(10px,calc(50% - 168px));display:flex;align-items:center;gap:6px;white-space:nowrap;max-width:none}'
++ '.lg-face{flex:none;width:26px;height:26px}.lg-face[hidden]{display:none}'
++ '.lg-halo{position:absolute;left:50%;bottom:0;width:260px;height:260px;margin-left:-130px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.5),rgba(255,236,170,0) 68%);pointer-events:none}'
++ '.lg-drop{position:absolute;left:14.4%;top:50px;width:7px;height:10px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#d6ecff;border:2px solid #0a0d14;opacity:0;z-index:3;pointer-events:none}'
++ '.lg-bd{position:absolute;left:0;top:0;width:52px;height:auto;z-index:1;opacity:0;pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(10,13,20,.85));will-change:transform}'
++ '.lg-why{list-style:none;margin:12px auto 0;padding:0;width:max-content;max-width:100%}.lg-why[hidden]{display:none}'
++ '.lg-why li{display:flex;align-items:center;gap:10px;margin:0 0 7px;font:600 15px/1.25 var(--body);color:#22304a}.lg-why li:last-child{margin:0}'
++ '.lg-why i{flex:none;width:24px;height:24px;border-radius:50%;background:#d6ecff;border:2.5px solid #0a0d14;display:grid;place-items:center}.lg-why svg{width:13px;height:13px}'
++ 'html.m2-login .ap-field input.lg-ok{border-color:#1e9e57;background:#f0fff5 url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'%3E%3Ccircle cx=\'12\' cy=\'12\' r=\'10.5\' fill=\'%232ecc71\' stroke=\'%230a0d14\' stroke-width=\'2\'/%3E%3Cpath d=\'M7 12.5l3.4 3.4L17 9\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'2.6\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E") no-repeat right 14px center/26px;box-shadow:none;padding-right:50px}'
++ 'html.m2-login .ap-field input.lg-warn{border-color:#f08c00;background:#fff7e8;box-shadow:none}'
++ 'html.m2-login .m2-cont{position:relative;overflow:hidden}'
++ '.lg-shine{position:absolute;top:-10px;left:-70px;width:44px;height:90px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);pointer-events:none}'
++ '.lg-crack{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.lg-crack path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}'
++ '.lg-shards{position:fixed;left:0;top:0;width:0;height:0;z-index:9000;pointer-events:none}.lg-shards i{position:absolute;left:0;top:0}'
++ '.lg-tr{margin:16px 0 0;text-align:center;font:700 13.5px/1.3 var(--body);color:#22304a}.lg-tr i{font-style:normal;color:#e8a400}.lg-tr[hidden],.lg-rv[hidden]{display:none}'
++ '.lg-rv{height:20px;margin:3px 0 0;overflow:hidden;text-align:center;font:500 italic 13px/20px var(--body);color:#5b6884;white-space:nowrap;text-overflow:ellipsis}'
+// while someone types: only the scene, the field and the button (they stay above the keyboard)
++ 'html.m2-login.lg-typing #apLogin .m2-lt,html.m2-login.lg-typing #apLogin .m2-ls,html.m2-login.lg-typing #apLogin .lg-why,html.m2-login.lg-typing #apLogin .ap-noacct,html.m2-login.lg-typing #apLogin .ap-why,html.m2-login.lg-typing #apLogin .ap-social,html.m2-login.lg-typing #apLogin .ap-switch,html.m2-login.lg-typing #apLogin .lg-tr,html.m2-login.lg-typing #apLogin .lg-rv{display:none}'
 // the e-mail first: the rest of the form comes after « Continuer »
 + '.m2-cont{display:none}'
 + 'html.m2-login .m2-e1 .m2-cont{display:flex}'
@@ -127,14 +164,17 @@ var CSS = '@media (max-width:899px){'
 + 'html.m2-prof .acctpage{background:var(--ice,#d6ecff)}'
 + 'html.m2-prof .ap-top{display:none}'
 + 'html.m2-prof .ap-in{padding-top:0}'
-+ 'html.m2-prof:not(.m2-set) #apAccount > :not(.m2-pf){display:none}'
++ 'html.m2-prof:not(.m2-set) #apAccount > :not(.m2-pf):not(.m2-sp){display:none}html.m2-prof.m2-sub .m2-pf{display:none !important}'
 + '.m2-pf{display:none}html.m2-prof:not(.m2-set) .m2-pf{display:block}'
 + 'html.m2-prof.m2-set .ap-top{display:block}html.m2-prof.m2-set .ap-in{padding-top:max(14px,env(safe-area-inset-top,0px))}html.m2-prof.m2-set #apAccT{color:#0a0d14;text-shadow:none}'
 + '.m2-pf .m2-scene{height:236px}.m2-pf .m2-mound{background:var(--ice,#d6ecff);bottom:-124px}'
 + '.m2-av{position:absolute;left:50%;top:56px;width:132px;height:132px;margin-left:-66px;border-radius:50%;border:4.5px solid #0a0d14;background:#d6ecff var(--mascot-head) center/118% no-repeat;z-index:3;box-shadow:0 6px 0 rgba(10,13,20,.25);display:grid;place-items:center;font:400 44px var(--display);color:#0a0d14;overflow:hidden}'
 + '.m2-av.has{background-size:cover}'
 + '.m2-who{position:relative;z-index:4;margin-top:-20px;text-align:center}'
-+ '.m2-name{display:inline-flex;align-items:center;gap:8px;max-width:100%;font:400 30px/1.1 var(--display);color:#0a0d14}.m2-name span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+// (3/12, owner's bug on iPhone: « sayso ski » cut next to CREATOR PLUS) the whole name, its outline too: it goes on two lines
+// (and gets smaller when long), the plan's badge goes under it when there is no room beside it
++ '.m2-name{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px;max-width:calc(100% - 32px);margin:0 auto;font:400 30px/1.12 var(--display);color:#0a0d14}'
++ '.m2-name span:first-child{min-width:0;max-width:100%;padding:4px 6px 6px;overflow:visible;white-space:normal;overflow-wrap:anywhere;text-wrap:balance}.m2-name.long{font-size:24px}.m2-name.xlong{font-size:20px}'
 + '.m2-badge{flex:none;padding:3px 10px;border-radius:999px;background:#0a0d14;color:#fff;font:400 13px/1.3 var(--display);letter-spacing:.04em;text-transform:uppercase}'
 + '.m2-mail{margin:2px 0 0;font:500 15px var(--body);color:#56657f;overflow:hidden;text-overflow:ellipsis}'
 + '.m2-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.m2-cards.one{grid-template-columns:1fr}'
@@ -148,6 +188,29 @@ var CSS = '@media (max-width:899px){'
 + '.m2-row > span{flex:1;min-width:0}.m2-row > em{font:500 15px var(--body);font-style:normal;color:#7a8aa6}.m2-row > svg{flex:none;width:18px;height:18px;fill:none;stroke:#0a0d14;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}'
 + '.m2-row .langsw{flex:none}'
 + '.m2-out{display:block;margin:18px auto 6px;padding:12px 18px;background:none;border:0;font:700 17px var(--body);color:#c0392b}'
+// (3/12, reglages.png) the groups of the profile and the pages, one per subject: the app's background A with snow, white cards
+// with the ink outline, an icon per row, the value on the right
++ '.m2-gl{margin:20px 4px 8px;font:700 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 1px 0 #0a0d14,1px 0 0 #0a0d14,-1px 0 0 #0a0d14,0 -1px 0 #0a0d14}'
++ '.m2-pf .m2-list{margin-top:0}.m2-pf .m2-last{margin-top:22px}.m2-row > span small{display:block;font:500 13px/1.3 var(--body);color:#4b5872}'
++ '#m2Del > span{color:#c62828}.m2-row[hidden]{display:none}'
++ '.m2-sp{position:fixed;inset:0;z-index:8;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 16px calc(104px + env(safe-area-inset-bottom,0px));box-sizing:border-box;'
++   'background:radial-gradient(2.5px 2.5px at 20px 30px,#fff 50%,transparent 52%) 0 0/190px 170px,radial-gradient(2px 2px at 90px 90px,#fff 50%,transparent 52%) 0 0/190px 170px,radial-gradient(3px 3px at 160px 40px,#fff 50%,transparent 52%) 0 0/190px 170px,'
++   'radial-gradient(70% 40% at 50% 0,rgba(255,255,255,.5),transparent 70%),linear-gradient(#1f6fd6,#8fc4ff 260px,#d6ecff 520px,#eef7ff)}'
++ '.m2-sp[hidden]{display:none}.m2-sph{display:flex;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top,0px)) 0 16px}'
++ '.m2-spb{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border:3px solid #0a0d14;border-radius:50%;background:#fff;color:#0a0d14;box-shadow:0 3px 0 #0a0d14}'
++ '.m2-spb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}'
++ '.m2-sph h2{margin:0;min-width:0;font:400 28px/1.05 var(--display);color:#fff;-webkit-text-stroke:6px #0a0d14;paint-order:stroke fill;text-shadow:0 3px 0 #0a0d14;outline:none}'
++ '.m2-spc > .ap-card{margin:0 0 16px;border:3px solid #0a0d14;border-radius:22px;box-shadow:0 5px 0 #0a0d14}.m2-spc > .ap-card > h3{display:none}'
++ '.m2-spn{margin:10px 4px 0;font:500 14px/1.4 var(--body);color:#3f5170}'
++ '.m2-spcard{padding:16px;border:3px solid #0a0d14;border-radius:22px;background:#fff;box-shadow:0 5px 0 #0a0d14}'
++ '.m2-plan{display:flex;gap:14px;align-items:center}.m2-planE{flex:none;width:76px;height:76px;background:center/contain no-repeat}'
++ '.m2-plan .m2-badge{display:inline-block}.m2-price{margin:8px 0 0;font:400 28px/1 var(--display);color:#0a0d14}.m2-price small{font:600 15px var(--body);color:#4b5872}.m2-plan .m2-spn{margin:6px 0 0}'
++ '.m2-subl .ap-sub{margin:6px 0 0;font:500 14px/1.4 var(--body);color:#3f5170}.m2-subl .ap-subgo{display:inline;font-weight:700}.m2-ok > span{font-weight:600}.m2-ok > u svg{stroke:#11804a}'
++ '.m2-langs .m2-row{cursor:pointer}.m2-tick{visibility:hidden;font:800 20px/1 var(--body);color:#1f6fd6}.m2-sp [aria-pressed="true"] .m2-tick{visibility:visible}'
++ '.m2-del{text-align:center}.m2-delE{display:block;width:96px;height:96px;margin:0 auto;background:url(/emoji/sad.webp) center/contain no-repeat}'
++ '.m2-delT{margin:10px 0 0;font:400 22px/1.15 var(--display);color:#0a0d14}'
++ '.m2-bigb{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:14px;border:3px solid #0a0d14;border-radius:18px;background:#fff;color:#0a0d14;box-shadow:0 4px 0 #0a0d14;font:400 20px/1 var(--display)}'
++ '.m2-bigb.red{margin-top:22px;background:#c62828;color:#fff}.m2-bigb:active,.m2-spb:active{transform:translateY(3px);box-shadow:0 1px 0 #0a0d14}'
 // the legal links, in a sheet
 + '.m2-sheet{position:fixed;inset:0;z-index:120;background:rgba(10,13,20,.45);display:flex;align-items:flex-end}'
 + '.m2-sheet > div{width:100%;max-height:82svh;overflow-y:auto;box-sizing:border-box;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));background:#fff;border-top:3.5px solid #0a0d14;border-radius:26px 26px 0 0}'
@@ -210,31 +273,142 @@ function scene(extra, seed){ var s = el('div', 'm2-scene', '<div class="m2-rays"
 var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>';
 
 /* ---- 1. the sign-in --------------------------------------------------------------------------------------------------- */
-var lgScene, lgT, lgS, lgBub, e1 = true, lgKey = '';
+/* (2/12, « connexion vivante », demo v2 validated by the owner) The scene lives all the time (snow falling, slow rays, a drop
+   from a stalactite, the mascot breathing and waving, six badges turning around it like a carousel). The mascot answers the
+   typing through its bubble (listening, « the @ is missing », « perfect »). « Continuer » shines now and then, and its ice
+   cracks and bursts on the tap. Under the form: the real note of the reviews and the real number of videos, with real
+   sentences of the reviews. While someone types, only the scene, the field and the button stay, above the keyboard, and
+   everything slows down. With « reduce motion »: nothing moves, the badges stand around the mascot, the words still change.
+   Nothing here changes the forms nor what goes to the server. */
+var lgScene, lgT, lgS, lgBub, lgBubT, lgFace, lgWhy, lgTr, lgRv, e1 = true, lgKey = '';
+var LG = { h: 300, a: 0, grow: 0, pop: 1, bd: [], loops: [], spin: null, typing: false, off: 0, feel: '', feelT: 0, rv: [], rvI: 0, rvT: 0, tot: 0 };
+var LG_BADGES = ['glace', 'dollars', 'lunettes', 'spirale', 'couronne', 'grillz'];
+var LG_WHY = ['<path d="M12 12c-2-2.6-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.4 5.5-4zm0 0c2 2.6 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.4-5.5 4z" fill="none" stroke="#0a0d14" stroke-width="2.6" stroke-linejoin="round"/>', '<circle cx="12" cy="12" r="9" fill="none" stroke="#0a0d14" stroke-width="2.8"/><path d="M12 7v5l3 2" fill="none" stroke="#0a0d14" stroke-width="2.8" stroke-linecap="round"/>', '<rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="#0a0d14" stroke-width="2.8"/>'];   // (3/12, owner) the 3 lines: unlimited videos (infinity), 24 h to keep a badge (clock), every device (phone)
+function lgBaseH(){ return Math.round(Math.max(200, Math.min(320, W.innerHeight * 0.36))); }
+function lgSetH(h, now){ h = Math.round(h); if (h === LG.h && !now) return;
+  var tw = !now && play(function(g){ var o = { h: LG.h }; return g.to(o, { h: h, duration: 0.3, ease: 'power3.inOut', onUpdate: function(){ LG.h = o.h; lgScene.style.setProperty('--lgH', o.h + 'px'); lgPlace(); } }); });
+  if (!tw){ LG.h = h; lgScene.style.setProperty('--lgH', h + 'px'); lgPlace(); } }
+// the carousel: in front of the mascot at the bottom, behind it at the top
+function lgPlace(){ if (!lgScene || !LG.bd.length) return;
+  var w = lgScene.clientWidth || 390, h = LG.h, n = LG.bd.length, z = Math.max(26, h * 0.17), k = z / 52;
+  var cx = w / 2, cy = h - 12 - h * 0.25, rx = Math.min(w * 0.39, h * 0.62) * LG.grow * LG.pop, ry = h * 0.135 * LG.grow * LG.pop, now = LG.a;
+  for (var i = 0; i < n; i++){ var th = now + i * 6.2832 / n, c = Math.cos(th), sn = Math.sin(th), b = LG.bd[i];
+    var x = cx + rx * c - 26, y = cy + ry * sn - 0.09 * rx * c - 29 + Math.sin(now * 3 + i * 1.3) * 3, sc = k * (0.84 + 0.26 * sn) * (0.3 + 0.7 * LG.grow);
+    b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (Math.sin(now * 2 + i * 2.1) * 7).toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
+    b.style.zIndex = sn > 0 ? 3 : 1; b.style.opacity = Math.min(1, LG.grow * 3); } }
+function lgSay(k, face){ if (!lgBub) return; var txt = t(k); if (lgBubT.textContent === txt && (lgFace.dataset.f || '') === (face || '')) return;
+  lgBubT.textContent = txt; lgFace.dataset.f = face || ''; lgFace.hidden = !face; if (face) lgFace.src = '/emoji/' + face + '.webp?v=2';
+  play(function(g){ return g.fromTo(lgBub, { scale: 0.8 }, { scale: 1, duration: 0.3, ease: 'back.out(2.5)', transformOrigin: '20% 100%', overwrite: 'auto' }); }); }
+function lgHop(px){ play(function(g){ return g.fromTo($('.m2-masc', lgScene), { y: 0 }, { y: -px, duration: 0.16, ease: 'power2.out', yoyo: true, repeat: 1, overwrite: 'auto' }); }); }
+// what the e-mail looks like, said softly: nothing here blocks the form (its own checks stay as they are)
+function lgFeel(inp){ var v = (inp.value || '').trim(), f = !v ? '' : /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v) && inp.checkValidity() ? 'ok' : v.indexOf('@') < 0 && v.length >= 4 ? 'at' : '';
+  inp.classList.toggle('lg-ok', f === 'ok'); inp.classList.toggle('lg-warn', f === 'at');
+  if (f === LG.feel) return; LG.feel = f;
+  if (f === 'ok'){ lgSay('lg.bOk', 'cool'); lgHop(12); } else if (f === 'at'){ lgSay('lg.bAt', 'shock'); lgHop(7); } else lgSay('lg.bListen', 'focus'); }
+function lgMail(x){ return x && x.tagName === 'INPUT' && x.type === 'email' && $('#apLogin').contains(x); }
+function lgAvail(){ var vv = W.visualViewport; return vv && vv.height ? vv.height : W.innerHeight; }
+function lgFit(){ if (!LG.typing) return; var one = lgE1() || M.step() !== 'form';
+  lgSetH(Math.max(120, Math.min(lgBaseH(), lgAvail() - (one ? 196 : 330))));
+  try { var pg = $('#acctPage'), inr = $('.ap-in', pg); if (one){ if (pg) pg.scrollTop = 0; if (inr) inr.scrollTop = 0; W.scrollTo(0, 0); } } catch(e){} }
+function lgTyping(on){ clearTimeout(LG.off); if (on === LG.typing) { if (on) lgFit(); return; }
+  LG.typing = on; root.classList.toggle('lg-typing', on);
+  LG.loops.forEach(function(l){ if (l.lgCalm === 'pause') l.paused(on); else l.timeScale(on ? 0.4 : 1); });
+  if (on) lgFit(); else { lgSetH(lgBaseH());
+    play(function(g){ return g.fromTo([lgT, lgS, lgWhy, lgTr, lgRv, $('.ap-social', $('#apLogin')), $('.ap-switch', $('#apLogin'))].filter(Boolean), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power3.out', stagger: 0.03, clearProps: 'opacity,transform' }); }); } }
+// the loops of the scene: started when the screen opens, stopped when it closes
+function lgLive(){ lgStop(); if (!lgScene) return;
+  LG.grow = 1; LG.pop = 1; lgPlace();
+  play(function(g){ var L = LG.loops, masc = $('.m2-masc', lgScene), H = function(){ return LG.h; };
+    function keep(tw, calm){ tw.lgCalm = calm || 'slow'; L.push(tw); return tw; }
+    LG.grow = 0; keep(g.to(LG, { grow: 1, duration: 0.9, ease: 'power3.out', delay: 0.25, onUpdate: lgPlace }));
+    LG.spin = keep(g.to(LG, { a: '+=6.2832', duration: 10, ease: 'none', repeat: -1, onUpdate: lgPlace }));
+    $$('.m2-fl', lgScene).forEach(function(f, i){ var d = 5 + (i * 37 % 50) / 10; f.style.top = '-12px';
+      keep(g.fromTo(f, { y: 0, x: 0 }, { y: function(){ return H() + 24; }, x: (i % 5 - 2) * 9, duration: d, ease: 'none', repeat: -1, repeatRefresh: true })).progress((i * 0.137) % 1); });
+    keep(g.to($('.m2-rays', lgScene), { rotation: 360, duration: 90, ease: 'none', repeat: -1 }));
+    keep(g.fromTo($('.lg-halo', lgScene), { opacity: 0.7, scale: 0.95 }, { opacity: 1, scale: 1.05, duration: 2, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+    keep(g.timeline({ repeat: -1, repeatDelay: 6.5, delay: 2 }).fromTo($('.lg-drop', lgScene), { opacity: 1, y: 0, scaleY: 0.7 }, { y: function(){ return H() * 0.72; }, scaleY: 1.2, duration: 0.9, ease: 'power2.in' }).to($('.lg-drop', lgScene), { opacity: 0, duration: 0.1 }, 0.82), 'pause');
+    keep(g.to(masc, { scaleY: 1.018, scaleX: 0.992, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+    keep(g.timeline({ repeat: -1, repeatDelay: 3.4, delay: 0.9 }).to(masc, { rotation: 3, duration: 0.35, ease: 'sine.inOut', yoyo: true, repeat: 5 }), 'pause');
+    keep(g.timeline({ repeat: -1, repeatDelay: 4.2, delay: 1.6 }).fromTo('.lg-shine', { x: 0 }, { x: 460, duration: 0.7, ease: 'power2.inOut' }), 'pause');
+    return L[0]; });
+  lgTrust(); }
+function lgStop(){ LG.loops.forEach(function(l){ try { l.kill(); } catch(e){} }); LG.loops = []; LG.spin = null; clearInterval(LG.rvT); LG.rvT = 0; }
+// the line of trust: the note written in the page from the reviews, the number of videos the home page asked the server
+function lgTrust(){ if (!lgTr) return;
+  var p = M.proof ? M.proof() : null, loc = fr() ? 'fr-FR' : 'en-US', parts = [];
+  if (p && p.mean >= 1 && p.mean <= 5) parts.push('<i aria-hidden="true">★</i> ' + p.mean.toLocaleString(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '/5');
+  if (p && p.total > 0) parts.push(esc(t('lg.vids', { n: Math.round(p.total).toLocaleString(loc) })));
+  lgTr.innerHTML = parts.join(' · '); lgTr.hidden = !parts.length;
+  // one short sentence of each real review, word for word
+  LG.rv = $$('.rv-list li').map(function(li){ var q = $('blockquote', li), who = $('.rv-who', li); if (!q || !who) return null;
+    var ss = (q.textContent.match(/[^.!?…]+[.!?…]+/g) || []).map(function(x){ return x.trim(); }).filter(function(x){ return x.length >= 14 && x.length <= 46; }).sort(function(a, b){ return a.length - b.length; });
+    return ss.length ? '« ' + ss[0] + ' » — ' + who.textContent.split('·')[0].trim() : null; }).filter(Boolean);
+  if (!fr()) LG.rv = LG.rv.map(function(x){ return x.replace('« ', '“').replace(' » — ', '” — '); });
+  lgRv.hidden = !LG.rv.length || !parts.length; if (lgRv.hidden) return;
+  LG.rvI = 0; lgRv.textContent = LG.rv[0]; clearInterval(LG.rvT);
+  if (LG.rv.length > 1 && !M.calm()) LG.rvT = setInterval(function(){ if (LG.typing || D.hidden) return; LG.rvI = (LG.rvI + 1) % LG.rv.length;
+    var tw = play(function(g){ return g.timeline().to(lgRv, { opacity: 0, y: -8, duration: 0.25, ease: 'power2.in' }).add(function(){ lgRv.textContent = LG.rv[LG.rvI]; }).fromTo(lgRv, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'opacity,transform' }); });
+    if (!tw) lgRv.textContent = LG.rv[LG.rvI]; }, 3600); }
+// the ice of « Continuer »: a picture of the button stays where it was, cracks, then bursts (pieces fly), the mascot jumps and
+// the badges take a fast turn. Only a picture: the form has already moved on (the keyboard goes to the password within the tap).
+function lgBurst(btn){
+  var r = btn.getBoundingClientRect(); if (!r.width) return;
+  play(function(g){ var tl = g.timeline(), box = el('div', 'lg-shards'); D.body.appendChild(box);
+    var gh = btn.cloneNode(true); gh.removeAttribute('id'); gh.setAttribute('aria-hidden', 'true'); gh.tabIndex = -1; gh.className = 'm2-cont lg-ghost';
+    gh.style.cssText = 'display:flex;position:absolute;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;min-height:0;margin:0;box-sizing:border-box';
+    gh.insertAdjacentHTML('beforeend', '<svg class="lg-crack" viewBox="0 0 300 62" preserveAspectRatio="none" aria-hidden="true"><path d="M150 31L126 9 108 15 86 3"/><path d="M150 31L180 13 200 21 230 5"/><path d="M150 31L133 50 100 54 74 61"/><path d="M150 31L174 53 214 47 254 60"/></svg>'); box.appendChild(gh);
+    $$('.lg-crack path', gh).forEach(function(pa, i){ var L = 120; try { L = pa.getTotalLength(); } catch(e){} pa.style.strokeDasharray = L; pa.style.strokeDashoffset = L; tl.to(pa, { strokeDashoffset: 0, duration: 0.16, ease: 'power2.out' }, i * 0.025); });
+    tl.to(gh, { opacity: 0, scale: 1.05, duration: 0.2, ease: 'power2.out' }, 0.2);
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2, sd = 11; function R(){ return (sd = sd * 16807 % 2147483647) / 2147483647; }
+    for (var i = 0; i < 22; i++){ var s = el('i'), a = R() * 6.2832, d = 90 + R() * 150, z = 12 + R() * 18;
+      s.style.cssText = 'width:' + z + 'px;height:' + z + 'px;margin:' + (-z / 2) + 'px;opacity:0;background:' + ['#8fd0ff', '#5fb4ff', '#d6ecff'][i % 3] + ';clip-path:' + ['polygon(50% 0,100% 40%,60% 100%,0 55%)', 'polygon(0 0,100% 30%,40% 100%)', 'polygon(30% 0,100% 60%,0 100%)'][i % 3]; box.appendChild(s);
+      tl.fromTo(s, { opacity: 1, x: cx + (R() - 0.5) * r.width * 0.7, y: cy, rotation: 0 }, { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d * 0.7 - 40, rotation: (R() - 0.5) * 540, opacity: 0, duration: 0.75, ease: 'power2.out' }, 0.2); }
+    tl.fromTo($('.m2-masc', lgScene), { y: 0 }, { y: -Math.round(LG.h * 0.14), duration: 0.24, ease: 'power2.out', yoyo: true, repeat: 1 }, 0.2);
+    if (LG.spin) tl.fromTo(LG.spin, { timeScale: 7 }, { timeScale: 0.4, duration: 1.2, ease: 'power2.out' }, 0.2);
+    tl.fromTo(LG, { pop: 1.2 }, { pop: 1, duration: 0.9, ease: 'power2.out', onUpdate: lgPlace }, 0.2);
+    tl.add(function(){ if (box.parentNode) box.parentNode.removeChild(box); }, 1.05);
+    return tl; }); }
 function lgBuild(){
   var v = $('#apLogin'); if (!v || lgScene) return;
-  lgScene = scene('<div class="m2-masc"></div><div class="m2-bub"></div>', 9); lgBub = $('.m2-bub', lgScene);
+  lgScene = scene('<div class="lg-halo"></div><div class="lg-drop"></div><div class="m2-masc"></div><div class="m2-bub"><img class="lg-face" alt="" width="26" height="26" hidden><span role="status"></span></div>', 9);
+  lgBub = $('.m2-bub', lgScene); lgBubT = $('span', lgBub); lgFace = $('.lg-face', lgBub);
+  var all = M.badges ? M.badges() : [];
+  LG_BADGES.forEach(function(id){ var b = all.filter(function(x){ return x.id === id; })[0]; if (!b) return; var i = el('img', 'lg-bd'); i.alt = ''; i.width = 52; i.src = b.src; lgScene.insertBefore(i, $('.m2-masc', lgScene)); LG.bd.push(i); });
   lgT = el('h2', 'm2-lt'); lgT.setAttribute('aria-hidden', 'true'); lgS = el('p', 'm2-ls');
-  v.insertBefore(lgS, v.firstChild); v.insertBefore(lgT, v.firstChild); v.insertBefore(lgScene, v.firstChild);
+  lgWhy = el('ul', 'lg-why', LG_WHY.map(function(d){ return '<li><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + d + '</svg></i><span></span></li>'; }).join(''));
+  lgTr = el('p', 'lg-tr'); lgRv = el('p', 'lg-rv'); lgTr.hidden = lgRv.hidden = true;
+  v.insertBefore(lgWhy, v.firstChild); v.insertBefore(lgS, v.firstChild); v.insertBefore(lgT, v.firstChild); v.insertBefore(lgScene, v.firstChild);
+  var auth = $('.ap-auth', v); if (auth){ auth.parentNode.insertBefore(lgRv, auth.nextSibling); auth.parentNode.insertBefore(lgTr, lgRv); }
+  LG.h = lgBaseH(); lgScene.style.setProperty('--lgH', LG.h + 'px');
   // « Continuer »: the e-mail first, then the rest of the same form
   ['#apInF', '#apUpF'].forEach(function(id){ var f = $(id); if (!f) return;
-    var b = el('button', 'm2-cont', '<span></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'); b.type = 'button';
+    var b = el('button', 'm2-cont', '<span></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg><i class="lg-shine" aria-hidden="true"></i>'); b.type = 'button';
     var first = $('.ap-field', f); first.parentNode.insertBefore(b, first.nextSibling);
     b.addEventListener('click', function(){ lgNext(f); });
   });
   v.addEventListener('submit', function(ev){ var f = ev.target; if (!lgE1() || !f || (f.id !== 'apInF' && f.id !== 'apUpF')) return; ev.preventDefault(); ev.stopImmediatePropagation(); lgNext(f); }, true);
+  // the mascot listens: the bubble follows the e-mail; while a field has the keyboard, the page makes room
+  v.addEventListener('focusin', function(ev){ var x = ev.target; if (!x || x.tagName !== 'INPUT' || !root.classList.contains('m2-login')) return;
+    lgTyping(true); if (lgMail(x)){ LG.feel = '~'; lgFeel(x); } });
+  v.addEventListener('focusout', function(){ clearTimeout(LG.off); LG.off = setTimeout(function(){ var a = D.activeElement; if (a && a.tagName === 'INPUT' && v.contains(a)) return; lgTyping(false); }, 260); });
+  v.addEventListener('input', function(ev){ var x = ev.target; if (!lgMail(x)) return; clearTimeout(LG.feelT);
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(x.value.trim()) || !x.value.trim()) lgFeel(x); else { if (LG.feel === 'ok' || LG.feel === 'at'){ x.classList.remove('lg-ok'); if (x.value.indexOf('@') >= 0){ x.classList.remove('lg-warn'); LG.feel = ''; lgSay('lg.bListen', 'focus'); } } LG.feelT = setTimeout(function(){ lgFeel(x); }, 900); } });
+  if (W.visualViewport) W.visualViewport.addEventListener('resize', function(){ if (root.classList.contains('m2-login')) lgFit(); });
+  W.addEventListener('resize', function(){ if (!lgScene || !root.classList.contains('m2-login')) return; if (LG.typing) lgFit(); else lgSetH(lgBaseH(), true); });
 }
 function lgE1(){ return root.classList.contains('m2-login') && $('#apStepForm').classList.contains('m2-e1'); }
 function lgNext(f){
   var mail = $('input[type=email]', f); if (!mail) return;
   if (!mail.value.trim() || !mail.checkValidity()){ try { mail.reportValidity(); } catch(e){} mail.focus(); return; }
+  clearTimeout(LG.off); clearTimeout(LG.feelT); lgSay('lg.bGo', 'cool'); LG.feel = 'go'; lgBurst($('.m2-cont', f));
   e1 = false; $('#apStepForm').classList.remove('m2-e1');
   var rest = $$('.ap-field ~ .ap-field, .ap-go, .ap-note, .ap-uplegal', f).filter(function(x){ return x.parentNode === f; });
-  play(function(g){ return g.fromTo(rest, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', stagger: 0.05, clearProps: 'opacity,transform' }); });
+  play(function(g){ return g.fromTo(rest, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', stagger: 0.05, delay: 0.18, clearProps: 'opacity,transform' }); });
   var pw = $('input[type=password]', f); if (pw) try { pw.focus({ preventScroll: true }); pw.scrollIntoView({ block: 'center', behavior: M.calm() ? 'auto' : 'smooth' }); } catch(e){}
+  lgRender(true, false);
 }
 function lgRender(on, fresh){
-  root.classList.toggle('m2-login', on); if (!on) return;
+  root.classList.toggle('m2-login', on); if (!on){ if (lgScene){ lgStop(); clearTimeout(LG.off); LG.typing = false; root.classList.remove('lg-typing'); lgKey = ''; } return; }
   lgBuild();
   var step = M.step(), mode = M.mode(), k = step === 'form' ? mode : step;
   if (fresh) e1 = true;
@@ -245,84 +419,184 @@ function lgRender(on, fresh){
   var bub = k === 'in' ? 'lg.bIn' : k === 'up' ? 'lg.bUp' : k === 'code' ? 'lg.bCode' : 'lg.bPw';
   $$('#apInMail, #apUpMail, #apFgMail').forEach(function(i){ i.placeholder = t('lg.mailPh'); });
   $$('.m2-cont span').forEach(function(s){ s.textContent = t('lg.cont'); });
-  $('.ap-noacct').classList.toggle('m2-off', step !== 'form' || k === 'in'); lgS.hidden = !(k === 'in' && step === 'form'); lgS.textContent = t('lg.inS');
+  // creating an account: the sentence « no account needed » comes back with the rest of the form
+  $('.ap-noacct').classList.toggle('m2-off', step !== 'form' || k === 'in' || (k === 'up' && lgE1())); lgS.hidden = !(k === 'in' && step === 'form'); lgS.textContent = t('lg.inS');
+  lgWhy.hidden = !(k === 'up' && step === 'form' && lgE1()); $$('span', lgWhy).forEach(function(x, i){ x.textContent = t('lg.w' + (i + 1)); });
+  var foot = step === 'form' && lgE1(); if (lgTr.dataset.on !== String(foot) + M.lang()){ lgTr.dataset.on = String(foot) + M.lang(); if (foot) lgTrust(); else { lgTr.hidden = lgRv.hidden = true; clearInterval(LG.rvT); LG.rvT = 0; } }
   $('#apBack').setAttribute('aria-label', t('lg.close'));
+  if (!LG.loops.length){ if (W.gsap || M.calm()) lgLive(); else { LG.grow = 1; lgPlace(); lgTrust(); M.gsap().then(function(g){ if (g && root.classList.contains('m2-login') && !LG.loops.length) lgLive(); }); } }
   if (key === lgKey) return;
-  var was = lgKey; lgKey = key; lgT.innerHTML = t(title); lgBub.textContent = t(bub);
+  var was = lgKey; lgKey = key; lgT.innerHTML = t(title);
+  if (!(LG.typing && (LG.feel === 'ok' || LG.feel === 'at' || LG.feel === 'go'))){ lgBubT.textContent = t(bub); lgFace.hidden = true; lgFace.dataset.f = ''; }
   play(function(g){ var tl = g.timeline();
-    if (!was || fresh) tl.fromTo($('.m2-masc', lgScene), { y: 60, scaleY: 0.8 }, { y: 0, scaleY: 1, duration: 0.5, ease: 'back.out(2)', transformOrigin: '50% 100%', clearProps: 'transform' }, 0.05);
+    if (!was || fresh) tl.fromTo($('.m2-masc', lgScene), { y: 60 }, { y: 0, duration: 0.5, ease: 'back.out(2)' }, 0.05);
     tl.fromTo(lgBub, { opacity: 0, scale: 0.4, rotation: -8 }, { opacity: 1, scale: 1, rotation: 5, duration: 0.4, ease: 'back.out(2.5)', transformOrigin: '0 100%' }, was && !fresh ? 0 : 0.3);
-    tl.fromTo(lgT, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power3.out', clearProps: 'opacity,transform' }, was && !fresh ? 0 : 0.12);
+    tl.fromTo([lgT, lgWhy], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity,transform' }, was && !fresh ? 0 : 0.12);
     return tl; });
 }
 
 /* ---- 2. the profile ---------------------------------------------------------------------------------------------------- */
 var pf, legal;
 function ico(d){ return '<u><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + d + '</svg></u>'; }
+/* (3/12, owner's « ok » on docs/audit/maquettes/compte-accueil-2026-12-03/reglages.png) the profile is a list of groups, one
+   row per subject with its value on the right; each row opens its own page with a way back to the profile. The old « Ton compte »
+   page is gone on a phone: its blocks (photo and name, sign-in and security, TikTok) move into these pages while they are open,
+   with the same buttons and the same calls to Comptes as before. Each page is a step of the history: its arrow, the account's
+   back button and the iPhone's back gesture all come back to the profile. */
+var RI = {
+  prof: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/>',
+  sec: '<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  tt: '<path d="M14 3v11.500a3.500 3.500 0 1 1-3.500-3.500"/><path d="M14 3c.600 2.600 2.400 4.200 5 4.500"/>',
+  plan: '<path d="M12 3l2.600 5.600 6 .700-4.500 4.100 1.200 6L12 16.400 6.700 19.400l1.200-6L3.400 9.300l6-.700z"/>',
+  lang: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.800 3 2.800 15 0 18M12 3c-2.800 3-2.800 15 0 18"/>',
+  help: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/>',
+  gal: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.500v5l4.500-2.500z"/>',
+  legal: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>',
+  out: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
+  del: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>' };
+var ICOL = { prof: '#d6ecff', sec: '#c8f2d6', tt: '#ffd1e6', plan: '#ffe08a', lang: '#e8dcff', help: '#d6ecff', gal: '#d6ecff', legal: '#e8dcff', out: '#d6ecff', del: '#ffd6d1' };
+function row(id, k, chev){ return '<button type="button" class="m2-row" id="' + id + '">' + ico(RI[k]).replace('<u>', '<u style="background:' + ICOL[k] + '">') + '<span></span><em></em>' + (chev === false ? '' : CHEV) + '</button>'; }
+var sp, spAt = null, spMoved = [], spHist = false, spLang = null;
 function pfBuild(){
   var v = $('#apAccount'); if (!v || pf) return;
   pf = el('div', 'm2-pf');
   var sc = scene('<div class="m2-av" id="m2Av"></div>', 17);
   var back = el('button', 'm2-round', '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>'); back.type = 'button'; back.id = 'm2Back';
-  var gear = el('button', 'm2-round r', '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/></svg>'); gear.type = 'button'; gear.id = 'm2Gear';
-  sc.appendChild(back); sc.appendChild(gear); pf.appendChild(sc);
+  sc.appendChild(back); pf.appendChild(sc);
   pf.appendChild(el('div', 'm2-who', '<div class="m2-name"><span id="m2Name"></span><span class="m2-badge" id="m2Badge" hidden></span></div><p class="m2-mail" id="m2Mail"></p>'));
-  pf.appendChild(el('div', 'm2-cards', '<button type="button" class="m2-card" id="m2Plan"><small></small><b></b><em id="m2PlanT" hidden></em><i></i></button><button type="button" class="m2-card" id="m2Tt"><small>TikTok</small><b></b><i></i></button>'));
-  var lang = '<span class="langsw" role="group" aria-label="Langue · Language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button></span>';
-  pf.appendChild(el('div', 'm2-list',
-    '<button type="button" class="m2-row" id="m2Gal">' + ico('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.500v5l4.500-2.500z"/>') + '<span></span><em></em>' + CHEV + '</button>'
-    + '<div class="m2-row" id="m2Lang">' + ico('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.800 3 2.800 15 0 18M12 3c-2.800 3-2.800 15 0 18"/>') + '<span></span>' + lang + '</div>'
-    + '<button type="button" class="m2-row" id="m2Help">' + ico('<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/>') + '<span></span>' + CHEV + '</button>'
-    + '<button type="button" class="m2-row" id="m2Acct">' + ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/>') + '<span></span>' + CHEV + '</button>'
-    + '<button type="button" class="m2-row" id="m2Legal">' + ico('<rect x="5" y="11" width="14" height="10" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>') + '<span></span>' + CHEV + '</button>'));
-  var out = el('button', 'm2-out'); out.type = 'button'; out.id = 'm2Out'; pf.appendChild(out);
+  pf.appendChild(el('p', 'm2-gl', '<span data-k="sg.acc"></span>'));
+  pf.appendChild(el('div', 'm2-list', row('m2Prof', 'prof') + row('m2Sec', 'sec') + row('m2Tt', 'tt')));
+  pf.appendChild(el('p', 'm2-gl', '<span data-k="sg.stk"></span>'));
+  pf.appendChild(el('div', 'm2-list', row('m2Plan', 'plan') + row('m2Lang', 'lang') + row('m2Help', 'help')));
+  pf.appendChild(el('p', 'm2-gl', '<span data-k="sg.more"></span>'));
+  pf.appendChild(el('div', 'm2-list m2-more', row('m2Gal', 'gal') + row('m2Legal', 'legal')));
+  pf.appendChild(el('div', 'm2-list m2-last', row('m2Out', 'out', false) + row('m2Del', 'del')));
   v.insertBefore(pf, v.firstChild);
+  // the pages: their header (back, title) and what they show
+  sp = el('div', 'm2-sp', '<div class="m2-sph"><button type="button" class="m2-spb"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button><h2 tabindex="-1"></h2></div><div class="m2-spc"></div>');
+  // (3/12 22 h 15, bug seen on an iPhone: the pages opened empty, only the top of their title showed) inside « Ton compte » the
+  // page's « position: fixed » was held in that block's own box (24 px high); it lives on the account page itself, which covers
+  // the screen, so it always covers the whole screen
+  sp.hidden = true; ($('#acctPage') || v).appendChild(sp);
+  $('.m2-spb', sp).onclick = function(){ spBack(); };
   back.onclick = function(){ M.hide(); };
-  gear.onclick = function(){ setOn(true); }; $('#m2Acct', pf).onclick = function(){ setOn(true); };
-  $('#m2Plan', pf).onclick = function(){ var b = $('#apSubGo'); if (M.paid() && b && b.textContent.trim()) b.click(); else M.go('pro', { from: 'account' }); };
-  $('#m2Tt', pf).onclick = function(){ var c = $('#ttkCard'); var b = c && ($('#ttkStats', c) || $('button', c)); if (b) b.click(); };
+  $('#m2Prof', pf).onclick = function(){ spOpen('prof'); };
+  $('#m2Sec', pf).onclick = function(){ spOpen('sec'); };
+  $('#m2Tt', pf).onclick = function(){ spOpen('tt'); };
+  $('#m2Plan', pf).onclick = function(){ spOpen('plan'); };
+  $('#m2Lang', pf).onclick = function(){ spOpen('lang'); };
+  $('#m2Del', pf).onclick = function(){ spOpen('del'); };
   $('#m2Gal', pf).onclick = function(){ M.go('gallery'); };
   $('#m2Help', pf).onclick = function(){ var h = $('#helpBtn'); if (h) h.click(); };
   $('#m2Legal', pf).onclick = legalOpen;
-  out.onclick = function(){ var b = $('#apOut'); if (b) b.click(); };
-  // « Retour » inside the settings comes back to the profile
-  $('#apBack').addEventListener('click', function(ev){ if (root.classList.contains('m2-set') && root.classList.contains('m2-prof')){ ev.preventDefault(); ev.stopImmediatePropagation(); setOn(false); } }, true);
-  // the account's cards can arrive after the profile (TikTok answers late): the profile follows them
+  $('#m2Out', pf).onclick = function(){ var b = $('#apOut'); if (b) b.click(); };
+  // the account's back button, inside a page: back to the profile
+  $('#apBack').addEventListener('click', function(ev){ if (spAt && root.classList.contains('m2-prof')){ ev.preventDefault(); ev.stopImmediatePropagation(); spBack(); } }, true);
+  W.addEventListener('popstate', function(e){ if (spHist && !(e.state && e.state.m2s)){ spHist = false; spClose(); }
+    // a language picked on its page: the page's step is left first, then the app changes the language (and the address) on the
+    // account's own step, so « back » never brings the old language's address back
+    if (spLang && !spAt){ var l = spLang; spLang = null; var b = $('#apAccount .langsw button[data-lang="' + l + '"]'); if (b) b.click(); } });
+  // the account's blocks can arrive after the profile (TikTok answers late): the profile follows them
   if (W.MutationObserver){ var due = 0; new MutationObserver(function(ms){
     if (due || !root.classList.contains('m2-prof')) return;
-    for (var i = 0; i < ms.length; i++) if (!pf.contains(ms[i].target)){ due = setTimeout(function(){ due = 0; if (root.classList.contains('m2-prof')) pfRender(true, false); }, 60); return; }
+    for (var i = 0; i < ms.length; i++) if (!pf.contains(ms[i].target) && !(sp && sp.contains(ms[i].target))){ due = setTimeout(function(){ due = 0; if (root.classList.contains('m2-prof')) pfRender(true, false); }, 60); return; }
   }).observe($('#apAccount'), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] }); }
 }
-function setOn(on){
-  root.classList.toggle('m2-set', on); var page = $('#acctPage'); if (page) page.scrollTop = 0;
-  var what = on ? $$('#apAccount > :not(.m2-pf)') : [pf];
-  play(function(g){ return g.fromTo(what, { opacity: 0, x: on ? 26 : -26 }, { opacity: 1, x: 0, duration: 0.28, ease: 'power3.out', stagger: on ? 0.03 : 0, clearProps: 'opacity,transform' }); });
-  try { (on ? $('#apAccT') : $('#m2Gear')).focus({ preventScroll: true }); } catch(e){}
+/* the blocks of the old page that a page shows: moved in while it is open, put back where they were when it closes */
+function spMove(node, into){ if (!node) return; spMoved.push({ n: node, p: node.parentNode, nx: node.nextSibling }); into.appendChild(node); }
+function spPut(){ spMoved.reverse().forEach(function(m){ if (m.p) m.p.insertBefore(m.n, m.nx && m.nx.parentNode === m.p ? m.nx : null); }); spMoved = []; }
+function spOpen(k){
+  if (!sp) return; if (spAt) spPut();
+  var c = $('.m2-spc', sp); c.innerHTML = ''; spAt = k; sp.dataset.k = k;
+  var cards = $$('#apAccount > .ap-card');
+  if (k === 'prof'){ spMove(cards[0], c); c.appendChild(el('p', 'm2-spn', esc(t('sg.nameP')))); }
+  else if (k === 'sec') spMove(cards[1], c);
+  else if (k === 'tt') spMove($('#ttkCard'), c);
+  else if (k === 'plan') planPage(c);
+  else if (k === 'lang') langPage(c);
+  else if (k === 'del') delPage(c);
+  $('.m2-sph h2', sp).textContent = t({ prof: 'sg.prof', sec: 'sg.sec', tt: 'pf.tt', plan: 'pf.plan', lang: 'pf.lang', del: 'sg.del' }[k]);
+  $('.m2-spb', sp).setAttribute('aria-label', t('pf.back'));
+  sp.hidden = false; root.classList.add('m2-sub');
+  var page = $('#acctPage'); if (page) page.scrollTop = 0; sp.scrollTop = 0;
+  if (!spHist){ try { history.pushState(Object.assign({}, history.state || {}, { m2s: 1 }), '', location.href); spHist = true; } catch(e){} }
+  play(function(g){ return g.fromTo(sp, { opacity: 0, x: 26 }, { opacity: 1, x: 0, duration: 0.24, ease: 'power3.out', clearProps: 'opacity,transform' }); });
+  try { $('.m2-sph h2', sp).focus({ preventScroll: true }); } catch(e){}
+}
+function spBack(){ if (spHist){ try { history.back(); return; } catch(e){} } spClose(); }
+function spClose(){
+  if (!spAt) return; var k = spAt; spAt = null; spPut(); sp.hidden = true; $('.m2-spc', sp).innerHTML = ''; root.classList.remove('m2-sub');
+  pfRender(true, false);
+  play(function(g){ return g.fromTo(pf, { opacity: 0, x: -26 }, { opacity: 1, x: 0, duration: 0.24, ease: 'power3.out', clearProps: 'opacity,transform' }); });
+  var r = $({ prof: '#m2Prof', sec: '#m2Sec', tt: '#m2Tt', plan: '#m2Plan', lang: '#m2Lang', del: '#m2Del' }[k]); try { if (r) r.focus({ preventScroll: true }); } catch(e){}
+}
+function planPage(c){
+  var paid = M.paid(), pr = M.planPrice ? M.planPrice() : null, line = $('#apSubT'), perks = $$('#apPerks li').map(function(li){ return li.textContent.trim(); }).filter(Boolean);
+  var h = '<div class="m2-spcard m2-plan"><i class="m2-planE" aria-hidden="true"></i><div><span class="m2-badge">' + esc(paid ? M.t('pl.n.' + M.plan()).replace(/^Stalak\s+/i, '') : t('pf.free')) + '</span>'
+    + (pr ? '<p class="m2-price">' + esc(pr.amt) + '<small>' + esc(t(pr.int === 'year' ? 'sg.perY' : 'sg.perM')) + '</small></p>' : '')
+    + (paid ? '' : '<p class="m2-spn">' + esc(t('sg.freeP')) + '</p>') + '<div class="m2-subl"></div></div></div>';
+  if (paid && perks.length) h += '<p class="m2-gl"><span>' + esc(t('sg.incl')) + '</span></p><div class="m2-list">' + perks.slice(0, 6).map(function(x){ return '<div class="m2-row m2-ok"><u style="background:#d6ecff"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></u><span>' + esc(x) + '</span></div>'; }).join('') + '</div>';
+  var go = $('#apSubGo'), portalOwn = paid && !(go && !go.hidden && go.textContent.trim());
+  h += '<p class="m2-gl"><span>' + esc(t('sg.bill')) + '</span></p><div class="m2-list">' + row('m2PlChange', 'plan') + (portalOwn ? row('m2PlPortal', 'gal') : '') + '</div>';
+  c.innerHTML = h;
+  // what the account says about the subscription (renewal, trial and first charge, cancellation, « Gérer ou annuler »): the
+  // account's own block, moved in, written in full as before
+  if (paid) spMove($('#apSub'), $('.m2-subl', c));
+  var ch = $('#m2PlChange', c); $('span', ch).textContent = paid ? t('sg.change') : t('sg.see'); ch.onclick = function(){ M.go('pro', { from: 'account' }); };
+  var po = $('#m2PlPortal', c); if (po){ $('svg', po).innerHTML = '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'; $('u', po).style.background = '#e8dcff';
+    $('span', po).innerHTML = esc(t('sg.portal')) + '<small>' + esc(t('sg.portalS')) + '</small>'; po.onclick = function(){ var b = $('#apSubGo'); if (b) b.click(); }; }
+  var e = $('.m2-planE', c); e.style.backgroundImage = 'url("/emoji/' + (paid ? 'gg' : 'hello') + '.webp")';
+}
+function langPage(c){
+  c.innerHTML = '<div class="m2-list m2-langs" role="group" aria-label="Langue · Language">'
+    + [['en', 'English'], ['fr', 'Français']].map(function(l){ return '<button type="button" class="m2-row" data-lang="' + l[0] + '" lang="' + l[0] + '" aria-pressed="' + (M.lang() === l[0]) + '"><span>' + l[1] + '</span><b class="m2-tick" aria-hidden="true">✓</b></button>'; }).join('') + '</div>';
+  $$('[data-lang]', c).forEach(function(b){ b.onclick = function(){
+    var l = b.dataset.lang; if (l === M.lang()){ spBack(); return; }
+    $$('[data-lang]', c).forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+    if (spHist){ spLang = l; spBack(); } else { spClose(); var o = $('#apAccount .langsw button[data-lang="' + l + '"]'); if (o) o.click(); }
+  }; });
+}
+function delPage(c){
+  c.innerHTML = '<div class="m2-spcard m2-del"><i class="m2-delE" aria-hidden="true"></i><p class="m2-delT">' + esc(t('sg.delT')) + '</p><p class="m2-spn">' + esc(t('sg.delP')) + '</p></div>'
+    + '<button type="button" class="m2-bigb red" id="m2DelGo">' + esc(t('sg.delGo')) + '</button><button type="button" class="m2-bigb" id="m2Keep">' + esc(t('sg.keep')) + '</button>';
+  $('#m2DelGo', c).onclick = function(){ var b = $('#apDel'); if (b) b.click(); };   // the app's own question (« sûr ? ») then Comptes, as before
+  $('#m2Keep', c).onclick = function(){ spBack(); };
 }
 function pfRender(on, fresh){
-  root.classList.toggle('m2-prof', on); if (!on){ root.classList.remove('m2-set'); return; }
-  pfBuild(); if (fresh) root.classList.remove('m2-set');
+  root.classList.toggle('m2-prof', on);
+  if (!on){ if (spAt){ spAt = null; spPut(); if (sp){ sp.hidden = true; } root.classList.remove('m2-sub'); } return; }
+  pfBuild(); if (fresh && spAt){ spAt = null; spPut(); sp.hidden = true; root.classList.remove('m2-sub'); }
   var u = M.acct.state.user; if (!u) return;
   var av = $('#m2Av'), url = u.avatarUrl || '';
   av.classList.toggle('has', !!url); av.style.backgroundImage = url ? 'url("' + String(url).replace(/["\\\n]/g, '') + '")' : '';
-  $('#m2Name').textContent = M.name(u); $('#m2Mail').textContent = u.email || '';
+  var nm = M.name(u) || ''; $('#m2Name').textContent = nm;
+  var nb = $('.m2-name'); if (nb){ nb.classList.toggle('long', nm.length > 12 && nm.length <= 20); nb.classList.toggle('xlong', nm.length > 20); } $('#m2Mail').textContent = u.email || '';
   var badge = $('#m2Badge'); badge.hidden = !M.paid(); if (M.paid()) badge.textContent = M.t('pl.n.' + M.plan()).replace(/^Stalak\s+/i, '');
-  var p = $('#m2Plan'), sub = $('#apSubGo'); $('small', p).textContent = t('pf.plan'); $('b', p).textContent = M.paid() ? M.t('pl.n.' + M.plan()) : t('pf.free');
-  $('i', p).textContent = ((M.paid() && sub && sub.textContent.trim()) || t('pf.plans')) + ' →';
-  // what the account says about the subscription (renewal, trial and first charge, cancellation) stays written in full
-  var st2 = $('#apSubT'), line = M.paid() && st2 ? st2.textContent.trim() : '', pt = $('#m2PlanT'); pt.hidden = !line; pt.textContent = line; p.classList.toggle('wide', !!line);
-  var tt = $('#m2Tt'), card = $('#ttkCard'); if (card && card.hidden) card = null;
-  var linked = !!(card && $('#ttkUnlink', card)), nm = card && $('b', card);
-  tt.hidden = !card; tt.parentNode.classList.toggle('one', !card);
-  if (card){ $('b', tt).textContent = linked && nm ? nm.textContent : t('pf.ttNo'); $('i', tt).textContent = (linked ? t('pf.ttStats') : t('pf.ttLink')) + ' →'; }
+  $$('.m2-gl [data-k]', pf).forEach(function(x){ x.textContent = t(x.dataset.k); });
+  var set = function(id, label, val){ var r = $('#' + id, pf); if (!r) return; $('span', r).textContent = label; $('em', r).textContent = val || ''; };
+  // the values on the right: only what the account really says
+  var lk = $('#apLinked'), lv = lk && !lk.hidden ? ($('#apLinkedV') || {}).textContent : '';
+  var card = $('#ttkCard'); if (card && card.hidden) card = null;
+  var linked = !!(card && $('#ttkUnlink', card)), tn = card && $('b', card);
+  set('m2Prof', t('sg.prof'), t('sg.profV'));
+  set('m2Sec', t('sg.sec'), (lv || '').trim() || t('sg.secV'));
+  set('m2Tt', t('pf.tt'), linked && tn ? tn.textContent.trim() : t('pf.ttNo')); $('#m2Tt', pf).hidden = !card;
+  set('m2Plan', t('pf.plan'), M.paid() ? M.t('pl.n.' + M.plan()).replace(/^Stalak\s+/i, '') : t('pf.free'));
+  var stl = $('#apSubT'), pline = M.paid() && stl ? stl.textContent.trim().replace(/\s*·\s*$/, '') : '';
+  var ps = $('#m2Plan span'); if (pline){ var sm = D.createElement('small'); sm.id = 'm2PlanT'; sm.textContent = pline; ps.appendChild(sm); }
+  set('m2Lang', t('pf.lang'), M.lang() === 'fr' ? 'Français' : 'English');
+  set('m2Help', t('pf.help'), '');
   var cl = M.cloud(), n = cl && cl.list ? cl.list.length : null;
-  $('#m2Gal span').textContent = t('pf.gal'); $('#m2Gal em').textContent = n ? String(n) : '';
-  $('#m2Lang span').textContent = t('pf.lang'); $('#m2Help span').textContent = t('pf.help'); $('#m2Acct span').textContent = t('pf.acct'); $('#m2Legal span').textContent = t('pf.legal');
-  $('#m2Out').textContent = t('pf.out'); $('#m2Gear').setAttribute('aria-label', t('pf.set')); $('#m2Back').setAttribute('aria-label', t('pf.back'));
-  $$('.langsw button', pf).forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === M.lang())); });
+  set('m2Gal', t('pf.gal'), n ? String(n) : ''); set('m2Legal', t('pf.legal'), ''); set('m2Out', t('pf.out'), ''); set('m2Del', t('sg.del'), '');
+  // « Revoir le tutoriel » (src/mobile4.js adds it after « Aide »): its place is in « Plus »
+  var ag = $('#m4Again'), more = $('.m2-more', pf); if (ag && more && ag.parentNode !== more){ more.insertBefore(ag, $('#m2Legal', more)); }
+  if (ag){ var as = $('span', ag); if (as) as.textContent = t('sg.again'); var ae = $('em', ag); if (ae) ae.textContent = ''; var au = $('u', ag); if (au) au.style.background = '#c8f2d6'; }
+  $('#m2Back').setAttribute('aria-label', t('pf.back'));
+  if (spAt) $('.m2-sph h2', sp).textContent = t({ prof: 'sg.prof', sec: 'sg.sec', tt: 'pf.tt', plan: 'pf.plan', lang: 'pf.lang', del: 'sg.del' }[spAt]);
+  if (spAt === 'lang') $$('.m2-spc .m2-langs [data-lang]', sp).forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === M.lang())); });
   if (fresh) play(function(g){ var tl = g.timeline();
     tl.fromTo('#m2Av', { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(2)', clearProps: 'transform,opacity' }, 0)
-      .fromTo(['.m2-who', '.m2-cards', '.m2-list', '#m2Out'], { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity,transform' }, 0.08);
+      .fromTo(['.m2-who'].concat($$('.m2-pf > .m2-gl, .m2-pf > .m2-list')), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power3.out', stagger: 0.05, clearProps: 'opacity,transform' }, 0.08);
     return tl; });
 }
 // the links of the site's footer (legal pages, pricing, guides), which a phone no longer shows under the home screen
@@ -414,7 +688,10 @@ function linkOk(kind, v){
   if (kind === 'instagram' && /^@?[A-Za-z0-9._]{1,30}$/.test(v)) return true;
   if ((kind === 'tiktok' || kind === 'youtube') && /^@[A-Za-z0-9._-]{1,40}$/.test(v)) return true;
   if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
-  try { var u = new URL(v); return l[5].indexOf(u.hostname.toLowerCase()) >= 0 && !u.username && !u.password; } catch(e){ return false; }
+  try { var u = new URL(v), h = u.hostname.toLowerCase(); if (l[5].indexOf(h) < 0 || u.username || u.password) return false;
+    // 3/12 (Comptes): Spotify = the artist profile only (open.spotify.com/artist/…), or a spotify.link short link the server follows
+    if (kind === 'spotify' && h === 'open.spotify.com') return /^\/(intl-[a-z]{2}(-[a-z]{2})?\/)?artist\/[A-Za-z0-9]{22}(\/|$)/.test(u.pathname);
+    return true; } catch(e){ return false; }
 }
 function obState(){ try { return JSON.parse(store.get(OB_KEY) || 'null'); } catch(e){ return null; } }
 function obSave(st){ store.set(OB_KEY, JSON.stringify(st)); obSend(); }
@@ -465,7 +742,9 @@ function obPlan(a){
   var g = labels('genres', a.genres), p = labels('postsOn', a.postsOn), go = labels('goals', a.goals), P = [], now = labels('listenersNow', [a.listenersNow])[0], to = labels('listenersGoal', [a.listenersGoal])[0];
   if (g.length && p.length) P.push(t('ob.pl.who', { genres: list(low(g)), posts: list(p) })); else if (g.length) P.push(t('ob.pl.whoG', { genres: list(low(g)) })); else if (p.length) P.push(t('ob.pl.whoP', { posts: list(p) }));
   if (a.listenersGoal && a.listenersNow) P.push(t('ob.pl.path', { from: t('ob.f.' + a.listenersNow), to: to })); else if (a.listenersGoal) P.push(t('ob.pl.to', { to: to }));
-  P.push(t('ob.pl.week')); P.push(t('ob.pl.stats'));
+  // 3/12 (Comptes): « suivis chaque semaine » only when the weekly Spotify figures really run; otherwise what « Stats » does now
+  var sp = M.acct && M.acct.state && M.acct.state.stats && M.acct.state.stats.spotifyTracking;
+  P.push(t('ob.pl.week')); P.push(t(sp ? 'ob.pl.stats' : 'ob.pl.stats0'));
   P.push(t('ob.pl.first')); return P; }
 
 function obOpen(opts){
@@ -539,7 +818,7 @@ function obOpen(opts){
   function linksCheck(){
     var first = null;
     $$('.ob-in[data-l]', box).forEach(function(w){ var k = w.dataset.l, v = a.links[k], wrong = !linkOk(k, v), need = !v && linkNeed(k, a), bad = wrong || need, m = $('.ob-bad', w), l = LINKS.filter(function(x){ return x[0] === k; })[0];
-      w.classList.toggle('bad', bad); m.hidden = !bad; m.textContent = wrong ? t('ob.badlink', { site: l[1] }) : need ? t('ob.needOne', { site: l[1] }) : ''; if (bad && !first) first = w; });
+      w.classList.toggle('bad', bad); m.hidden = !bad; m.textContent = wrong ? (k === 'spotify' ? t('ob.badsp') : t('ob.badlink', { site: l[1] })) : need ? t('ob.needOne', { site: l[1] }) : ''; if (bad && !first) first = w; });
     if (first){ try { $('input', first).focus(); } catch(e){} }
     return !first;
   }
