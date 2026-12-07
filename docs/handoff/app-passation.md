@@ -1,5 +1,7 @@
 Statut : PRÊT
 Branche : app/passation
+Ancienne conversation : https://claude.ai/chat/3d005b51-69f7-4946-8fa8-70668ee4e9de
+Titre : App v2
 
 # Passation de la conversation « App & montage » (7/12/2026, 10 h 10)
 
