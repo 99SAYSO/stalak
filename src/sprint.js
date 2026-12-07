@@ -20,10 +20,10 @@ var $ = function(s, r){ return (r || D).querySelector(s); }, $$ = function(s, r)
 function el(tag, cls, html){ var e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-/* ---- words (the target picture's, word for word; « MOST POPULAR » and « Higher quality »: the owner's decision of 7/12) ---- */
+/* ---- words (the target picture's, word for word; « MOST POPULAR »: the owner's decision of 7/12. « Higher quality » taken away on 7/12, 10 h, by the owner: a Pro export has the same quality as a free one today) ---- */
 var TX = {
 en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most: 'Most popular', perM: '{m}/mo',
-  unl: 'Unlimited exports', wm: 'With Stalak watermark', nowm: 'No watermark', hq: 'Higher quality', goFree: 'Export for free',
+  unl: 'Unlimited exports', wm: 'With Stalak watermark', nowm: 'No watermark', goFree: 'Export for free',
   week: 'Start my free week', tryN: 'Try {n} days free', getPro: 'Get Pro',
   fine: '{n} days free then {m}/month. Auto-renews until canceled.',
   legalY: 'Then {a}/year from {d} unless you cancel. Cancel anytime.', legalM: 'Then {a}/month from {d} unless you cancel. Cancel anytime.',
@@ -32,7 +32,7 @@ en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most:
   rc3Y: '{d}: {a} for 1 year', rc3M: '{d}: {a} for 1 month', rc4: 'Card needed, not charged today', rc5: 'Cancel in 2 taps',
   rcGo: 'Continue to payment', rcBack: 'Back to my video' },
 fr: { back: 'Retour', expT: 'Exporte ton snippet', free: 'Gratuit', pro: 'Pro', most: 'Le plus choisi', perM: '{m}/mois',
-  unl: 'Exports illimités', wm: 'Avec le filigrane Stalak', nowm: 'Sans filigrane', hq: 'Meilleure qualité', goFree: 'Exporter gratuitement',
+  unl: 'Exports illimités', wm: 'Avec le filigrane Stalak', nowm: 'Sans filigrane', goFree: 'Exporter gratuitement',
   week: 'Commencer ma semaine gratuite', tryN: 'Essayer {n} jours gratuits', getPro: 'Prendre Pro',
   fine: '{n} jours gratuits puis {m}/mois. Renouvelé automatiquement jusqu’à l’annulation.',
   legalY: 'Puis {a}/an dès le {d}, sauf si tu annules. Annulable à tout moment.', legalM: 'Puis {a}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
@@ -144,7 +144,7 @@ function askFill(){
     + '<section class="sc-card sc-free"><div class="sc-ch"><span class="sc-ic">' + I.cube + '</span><b>' + esc(t('free')) + '</b><strong>' + esc(P.money(0, a.cur)) + '</strong></div>'
     +   checks(['unl', 'wm']) + '<button type="button" class="sc-btn sc-gofree">' + esc(t('goFree')) + '</button></section>'
     + '<section class="sc-card sc-pro"><div class="sc-ch"><span class="sc-ic">' + I.crown + '</span><b>' + esc(t('pro')) + '</b><em class="sc-tag">' + esc(t('most')) + '</em><strong>' + esc(t('perM', { m: m })) + '</strong></div>'
-    +   checks(['unl', 'nowm', 'hq']) + '<button type="button" class="sc-btn sc-y sc-gopro"><span>' + esc(n === 7 ? t('week') : n > 0 ? t('tryN', { n: n }) : t('getPro')) + '</span>' + I.go + '</button>' + fine + '</section>'
+    +   checks(['unl', 'nowm']) + '<button type="button" class="sc-btn sc-y sc-gopro"><span>' + esc(n === 7 ? t('week') : n > 0 ? t('tryN', { n: n }) : t('getPro')) + '</span>' + I.go + '</button>' + fine + '</section>'
     + '<button type="button" class="sc-lnk sc-all">' + esc(t('all')) + '</button>';
   $('.sc-bk', box).onclick = function(){ askDone(null); };
   $('.sc-gofree', box).onclick = function(){ H.ev('export_ask_free'); askDone('free'); };

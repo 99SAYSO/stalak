@@ -17,14 +17,14 @@ PRICES = {'pro': {'month': 'pri_pm', 'year': 'pri_py'}, 'creator': {'month': 'pr
 INIT = ('window.__stalakM2on = 1; window.__stalakM3on = 1; window.__stalakM4on = 1; window.__stalakM5on = 1; window.__stalakSCon = 1; try { '
         'localStorage.setItem("stalak:tuto", "1"); localStorage.setItem("stalak:onbdone", "1"); localStorage.setItem("stalak:hadAcct", "1"); } catch(e){}')
 T = {'en': {'expT': 'Export your snippet', 'free': 'Free', 'z': '$0', 'ckF': ['Unlimited exports', 'With Stalak watermark'], 'goFree': 'Export for free',
-            'most': 'Most popular', 'pm': '$7.99/mo', 'ckP': ['Unlimited exports', 'No watermark', 'Higher quality'], 'week': 'Start my free week', 'getPro': 'Get Pro',
+            'most': 'Most popular', 'pm': '$7.99/mo', 'ckP': ['Unlimited exports', 'No watermark'], 'week': 'Start my free week', 'getPro': 'Get Pro',
             'fine': '7 days free then $7.99/month. Auto-renews until canceled.', 'legalM': 'Then $7.99/month from %s unless you cancel. Cancel anytime.',
             'legalY': 'Then $49.99/year from %s unless you cancel. Cancel anytime.', 'paidM': '$7.99 a month. Cancel anytime online.', 'all': 'See all plans',
             'rcT': 'How your free week works', 'rowsM': ['Today: $0.00', 'Before %s: a reminder email', '%s: $7.99 for 1 month', 'Card needed, not charged today', 'Cancel in 2 taps'],
             'rowsY': ['Today: $0.00', 'Before %s: a reminder email', '%s: $49.99 for 1 year', 'Card needed, not charged today', 'Cancel in 2 taps'],
             'rcGo': 'Continue to payment', 'rcBack': 'Back to my video', 'pwRc': [['Today', '$0.00'], ['%s, then every year', '$49.99']], 'keep': 'Keep the free version'},
      'fr': {'expT': 'Exporte ton snippet', 'free': 'Gratuit', 'z': '0 $', 'ckF': ['Exports illimités', 'Avec le filigrane Stalak'], 'goFree': 'Exporter gratuitement',
-            'most': 'Le plus choisi', 'pm': '7,99 $/mois', 'ckP': ['Exports illimités', 'Sans filigrane', 'Meilleure qualité'], 'week': 'Commencer ma semaine gratuite', 'getPro': 'Prendre Pro',
+            'most': 'Le plus choisi', 'pm': '7,99 $/mois', 'ckP': ['Exports illimités', 'Sans filigrane'], 'week': 'Commencer ma semaine gratuite', 'getPro': 'Prendre Pro',
             'fine': '7 jours gratuits puis 7,99 $/mois. Renouvelé automatiquement jusqu’à l’annulation.', 'legalM': 'Puis 7,99 $/mois dès le %s, sauf si tu annules. Annulable à tout moment.',
             'legalY': 'Puis 49,99 $/an dès le %s, sauf si tu annules. Annulable à tout moment.', 'paidM': '7,99 $ par mois. Annulable à tout moment en ligne.', 'all': 'Voir toutes les formules',
             'rcT': 'Comment marche ta semaine gratuite', 'rowsM': ['Aujourd’hui : 0,00 $', 'Avant le %s : un e-mail de rappel', 'Le %s : 7,99 $ pour 1 mois', 'Carte demandée, rien n’est débité aujourd’hui', 'Annulable en 2 gestes'],
@@ -109,6 +109,7 @@ def run(b, PW, base, lang, dev):
           txt(pg, '.sc-pro .sc-tag') == t['most'] and txt(pg, '.sc-pro .sc-ch strong') == t['pm'] and texts(pg, '.sc-pro .sc-ck li') == t['ckP'] and txt(pg, '.sc-gopro') == t['week'],
           [txt(pg, '.sc-pro .sc-tag'), txt(pg, '.sc-pro .sc-ch strong'), texts(pg, '.sc-pro .sc-ck li'), txt(pg, '.sc-gopro')])
     check(tag + ' · 8 : sous le bouton, la phrase de l’essai et la ligne légale (montant, date)', texts(pg, '.sc-pro .sc-fine') == [t['fine'], t['legalM'] % d], texts(pg, '.sc-pro .sc-fine'))
+    check(tag + ' · 8 : pas de « Higher quality » (retiré le 7/12 : pas vrai aujourd’hui)', 'quality' not in pg.locator('.sc-exp').inner_text().lower() and 'qualité' not in pg.locator('.sc-exp').inner_text().lower())
     check(tag + ' · 8 : un seul bouton principal (jaune), le lien « %s »' % t['all'], pg.locator('.sc-exp .sc-btn.sc-y').count() == 1 and txt(pg, '.sc-all') == t['all'])
     check(tag + ' · 8 : la vraie mascotte (fichier du site), pas un dessin', pg.evaluate("() => { const m = document.querySelector('.sc-exp .sc-m'); return m.getAttribute('src') === '/emoji/cool.webp' && m.naturalWidth > 0; }"))
     check(tag + ' · 8 : rien de coupé, pas de défilement sur le côté', pg.evaluate(WHOLE, '.sc-exp .sc-card, .sc-exp .sc-btn, .sc-exp .sc-h, .sc-exp .sc-tag, .sc-exp .sc-ch strong, .sc-exp .sc-fine, .sc-exp .sc-ck li') == [] and pg.evaluate(NOSIDE),
