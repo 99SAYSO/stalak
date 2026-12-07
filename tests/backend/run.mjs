@@ -768,6 +768,10 @@ test('6/12 end of trial: Paddle says « active » then « past_due » (card refu
     assert.equal((await pa).data.trial, 'paid');
     TRIAL_PAID_WAIT_MS.ms = 0;
     assert.equal((await me(env, a)).entitlements.plan, 'free');
+    // 8/12 (sub_01m8m1strr…): then Paddle cancels it → stays « failed », never back to « paid »
+    r = await webhook(env, subEvent('subscription.canceled', { ...ta, status: 'canceled' }));
+    assert.equal(r.data.trial, undefined);
+    assert.equal((await env.DB.prepare('SELECT trial_result FROM subscriptions WHERE id = ?1').bind(ta.id).first()).trial_result, 'failed');
     // b: activated and really paid → still paid on a later past_due (a renewal that fails keeps the dunning access)
     r = await webhook(env, subEvent('subscription.activated', { ...tb, status: 'active' }));
     await env.DB.prepare("INSERT INTO payments (id, user_id, subscription_id, price_id, origin, currency, total, tax, earnings, billed_at, created_at, env) VALUES ('txn_t62', ?1, ?2, 'p', 'web', 'USD', 4999, 0, 4500, ?3, ?3, 'sandbox')")
@@ -781,6 +785,27 @@ test('6/12 end of trial: Paddle says « active » then « past_due » (card refu
     assert.ok(paid.message.includes('👤') && paid.message.includes('trial62@example.com'), paid.message);
     assert.ok(titles.some((x) => x.includes('1er prélèvement raté')), JSON.stringify(titles));
   } finally { extraFetch = null; }
+});
+
+test('8/12 migration 0034: « paid » without any payment since the end of the trial → failed (Pro stops); a real payment keeps paid', async () => {
+  const env = makeEnv(ADMIN_ENV), db = env.DB.raw, now = Date.now(), end = now - 2 * 864e5;
+  const a = await login(env, 'fix34a@example.com'), b = await login(env, 'fix34b@example.com'), c = await login(env, 'fix34c@example.com');
+  const ins = db.prepare("INSERT INTO subscriptions (id, user_id, customer_id, status, price_id, current_period_end, last_event_at, updated_at, plan, env, started_at, trial_started_at, trial_ends_at, trial_result) VALUES (?, ?, 'ctm_x', ?, 'pri_x', ?, ?, ?, 'pro', 'sandbox', ?, ?, ?, 'paid')");
+  ins.run('sub_fix34_pastdue', a.user.id, 'past_due', now + 28 * 864e5, end, end, end - 7 * 864e5, end - 7 * 864e5, end);
+  ins.run('sub_fix34_canceled', b.user.id, 'canceled', null, end, end, end - 7 * 864e5, end - 7 * 864e5, end);
+  ins.run('sub_fix34_paid', c.user.id, 'active', now + 28 * 864e5, end, end, end - 7 * 864e5, end - 7 * 864e5, end);
+  const pay = db.prepare("INSERT INTO payments (id, user_id, subscription_id, price_id, origin, currency, total, tax, billed_at, created_at, env) VALUES (?, ?, ?, 'pri_x', 'web', 'USD', ?, 0, ?, ?, 'sandbox')");
+  pay.run('txn_fix34_a0', a.user.id, 'sub_fix34_pastdue', 0, end - 7 * 864e5, end - 7 * 864e5);   // the 0 $ of the trial's start
+  pay.run('txn_fix34_c1', c.user.id, 'sub_fix34_paid', 999, end + 5000, end + 5000);
+  assert.equal((await me(env, a)).entitlements.plan, 'pro', 'before: Pro without any payment');
+  const { readFileSync } = await import('node:fs');
+  db.exec(readFileSync(new URL('../../migrations/0034_trial_paid_fix.sql', import.meta.url), 'utf8'));
+  const res = (id) => db.prepare('SELECT trial_result FROM subscriptions WHERE id = ?').get(id).trial_result;
+  assert.equal(res('sub_fix34_pastdue'), 'failed'); assert.equal(res('sub_fix34_canceled'), 'failed'); assert.equal(res('sub_fix34_paid'), 'paid');
+  assert.equal((await me(env, a)).entitlements.plan, 'free', 'after: no Pro until Paddle gets the payment');
+  assert.equal((await me(env, c)).entitlements.plan, 'pro');
+  db.exec(readFileSync(new URL('../../migrations/0034_trial_paid_fix.sql', import.meta.url), 'utf8'));   // twice: same result
+  assert.equal(res('sub_fix34_paid'), 'paid');
 });
 
 // ---- 23/11 (evening): measuring after consent, TikTok conversion API, the 1 € offer ----
