@@ -51,6 +51,10 @@ with sync_playwright() as p:
             pg.evaluate("() => { location.hash = 'journey' }"); pg.wait_for_timeout(700)
             jt = pg.inner_text('#main')
             check(f'{mode} · {vw} : carte Écran de montage', 'Écran de montage' in jt and (mode == 'real' or 'plein écran ouvert 53 fois' in jt), jt[-300:])
+            # 7/12: « suivi par projet » (Sprint conversion) in « Parcours »: the 8 steps, from the real route (demo: made-up projects)
+            check(f'{mode} · {vw} : carte Projets du son à l’export', 'Projets : du son à l’export' in jt and (mode == 'real' or ('Synchro finie' in jt and 'Export réussi' in jt and 'projets commencés' in jt)), jt[-400:])
+            if mode == 'demo':
+                pg.screenshot(path=f'/tmp/projets-{vw}.png', full_page=True)
             check(f'{mode} · {vw} : aucune erreur dans la page', not errs, errs[:3])
             # 3/12: « Partenaires » in Acquisition: the 5 Discord servers and 12k; a new one added from the card (no redeploy)
             pg.evaluate("() => { location.hash = 'acq' }"); pg.wait_for_timeout(800)

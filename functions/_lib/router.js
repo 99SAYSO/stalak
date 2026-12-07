@@ -29,6 +29,7 @@ import { admin } from './admin.js';
 import { support } from './support.js';
 import { cancelThanks } from './thanks.js';
 import { optinAsk, optinLink } from './optin.js';
+import { projectStep } from './projects.js';
 import { presence, bump, event, exportTotal, bumpUserDay } from './metrics.js';
 
 const PROJECT_MAX_BYTES = 256 * 1024; // ~200 KB of project JSON + envelope
@@ -565,6 +566,10 @@ async function dispatch(request, env, ctx) {
             return { id: u.id, nowm: !!(r && r.entitlements && Array.isArray(r.entitlements.features) && r.entitlements.features.includes('nowm')) };
           });
         }
+      // 7/12 (Sprint conversion, App): one step of one project (random pid from the phone), projects.js
+      case 'project-step':
+        if (method !== 'POST') break;
+        return projectStep(request, env);
       // report of 7/11: e-mails given freely by free users at the end of a video (optin.js)
       case 'optin':
         if (method !== 'POST') break;

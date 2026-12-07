@@ -6271,6 +6271,66 @@ test('versements 5/12: month by month what customers paid and what comes back (P
   assert.deepEqual(csvRows('a,b\n"x, ""y""",2\r\n'), [['a', 'b'], ['x, "y"', '2']]);
 });
 
+test('suivi par projet (7/12, Sprint conversion): POST /api/project-step once per step, 8 steps only, admin read per day; cheap on D1', async () => {
+  const env = makeEnv(ADMIN_ENV), db = env.DB.raw, token = await accessToken();
+  const iphone = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1' };
+  const post = (body, ip = '10.81.0.1', headers = iphone) => call(env, 'POST', '/api/project-step', { body, ip, headers });
+  const A = 'p_sprint_project_000001', B = 'p_sprint_project_000002', C = 'p_sprint_project_000003';
+  for (const step of ['song', 'part', 'take1', 'take2', 'sync_done', 'preview', 'export_start', 'export_ok']) {
+    const r = await post({ pid: A, step, av: 'v6' }); assert.equal(r.status, 200, step + JSON.stringify(r.data)); assert.equal(r.data.again, undefined);
+  }
+  let r = await post({ pid: A, step: 'song' }); assert.equal(r.status, 200); assert.equal(r.data.again, true, 'once per step');
+  for (const step of ['song', 'part', 'take1']) assert.equal((await post({ pid: B, step }, '10.81.0.2', {})).status, 200);
+  assert.equal((await post({ pid: C, step: 'song' })).status, 200);
+  // refused: unknown step, bad project number, no body
+  assert.equal((await post({ pid: A, step: 'evil' })).status, 400);
+  assert.equal((await post({ pid: 'short', step: 'song' })).status, 400);
+  assert.equal((await post({ pid: 'x'.repeat(41), step: 'song' })).status, 400);
+  assert.equal((await post({ pid: "p'; DROP TABLE x;--x", step: 'song' })).status, 400);
+  assert.equal((await post({})).status, 400);
+  assert.equal((await call(env, 'GET', '/api/project-step')).status, 405);
+  // nothing about the person: only pid, day, device, version and times
+  assert.deepEqual(Object.keys(db.prepare('SELECT * FROM funnel_projects WHERE pid = ?').get(A)).sort(), ['at', 'av', 'day', 'dev', 'pid']);
+  assert.equal(db.prepare('SELECT dev FROM funnel_projects WHERE pid = ?').get(A).dev, 'ios');
+  assert.equal(db.prepare('SELECT dev FROM funnel_projects WHERE pid = ?').get(B).dev, 'desktop');
+  assert.equal(db.prepare('SELECT av FROM funnel_projects WHERE pid = ?').get(A).av, 'v6');
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM funnel_steps').get().n, 12);
+  // the old counters are not touched
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM daily_counts WHERE name LIKE 'ev_%' OR name LIKE 'st:%'").get().n, 0);
+  // an older project (3 days ago) is shown on its own day
+  const d3 = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
+  db.prepare("INSERT INTO funnel_projects (pid, day, dev, av, at) VALUES ('p_old_project_00000001', ?, 'android', NULL, 1)").run(d3);
+  db.prepare("INSERT INTO funnel_steps (pid, step, at) VALUES ('p_old_project_00000001', 'song', 1), ('p_old_project_00000001', 'part', 2)").run();
+  // the owner's read
+  assert.equal((await call(env, 'GET', '/api/admin/projects')).status, 404, 'not on the public site'); assert.equal((await adminCall(env, 'GET', '/api/admin/projects')).status, 403, 'admin only');
+  r = await adminCall(env, 'GET', '/api/admin/projects?days=7', { token });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.deepEqual(r.data.steps, ['song', 'part', 'take1', 'take2', 'sync_done', 'preview', 'export_start', 'export_ok']);
+  assert.equal(r.data.days.length, 7); assert.equal(r.data.days[0].day, new Date().toISOString().slice(0, 10), 'newest first');
+  assert.equal(r.data.days[0].projects, 3);
+  assert.deepEqual(r.data.days[0].steps, { song: 3, part: 2, take1: 2, take2: 1, sync_done: 1, preview: 1, export_start: 1, export_ok: 1 });
+  assert.equal(r.data.days[3].projects, 1); assert.equal(r.data.days[3].steps.part, 1);
+  assert.equal(r.data.total.projects, 4); assert.equal(r.data.total.steps.song, 4);
+  assert.deepEqual(r.data.devices, { ios: 2, desktop: 1, android: 1 });
+  r = await adminCall(env, 'GET', '/api/admin/projects?days=7&dev=ios', { token });
+  assert.equal(r.data.total.projects, 2); assert.equal(r.data.total.steps.take1, 1);
+  r = await adminCall(env, 'GET', '/api/admin/projects?days=999', { token });
+  assert.equal(r.data.days.length, 60, 'at most 60 days');
+  // D1 cost: the read goes through the day index, the join through the primary key; the purge never scans
+  const plan = (sql, ...b) => db.prepare('EXPLAIN QUERY PLAN ' + sql).all(...b).map((x) => x.detail).join(' | ');
+  const p1 = plan('SELECT p.day AS day, s.step AS step, COUNT(*) AS n FROM funnel_projects p JOIN funnel_steps s ON s.pid = p.pid WHERE p.day >= ?1 GROUP BY p.day, s.step', d3);
+  assert.match(p1, /SEARCH p USING (COVERING )?INDEX idx_funnel_projects_day/); assert.match(p1, /SEARCH s USING PRIMARY KEY/); assert.doesNotMatch(p1, /SCAN (p|s)\b/);
+  assert.doesNotMatch(plan('DELETE FROM funnel_steps WHERE pid IN (SELECT pid FROM funnel_projects WHERE day < ?1)', d3), /SCAN funnel_projects\b/);
+  // purge after 90 days
+  const { purgeProjects } = await import('../../functions/_lib/projects.js');
+  await purgeProjects(env, Date.now() + 94 * 864e5);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM funnel_projects').get().n, 0); assert.equal(db.prepare('SELECT COUNT(*) AS n FROM funnel_steps').get().n, 0);
+  // too many from one connection: refused
+  let last;
+  for (let i = 0; i < 405; i++) last = await post({ pid: 'p_flood_project_' + String(i).padStart(6, '0'), step: 'song' }, '10.81.0.9', {});
+  assert.equal(last.status, 429);
+});
+
 // ---- runner --------------------------------------------------------------------------
 let failed = 0;
 for (const t of tests) {

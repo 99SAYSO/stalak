@@ -10,6 +10,7 @@
 import { dash2, readFilters } from './dash2.js';
 import { partnerStats, savePartner } from './partners.js';
 import { payoutsView, syncPayouts } from './payouts.js';
+import { projectsView } from './projects.js';
 import { artistTotals } from './artist.js';
 import { trialCounts } from './trial.js';
 import { HttpError, json, readJson } from './http.js';
@@ -586,6 +587,8 @@ export async function admin(request, env, method, rest) {
   // 3/12: the dashboard v2 (dash2.js): days, cuts, versions, hours, with the common filters
   if (route === 'v2' && method === 'GET') return json(await dash2(env, readFilters(url)));
   // 5/12: « Mes versements » (payouts.js): months, Paddle's payouts, the next one; sync = read Paddle again (at most every 12 h)
+  // 7/12: « suivi par projet » (Sprint conversion): per day of the project, how many reached each step (projects.js)
+  if (route === 'projects' && method === 'GET') return json(await projectsView(env, url));
   if (route === 'payouts' && method === 'GET') return json(await payoutsView(env));
   if (route === 'payouts/sync' && method === 'POST') { await limit(env, 'admin:payouts-sync', 20, 3600e3, 'Too many tries, try again later.'); return json({ sync: await syncPayouts(env), view: await payoutsView(env) }); }
   // 3/12: « Partenaires » (partners.js): one line per Discord server or creator, and add / change one without redeploying

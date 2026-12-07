@@ -26,6 +26,7 @@ import { abandoned } from '../functions/_lib/abandoned.js';
 import { dash2, readFilters } from '../functions/_lib/dash2.js';
 import { partnerStats } from '../functions/_lib/partners.js';
 import { payoutsView } from '../functions/_lib/payouts.js';
+import { projectsView } from '../functions/_lib/projects.js';
 import { fakePaddleTransactions } from '../tests/fixtures/paddle-abandoned-fake.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -175,6 +176,16 @@ for (const [k, d] of [['7', 7], ['30', 30], ['90', 90], ['all', 45]]) out.stats[
   db.prepare("INSERT OR REPLACE INTO paddle_reports (id, env, status, created_at, done_at) VALUES ('sync:production', 'production', 'done', ?, ?)").run(now - 3600e3, now - 3600e3);
   db.prepare("INSERT OR REPLACE INTO paddle_reports (id, env, status, created_at, done_at) VALUES ('rep_demo', 'production', 'done', ?, ?)").run(now - 3600e3, now - 3600e3);
   out.payouts = scrub(await payoutsView(penv, now));
+}
+// « Suivi par projet » (7/12): made-up projects over 30 days, each going a bit less far (the real query on a fake base)
+{
+  const db = env.DB.raw, S = ['song', 'part', 'take1', 'take2', 'sync_done', 'preview', 'export_start', 'export_ok'], keep = [1, 0.78, 0.62, 0.5, 0.46, 0.41, 0.3, 0.26];
+  const ip = db.prepare('INSERT INTO funnel_projects (pid, day, dev, av, at) VALUES (?, ?, ?, NULL, ?)'), is = db.prepare('INSERT INTO funnel_steps (pid, step, at) VALUES (?, ?, ?)');
+  for (let k = 0; k < 30; k++) { const d = new Date(now - k * 864e5).toISOString().slice(0, 10), n = 18 + ((k * 7) % 11);
+    for (let i = 0; i < n; i++) { const pid = `p_demo_${k}_${i}_000000000`, t = Date.parse(d + 'T12:00:00Z') + i * 60e3, r = ((i * 37 + k * 13) % 100) / 100;
+      ip.run(pid, d, ['ios', 'android', 'desktop'][i % 3], t);
+      S.forEach((s, j) => { if (r < keep[j]) is.run(pid, s, t + j * 30e3); }); } }
+  out.projects = scrub(await projectsView(env, new URL('https://x/?days=30'), now));
 }
 const js = `// MADE-UP figures for the dashboard demo on previews (tools/admin_demo_data.mjs, ${out.generatedAt.slice(0, 10)}). Not real data.\nexport const DEMO_DATA = ${JSON.stringify(out)};\n`;
 writeFileSync(join(root, 'functions/_lib/admin-demo-data.js'), js);

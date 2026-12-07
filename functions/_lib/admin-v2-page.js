@@ -66,7 +66,7 @@ function post(path, body){
   });
 }
 // the answers of the first dashboard's routes, asked once when a tab needs them
-var PATHS = { payouts: 'payouts', partners: 'partners', stats: 'stats?days=30', trials: 'trials', cancels: 'cancels', analytics: 'analytics?days=7', signups: 'signups?limit=30', tickets: 'tickets?status=open' };
+var PATHS = { projects: 'projects?days=30', payouts: 'payouts', partners: 'partners', stats: 'stats?days=30', trials: 'trials', cancels: 'cancels', analytics: 'analytics?days=7', signups: 'signups?limit=30', tickets: 'tickets?status=open' };
 function need(keys){
   var out = {}, wait = false, err = null;
   keys.forEach(function(k){
@@ -160,7 +160,7 @@ VIEW.journey = function(){
   h += card('c6', 'Test A/B de l’écran d’accueil (téléphones)', 'Sur la période choisie, tous visiteurs (sans filtre).', (A.home_view || B.home_view) ? table(['Version de l’écran', 'Visiteurs', '« Choisir mon son »', 'Éditeur ouvert'], [['a'].concat(ab(A)), ['b'].concat(ab(B))]) + (abFew ? '<p><span class="pill warn">⚠ pas assez de données : il faut environ 1 000 visiteurs par version et 7 jours</span></p>' : '') : '<p class="note">Pas de test A/B sur cette période.</p>');
   var W = D.wow, lbl = ['< 30 s', '30 s – 1 min', '1 – 2 min', '2 – 5 min', 'plus'];
   h += card('c6', 'Temps jusqu’au « wow »', W.n ? 'La moitié voient leur montage en moins de ' + (W.median < 60 ? W.median + ' s' : nf1.format(W.median / 60) + ' min') + ' (' + nf.format(W.n) + ' montages).' : 'Pas encore de montage vu sur la période.', W.n ? hbars(lbl.map(function(l, i){ return [l, Math.round(W.buckets[i] / W.n * 100)]; }), function(v){ return v + ' %'; }) : '')
-    + editCard(R) + '</div>';
+    + editCard(R) + projectsCard() + '</div>';
   return h;
 };
 // 3/12 (App): the editing screen: full screen opened, take changed from the thumbnails (counters of all visitors, not filtrable)
@@ -170,6 +170,23 @@ function editCard(R){
   setTimeout(function(){ var b = $('[data-ch=edit]'); if (b) lineChart(b, xs, [{ name: 'Plein écran ouvert', cls: 's1', vals: R.map(function(d){ return nz(d.full); }) }, { name: 'Prise changée (vignettes)', cls: 's2', vals: R.map(function(d){ return nz(d.takePick); }) }], function(v){ return nf.format(Math.round(v)); }, { label: 'Écran de montage par jour' }); });
   return card('', 'Écran de montage', (full || pick) ? 'Sur la période : plein écran ouvert ' + nf.format(full) + ' fois, prise changée depuis les vignettes ' + nf.format(pick) + ' fois' + (ed ? ' (pour ' + nf.format(ed) + ' éditeurs ouverts : ' + nf1.format(full / ed) + ' et ' + nf1.format(pick / ed) + ' par éditeur)' : '') + '.' : 'Pas encore de mesure : les deux compteurs arrivent avec la prochaine version de l’écran de montage.',
     '<div class="legend"><span><i class="sw1"></i>Plein écran ouvert</span><span><i class="sw2"></i>Prise changée (vignettes)</span></div><div class="chart" data-ch="edit"></div>' + tableView(R, [['full', 'Plein écran'], ['takePick', 'Prise changée']]) + '<p class="note">Chaque ouverture compte (pas une fois par personne). Comptés depuis la mise en ligne d’App.</p>');
+}
+// 7/12 (Sprint conversion, App): each video started on a phone (a random project number), step by step, over 30 days
+// (projects.js, GET /api/admin/projects). Not linked to the filters above: its own table, by day of the project.
+function projectsCard(){
+  var got = need(['projects']), T = 'Projets : du son à l’export (30 j)';
+  if (!got || got._err) return card('', T, '', waiting(got));
+  var P = got.projects, n0 = P.total.projects;
+  if (!n0) return card('', T, 'Pas encore de projet reçu : l’app envoie ces étapes depuis sa prochaine version.', '');
+  var prev = n0, worst = null, wl = 0;
+  var rows = P.steps.map(function(k){ var v = P.total.steps[k], lost = prev ? Math.max(0, 1 - v / prev) : 0; if (k !== P.steps[0] && lost > wl) { wl = lost; worst = k; } prev = v || prev;
+    return [esc(P.names[k]), nf.format(v), pc(v / n0), k === P.steps[0] ? '—' : pc(lost)]; });
+  var daily = P.days.filter(function(d){ return d.projects; });
+  var DV = { ios: 'iPhone / iPad', android: 'Android', desktop: 'Ordinateur' };
+  return card('', T, nf.format(n0) + ' projets commencés' + (worst ? ' ; la marche qui perd le plus : <b>' + esc(P.names[worst]) + '</b> (' + pc(wl) + ' perdus).' : '.'),
+    table(['Étape', 'Projets', 'Part', 'Perdus'], rows)
+    + '<details><summary>Jour par jour</summary>' + table(['Jour du projet', 'Projets'].concat(P.steps.map(function(k){ return esc(P.names[k]); })), daily.map(function(d){ return [dshort(Date.parse(d.day + 'T00:00:00Z')), nf.format(d.projects)].concat(P.steps.map(function(k){ return nf.format(d.steps[k]); })); })) + '</details>'
+    + '<p class="note">Part = sur les projets commencés ; perdus = depuis l’étape d’avant. Un projet = une vidéo commencée (un numéro tiré au hasard par l’app, sans compte ni e-mail), compté le jour de sa première étape ; chaque étape une seule fois. Appareils : ' + Object.keys(P.devices).map(function(k){ return esc(DV[k] || k) + ' ' + nf.format(P.devices[k]); }).join(', ') + '. Les filtres du haut ne s’appliquent pas ici.</p>');
 }
 // 5/12: « Mes versements » (payouts.js): month by month, what customers paid, what really comes back, Paddle's payouts
 var SYNCED = false;
@@ -422,6 +439,7 @@ const DEMO_JS = String.raw`var DD = __DEMO_DATA__;
       x.name = body.name || x.name; x.code = body.code || null; x.discountId = body.discount_id || null; x.ready = !!(x.code && x.discountId); if (body.rate_pct) { x.rate = { fixed: body.rate_pct }; x.rateNow = body.rate_pct; } r = DD.partners; }
     else if (p === 'payouts/sync') r = { sync: { filled: 0, report: { status: 'done' } }, view: DD.payouts };
     else if (p === 'payouts') r = DD.payouts;
+    else if (p === 'projects') r = DD.projects;
     else if (p === 'partners') r = DD.partners;
     else if (p === 'stats') r = DD.stats['30'];
     else if (p === 'trials') r = DD.trials;
@@ -439,7 +457,7 @@ const PAGE = HEAD + EXTRA_CSS + '\n</style></head><body>\n__BANNER__' + BAR.repl
 const fill = (demo) => PAGE
   .replace('__DEMO__', demo ? 'true' : 'false')
   .replace('__DEMO_JS__', () => (demo ? DEMO_JS.replace('__DEMO_DATA__', () => JSON.stringify({ v2: DEMO_DATA.v2, stats: { 30: DEMO_DATA.stats['30'] }, trials: DEMO_DATA.trials, cancels: DEMO_DATA.cancels,
-    analytics: { 7: DEMO_DATA.analytics['7'] }, signups: [DEMO_DATA.signups[0]], partners: DEMO_DATA.partners, payouts: DEMO_DATA.payouts }).replace(/</g, '\\u003c')) : 'var DEMO_API = null;'))
+    analytics: { 7: DEMO_DATA.analytics['7'] }, signups: [DEMO_DATA.signups[0]], partners: DEMO_DATA.partners, payouts: DEMO_DATA.payouts, projects: DEMO_DATA.projects }).replace(/</g, '\\u003c')) : 'var DEMO_API = null;'))
   .replace('__BANNER__', demo ? '<div class="demo" role="note">DÉMO du tableau de bord v2 avec de fausses données (le vrai code sur une fausse base). Le vrai est sur admin.stalak.app/admin/.</div>\n' : '');
 export const ADMIN_V2_HTML = fill(false);
 export const ADMIN_V2_DEMO_HTML = fill(true);
