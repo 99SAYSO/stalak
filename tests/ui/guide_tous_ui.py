@@ -30,9 +30,9 @@ FLAGS = ('window.__stalakM2on = 1; window.__stalakM3on = 1; window.__stalakM4on 
 OLD = ('localStorage.setItem("stalak:snips", "[1,2]"); localStorage.setItem("stalak:tuto", "1"); localStorage.setItem("stalak:gd:home", "1"); '
        'localStorage.setItem("stalak:m3tip1b", "1"); localStorage.setItem("stalak:m3tip2b", "1"); localStorage.setItem("stalak:hadAcct", "1"); ')
 T = {'en': {'home': 'Tap here, pick your song', 'homeS': 'Tap here to make your video', 'x': 'Close the guide', 'again': 'See the guide again', 'no': 'Refuse', 'yes': 'Accept',
-            'tip1': 'We picked a part. Drag to change it.', 'tip2': 'Tap, rap your part, tap again.', 'nudge': 'Looks fire. Export it!', 'cc': 'Nothing is stored if you refuse.'},
+            'tip1': 'I picked a part for you. Give it a listen!', 'tip2': 'Tap, rap your part, tap again.', 'nudge': 'Looks fire. Export it!', 'cc': 'Nothing is stored if you refuse.'},
      'fr': {'home': 'Touche ici, choisis ton son', 'homeS': 'Touche ici pour faire ta vidéo', 'x': 'Fermer le guide', 'again': 'Revoir le guide', 'no': 'Refuser', 'yes': 'Accepter',
-            'tip1': 'On a choisi un passage. Glisse pour le changer.', 'tip2': 'Appuie, rappe ton passage, appuie encore.', 'nudge': 'Ça rend bien. Exporte-la !', 'cc': 'Rien n’est déposé si tu refuses.'}}
+            'tip1': 'J’ai choisi un passage pour toi. Écoute-le !', 'tip2': 'Appuie, rappe ton passage, appuie encore.', 'nudge': 'Ça rend bien. Exporte-la !', 'cc': 'Rien n’est déposé si tu refuses.'}}
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):

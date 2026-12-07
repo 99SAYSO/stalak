@@ -1,6 +1,6 @@
 # Compte rendu : Sprint conversion (`app/sprint-conversion`)
 
-Statut : EN COURS (les 4 lots sont validés par le propriétaire le 7/12/2026 ; trois séries de retouches — 13 h 56, 14 h 43, 21 h 23 — sont sur la maquette et attendent son « ok », puis ce compte rendu passera à PRÊT)
+Statut : EN COURS (les 4 lots sont validés par le propriétaire le 7/12/2026 ; quatre séries de retouches — 13 h 56, 14 h 43, 21 h 23, 23 h 44 — sont sur la maquette et attendent son « ok », puis ce compte rendu passera à PRÊT)
 
 Demande : `docs/handoff/chef-sprint-conversion.md` (branche `chef/sprint-conversion`). Lot 1 : conversation « Marketing & croissance ». À partir du lot 2 : conversation « App & montage ».
 
@@ -116,6 +116,16 @@ Tout est sur téléphone, dans le parcours en 3 étapes.
 - **Vidéo prête** : aperçu réduit d'un quart (52 % de la hauteur d'écran au lieu de 69 %). La carte des conseils par e-mail n'est plus affichée sur cet écran.
 - **Pack** : carte remontée juste sous « Save video », avant « Same song, new version » ; « Film once. Post all week. », « Turn your takes into 30 different snippets. Keep promoting your song without filming again. », « Make my 30 videos · CREATOR PLUS », pastille « ×30 », cartes qui s'ouvrent en éventail et bougent, reflet sur le bouton. Toujours cachée avec l'offre à 1 €.
 - **Pack, fiabilité** : essayé ici sur un iPhone simulé, 3 prises, passage de 12 s : 5 vidéos en 59 s, 30 vidéos en 65 s, sans erreur. Corrigé : (1) après un pack l'écran de fin dit « Your 30 videos are ready » et ne repropose plus le pack ; (2) sur un téléphone qui sait partager des fichiers, « Save my 30 videos » ouvre la liste de partage avec les 30 MP4 (« Enregistrer 30 vidéos » les met dans Photos) au lieu d'un .zip ; (3) demandé depuis l'écran de fin, si 30 ne tient pas dans la mémoire du téléphone, le plus gros pack possible est fait à la place ; le refus s'affiche aussi dans la bulle du haut. **Non vérifié sur un vrai iPhone** : la mémoire de Safari et le partage de 30 fichiers.
+
+## Retouches du 7/12, 4e série (demandées par le propriétaire à 23 h 44, à valider sur la maquette)
+
+- **Accueil** : la bulle de la mascotte a une pointe vers la mascotte ; elle n'apparaît que tant qu'aucun snippet n'a été fait (déjà le cas). Nouvelle pose où la mascotte pointe le bouton jaune vers le bas : dessinée par ChatGPT dans le Chrome du propriétaire (à sa demande, d'après la pose actuelle et la planche officielle), détourée ici : `/img/mascot-pointe-bas.webp` (373×500). Même hauteur qu'avant pour ne pas couvrir la vidéo ; tous les 6,5 s elle se penche deux fois vers le bouton.
+- **Choix du passage** : la bulle de la mascotte ne répète plus la consigne : « I picked your chorus. Give it a listen! » / « I picked a part for you. Give it a listen! ». Le titre suit la durée choisie : « Pick your best 15 / 30 / 60 seconds » (`E.segLen`, `h1Len`).
+- **Add your takes** : dès le départ, les places disent « Take 1 », « Take 2 » et « Optional » (la 3e plus grise). À 0 prise, sous « Rap the same part in 2 different videos. » : « Try different angles or locations! ». Le compteur « 0/2 takes added » de son image n'est pas ajouté : la bulle et le bouton le disent déjà, et la place manque sur iPhone SE.
+- **Free / Pro** : « Unlock Clip mode » devient « Make a real music video (Clip mode) ».
+- **Pack** : « Film once. Post all month. » et « 30 different snippets. 30 days of content. All from the takes you just filmed. ». Variété : les vidéos d'un pack ne changent plus seulement de prise à l'écran, elles alternent aussi le rythme des coupes (posé, normal, nerveux). Mesure sur 30 vidéos, 3 prises, passage de 12 s : médiane 34 % des plans qui changent d'une vidéo à l'autre (le journal d'aide l'écrit à chaque pack). Pour une vraie variété (filtres, zooms, autre passage du son), il faut un lot à part.
+- **Paroles** : le calage à l'oreille n'est plus proposé dans le panneau. Le bouton principal est « Place them by tapping » (le son part, un gros TAP). « Write them for me » (Pro, transcription) reste.
+- **Vitesse d'enregistrement** (demande nouvelle) : **pas faite**, proposée comme lot à part (voir la réponse au propriétaire) : elle touche le tournage, le calage des prises, l'aperçu et l'export.
 
 ## Fichiers
 

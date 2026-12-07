@@ -320,14 +320,18 @@ html.splash-on #splash{display:block}
   .lob-tt b,.lob-vw b{font:700 8px/1 var(--body);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
   html.lob.msigned:not(.medit) .lob-c .lob-vw{display:flex;align-items:center;gap:2px;position:absolute;z-index:2;left:6px;bottom:6px;pointer-events:none}.lob-vw svg{width:10px;height:10px}.lob-vw b{font-size:9px}
   /* the mascot, 20 % bigger, on the right above the button, points; its arm moves every 6 s or so; its ice-blue bubble only until the first snippet */
-  html.lob.msigned:not(.medit):has(#lobH) #mhNew i{background-image:url(/img/mascot-pointe.webp);width:min(25%,96px);aspect-ratio:326/360;right:1%;bottom:calc(100% - 10px);transform-origin:70% 95%;animation:lobPoint 6.5s ease-in-out 1.5s infinite}
-  @keyframes lobPoint{0%,78%,100%{transform:none}82%{transform:rotate(-9deg) translate(-5px,3px)}86%{transform:rotate(-2deg)}90%{transform:rotate(-9deg) translate(-5px,3px)}95%{transform:none}}
+  html.lob.msigned:not(.medit):has(#lobH) #mhNew i{background-image:url(/img/mascot-pointe-bas.webp);width:min(21%,80px);aspect-ratio:373/500;right:1%;bottom:calc(100% - 10px);transform-origin:20% 55%;animation:lobPoint 6.5s ease-in-out 1.5s infinite}
+  @keyframes lobPoint{0%,78%,100%{transform:none}82%{transform:translate(-4px,4px) rotate(-3deg)}86%{transform:translate(-1px,1px)}90%{transform:translate(-4px,4px) rotate(-3deg)}95%{transform:none}}   /* (7/12 night) the pose drawn by ChatGPT points down at the button: the mascot leans toward it twice every 6.5 s */
   html.lob.msigned.lob-new:not(.medit) .lob-say{display:block;position:relative;z-index:1;width:max-content;max-width:62%;margin:6px 30% -4px auto;padding:7px 12px;border:2.5px solid var(--ink);border-radius:15px 15px 4px 15px;background:#d6ecff;box-shadow:0 3px 0 var(--ink);font:800 clamp(11.5px,3.5vw,13.5px)/1.2 var(--body);color:var(--ink);text-align:center;text-wrap:balance}
   html.lob.msigned:not(.medit):has(#lobH) #gdBubS{display:none !important}
   html.lob.msigned:not(.medit):has(#lobSub) .lob-show{--lc:clamp(84px,calc((100svh - 640px) * .5625),36vw) !important}
   html.lob.msigned.lob-new:not(.medit):has(#lobSub) .lob-show{--lc:clamp(80px,calc((100svh - 690px) * .5625),34vw) !important}
   html.lob.msigned:not(.medit):has(#lobSub) .lob-rate:not([hidden]){margin-top:44px}
   html.lob.msigned.lob-new:not(.medit) .lob-say{white-space:nowrap;max-width:70%}
+  /* its tail, toward the mascot on the right: she is the one speaking */
+  html.lob.msigned.lob-new:not(.medit) .lob-say::before,html.lob.msigned.lob-new:not(.medit) .lob-say::after{content:"";position:absolute;top:50%;clip-path:polygon(0 0,100% 50%,0 100%)}
+  html.lob.msigned.lob-new:not(.medit) .lob-say::before{right:-15px;width:16px;height:20px;margin-top:-10px;background:var(--ink)}
+  html.lob.msigned.lob-new:not(.medit) .lob-say::after{right:-10px;width:11px;height:13px;margin-top:-6.5px;background:#d6ecff}
   @media (max-height:700px){ html.lob.msigned:not(.medit):has(#lobSub) .lob-h{font-size:clamp(23px,7.2vw,28px);margin-top:2px;-webkit-text-stroke-width:6px}
     html.lob.msigned:not(.medit):has(#lobSub) #mhNew .mh-go{min-height:64px} html.lob.msigned:not(.medit) .lob-sub{margin-top:6px}
     html.lob.msigned.lob-new:not(.medit) .lob-say{padding:5px 10px;margin-top:2px;font-size:12px}

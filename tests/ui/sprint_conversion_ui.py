@@ -17,14 +17,14 @@ PRICES = {'pro': {'month': 'pri_pm', 'year': 'pri_py'}, 'creator': {'month': 'pr
 INIT = ('window.__stalakM2on = 1; window.__stalakM3on = 1; window.__stalakM4on = 1; window.__stalakM5on = 1; window.__stalakSCon = 1; try { '
         'localStorage.setItem("stalak:tuto", "1"); localStorage.setItem("stalak:onbdone", "1"); localStorage.setItem("stalak:hadAcct", "1"); } catch(e){}')
 T = {'en': {'expT': 'Export your snippet', 'free': 'Free', 'z': '$0', 'ckF': ['Unlimited exports', 'With Stalak watermark'], 'goFree': 'Export for free',
-            'most': 'Most popular', 'pm': '$7.99/mo', 'ckP': ['No watermark', 'Unlimited exports', 'Unlock all filters', 'Unlock Clip mode'], 'week': 'Start my free week', 'getPro': 'Get Pro',
+            'most': 'Most popular', 'pm': '$7.99/mo', 'ckP': ['No watermark', 'Unlimited exports', 'Unlock all filters', 'Make a real music video (Clip mode)'], 'week': 'Start my free week', 'getPro': 'Get Pro',
             'fine': '7 days free then $7.99/month. Auto-renews until canceled.', 'fine1': '7 days free, then $7.99/month from %s. Auto-renews until canceled.', 'legalM': 'Then $7.99/month from %s unless you cancel. Cancel anytime.',
             'legalY': 'Then $49.99/year from %s unless you cancel. Cancel anytime.', 'paidM': '$7.99 a month. Cancel anytime online.', 'all': 'See all plans',
             'rcT': 'How your free week works', 'rowsM': ['Today: $0.00', 'Before %s: a reminder email', '%s: $7.99 for 1 month', 'Card needed, not charged today', 'Cancel in 2 taps'],
             'rowsY': ['Today: $0.00', 'Before %s: a reminder email', '%s: $49.99 for 1 year', 'Card needed, not charged today', 'Cancel in 2 taps'],
             'rcGo': 'Continue to payment', 'rcBack': 'Back to my video', 'pwRc': [['Today', '$0.00'], ['%s, then every year', '$49.99']], 'keep': 'Keep the free version'},
      'fr': {'expT': 'Exporte ton snippet', 'free': 'Gratuit', 'z': '0 $', 'ckF': ['Exports illimités', 'Avec le filigrane Stalak'], 'goFree': 'Exporter gratuitement',
-            'most': 'Le plus choisi', 'pm': '7,99 $/mois', 'ckP': ['Sans filigrane', 'Exports illimités', 'Tous les filtres débloqués', 'Le mode Clip débloqué'], 'week': 'Commencer ma semaine gratuite', 'getPro': 'Prendre Pro',
+            'most': 'Le plus choisi', 'pm': '7,99 $/mois', 'ckP': ['Sans filigrane', 'Exports illimités', 'Tous les filtres débloqués', 'Fais un vrai clip (mode Clip)'], 'week': 'Commencer ma semaine gratuite', 'getPro': 'Prendre Pro',
             'fine': '7 jours gratuits puis 7,99 $/mois. Renouvelé automatiquement jusqu’à l’annulation.', 'fine1': '7 jours gratuits, puis 7,99 $/mois à partir du %s. Renouvelé automatiquement jusqu’à l’annulation.', 'legalM': 'Puis 7,99 $/mois dès le %s, sauf si tu annules. Annulable à tout moment.',
             'legalY': 'Puis 49,99 $/an dès le %s, sauf si tu annules. Annulable à tout moment.', 'paidM': '7,99 $ par mois. Annulable à tout moment en ligne.', 'all': 'Voir toutes les formules',
             'rcT': 'Comment marche ta semaine gratuite', 'rowsM': ['Aujourd’hui : 0,00 $', 'Avant le %s : un e-mail de rappel', 'Le %s : 7,99 $ pour 1 mois', 'Carte demandée, rien n’est débité aujourd’hui', 'Annulable en 2 gestes'],
@@ -222,7 +222,7 @@ def run_lot2(b, PW, base, lang, dev):
     side = pg.evaluate("() => { const a = document.querySelector('#recOpen').getBoundingClientRect(), b = document.querySelector('.m3-gal').getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 && a.right <= b.left && a.height >= 44 && b.height >= 44; }")
     check(tag + ' · 4 : « %s » et « %s », deux boutons séparés côte à côte' % (t['film'], t['gal']), txt(pg, '#recOpen .m3-rl') == t['film'] and txt(pg, '.m3-gal') == t['gal'] and side, [txt(pg, '#recOpen .m3-rl'), txt(pg, '.m3-gal'), side])
     b0 = 'Rap the same part in 2 different videos.' if lang == 'en' else 'Rappe le même passage dans 2 vidéos différentes.'
-    check(tag + ' · 4 : sans prise, la mascotte explique : « %s »' % b0, txt(pg, '.m3-bn') == b0 and pg.evaluate(VISIBLE, '.m3-gm') and pg.evaluate(VISIBLE, '.m3-bn') and not pg.evaluate(VISIBLE, '#p2 .m3-tip'), txt(pg, '.m3-bn'))
+    check(tag + ' · 4 : sans prise, la mascotte explique : « %s » (+ une 2e ligne), les places « Take 1 », « Take 2 », « Optional »' % b0, txt(pg, '.m3-bn').startswith(b0) and pg.evaluate(VISIBLE, '.m3-bn small') and [x.strip() for x in pg.locator('.m3-ph:not([hidden]), .m3-add').all_inner_texts()] == [] and pg.evaluate("() => [...document.querySelectorAll('.m3-ph:not([hidden]), .m3-add')].map(e => e.dataset.opt)") == (['Take 1', 'Take 2', 'Optional'] if lang == 'en' else ['Prise 1', 'Prise 2', 'Facultatif']) and pg.evaluate(VISIBLE, '.m3-gm') and pg.evaluate(VISIBLE, '.m3-bn') and not pg.evaluate(VISIBLE, '#p2 .m3-tip'), txt(pg, '.m3-bn'))
     check(tag + ' · 4 : 3 places, « %s » grisé tant qu’il n’y a pas 2 prises' % t['make'], pg.evaluate(PLACES) == 3 and n2.is_disabled() and txt(pg, '#next2') == t['make'], [pg.evaluate(PLACES), txt(pg, '#next2')])
     shot(pg, 'ecran4-%s-%s' % (dev.replace(' ', ''), lang))
     pg.set_input_files('#takeFiles', takes[0]); pg.wait_for_function("() => __ev('readyTakes().length === 1')", timeout=90000); pg.wait_for_timeout(800)
@@ -400,7 +400,7 @@ def run_lot4(b, PW, base, lang, dev, song):
     check(tag + ' · 1 : tout tient au-dessus de la barre, rien de coupé, pas de défilement sur le côté', fit)
     # (7/12 evening, the owner) under the title: the edit is automatic; the mascot points, its bubble only until the first snippet; TikTok's counters climb on the example
     ms = pg.evaluate("() => { const i = document.querySelector('#mhNew i'), cs = getComputedStyle(i), b = document.querySelector('#mhNew').getBoundingClientRect(), r = i.getBoundingClientRect(), say = document.querySelector('#lobSay').getBoundingClientRect(); return { img: /mascot-pointe/.test(cs.backgroundImage), anim: cs.animationName, w: r.width / innerWidth, right: r.left > innerWidth / 2, above: r.bottom <= b.top + 16 && say.bottom <= b.top + 6, bg: getComputedStyle(document.querySelector('#lobSay')).backgroundColor }; }")
-    check(tag + ' · 1 : sous le titre « %s » ; la mascotte plus grande, à droite au-dessus du bouton, qui pointe et bouge ; sa bulle bleu glace' % t['sub'], txt(pg, '#lobSub') == t['sub'] and pg.evaluate(VISIBLE, '#lobSub') and ms['img'] and ms['anim'] == 'lobPoint' and ms['w'] >= 0.21 and ms['right'] and ms['above'] and ms['bg'] == 'rgb(214, 236, 255)', [txt(pg, '#lobSub'), ms])
+    check(tag + ' · 1 : sous le titre « %s » ; la mascotte plus grande, à droite au-dessus du bouton, qui pointe et bouge ; sa bulle bleu glace' % t['sub'], txt(pg, '#lobSub') == t['sub'] and pg.evaluate(VISIBLE, '#lobSub') and ms['img'] and ms['anim'] == 'lobPoint' and ms['w'] >= 0.16 and ms['right'] and ms['above'] and ms['bg'] == 'rgb(214, 236, 255)', [txt(pg, '#lobSub'), ms])
     c0 = pg.evaluate("() => [...document.querySelectorAll('#lob .lob-c .lob-tt b, #lob .lob-c .lob-vw b')].map(b => b.textContent)"); pg.wait_for_timeout(3600)
     c1 = pg.evaluate("() => [...document.querySelectorAll('#lob .lob-c .lob-tt b, #lob .lob-c .lob-vw b')].map(b => b.textContent)")
     check(tag + ' · 1 : sur « Made with Stalak », j’aime, commentaires, partages à droite et vues en bas, qui grimpent', len(c0) == 4 and all(c0) and c1 != c0 and pg.evaluate(VISIBLE, '#lob .lob-c .lob-tt') and pg.evaluate(VISIBLE, '#lob .lob-c .lob-vw'), [c0, c1])
@@ -465,11 +465,15 @@ def run_lot4(b, PW, base, lang, dev, song):
     check(tag + ' · paroles : l’outil ouvre un panneau sur le montage (« %s », un champ, « %s »), sans changer d’écran' % (q['h'], q['ok']), ev(pg, 'S.step === 4') and txt(pg, '.m3-lq-h') == q['h'] and txt(pg, '.m3-lq-ok') == q['ok'] and all(pg.evaluate(VISIBLE, x) for x in ('.m3-lq-t', '.m3-lq-ok', '#view')) and not pg.evaluate(VISIBLE, '#lyStyle'), [txt(pg, '.m3-lq-h'), txt(pg, '.m3-lq-ok')])
     pg.locator('.m3-lq-ok').click(); pg.wait_for_timeout(300)
     check(tag + ' · paroles : sans texte, « %s »' % q['empty'], txt(pg, '.m3-lq-st') == q['empty'] and pg.evaluate(VISIBLE, '.m3-lq-st'), txt(pg, '.m3-lq-st'))
-    pg.locator('.m3-lq-t').fill('First line of my song\nSecond line right here\nThird one for the hook'); pg.locator('.m3-lq-ok').click()
-    pg.wait_for_function("() => !document.querySelector('.m3-lq.busy')", timeout=90000); pg.wait_for_timeout(800)
+    # (7/12 night, owner: « le placement automatique ne marche pas bien, laisse le calage au tap en principal ») the main button starts the tap
+    pg.locator('.m3-lq-t').fill('First line of my song\nSecond line right here\nThird one for the hook'); pg.locator('.m3-lq-ok').click(); pg.wait_for_timeout(500)
+    check(tag + ' · paroles : « %s » lance le son et le gros bouton TAP, la 1re phrase affichée' % q['ok'], 'v-c' in pg.locator('.m3-lq').get_attribute('class') and pg.evaluate(VISIBLE, '.m3-lq-tap') and ev(pg, '!!S.playing') and txt(pg, '.m3-lq-now') == 'First line of my song' and not pg.evaluate(VISIBLE, '.m3-lq-tp'))
+    for _ in range(3):
+        pg.wait_for_timeout(1300); pg.locator('.m3-lq-tap').dispatch_event('mousedown')
+    pg.wait_for_function("() => !__ev('tapping')", timeout=30000); pg.wait_for_timeout(900)
     shot(pg, 'paroles-%s-%s' % (dev.replace(' ', ''), lang))
     ly = ev(pg, '[S.lyrics.mode, S.lyrics.lines.length, S.lyrics.lines.every(l => l.t != null), S.step]')
-    check(tag + ' · paroles : « %s » les cale sur la voix, toujours sur le montage ; « %s », changer, retirer, le style dessous' % (q['ok'], q['on']), ly == ['paste', 3, True, 4] and norm(txt(pg, '.m3-lq-on span')) == q['on'] and texts(pg, '.m3-lq-r button') == [q['ch'], q['rt'], q['rm']] and pg.locator('.m3-lq-l li').count() == 3 and pg.evaluate("() => !!document.querySelector('#lyStyle').getClientRects().length") and not pg.evaluate(VISIBLE, '.m3-lq-t'), [ly, txt(pg, '.m3-lq-on span')])
+    check(tag + ' · paroles : une touche par phrase les cale, toujours sur le montage (%s) ; « %s », changer, retirer, le style dessous' % (q['ok'], q['on']), ly == ['paste', 3, True, 4] and norm(txt(pg, '.m3-lq-on span')) == q['on'] and texts(pg, '.m3-lq-r button') == [q['ch'], q['rt'], q['rm']] and pg.locator('.m3-lq-l li').count() == 3 and pg.evaluate("() => !!document.querySelector('#lyStyle').getClientRects().length") and not pg.evaluate(VISIBLE, '.m3-lq-t'), [ly, txt(pg, '.m3-lq-on span')])
     ev(pg, 'stop(true)')
     inpart = ev(pg, 'S.lyrics.lines.every(l => l.t >= S.segStart - 0.5 && l.t < S.segEnd)')
     check(tag + ' · paroles : toutes les phrases sont dans le passage choisi (elles se voient sur la vidéo), et la vidéo reste visible au-dessus du panneau', inpart and pg.evaluate("() => document.querySelector('#m3Sh_ly').getBoundingClientRect().top >= innerHeight * 0.45"), [inpart, pg.evaluate("() => document.querySelector('#m3Sh_ly').getBoundingClientRect().top / innerHeight")])
@@ -512,10 +516,10 @@ def run_lot4(b, PW, base, lang, dev, song):
 
 
 LQX = {'en': ['Earlier', 'Later', 'Delete'], 'fr': ['Plus tôt', 'Plus tard', 'Supprimer']}
-LQ = {'en': {'h': 'Paste the lyrics of your part. Stalak puts them on your voice by itself.', 'ok': 'Done', 'empty': 'Paste your lyrics first.', 'on': 'Your lyrics are on the video', 'ch': 'Change', 'rt': 'Place by tapping', 'rm': 'Remove',
-             'pkT': 'Film once. Post all week.', 'pkS': 'Turn your takes into 30 different snippets. Keep promoting your song without filming again.', 'pkGo': 'Make my 30 videos'},
-      'fr': {'h': 'Colle les paroles de ton passage. Stalak les cale tout seul sur ta voix.', 'ok': 'Terminé', 'empty': 'Colle d’abord tes paroles.', 'on': 'Tes paroles sont sur la vidéo', 'ch': 'Changer', 'rt': 'Caler en tapant', 'rm': 'Retirer',
-             'pkT': 'Filme une fois. Poste toute la semaine.', 'pkS': 'Transforme tes prises en 30 snippets différents. Continue la promo de ton son sans refilmer.', 'pkGo': 'Faire mes 30 vidéos'}}
+LQ = {'en': {'h': 'Paste the lyrics of your part, then tap at the start of each line to put them on your voice.', 'ok': 'Place them by tapping', 'empty': 'Paste your lyrics first.', 'on': 'Your lyrics are on the video', 'ch': 'Change', 'rt': 'Place by tapping', 'rm': 'Remove',
+             'pkT': 'Film once. Post all month.', 'pkS': '30 different snippets. 30 days of content. All from the takes you just filmed.', 'pkGo': 'Make my 30 videos'},
+      'fr': {'h': 'Colle les paroles de ton passage, puis tape au début de chaque phrase pour les caler sur ta voix.', 'ok': 'Caler en tapant', 'empty': 'Colle d’abord tes paroles.', 'on': 'Tes paroles sont sur la vidéo', 'ch': 'Changer', 'rt': 'Caler en tapant', 'rm': 'Retirer',
+             'pkT': 'Filme une fois. Poste tout le mois.', 'pkS': '30 snippets différents. 30 jours de contenu. Tout ça avec les prises que tu viens de filmer.', 'pkGo': 'Faire mes 30 vidéos'}}
 
 
 # (7/12 15 h, the owner: « dès que j'enregistre 3 prises, une des prises est beaucoup plus foncée ») a take is shown from its

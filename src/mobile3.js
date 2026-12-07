@@ -24,9 +24,9 @@ var store = { get: function(k){ try { return localStorage.getItem(k); } catch(e)
 
 /* ---- words (the demo's own, word for word in French) ------------------------------------------------------------------ */
 var TX = {
-fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h1g: 'Choisis tes 15 meilleures secondes', lis: 'Écouter ce passage', lisStop: 'Arrêter',
+fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h1g: 'Choisis tes 15 meilleures secondes', h1gN: 'Choisis tes {n} meilleures secondes', bn0s: 'Essaie d’autres angles ou d’autres endroits\u00a0!', tk: 'Prise {n}', lis: 'Écouter ce passage', lisStop: 'Arrêter',
   sonT2: 'Ajoute ton son', sonUp: 'Importer mon son', sonVid: 'Prendre le son d’une vidéo', sonVidP: 'Choisis une vidéo de ta galerie, on garde le son', sonLost: 'Tu ne trouves pas ton son ?', sonLostP: 'On te montre où chercher', sonLostH: 'Ton son doit d’abord aller dans Fichiers.', tabVo: 'Dictaphone', h2: 'Ajoute tes prises', s2: 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', h3: 'Des paroles à l’écran ?',
-  kick3: 'Étape {n} sur 3', tipT: 'Appuie, rappe ton passage, appuie encore.', nudge: 'Ça rend bien. Exporte-la !', gdX: 'Fermer le guide', tipR: 'On a choisi le refrain. Glisse pour le changer.', tipP: 'On a choisi un passage. Glisse pour le changer.', tip2: 'Filme le même passage sous plusieurs angles.',
+  kick3: 'Étape {n} sur 3', tipT: 'Appuie, rappe ton passage, appuie encore.', nudge: 'Ça rend bien. Exporte-la !', gdX: 'Fermer le guide', tipR: 'J’ai choisi ton refrain. Écoute-le\u00a0!', tipP: 'J’ai choisi un passage pour toi. Écoute-le\u00a0!', tip2: 'Filme le même passage sous plusieurs angles.',
   lyA: 'Automatiques', lyAs: 'Stalak écoute ton son et écrit tout.', lyP: 'Je colle mon texte', lyPs: 'Puis tu tapes le rythme avec ton pouce.',
   lyN: 'Sans paroles', lyNs: 'Tu pourras en ajouter plus tard.', rec: 'Filmer une prise', add: 'Importer des vidéos', more: 'Plus de réglages',
   sonT: 'Où est ton son ?', sonP: 'Choisis où il se trouve, on t’aide à le retrouver.', sonFi: 'Dans Fichiers', sonFiP: 'MP3, WAV, M4A… sur ton iPhone ou iCloud',
@@ -38,9 +38,9 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h1g: 'Choisis tes 15 
   sonVoT: 'Une note vocale', sonVoH: 'Ta note doit d’abord aller dans Fichiers.', sonVo1: 'Dans Dictaphone, touche ta note, puis « … ».', sonVo2: 'Touche « Enregistrer dans Fichiers ».', sonVo3: 'Reviens ici et touche « Ouvrir Fichiers ».',
   sonViT: 'On garde le son', sonViH: 'De ta vidéo, seul le son est utilisé.', sonViW: 'On récupère le son…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak construit ton igloo', igD: 'Igloo terminé ! Ta vidéo est prête',
   cuts: 'Coupes', fx: 'Effets', filt: 'Filtres', ly: 'Paroles', mix: 'Remixer', fmt: 'Format', exp: 'Exporter ma vidéo', wmi: 'avec filigrane',
-  lqH: 'Colle les paroles de ton passage. Stalak les cale tout seul sur ta voix.', lqP: 'Seulement ce que tu rappes dans ton passage ({p}).', lqPh: 'Une phrase par ligne…', lqOk: 'Terminé', lqAu: 'Écris-les pour moi',
+  lqH: 'Colle les paroles de ton passage, puis tape au début de chaque phrase pour les caler sur ta voix.', lqTapGo: 'Caler en tapant', lqP: 'Seulement ce que tu rappes dans ton passage ({p}).', lqPh: 'Une phrase par ligne…', lqOk: 'Terminé', lqAu: 'Écris-les pour moi',
   lqBusy: 'Je cale tes paroles sur ta voix…', lqBusyA: 'J’écoute ton son…', lqOn: 'Tes paroles sont sur la vidéo', lqSee: 'Voir', lqCh: 'Changer', lqRm: 'Retirer', lqRetap: 'Caler en tapant', lqEmpty: 'Colle d’abord tes paroles.',
-  lqFail: 'Je n’ai pas trouvé ta voix dans ce passage. Cale-les en tapant.', lqSt: 'Le style', lqTp: 'Ou cale-les toi-même en tapant', lqTapH: 'Le son se lance. Touche le bouton au début de chaque phrase.', lqTap: 'TAP', lqTapNx: 'Ensuite : {x}', lqTapEnd: 'C’est tout !',
+  lqFail: 'Ça n’a pas marché. Réessaie.', lqSt: 'Le style', lqTp: 'Ou cale-les toi-même en tapant', lqTapH: 'Le son se lance. Touche TAP pile quand chaque phrase commence.', lqTap: 'TAP', lqTapNx: 'Ensuite : {x}', lqTapEnd: 'C’est tout !',
   lqStop: 'Arrêter', lqTapNo: 'Aucune phrase calée. Réessaie.', lqList: 'Touche une phrase pour la corriger.', lqEarly: 'Plus tôt', lqLate: 'Plus tard', lqDel: 'Supprimer', lqChk: 'À vérifier : écoute-la', lqOut: 'Hors de ton passage', lqNoT: 'Pas encore calée',
   lqPlay: 'Écouter cette phrase', lqLine: 'Phrase {n}', fxNo: 'Les effets se posent dans un clip 16:9 (mode Clip).', back: 'Retour', help: 'Aide', close: 'Fermer',
   // (7/12, Sprint conversion, screens 4 and 5) the banner of the takes (green only once they are synced), the two ways to add one
@@ -52,9 +52,9 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h1g: 'Choisis tes 15 
   done: 'Terminer', steps: 'Étapes', take: 'Prise {n}', timer: 'Minuteur', timerOff: 'Sans', takes: 'Tes prises', play: 'Lecture',
   fs: 'Plein écran', fsx: 'Quitter le plein écran', plan: 'Plan {n}', pause: 'Pause', seek: 'Position dans la vidéo',
   tkH: 'Plan {n} · {a} – {b} s', tkP: 'Choisis la prise de ce passage : l’aperçu change tout de suite.', tkUsedW: 'utilisée', tkOff: 'Pas à ce moment', tkMore: 'Plus de réglages' },
-en: { kick: 'Step {n} of 4', h1: 'Pick your part', h1g: 'Pick your best 15 seconds', lis: 'Listen to this part', lisStop: 'Stop',
+en: { kick: 'Step {n} of 4', h1: 'Pick your part', h1g: 'Pick your best 15 seconds', h1gN: 'Pick your best {n} seconds', bn0s: 'Try different angles or locations!', tk: 'Take {n}', lis: 'Listen to this part', lisStop: 'Stop',
   sonT2: 'Add your song', sonUp: 'Upload my song', sonVid: 'Use audio from a video', sonVidP: 'Pick a video from your gallery, we’ll keep the sound', sonLost: 'Can’t find your song?', sonLostP: 'We’ll show you where to look', sonLostH: 'Your song first has to go to Files.', tabVo: 'Voice Memos', h2: 'Add your takes', s2: 'At least 2 takes: Stalak cuts between them on the beat.', h3: 'Lyrics on screen?',
-  kick3: 'Step {n} of 3', tipT: 'Tap, rap your part, tap again.', nudge: 'Looks fire. Export it!', gdX: 'Close the guide', tipR: 'We picked the chorus. Drag to change it.', tipP: 'We picked a part. Drag to change it.', tip2: 'Film the same part from several angles.',
+  kick3: 'Step {n} of 3', tipT: 'Tap, rap your part, tap again.', nudge: 'Looks fire. Export it!', gdX: 'Close the guide', tipR: 'I picked your chorus. Give it a listen!', tipP: 'I picked a part for you. Give it a listen!', tip2: 'Film the same part from several angles.',
   lyA: 'Automatic', lyAs: 'Stalak listens to your song and writes it all.', lyP: 'I paste my lyrics', lyPs: 'Then you tap the rhythm with your thumb.',
   lyN: 'No lyrics', lyNs: 'You can add some later.', rec: 'Film a take', add: 'Import videos', more: 'More settings',
   sonT: 'Where is your song?', sonP: 'Pick where it is, we’ll help you find it.', sonFi: 'In Files', sonFiP: 'MP3, WAV, M4A… on your iPhone or iCloud',
@@ -66,9 +66,9 @@ en: { kick: 'Step {n} of 4', h1: 'Pick your part', h1g: 'Pick your best 15 secon
   sonVoT: 'A voice memo', sonVoH: 'Your memo first has to go to Files.', sonVo1: 'In Voice Memos, tap your memo, then “…”.', sonVo2: 'Tap “Save to Files”.', sonVo3: 'Come back here and tap “Open Files”.',
   sonViT: 'We keep the sound', sonViH: 'From your video, only the sound is used.', sonViW: 'Getting the sound…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak is building your igloo', igD: 'Igloo finished! Your video is ready',
   cuts: 'Cuts', fx: 'Effects', filt: 'Filters', ly: 'Lyrics', mix: 'Remix', fmt: 'Format', exp: 'Export my video', wmi: 'with watermark',
-  lqH: 'Paste the lyrics of your part. Stalak puts them on your voice by itself.', lqP: 'Only what you rap in your part ({p}).', lqPh: 'One line of the song per line…', lqOk: 'Done', lqAu: 'Write them for me',
+  lqH: 'Paste the lyrics of your part, then tap at the start of each line to put them on your voice.', lqTapGo: 'Place them by tapping', lqP: 'Only what you rap in your part ({p}).', lqPh: 'One line of the song per line…', lqOk: 'Done', lqAu: 'Write them for me',
   lqBusy: 'Placing your lyrics on your voice…', lqBusyA: 'Listening to your song…', lqOn: 'Your lyrics are on the video', lqSee: 'Watch', lqCh: 'Change', lqRm: 'Remove', lqRetap: 'Place by tapping', lqEmpty: 'Paste your lyrics first.',
-  lqFail: 'I couldn’t find your voice in this part. Place them by tapping.', lqSt: 'The style', lqTp: 'Or place them yourself by tapping', lqTapH: 'The song starts. Tap the button when each line begins.', lqTap: 'TAP', lqTapNx: 'Then: {x}', lqTapEnd: 'That’s all!',
+  lqFail: 'That didn’t work. Try again.', lqSt: 'The style', lqTp: 'Or place them yourself by tapping', lqTapH: 'The song starts. Hit TAP right when each line begins.', lqTap: 'TAP', lqTapNx: 'Then: {x}', lqTapEnd: 'That’s all!',
   lqStop: 'Stop', lqTapNo: 'No line was placed. Try again.', lqList: 'Touch a line to fix it.', lqEarly: 'Earlier', lqLate: 'Later', lqDel: 'Delete', lqChk: 'Check this one: listen to it', lqOut: 'Outside your part', lqNoT: 'Not placed yet',
   lqPlay: 'Listen to this line', lqLine: 'Line {n}', fxNo: 'Effects are added in a 16:9 clip (Music video mode).', back: 'Back', help: 'Help', close: 'Close',
   bn0: 'Rap the same part in 2 different videos.', bn1: 'Nice! One more take and I’ll do my magic.', bnS: 'Syncing your takes to the beat…', bnOk: 'You’re ready! Let’s make your snippet.', bn3: 'Perfect! More angles, better cuts.', rdy: 'Your snippet is ready!', drag: 'Drag the blue box to select your favorite part.', film: 'Film now', gal: 'My gallery', opt: 'Optional', rm: 'Remove take {n}', addA: 'Add a take',
@@ -415,7 +415,7 @@ var CSS_SC = ''
 + 'html.m3 .m3-grid li.take[data-pend="1"] .m3-th{opacity:.55}html.m3 .m3-grid li.take[data-pend="1"]::before{content:"";position:absolute;z-index:1;left:50%;top:38%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:4px solid #fff;border-top-color:transparent;animation:m3turn .9s linear infinite}'
 + 'html.m3 .m3-add,html.m3 .m3-ph{aspect-ratio:9/16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:0;padding:0;border:3px dashed ' + INK + ' !important;border-radius:18px;background:rgba(214,236,255,.92) !important;box-shadow:none !important;cursor:pointer;min-height:0}'
 + 'html.m3 .m3-ph{order:7}html.m3 .m3-ph[hidden]{display:none}.m3-ph{display:none}html.m3 .m3-add::before,html.m3 .m3-ph::before{content:"+";font:400 44px/.8 var(--display);color:' + BLUE + '}'
-+ 'html.m3 .m3-add::after{content:attr(data-opt);font:800 13px/1 var(--body);color:' + INK + '}html.m3 .m3-add:active,html.m3 .m3-ph:active{transform:scale(.97)}'
++ 'html.m3 .m3-add::after,html.m3 .m3-ph::after{content:attr(data-opt);font:800 13px/1 var(--body);color:' + INK + '}html.m3 .m3-add{background:rgba(190,214,236,.92) !important}html.m3 .m3-goal .m3-bn small{display:block;margin-top:3px;font:600 0.86em/1.25 var(--body);color:#3d4a63}html.m3 .m3-add:active,html.m3 .m3-ph:active{transform:scale(.97)}'
 + 'html.m3.m3s2:not(.m3cam) body > #takeChoices:not([hidden]){display:flex;gap:10px;bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 78px)}'
 + 'html.m3 #recOpen,html.m3 .m3-gal{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;width:auto;min-width:0;min-height:54px;margin:0;padding:0 8px;border:3px solid ' + INK + ' !important;border-radius:18px;background:#fff !important;box-shadow:0 5px 0 ' + INK + ' !important;color:' + INK + ';font:400 clamp(15px,4.6vw,18px)/1 var(--display);cursor:pointer}'
 + '.m3-gal{display:none}html.m3 #recOpen:active,html.m3 .m3-gal:active{transform:translateY(3px);box-shadow:0 2px 0 ' + INK + ' !important}'
@@ -541,6 +541,7 @@ function build(){
     D.body.appendChild(s); sheets[k] = s;
   });
   $('.m3-rows', sheets.fx).appendChild(el('p', 'm3-note m3-fxno'));
+  { var sq = $('#segQuick'); if (sq) sq.addEventListener('click', function(){ setTimeout(function(){ if (head && head.isConnected && E.step() === 1) $('.m3-h', head).textContent = h1Len(); }, 60); }); }
   lq = el('div', 'm3-lq', '<div class="m3-lq-a"><p class="m3-lq-h"></p><p class="m3-lq-p"></p><textarea class="m3-lq-t" rows="4" autocapitalize="sentences" spellcheck="false"></textarea><button type="button" class="m3-go m3-lq-ok"></button>'
     + '<button type="button" class="m3-lq-au"><span></span><em>PRO</em></button><button type="button" class="m3-lq-lk m3-lq-tp"></button></div>'
     + '<div class="m3-lq-b"><p class="m3-lq-on"><i aria-hidden="true">✓</i><span></span><button type="button" class="m3-lq-see"></button></p><p class="m3-lq-n"></p><ul class="m3-lq-l"></ul>'
@@ -553,8 +554,9 @@ function build(){
     Promise.resolve().then(fn).then(function(r){ return r; }, function(){ return 'fail'; }).then(function(r){ lq.classList.remove('busy'); $$('button, textarea, input', lq).forEach(function(b){ b.disabled = false; });
       if (r === 'ok'){ lqView = 'b'; lqSel = -1; lqSay(''); lqUi(); E.lyShow(); } else { lqSay(r === 'fail' ? 'lqFail' : '', true); lqUi(); }
       if (r === 'lock') sheet(0); }); };
-  $('.m3-lq-ok', lq).onclick = function(){ var v = $('.m3-lq-t', lq).value.trim(); if (!v){ lqSay('lqEmpty', true); return; }
-    try { $('.m3-lq-t', lq).blur(); } catch(e){} lqRun('lqBusy', function(){ return E.lyPaste(v); }); };
+  // (7/12 night, owner: « le placement automatique ne marche pas bien, laisse seulement le calage avec le tap en principal »)
+  // the main button places the lines by tapping; the placing by ear is no longer offered here
+  $('.m3-lq-ok', lq).onclick = function(){ tapGo($('.m3-lq-t', lq).value.trim()); };
   $('.m3-lq-au', lq).onclick = function(){ if (!E.can('lyrics')){ E.lyAuto(); sheet(0); return; } lqRun('lqBusyA', function(){ return E.lyAuto(); }); };
   $('.m3-lq-ch', lq).onclick = function(){ lqView = 'a'; lqSay(''); lqUi(true); try { $('.m3-lq-t', lq).focus(); } catch(e){} };
   $('.m3-lq-rm', lq).onclick = function(){ E.lyOff(); lqView = 'a'; lqSay(''); lqUi(true); };
@@ -564,7 +566,6 @@ function build(){
     if (!E.lyTapStart(text)){ lqSay('lqFail', true); return; } lqView = 'c'; lqSay(''); lqUi(); clearInterval(lqPoll);
     lqPoll = setInterval(function(){ var x = E.lyTapState(); if (x.on){ tapUi(x); return; } clearInterval(lqPoll); lqPoll = 0; var y = E.ly(); lqView = y.on ? 'b' : 'a'; lqSel = -1; lqSay(y.on ? '' : 'lqTapNo', !y.on); lqUi(true); if (y.on) E.lyShow(); }, 120); };
   var tapUi = function(x){ $('.m3-lq-now', lq).textContent = x.now || t('lqTapEnd'); $('.m3-lq-nx', lq).textContent = x.next ? t('lqTapNx', { x: x.next }) : ''; $('.m3-lq-tap', lq).disabled = !x.now; };
-  $('.m3-lq-tp', lq).onclick = function(){ tapGo($('.m3-lq-t', lq).value.trim()); };
   $('.m3-lq-rt', lq).onclick = function(){ tapGo(E.ly().text); };
   var tapB = $('.m3-lq-tap', lq), hit = function(e){ e.preventDefault(); E.lyTap(); tapB.classList.remove('hit'); void tapB.offsetWidth; tapB.classList.add('hit'); tapUi(E.lyTapState()); };
   tapB.addEventListener('touchstart', hit, { passive: false }); tapB.addEventListener('mousedown', hit);
@@ -696,8 +697,8 @@ function lqUi(fresh){
   if (lqView === 'b' && !x.on) lqView = 'a';
   lq.className = 'm3-lq v-' + lqView + (lq.classList.contains('busy') ? ' busy' : '');
   if (sheets.ly) sheets.ly.classList.toggle('m3-low', lqView !== 'a');   // the lines and the tap: the video stays in sight above the panel
-  $('.m3-lq-h', lq).textContent = t('lqH'); $('.m3-lq-p', lq).textContent = t('lqP', { p: (E.part ? E.part() : '').split('·')[0].trim() }); ta.placeholder = t('lqPh'); $('.m3-lq-ok', lq).textContent = t('lqOk');
-  $('span', $('.m3-lq-au', lq)).textContent = t('lqAu'); $('.m3-lq-au', lq).hidden = !x.auto; $('em', $('.m3-lq-au', lq)).hidden = !!x.pro; $('.m3-lq-tp', lq).textContent = t('lqTp');
+  $('.m3-lq-h', lq).textContent = t('lqH'); $('.m3-lq-p', lq).textContent = t('lqP', { p: (E.part ? E.part() : '').split('·')[0].trim() }); ta.placeholder = t('lqPh'); $('.m3-lq-ok', lq).textContent = t('lqTapGo');
+  $('span', $('.m3-lq-au', lq)).textContent = t('lqAu'); $('.m3-lq-au', lq).hidden = !x.auto; $('em', $('.m3-lq-au', lq)).hidden = !!x.pro; $('.m3-lq-tp', lq).hidden = true;
   $('span', $('.m3-lq-on', lq)).textContent = t('lqOn'); $('.m3-lq-see', lq).textContent = t('lqSee'); $('.m3-lq-n', lq).textContent = t('lqList');
   $('.m3-lq-ch', lq).textContent = t('lqCh'); $('.m3-lq-rt', lq).textContent = t('lqRetap'); $('.m3-lq-rm', lq).textContent = t('lqRm');
   $('.m3-lq-th', lq).textContent = t('lqTapH'); $('.m3-lq-tap', lq).textContent = t('lqTap'); $('.m3-lq-stop', lq).textContent = t('lqStop');
@@ -733,6 +734,8 @@ function seenSet(n){ if (gdTip(n)){ if (M.gdDone) M.gdDone(n); } else store.set(
 // the ✕ of a bubble: the guide stops (the buttons keep beating)
 function gdX(box){ var x = $('.gd-x', box); x.setAttribute('aria-label', t('gdX')); x.onclick = function(e){ e.stopPropagation(); if (M.gdEnd) M.gdEnd(); }; }
 D.addEventListener('stalak:guide', function(){ if (!M.gdBub || M.gdBub()) { if (on) refresh(); return; } if (tip && gdTip(tip.dataset.n) && tip.parentNode){ tip.remove(); tip.dataset.at = ''; } if (ndB) ndB.remove(); });
+/* (7/12 night, owner) the title says the length chosen: 15, 30 or 60 seconds */
+function h1Len(){ var n = E.segLen ? E.segLen() : 15; return n > 0 && n !== 15 ? t('h1gN', { n: n }) : t('h1g'); }
 function tipAt(n, into, before){
   if (!into) return; if (before && before.parentNode !== into) before = null;
   if (seen(n)){ if (tip.parentNode) tip.remove(); return; }
@@ -814,13 +817,14 @@ function goalUi(){
   if (ro) ro.classList.remove('m3-main');
   if (rl) rl.textContent = t('film');
   if (galL){ $('span', galL).textContent = t('gal'); }
-  if (addL){ addL.dataset.opt = n >= 2 ? t('opt') : ''; addL.setAttribute('aria-label', t('addA')); }
-  phs.forEach(function(l, i){ l.hidden = n + i + 1 >= 3; l.setAttribute('aria-label', t('addA')); });
+  // (7/12 night, owner) from the start: « Take 1 », « Take 2 », and the third one says it is optional (greyer)
+  if (addL){ addL.dataset.opt = t('opt'); addL.setAttribute('aria-label', t('addA')); }
+  phs.forEach(function(l, i){ l.hidden = n + i + 1 >= 3; l.dataset.opt = t('tk', { n: n + i + 1 }); l.setAttribute('aria-label', t('addA')); });
   goal.hidden = demo || !E.song();
   if (goal.hidden){ gPrev = n; return; }
   var st = n === 0 ? 'zero' : n === 1 ? 'one' : pend ? 'sync' : 'ok', bn = $('.m3-bn', goal), w = st === 'zero' ? t('bn0') : st === 'one' ? t('bn1') : st === 'sync' ? t('bnS') : t(n >= 3 ? 'bn3' : 'bnOk');
   goal.dataset.st = st;
-  if (bn.dataset.st !== st) bn.dataset.st = st; var sp = $('span', bn); if (sp.textContent !== w) sp.textContent = w;
+  if (bn.dataset.st !== st) bn.dataset.st = st; var sp = $('span', bn), w2 = st === 'zero' ? t('bn0s') : ''; if (sp.dataset.w !== w + w2){ sp.dataset.w = w + w2; sp.textContent = w; if (w2){ var sm = D.createElement('small'); sm.textContent = w2; sp.appendChild(sm); } }
   var key = st + n;
   if (key !== gPrev){ var was = gPrev; gPrev = key;
     if (was !== -1 && st !== 'sync' && !M.calm()) M.gsap().then(function(g){ if (g) M.play(function(g){
@@ -895,7 +899,7 @@ function refresh(){
   $('.m3-back', bar).setAttribute('aria-label', t('back')); $('.m3-cube', bar).setAttribute('aria-label', t('help'));
   var into = s === 1 ? $('#p1 > .card:not(.lpoffer)') : s === 2 ? $('#p2 > .card') : s === 3 ? $('#p3') : $('#p4');
   if (s === 4){ if (head.parentNode) head.remove(); }
-  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = t(s === 1 && gd ? 'h1g' : 'h' + s); $('.m3-s', head).textContent = s === 1 && gd && E.song() ? t('drag') : ''; if (rdy) rdy.textContent = t('rdy');   // (7/12) the takes step: its banner says it
+  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = s === 1 && gd ? h1Len() : t('h' + s); $('.m3-s', head).textContent = s === 1 && gd && E.song() ? t('drag') : ''; if (rdy) rdy.textContent = t('rdy');   // (7/12) the takes step: its banner says it
     if (head.parentNode !== into) into.insertBefore(head, into.firstChild); }
   var sd = $('#songDrop'); if (sd && sd.parentNode) sd.parentNode.appendChild(sd);
   more.hidden = !E.song(); $('summary', more).textContent = t('more');

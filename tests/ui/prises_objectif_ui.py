@@ -92,7 +92,7 @@ def phone(b, base, PW, lang):
     n2 = pg.locator('#next2')
     side = pg.evaluate("() => { const a = document.querySelector('#recOpen').getBoundingClientRect(), b = document.querySelector('.m3-gal').getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 && a.right <= b.left && a.height >= 44 && b.height >= 44; }")
     check(tag + ' : 0 prise : « %s » et « %s » côte à côte, 3 places vides, la mascotte explique quoi filmer (7/12 au soir), « Continuer » attend (« %s »)' % (T['rec'], T['gal'], T['w0']),
-          txt(pg, '#recOpen .m3-rl') == T['rec'] and txt(pg, '.m3-gal') == T['gal'] and side and places(pg) == 3 and txt(pg, '.m3-bn') == T['b0'] and n2.is_disabled() and txt(pg, '#next2') == T['w0'], (txt(pg, '#recOpen .m3-rl'), txt(pg, '.m3-gal'), side, places(pg)))
+          txt(pg, '#recOpen .m3-rl') == T['rec'] and txt(pg, '.m3-gal') == T['gal'] and side and places(pg) == 3 and txt(pg, '.m3-bn').startswith(T['b0']) and n2.is_disabled() and txt(pg, '#next2') == T['w0'], (txt(pg, '#recOpen .m3-rl'), txt(pg, '.m3-gal'), side, places(pg)))
     film(pg, 1)
     check(tag + ' : dans la caméra, 1 rond vert sur 3', pg.locator('.m3-cdots i.on').count() == 1 and pg.locator('.m3-cdots i').count() == 3 and vis(pg, '.m3-cdots'))
     if SHOTS: pg.screenshot(path=os.path.join(SHOTS, 'prises-%s-cam1.png' % lang))

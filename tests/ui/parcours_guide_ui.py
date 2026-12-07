@@ -8,10 +8,10 @@ Asked for with window.__stalakGuideOn (under test the journey stays off, so the 
 2. The home, versions a and b: no tutorial at the first launch, no « See an example », « Make my video », the note kept under
    it, the mascot's blue bubble « Tap here, pick your song », the button beats; only the example video tells a from b.
 3. TikTok format from the start, even when « Clip » was kept on this phone; no TikTok / Clip choice at step 1.
-4. Step 1 of 3: the chorus is the part (« We picked the chorus. Drag to change it. »); « Chorus », « 15 s », « 30 s » in this
+4. Step 1 of 3: the chorus is the part (« I picked your chorus. Give it a listen! »); « Chorus », « 15 s », « 30 s » in this
    order above the waveform; no « Listen », no « Play the part », no handles; « More settings » folded; « Continue » beats alone.
 5. The frame slides under a finger: it lands on a bar, keeps its length, and the part plays by itself; « 15 s » makes it 15 s.
-6. A song without a chorus: its 15 strongest seconds, « We picked a part. Drag to change it. », « Chorus » greyed.
+6. A song without a chorus: its 15 strongest seconds, « I picked a part for you. Give it a listen! », « Chorus » greyed.
 7. Step 2 of 3: « Tap, rap your part, tap again. », « Film take 1 » beats; with 2 takes « Continue » beats, the bubble is gone.
 8. « Continue » goes straight to the edit (no lyrics step); the bar has 3 parts; back from the edit: the takes.
 9. The lyrics are a tool of the edit: its « edit the lyrics » button opens them, back returns to the edit.
@@ -168,7 +168,7 @@ def main():
             load(pg, ref)
             st = json.loads(ev(pg, "JSON.stringify({ a: S.segStart, b: S.segEnd, pick: S.segPick, c: segChorus(), step: S.step })"))
             check('4. le refrain est le passage de départ', st['pick'] == 'ref' and st['c'] and abs(st['a'] - st['c']['t0']) < 0.01 and 6 <= st['b'] - st['a'] <= 30.01, st)
-            check('4. bulle « We picked the chorus. Drag to change it. »', vis(pg, '.m3-tip') and txt(pg, '.m3-tip p') == 'We picked the chorus. Drag to change it.', txt(pg, '.m3-tip p'))
+            check('4. bulle « I picked your chorus. Give it a listen! »', vis(pg, '.m3-tip') and txt(pg, '.m3-tip p') == 'I picked your chorus. Give it a listen!', txt(pg, '.m3-tip p'))
             bs = pg.evaluate("() => [...document.querySelectorAll('#segQuick button')].filter(b => b.getClientRects().length).sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left).map(b => b.textContent.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))")
             qy, wy = rect(pg, '#segQuick')[1], rect(pg, '#wave')[1]
             check('4. « 15 s », « 30 s », « 60 s » au-dessus de la vague (plus de bouton « Chorus » : Sprint conversion, 7/12)', bs == ['15 s', '30 s', '60 s'] and qy < wy, (bs, qy, wy))
@@ -200,7 +200,7 @@ def main():
             ev(pg, 'stop(true)')
             # 7. step 2
             pg.locator('#next1').tap(force=True); pg.wait_for_timeout(1500); ev(pg, "status('')")
-            check('7. « Step 2 of 3 », la mascotte explique « Rap the same part in 2 different videos. » (7/12 au soir)', ev(pg, 'S.step') == 2 and txt(pg, '.m3-k') == 'Step 2 of 3' and vis(pg, '.m3-goal') and vis(pg, '.m3-gm') and txt(pg, '.m3-bn') == 'Rap the same part in 2 different videos.', (txt(pg, '.m3-k'), txt(pg, '.m3-bn')))
+            check('7. « Step 2 of 3 », la mascotte explique « Rap the same part in 2 different videos. » (7/12 au soir)', ev(pg, 'S.step') == 2 and txt(pg, '.m3-k') == 'Step 2 of 3' and vis(pg, '.m3-goal') and vis(pg, '.m3-gm') and txt(pg, '.m3-bn').startswith('Rap the same part in 2 different videos.'), (txt(pg, '.m3-k'), txt(pg, '.m3-bn')))
             check('7. « Film take 1 » pulse seul', pulses(pg) == ['recOpen'], pulses(pg))
             w = whole(pg, ['.m3-bn', '.m3-gm', '#recOpen', '#next2'])
             check('7. on arrive en haut de l’écran, la bulle et le bouton se voient sans défiler, rien n’est coupé', pg.evaluate('() => scrollY') == 0 and rect(pg, '.m3-goal')[1] + rect(pg, '.m3-goal')[3] < rect(pg, '#recOpen')[1] and w == [], (pg.evaluate('() => scrollY'), rect(pg, '.m3-goal'), rect(pg, '#recOpen'), w))
@@ -233,7 +233,7 @@ def main():
             pg, ctx = page(GUIDE)
             load(pg, flat)
             st = json.loads(ev(pg, "JSON.stringify({ a: S.segStart, b: S.segEnd, pick: S.segPick, c: segChorus(), e: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(k => { let s = 0, n = 0; for (let f = Math.floor(k * 2 * FPS); f < (k * 2 + 15) * FPS && f < S.song.rms.length; f++){ s += S.song.rms[f]; n++; } return s / n; }) })"))
-            check('6. sans refrain : 15 s, « We picked a part. Drag to change it. »', st['pick'] == 'part' and not st['c'] and abs(st['b'] - st['a'] - 15) < 0.01 and txt(pg, '.m3-tip p') == 'We picked a part. Drag to change it.', (st, txt(pg, '.m3-tip p')))
+            check('6. sans refrain : 15 s, « I picked a part for you. Give it a listen! »', st['pick'] == 'part' and not st['c'] and abs(st['b'] - st['a'] - 15) < 0.01 and txt(pg, '.m3-tip p') == 'I picked a part for you. Give it a listen!', (st, txt(pg, '.m3-tip p')))
             check('6. ce sont les 15 s les plus fortes', st['a'] >= 7.5, st)
             check('6. « Chorus » grisé', pg.evaluate("() => document.querySelector('#segQuick [data-q=\"ref\"]').disabled"))
             ctx.close()

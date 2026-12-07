@@ -171,7 +171,10 @@ def run(b, base, lang, dev):
     check(tag + ' : « Remixer » : un nouveau montage (version suivante)', ev(pg, 'S.version') == v0 + 1, (v0, ev(pg, 'S.version')))
     # (7/12) the lyrics are pasted in the panel; « Corriger une phrase » (once they are on the video) opens the lines one by one
     pg.locator('.m3-tools button[data-tool="ly"]').click(); pg.wait_for_timeout(400)
-    pg.locator('.m3-lq-t').fill('Une phrase de mon son\nUne autre phrase ici'); pg.locator('.m3-lq-ok').click(); pg.wait_for_function("() => !document.querySelector('.m3-lq.busy')", timeout=90000); pg.wait_for_timeout(600)
+    pg.locator('.m3-lq-t').fill('Une phrase de mon son\nUne autre phrase ici'); pg.locator('.m3-lq-ok').click(); pg.wait_for_timeout(500)
+    for _ in range(2):
+        pg.wait_for_timeout(1300); pg.locator('.m3-lq-tap').dispatch_event('mousedown')
+    pg.wait_for_function("() => !__ev('tapping')", timeout=30000); pg.wait_for_timeout(600)
     check(tag + ' : paroles collées dans le panneau : calées, toujours à l’étape 4', ev(pg, 'S.step') == 4 and ev(pg, 'S.lyrics.lines.length === 2 && S.lyrics.lines.every(l => l.t != null)'))
     check(tag + ' : les phrases se corrigent dans le panneau (7/12 au soir : plus de lien vers l’ancien écran)', pg.locator('.m3-lq-l li').count() == 2 and pg.locator('.m3-lyedit').count() == 0 and ev(pg, 'S.step') == 4)
     ev(pg, 'stop(true)'); pg.locator('#m3Sh_ly .m3-rd').click(); pg.wait_for_timeout(500)

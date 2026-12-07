@@ -7020,10 +7020,15 @@ async function exportPackRun(){
   if (S.lightNext){ vcfg = Object.assign({}, vcfg, { bitrate: Math.max(5e6, Math.round(vcfg.bitrate * 0.6 / 1e5) * 1e5) }); S.lightNext = false; try { localStorage.removeItem('stalak:expLight'); } catch(e){} diag('pack : débit plus léger après un onglet fermé pendant l’export'); }
   await badgeRoll();   // (2/12) one drop per pack, not one per video
   S.wm = wmOn(); S.wmB = wmMark(); beginExport(); if (S.expX){ S.expX.st = null; S.expX.path = 'wc'; } await fontsReady();
-  const sigs = [], files = [], list = []; let seed = S.seed * 1000 + 1, made = false;
+  const sigs = [], files = [], list = [], dists = []; let seed = S.seed * 1000 + 1, made = false;
   try {
     const T0 = performance.now();
-    for (let k=0; k<N; k++){
+    // (7/12 night, owner: « il faudra que les 30 vidéos soient suffisamment variées ») the videos of a pack do not only change
+    // which take is seen when: they also change pace (calm / normal / nervous), so they do not feel alike; the person's own
+    // pace is the first video's, and everything is put back after
+    const pace0 = S.pace, paceK = Object.keys(isClip() ? PACES_CLIP : PACES), paceOrder = [pace0].concat(paceK.filter(p => p !== pace0));
+    try { for (let k=0; k<N; k++){
+      S.pace = N > 1 ? paceOrder[k % paceOrder.length] : pace0;
       // find an edit that differs enough from all the previous ones
       let best = null, bestD = -1;
       for (let tries=0; tries<25; tries++){
@@ -7032,8 +7037,9 @@ async function exportPackRun(){
         if (d > bestD){ bestD = d; best = { c, sg }; }
         if (d >= 0.3){ break; }
       }
-      sigs.push(best.sg); list.push(best.c);
-    }
+      sigs.push(best.sg); list.push(best.c); dists.push(bestD);
+    } } finally { S.pace = pace0; }
+    { const ds = dists.slice(1).sort((a, b) => a - b); if (ds.length) diag('pack : écart entre les montages (part des plans qui changent) : min ' + Math.round(ds[0] * 100) + ' %, médiane ' + Math.round(ds[ds.length >> 1] * 100) + ' %, ' + ds.filter(d => d < 0.3).length + ' sous 30 %'); }
     shareBroll(list);
     S.lastEdits = list;
     // all the edits are rendered together: each take is encoded once, the videos are put together from the pieces
@@ -11266,6 +11272,7 @@ function mobInit(){
       again: () => { if (S.exporting) return; doneHide(); if (S.song) go(2); },
       // (7/12, owner: « make a pack, trop timide ») the pack offered on the end screen (src/mobile4.js): same takes, same passage
       pack: n => { if (S.exporting) return; const f = packFeat(n); if (!can(f)){ lockOpen(f, 'pack'); return; } doneHide(); const ps = $('#packSel'); if (ps) ps.value = String(n); S.packAuto = true; exportPack(); },
+      segLen: () => { const b = $('#segQuick button[aria-pressed="true"]'); const q = b && +b.dataset.q; return q > 0 ? q : 15; },
       packOk: () => readyTakes().length >= 2 && S.cuts.length > 0, packFree: n => can(packFeat(n)), packN: () => /\.zip$/i.test(lastName) && S.done ? (S.packN || 0) : 0,
       segPlay: () => { const b = $('#segPlay'); if (b) b.click(); }, segOn: () => !!(S.playing && listenSeg), part: () => ($('#wPart') ? $('#wPart').textContent : ''),
       can: f => can(f), playing: () => !!S.playing, lyr: () => S.lyrics.mode, exporting: () => !!S.exporting,
