@@ -32,7 +32,7 @@ var TX = {
 en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most: 'Most popular', perM: '{m}/mo',
   unl: 'Unlimited exports', wm: 'With Stalak watermark', nowm: 'No watermark', goFree: 'Export for free',
   week: 'Start my free week', tryN: 'Try {n} days free', getPro: 'Get Pro',
-  fine: '{n} days free then {m}/month. Auto-renews until canceled.',
+  fine: '{n} days free then {m}/month. Auto-renews until canceled.', fine1: '{n} days free, then {m}/month from {d}. Auto-renews until canceled.', filt: 'Unlock all filters', clipm: 'Unlock Clip mode',
   legalY: 'Then {a}/year from {d} unless you cancel. Cancel anytime.', legalM: 'Then {a}/month from {d} unless you cancel. Cancel anytime.',
   paidM: '{a} a month. Cancel anytime online.', all: 'See all plans',
   rcT: 'How your free week works', rcTn: 'How your {n} free days work', rc1: 'Today: {z}', rc2: 'Before {d}: a reminder email',
@@ -44,7 +44,7 @@ en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most:
 fr: { back: 'Retour', expT: 'Exporte ton snippet', free: 'Gratuit', pro: 'Pro', most: 'Le plus choisi', perM: '{m}/mois',
   unl: 'Exports illimités', wm: 'Avec le filigrane Stalak', nowm: 'Sans filigrane', goFree: 'Exporter gratuitement',
   week: 'Commencer ma semaine gratuite', tryN: 'Essayer {n} jours gratuits', getPro: 'Prendre Pro',
-  fine: '{n} jours gratuits puis {m}/mois. Renouvelé automatiquement jusqu’à l’annulation.',
+  fine: '{n} jours gratuits puis {m}/mois. Renouvelé automatiquement jusqu’à l’annulation.', fine1: '{n} jours gratuits, puis {m}/mois à partir du {d}. Renouvelé automatiquement jusqu’à l’annulation.', filt: 'Tous les filtres débloqués', clipm: 'Le mode Clip débloqué',
   legalY: 'Puis {a}/an dès le {d}, sauf si tu annules. Annulable à tout moment.', legalM: 'Puis {a}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
   paidM: '{a} par mois. Annulable à tout moment en ligne.', all: 'Voir toutes les formules',
   rcT: 'Comment marche ta semaine gratuite', rcTn: 'Comment marchent tes {n} jours gratuits', rc1: 'Aujourd’hui : {z}', rc2: 'Avant le {d} : un e\u2011mail de rappel',
@@ -66,11 +66,11 @@ var I = {
   go: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
   // (7/12 14 h, owner: « mieux dessinés, dans le style de Stalak, et qui bougent un peu ») an ice cube and a crown drawn with their
   // faces, lights and a sparkle; their small moves are in show()
-  cube: '<svg class="sc-art sc-cube" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="a-body"><path d="M24 4.5L42 14v20L24 43.5 6 34V14z" fill="#8fd0ff" stroke="#0a0d14" stroke-width="3.2" stroke-linejoin="round"/>'
+  cube: '<svg class="sc-art sc-cube" viewBox="-6 -6 60 60" aria-hidden="true" focusable="false"><g class="a-body"><path d="M24 4.5L42 14v20L24 43.5 6 34V14z" fill="#8fd0ff" stroke="#0a0d14" stroke-width="3.2" stroke-linejoin="round"/>'
     + '<path d="M24 4.5L42 14 24 23.5 6 14z" fill="#e8f6ff" stroke="none"/><path d="M24 23.5V43.5L6 34V14z" fill="#b9e2ff" stroke="none"/><path d="M6 14l18 9.5L42 14M24 23.5v20" fill="none" stroke="#0a0d14" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'
     + '<path d="M24 4.5L42 14v20L24 43.5 6 34V14z" fill="none" stroke="#0a0d14" stroke-width="3.2" stroke-linejoin="round"/><path d="M11 20.5v8M15.5 23v4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M30 28.5l7-3.7" fill="none" stroke="#e8f6ff" stroke-width="2.4" stroke-linecap="round"/></g>'
     + '<path class="a-spark" d="M39 3.5l1.5 3.5 3.5 1.5-3.5 1.5L39 13.5 37.5 10 34 8.5 37.5 7z" fill="#fff" stroke="#0a0d14" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  crown: '<svg class="sc-art sc-crown" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="a-body"><path d="M7 36L4.5 14.5 15.5 23 24 8l8.5 15 11-8.5L41 36z" fill="#ffd23f" stroke="#0a0d14" stroke-width="3.2" stroke-linejoin="round"/>'
+  crown: '<svg class="sc-art sc-crown" viewBox="-6 -6 60 60" aria-hidden="true" focusable="false"><g class="a-body"><path d="M7 36L4.5 14.5 15.5 23 24 8l8.5 15 11-8.5L41 36z" fill="#ffd23f" stroke="#0a0d14" stroke-width="3.2" stroke-linejoin="round"/>'
     + '<path d="M24 8l8.5 15 11-8.5L41 36H24z" fill="#f2b400" stroke="none"/><path d="M7 36L4.5 14.5 15.5 23 24 8l8.5 15 11-8.5L41 36z" fill="none" stroke="#0a0d14" stroke-width="3.2" stroke-linejoin="round"/>'
     + '<rect x="6.5" y="34" width="35" height="8" rx="3" fill="#ffe27a" stroke="#0a0d14" stroke-width="3"/><circle cx="24" cy="38" r="2.2" fill="#ff6b9a" stroke="#0a0d14" stroke-width="1.6"/><circle cx="14" cy="38" r="1.7" fill="#6fd0ff" stroke="#0a0d14" stroke-width="1.4"/><circle cx="34" cy="38" r="1.7" fill="#6fd0ff" stroke="#0a0d14" stroke-width="1.4"/>'
     + '<circle cx="4.5" cy="14" r="2.8" fill="#fff" stroke="#0a0d14" stroke-width="2.2"/><circle cx="24" cy="7.5" r="3.2" fill="#fff" stroke="#0a0d14" stroke-width="2.2"/><circle cx="43.5" cy="14" r="2.8" fill="#fff" stroke="#0a0d14" stroke-width="2.2"/><path d="M12 24.5l1.5 6" fill="none" stroke="#fff5c2" stroke-width="2.4" stroke-linecap="round"/></g>'
@@ -109,7 +109,7 @@ var CSS = ''
 + '.sc-card{position:relative;box-sizing:border-box;margin:0 0 14px;padding:11px 14px 14px;border:3.5px solid ' + INK + ';border-radius:22px;background:#fff;box-shadow:0 5px 0 ' + INK + '}'
 + '.sc-ch{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;min-height:30px}'
 + '.sc-ic{flex:none;width:30px;height:30px}.sc-ic svg{display:block;width:100%;height:100%;fill:none;stroke:' + INK + ';stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}'
-+ '.sc-ch .sc-ic{width:40px;height:40px;margin:-4px 0 -4px -3px}.sc-ic svg.sc-art{fill:initial;stroke:initial;stroke-width:initial;overflow:visible}.sc-ic svg.sc-art *{vector-effect:none}.sc-art .a-body,.sc-art .a-spark{transform-box:fill-box;transform-origin:50% 60%}'
++ '.sc-ch .sc-ic{width:50px;height:50px;margin:-9px -5px -9px -8px}.sc-ic svg.sc-art{fill:initial;stroke:initial;stroke-width:initial;overflow:visible}.sc-ic svg.sc-art *{vector-effect:none}.sc-art .a-body,.sc-art .a-spark{transform-box:fill-box;transform-origin:50% 60%}'
 + '.sc-ch b{font:400 23px/1 var(--display)}'
 + '.sc-tag{padding:4px 8px 3px;border:2.5px solid ' + INK + ';border-radius:8px;background:#ffd23f;font:400 clamp(10px,2.9vw,11.5px)/1 var(--display);font-style:normal;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}'
 + '.sc-ch strong{margin-left:auto;padding-left:2px;font:400 clamp(17px,5.2vw,21px)/1 var(--display);white-space:nowrap}'
@@ -183,14 +183,15 @@ var ask = null;   // { s, close, done }
 function askFill(){
   if (!ask) return;
   var a = P.amountsOf('pro'), n = P.trialFor('pro', 'month'), m = P.money(a.m, a.cur), box = $('.sc-in', ask.s);
-  var fine = n > 0 ? '<p class="sc-fine">' + esc(t('fine', { n: n, m: m })) + '</p><p class="sc-fine">' + esc(t('legalM', { a: m, d: dayAfter(n) })) + '</p>'
+  // (7/12 evening, owner: « tu annonces deux fois le prix après l'essai, fusionne ») one sentence: the free days, the price, the real date, the renewal
+  var fine = n > 0 ? '<p class="sc-fine">' + esc(t('fine1', { n: n, m: m, d: dayAfter(n) })) + '</p>'
     : '<p class="sc-fine">' + esc(t('paidM', { a: m })) + '</p>';
   box.innerHTML = top(3)
     + '<div class="sc-hd"><h2 class="sc-h" id="scExpT">' + esc(t('expT')) + '</h2><img class="sc-m" src="/emoji/cool.webp" alt="" width="96" height="96"></div>'
     + '<section class="sc-card sc-free"><div class="sc-ch"><span class="sc-ic">' + I.cube + '</span><b>' + esc(t('free')) + '</b><strong>' + esc(P.money(0, a.cur)) + '</strong></div>'
     +   checks(['unl', 'wm']) + '<button type="button" class="sc-btn sc-gofree">' + esc(t('goFree')) + '</button></section>'
     + '<section class="sc-card sc-pro"><div class="sc-ch"><span class="sc-ic">' + I.crown + '</span><b>' + esc(t('pro')) + '</b><em class="sc-tag">' + esc(t('most')) + '</em><strong>' + esc(t('perM', { m: m })) + '</strong></div>'
-    +   checks(['unl', 'nowm']) + '<button type="button" class="sc-btn sc-y sc-gopro"><span>' + esc(n === 7 ? t('week') : n > 0 ? t('tryN', { n: n }) : t('getPro')) + '</span>' + I.go + '</button>' + fine + '</section>'
+    +   checks(['nowm', 'unl', 'filt', 'clipm']) + '<button type="button" class="sc-btn sc-y sc-gopro"><span>' + esc(n === 7 ? t('week') : n > 0 ? t('tryN', { n: n }) : t('getPro')) + '</span>' + I.go + '</button>' + fine + '</section>'
     + '<button type="button" class="sc-lnk sc-all">' + esc(t('all')) + '</button>';
   $('.sc-bk', box).onclick = function(){ askDone(null); };
   $('.sc-gofree', box).onclick = function(){ H.ev('export_ask_free'); askDone('free'); };

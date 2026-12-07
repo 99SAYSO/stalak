@@ -173,10 +173,10 @@ def run(b, base, lang, dev):
     pg.locator('.m3-tools button[data-tool="ly"]').click(); pg.wait_for_timeout(400)
     pg.locator('.m3-lq-t').fill('Une phrase de mon son\nUne autre phrase ici'); pg.locator('.m3-lq-ok').click(); pg.wait_for_function("() => !document.querySelector('.m3-lq.busy')", timeout=90000); pg.wait_for_timeout(600)
     check(tag + ' : paroles collées dans le panneau : calées, toujours à l’étape 4', ev(pg, 'S.step') == 4 and ev(pg, 'S.lyrics.lines.length === 2 && S.lyrics.lines.every(l => l.t != null)'))
-    pg.locator('.m3-lyedit').click(); pg.wait_for_timeout(1000)
-    check(tag + ' : « Corriger une phrase » ramène à l’étape 3', ev(pg, 'S.step') == 3)
+    check(tag + ' : les phrases se corrigent dans le panneau (7/12 au soir : plus de lien vers l’ancien écran)', pg.locator('.m3-lq-l li').count() == 2 and pg.locator('.m3-lyedit').count() == 0 and ev(pg, 'S.step') == 4)
+    ev(pg, 'stop(true)'); pg.locator('#m3Sh_ly .m3-rd').click(); pg.wait_for_timeout(500)
     pg.locator('.m3-back').click(); pg.wait_for_timeout(1000)
-    check(tag + ' : « retour » : l’étape d’avant', ev(pg, 'S.step') == 2)
+    check(tag + ' : « retour » : l’étape d’avant', ev(pg, 'S.step') == 3)
     # the bubble: the first time only
     ev(pg, 'go(3)'); pg.wait_for_timeout(600); ev(pg, 'go(2)'); pg.wait_for_timeout(800)
     check(tag + ' : la bulle ne revient pas', not pg.evaluate("() => { const p = document.querySelector('.m3-tip'); return !!(p && p.isConnected && p.getBoundingClientRect().height); }"))

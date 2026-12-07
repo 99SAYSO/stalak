@@ -17,15 +17,15 @@ PRICES = {'pro': {'month': 'pri_pm', 'year': 'pri_py'}, 'creator': {'month': 'pr
 INIT = ('window.__stalakM2on = 1; window.__stalakM3on = 1; window.__stalakM4on = 1; window.__stalakM5on = 1; window.__stalakSCon = 1; try { '
         'localStorage.setItem("stalak:tuto", "1"); localStorage.setItem("stalak:onbdone", "1"); localStorage.setItem("stalak:hadAcct", "1"); } catch(e){}')
 T = {'en': {'expT': 'Export your snippet', 'free': 'Free', 'z': '$0', 'ckF': ['Unlimited exports', 'With Stalak watermark'], 'goFree': 'Export for free',
-            'most': 'Most popular', 'pm': '$7.99/mo', 'ckP': ['Unlimited exports', 'No watermark'], 'week': 'Start my free week', 'getPro': 'Get Pro',
-            'fine': '7 days free then $7.99/month. Auto-renews until canceled.', 'legalM': 'Then $7.99/month from %s unless you cancel. Cancel anytime.',
+            'most': 'Most popular', 'pm': '$7.99/mo', 'ckP': ['No watermark', 'Unlimited exports', 'Unlock all filters', 'Unlock Clip mode'], 'week': 'Start my free week', 'getPro': 'Get Pro',
+            'fine': '7 days free then $7.99/month. Auto-renews until canceled.', 'fine1': '7 days free, then $7.99/month from %s. Auto-renews until canceled.', 'legalM': 'Then $7.99/month from %s unless you cancel. Cancel anytime.',
             'legalY': 'Then $49.99/year from %s unless you cancel. Cancel anytime.', 'paidM': '$7.99 a month. Cancel anytime online.', 'all': 'See all plans',
             'rcT': 'How your free week works', 'rowsM': ['Today: $0.00', 'Before %s: a reminder email', '%s: $7.99 for 1 month', 'Card needed, not charged today', 'Cancel in 2 taps'],
             'rowsY': ['Today: $0.00', 'Before %s: a reminder email', '%s: $49.99 for 1 year', 'Card needed, not charged today', 'Cancel in 2 taps'],
             'rcGo': 'Continue to payment', 'rcBack': 'Back to my video', 'pwRc': [['Today', '$0.00'], ['%s, then every year', '$49.99']], 'keep': 'Keep the free version'},
      'fr': {'expT': 'Exporte ton snippet', 'free': 'Gratuit', 'z': '0 $', 'ckF': ['Exports illimités', 'Avec le filigrane Stalak'], 'goFree': 'Exporter gratuitement',
-            'most': 'Le plus choisi', 'pm': '7,99 $/mois', 'ckP': ['Exports illimités', 'Sans filigrane'], 'week': 'Commencer ma semaine gratuite', 'getPro': 'Prendre Pro',
-            'fine': '7 jours gratuits puis 7,99 $/mois. Renouvelé automatiquement jusqu’à l’annulation.', 'legalM': 'Puis 7,99 $/mois dès le %s, sauf si tu annules. Annulable à tout moment.',
+            'most': 'Le plus choisi', 'pm': '7,99 $/mois', 'ckP': ['Sans filigrane', 'Exports illimités', 'Tous les filtres débloqués', 'Le mode Clip débloqué'], 'week': 'Commencer ma semaine gratuite', 'getPro': 'Prendre Pro',
+            'fine': '7 jours gratuits puis 7,99 $/mois. Renouvelé automatiquement jusqu’à l’annulation.', 'fine1': '7 jours gratuits, puis 7,99 $/mois à partir du %s. Renouvelé automatiquement jusqu’à l’annulation.', 'legalM': 'Puis 7,99 $/mois dès le %s, sauf si tu annules. Annulable à tout moment.',
             'legalY': 'Puis 49,99 $/an dès le %s, sauf si tu annules. Annulable à tout moment.', 'paidM': '7,99 $ par mois. Annulable à tout moment en ligne.', 'all': 'Voir toutes les formules',
             'rcT': 'Comment marche ta semaine gratuite', 'rowsM': ['Aujourd’hui : 0,00 $', 'Avant le %s : un e-mail de rappel', 'Le %s : 7,99 $ pour 1 mois', 'Carte demandée, rien n’est débité aujourd’hui', 'Annulable en 2 gestes'],
             'rowsY': ['Aujourd’hui : 0,00 $', 'Avant le %s : un e-mail de rappel', 'Le %s : 49,99 $ pour 1 an', 'Carte demandée, rien n’est débité aujourd’hui', 'Annulable en 2 gestes'],
@@ -108,7 +108,7 @@ def run(b, PW, base, lang, dev):
     check(tag + ' · 8 : carte Pro (« %s », %s, %s, « %s »)' % (t['most'], t['pm'], ' / '.join(t['ckP']), t['week']),
           txt(pg, '.sc-pro .sc-tag') == t['most'] and txt(pg, '.sc-pro .sc-ch strong') == t['pm'] and texts(pg, '.sc-pro .sc-ck li') == t['ckP'] and txt(pg, '.sc-gopro') == t['week'],
           [txt(pg, '.sc-pro .sc-tag'), txt(pg, '.sc-pro .sc-ch strong'), texts(pg, '.sc-pro .sc-ck li'), txt(pg, '.sc-gopro')])
-    check(tag + ' · 8 : sous le bouton, la phrase de l’essai et la ligne légale (montant, date)', texts(pg, '.sc-pro .sc-fine') == [t['fine'], t['legalM'] % d], texts(pg, '.sc-pro .sc-fine'))
+    check(tag + ' · 8 : sous le bouton, la phrase de l’essai et la ligne légale (montant, date)', texts(pg, '.sc-pro .sc-fine') == [t['fine1'] % d], texts(pg, '.sc-pro .sc-fine'))   # (7/12 evening) one sentence: the free days, the price, the real date
     check(tag + ' · 8 : pas de « Higher quality » (retiré le 7/12 : pas vrai aujourd’hui)', 'quality' not in pg.locator('.sc-exp').inner_text().lower() and 'qualité' not in pg.locator('.sc-exp').inner_text().lower())
     check(tag + ' · 8 : un seul bouton principal (jaune), le lien « %s »' % t['all'], pg.locator('.sc-exp .sc-btn.sc-y').count() == 1 and txt(pg, '.sc-all') == t['all'])
     check(tag + ' · 8 : la vraie mascotte (fichier du site), pas un dessin', pg.evaluate("() => { const m = document.querySelector('.sc-exp .sc-m'); return m.getAttribute('src') === '/emoji/cool.webp' && m.naturalWidth > 0; }"))
@@ -198,11 +198,11 @@ def run_real_export(b, PW, base):
 # and the preview that opens and plays by itself, the edit on one screen (5 tools in sight, a yellow « Export my video »).
 HERE = os.path.dirname(os.path.abspath(__file__))
 SONG = os.path.join(HERE, '..', '..', 'site_src', 'demo', 'example', 'song.mp3')
-L2 = {'en': {'k': 'Step 2 of 3', 'h': 'Add your takes', 'film': 'Film now', 'gal': 'My gallery', 'make': 'Make my snippet', 'opt': 'Optional', 'b1': '1 take added. Add 1 more!',
-             'bs': 'Syncing your takes to the beat…', 'ok': '2 takes ready. You’re good to go!', 'syT': 'Syncing your takes to the beat', 'syB': 'Nothing to do. Your preview opens by itself in a few seconds.',
+L2 = {'en': {'k': 'Step 2 of 3', 'h': 'Add your takes', 'film': 'Film now', 'gal': 'My gallery', 'make': 'Make my snippet', 'opt': 'Optional', 'b1': 'Nice! One more take and I’ll do my magic.',
+             'bs': 'Syncing your takes to the beat…', 'ok': 'You’re ready! Let’s make your snippet.', 'syT': 'Syncing your takes to the beat', 'syB': 'Nothing to do. Your preview opens by itself in a few seconds.',
              'rows': ['Take 1 · Ready', 'Take 2 · 62%'], 'tools': ['Cuts', 'Filters', 'Lyrics', 'Remix', 'Format'], 'exp': 'Export my video'},
-      'fr': {'k': 'Étape 2 sur 3', 'h': 'Ajoute tes prises', 'film': 'Filmer', 'gal': 'Ma galerie', 'make': 'Créer mon snippet', 'opt': 'Facultatif', 'b1': '1 prise ajoutée. Encore 1 !',
-             'bs': 'On cale tes prises sur le rythme…', 'ok': '2 prises prêtes. C’est parti !', 'syT': 'On cale tes prises sur le rythme', 'syB': 'Rien à faire. Ton aperçu s’ouvre tout seul dans quelques secondes.',
+      'fr': {'k': 'Étape 2 sur 3', 'h': 'Ajoute tes prises', 'film': 'Filmer', 'gal': 'Ma galerie', 'make': 'Créer mon snippet', 'opt': 'Facultatif', 'b1': 'Bien ! Encore une prise et je fais ma magie.',
+             'bs': 'Je cale tes prises sur le rythme…', 'ok': 'T’es prêt ! On fait ton snippet.', 'syT': 'On cale tes prises sur le rythme', 'syB': 'Rien à faire. Ton aperçu s’ouvre tout seul dans quelques secondes.',
              'rows': ['Prise 1 · Prête', 'Prise 2 · 62 %'], 'tools': ['Coupes', 'Filtres', 'Paroles', 'Remixer', 'Format'], 'exp': 'Exporter ma vidéo'}}
 VISIBLE = "s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }"
 PLACES = "() => [...document.querySelectorAll('.m3-grid li.take, .m3-grid .m3-ph, .m3-grid .m3-add')].filter(e => e.getClientRects().length).length"
@@ -221,6 +221,8 @@ def run_lot2(b, PW, base, lang, dev):
     check(tag + ' · 4 : « %s », « %s »' % (t['k'], t['h']), [norm(x) for x in head] == [t['k'], t['h']], head)
     side = pg.evaluate("() => { const a = document.querySelector('#recOpen').getBoundingClientRect(), b = document.querySelector('.m3-gal').getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 && a.right <= b.left && a.height >= 44 && b.height >= 44; }")
     check(tag + ' · 4 : « %s » et « %s », deux boutons séparés côte à côte' % (t['film'], t['gal']), txt(pg, '#recOpen .m3-rl') == t['film'] and txt(pg, '.m3-gal') == t['gal'] and side, [txt(pg, '#recOpen .m3-rl'), txt(pg, '.m3-gal'), side])
+    b0 = 'Rap the same part in 2 different videos.' if lang == 'en' else 'Rappe le même passage dans 2 vidéos différentes.'
+    check(tag + ' · 4 : sans prise, la mascotte explique : « %s »' % b0, txt(pg, '.m3-bn') == b0 and pg.evaluate(VISIBLE, '.m3-gm') and pg.evaluate(VISIBLE, '.m3-bn') and not pg.evaluate(VISIBLE, '#p2 .m3-tip'), txt(pg, '.m3-bn'))
     check(tag + ' · 4 : 3 places, « %s » grisé tant qu’il n’y a pas 2 prises' % t['make'], pg.evaluate(PLACES) == 3 and n2.is_disabled() and txt(pg, '#next2') == t['make'], [pg.evaluate(PLACES), txt(pg, '#next2')])
     shot(pg, 'ecran4-%s-%s' % (dev.replace(' ', ''), lang))
     pg.set_input_files('#takeFiles', takes[0]); pg.wait_for_function("() => __ev('readyTakes().length === 1')", timeout=90000); pg.wait_for_timeout(800)
@@ -250,6 +252,8 @@ def run_lot2(b, PW, base, lang, dev):
     labels = [norm(x) for x in pg.evaluate("() => [...document.querySelectorAll('.m3-tools button')].filter(b => b.getClientRects().length).map(b => b.querySelector('span').textContent)")]
     check(tag + ' · 7 : la vidéo, la frise et les 5 outils (%s) visibles sans défiler, au-dessus du bouton' % ', '.join(t['tools']),
           labels == t['tools'] and lay['n'] == 5 and lay['tb'] <= lay['f'] - 4 and lay['tl0'] >= 0 and lay['tr'] <= lay['w'] and lay['sy'] == 0 and lay['v'][1] >= (260 if dev == 'iPhone 12' else 170), [labels, lay])
+    rd = 'Your snippet is ready!' if lang == 'en' else 'Ton snippet est prêt !'
+    check(tag + ' · 7 : « %s » au-dessus de la vidéo ; plus de gros bloc « Export » sous le montage' % rd, norm(pg.locator('.m3-rdy').text_content()) == rd and (dev == 'iPhone SE' or pg.evaluate("() => { const a = document.querySelector('.m3-rdy').getBoundingClientRect(), v = document.querySelector('#view').getBoundingClientRect(); return a.height > 0 && a.bottom <= v.top + 2 && a.top >= 50; }")) and not pg.evaluate("() => !!document.querySelector('#expRow').getClientRects().length") and not pg.evaluate("() => !!document.querySelector('#packBox').getClientRects().length"), [pg.locator('.m3-rdy').text_content()])
     check(tag + ' · 7 : des icônes dessinées (pas d’emoji) sur les outils', pg.evaluate("() => [...document.querySelectorAll('.m3-tools button i')].every(i => !!i.querySelector('svg') && !i.textContent.trim())"))
     bb = pg.evaluate("() => { const b = document.querySelector('#expFab .expbar-go'), s = getComputedStyle(b); return [s.backgroundColor, s.color, b.offsetHeight]; }")
     check(tag + ' · 7 : un seul bouton principal, « %s », jaune' % t['exp'], txt(pg, '#expFab .m3-el') == t['exp'] and bb[0] == 'rgb(255, 210, 63)' and bb[1] == 'rgb(10, 13, 20)' and bb[2] >= 56, bb)
@@ -357,11 +361,11 @@ def run_lot3(b, PW, base, lang):
 # needed » signed out, a bar without « Stats », no A/B draw any more), « Add your song » (3 ways in, no example song), « Pick your
 # best 15 seconds » (15 / 30 / 60 s, 15 s from the start, no tempo line, « Listen to this part », « Use this part »), and the end
 # of an export (a yellow « Save video », « Same song, new version »).
-L4 = {'en': {'h': 'Your song. Your takes. Your music video.', 'go': 'Make my snippet', 'free': 'Free forever · No signup needed', 'bub': 'Tap here to make your first snippet!', 'tabs': ['Home', 'Edits', 'Account'], 'hi': 'Hey sayso',
+L4 = {'en': {'h': 'Your song. Your takes. Your music video.', 'go': 'Make my snippet', 'free': 'Free forever · No signup needed', 'bub': 'Let’s make your first snippet!', 'sub': 'Auto lip-sync. Cuts on beat. Ready to post.', 'tabs': ['Home', 'Edits', 'Account'], 'hi': 'Hey sayso',
              'k': 'Step 1 of 3', 'son': 'Add your song', 'ops': ['Upload my song', 'Use audio from a video', 'Can’t find your song?'], 'help': ['WhatsApp', 'AirDrop', 'Voice Memos'], 'open': 'Open Files',
              'pass': 'Pick your best 15 seconds', 'q': ['15 s', '30 s', '60 s'], 'lis': 'Listen to this part', 'stop': 'Stop', 'use': 'Use this part', 'chg': 'Change song',
              'ready': 'Your video is ready', 'save': 'Save video', 'again': 'Same song, new version'},
-      'fr': {'h': 'Ton son. Tes prises. Ton clip.', 'go': 'Créer mon snippet', 'free': 'Gratuit pour toujours · Sans inscription', 'bub': 'Touche ici pour créer ton premier snippet !', 'tabs': ['Accueil', 'Montages', 'Compte'], 'hi': 'Salut sayso',
+      'fr': {'h': 'Ton son. Tes prises. Ton clip.', 'go': 'Créer mon snippet', 'free': 'Gratuit pour toujours · Sans inscription', 'bub': 'On fait ton premier snippet !', 'sub': 'Lèvres synchro. Coupes sur le rythme. Prêt à poster.', 'tabs': ['Accueil', 'Montages', 'Compte'], 'hi': 'Salut sayso',
              'k': 'Étape 1 sur 3', 'son': 'Ajoute ton son', 'ops': ['Importer mon son', 'Prendre le son d’une vidéo', 'Tu ne trouves pas ton son ?'], 'help': ['WhatsApp', 'AirDrop', 'Dictaphone'], 'open': 'Ouvrir Fichiers',
              'pass': 'Choisis tes 15 meilleures secondes', 'q': ['15 s', '30 s', '60 s'], 'lis': 'Écouter ce passage', 'stop': 'Arrêter', 'use': 'Utiliser ce passage', 'chg': 'Changer de son',
              'ready': 'Ta vidéo est prête', 'save': 'Enregistrer la vidéo', 'again': 'Même son, nouvelle version'}}
@@ -389,11 +393,17 @@ def run_lot4(b, PW, base, lang, dev, song):
     # ---- screen 1, signed out
     vids = pg.evaluate("() => [...document.querySelectorAll('#lob video')].map(v => new URL(v.src).pathname)")
     check(tag + ' · 1 : pas connecté : le même accueil (« %s », l’exemple du propriétaire : son snippet et 2 prises)' % t['h'], txt(pg, '#lobH') == t['h'] and '/demo/edit.mp4' in vids and all(v.startswith('/demo/') for v in vids) and not pg.evaluate(VISIBLE, '#heroPitch'), vids)
-    check(tag + ' · 1 : un seul bouton principal « %s », « %s », la bulle « %s »' % (t['go'], t['free'], t['bub']), txt(pg, '#mhNew .mh-go span') == t['go'] and txt(pg, '#lobFree') == t['free'] and pg.evaluate(VISIBLE, '#lobFree') and norm(pg.locator('#gdBubS').inner_text()) == t['bub'] and pg.evaluate(VISIBLE, '#gdBubS'), [txt(pg, '#lobFree'), norm(pg.locator('#gdBubS').inner_text())])
+    check(tag + ' · 1 : un seul bouton principal « %s », « %s », la bulle « %s »' % (t['go'], t['free'], t['bub']), txt(pg, '#mhNew .mh-go span') == t['go'] and txt(pg, '#lobFree') == t['free'] and pg.evaluate(VISIBLE, '#lobFree') and norm(pg.locator('#lobSay').inner_text()) == t['bub'] and pg.evaluate(VISIBLE, '#lobSay') and not pg.evaluate(VISIBLE, '#gdBubS'), [txt(pg, '#lobFree'), norm(pg.locator('#lobSay').inner_text())])
     tabs = [norm(x) for x in pg.evaluate("() => [...document.querySelectorAll('#tabBar button')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map(b => b.querySelector('span') ? b.querySelector('span').textContent : '+')")]
     check(tag + ' · 1 : la barre du bas sans Stats (%s, +, %s)' % (', '.join(t['tabs'][:2]), t['tabs'][2]), tabs == [t['tabs'][0], t['tabs'][1], '+', t['tabs'][2]], tabs)
-    fit = pg.evaluate("() => { const top = document.querySelector('#tabBar').getBoundingClientRect().top, W = innerWidth; return ['#lobH', '#lob', '#mhNew .mh-go', '#lobRate', '#lobFree', '#gdBubS'].map(s => document.querySelector(s).getBoundingClientRect()).every(r => r.bottom <= top + 1 && r.left >= -1 && r.right <= W + 1) && document.documentElement.scrollWidth <= document.documentElement.clientWidth; }")
+    fit = pg.evaluate("() => { const top = document.querySelector('#tabBar').getBoundingClientRect().top, W = innerWidth; return ['#lobH', '#lob', '#mhNew .mh-go', '#lobSub', '#lobSay', '#lobRate', '#lobFree'].map(s => document.querySelector(s).getBoundingClientRect()).every(r => r.bottom <= top + 1 && r.left >= -1 && r.right <= W + 1) && document.documentElement.scrollWidth <= document.documentElement.clientWidth; }")
     check(tag + ' · 1 : tout tient au-dessus de la barre, rien de coupé, pas de défilement sur le côté', fit)
+    # (7/12 evening, the owner) under the title: the edit is automatic; the mascot points, its bubble only until the first snippet; TikTok's counters climb on the example
+    ms = pg.evaluate("() => { const i = document.querySelector('#mhNew i'), cs = getComputedStyle(i), b = document.querySelector('#mhNew').getBoundingClientRect(), r = i.getBoundingClientRect(), say = document.querySelector('#lobSay').getBoundingClientRect(); return { img: /mascot-pointe/.test(cs.backgroundImage), anim: cs.animationName, w: r.width / innerWidth, right: r.left > innerWidth / 2, above: r.bottom <= b.top + 16 && say.bottom <= b.top + 6, bg: getComputedStyle(document.querySelector('#lobSay')).backgroundColor }; }")
+    check(tag + ' · 1 : sous le titre « %s » ; la mascotte plus grande, à droite au-dessus du bouton, qui pointe et bouge ; sa bulle bleu glace' % t['sub'], txt(pg, '#lobSub') == t['sub'] and pg.evaluate(VISIBLE, '#lobSub') and ms['img'] and ms['anim'] == 'lobPoint' and ms['w'] >= 0.21 and ms['right'] and ms['above'] and ms['bg'] == 'rgb(214, 236, 255)', [txt(pg, '#lobSub'), ms])
+    c0 = pg.evaluate("() => [...document.querySelectorAll('#lob .lob-c .lob-tt b, #lob .lob-c .lob-vw b')].map(b => b.textContent)"); pg.wait_for_timeout(3600)
+    c1 = pg.evaluate("() => [...document.querySelectorAll('#lob .lob-c .lob-tt b, #lob .lob-c .lob-vw b')].map(b => b.textContent)")
+    check(tag + ' · 1 : sur « Made with Stalak », j’aime, commentaires, partages à droite et vues en bas, qui grimpent', len(c0) == 4 and all(c0) and c1 != c0 and pg.evaluate(VISIBLE, '#lob .lob-c .lob-tt') and pg.evaluate(VISIBLE, '#lob .lob-c .lob-vw'), [c0, c1])
     # (7/12 14 h, the owner's remarks on the mock-up)
     lay = pg.evaluate("() => { const r = s => document.querySelector(s).getBoundingClientRect(), a = r('#lob .lob-l'), b = r('#lob .lob-r'), w = r('#lob .lob-arw'), c = r('#lob .lob-c'), p = r('#tabBar .tab-plus'); return { order: a.left < b.left && b.right <= w.left + 2 && w.right <= c.left + 2, big: c.height > a.height * 1.25, plus: Math.abs((p.left + p.right) / 2 - innerWidth / 2), glow: getComputedStyle(document.querySelector('#lob .lob-c .lob-v'), '::before').animationName, m: getComputedStyle(document.querySelector('#gdBubS .gd-m')).display }; }")
     check(tag + ' · 1 : les 2 prises à gauche, une flèche, le résultat plus grand à droite avec sa lueur animée', lay['order'] and lay['big'] and lay['glow'] == 'lobGlow', lay)
@@ -459,7 +469,21 @@ def run_lot4(b, PW, base, lang, dev, song):
     pg.wait_for_function("() => !document.querySelector('.m3-lq.busy')", timeout=90000); pg.wait_for_timeout(800)
     shot(pg, 'paroles-%s-%s' % (dev.replace(' ', ''), lang))
     ly = ev(pg, '[S.lyrics.mode, S.lyrics.lines.length, S.lyrics.lines.every(l => l.t != null), S.step]')
-    check(tag + ' · paroles : « %s » les cale sur la voix, toujours sur le montage ; « %s », changer, retirer, le style dessous' % (q['ok'], q['on']), ly == ['paste', 3, True, 4] and norm(txt(pg, '.m3-lq-on span')) == q['on'] and texts(pg, '.m3-lq-r button') == [q['ch'], q['rm']] and pg.evaluate(VISIBLE, '#lyStyle') and not pg.evaluate(VISIBLE, '.m3-lq-t'), [ly, txt(pg, '.m3-lq-on span')])
+    check(tag + ' · paroles : « %s » les cale sur la voix, toujours sur le montage ; « %s », changer, retirer, le style dessous' % (q['ok'], q['on']), ly == ['paste', 3, True, 4] and norm(txt(pg, '.m3-lq-on span')) == q['on'] and texts(pg, '.m3-lq-r button') == [q['ch'], q['rt'], q['rm']] and pg.locator('.m3-lq-l li').count() == 3 and pg.evaluate("() => !!document.querySelector('#lyStyle').getClientRects().length") and not pg.evaluate(VISIBLE, '.m3-lq-t'), [ly, txt(pg, '.m3-lq-on span')])
+    ev(pg, 'stop(true)')
+    inpart = ev(pg, 'S.lyrics.lines.every(l => l.t >= S.segStart - 0.5 && l.t < S.segEnd)')
+    check(tag + ' · paroles : toutes les phrases sont dans le passage choisi (elles se voient sur la vidéo), et la vidéo reste visible au-dessus du panneau', inpart and pg.evaluate("() => document.querySelector('#m3Sh_ly').getBoundingClientRect().top >= innerHeight * 0.45"), [inpart, pg.evaluate("() => document.querySelector('#m3Sh_ly').getBoundingClientRect().top / innerHeight")])
+    pg.locator('.m3-lq-l li').nth(1).locator('input').click(); pg.wait_for_timeout(300)
+    t0 = ev(pg, 'S.lyrics.lines[1].t'); pg.locator('.m3-lq-l li.sel button[data-a="l"]').click(); pg.wait_for_timeout(400); t1 = ev(pg, 'S.lyrics.lines[1].t'); ev(pg, 'stop(true)')
+    pg.locator('.m3-lq-l li.sel input').fill('Second line fixed'); pg.wait_for_timeout(200)
+    check(tag + ' · paroles : toucher une phrase la corrige dans le panneau (plus tôt / plus tard, son texte), sans l’ancien écran', abs(t1 - t0 - 0.1) < 0.011 and ev(pg, 'S.lyrics.lines[1].text') == 'Second line fixed' and ev(pg, 'S.step') == 4 and pg.locator('.m3-lyedit').count() == 0 and texts(pg, '.m3-lq-l li.sel .m3-lq-x button') == LQX[lang], [t0, t1, ev(pg, 'S.step'), texts(pg, '.m3-lq-l li.sel .m3-lq-x button')])
+    pg.locator('.m3-lq-rt').click(); pg.wait_for_timeout(1300)
+    tp = [pg.evaluate(VISIBLE, '.m3-lq-tap'), ev(pg, '!!S.playing'), txt(pg, '.m3-lq-now')]
+    for _ in range(3):
+        pg.wait_for_timeout(1300); pg.locator('.m3-lq-tap').dispatch_event('mousedown')
+    pg.wait_for_function("() => !__ev('tapping')", timeout=30000); pg.wait_for_timeout(900); ev(pg, 'stop(true)')
+    tl = ev(pg, 'S.lyrics.lines.map(l => l.t)')
+    check(tag + ' · paroles : « %s » : le son part, un gros bouton TAP, une touche par phrase, et retour à la liste' % q['rt'], tp == [True, True, 'First line of my song'] and all(x is not None for x in tl) and tl == sorted(tl) and ev(pg, 'S.step') == 4 and 'v-b' in pg.locator('.m3-lq').get_attribute('class'), [tp, tl])
     pg.locator('.m3-lq-rm').click(); pg.wait_for_timeout(400)
     check(tag + ' · paroles : « %s » les enlève de la vidéo et garde le texte dans le champ' % q['rm'], ev(pg, 'S.lyrics.mode') == 'none' and pg.evaluate(VISIBLE, '.m3-lq-t') and pg.locator('.m3-lq-t').input_value().startswith('First line'))
     pg.locator('#m3Sh_ly .m3-rd').click(); pg.wait_for_timeout(500)
@@ -471,8 +495,8 @@ def run_lot4(b, PW, base, lang, dev, song):
     check(tag + ' · 11 : « %s » sous le bouton, rien de coupé' % t['again'], txt(pg, '.m4-same') == t['again'] and pg.evaluate(VISIBLE, '.m4-same') and pg.evaluate("() => { const a = document.querySelector('#saveBtn').getBoundingClientRect(), b = document.querySelector('.m4-same').getBoundingClientRect(); return b.top >= a.bottom + 4 && b.left >= 0 && b.right <= innerWidth; }") and pg.evaluate('() => document.documentElement.scrollWidth <= document.documentElement.clientWidth'))
     check(tag + ' · 11 : « Post on TikTok » reste caché tant que TikTok n’a pas validé l’appli', not pg.evaluate(VISIBLE, '#ttkPub'))
     # ---- (7/12 15 h, the owner: « make a pack, trop timide » → idea A) the pack as a card on the end screen
-    pk = pg.evaluate("() => { const e = document.querySelector('.m4-pk'), a = document.querySelector('.m4-same').getBoundingClientRect(), r = e.getBoundingClientRect(), g = e.querySelector('.m4-pk-go'); return { under: r.top >= a.bottom, in: r.left >= 0 && r.right <= innerWidth, n: e.querySelectorAll('.m4-pk-f canvas').length, drawn: [...e.querySelectorAll('.m4-pk-f canvas')].every(c => { const d = c.getContext('2d').getImageData(40, 80, 1, 1).data; return d[3] === 255; }), bg: getComputedStyle(g).backgroundColor, tag: !g.querySelector('i').hidden }; }")
-    check(tag + ' · 11 : la carte « %s » sous ce bouton : 5 images de ses prises en éventail, « %s » en jaune, réservé à Creator Plus' % (q['pkT'], q['pkGo']), txt(pg, '.m4-pk b') == q['pkT'] and txt(pg, '.m4-pk small') == q['pkS'] and txt(pg, '.m4-pk-go span') == q['pkGo'] and pk == {'under': True, 'in': True, 'n': 5, 'drawn': True, 'bg': 'rgb(255, 210, 63)', 'tag': True}, [txt(pg, '.m4-pk b'), pk])
+    pk = pg.evaluate("() => { const e = document.querySelector('.m4-pk'), a = document.querySelector('.m4-same').getBoundingClientRect(), r = e.getBoundingClientRect(), g = e.querySelector('.m4-pk-go'); return { under: r.bottom <= a.top && e.querySelector('.m4-pk-f em').textContent === '×30', in: r.left >= 0 && r.right <= innerWidth, n: e.querySelectorAll('.m4-pk-f canvas').length, drawn: [...e.querySelectorAll('.m4-pk-f canvas')].every(c => { const d = c.getContext('2d').getImageData(40, 80, 1, 1).data; return d[3] === 255; }), bg: getComputedStyle(g).backgroundColor, tag: !g.querySelector('i').hidden }; }")
+    check(tag + ' · 11 : la carte « %s » au-dessus de ce bouton, « ×30 » : 5 images de ses prises en éventail, « %s » en jaune, réservé à Creator Plus' % (q['pkT'], q['pkGo']), txt(pg, '.m4-pk b') == q['pkT'] and txt(pg, '.m4-pk small') == q['pkS'] and txt(pg, '.m4-pk-go span') == q['pkGo'] and pk == {'under': True, 'in': True, 'n': 5, 'drawn': True, 'bg': 'rgb(255, 210, 63)', 'tag': True}, [txt(pg, '.m4-pk b'), pk])
     pg.locator('.m4-pk-go').scroll_into_view_if_needed(); pg.wait_for_timeout(300); shot(pg, 'pack-%s-%s' % (dev.replace(' ', ''), lang))
     pg.locator('.m4-pk-go').click(); pg.wait_for_selector('.m4-pw', state='visible', timeout=10000); pg.wait_for_timeout(1200)
     ph = pg.evaluate("() => { const r = document.querySelector('.m4-ph').getBoundingClientRect(); return r.height / innerHeight; }")
@@ -487,10 +511,11 @@ def run_lot4(b, PW, base, lang, dev, song):
     ctx.close()
 
 
-LQ = {'en': {'h': 'Paste your lyrics. Stalak puts them on your voice by itself.', 'ok': 'Done', 'empty': 'Paste your lyrics first.', 'on': 'Your lyrics are on the video', 'ch': 'Change the lyrics', 'rm': 'Remove',
-             'pkT': 'Make a pack', 'pkS': '5 different videos from this song. One to post each day.', 'pkGo': 'Make my 5 videos'},
-      'fr': {'h': 'Colle tes paroles. Stalak les cale tout seul sur ta voix.', 'ok': 'Terminé', 'empty': 'Colle d’abord tes paroles.', 'on': 'Tes paroles sont sur la vidéo', 'ch': 'Changer les paroles', 'rm': 'Retirer',
-             'pkT': 'Fais un pack', 'pkS': '5 vidéos différentes avec ce son. Une à poster chaque jour.', 'pkGo': 'Faire mes 5 vidéos'}}
+LQX = {'en': ['Earlier', 'Later', 'Delete'], 'fr': ['Plus tôt', 'Plus tard', 'Supprimer']}
+LQ = {'en': {'h': 'Paste the lyrics of your part. Stalak puts them on your voice by itself.', 'ok': 'Done', 'empty': 'Paste your lyrics first.', 'on': 'Your lyrics are on the video', 'ch': 'Change', 'rt': 'Place by tapping', 'rm': 'Remove',
+             'pkT': 'Film once. Post all week.', 'pkS': 'Turn your takes into 30 different snippets. Keep promoting your song without filming again.', 'pkGo': 'Make my 30 videos'},
+      'fr': {'h': 'Colle les paroles de ton passage. Stalak les cale tout seul sur ta voix.', 'ok': 'Terminé', 'empty': 'Colle d’abord tes paroles.', 'on': 'Tes paroles sont sur la vidéo', 'ch': 'Changer', 'rt': 'Caler en tapant', 'rm': 'Retirer',
+             'pkT': 'Filme une fois. Poste toute la semaine.', 'pkS': 'Transforme tes prises en 30 snippets différents. Continue la promo de ton son sans refilmer.', 'pkGo': 'Faire mes 30 vidéos'}}
 
 
 # (7/12 15 h, the owner: « dès que j'enregistre 3 prises, une des prises est beaucoup plus foncée ») a take is shown from its

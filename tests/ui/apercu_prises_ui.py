@@ -67,9 +67,9 @@ def sizes(pg, name, minh, room=True):
 
 def run(b, base, PW):
     ctx, pg, errs, sent = setup(b, base, PW, 'iPhone 12')
-    sizes(pg, 'iPhone 12', 170)
+    sizes(pg, 'iPhone 12', 160)   # (7/12 evening) « Your snippet is ready! » sits above the video
     ev(pg, "status('')"); pg.wait_for_timeout(600)
-    sizes(pg, 'iPhone 12', 280)
+    sizes(pg, 'iPhone 12', 258)   # (7/12 evening) the same title: about 20 px less
     v = rect(pg, '#view'); f = rect(pg, '.m3-fsb')
     check('le bouton plein écran est dans le coin en bas à droite de l’aperçu',
           vis(pg, '.m3-fsb') and v[0] + v[2] * 0.6 < f[0] and f[0] + f[2] <= v[0] + v[2] and v[1] + v[3] * 0.75 < f[1] and f[1] + f[3] <= v[1] + v[3], (v, f))

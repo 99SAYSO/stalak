@@ -736,6 +736,8 @@ const I18N_EN = /*@EN*/{
   "lq.no": "No",
   "save.video": "Save video",
   "save.packBtn": "Save the pack (.zip)",
+  "save.packPhone": "Save my {n} videos",
+  "pack.photos": "In the list that opens, « Save {n} Videos » puts them all in your Photos.",
   "dv.t": "Your video is ready ✓",
   "dv.tPack": "Your pack is ready ✓",
   "dv.edit": "Edit the video",
@@ -1394,6 +1396,7 @@ const I18N_EN = /*@EN*/{
   "tr.menu_p": "Pro trial: {n} days left",
   "tab.aria": "Navigation", "tab.home": "Home", "tab.gallery": "Edits", "tab.stats": "Stats", "tab.account": "Account",
   "mh.hi": "Hey {name}", "mh.sub": "Ready for your next snippet?", "mh.pill": "Stalak Pro",
+  "lob.sub": "Auto lip-sync. Cuts on beat. Ready to post.", "lob.say": "Let’s make your first snippet!",
   "lob.h": "Your song. Your takes. Your music video.", "lob.h1": "Your song. Your takes.", "lob.h2": "Your music video.", "lob.rate": "{n}/5 · Rated by rappers", "lob.free": "Free forever · No signup needed", "sc.use": "Use this part",
   "lob.go": "Make my snippet", "lob.made": "Made with Stalak", "lob.yours": "Your snippet", "lob.take": "Take {n}", "lob.aria": "Example: two takes and the video Stalak made from them",
   "hb2.sub": "Ready for today’s video?", "hb2.newP": "Pick a song, film 2 takes, Stalak cuts it on the beat",
@@ -1804,6 +1807,8 @@ const I18N_FR = /*@FR*/{
   "lq.no": "Non",
   "save.video": "Enregistrer la vidéo",
   "save.packBtn": "Enregistrer le pack (.zip)",
+  "save.packPhone": "Enregistrer mes {n} vidéos",
+  "pack.photos": "Dans la liste qui s’ouvre, « Enregistrer {n} vidéos » les met toutes dans tes Photos.",
   "dv.t": "Ta vidéo est prête ✓",
   "dv.tPack": "Ton pack est prêt ✓",
   "dv.edit": "Modifier la vidéo",
@@ -2203,6 +2208,7 @@ const I18N_FR = /*@FR*/{
   "tr.menu": "Essai Pro : encore {n} jour",
   "tr.menu_p": "Essai Pro : encore {n} jours",
   "mh.hi": "Salut {name}", "mh.pill": "Stalak Pro",
+  "lob.sub": "Lèvres synchro. Coupes sur le rythme. Prêt à poster.", "lob.say": "On fait ton premier snippet\u00a0!",
   "lob.h": "Ton son. Tes prises. Ton clip.", "lob.h1": "Ton son. Tes prises.", "lob.h2": "Ton clip.", "lob.rate": "{n}/5 · Noté par des rappeurs", "lob.free": "Gratuit pour toujours · Sans inscription", "sc.use": "Utiliser ce passage",
   "lob.go": "Créer mon snippet", "lob.made": "Fait avec Stalak", "lob.yours": "Ton snippet", "lob.take": "Prise {n}", "lob.aria": "Exemple : deux prises et la vidéo que Stalak en a faite",
   "hb2.sub": "Prêt pour la vidéo du jour ?", "hb2.newP": "Choisis un son, filme 2 prises, Stalak coupe sur le rythme",
@@ -4786,11 +4792,11 @@ function lyricsView(){
 /* tap-to-sync */
 let tapping = false, tapIdx = 0;
 let tapOld = null;
-async function startTap(){
+async function startTap(short){
   const lines = parseLyrics($('#lyText').value);
   if (!lines.length){ say('ly.st.paste'); return; }
   tapOld = S.lyrics.lines.slice(); S.lyrics.lines = lines; tapping = true; tapIdx = 0; lyricsView(); tapUi();
-  await play(Math.max(0, S.segStart - (60/S.song.bpm)*4), { onEnd: endTap });
+  await play(Math.max(0, S.segStart - (60/S.song.bpm)*(short === true ? 2 : 4)), { onEnd: endTap });
 }
 function tapUi(){
   const L = S.lyrics.lines;
@@ -4820,7 +4826,7 @@ function endTap(){
 
 /* automatic timing: the lines pasted are placed on the voice heard in the song (see voiceMap / placeLines) */
 let autoBusy = false;
-async function autoSync(fromLines){
+async function autoSync(fromLines, partOnly){
   if (!S.song || autoBusy || S.exporting) return;
   const songAt = S.song;
   const lines = fromLines ? S.lyrics.lines.map(l => ({ text: l.text, t: null })) : parseLyrics($('#lyText').value);
@@ -4844,7 +4850,11 @@ async function autoSync(fromLines){
     // the lines may go anywhere in the song, but the voice of the passage chosen in step 1 should get lyrics:
     // that works whether the whole song or only the passage was pasted
     const p0 = S.segStart * FPS, p1 = S.segEnd * FPS;
-    const pl = await placeAuto(vm, sylls, lg.beats, p0, p1, nextFrame);
+    // (7/12 evening, owner: « j'ai cliqué pour les caler et ils sont même pas apparus sur la vidéo ») from the edit's panel the
+    // lyrics are those of the passage: never read as the whole song, which could put every line outside the snippet
+    let pl;
+    if (partOnly){ pl = await placeLines(vm, sylls, 0, vm.N, lg.beats, null, p0, p1, nextFrame, false); if (pl){ pl.scope = 'passage'; pl.alt = Infinity; } }
+    else pl = await placeAuto(vm, sylls, lg.beats, p0, p1, nextFrame);
     const scope = pl ? 'paroles lues comme ' + pl.scope + ' (passage ' + fmt(p0 / FPS) + '–' + fmt(p1 / FPS) + ', coûts ' + pl.total.toFixed(1) + ' / ' + (isFinite(pl.alt) ? pl.alt.toFixed(1) : 'impossible') + ')' : '';
     if (!pl){ say('auto.novoice'); diag('calage auto : pas de voix trouvée (' + scope + ')'); return; }
     pl.lines.forEach((p, i) => {
@@ -7782,6 +7792,8 @@ async function remuxTake(file){
 
 /* ---------- export ---------- */
 let lastBlob = null, lastName = '', exporting = null;
+// (7/12 evening) the videos of the last pack, one file each: a phone that can share files saves them straight to Photos, no zip to open
+let lastPack = null;
 /* the video encoder: the graphics chip when the browser accepts it (much faster on a Mac), else whatever the browser picks */
 async function pickVideoConfig(){
   if (!window.VideoEncoder || !window.Mp4Muxer) return null;
@@ -8723,7 +8735,7 @@ function expRunClear(){ S.expMarked = null; try { localStorage.removeItem(EXP_RU
 addEventListener('pagehide', () => { if (!S.exporting || S.cancel) return; acctEvent('export_fail', { cat: 'closed', x: expX() }); expRunClear(); });
 // an export that failed is made again once by itself: for these reasons (a cancel or a browser that cannot export are not)
 function expRetryable(cat, e){ return ['hidden', 'decoder', 'encoder', 'memory', 'other'].includes(cat) && !String(e && e.message || '').includes(_t('exp.nosupport')); }
-function beginExport(again){ clearTimeout(ppTimer); ppTimer = 0; ppClose(); crashWas = false; crashBarUi(); S.expP = 0; S.expX = { t0: performance.now(), st: 'start', path: null }; if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_start'); } expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
+function beginExport(again){ lastPack = null; clearTimeout(ppTimer); ppTimer = 0; ppClose(); crashWas = false; crashBarUi(); S.expP = 0; S.expX = { t0: performance.now(), st: 'start', path: null }; if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_start'); } expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
   resultPark();
   S.takes.forEach(t => { if (t.orig && !t.orig.parentNode) $('#vpool').append(t.orig); }); S.cancel = false; setBusy(true); progress(0); $('#cancelBtn').hidden = false; $('#result').hidden = true; }
 /* the video already made, during a new export: stopped and let go of (a video playing behind kept its sound going, and on
@@ -9065,7 +9077,10 @@ async function exportPackRun(){
   if (!(vcfg && acfg)){ say('pack.nosupport'); return; }
   { const mp = memPlan(N, vcfg.bitrate), secs = Math.round(S.segEnd - S.segStart);
     diag('mémoire du pack : ' + Math.round(mp.need) + ' Mo pour ' + mp.budget + ' Mo sur cet appareil' + (mp.ok ? (mp.bitrate < vcfg.bitrate ? ', débit ' + (mp.bitrate / 1e6).toFixed(1) + ' Mbit/s' : '') : ', pack refusé'));
-    if (!mp.ok){ sayNear('#packBox', mp.nMax ? 'pack.mem' : 'pack.mem1', { n: N, s: secs, nmax: mp.nMax, smax: mp.sMax }); acctEvent('export_refused', { cat: 'memory' }); return; }
+    // (7/12 evening) asked from the end screen of a phone: when this many videos do not fit in the phone's memory, the biggest pack that fits is made instead
+    if (!mp.ok && S.packAuto && mp.nMax >= 5){ S.packAuto = false; $('#packSel').value = String(mp.nMax); diag('pack : ' + N + ' vidéos de trop pour cet appareil, ' + mp.nMax + ' à la place'); return exportPackRun(); }
+    S.packAuto = false;
+    if (!mp.ok){ say(mp.nMax ? 'pack.mem' : 'pack.mem1', { n: N, s: secs, nmax: mp.nMax, smax: mp.sMax }); sayNear('#packBox', mp.nMax ? 'pack.mem' : 'pack.mem1', { n: N, s: secs, nmax: mp.nMax, smax: mp.sMax }); acctEvent('export_refused', { cat: 'memory' }); return; }
     if (mp.bitrate < vcfg.bitrate) vcfg = Object.assign({}, vcfg, { bitrate: mp.bitrate }); }
   // (7/11) after the browser closed the tab during an export: a lighter pack this time
   if (S.lightNext){ vcfg = Object.assign({}, vcfg, { bitrate: Math.max(5e6, Math.round(vcfg.bitrate * 0.6 / 1e5) * 1e5) }); S.lightNext = false; try { localStorage.removeItem('stalak:expLight'); } catch(e){} diag('pack : débit plus léger après un onglet fermé pendant l’export'); }
@@ -9091,7 +9106,7 @@ async function exportPackRun(){
     await renderVideos(list, vcfg, acfg, (p, stage, k) => { progress(p); if (stage === 'assemblage') say('pack.asm', { k: k+1, n: N, pct: Math.round(p*100) }); else say('pack.prog', { n: N, pct: Math.round(p*100) }); },
       (k, ab) => { const bytes = new Uint8Array(ab); files.push({ name: 'stalak-' + String(k+1).padStart(2,'0') + '.mp4', crc: crc32(bytes), size: bytes.length, blob: new Blob([bytes], { type:'video/mp4' }) }); });
     diag('pack : ' + N + ' vidéos en ' + ((performance.now() - T0) / 1000).toFixed(1) + ' s');
-    if (S.expX) S.expX.st = 'file'; lastBlob = makeZip(files); lastName = 'pack-' + N + '-videos.zip'; resultDone();
+    if (S.expX) S.expX.st = 'file'; lastBlob = makeZip(files); lastName = 'pack-' + N + '-videos.zip'; try { lastPack = files.map(f => new File([f.blob], f.name, { type: 'video/mp4' })); } catch(e){ lastPack = null; } resultDone();
     { const rv = $('#resultVideo'); rv.removeAttribute('src'); rv.hidden = true; } $('#result').hidden = false; postShow(); setT('#saveNote', 'pack.zip', { n: N, mb: (lastBlob.size/1048576).toFixed(0) });
     say('pack.ready', { n: N }); acctEvent('export_ok', { cat: 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_ok'); made = true; badgeClaim();
   } catch(e){ diag('pack : ' + (e && e.message || e)); resultBack(); acctEvent('export_fail', { cat: expFailCat(e), x: expX() }); expFailSay(e, 'pack.cancelled', 'pack.fail'); }
@@ -9172,12 +9187,13 @@ function postShow(){
   const wide = W > H, links = $$('#postBox a');
   links.forEach(a => { if (/tiktok/.test(a.href)) a.hidden = wide; if (/youtube/.test(a.href)) a.textContent = wide ? 'YouTube' : 'YouTube Shorts'; });
   let can = false;
-  try { can = !!(navigator.canShare && navigator.share && lastBlob && navigator.canShare({ files: [new File([lastBlob], lastName || 'stalak.mp4', { type: lastBlob.type || 'video/mp4' })] })); } catch(e){}
+  let canPack = false; try { canPack = !!(lastPack && lastPack.length && navigator.canShare && navigator.share && navigator.canShare({ files: lastPack })); } catch(e){} S.packShares = canPack;
+  try { can = canPack || !!(navigator.canShare && navigator.share && lastBlob && navigator.canShare({ files: [new File([lastBlob], lastName || 'stalak.mp4', { type: lastBlob.type || 'video/mp4' })] })); } catch(e){}
   // « Enregistrer la vidéo » first and big (owner, 06/11), the only button (owner, 22/11: « Enregistrer » and « Partager » made
   // one). Phones and tablets that can share a file: it opens the phone's share list with the video (on an iPhone « Enregistrer
   // la vidéo » there puts it in Photos; TikTok / Instagram open with the video already in), the hint under it says so.
   // A computer, a pack, or a phone that cannot share a file: the file is downloaded, as before.
-  const sv = $('#saveBtn'), box = $('#shareBox'), main = PHONE_DEV && can && !S.noShare && !zip;
+  const sv = $('#saveBtn'), box = $('#shareBox'), main = PHONE_DEV && can && !S.noShare && (!zip || canPack);
   S.saveShares = main;
   if (main){ if ($('#postHint').parentNode !== box) box.append($('#saveDl'), $('#postHint')); }
   else if ($('#postHint').parentNode === box){ $('#postBox .row').after($('#postHint')); $('#saveRow').after($('#saveDl')); }
@@ -9220,7 +9236,7 @@ function doneUi(){
   $('#dvPro').hidden = !ACCT || can('nowm') || zip || demo || cmp;
   cmpUi(cmp); trialUi();
   $('#saveBtn').classList.toggle('primary', !demo && !redo);
-  if (S.done) setT('#saveBtn', zip ? 'save.packBtn' : redo ? 'save.videoWm' : 'save.video');
+  if (S.done){ if (zip && S.saveShares && S.packShares && lastPack){ setT('#saveBtn', 'save.packPhone', { n: lastPack.length }); setT('#saveNote', 'pack.photos', { n: lastPack.length }); } else setT('#saveBtn', zip ? 'save.packBtn' : redo ? 'save.videoWm' : 'save.video'); }
 }
 /* the person's own song after the example: a fresh page, on the song step, its button picked out */
 $('#dvTry').onclick = () => { try { sessionStorage.setItem('stalak:trySong', '1'); } catch(e){} homeGo(); };
@@ -9440,7 +9456,7 @@ $('#saveBtn').onclick = async () => {
 async function saveRun(){
   // (owner, 22/11) a phone or tablet that can share the file: the share list, opened at once (it needs the tap itself)
   if (S.saveShares){
-    try { await navigator.share({ files: [new File([lastBlob], lastName, { type: lastBlob.type || 'video/mp4' })], title: 'Stalak' }); setT('#saveNote', 'post.sent'); return; }
+    try { await navigator.share({ files: S.packShares && lastPack ? lastPack : [new File([lastBlob], lastName, { type: lastBlob.type || 'video/mp4' })], title: 'Stalak' }); setT('#saveNote', 'post.sent'); return; }
     catch(e){
       if (e && e.name === 'AbortError') return;   // the list closed by the person
       diag('partage : ' + (e && (e.name + ' ' + e.message) || e) + ', téléchargement à la place'); S.noShare = true; postShow();
@@ -13153,7 +13169,7 @@ function lobKeep(blob){
   try { if (!LP.ok || !blob || demoOnly() || !/^video\//.test(blob.type || '') || blob.size > LOB_MAX) return;
     lpPut('kv', 'lastOut', { blob, at: Date.now() }).then(() => { LOB.mine = null; LOB.key = ''; }).catch(() => {}); } catch(e){}
 }
-function lobFree(){ const box = $('#lob'); if (box){ box.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){} }); box.innerHTML = ''; }
+function lobFree(){ clearInterval(LOB.tt); LOB.tt = 0; const box = $('#lob'); if (box){ box.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){} }); box.innerHTML = ''; }
   LOB.urls.forEach(u => { try { URL.revokeObjectURL(u); } catch(e){} }); LOB.urls = []; LOB.key = ''; }
 async function lobMine(){
   if (LOB.mine) return LOB.mine;
@@ -13177,6 +13193,10 @@ function lobUi(){
   const go = mn.querySelector('.mh-go span'); if (go && go.dataset.i18n !== 'lob.go') setT(go, 'lob.go');
   if (lobAll()){
     let h = $('#lobH'); if (!h){ h = document.createElement('h2'); h.id = 'lobH'; h.className = 'lob-h'; h.innerHTML = '<span></span> <b></b>'; setT(h.firstChild, 'lob.h1'); setT(h.lastChild, 'lob.h2'); box.before(h); }
+    // (7/12 evening, owner) what is missing: that the edit is automatic; and the mascot, who invites to create: its ice-blue bubble only until the first snippet
+    if (!$('#lobSub')){ const p = document.createElement('p'); p.id = 'lobSub'; p.className = 'lob-sub'; setT(p, 'lob.sub'); box.before(p); }
+    if (!$('#lobSay')){ const p = document.createElement('p'); p.id = 'lobSay'; p.className = 'lob-say'; p.innerHTML = '<span></span>'; setT(p.firstChild, 'lob.say'); mn.before(p); }
+    root.classList.toggle('lob-new', !snipMade());
     // (7/12 14 h, owner) under the button, light: the real average of the reviews, its stars in yellow
     let r = $('#lobRate'); if (!r){ r = document.createElement('p'); r.id = 'lobRate'; r.className = 'lob-rate'; r.innerHTML = '<i aria-hidden="true">★★★★★</i><span></span>'; mn.after(r); }
     { const hp = $('#heroProof'), mean = hp ? parseFloat(hp.dataset.mean) : NaN, ok = mean >= 1 && mean <= 5; r.hidden = !ok;
@@ -13196,12 +13216,19 @@ function lobUi(){
     const calm = calmMotion(), esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const vid = x => { const big = typeof x !== 'string' && x.size > LOB_MAX, src = typeof x === 'string' ? x : url(x);
       return '<video src="' + esc(src) + (calm || big ? '#t=0.5' : '') + '" muted loop playsinline webkit-playsinline disablepictureinpicture preload="' + (calm || big ? 'metadata' : 'auto') + '"' + (calm || big ? '' : ' autoplay') + '></video>'; };
-    const card = (x, cls, lab, y) => '<div class="lob-card ' + cls + '"><span class="lob-lab' + (y ? ' y' : '') + '">' + esc(lab) + '</span><div class="lob-v">' + vid(x) + '</div></div>';
+    const card = (x, cls, lab, y, more) => '<div class="lob-card ' + cls + '"><span class="lob-lab' + (y ? ' y' : '') + '">' + esc(lab) + '</span><div class="lob-v">' + vid(x) + (more || '') + '</div></div>';
+    // (7/12 evening, owner) on the example made with Stalak: TikTok's likes, comments and shares on the right, the views at the bottom, all of them climbing (a picture of what a post looks like, never on the person's own video)
+    const tt = !own && lobAll() ? '<span class="lob-tt" aria-hidden="true"><i data-k="l"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.8 12 21 12 21z"/></svg><b></b></i><i data-k="c"><svg viewBox="0 0 24 24"><path d="M12 4c5 0 9 3.3 9 7.5S17 19 12 19c-.9 0-1.8-.1-2.6-.3L5 21l1.1-3.7C4.2 15.9 3 13.8 3 11.5 3 7.3 7 4 12 4z"/></svg><b></b></i><i data-k="s"><svg viewBox="0 0 24 24"><path d="M13 5l8 7-8 7v-4.2C8 14.6 5 16 3 19.5 3.6 13.5 7 9.7 13 9.2z"/></svg><b></b></i></span><span class="lob-vw" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg><b></b></span>' : '';
     box.setAttribute('aria-label', _t(own ? 'lob.yours' : 'lob.aria'));
     // (7/12 14 h, owner on the mock-up) the sprint's home: the takes on the left, an arrow, the result on the right with a glow
-    const midC = card(mid, 'lob-c', _t(own && m.snip ? 'lob.yours' : own ? 'lob.take' : 'lob.made', { n: 1 }), true), s0 = side[0] ? card(side[0], 'lob-s lob-l', _t('lob.take', { n: 1 })) : '', s1 = side[1] ? card(side[1], 'lob-s lob-r', _t('lob.take', { n: 2 })) : '';
+    const midC = card(mid, 'lob-c', _t(own && m.snip ? 'lob.yours' : own ? 'lob.take' : 'lob.made', { n: 1 }), true, tt), s0 = side[0] ? card(side[0], 'lob-s lob-l', _t('lob.take', { n: 1 })) : '', s1 = side[1] ? card(side[1], 'lob-s lob-r', _t('lob.take', { n: 2 })) : '';
     box.classList.toggle('lob-ba', lobAll());
     box.innerHTML = lobAll() ? s0 + s1 + (s0 || s1 ? '<span class="lob-arw" aria-hidden="true"><svg viewBox="0 0 40 32" focusable="false"><path d="M4 12h17V4l15 12-15 12v-8H4z"/></svg></span>' : '') + midC : s0 + midC + s1;
+    // the counters of the example climb, a little at a time (still with « reduce motion »: the figures only)
+    { const tb = box.querySelector('.lob-tt'); if (tb){ const n = { l: 12400, c: 318, s: 1070, v: 248000 }, kf = x => x >= 1e6 ? (x / 1e6).toFixed(1) + 'M' : x >= 1e4 ? (x / 1e3).toFixed(1) + 'K' : x >= 1e3 ? (x / 1e3).toFixed(2).replace(/0$/, '') + 'K' : String(x);
+        const put = () => { tb.querySelectorAll('i').forEach(i => { i.lastChild.textContent = kf(n[i.dataset.k]); }); const vw = box.querySelector('.lob-vw b'); if (vw) vw.textContent = kf(n.v); };
+        put(); clearInterval(LOB.tt); LOB.tt = setInterval(() => { if (!tb.isConnected){ clearInterval(LOB.tt); LOB.tt = 0; return; } if (document.hidden) return;
+          n.v += 300 + Math.floor(Math.random() * 900); n.l += 10 + Math.floor(Math.random() * 60); if (Math.random() < 0.5) n.c += 1; if (Math.random() < 0.6) n.s += 1 + Math.floor(Math.random() * 3); put(); }, 1100); } }
     box.querySelectorAll('video').forEach(v => { v.muted = true; if (v.autoplay){ const p = v.play(); if (p && p.catch) p.catch(() => {}); } });
   }).catch(() => {}).finally(() => { LOB.busy = false; });
 }
@@ -13304,8 +13331,8 @@ function mobInit(){
       // (7/12, Sprint conversion, screen 11) « Same song, new version »: the song and its passage stay, back to the takes
       again: () => { if (S.exporting) return; doneHide(); if (S.song) go(2); },
       // (7/12, owner: « make a pack, trop timide ») the pack offered on the end screen (src/mobile4.js): same takes, same passage
-      pack: n => { if (S.exporting) return; const f = packFeat(n); if (!can(f)){ lockOpen(f, 'pack'); return; } doneHide(); const ps = $('#packSel'); if (ps) ps.value = String(n); exportPack(); },
-      packOk: () => readyTakes().length >= 2 && S.cuts.length > 0, packFree: n => can(packFeat(n)),
+      pack: n => { if (S.exporting) return; const f = packFeat(n); if (!can(f)){ lockOpen(f, 'pack'); return; } doneHide(); const ps = $('#packSel'); if (ps) ps.value = String(n); S.packAuto = true; exportPack(); },
+      packOk: () => readyTakes().length >= 2 && S.cuts.length > 0, packFree: n => can(packFeat(n)), packN: () => /\.zip$/i.test(lastName) && S.done ? (S.packN || 0) : 0,
       segPlay: () => { const b = $('#segPlay'); if (b) b.click(); }, segOn: () => !!(S.playing && listenSeg), part: () => ($('#wPart') ? $('#wPart').textContent : ''),
       can: f => can(f), playing: () => !!S.playing, lyr: () => S.lyrics.mode, exporting: () => !!S.exporting,
       // (7/12, owner: « l'ajout de lyrics complique la tâche, ça ouvre une fenêtre différente ») the lyrics from the edit's own panel
@@ -13313,8 +13340,20 @@ function mobInit(){
       ly: () => ({ mode: S.lyrics.mode, on: S.lyrics.mode !== 'none' && S.lyrics.lines.some(l => l.t != null), text: S.lyrics.lines.length ? S.lyrics.lines.map(l => l.text).join('\n') : $('#lyText').value, busy: autoBusy || trBusy, auto: trAvail(), pro: can('lyrics') }),
       lyPaste: async text => { if (!S.song || autoBusy || trBusy || S.exporting) return 'busy';
         $('#lyText').value = String(text || ''); S.lyrics.mode = 'paste'; S.lyrUser = true; stop(true); lyricsView();
-        const was = S.lyrics.lines; await autoSync(false);
-        const ok = S.lyrics.lines !== was && S.lyrics.lines.some(l => l.t != null); if (ok) say('ly.onVideo'); showFrame(S.cursor); return ok ? 'ok' : 'fail'; },
+        const was = S.lyrics.lines; await autoSync(false, true);
+        const inPart = l => l.t != null && l.t < S.segEnd - 0.2 && l.t >= S.segStart - 0.5;
+        const ok = S.lyrics.lines !== was && S.lyrics.lines.some(inPart); if (ok) say('ly.onVideo'); showFrame(ok ? lyricShowTime() : S.cursor); return ok ? 'ok' : 'fail'; },
+      // the lines, for the panel: read, corrected, moved a little earlier or later, listened to, taken off
+      lyLines: () => S.lyrics.lines.map(l => ({ text: l.text, t: l.t, chk: !!l.chk, out: l.t != null && (l.t >= S.segEnd || l.t < S.segStart - 0.5) })),
+      lyText: (i, text) => { const l = S.lyrics.lines[i]; if (!l) return; l.text = String(text); saveLyrics(); $('#lyText').value = S.lyrics.lines.map(x => x.text).join('\n'); if (!S.playing) redraw(); },
+      lyShift: (i, d) => { const l = S.lyrics.lines[i]; if (!l || l.t == null) return; l.t = Math.max(0, l.t + d); l.chk = false; afterLyricEdit(i); },
+      lyDel: i => { const L = S.lyrics.lines; if (!L[i]) return; L.splice(i, 1); lyricsChanged(); },
+      lyPlay: i => { const l = S.lyrics.lines[i]; if (!l || l.t == null) return; stop(true); play(Math.max(S.segStart, l.t - 0.5)); },
+      lyShow: () => { stop(true); play(S.segStart); },
+      // placed by hand: the passage plays, one touch at the start of each line
+      lyTapStart: text => { if (!S.song || autoBusy || trBusy || S.exporting) return false; $('#lyText').value = String(text || ''); S.lyrics.mode = 'paste'; S.lyrUser = true; stop(true); lyricsView(); startTap(true); return tapping; },
+      lyTap: () => doTap(), lyTapStop: () => { if (tapping){ stop(true); endTap(); } },
+      lyTapState: () => { const L = S.lyrics.lines; return { on: tapping, i: tapIdx, n: L.length, now: tapping && L[tapIdx] ? L[tapIdx].text : '', next: tapping && L[tapIdx + 1] ? L[tapIdx + 1].text : '', playing: !!S.playing }; },
       lyAuto: async () => { if (!S.song || autoBusy || trBusy || S.exporting) return 'busy'; if (!trAvail()) return 'na';
         if (!can('lyrics')){ lockOpen('lyrics'); return 'lock'; }
         S.lyrics.mode = 'auto'; S.lyrUser = true; stop(true); lyricsView();

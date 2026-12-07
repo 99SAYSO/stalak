@@ -38,11 +38,13 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h1g: 'Choisis tes 15 
   sonVoT: 'Une note vocale', sonVoH: 'Ta note doit d’abord aller dans Fichiers.', sonVo1: 'Dans Dictaphone, touche ta note, puis « … ».', sonVo2: 'Touche « Enregistrer dans Fichiers ».', sonVo3: 'Reviens ici et touche « Ouvrir Fichiers ».',
   sonViT: 'On garde le son', sonViH: 'De ta vidéo, seul le son est utilisé.', sonViW: 'On récupère le son…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak construit ton igloo', igD: 'Igloo terminé ! Ta vidéo est prête',
   cuts: 'Coupes', fx: 'Effets', filt: 'Filtres', ly: 'Paroles', mix: 'Remixer', fmt: 'Format', exp: 'Exporter ma vidéo', wmi: 'avec filigrane',
-  lyEdit: 'Corriger une phrase', lqH: 'Colle tes paroles. Stalak les cale tout seul sur ta voix.', lqPh: 'Une phrase par ligne…', lqOk: 'Terminé', lqAu: 'Écris-les pour moi',
-  lqBusy: 'Je cale tes paroles sur ta voix…', lqBusyA: 'J’écoute ton son…', lqOn: 'Tes paroles sont sur la vidéo', lqCh: 'Changer les paroles', lqRm: 'Retirer', lqEmpty: 'Colle d’abord tes paroles.',
-  lqFail: 'Je n’ai pas entendu la voix dans ce passage. Réessaie.', lqSt: 'Le style', fxNo: 'Les effets se posent dans un clip 16:9 (mode Clip).', back: 'Retour', help: 'Aide', close: 'Fermer',
+  lqH: 'Colle les paroles de ton passage. Stalak les cale tout seul sur ta voix.', lqP: 'Seulement ce que tu rappes dans ton passage ({p}).', lqPh: 'Une phrase par ligne…', lqOk: 'Terminé', lqAu: 'Écris-les pour moi',
+  lqBusy: 'Je cale tes paroles sur ta voix…', lqBusyA: 'J’écoute ton son…', lqOn: 'Tes paroles sont sur la vidéo', lqSee: 'Voir', lqCh: 'Changer', lqRm: 'Retirer', lqRetap: 'Caler en tapant', lqEmpty: 'Colle d’abord tes paroles.',
+  lqFail: 'Je n’ai pas trouvé ta voix dans ce passage. Cale-les en tapant.', lqSt: 'Le style', lqTp: 'Ou cale-les toi-même en tapant', lqTapH: 'Le son se lance. Touche le bouton au début de chaque phrase.', lqTap: 'TAP', lqTapNx: 'Ensuite : {x}', lqTapEnd: 'C’est tout !',
+  lqStop: 'Arrêter', lqTapNo: 'Aucune phrase calée. Réessaie.', lqList: 'Touche une phrase pour la corriger.', lqEarly: 'Plus tôt', lqLate: 'Plus tard', lqDel: 'Supprimer', lqChk: 'À vérifier : écoute-la', lqOut: 'Hors de ton passage', lqNoT: 'Pas encore calée',
+  lqPlay: 'Écouter cette phrase', lqLine: 'Phrase {n}', fxNo: 'Les effets se posent dans un clip 16:9 (mode Clip).', back: 'Retour', help: 'Aide', close: 'Fermer',
   // (7/12, Sprint conversion, screens 4 and 5) the banner of the takes (green only once they are synced), the two ways to add one
-  bn1: '1 prise ajoutée. Encore 1\u00a0!', bnS: 'On cale tes prises sur le rythme…', bnOk: '{n} prises prêtes. C’est parti\u00a0!', film: 'Filmer', gal: 'Ma galerie', opt: 'Facultatif', rm: 'Retirer la prise {n}', addA: 'Ajouter une prise',
+  bn0: 'Rappe le même passage dans 2 vidéos différentes.', bn1: 'Bien\u00a0! Encore une prise et je fais ma magie.', bnS: 'Je cale tes prises sur le rythme…', bnOk: 'T’es prêt\u00a0! On fait ton snippet.', bn3: 'Parfait\u00a0! Plus d’angles, de meilleures coupes.', rdy: 'Ton snippet est prêt\u00a0!', drag: 'Fais glisser le cadre bleu pour choisir ton passage préféré.', film: 'Filmer', gal: 'Ma galerie', opt: 'Facultatif', rm: 'Retirer la prise {n}', addA: 'Ajouter une prise',
   g0: '3 prises conseillées', g1: '1 prise · encore 1 pour continuer', g2: '2 prises · tu peux continuer', gN: '{n} prises ✓',
   b1: 'Belle prise ! Encore 1 et je coupe entre elles.', b1s: 'Pour la prochaine : un autre endroit ou un plan plus serré.',
   b2: 'Tu peux continuer ! Une 3e prise, c’est encore mieux.', b2s: 'Plus elles sont différentes, plus les coupes sont belles.',
@@ -64,10 +66,12 @@ en: { kick: 'Step {n} of 4', h1: 'Pick your part', h1g: 'Pick your best 15 secon
   sonVoT: 'A voice memo', sonVoH: 'Your memo first has to go to Files.', sonVo1: 'In Voice Memos, tap your memo, then “…”.', sonVo2: 'Tap “Save to Files”.', sonVo3: 'Come back here and tap “Open Files”.',
   sonViT: 'We keep the sound', sonViH: 'From your video, only the sound is used.', sonViW: 'Getting the sound…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak is building your igloo', igD: 'Igloo finished! Your video is ready',
   cuts: 'Cuts', fx: 'Effects', filt: 'Filters', ly: 'Lyrics', mix: 'Remix', fmt: 'Format', exp: 'Export my video', wmi: 'with watermark',
-  lyEdit: 'Fix a line', lqH: 'Paste your lyrics. Stalak puts them on your voice by itself.', lqPh: 'One line of the song per line…', lqOk: 'Done', lqAu: 'Write them for me',
-  lqBusy: 'Placing your lyrics on your voice…', lqBusyA: 'Listening to your song…', lqOn: 'Your lyrics are on the video', lqCh: 'Change the lyrics', lqRm: 'Remove', lqEmpty: 'Paste your lyrics first.',
-  lqFail: 'I couldn’t hear the voice in this part. Try again.', lqSt: 'The style', fxNo: 'Effects are added in a 16:9 clip (Music video mode).', back: 'Back', help: 'Help', close: 'Close',
-  bn1: '1 take added. Add 1 more!', bnS: 'Syncing your takes to the beat…', bnOk: '{n} takes ready. You’re good to go!', film: 'Film now', gal: 'My gallery', opt: 'Optional', rm: 'Remove take {n}', addA: 'Add a take',
+  lqH: 'Paste the lyrics of your part. Stalak puts them on your voice by itself.', lqP: 'Only what you rap in your part ({p}).', lqPh: 'One line of the song per line…', lqOk: 'Done', lqAu: 'Write them for me',
+  lqBusy: 'Placing your lyrics on your voice…', lqBusyA: 'Listening to your song…', lqOn: 'Your lyrics are on the video', lqSee: 'Watch', lqCh: 'Change', lqRm: 'Remove', lqRetap: 'Place by tapping', lqEmpty: 'Paste your lyrics first.',
+  lqFail: 'I couldn’t find your voice in this part. Place them by tapping.', lqSt: 'The style', lqTp: 'Or place them yourself by tapping', lqTapH: 'The song starts. Tap the button when each line begins.', lqTap: 'TAP', lqTapNx: 'Then: {x}', lqTapEnd: 'That’s all!',
+  lqStop: 'Stop', lqTapNo: 'No line was placed. Try again.', lqList: 'Touch a line to fix it.', lqEarly: 'Earlier', lqLate: 'Later', lqDel: 'Delete', lqChk: 'Check this one: listen to it', lqOut: 'Outside your part', lqNoT: 'Not placed yet',
+  lqPlay: 'Listen to this line', lqLine: 'Line {n}', fxNo: 'Effects are added in a 16:9 clip (Music video mode).', back: 'Back', help: 'Help', close: 'Close',
+  bn0: 'Rap the same part in 2 different videos.', bn1: 'Nice! One more take and I’ll do my magic.', bnS: 'Syncing your takes to the beat…', bnOk: 'You’re ready! Let’s make your snippet.', bn3: 'Perfect! More angles, better cuts.', rdy: 'Your snippet is ready!', drag: 'Drag the blue box to select your favorite part.', film: 'Film now', gal: 'My gallery', opt: 'Optional', rm: 'Remove take {n}', addA: 'Add a take',
   g0: '3 takes recommended', g1: '1 take · 1 more to continue', g2: '2 takes · you can continue', gN: '{n} takes ✓',
   b1: 'Nice take! 1 more and I cut between them.', b1s: 'For the next one: another spot or a closer angle.',
   b2: 'You can continue! A 3rd take is even better.', b2s: 'The more different they are, the better the cuts.',
@@ -293,8 +297,21 @@ var CSS = '@media (max-width:899px){'
 + '.m3-lq-on{display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:12px 14px;border:3px solid ' + INK + ';border-radius:16px;background:#d9f7e3;font:800 16px/1.25 var(--body);color:' + INK + '}.m3-lq-on i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1faa59;color:#fff;font:800 15px/1 var(--body);font-style:normal}'
 + '.m3-lq-r{display:flex;gap:10px}.m3-lq-r button{flex:1;min-height:48px;border:3px solid ' + INK + ';border-radius:14px;background:#fff;box-shadow:0 3px 0 ' + INK + ';font:800 15px/1 var(--body);color:' + INK + ';cursor:pointer}.m3-lq-r .m3-lq-rm{flex:0 0 34%;background:#ffe3e3}'
 + '.m3-lq-st{min-height:20px;margin:10px 0 0;font:700 14px/1.35 var(--body);color:#1f6fd6;text-align:center}.m3-lq-st:empty{display:none}.m3-lq-st.err{color:#c62828}'
-+ '.m3-lq:not(.has) .m3-lq-b,.m3-lq.has .m3-lq-a{display:none}.m3-lq.has ~ #lyStyle{margin-top:16px}.m3-lq:not(.has) ~ #lyStyle,.m3-lq:not(.has) ~ .m3-lyedit{display:none}'
-+ '.m3-sheet .m3-lyedit{min-height:44px;margin-top:12px;border:0;box-shadow:none;background:none;font:700 14.5px/1 var(--body);color:#1f6fd6;text-decoration:underline}'
++ '.m3-lq:not(.v-a) .m3-lq-a,.m3-lq:not(.v-b) .m3-lq-b,.m3-lq:not(.v-c) .m3-lq-c{display:none}.m3-lq.v-b ~ #lyStyle{margin-top:16px}.m3-lq:not(.v-b) ~ #lyStyle{display:none}'
++ 'html.m3 .m3-sheet.m3-low{max-height:min(47svh,420px) !important}'
++ '.m3-lq-p{margin:-4px 0 10px;font:700 13.5px/1.3 var(--body);color:#1f6fd6}.m3-lq-lk{display:block;width:100%;min-height:44px;margin:8px 0 0;border:0;background:none;font:700 14.5px/1.2 var(--body);color:#1f6fd6;text-decoration:underline;cursor:pointer}'
++ '.m3-lq-on{margin-bottom:8px}.m3-lq-on span{flex:1}.m3-lq-see{flex:none;min-height:36px;padding:0 12px;border:2.5px solid ' + INK + ';border-radius:11px;background:#fff;font:800 13.5px/1 var(--body);color:' + INK + ';cursor:pointer}'
++ '.m3-lq-n{margin:0 0 8px;font:600 13.5px/1.3 var(--body);color:#3d4a63}.m3-lq-l{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}'
++ '.m3-lq-l li{border:2.5px solid ' + INK + ';border-radius:14px;background:#f4f9ff;overflow:hidden}.m3-lq-l li.sel{background:#fff;box-shadow:0 3px 0 ' + INK + '}'
++ '.m3-lq-li{display:flex;align-items:center;gap:6px;padding:5px 8px 5px 5px}.m3-lq-li button{flex:none;width:40px;height:40px;border:2.5px solid ' + INK + ';border-radius:50%;background:#ffd23f;font:800 13px/1 var(--body);color:' + INK + ';padding:0 0 0 2px;cursor:pointer}'
++ '.m3-lq-li input{flex:1;min-width:0;height:40px;border:0;background:none;font:600 16px/1.2 var(--body);color:' + INK + ';padding:0 2px;outline:none}.m3-lq-li .tm{flex:none;font:700 12px/1 var(--body);color:#6b7890}'
++ '.m3-lq-ck{margin:-2px 10px 6px 51px;font:700 12.5px/1.3 var(--body);color:#b3541e}'
++ '.m3-lq-x{display:none;gap:8px;padding:0 8px 8px}.m3-lq-l li.sel .m3-lq-x{display:flex}.m3-lq-x button{flex:1;min-height:42px;border:2.5px solid ' + INK + ';border-radius:12px;background:#e6f0ff;font:800 14px/1 var(--body);color:' + INK + ';cursor:pointer}.m3-lq-x .del{flex:0 0 30%;background:#ffe3e3}'
++ '.m3-lq-r button{font-size:13.5px;padding:0 4px}'
++ '.m3-lq-th{margin:2px 0 10px;font:600 15px/1.35 var(--body);color:#3d4a63;text-align:center}.m3-lq-now{min-height:52px;margin:0;display:grid;place-items:center;padding:8px 12px;border:3px solid ' + INK + ';border-radius:16px;background:#fff;font:800 18px/1.25 var(--body);color:' + INK + ';text-align:center}'
++ '.m3-lq-nx{min-height:18px;margin:6px 0 10px;font:600 13.5px/1.3 var(--body);color:#6b7890;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++ '.m3-lq-tap{display:block;width:100%;height:92px;border:3px solid ' + INK + ';border-radius:22px;background:#ffd23f;box-shadow:0 6px 0 ' + INK + ';font:400 34px/1 var(--display);color:' + INK + ';cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}'
++ '.m3-lq-tap.hit{animation:m3tap .16s ease-out}.m3-lq-tap:disabled{opacity:.5}@keyframes m3tap{0%{transform:translateY(5px);box-shadow:0 1px 0 ' + INK + ';background:#fff2b8}100%{transform:none}}@media (prefers-reduced-motion:reduce){.m3-lq-tap.hit{animation:none}}'
 + '.m3-go{display:block;width:100%;min-height:52px;margin:18px 0 0;border:3px solid ' + INK + ';border-radius:16px;background:#fff;box-shadow:0 4px 0 ' + INK + ';font:800 16px/1 var(--body);color:' + INK + ';cursor:pointer}'
 // (25/11, owner: the panel of a shot never closed and moved everything below) the shot and the effect open in a sheet from the
 // bottom, over a veil: it closes with ✕, by sliding it down or by touching beside it, and nothing under it moves
@@ -378,6 +395,13 @@ var CSS_SC = ''
    yellow button « Make my snippet ». Edit: the preview, the shots and the tools on one screen (no « Version 1 », no count of
    shots, no « Zoom + »), a yellow « Export my video ». */
 + 'html.m3 .m3-goal{order:0;margin:0 0 14px}html.m3 .m3-bn{display:flex;align-items:center;gap:10px;margin:0;padding:10px 14px;border:3px solid ' + INK + ';border-radius:16px;background:#fff;color:' + INK + ';box-shadow:0 4px 0 ' + INK + ';font:700 clamp(13px,4vw,15.5px)/1.25 var(--body);text-wrap:balance}'
++ 'html.m3 .m3-goal{display:flex;align-items:flex-end;gap:8px}html.m3 .m3-goal[hidden]{display:none}.m3-gm{flex:none;width:54px;height:64px;margin-left:4px;background:url(/img/mascot.webp) center bottom/contain no-repeat;transform-origin:50% 90%;animation:gdLive 4.6s ease-in-out infinite}'
++ 'html.m3 .m3-goal[data-st="ok"] .m3-gm{background-image:url(/img/mascot-pouce.webp)}html.m3 .m3-goal .m3-bn{flex:1;position:relative;margin-bottom:10px;border-radius:18px 18px 18px 6px;background:#dff0ff}html.m3 .m3-goal .m3-bn[data-st="zero"] i{display:none}'
++ 'html.gd.m3 #p2 .m3-tip{display:none !important}@media (prefers-reduced-motion:reduce){.m3-gm{animation:none}}'
++ '@media (max-height:620px){html.m3 .m3-goal{margin-bottom:6px;gap:6px}.m3-gm{width:38px;height:46px}html.m3 .m3-goal .m3-bn{margin-bottom:4px;padding:6px 10px;font-size:12.5px;box-shadow:0 3px 0 ' + INK + '}}@media (max-height:600px){html.m3.m3s4 .m3-rdy{display:none !important}html.m3.m3s4 #view{max-height:clamp(24svh,calc(100svh - 382px),56svh) !important}html.m3.m3s4:has(#status:not(:empty)) #view{max-height:clamp(27svh,calc(100svh - 486px),54svh) !important}html.m3.m3s4 #work{row-gap:12px !important}}'   /* the smallest phones: the video keeps its size, no title above it */
+/* (7/12 evening) « Your snippet is ready! » above the video of the edit; the instruction under the title of the passage step; the big Export card of the page is not shown on a phone (the yellow button at the bottom is the export) */
++ '.m3-rdy{display:none}html.m3.m3s4 .m3-rdy{display:block;margin:-6px 0 5px;font:400 clamp(18px,5.2vw,21px)/1.1 var(--display);color:#fff;text-align:center;-webkit-text-stroke:4px ' + INK + ';paint-order:stroke fill}html.m3.m3fs .m3-rdy{display:none}'
++ 'html.m3.m3s4 .m3-expc{display:none !important}'
 + 'html.m3 .m3-bn i{flex:none;width:24px;height:24px;border-radius:50%;border:2.5px solid ' + INK + ';background:#fff;box-sizing:border-box}'
 + 'html.m3 .m3-bn[data-st="ok"]{background:#8ef0a4}html.m3 .m3-bn[data-st="ok"] i{background:#2fbf5b url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'3.4\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M6.5 12.5l3.5 3.5 7.5-8\'/%3E%3C/svg%3E") center/100% no-repeat}'
 + 'html.m3 .m3-bn[data-st="sync"] i{border-color:' + BLUE + ';border-top-color:transparent;animation:m3turn .9s linear infinite}@keyframes m3turn{to{transform:rotate(360deg)}}'
@@ -404,7 +428,7 @@ var CSS_SC = ''
 + 'html.m3.m3s2 .wrap{padding-bottom:210px}html.m3.m3s2 .m3-fade{height:196px}'
 /* the edit: nothing but the preview, the shots, the tools and the export on one screen */
 + 'html.m3.m3s4 #p4 .row:has(> #verLbl){display:none !important}html.m3.m3s4 #tlZoom{display:none !important}'
-+ 'html.m3.m3s4 #view{max-height:clamp(24svh,calc(100svh - 382px),56svh)}html.m3.m3s4:has(#status:not(:empty)) #view{max-height:clamp(27svh,calc(100svh - 486px),54svh)}'
++ 'html.m3.m3s4 #view{max-height:clamp(24svh,calc(100svh - 404px),56svh)}html.m3.m3s4:has(#status:not(:empty)) #view{max-height:clamp(24svh,calc(100svh - 502px),54svh)}html.m3.m3s4 #work{row-gap:8px}'
 + 'html.m3.m3s4 #work{row-gap:12px}html.m3 .m3-tools{margin:10px -4px 0;padding:2px 4px 6px}html.m3.m3s4 .m3-tools{margin-bottom:136px}html.m3 .m3-tools button{flex:1 1 0;min-width:0;gap:5px;font-size:12.5px}'
 + 'html.m3 .m3-tools i svg{width:27px;height:27px;fill:none;stroke:' + INK + ';stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}html.m3 .m3-tools button[aria-expanded="true"] i svg{stroke:#fff}'
 + 'html.m3 #recOpen{flex-direction:row;flex-wrap:nowrap}html.m3 #recOpen::before,html.m3 #recOpen::after{position:static;transform:none;opacity:1;animation:none;border:0;border-radius:0;margin:0}html.m3 #recOpen::after{display:none !important}'
@@ -431,7 +455,7 @@ var CSS_SC = ''
 + 'html.m3 .m3-tools button[data-tool="ly"] i{background:#b9f0cb}html.m3 .m3-tools button[data-tool="mix"] i{background:#a9d6ff}html.m3 .m3-tools button[data-tool="fmt"] i{background:#d9c4ff}'
 + 'html.m3 .m3-tools button[aria-expanded="true"] i{background:' + BLUE + '}'
 + '@media (prefers-reduced-motion:reduce){html.m3 .m3-bn[data-st="sync"] i,html.m3 .m3-grid li.take[data-pend="1"]::before{animation:none}}';
-var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, lq = null, lqEdit = false, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more, phs = [], galL;
+var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, rdy = null, lq = null, lqView = 'a', lqSel = -1, lqPoll = 0, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more, phs = [], galL;
 /* a control moved somewhere else on a phone; put back where it was when the page becomes a computer's */
 function move(node, into, before){ if (!node) return; moved.push([node, node.parentNode, node.nextSibling]); if (before) into.insertBefore(node, before); else into.appendChild(node); }
 function moveBack(){ for (var i = moved.length - 1; i >= 0; i--){ var m = moved[i]; try { m[1].insertBefore(m[0], m[2] && m[2].parentNode === m[1] ? m[2] : null); } catch(e){} } moved = []; }
@@ -448,6 +472,8 @@ function build(){
   $('.m3-back', bar).onclick = backTap;
   $('.m3-cube', bar).onclick = function(){ var h = $('#helpBtn'); if (h) h.click(); };
   head = el('div', 'm3-head', '<p class="m3-k"></p><h1 class="m3-h"></h1><p class="m3-s"></p>');
+  { var stg = $('#work .stage'); if (stg){ rdy = el('p', 'm3-rdy'); rdy.textContent = t('rdy'); stg.insertBefore(rdy, stg.firstChild); }
+    var ec = $('#expRow'); ec = ec && ec.closest('.card'); if (ec) ec.classList.add('m3-expc'); }
   fade = el('div', 'm3-fade'); D.body.appendChild(fade);
   tip = el('div', 'm3-tip', '<i aria-hidden="true"></i><p><span></span>' + '<button type="button" class="gd-x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg></button>' + '</p>'); gdX(tip);
   // 1. the settings of the passage and the beat, in a fold under the song
@@ -515,24 +541,47 @@ function build(){
     D.body.appendChild(s); sheets[k] = s;
   });
   $('.m3-rows', sheets.fx).appendChild(el('p', 'm3-note m3-fxno'));
-  lq = el('div', 'm3-lq', '<div class="m3-lq-a"><p class="m3-lq-h"></p><textarea class="m3-lq-t" rows="5" autocapitalize="sentences" spellcheck="false"></textarea><button type="button" class="m3-go m3-lq-ok"></button>'
-    + '<button type="button" class="m3-lq-au"><span></span><em>PRO</em></button></div><div class="m3-lq-b"><p class="m3-lq-on"><i aria-hidden="true">✓</i><span></span></p><div class="m3-lq-r"><button type="button" class="m3-lq-ch"></button><button type="button" class="m3-lq-rm"></button></div></div>'
+  lq = el('div', 'm3-lq', '<div class="m3-lq-a"><p class="m3-lq-h"></p><p class="m3-lq-p"></p><textarea class="m3-lq-t" rows="4" autocapitalize="sentences" spellcheck="false"></textarea><button type="button" class="m3-go m3-lq-ok"></button>'
+    + '<button type="button" class="m3-lq-au"><span></span><em>PRO</em></button><button type="button" class="m3-lq-lk m3-lq-tp"></button></div>'
+    + '<div class="m3-lq-b"><p class="m3-lq-on"><i aria-hidden="true">✓</i><span></span><button type="button" class="m3-lq-see"></button></p><p class="m3-lq-n"></p><ul class="m3-lq-l"></ul>'
+    + '<div class="m3-lq-r"><button type="button" class="m3-lq-ch"></button><button type="button" class="m3-lq-rt"></button><button type="button" class="m3-lq-rm"></button></div></div>'
+    + '<div class="m3-lq-c"><p class="m3-lq-th"></p><p class="m3-lq-now"></p><p class="m3-lq-nx"></p><button type="button" class="m3-lq-tap"></button><button type="button" class="m3-lq-lk m3-lq-stop"></button></div>'
     + '<p class="m3-lq-st" role="status"></p>');
   $('.m3-rows', sheets.ly).appendChild(lq);
-  var lqRun = function(busyKey, fn){ var st = $('.m3-lq-st', lq); st.className = 'm3-lq-st'; st.textContent = t(busyKey); lq.classList.add('busy'); $$('button, textarea', lq).forEach(function(b){ b.disabled = true; });
-    Promise.resolve().then(fn).then(function(r){ return r; }, function(){ return 'fail'; }).then(function(r){ lq.classList.remove('busy'); $$('button, textarea', lq).forEach(function(b){ b.disabled = false; });
-      if (r === 'ok'){ lqEdit = false; st.textContent = ''; } else if (r === 'fail'){ st.className = 'm3-lq-st err'; st.textContent = t('lqFail'); } else st.textContent = '';
-      lqUi(); if (r === 'lock') sheet(0); }); };
-  $('.m3-lq-ok', lq).onclick = function(){ var v = $('.m3-lq-t', lq).value.trim(), st = $('.m3-lq-st', lq); if (!v){ st.className = 'm3-lq-st err'; st.textContent = t('lqEmpty'); return; }
+  var lqSay = function(k, err){ var st = $('.m3-lq-st', lq); st.className = 'm3-lq-st' + (err ? ' err' : ''); st.textContent = k ? t(k) : ''; };
+  var lqRun = function(busyKey, fn){ lqSay(busyKey); lq.classList.add('busy'); $$('button, textarea, input', lq).forEach(function(b){ b.disabled = true; });
+    Promise.resolve().then(fn).then(function(r){ return r; }, function(){ return 'fail'; }).then(function(r){ lq.classList.remove('busy'); $$('button, textarea, input', lq).forEach(function(b){ b.disabled = false; });
+      if (r === 'ok'){ lqView = 'b'; lqSel = -1; lqSay(''); lqUi(); E.lyShow(); } else { lqSay(r === 'fail' ? 'lqFail' : '', true); lqUi(); }
+      if (r === 'lock') sheet(0); }); };
+  $('.m3-lq-ok', lq).onclick = function(){ var v = $('.m3-lq-t', lq).value.trim(); if (!v){ lqSay('lqEmpty', true); return; }
     try { $('.m3-lq-t', lq).blur(); } catch(e){} lqRun('lqBusy', function(){ return E.lyPaste(v); }); };
   $('.m3-lq-au', lq).onclick = function(){ if (!E.can('lyrics')){ E.lyAuto(); sheet(0); return; } lqRun('lqBusyA', function(){ return E.lyAuto(); }); };
-  $('.m3-lq-ch', lq).onclick = function(){ lqEdit = true; lqUi(); try { $('.m3-lq-t', lq).focus(); } catch(e){} };
-  $('.m3-lq-rm', lq).onclick = function(){ E.lyOff(); lqEdit = true; $('.m3-lq-st', lq).textContent = ''; lqUi(); };
+  $('.m3-lq-ch', lq).onclick = function(){ lqView = 'a'; lqSay(''); lqUi(true); try { $('.m3-lq-t', lq).focus(); } catch(e){} };
+  $('.m3-lq-rm', lq).onclick = function(){ E.lyOff(); lqView = 'a'; lqSay(''); lqUi(true); };
+  $('.m3-lq-see', lq).onclick = function(){ E.lyShow(); };
+  // by hand: the passage plays, one touch on the big button at the start of each line
+  var tapGo = function(text){ if (!text){ lqSay('lqEmpty', true); return; } try { $('.m3-lq-t', lq).blur(); } catch(e){}
+    if (!E.lyTapStart(text)){ lqSay('lqFail', true); return; } lqView = 'c'; lqSay(''); lqUi(); clearInterval(lqPoll);
+    lqPoll = setInterval(function(){ var x = E.lyTapState(); if (x.on){ tapUi(x); return; } clearInterval(lqPoll); lqPoll = 0; var y = E.ly(); lqView = y.on ? 'b' : 'a'; lqSel = -1; lqSay(y.on ? '' : 'lqTapNo', !y.on); lqUi(true); if (y.on) E.lyShow(); }, 120); };
+  var tapUi = function(x){ $('.m3-lq-now', lq).textContent = x.now || t('lqTapEnd'); $('.m3-lq-nx', lq).textContent = x.next ? t('lqTapNx', { x: x.next }) : ''; $('.m3-lq-tap', lq).disabled = !x.now; };
+  $('.m3-lq-tp', lq).onclick = function(){ tapGo($('.m3-lq-t', lq).value.trim()); };
+  $('.m3-lq-rt', lq).onclick = function(){ tapGo(E.ly().text); };
+  var tapB = $('.m3-lq-tap', lq), hit = function(e){ e.preventDefault(); E.lyTap(); tapB.classList.remove('hit'); void tapB.offsetWidth; tapB.classList.add('hit'); tapUi(E.lyTapState()); };
+  tapB.addEventListener('touchstart', hit, { passive: false }); tapB.addEventListener('mousedown', hit);
+  $('.m3-lq-stop', lq).onclick = function(){ E.lyTapStop(); };
+  // the lines: touch one to fix it (its words, a little earlier or later, listen, delete)
+  $('.m3-lq-l', lq).addEventListener('click', function(e){ var b = e.target.closest('button'), li = e.target.closest('li'); if (!li) return; var i = +li.dataset.i;
+    if (b && b.dataset.a === 'e'){ E.lyShift(i, -0.1); E.lyPlay(i); lqList(); return; }
+    if (b && b.dataset.a === 'l'){ E.lyShift(i, 0.1); E.lyPlay(i); lqList(); return; }
+    if (b && b.dataset.a === 'd'){ E.lyDel(i); lqSel = -1; if (!E.ly().on){ lqView = 'a'; lqUi(true); } else lqList(); return; }
+    if (b && b.dataset.a === 'p'){ E.lyPlay(i); }
+    if (lqSel !== i){ lqSel = i; $$('li', $('.m3-lq-l', lq)).forEach(function(x){ x.classList.toggle('sel', +x.dataset.i === i); }); } });
+  $('.m3-lq-l', lq).addEventListener('input', function(e){ var li = e.target.closest('li'); if (li && e.target.tagName === 'INPUT') E.lyText(+li.dataset.i, e.target.value); });
+  $('.m3-lq-l', lq).addEventListener('focusin', function(e){ var li = e.target.closest('li'); if (li && lqSel !== +li.dataset.i){ lqSel = +li.dataset.i; $$('li', $('.m3-lq-l', lq)).forEach(function(x){ x.classList.toggle('sel', x === li); }); } });
   // the keyboard of a phone covers the bottom of the screen: the panel is lifted just above it, as wide as the screen
   if (W.visualViewport){ var kb = function(){ var s = sheets.ly, vv = W.visualViewport; if (!s) return; var up = cur === 'ly' ? Math.max(0, W.innerHeight - vv.height - vv.offsetTop) : 0;
       s.style.bottom = up > 40 ? up + 'px' : ''; s.style.maxHeight = up > 40 ? Math.max(200, vv.height - 10) + 'px' : ''; };
     W.visualViewport.addEventListener('resize', kb); W.visualViewport.addEventListener('scroll', kb); }
-  var lg = el('button', 'm3-go m3-lyedit'); lg.type = 'button'; lg.onclick = function(){ sheet(0); E.go(3); }; $('.m3-rows', sheets.ly).appendChild(lg);
   var eb = $('#expFab .expbar-go'); if (eb && !$('.m3-el', eb)) eb.appendChild(el('span', 'm3-el'));
   /* (2/12, docs/handoff/chef-exports-par-visite.md) on a phone, « Exporter ma vidéo » exports. Before, it only scrolled down to
      the computer's export card (under the analysis card, half hidden by the bottom of the screen) where a second button,
@@ -559,7 +608,7 @@ function place(){
   pair('#brollSeg', R('cuts'));
   pair('#fxSeg', R('fx'), $('.m3-fxno', sheets.fx)); move($('#fxHint'), R('fx'), $('.m3-fxno', sheets.fx));
   move($('#filtBox'), R('filt'));
-  move($('#lyStyle'), R('ly'), $('.m3-lyedit', sheets.ly));
+  move($('#lyStyle'), R('ly'));
   pair('#kindSeg4', R('fmt')); pair('#fmtSeg', R('fmt')); pair('#frameSeg', R('fmt')); pair('#badgeBox', R('fmt'));   // (2/12) the badge, at the Montage step
   // what stays at the bottom of the screen, and the camera, leave their step: a step glides in with a transform, which
   // would hold them inside it; each one is shown only with its step (html.m3s1…)
@@ -620,24 +669,40 @@ function sheet(k){
   Object.keys(sheets).forEach(function(x){ sheets[x].classList.toggle('on', x === k); });
   scrim.classList.toggle('on', !!k);
   $$('button[data-tool]', tools).forEach(function(b){ if (b.dataset.tool !== 'mix') b.setAttribute('aria-expanded', String(b.dataset.tool === k)); });
-  if (k === 'ly' && was !== 'ly' && lq){ lqEdit = false; $('.m3-lq-st', lq).textContent = ''; lqUi(true); }
+  if (k === 'ly' && was !== 'ly' && lq){ lqView = E.ly && E.ly().on ? 'b' : 'a'; lqSel = -1; $('.m3-lq-st', lq).textContent = ''; lqUi(true); }
+  if (was === 'ly' && k !== 'ly' && lqView === 'c' && E.lyTapStop) E.lyTapStop();
   if (k){ sheetUi(k); M.play(function(g){ return g.fromTo(sheets[k], { yPercent: 100 }, { yPercent: 0, duration: 0.28, ease: 'power3.out', clearProps: 'transform' }); }); try { $('.m3-rd', sheets[k]).focus({ preventScroll: true }); } catch(e){} }
   else if (was){ var b = $('button[data-tool="' + was + '"]', tools); try { b && b.focus({ preventScroll: true }); } catch(e){} }
 }
 function sheetUi(k){
   var s = sheets[k]; if (!s) return; $('h3', s).textContent = t(k);
   if (k === 'fx'){ var fs = $('#fxSeg'), no = $('.m3-fxno', s); no.hidden = !!(fs && !fs.hidden); no.textContent = t('fxNo'); }
-  if (k === 'ly'){ $('.m3-lyedit', s).textContent = t('lyEdit'); lqUi(); }
+  if (k === 'ly') lqUi();
 }
-/* the lyrics' panel: nothing yet → a box to paste them and « Done » (Stalak places them on the voice); once on the video →
-   « Your lyrics are on the video », change, remove, and the style under it */
+/* the lyrics' panel, three views and never another screen (7/12 evening, owner: « l'ancien affichage ne doit plus être utilisé »):
+   a · a box to paste the lines of the passage, « Done » (Stalak places them on the voice), or by hand, or written by Stalak (Pro);
+   b · on the video: the lines, each one fixed by touching it, and the style under them;  c · by hand: one touch per line */
+function lqTime(x){ var m = Math.floor(x / 60), sec = Math.floor(x % 60); return m + ':' + (sec < 10 ? '0' : '') + sec; }
+function lqList(){
+  var ul = $('.m3-lq-l', lq), L = E.lyLines(), keep = D.activeElement && D.activeElement.closest && D.activeElement.closest('.m3-lq-l') ? D.activeElement : null;
+  if (keep && ul.children.length === L.length){ $$('li', ul).forEach(function(li, i){ $('.tm', li).textContent = L[i].t == null ? '–' : lqTime(L[i].t); }); return; }
+  ul.innerHTML = L.map(function(l, i){ return '<li data-i="' + i + '"' + (i === lqSel ? ' class="sel"' : '') + '><div class="m3-lq-li"><button type="button" data-a="p" aria-label="' + t('lqPlay') + '">▶</button><input type="text" enterkeyhint="done" spellcheck="false" aria-label="' + t('lqLine', { n: i + 1 }) + '"><span class="tm">' + (l.t == null ? '–' : lqTime(l.t)) + '</span></div>'
+    + (l.chk || l.out || l.t == null ? '<p class="m3-lq-ck">' + t(l.t == null ? 'lqNoT' : l.out ? 'lqOut' : 'lqChk') + '</p>' : '')
+    + '<div class="m3-lq-x"><button type="button" data-a="e">' + t('lqEarly') + '</button><button type="button" data-a="l">' + t('lqLate') + '</button><button type="button" data-a="d" class="del">' + t('lqDel') + '</button></div></li>'; }).join('');
+  $$('input', ul).forEach(function(inp, i){ inp.value = L[i].text; });
+}
 function lqUi(fresh){
-  if (!lq || !E.ly) return; var x = E.ly(), has = x.on && !lqEdit, ta = $('.m3-lq-t', lq);
-  lq.classList.toggle('has', has);
-  $('.m3-lq-h', lq).textContent = t('lqH'); ta.placeholder = t('lqPh'); $('.m3-lq-ok', lq).textContent = t('lqOk');
-  $('span', $('.m3-lq-au', lq)).textContent = t('lqAu'); $('.m3-lq-au', lq).hidden = !x.auto; $('em', $('.m3-lq-au', lq)).hidden = !!x.pro;
-  $('span', $('.m3-lq-on', lq)).textContent = t('lqOn'); $('.m3-lq-ch', lq).textContent = t('lqCh'); $('.m3-lq-rm', lq).textContent = t('lqRm');
-  if (fresh || (!ta.value && D.activeElement !== ta)) ta.value = x.mode === 'none' && !x.on ? (ta.value || x.text || '') : (x.text || '');
+  if (!lq || !E.ly) return; var x = E.ly(), ta = $('.m3-lq-t', lq);
+  if (lqView === 'b' && !x.on) lqView = 'a';
+  lq.className = 'm3-lq v-' + lqView + (lq.classList.contains('busy') ? ' busy' : '');
+  if (sheets.ly) sheets.ly.classList.toggle('m3-low', lqView !== 'a');   // the lines and the tap: the video stays in sight above the panel
+  $('.m3-lq-h', lq).textContent = t('lqH'); $('.m3-lq-p', lq).textContent = t('lqP', { p: (E.part ? E.part() : '').split('·')[0].trim() }); ta.placeholder = t('lqPh'); $('.m3-lq-ok', lq).textContent = t('lqOk');
+  $('span', $('.m3-lq-au', lq)).textContent = t('lqAu'); $('.m3-lq-au', lq).hidden = !x.auto; $('em', $('.m3-lq-au', lq)).hidden = !!x.pro; $('.m3-lq-tp', lq).textContent = t('lqTp');
+  $('span', $('.m3-lq-on', lq)).textContent = t('lqOn'); $('.m3-lq-see', lq).textContent = t('lqSee'); $('.m3-lq-n', lq).textContent = t('lqList');
+  $('.m3-lq-ch', lq).textContent = t('lqCh'); $('.m3-lq-rt', lq).textContent = t('lqRetap'); $('.m3-lq-rm', lq).textContent = t('lqRm');
+  $('.m3-lq-th', lq).textContent = t('lqTapH'); $('.m3-lq-tap', lq).textContent = t('lqTap'); $('.m3-lq-stop', lq).textContent = t('lqStop');
+  if (lqView === 'b') lqList();
+  if (fresh || (!ta.value && D.activeElement !== ta)) ta.value = x.text || ta.value || '';
 }
 
 /* ---- (3/12, guided journey) the nudge towards the export: 8 s without touching anything on the edit, « Exporter ma vidéo » beats
@@ -740,7 +805,9 @@ function goalUi(){
   // (7/12, Sprint conversion, screens 4 and 5) one banner instead of the rounds and the bubble: nothing at 0 take, « 1 take
   // added », « syncing » while 2 takes or more are not all synced, green « ready » only once they all are
   var card = $('#p2 > .card'); if (!card) return;
-  if (!goal){ goal = el('div', 'm3-goal', '<p class="m3-bn" role="status"><i aria-hidden="true"></i><span></span></p>'); }
+  // (7/12 evening, owner: « c'est ici que ta mascotte devrait devenir utile ») the mascot says it, and what it says follows the takes:
+  // 0 · what to film, 1 · one more, 2 · ready, 3 and more · more angles
+  if (!goal){ goal = el('div', 'm3-goal', '<b class="m3-gm" aria-hidden="true"></b><p class="m3-bn" role="status"><i aria-hidden="true"></i><span></span></p>'); }
   if (goal.parentNode !== card || goal.previousElementSibling !== head) card.insertBefore(goal, head.parentNode === card ? head.nextSibling : card.firstChild);
   var tk = E.takes(), demo = (E.demoSong && E.demoSong()) || tk.some(function(x){ return x.demo; }), n = tk.length, pend = tk.filter(function(x){ return x.pend; }).length;
   var ro = $('#recOpen'), rl = ro && $('.m3-rl', ro);
@@ -749,9 +816,10 @@ function goalUi(){
   if (galL){ $('span', galL).textContent = t('gal'); }
   if (addL){ addL.dataset.opt = n >= 2 ? t('opt') : ''; addL.setAttribute('aria-label', t('addA')); }
   phs.forEach(function(l, i){ l.hidden = n + i + 1 >= 3; l.setAttribute('aria-label', t('addA')); });
-  goal.hidden = demo || !E.song() || n === 0;
+  goal.hidden = demo || !E.song();
   if (goal.hidden){ gPrev = n; return; }
-  var st = n === 1 ? 'one' : pend ? 'sync' : 'ok', bn = $('.m3-bn', goal), w = st === 'one' ? t('bn1') : st === 'sync' ? t('bnS') : t('bnOk', { n: n });
+  var st = n === 0 ? 'zero' : n === 1 ? 'one' : pend ? 'sync' : 'ok', bn = $('.m3-bn', goal), w = st === 'zero' ? t('bn0') : st === 'one' ? t('bn1') : st === 'sync' ? t('bnS') : t(n >= 3 ? 'bn3' : 'bnOk');
+  goal.dataset.st = st;
   if (bn.dataset.st !== st) bn.dataset.st = st; var sp = $('span', bn); if (sp.textContent !== w) sp.textContent = w;
   var key = st + n;
   if (key !== gPrev){ var was = gPrev; gPrev = key;
@@ -827,7 +895,7 @@ function refresh(){
   $('.m3-back', bar).setAttribute('aria-label', t('back')); $('.m3-cube', bar).setAttribute('aria-label', t('help'));
   var into = s === 1 ? $('#p1 > .card:not(.lpoffer)') : s === 2 ? $('#p2 > .card') : s === 3 ? $('#p3') : $('#p4');
   if (s === 4){ if (head.parentNode) head.remove(); }
-  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = t(s === 1 && gd ? 'h1g' : 'h' + s); $('.m3-s', head).textContent = '';   // (7/12) the takes step: its banner says it
+  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = t(s === 1 && gd ? 'h1g' : 'h' + s); $('.m3-s', head).textContent = s === 1 && gd && E.song() ? t('drag') : ''; if (rdy) rdy.textContent = t('rdy');   // (7/12) the takes step: its banner says it
     if (head.parentNode !== into) into.insertBefore(head, into.firstChild); }
   var sd = $('#songDrop'); if (sd && sd.parentNode) sd.parentNode.appendChild(sd);
   more.hidden = !E.song(); $('summary', more).textContent = t('more');

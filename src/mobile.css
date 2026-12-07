@@ -311,7 +311,32 @@ html.splash-on #splash{display:block}
   html.nostats .tabbar [data-tab="stats"]{display:none}
   /* (7/12, owner: « les espaces entre les boutons doivent être égaux ») the « + » stays in the middle: Home and Edits share the left half, Account sits in the middle of the right half */
   html.nostats .tabbar [data-tab="account"]{flex:2 1 0;max-width:none}
-  .lob-h,.lob-free,.lob-rate,.lob-arw{display:none}
+  .lob-h,.lob-free,.lob-rate,.lob-arw,.lob-sub,.lob-say,.lob-tt,.lob-vw{display:none}
+  /* (7/12 evening, owner) under the title: the edit is automatic */
+  html.lob.msigned:not(.medit) .lob-sub{display:block;margin:9px 4px 0;font:700 clamp(12.5px,3.7vw,14.5px)/1.25 var(--body);color:#fff;text-align:center;text-shadow:0 1px 0 rgba(10,13,20,.55);letter-spacing:.01em}
+  /* TikTok's figures on the example: small, white, on the right; the views at the bottom */
+  html.lob.msigned:not(.medit) .lob-c .lob-tt{display:flex;flex-direction:column;align-items:center;gap:5px;position:absolute;z-index:2;right:4px;bottom:20%;pointer-events:none}
+  .lob-tt i{display:flex;flex-direction:column;align-items:center;gap:1px;font-style:normal}.lob-tt svg,.lob-vw svg{width:15px;height:15px;fill:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+  .lob-tt b,.lob-vw b{font:700 8px/1 var(--body);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
+  html.lob.msigned:not(.medit) .lob-c .lob-vw{display:flex;align-items:center;gap:2px;position:absolute;z-index:2;left:6px;bottom:6px;pointer-events:none}.lob-vw svg{width:10px;height:10px}.lob-vw b{font-size:9px}
+  /* the mascot, 20 % bigger, on the right above the button, points; its arm moves every 6 s or so; its ice-blue bubble only until the first snippet */
+  html.lob.msigned:not(.medit):has(#lobH) #mhNew i{background-image:url(/img/mascot-pointe.webp);width:min(25%,96px);aspect-ratio:326/360;right:1%;bottom:calc(100% - 10px);transform-origin:70% 95%;animation:lobPoint 6.5s ease-in-out 1.5s infinite}
+  @keyframes lobPoint{0%,78%,100%{transform:none}82%{transform:rotate(-9deg) translate(-5px,3px)}86%{transform:rotate(-2deg)}90%{transform:rotate(-9deg) translate(-5px,3px)}95%{transform:none}}
+  html.lob.msigned.lob-new:not(.medit) .lob-say{display:block;position:relative;z-index:1;width:max-content;max-width:62%;margin:6px 30% -4px auto;padding:7px 12px;border:2.5px solid var(--ink);border-radius:15px 15px 4px 15px;background:#d6ecff;box-shadow:0 3px 0 var(--ink);font:800 clamp(11.5px,3.5vw,13.5px)/1.2 var(--body);color:var(--ink);text-align:center;text-wrap:balance}
+  html.lob.msigned:not(.medit):has(#lobH) #gdBubS{display:none !important}
+  html.lob.msigned:not(.medit):has(#lobSub) .lob-show{--lc:clamp(84px,calc((100svh - 640px) * .5625),36vw) !important}
+  html.lob.msigned.lob-new:not(.medit):has(#lobSub) .lob-show{--lc:clamp(80px,calc((100svh - 690px) * .5625),34vw) !important}
+  html.lob.msigned:not(.medit):has(#lobSub) .lob-rate:not([hidden]){margin-top:44px}
+  html.lob.msigned.lob-new:not(.medit) .lob-say{white-space:nowrap;max-width:70%}
+  @media (max-height:700px){ html.lob.msigned:not(.medit):has(#lobSub) .lob-h{font-size:clamp(23px,7.2vw,28px);margin-top:2px;-webkit-text-stroke-width:6px}
+    html.lob.msigned:not(.medit):has(#lobSub) #mhNew .mh-go{min-height:64px} html.lob.msigned:not(.medit) .lob-sub{margin-top:6px}
+    html.lob.msigned.lob-new:not(.medit) .lob-say{padding:5px 10px;margin-top:2px;font-size:12px}
+    html.lob.msigned:not(.medit):has(#lobSub) .lob-show{--lc:clamp(66px,calc((100svh - 610px) * .5625),34vw) !important}
+    html.lob.msigned:not(.medit):has(#lobSub) .lob-rate:not([hidden]){margin-top:40px} }
+  @media (max-height:600px){ html.lob.msigned:not(.medit):has(#lobSub) .lob-h{font-size:21px;-webkit-text-stroke-width:5px} html.lob.msigned:not(.medit) .lob-sub{margin-top:3px;font-size:11.5px}
+    html.lob.msigned:not(.medit):has(#lobSub) #mhNew .mh-go{min-height:56px} html.lob.msigned.lob-new:not(.medit) .lob-say{font-size:11px;padding:4px 9px}
+    html.lob.msigned:not(.medit):has(#lobSub) .lob-rate:not([hidden]){margin-top:36px;font-size:11.5px} html.lob.lob-out:not(.medit):has(#lobSub) .lob-free{font-size:12px;margin-top:1px} }
+  @media (prefers-reduced-motion:reduce){ html.lob.msigned:not(.medit):has(#lobH) #mhNew i{animation:none} }
   /* the headline: bigger, leaning a little, its last words in yellow */
   html.lob.msigned:not(.medit) .lob-h{display:block;margin:8px 2px 0;font:400 clamp(27px,8.4vw,35px)/1.02 var(--display);letter-spacing:.005em;color:#fff;text-align:center;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);transform:rotate(-2deg)}
   html.lob.msigned:not(.medit) .lob-h span{display:block}

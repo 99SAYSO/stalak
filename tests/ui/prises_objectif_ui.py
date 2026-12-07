@@ -27,9 +27,9 @@ VIDEO = os.path.join(PUBLIC, 'demo', 'edit.mp4')
 results = []
 # (7/12, Sprint conversion, lot 2) the rounds and the mascot's bubble gave way to one banner; « Film now » and « My gallery » side by side
 TX = {'fr': {'rec': 'Filmer', 'gal': 'Ma galerie', 'opt': 'Facultatif', 'w0': 'Filme 2 prises pour continuer', 'w1': 'Encore 1 prise et je coupe entre elles', 'go': 'Continuer',
-             'b1': '1 prise ajoutée. Encore 1\u00a0!', 'b2': '2 prises prêtes. C’est parti\u00a0!', 'b4': '4 prises prêtes. C’est parti\u00a0!'},
+             'b1': 'Bien\u00a0! Encore une prise et je fais ma magie.', 'b2': 'T’es prêt\u00a0! On fait ton snippet.', 'b4': 'Parfait\u00a0! Plus d’angles, de meilleures coupes.', 'b0': 'Rappe le même passage dans 2 vidéos différentes.'},
       'en': {'rec': 'Film now', 'gal': 'My gallery', 'opt': 'Optional', 'w0': 'Film 2 takes to continue', 'w1': 'One more take and I cut between them', 'go': 'Continue',
-             'b1': '1 take added. Add 1 more!', 'b2': '2 takes ready. You’re good to go!', 'b4': '4 takes ready. You’re good to go!'}}
+             'b1': 'Nice! One more take and I’ll do my magic.', 'b2': 'You’re ready! Let’s make your snippet.', 'b4': 'Perfect! More angles, better cuts.', 'b0': 'Rap the same part in 2 different videos.'}}
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -91,8 +91,8 @@ def phone(b, base, PW, lang):
     ctx, pg, events, errs = setup(b, base, PW, 'iPhone 12', lang); song(pg)
     n2 = pg.locator('#next2')
     side = pg.evaluate("() => { const a = document.querySelector('#recOpen').getBoundingClientRect(), b = document.querySelector('.m3-gal').getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 && a.right <= b.left && a.height >= 44 && b.height >= 44; }")
-    check(tag + ' : 0 prise : « %s » et « %s » côte à côte, 3 places vides, pas de bandeau, « Continuer » attend (« %s »)' % (T['rec'], T['gal'], T['w0']),
-          txt(pg, '#recOpen .m3-rl') == T['rec'] and txt(pg, '.m3-gal') == T['gal'] and side and places(pg) == 3 and not vis(pg, '.m3-goal') and n2.is_disabled() and txt(pg, '#next2') == T['w0'], (txt(pg, '#recOpen .m3-rl'), txt(pg, '.m3-gal'), side, places(pg)))
+    check(tag + ' : 0 prise : « %s » et « %s » côte à côte, 3 places vides, la mascotte explique quoi filmer (7/12 au soir), « Continuer » attend (« %s »)' % (T['rec'], T['gal'], T['w0']),
+          txt(pg, '#recOpen .m3-rl') == T['rec'] and txt(pg, '.m3-gal') == T['gal'] and side and places(pg) == 3 and txt(pg, '.m3-bn') == T['b0'] and n2.is_disabled() and txt(pg, '#next2') == T['w0'], (txt(pg, '#recOpen .m3-rl'), txt(pg, '.m3-gal'), side, places(pg)))
     film(pg, 1)
     check(tag + ' : dans la caméra, 1 rond vert sur 3', pg.locator('.m3-cdots i.on').count() == 1 and pg.locator('.m3-cdots i').count() == 3 and vis(pg, '.m3-cdots'))
     if SHOTS: pg.screenshot(path=os.path.join(SHOTS, 'prises-%s-cam1.png' % lang))

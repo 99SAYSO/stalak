@@ -32,7 +32,7 @@ fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', t1: 'Choisis ton s
   legalM: 'Puis {a}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
   paidY: '{a} par an. Annulable à tout moment en ligne.', paidM: '{a} par mois. Annulable à tout moment en ligne.', all: 'Voir toutes les formules', allT: 'Toutes les formules', secY: 'À l’année', secM: 'Au mois',
   termsY: 'Rien aujourd’hui. Puis {y} par an dans {n} jours. Annulable à tout moment.', termsM: 'Rien aujourd’hui. Puis {m} par mois dans {n} jours. Annulable à tout moment.',
-  reviews: 'Avis clients', home: 'Retour au menu principal', same: 'Même son, nouvelle version', pkT: 'Fais un pack', pkS: '5 vidéos différentes avec ce son. Une à poster chaque jour.', pkGo: 'Faire mes 5 vidéos', ready: 'Ta vidéo est prête', of1T: 'Retire le filigrane pour {p}', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement (avec filigrane)', rmWm: 'Retirer le filigrane',
+  reviews: 'Avis clients', home: 'Retour au menu principal', same: 'Même son, nouvelle version', pkT: 'Filme une fois. Poste toute la semaine.', pkS: 'Transforme tes prises en 30 snippets différents. Continue la promo de ton son sans refilmer.', pkGo: 'Faire mes 30 vidéos', readyN: 'Tes {n} vidéos sont prêtes', ready: 'Ta vidéo est prête', of1T: 'Retire le filigrane pour {p}', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement (avec filigrane)', rmWm: 'Retirer le filigrane',
   thxT: 'Bienvenue dans Stalak {plan} !', thxP: 'Plus de filigrane. Tous les effets et les paroles automatiques sont débloqués.',
   thxPc: 'Plus de filigrane. Les effets, les paroles automatiques, les packs et la sauvegarde en ligne sont débloqués.', thxGo: 'Faire un montage', thxPlan: 'Voir ma formule' },
 en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: 'Keep the part you want to post.', bpm: '144 BPM', sec: '24 seconds picked',
@@ -48,7 +48,7 @@ en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: '
   legalM: 'Then {a}/month from {d} unless you cancel. Cancel anytime.',
   paidY: '{a} a year. Cancel anytime online.', paidM: '{a} a month. Cancel anytime online.', all: 'View all plans', allT: 'All plans', secY: 'Yearly', secM: 'Monthly',
   termsY: 'Nothing today. Then {y} a year in {n} days. Cancel anytime.', termsM: 'Nothing today. Then {m} a month in {n} days. Cancel anytime.',
-  reviews: 'Customer reviews', home: 'Back to home', same: 'Same song, new version', pkT: 'Make a pack', pkS: '5 different videos from this song. One to post each day.', pkGo: 'Make my 5 videos', ready: 'Your video is ready', of1T: 'Remove the watermark for {p}', of1Go: 'Remove for {p}', saveWm: 'Save for free (with watermark)', rmWm: 'Remove the watermark',
+  reviews: 'Customer reviews', home: 'Back to home', same: 'Same song, new version', pkT: 'Film once. Post all week.', pkS: 'Turn your takes into 30 different snippets. Keep promoting your song without filming again.', pkGo: 'Make my 30 videos', readyN: 'Your {n} videos are ready', ready: 'Your video is ready', of1T: 'Remove the watermark for {p}', of1Go: 'Remove for {p}', saveWm: 'Save for free (with watermark)', rmWm: 'Remove the watermark',
   thxT: 'Welcome to Stalak {plan}!', thxP: 'No more watermark. All the effects and the automatic lyrics are unlocked.',
   thxPc: 'No more watermark. The effects, the automatic lyrics, the packs and online saving are unlocked.', thxGo: 'Make an edit', thxPlan: 'See my plan' }
 };
@@ -193,13 +193,19 @@ var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-h
 + 'html.m4fe:not(.m4of1) #saveBtn{background:#ffd23f !important;color:' + INK + ' !important;font-size:22px}'
 /* (7/12, owner: « make a pack, trop timide, les gens s'en foutent ») the pack as a real card on the end screen: 5 small pictures
    of the person's own takes, fanned out, and a yellow button */
-+ '.m4-pk{display:none}html.m4fe .m4-pk:not([hidden]){display:block;box-sizing:border-box;width:100%;margin:16px 0 0;padding:14px 14px 14px;border:3px solid ' + INK + ';border-radius:20px;background:linear-gradient(160deg,#eaf3ff,#d6e8ff);box-shadow:0 4px 0 ' + INK + ';text-align:center;color:' + INK + '}'
-+ '.m4-pk-f{position:relative;display:block;height:92px;margin:2px 0 10px}.m4-pk-f canvas{position:absolute;left:50%;top:6px;width:46px;height:80px;margin-left:-23px;border:2.5px solid ' + INK + ';border-radius:9px;background:#9fc4f5;box-shadow:0 3px 0 rgba(10,13,20,.35);transform-origin:50% 120%}'
-+ '.m4-pk-f canvas:nth-child(1){transform:rotate(-24deg)}.m4-pk-f canvas:nth-child(2){transform:rotate(-12deg)}.m4-pk-f canvas:nth-child(3){transform:rotate(0deg)}.m4-pk-f canvas:nth-child(4){transform:rotate(12deg)}.m4-pk-f canvas:nth-child(5){transform:rotate(24deg)}'
-+ '.m4-pk-f em{position:absolute;right:calc(50% - 92px);top:-4px;padding:4px 8px;border:2.5px solid ' + INK + ';border-radius:10px;background:#ffd23f;font:400 15px/1 var(--display);font-style:normal;transform:rotate(8deg)}'
-+ '.m4-pk b{display:block;font:400 21px/1.1 var(--display)}.m4-pk small{display:block;margin:5px 0 12px;font:600 14px/1.35 var(--body);color:#3d4a63}'
-+ '.m4-pk-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:3px solid ' + INK + ';border-radius:16px;background:#ffd23f;box-shadow:0 4px 0 ' + INK + ';font:400 18px/1 var(--display);color:' + INK + ';cursor:pointer}.m4-pk-go:active{transform:translateY(3px);box-shadow:0 1px 0 ' + INK + '}'
-+ '.m4-pk-go i{padding:3px 7px;border:2px solid ' + INK + ';border-radius:8px;background:#fff;font:800 10.5px/1 var(--body);font-style:normal;letter-spacing:.04em}.m4-pk-go i[hidden]{display:none}'
++ '.m4-pk{display:none}html.m4fe .m4-pk:not([hidden]){display:block;box-sizing:border-box;width:100%;margin:16px 0 0;padding:16px 14px 14px;border:3px solid ' + INK + ';border-radius:22px;background:linear-gradient(165deg,#e3efff,#cfe3ff 60%,#bfd8ff);box-shadow:0 5px 0 ' + INK + ';text-align:center;color:' + INK + ';overflow:hidden;position:relative}'
++ 'html.m4fe #optBox{display:none !important}'
++ 'html.m4fe #dvCmp .cmp-f:not(.cmp-pro),html.m4fe #dvCmp .cmp-f:not(.cmp-pro) video,html.m4fe #dvCmp .cmp-f:not(.cmp-pro) canvas,html.m4fe #dvCmp .cmp-f:not(.cmp-pro) img{max-height:52svh !important;height:auto;width:auto !important;max-width:100%}'   /* (7/12 evening, owner: the finished video a quarter smaller, the actions come up) */   /* (7/12 evening, owner: « enlève le truc du mail tout en bas ») */
++ '.m4-pk-f{position:relative;display:block;height:118px;margin:0 0 12px}.m4-pk-f canvas{position:absolute;left:50%;top:8px;width:58px;height:102px;margin-left:-29px;border:3px solid ' + INK + ';border-radius:11px;background:#9fc4f5;box-shadow:0 3px 0 rgba(10,13,20,.35);transform-origin:50% 125%;transform:rotate(var(--r));animation:m4pkFan .7s cubic-bezier(.2,1.3,.4,1) both,m4pkSway 5s ease-in-out .9s infinite}'
++ '.m4-pk-f canvas:nth-child(1){--r:-26deg;animation-delay:.05s,.9s}.m4-pk-f canvas:nth-child(2){--r:-13deg;animation-delay:.12s,1.1s}.m4-pk-f canvas:nth-child(3){--r:0deg;animation-delay:.19s,1.3s}.m4-pk-f canvas:nth-child(4){--r:13deg;animation-delay:.26s,1.5s}.m4-pk-f canvas:nth-child(5){--r:26deg;animation-delay:.33s,1.7s}'
++ '@keyframes m4pkFan{0%{transform:rotate(0deg) scale(.6);opacity:0}100%{transform:rotate(var(--r)) scale(1);opacity:1}}@keyframes m4pkSway{0%,100%{transform:rotate(var(--r))}50%{transform:rotate(calc(var(--r) * 1.12)) translateY(-2px)}}'
++ '.m4-pk-f em{position:absolute;left:calc(50% + 46px);top:-2px;padding:6px 10px;border:3px solid ' + INK + ';border-radius:12px;background:#ffd23f;box-shadow:0 3px 0 ' + INK + ';font:400 20px/1 var(--display);font-style:normal;transform:rotate(8deg);animation:m4pkPop .5s cubic-bezier(.2,1.6,.4,1) .55s both,m4pkBeat 2.6s ease-in-out 1.4s infinite}'
++ '@keyframes m4pkPop{0%{transform:rotate(8deg) scale(0)}100%{transform:rotate(8deg) scale(1)}}@keyframes m4pkBeat{0%,100%{transform:rotate(8deg) scale(1)}50%{transform:rotate(5deg) scale(1.1)}}'
++ '.m4-pk b{display:block;font:400 23px/1.1 var(--display)}.m4-pk small{display:block;margin:6px 4px 13px;font:600 14px/1.38 var(--body);color:#3d4a63}'
++ '.m4-pk-go{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-height:58px;padding:8px;border:3px solid ' + INK + ';border-radius:16px;background:#ffd23f;box-shadow:0 4px 0 ' + INK + ';font:400 19px/1 var(--display);color:' + INK + ';cursor:pointer}.m4-pk-go:active{transform:translateY(3px);box-shadow:0 1px 0 ' + INK + '}'
++ '.m4-pk-go::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);animation:m4pkShine 3.6s ease-in-out 1.6s infinite}@keyframes m4pkShine{0%,70%{left:-40%}100%{left:120%}}'
++ '.m4-pk-go i{font:800 10.5px/1 var(--body);font-style:normal;letter-spacing:.09em;opacity:.78}.m4-pk-go i[hidden]{display:none}'
++ '@media (prefers-reduced-motion:reduce){.m4-pk-f canvas,.m4-pk-f em,.m4-pk-go::after{animation:none}}'
 + '.m4-same{display:none}html.m4fe .m4-same:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:100%;min-height:56px;margin:14px 0 0;padding:8px 12px;border:3px solid ' + INK + ';border-radius:18px;background:#fff;box-shadow:0 4px 0 ' + INK + ';color:' + INK + ';font:400 18.5px/1.1 var(--display);cursor:pointer}'
 + 'html.m4fe .m4-same svg{flex:none;width:22px;height:22px;fill:none;stroke:' + INK + ';stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}html.m4fe .m4-same:active{transform:translateY(3px);box-shadow:0 1px 0 ' + INK + '}'
 + 'html.m4fe #ttkPub.m4-pro::after{content:"PRO";display:inline-block;margin-left:10px;padding:3px 7px 2px;border-radius:7px;background:#ffd23f;color:' + INK + ';font:400 12px/1 var(--display);letter-spacing:.04em;vertical-align:2px}'
@@ -445,12 +451,14 @@ function feOn(mode){
       feAgain.onclick = function(){ if (M.ed && M.ed.again) M.ed.again(); }; }
     $('span', feAgain).textContent = t('same'); feAgain.hidden = !(M.ed && M.ed.again) || mode === 'of1';
     if (feAgain.parentNode !== of1s) of1s.appendChild(feAgain);
-    if (!fePack){ fePack = el('div', 'm4-pk', '<span class="m4-pk-f" aria-hidden="true"><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><em>×5</em></span><b></b><small></small><button type="button" class="m4-pk-go"><span></span><i>CREATOR+</i></button>');
-      $('.m4-pk-go', fePack).onclick = function(){ if (M.ed && M.ed.pack) M.ed.pack(5); }; }
+    if (!fePack){ fePack = el('div', 'm4-pk', '<span class="m4-pk-f" aria-hidden="true"><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><em>×30</em></span><b></b><small></small><button type="button" class="m4-pk-go"><span></span><i>CREATOR PLUS</i></button>');
+      $('.m4-pk-go', fePack).onclick = function(){ if (M.ed && M.ed.pack) M.ed.pack(30); }; }
     $('b', fePack).textContent = t('pkT'); $('small', fePack).textContent = t('pkS'); $('span', $('.m4-pk-go', fePack)).textContent = t('pkGo');
-    $('i', $('.m4-pk-go', fePack)).hidden = !!(M.ed && M.ed.packFree && M.ed.packFree(5));
-    fePack.hidden = !(M.ed && M.ed.pack && M.ed.packOk && M.ed.packOk()) || mode === 'of1';
-    if (fePack.parentNode !== of1s) of1s.appendChild(fePack);
+    $('i', $('.m4-pk-go', fePack)).hidden = !!(M.ed && M.ed.packFree && M.ed.packFree(30));
+    var pkN = M.ed && M.ed.packN ? M.ed.packN() : 0;   // a pack has just been made: its own title, and no card to sell another one
+    fePack.hidden = !(M.ed && M.ed.pack && M.ed.packOk && M.ed.packOk()) || mode === 'of1' || pkN > 0;
+    if (pkN) $('span', of1h).textContent = t('readyN', { n: pkN });
+    if (fePack.parentNode !== of1s || fePack.nextSibling !== feAgain) of1s.insertBefore(fePack, feAgain);
     if (!fePack.hidden && mode !== feWas) pkDraw();
     { var tkp = $('#ttkPub'); if (tkp) tkp.classList.toggle('m4-pro', !M.paid()); }
     $('span', feHome).textContent = t('home'); if (feHome.parentNode !== of1s || feHome.nextSibling) of1s.appendChild(feHome);

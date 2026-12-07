@@ -200,10 +200,10 @@ def main():
             ev(pg, 'stop(true)')
             # 7. step 2
             pg.locator('#next1').tap(force=True); pg.wait_for_timeout(1500); ev(pg, "status('')")
-            check('7. « Step 2 of 3 », bulle « Tap, rap your part, tap again. »', ev(pg, 'S.step') == 2 and txt(pg, '.m3-k') == 'Step 2 of 3' and vis(pg, '.m3-tip') and txt(pg, '.m3-tip p') == 'Tap, rap your part, tap again.', (txt(pg, '.m3-k'), txt(pg, '.m3-tip p')))
+            check('7. « Step 2 of 3 », la mascotte explique « Rap the same part in 2 different videos. » (7/12 au soir)', ev(pg, 'S.step') == 2 and txt(pg, '.m3-k') == 'Step 2 of 3' and vis(pg, '.m3-goal') and vis(pg, '.m3-gm') and txt(pg, '.m3-bn') == 'Rap the same part in 2 different videos.', (txt(pg, '.m3-k'), txt(pg, '.m3-bn')))
             check('7. « Film take 1 » pulse seul', pulses(pg) == ['recOpen'], pulses(pg))
-            w = whole(pg, ['.m3-tip p', '.m3-tip i', '#recOpen', '#next2'])
-            check('7. on arrive en haut de l’écran, la bulle et le bouton se voient sans défiler, rien n’est coupé', pg.evaluate('() => scrollY') == 0 and rect(pg, '.m3-tip')[1] + rect(pg, '.m3-tip')[3] < rect(pg, '#recOpen')[1] and w == [], (pg.evaluate('() => scrollY'), rect(pg, '.m3-tip'), rect(pg, '#recOpen'), w))
+            w = whole(pg, ['.m3-bn', '.m3-gm', '#recOpen', '#next2'])
+            check('7. on arrive en haut de l’écran, la bulle et le bouton se voient sans défiler, rien n’est coupé', pg.evaluate('() => scrollY') == 0 and rect(pg, '.m3-goal')[1] + rect(pg, '.m3-goal')[3] < rect(pg, '#recOpen')[1] and w == [], (pg.evaluate('() => scrollY'), rect(pg, '.m3-goal'), rect(pg, '#recOpen'), w))
             pg.set_input_files('#takeFiles', takes); pg.wait_for_function('() => !document.querySelector("#next2").disabled', timeout=120000, polling=200); pg.wait_for_timeout(1500); ev(pg, "status('')")
             w = whole(pg, ['.m3-gb', '#next2', '#recOpen'])
             check('7. avec 2 prises « Continue » pulse seul, la bulle est partie', pulses(pg) == ['next2'] and not vis(pg, '.m3-tip') and w == [], (pulses(pg), w))
@@ -223,10 +223,9 @@ def main():
             # 9. the lyrics, a tool of the edit
             pg.evaluate("() => document.querySelector('.m3-tools button[data-tool=\"ly\"]').click()"); pg.wait_for_timeout(700)
             check('9. l’outil « Paroles » du montage (7/12 : un champ pour les coller et « Done », dans le panneau)', vis(pg, '.m3-lq-t') and vis(pg, '.m3-lq-ok'))
-            pg.evaluate("() => document.querySelector('.m3-lyedit').click()"); pg.wait_for_timeout(1200)
-            check('9. les paroles s’ouvrent depuis l’outil du montage', ev(pg, 'S.step') == 3 and txt(pg, '.m3-k') == 'Step 3 of 3', (ev(pg, 'S.step'), txt(pg, '.m3-k')))
-            pg.locator('.m3-back').tap(force=True); pg.wait_for_timeout(1200)
-            check('9. retour : le montage', ev(pg, 'S.step') == 4, ev(pg, 'S.step'))
+            # (7/12 evening, owner: « l'ancien affichage ne doit plus être utilisé ») nothing in the panel leads to the old lyrics screen
+            check('9. les paroles restent dans le panneau du montage : plus de lien vers l’ancien écran', pg.locator('.m3-lyedit').count() == 0 and ev(pg, 'S.step') == 4, ev(pg, 'S.step'))
+            pg.evaluate("() => document.querySelector('#m3Sh_ly .m3-rd').click()"); pg.wait_for_timeout(600)
             pg.locator('.m3-back').tap(force=True); pg.wait_for_timeout(1200)
             check('8. retour depuis le montage : les prises', ev(pg, 'S.step') == 2, ev(pg, 'S.step'))
             ctx.close()

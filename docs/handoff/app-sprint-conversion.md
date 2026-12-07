@@ -1,6 +1,6 @@
 # Compte rendu : Sprint conversion (`app/sprint-conversion`)
 
-Statut : EN COURS (les 4 lots sont validés par le propriétaire le 7/12/2026 ; deux séries de retouches, demandées à 13 h 56 puis à 14 h 43, sont sur la maquette et attendent son « ok », puis ce compte rendu passera à PRÊT)
+Statut : EN COURS (les 4 lots sont validés par le propriétaire le 7/12/2026 ; trois séries de retouches — 13 h 56, 14 h 43, 21 h 23 — sont sur la maquette et attendent son « ok », puis ce compte rendu passera à PRÊT)
 
 Demande : `docs/handoff/chef-sprint-conversion.md` (branche `chef/sprint-conversion`). Lot 1 : conversation « Marketing & croissance ». À partir du lot 2 : conversation « App & montage ».
 
@@ -99,6 +99,23 @@ Tests : `sprint_conversion_ui` lot 4 seul 91/91 (15 vérifications ajoutées), s
 - **« Make a pack », idée A** : carte sur l'écran de fin, sous « Same song, new version » : 5 images de ses prises en éventail, « ×5 », « Make my 5 videos » en jaune avec l'étiquette CREATOR+. Sans Creator Plus : ouvre les offres, la vidéo finie reste derrière. Avec : lance le pack de 5. Cachée avec l'offre à 1 € et avec moins de 2 prises.
 - **+ et − d'une prise** : enlevés aussi sur ordinateur (« oui »). Les messages « À vérifier » et « Son illisible » disent maintenant de refaire la prise. Il n'y a plus de moyen de recaler une prise à la main (⇄ reste pour un passage répété).
 - **Écran des offres** : décor du haut réduit d'un quart (« réduis-le ») : 31,5 % de l'écran au lieu de 42 %, mascotte réduite de même. Remplace pour cet écran la règle du 4/12 « le haut ne change pas » (notée dans « Mes goûts »).
+
+## Retouches du 7/12, 3e série (demandées par le propriétaire à 21 h 23, à valider sur la maquette)
+
+Tout est sur téléphone, dans le parcours en 3 étapes.
+
+- **Accueil** : sous le titre, « Auto lip-sync. Cuts on beat. Ready to post. ». Sur la vidéo « Made with Stalak » (l'exemple seulement, jamais la vidéo de la personne) : j'aime, commentaires, partages à droite et vues en bas, qui grimpent. La mascotte revient (il l'avait enlevée à 13 h 56, il la redemande autrement) : 20 % plus grande, à droite au-dessus du bouton, pose « pointe » (`/img/mascot-pointe.webp`), un mouvement toutes les 6,5 s ; bulle bleu glace « Let's make your first snippet! » seulement tant qu'aucun snippet n'a été fait (`stalak:snips`). L'ancienne bulle du bas n'est plus affichée. À savoir : la pose existante pointe vers la gauche (vers la bulle), pas vers le bas ; une pose qui pointe le bouton demande un nouveau dessin (ChatGPT, planche officielle).
+- **Choix du passage** : une ligne sous le titre, « Drag the blue box to select your favorite part. ». Rien d'autre.
+- **Add your takes** : la mascotte parle dans une bulle, selon le nombre de prises : 0 « Rap the same part in 2 different videos. », 1 « Nice! One more take and I'll do my magic. », 2 « You're ready! Let's make your snippet. », 3 et plus « Perfect! More angles, better cuts. ». L'ancienne bulle « Tap, rap your part, tap again. » n'est plus affichée à cette étape.
+- **Montage** : « Your snippet is ready! » au-dessus de la vidéo. Le gros bloc « Export » sous le montage n'est plus affiché sur téléphone (classe `m3-expc`) : il reste le bouton jaune du bas, la page ne défile plus. L'aperçu se lançait déjà tout seul (lot 2). Badges Pro / Creator+ : déjà présents sur « Write them for me » et sur la carte du pack ; pas encore passés en revue filtre par filtre.
+- **Paroles** (le plus gros morceau) :
+  - Cause la plus probable de « je les ai calées et elles ne sont pas apparues » : le calage lisait parfois les paroles comme celles du morceau entier et plaçait les phrases hors du passage choisi. Depuis le panneau, elles sont toujours calées **dans le passage** (`autoSync(false, true)`), et l'aperçu se lance tout seul après « Done ». Le panneau baisse (47 % de l'écran) dès que les paroles sont posées, pour laisser voir la vidéo.
+  - L'ancien écran des paroles n'est plus joignable depuis le parcours : tout est dans le panneau. Toucher une phrase : corriger son texte, « Earlier », « Later » (0,1 s, la phrase se rejoue), « Delete ». « Place by tapping » : le son part, un gros bouton TAP, une touche au début de chaque phrase. « Write them for me » (Pro) inchangé.
+  - Limite connue, à décider : le calage automatique des paroles collées se fait à l'oreille (voix, syllabes), sans reconnaissance des mots. Pour un calage « intouchable », il faudrait passer par la transcription (Workers AI) pour tout le monde : coût serveur, donc décision du propriétaire avec Comptes.
+- **Free / Pro** : Pro liste 4 avantages (No watermark, Unlimited exports, Unlock all filters, Unlock Clip mode). Une seule phrase sous le bouton, avec la vraie date : « 7 days free, then $7.99/month from Dec 14. Auto-renews until canceled. » (à faire relire par Juridique). Glaçon et couronne : plus de bout qui dépasse de la case. L'ordre des cartes à tester : pas fait, il faut un compteur par version (Comptes).
+- **Vidéo prête** : aperçu réduit d'un quart (52 % de la hauteur d'écran au lieu de 69 %). La carte des conseils par e-mail n'est plus affichée sur cet écran.
+- **Pack** : carte remontée juste sous « Save video », avant « Same song, new version » ; « Film once. Post all week. », « Turn your takes into 30 different snippets. Keep promoting your song without filming again. », « Make my 30 videos · CREATOR PLUS », pastille « ×30 », cartes qui s'ouvrent en éventail et bougent, reflet sur le bouton. Toujours cachée avec l'offre à 1 €.
+- **Pack, fiabilité** : essayé ici sur un iPhone simulé, 3 prises, passage de 12 s : 5 vidéos en 59 s, 30 vidéos en 65 s, sans erreur. Corrigé : (1) après un pack l'écran de fin dit « Your 30 videos are ready » et ne repropose plus le pack ; (2) sur un téléphone qui sait partager des fichiers, « Save my 30 videos » ouvre la liste de partage avec les 30 MP4 (« Enregistrer 30 vidéos » les met dans Photos) au lieu d'un .zip ; (3) demandé depuis l'écran de fin, si 30 ne tient pas dans la mémoire du téléphone, le plus gros pack possible est fait à la place ; le refus s'affiche aussi dans la bulle du haut. **Non vérifié sur un vrai iPhone** : la mémoire de Safari et le partage de 30 fichiers.
 
 ## Fichiers
 
