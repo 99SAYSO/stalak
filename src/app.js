@@ -8586,8 +8586,22 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
   }
   // the safe way: each video encoded as a whole
   diag((PHONE_DEV && list.length === 1 && !tilesBad && !S.noTiles ? 'rendu par prise évité (' : 'rendu par prise impossible (') + why + ') : chaque vidéo est encodée en entier');
+  // (7/12, same Creator Plus subscriber on a Mac: the pack still failed, « encoder » at the start of this safe way too) when
+  // the computer refuses its video encoder, the video is made again with Chrome's software encoder (slower, never refused)
+  let sw = null;
   for (let k=0; k<list.length; k++){
-    const ab = await renderMp4(plainCfg(vcfg), acfg, p => onProg((k + p) / list.length, 'images'), list[k]);
+    const go = c => renderMp4(c, acfg, p => onProg((k + p) / list.length, 'images'), list[k]);
+    let ab;
+    try { ab = await go(sw || plainCfg(vcfg)); }
+    catch(e){
+      const m = String(e && (e.name + ' ' + e.message) || e);
+      if (sw || S.cancel || m.includes('annulé') || !/encod|codec|reclaim|VideoFrame|OperationError|NotSupported/i.test(m)) throw e;
+      const c = Object.assign(plainCfg(vcfg), { hardwareAcceleration: 'prefer-software' });
+      let ok = false; try { ok = (await VideoEncoder.isConfigSupported(c)).supported; } catch(e2){}
+      if (!ok) throw e;
+      diag('encodeur de l’ordinateur refusé (' + m.slice(0, 120) + ') : encodeur logiciel de Chrome pour la suite');
+      sw = c; ab = await go(sw);
+    }
     await onVideo(k, ab);
   }
 }

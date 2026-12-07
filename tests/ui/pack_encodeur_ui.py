@@ -69,7 +69,8 @@ def names(events, n):
 def pack(pg, events, force):
     ev(pg, "(()=>{ const b = S.takes.slice(); for (let i=0;i<60;i++){ const t = b[i % b.length]; S.takes.push(Object.assign(Object.create(Object.getPrototypeOf(t)), t, { id: 10000+i })); } })()")
     ev(pg, "acctHas = f => true, planTags(), rebuild(true), $('#packSel').value = '5', window.__diag = [], (()=>{ const o = diag; diag = m => { window.__diag.push(String(m)); return o(m); }; })()")
-    if force: ev(pg, "MAX_PACK_STREAMS = 999, (()=>{ let n = 0; const o = encodeStream; encodeStream = async (...a) => { if (++n > 4) throw new DOMException('Encoder creation error.', 'OperationError'); return o(...a); }; })()")
+    if force == 'hw': ev(pg, "(()=>{ const o = VideoEncoder.prototype.configure; VideoEncoder.prototype.configure = function(c){ if (!c || c.hardwareAcceleration !== 'prefer-software') throw new DOMException('Encoder creation error.', 'OperationError'); return o.call(this, c); }; })()")
+    elif force: ev(pg, "MAX_PACK_STREAMS = 999, (()=>{ let n = 0; const o = encodeStream; encodeStream = async (...a) => { if (++n > 4) throw new DOMException('Encoder creation error.', 'OperationError'); return o(...a); }; })()")
     events.clear(); ev(pg, "exportPack()"); t0 = time.time()
     while time.time() - t0 < 400:
         time.sleep(2)
@@ -86,14 +87,15 @@ def main():
     base = 'http://127.0.0.1:%d/' % srv.server_address[1]
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
-        for force in (False, True):
-            tag = 'encodeurs refusés' if force else 'beaucoup de prises'
+        for force in (False, True, 'hw'):
+            tag = {False: 'beaucoup de prises', True: 'encodeurs refusés', 'hw': 'encodeur matériel refusé'}[force]
             ctx, pg, events, errs = setup(b, base, 'en', False, p)
             try:
                 open_app(pg, base, 'en'); demo(pg); d = pack(pg, events, force)
                 ok = [e for e in events if e.get('name') == 'export_ok']; bad = [e for e in events if e.get('name') == 'export_fail']
                 check(tag + ' : pack réussi (5 vidéos)', bool(ok) and not bad and any('pack : 5 vidéos' in m for m in d), json.dumps(d[-4:], ensure_ascii=False)[:400])
                 check(tag + ' : méthode sûre utilisée', any('chaque vidéo est encodée en entier' in m for m in d))
+                if force == 'hw': check(tag + ' : encodeur logiciel pris', any('encodeur logiciel de Chrome' in m for m in d))
                 check(tag + ' : message de réussite, pas d’échec', not ev(pg, "/didn.t work|n.a pas marché/.test(document.body.innerText)"))
                 check(tag + ' : aucune erreur dans la page', not errs, str(errs[:2]))
             except Exception as e: check(tag + ' : déroulé', False, str(e)[:300])
