@@ -1326,10 +1326,11 @@ const I18N_EN = /*@EN*/{
   "exp.mem": "This video of {s} s is too long for this device’s memory: it could close the page halfway. Pick a part of up to {smax} s (step 1), or export it on a computer.",
   "exp.mem0": "This video is too long for this device’s memory: it could close the page halfway. Export it on a computer.",
   "exp.fab": "Export",
-  "xs.0": "<b>Getting your takes ready</b> in full quality",
-  "xs.1": "<b>Making the pictures</b>: cuts, effects, lyrics",
-  "xs.2": "<b>Putting the picture and your song together</b>",
-  "xs.3": "<b>Finishing your MP4 file</b>, ready for TikTok and Insta",
+  "xs.0": "<b>Getting your takes ready</b>",
+  "xs.1": "<b>Making the cuts and effects</b>",
+  "xs.2": "<b>Putting everything together</b>",
+  "xs.3": "<b>Finalizing your video (MP4)</b>",
+  "exps.keep": "Keep Stalak open",
   "ws.t": "Stalak is editing your video",
   "ws.song": "<b>Listening to your song</b> and finding its strong beats",
   "ws.sync": "<b>Setting each take on your song</b>, so your lips land right",
@@ -2140,6 +2141,7 @@ const I18N_FR = /*@FR*/{
   "exp.failMem": "Cette vidéo est trop lourde pour la mémoire de cet appareil. Choisis un passage plus court du son, puis réessaie.",
   "exps.stay": "Reste sur Stalak jusqu’à la fin : l’écran reste allumé.",
   "exps.eta": "Encore environ {s} s",
+  "exps.keep": "Garde Stalak ouvert",
   "exps.etaM": "Encore environ {m} min {s}",
   "pack.mem": "Trop lourd pour la mémoire de cet appareil : {n} vidéos de {s} s. Choisis un pack de {nmax} vidéos, ou un passage plus court (jusqu’à {smax} s).",
   "pack.mem1": "Trop lourd pour la mémoire de cet appareil : {n} vidéos de {s} s. Choisis un passage plus court du son (jusqu’à {smax} s).",
@@ -8683,7 +8685,7 @@ function expTakes(){ const n = S.takes.filter(t => !t.broll && t.kind !== 'demo'
    out of memory), the next visit finds it and counts it (« crash »); a page closed by the person counts as « closed ».
    After such a crash the next export is made with the lighter settings (S.lightNext). */
 const EXP_RUN = 'stalak:expRun';
-function expRunMark(){ if (!S.exporting) return; const x = expX(); if (S.expMarked === x.st) return; S.expMarked = x.st; try { localStorage.setItem(EXP_RUN, JSON.stringify(Object.assign(x, { left: !!S.leftDuring }))); } catch(e){} }
+function expRunMark(){ if (!S.exporting) return; const x = expX(); if (S.expMarked === x.st) return; S.expMarked = x.st; try { localStorage.setItem(EXP_RUN, JSON.stringify(Object.assign(x, { left: !!S.leftDuring, lite: !!S.exp720 }))); } catch(e){} }
 function expRunClear(){ S.expMarked = null; try { localStorage.removeItem(EXP_RUN); } catch(e){} }
 addEventListener('pagehide', () => { if (!S.exporting || S.cancel) return; acctEvent('export_fail', { cat: 'closed', x: expX() }); expRunClear(); });
 // an export that failed is made again once by itself: for these reasons (a cancel or a browser that cannot export are not)
@@ -8761,7 +8763,10 @@ function expTick(){
   const el = $('#expEta');
   if (el){ const left = rate > 0 && now - expT > 3000 && sm.target > 0.03 ? (1 - sm.target) / rate : null;
     if (left != null && isFinite(left) && left < 3600){ const r = left > 20 ? Math.ceil(left / 5) * 5 : Math.ceil(left), txt = r >= 60 ? _t('exps.etaM', { m: Math.floor(r / 60), s: String(r % 60).padStart(2, '0') }) : _t('exps.eta', { s: Math.max(1, r) });
-      if (el.textContent !== txt) el.textContent = txt; el.hidden = false; } else el.hidden = true; }
+      const w = phoneNow() ? txt + ' · ' + _t('exps.keep') : txt;   // (7/12, Sprint conversion, screen 9) on a phone: « About 12 s left · Keep Stalak open », one line under the bar
+      if (el.textContent !== w) el.textContent = w; el.hidden = false; }
+    else if (phoneNow()){ const w = _t('exps.keep'); if (el.textContent !== w) el.textContent = w; el.hidden = false; }
+    else el.hidden = true; }
   sm.raf = requestAnimationFrame(expTick);
 }
 function expBuild(){
@@ -8828,7 +8833,7 @@ document.addEventListener('keydown', e => {
   else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); }
 }, true);
 function expOpen(){
-  expBuild(); expShown = -1; expT = performance.now(); EXP_SM.p = 0; EXP_SM.target = 0; EXP_SM.hist = []; $('#expEta').hidden = true;
+  expBuild(); expShown = -1; expT = performance.now(); EXP_SM.p = 0; EXP_SM.target = 0; EXP_SM.hist = []; $('#expEta').hidden = true; if (phoneNow()){ $('#expEta').textContent = _t('exps.keep'); $('#expEta').hidden = false; }
   expBlocks.forEach(b => b.classList.remove('on')); $('#expDoor').classList.remove('on'); $('#expFlag').classList.remove('on');
   $('#expRetry').hidden = true; $('#expMsg').hidden = true; setT('#expMsg', null); const sc = $('#expScreen'); sc.classList.remove('done'); sc.hidden = false; modalOn(true); expUpdate(0); $('#expCancel').disabled = false;
   $('#expTitle').textContent = S.packN > 1 ? _t('exps.many', { n: S.packN }) : _t('exps.one');
@@ -8909,8 +8914,12 @@ async function exportOne(again){
   // lower at its top, the safe way (and no slower)
   const longPhone = PHONE_DEV && S.segEnd - S.segStart > 45;
   const rtWay = wcBadOn() && rtCan();   // Android after a WebCodecs crash: the way of before
-  const safe = !!again || !!S.lightNext || longPhone, light = again === 'memory' || again === 'crash' || S.lightNext === 'crash';
-  const keep = { noTiles: S.noTiles, noGl: S.noGl }; let retry = null, made = false;
+  // (7/12, Sprint conversion, screen 10) « Export in 720p »: the same edit made at two thirds of the size (720×1280 instead of
+  // 1080×1920), the safe way, with a lighter bitrate; its automatic second go stays in 720p
+  const lite = again ? !!S.exp720 : !!S.exp720Next; S.exp720Next = false; S.exp720 = lite;
+  const skipAsk = !!S.skipAsk; S.skipAsk = false;
+  const safe = !!again || !!S.lightNext || longPhone || lite, light = lite || again === 'memory' || again === 'crash' || S.lightNext === 'crash';
+  const keep = { noTiles: S.noTiles, noGl: S.noGl }; let retry = null, made = false, offer = false;
   if (safe){ S.noTiles = true; S.noGl = true; diag('export : réglages plus sûrs' + (again ? ' (nouvel essai après « ' + again + ' »)' : S.lightNext ? ' (après un onglet fermé pendant l’export)' : ' (longue vidéo sur téléphone)')); }
   // (7/11, Clip mode, before n° 1) a video too long for this device's memory even at the lowest bitrate is not started (the
   // browser would close the tab in the middle): said, with the longest passage that fits, as for a pack
@@ -8922,17 +8931,20 @@ async function exportOne(again){
   // (2/12) the badge drop of this export, drawn before the video is made (a free video carries it); its automatic second go keeps it
   // (7/12, Sprint conversion, screen 8) a free export first shows « Export your snippet » (src/sprint.js): the free video, a real
   // button, or Pro. Nothing is exported until the person chooses; « free » goes on exactly as before.
-  if (!again && wmOn() && SPRINT.exportAsk){ let c = null; exportGate = true; try { c = await SPRINT.exportAsk(); } catch(e){} finally { exportGate = false; }
+  if (!again && !skipAsk && wmOn() && SPRINT.exportAsk){ let c = null; exportGate = true; try { c = await SPRINT.exportAsk(); } catch(e){} finally { exportGate = false; }
     if (c !== 'free' || !S.cuts.length || S.exporting) return; S.askedExp = true; }
   if (!again){ exportGate = true; try { await badgeRoll(); } finally { exportGate = false; } if (!S.cuts.length || S.exporting) return; }
-  S.packN = 1; S.wm = wmOn(); S.wmB = wmMark(); beginExport(!!again); const TX = performance.now(); await fontsReady();
+  S.packN = 1; S.wm = wmOn(); S.wmB = wmMark();
+  if (lite){ [W, H] = FORMATS[S.fmt].map(v => Math.round(v * 2 / 3 / 2) * 2); diag('export : en 720p (' + W + '×' + H + ')'); }
+  beginExport(!!again); const TX = performance.now(); await fontsReady();
   if (again){ setT('#expRetry', 'exp.retry'); $('#expRetry').hidden = false; }
   try {
     let vcfg = rtWay ? null : await pickVideoConfig(); const acfg = vcfg && await pickAudioConfig(S.song.buffer.sampleRate);
     if (S.expX){ S.expX.st = null; S.expX.path = vcfg && acfg ? (acfg.rec ? 'wr' : 'wc') : window.MediaRecorder && view.captureStream ? 'rt' : 'none'; }
     if (rtWay) diag('export : Android, la méthode d’avant (WebCodecs a planté sur cet appareil)');
     // (a long video on a phone keeps its encoder: only the drawing is made the safe way)
-    if (vcfg && (again || S.lightNextWas)){ vcfg = plainCfg(vcfg); if (light) vcfg.bitrate = Math.max(3e6, Math.round(vcfg.bitrate * 0.6 / 1e5) * 1e5); }
+    if (vcfg && lite) vcfg = Object.assign({}, vcfg, { bitrate: Math.min(vcfg.bitrate, 5e6) });
+    if (vcfg && (again || S.lightNextWas)){ vcfg = plainCfg(vcfg); if (light && !lite) vcfg.bitrate = Math.max(3e6, Math.round(vcfg.bitrate * 0.6 / 1e5) * 1e5); }
     if (vcfg){ const mp = memPlan(1, vcfg.bitrate);
       if (mp.bitrate < vcfg.bitrate){ vcfg = Object.assign({}, vcfg, { bitrate: mp.bitrate }); diag('mémoire : ' + Math.round(memNeed(1, 10e6)) + ' Mo à 10 Mbit/s pour ' + mp.budget + ' Mo sur cet appareil, débit ' + (mp.bitrate / 1e6).toFixed(1) + ' Mbit/s'); } }
     let ext = 'mp4', blob = null;
@@ -8954,7 +8966,7 @@ async function exportOne(again){
     lastName = 'stalak-' + (isClip() ? 'clip-' : '') + 'v' + S.version + '-' + S.fmt + '.' + ext;
     const rv = $('#resultVideo'); rv.src = URL.createObjectURL(lastBlob); rv.hidden = false;
     $('#result').hidden = false; postShow(); setT('#saveNote', ext === 'mp4' ? (isClip() ? 'save.mp4clip' : 'save.mp4reel') : 'save.webm');
-    say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel', x: expOkX() }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again });
+    say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel', x: expOkX() }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again }); if (lite) acctEvent('export_light_ok', VISIT_ID ? { vid: VISIT_ID } : undefined);
     wmUI();
     // (the example's videos do not count: the offer is for the first video of the person's own)
     if (!S.lastDemo){ try { localStorage.setItem('stalak:snips', '1'); } catch(e){} S.okCount = (S.okCount || 0) + 1; if (S.okCount === 1) S.okFirst = lastBlob; } proOfferUi();
@@ -8965,10 +8977,16 @@ async function exportOne(again){
     // (made again only an export that really began: S.expX is set by beginExport and cleared by endExport)
     if (ANDROID_DEV && S.expX && S.expX.path === 'wc' && ['decoder', 'encoder', 'memory', 'other'].includes(cat) && rtCan()){ wcBadSet(true); diag('export : WebCodecs a échoué sur Android, la méthode d’avant pour la suite'); }
     if (!again && S.expX && expRetryable(cat, e)){ retry = cat; acctEvent('export_retry', { cat, x: expX() }); diag('export : nouvel essai automatique (' + cat + ')'); }
-    else { acctEvent('export_fail', { cat, x: expX() }); expFailSay(e, 'exp.cancelled', 'exp.fail'); }
+    else { acctEvent('export_fail', { cat, x: expX() });
+      // (screen 10) the memory ran out twice on a phone, at full size: « Your iPhone ran out of memory », with the 720p way out
+      offer = !lite && cat === 'memory' && !S.leftDuring && !!SPRINT.light && (PHONE_DEV || phoneNow());
+      if (!offer) expFailSay(e, 'exp.cancelled', 'exp.fail'); }
   }
   S.noTiles = keep.noTiles; S.noGl = keep.noGl;
+  if (lite){ [W, H] = FORMATS[S.fmt]; }
   endExport(made);
+  if (lite) setRes(PREV);
+  if (offer) setTimeout(() => { try { SPRINT.light({ why: 'fail' }); } catch(e){} }, 300);
   // the second go is only planned: this export ends now, properly (it never waits for the person to come back)
   if (retry){
     if (document.visibilityState === 'hidden'){ const at = expNearAt(); sayNear(at, 'exp.retryBack'); expResumeOnShow(retry, at); }   // (the same signal as S.leftDuring)
@@ -9571,6 +9589,7 @@ function excludeCut(){
 /* ---------- steps ---------- */
 /* (3/12, owner) at least 2 takes to go on (Stalak cuts between them), no maximum; 3 are a tip, not a limit (mobile3 says it) */
 const MIN_TAKES = 2;
+const phoneNow = () => { try { return matchMedia(PHONE_MQ).matches; } catch(e){ return false; } };
 const sprintSync = () => !!(window.StalakSprint && window.StalakSprint.sync && guideOn());
 function canGo(n){ if (n <= 1) return true; if (!S.song) return false; if (n === 2) return true; return readyTakes().length >= MIN_TAKES; }
 function updateNav(){
@@ -10374,7 +10393,7 @@ setRes(PREV); renderTakes(); drawEmpty(); updateNav(); go(1);
    (LP, « Reprendre ton snippet ? »); the banner says what happened and takes back to it in one tap. Shown once the kept edit is
    found (or already back on screen), gone after a tap, ✕, or a new export. The export itself is not touched (Chef: a week of
    figures first). */
-let crashWas = false;
+let crashWas = false, crashRun = null;
 function crashBarUi(){
   let b = $('#crashBar');
   const can = crashWas && !S.exporting && ((LP.offered && !LP.applying) || (S.song && S.takes.length > 0));
@@ -10397,7 +10416,7 @@ function crashBarUi(){
 { let run = null; try { run = JSON.parse(localStorage.getItem(EXP_RUN) || 'null'); localStorage.removeItem(EXP_RUN); if (localStorage.getItem('stalak:expLight')) S.lightNext = 'crash'; } catch(e){}
   // (sent once the whole app has started: acctEvent reads names set further down)
   if (run && typeof run === 'object' && ANDROID_DEV && !run.left){ if (run.path === 'wc' || run.path === 'wr') wcBadSet(true); else if (run.path === 'rt') wcBadSet(false); }
-  if (run && typeof run === 'object'){ crashWas = true; const { left, ...x } = run; setTimeout(() => acctEvent('export_fail', { cat: 'crash', x }), 0); S.lightNext = 'crash'; try { localStorage.setItem('stalak:expLight', '1'); } catch(e){}
+  if (run && typeof run === 'object'){ crashWas = true; crashRun = { lite: !!run.lite, pack: run.kind === 'pack' }; const { left, lite, ...x } = run; setTimeout(() => acctEvent('export_fail', { cat: 'crash', x }), 0); S.lightNext = 'crash'; try { localStorage.setItem('stalak:expLight', '1'); } catch(e){}
     diag('export précédent jamais fini (onglet fermé par le navigateur' + (left ? ', après avoir quitté Stalak' : '') + ') : le prochain sera plus léger'); setTimeout(() => say('exp.crashed'), 800); setTimeout(crashBarUi, 900); } }
 { let t = null; try { t = sessionStorage.getItem('stalak:trySong'); sessionStorage.removeItem('stalak:trySong'); } catch(e){}
   if (t){ const d = [$('#songDrop'), $('#mhNew'), $('#heroSong')].find(e => e && e.getClientRects().length) || $('#songDrop'); /* (refonte mobile) on a phone the import square is not on the home screen: its main button is put forward */ d.classList.add('try'); try { d.scrollIntoView({ block: 'center' }); (d.id === 'songDrop' ? $('#songFile') : d).focus({ preventScroll: true }); } catch(e){} say('dv.tryNow'); setTimeout(() => d.classList.remove('try'), 6000); } }
@@ -13282,6 +13301,20 @@ const SPRINT = window.StalakSprint = { exportAsk: null, recap: null, sync: null,
   takes: () => S.takes.filter(t => !t.broll).map((t, i) => ({ n: i + 1, pend: t.status === 'pending', p: t.status === 'pending' ? Math.min(0.97, t.sp || 0) : 1 })),
   step: () => S.step, cuts: () => S.cuts.length, edit: () => { if (S.step !== 4) go(4); return S.step === 4; },
   play: () => { try { if (S.step === 4 && !S.playing && !S.exporting && S.cuts.length) $('#playBtn').click(); } catch(e){} }, nav: () => updateNav(), quiet: () => status(''),
+  // (lot 3, screen 10) after an export stopped by the memory: is there something to offer (the tab was closed by the browser and
+  // the project is in the phone, or still open), and the two ways on: the takes come back if needed, then the export, 720p or not
+  light: null, dev: () => (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ipad' : /iPhone|iPod/.test(navigator.userAgent) ? 'iphone' : PHONE_DEV || phoneNow() ? 'phone' : 'computer'),
+  crashed: () => (!crashWas || !crashRun || crashRun.lite || crashRun.pack || !(PHONE_DEV || phoneNow()) ? 'no' : S.exporting || askDone ? 'wait' : (LP.offered && !LP.applying) || (S.song && S.takes.length > 0) ? 'yes' : 'wait'),
+  crashSeen: () => { crashWas = false; crashBarUi(); status(''); },
+  lightGo: async lite => {
+    if (S.exporting || askDone) return false;
+    crashWas = false; crashBarUi();
+    if (LP.offered) await lpResume();
+    for (let i = 0; i < 60 && !(S.song && canGo(4)); i++) await sleep(250);
+    if (!S.song || !canGo(4)) return false;
+    if (S.step !== 4) go(4);
+    if (!S.cuts.length) return false;
+    S.exp720Next = !!lite; S.skipAsk = true; setTimeout(() => exportOne(), 0); return true; },
   ev: n => acctEvent(n, VISIT_ID ? { vid: VISIT_ID } : undefined),
   plans: () => lockOpen('nowm'), busy: () => !!S.exporting, clip: () => isClip() };
 if (ACCT && window.STALAK_SC){ const e = document.createElement('script'); e.src = window.STALAK_SC; e.async = false; document.head.appendChild(e); }

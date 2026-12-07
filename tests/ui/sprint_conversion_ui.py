@@ -1,4 +1,4 @@
-"""Test of the « Sprint conversion » (lots 1 and 2) (7/12/2026, docs/handoff/chef-sprint-conversion.md; src/sprint.js, src/mobile4.js, src/app.js).
+"""Test of the « Sprint conversion » (lots 1 to 3) (7/12/2026, docs/handoff/chef-sprint-conversion.md; src/sprint.js, src/mobile4.js, src/app.js).
 Lot 1: screen 8 « Export your snippet » (before every free export: a real free button, or Pro), screen 13 « How your free week
 works » (before Paddle, the date and the amount of the offer chosen), screen 12 (the paywall: the small recap under the offers,
 « Keep the free version »). Phone (390 px) and computer (1280 px), EN and FR: the words, the figures, nothing cut, no sideways
@@ -282,6 +282,73 @@ def run_lot2_computer(b, PW, base):
     ctx.close()
 
 
+# ---------------------------------------------------------------------------------------------------------------------------
+# Lot 3 (screens 9 and 10): the export screen of a phone (one line under the bar « About 12 s left · Keep Stalak open », 4 short
+# steps), and « Your iPhone ran out of memory » after the memory stopped an export (in the page, twice; or the tab closed by the
+# browser, found at the next visit): the takes are still there, « Export in 720p » makes a real 720×1280 MP4 of the same edit with
+# its watermark, « Try again in full quality » a 1080×1920 one.
+L3 = {'en': {'keep': 'Keep Stalak open', 'xs': ['Getting your takes ready', 'Making the cuts and effects', 'Putting everything together', 'Finalizing your video (MP4)'],
+             'liT': 'Your iPhone ran out of memory', 'rows': ['Your takes are safe', 'Same cuts, same lip sync', 'Lighter file: 720p instead of 1080p'], 'go': 'Export in 720p', 'full': 'Try again in full quality'},
+      'fr': {'keep': 'Garde Stalak ouvert', 'xs': ['Je prépare tes prises', 'Je fais les coupes et les effets', 'J’assemble le tout', 'Je finalise ta vidéo (MP4)'],
+             'liT': 'Ton iPhone a manqué de mémoire', 'rows': ['Tes prises sont à l’abri', 'Mêmes coupes, même synchro des lèvres', 'Fichier plus léger : 720p au lieu de 1080p'], 'go': 'Exporter en 720p', 'full': 'Réessayer en pleine qualité'}}
+MP4 = "async () => { const b = __ev('lastBlob'); if (!b) return null; const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(b); await new Promise((r, j) => { v.onloadedmetadata = r; v.onerror = j; }); return [v.videoWidth, v.videoHeight, Math.round(v.duration * 10) / 10, b.size, b.type]; }"
+
+
+def run_lot3(b, PW, base, lang):
+    t = L3[lang]; tag = 'lot 3 · iPhone 12 ' + lang
+    ctx, pg, errs, sent = open_page(b, PW, base, lang, 'iPhone 12', guide=True)
+    takes = [os.path.join(PUBLIC, 'demo', 'example', 'take%d.mp4' % i) for i in (1, 2)]
+    pg.set_input_files('#songFile', SONG); pg.wait_for_function('() => __ev("!!S.song")', timeout=60000); pg.wait_for_timeout(1500)
+    ev(pg, 'go(2)'); pg.wait_for_timeout(1000)
+    pg.set_input_files('#takeFiles', takes); pg.wait_for_function("() => __ev('readyTakes().length === 2')", timeout=90000); pg.wait_for_timeout(600)
+    pg.locator('#next2').click(force=True); pg.wait_for_function("() => __ev('S.step === 4 && S.cuts.length > 0')", timeout=60000); pg.wait_for_timeout(700); ev(pg, 'stop(true)')
+    seg = ev(pg, 'Math.round((S.segEnd - S.segStart) * 10) / 10')
+    # ---- screen 10, in the page: the engine runs out of memory, twice (its own second go too)
+    ev(pg, "(window.__rv = renderVideos, renderVideos = async () => { throw new Error('out of memory'); }, 0)")
+    pg.evaluate('() => { __ev("exportOne()"); }'); pg.wait_for_timeout(1300); pg.locator('.sc-gofree').click()
+    pg.wait_for_selector('.sc-li', timeout=30000); pg.wait_for_timeout(1200)
+    shot(pg, 'ecran10-iPhone12-' + lang)
+    check(tag + ' · 10 : après 2 échecs de mémoire, « %s » (pas de message rouge)' % t['liT'], txt(pg, '.sc-li .sc-h') == t['liT'] and ev(pg, '!S.exporting') and pg.evaluate("() => !document.querySelector('#expNear .nearmsg, #expNear [role=alert]')"), txt(pg, '.sc-li .sc-h'))
+    check(tag + ' · 10 : les 3 lignes cochées (%s)' % ' / '.join(t['rows']), texts(pg, '.sc-li .sc-rows li') == t['rows'], texts(pg, '.sc-li .sc-rows li'))
+    check(tag + ' · 10 : « %s » (jaune, le seul bouton principal) et « %s »' % (t['go'], t['full']), txt(pg, '.sc-ligo') == t['go'] and txt(pg, '.sc-lifull') == t['full'] and pg.locator('.sc-li .sc-btn.sc-y').count() == 1)
+    check(tag + ' · 10 : les prises restent chargées, le montage aussi', ev(pg, 'S.takes.filter(t => !t.broll).length === 2 && S.cuts.length > 0 && S.step === 4'))
+    check(tag + ' · 10 : la vraie mascotte, rien de coupé, pas de défilement sur le côté', pg.evaluate("() => { const m = document.querySelector('.sc-li .sc-m'); return m.getAttribute('src') === '/img/mascot-pouce.webp' && m.naturalWidth > 0; }")
+          and pg.evaluate(WHOLE, '.sc-li .sc-card, .sc-li .sc-btn, .sc-li .sc-h, .sc-li .sc-rows li') == [] and pg.evaluate(NOSIDE), pg.evaluate(WHOLE, '.sc-li .sc-card, .sc-li .sc-btn, .sc-li .sc-h, .sc-li .sc-rows li'))
+    check(tag + ' · 10 : les blocs ne se touchent pas, tout tient dans l’écran', pg.evaluate(APART, '.sc-li .sc-in > .sc-card, .sc-li .sc-in > .sc-btn') == [] and pg.evaluate(FITS))
+    check(tag + ' · 10 : compteurs export_retry, export_fail puis export_light_offer', all(n in sent for n in ('export_retry', 'export_fail', 'export_light_offer')) and sent.count('export_light_offer') == 1, [x for x in sent if x.startswith('export')])
+    pg.locator('.sc-li .sc-bk').click(); pg.wait_for_timeout(500)
+    check(tag + ' · 10 : la flèche retour : rien n’est exporté, le montage est là', pg.locator('.sc').count() == 0 and ev(pg, '!S.exporting && !lastBlob && S.cuts.length > 0'))
+    ev(pg, "(S.skipAsk = true, exportOne(), 0)"); pg.wait_for_selector('.sc-li', timeout=30000); pg.wait_for_timeout(900)
+    ev(pg, "(renderVideos = __rv, 0)")
+    pg.locator('.sc-ligo').click(); pg.wait_for_timeout(1800)
+    # ---- screen 9, during the 720p export
+    shot(pg, 'ecran9-iPhone12-' + lang)
+    eta = norm(pg.locator('#expEta').text_content())
+    check(tag + ' · 9 : sous la barre, une seule ligne qui finit par « %s »' % t['keep'], pg.evaluate(VISIBLE, '#expEta') and eta.endswith(t['keep']) and not pg.evaluate(VISIBLE, '#expScreen .expstay'), eta)
+    check(tag + ' · 9 : les 4 étapes (%s)' % ' / '.join(t['xs']), texts(pg, '#xSteps li span') == t['xs'] and pg.locator('#xSteps li[data-st="done"], #xSteps li[data-st="now"]').count() >= 1, texts(pg, '#xSteps li span'))
+    check(tag + ' · 9 : l’igloo, pas de défilement sur le côté, pas d’écran « Export your snippet » redemandé', pg.evaluate(VISIBLE, '#expSvg') and pg.locator('.sc-exp').count() == 0 and pg.evaluate('() => document.documentElement.scrollWidth <= document.documentElement.clientWidth'))
+    pg.wait_for_function('() => __ev("!!lastBlob && !S.exporting")', timeout=180000); pg.wait_for_timeout(1500)
+    m = pg.evaluate(MP4)
+    check(tag + ' · 10 : « %s » fabrique un vrai MP4 en 720 × 1280, de la même durée (%s s), avec le filigrane' % (t['go'], seg),
+          m and m[0] == 720 and m[1] == 1280 and abs(m[2] - seg) < 0.4 and m[4] == 'video/mp4' and ev(pg, 'S.lastWm === true'), m)
+    check(tag + ' · 10 : compteur export_light_ok ; l’aperçu revient à sa taille (1080 × 1920)', sent.count('export_light_ok') == 1 and ev(pg, 'W === 1080 && H === 1920 && view.width === 540'), [sent.count('export_light_ok'), ev(pg, '[W, H, view.width]')])
+    # ---- the tab closed by the browser in the middle of an export: found at the next visit
+    pg.wait_for_function('() => __ev("LP.saved != null && !LP.running && LP.pending == null")', timeout=30000); pg.wait_for_timeout(400)
+    pg.evaluate("() => localStorage.setItem('stalak:expRun', JSON.stringify({ st: 'frames', fmt: '916', kind: 'one', path: 'wc', dur: 'd15', took: 't10', mem: 'unk', res: 'r1080', takes: 'k2', left: false, lite: false }))")
+    n0 = sent.count('export_light_offer')
+    pg.reload(wait_until='load')
+    pg.wait_for_function('() => typeof window.__ev === "function" && window.StalakSprint && !!window.StalakSprint.light', timeout=60000, polling=200)
+    pg.wait_for_selector('.sc-li', timeout=20000); pg.wait_for_timeout(1000)
+    shot(pg, 'ecran10-retour-iPhone12-' + lang)
+    check(tag + ' · 10 : onglet fermé pendant l’export : à la visite suivante, « %s »' % t['liT'], txt(pg, '.sc-li .sc-h') == t['liT'] and sent.count('export_light_offer') == n0 + 1 and 'export_fail' in sent)
+    pg.locator('.sc-lifull').click()
+    pg.wait_for_function('() => __ev("!!lastBlob && !S.exporting && S.takes.length >= 2") && !document.querySelector(".sc-li")', timeout=240000); pg.wait_for_timeout(1200)
+    m = pg.evaluate(MP4)
+    check(tag + ' · 10 : « %s » : les prises reviennent toutes seules, la vidéo est faite en 1080 × 1920' % t['full'], m and m[0] == 1080 and m[1] == 1920 and abs(m[2] - seg) < 0.4 and sent.count('export_light_ok') == 1 and ev(pg, 'S.takes.filter(t => !t.broll).length === 2'), m)
+    check(tag + ' : aucune erreur', not errs, errs)
+    ctx.close()
+
+
 def main():
     site = os.path.join(tempfile.mkdtemp(prefix='stalak-sc-'), 'site'); shutil.copytree(PUBLIC, site)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -299,6 +366,9 @@ def main():
                 try: run_lot2(b, PW, base, lang, dev)
                 except Exception as e: check('lot 2 · %s %s : déroulé complet' % (dev, lang), False, str(e)[:300])
         run_lot2_computer(b, PW, base)
+        for lang in ('en', 'fr'):
+            try: run_lot3(b, PW, base, lang)
+            except Exception as e: check('lot 3 · iPhone 12 %s : déroulé complet' % lang, False, str(e)[:300])
         b.close()
     srv.shutdown()
     print('%d/%d' % (sum(results), len(results)))

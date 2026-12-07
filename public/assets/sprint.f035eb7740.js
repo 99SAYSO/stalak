@@ -11,6 +11,10 @@
    Lot 2:
    - screen 6, « Syncing your takes to the beat »: after « Make my snippet » when the takes are still being synced: the real
      stage of each take, nothing to do, and the preview opens (and plays) by itself once they are all ready.
+   Lot 3:
+   - screen 10, « Your iPhone ran out of memory »: after an export that the memory stopped on a phone (twice in the page, or
+     the tab closed by the browser and found at the next visit): the takes are safe, « Export in 720p » or « Try again in
+     full quality ».
    Under test (navigator.webdriver) it stays off unless the test asks (window.__stalakSCon), so the older tests keep the
    journey they know. */
 (function(){
@@ -34,7 +38,9 @@ en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most:
   rcT: 'How your free week works', rcTn: 'How your {n} free days work', rc1: 'Today: {z}', rc2: 'Before {d}: a reminder email',
   rc3Y: '{d}: {a} for 1 year', rc3M: '{d}: {a} for 1 month', rc4: 'Card needed, not charged today', rc5: 'Cancel in 2 taps',
   rcGo: 'Continue to payment', rcBack: 'Back to my video',
-  syT: 'Syncing your takes to the beat', syB: 'Nothing to do. Your preview opens by itself in a few seconds.', syTk: 'Take {n}', syOk: 'Ready', syCut: 'Making the cuts' },
+  syT: 'Syncing your takes to the beat', syB: 'Nothing to do. Your preview opens by itself in a few seconds.', syTk: 'Take {n}', syOk: 'Ready', syCut: 'Making the cuts',
+  liT: 'Your {d} ran out of memory', d_iphone: 'iPhone', d_ipad: 'iPad', d_phone: 'phone', d_computer: 'computer',
+  li1: 'Your takes are safe', li2: 'Same cuts, same lip sync', li3: 'Lighter file: 720p instead of 1080p', liGo: 'Export in 720p', liFull: 'Try again in full quality', liWait: 'Getting your takes back…' },
 fr: { back: 'Retour', expT: 'Exporte ton snippet', free: 'Gratuit', pro: 'Pro', most: 'Le plus choisi', perM: '{m}/mois',
   unl: 'Exports illimités', wm: 'Avec le filigrane Stalak', nowm: 'Sans filigrane', goFree: 'Exporter gratuitement',
   week: 'Commencer ma semaine gratuite', tryN: 'Essayer {n} jours gratuits', getPro: 'Prendre Pro',
@@ -44,7 +50,9 @@ fr: { back: 'Retour', expT: 'Exporte ton snippet', free: 'Gratuit', pro: 'Pro', 
   rcT: 'Comment marche ta semaine gratuite', rcTn: 'Comment marchent tes {n} jours gratuits', rc1: 'Aujourd’hui : {z}', rc2: 'Avant le {d} : un e\u2011mail de rappel',
   rc3Y: 'Le {d} : {a} pour 1\u00a0an', rc3M: 'Le {d} : {a} pour 1\u00a0mois', rc4: 'Carte demandée, rien n’est débité aujourd’hui', rc5: 'Annulable en 2 gestes',
   rcGo: 'Continuer vers le paiement', rcBack: 'Retour à ma vidéo',
-  syT: 'On cale tes prises sur le rythme', syB: 'Rien à faire. Ton aperçu s’ouvre tout seul dans quelques secondes.', syTk: 'Prise {n}', syOk: 'Prête', syCut: 'On fait les coupes' }
+  syT: 'On cale tes prises sur le rythme', syB: 'Rien à faire. Ton aperçu s’ouvre tout seul dans quelques secondes.', syTk: 'Prise {n}', syOk: 'Prête', syCut: 'On fait les coupes',
+  liT: 'Ton {d} a manqué de mémoire', d_iphone: 'iPhone', d_ipad: 'iPad', d_phone: 'téléphone', d_computer: 'ordinateur',
+  li1: 'Tes prises sont à l’abri', li2: 'Mêmes coupes, même synchro des lèvres', li3: 'Fichier plus léger : 720p au lieu de 1080p', liGo: 'Exporter en 720p', liFull: 'Réessayer en pleine qualité', liWait: 'On récupère tes prises…' }
 };
 function t(k, v){ var s = (TX[M.lang()] || TX.en)[k] || TX.en[k] || k; if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
 function loc(){ return M.lang() === 'fr' ? 'fr-FR' : 'en-US'; }
@@ -123,6 +131,11 @@ var CSS = ''
 + '.sc-pb{display:block;height:12px;margin-top:8px;border:2.5px solid ' + INK + ';border-radius:99px;background:#e3ecf7;overflow:hidden}'
 + '.sc-pb i{display:block;height:100%;width:100%;background:#1f6fd6;transform-origin:0 50%;transform:scaleX(0);transition:transform .35s cubic-bezier(.165,.84,.44,1),background-color .2s ease}.sc-tks li.ok .sc-pb i{background:#2fbf5b}'
 + '.sc-sy.out{opacity:0;transition:opacity .22s ease-out}'
+/* screen 10: three ticked lines in a card, the yellow way out, the white one under it */
++ '.sc-li .sc-hd{min-height:96px;margin-top:14px;padding-right:96px}.sc-li .sc-m{width:98px;height:98px;right:-6px;bottom:-10px}'
++ '.sc-li .sc-card{margin-top:6px;padding:6px 16px}.sc-li .sc-rows svg{fill:#2fbf5b;stroke:#fff;stroke-width:2.6}.sc-li .sc-rows svg circle{stroke:' + INK + ';stroke-width:1.6}'
++ '.sc-li .sc-btn{min-height:56px;margin-top:8px}.sc-li .sc-btn.sc-y{min-height:60px;margin-top:6px}.sc-li .sc-btn + .sc-btn{margin-top:14px}'
++ '.sc-li .sc-btn:disabled{opacity:1;background:#d6ecff;color:#5b6884;border-color:#5b6884;box-shadow:0 4px 0 #5b6884;cursor:default}'
 + '@media (min-width:900px) and (hover:hover),(min-width:900px) and (pointer:fine),(min-width:900px) and (pointer:none),(min-width:900px) and (min-height:500.02px){.sc-in{justify-content:center;padding-top:28px}.sc-top{margin-bottom:6px}}'
 + '@media (max-height:600px){.sc-rows li{min-height:44px}}'
 + '@media (prefers-reduced-motion: reduce){.sc::before,.sc::after{animation:none}.sc-tks li:not(.ok) .sc-st svg{animation:none}.sc-pb i,.sc-sy.out{transition:none}}';
@@ -252,5 +265,32 @@ H.sync = function(){
   $('.sc-bk', box).onclick = function(){ syEnd(false); };
   syRows(); sy.close = show(s); sy.iv = setInterval(syTick, 200);
 };
+/* ---- screen 10: « Your iPhone ran out of memory » (lot 3) -----------------------------------------------------------------
+   Shown when the memory stopped an export on a phone: in the page (the app calls light() once its own second go failed too) or
+   at the next visit when the browser had closed the tab (crashed(): the app found the export left unfinished and the project
+   kept in the phone). « Export in 720p »: the takes come back if they were gone, then the same edit is made at 720p;
+   « Try again in full quality »: the same, at full size with the safer settings. The back arrow: nothing is exported, the
+   edit (or the offer to pick it up again on the home screen) stays. export_light_offer: the screen was shown. ---- */
+var li = null;
+H.light = function(o){
+  if (li || H.busy()) return;
+  var s = screen('sc-li', 'scLiT'), box = $('.sc-in', s);
+  function row(k){ return '<li><span class="sc-ic">' + I.ok + '</span><span>' + esc(t(k)) + '</span></li>'; }
+  box.innerHTML = top(3)
+    + '<div class="sc-hd"><h2 class="sc-h" id="scLiT">' + esc(t('liT', { d: t('d_' + H.dev()) })) + '</h2><img class="sc-m" src="/img/mascot-pouce.webp" alt="" width="98" height="98"></div>'
+    + '<section class="sc-card"><ul class="sc-rows">' + row('li1') + row('li2') + row('li3') + '</ul></section>'
+    + '<button type="button" class="sc-btn sc-y sc-ligo">' + esc(t('liGo')) + '</button>'
+    + '<button type="button" class="sc-btn sc-lifull">' + esc(t('liFull')) + '</button>';
+  var close = show(s); li = s; H.ev('export_light_offer'); if (o && o.why === 'crash') H.crashSeen();
+  function end(){ if (li !== s) return; li = null; close(); }
+  function pick(lite){ var a = $('.sc-ligo', box), b = $('.sc-lifull', box); if (a.disabled) return; a.disabled = b.disabled = true; (lite ? a : b).textContent = t('liWait');
+    H.lightGo(lite).then(end, end); }
+  $('.sc-ligo', box).onclick = function(){ pick(true); };
+  $('.sc-lifull', box).onclick = function(){ pick(false); };
+  $('.sc-bk', box).onclick = end;
+};
+// the tab was closed during the last export: asked a few times, the project kept in the phone is read a moment after the page
+(function(){ var n = 0, iv = setInterval(function(){ var c = 'no'; try { c = H.crashed(); } catch(e){}
+  if (c === 'yes' && !$('.sc')){ clearInterval(iv); H.light({ why: 'crash' }); } else if (c === 'no' || ++n > 40) clearInterval(iv); }, 300); })();
 try { H.nav(); } catch(e){}
 })();
