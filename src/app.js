@@ -1163,7 +1163,7 @@ const I18N_EN = /*@EN*/{
   "hero.s": "Film a few takes of your song. Stalak cuts them on the beat, lips in sync: your snippet is ready to post tonight.",
   "hero.v": "Example: a video Stalak edited from three takes",
   "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.goT": "Try Creator Plus free for {n} days", "gd.pp.legal": "Then {m}/month from {d} unless you cancel. Cancel anytime.", "gd.pp.billM": "Billed monthly · cancel anytime", "gd.pp.billT": "{n} days free, then {m}/month · cancel anytime before", "gd.pp.pro": "Just remove the logo — Pro",
-  "hero.make": "Make my video", "gd.home": "Tap here, pick your song", "gd.homeS": "Tap here to make your video", "gd.x": "Close the guide", "gd.again": "See the guide again", "gd.newP": "Your song + 2 takes → a TikTok",
+  "hero.make": "Make my video", "gd.home": "Tap here, pick your song", "gd.homeS": "Tap here to make your first snippet!", "gd.x": "Close the guide", "gd.again": "See the guide again", "gd.newP": "Your song + 2 takes → a TikTok",
   "hb.bub": "Tap here to make your first snippet!", "hb.tag": "From 3 takes",
   "hero.clip": "<b>Music video mode</b>: your whole song in 16:9, for subscribers",
   "hero.song": "Choose my song",
@@ -1393,6 +1393,7 @@ const I18N_EN = /*@EN*/{
   "tr.menu_p": "Pro trial: {n} days left",
   "tab.aria": "Navigation", "tab.home": "Home", "tab.gallery": "Edits", "tab.stats": "Stats", "tab.account": "Account",
   "mh.hi": "Hey {name}", "mh.sub": "Ready for your next snippet?", "mh.pill": "Stalak Pro",
+  "lob.h": "Your song. Your takes. Your music video.", "lob.free": "Free forever · No signup needed", "sc.use": "Use this part",
   "lob.go": "Make my snippet", "lob.made": "Made with Stalak", "lob.yours": "Your snippet", "lob.take": "Take {n}", "lob.aria": "Example: two takes and the video Stalak made from them",
   "hb2.sub": "Ready for today’s video?", "hb2.newP": "Pick a song, film 2 takes, Stalak cuts it on the beat",
   "hb2.res": "Pick up where you left off", "hb2.all": "All", "hb2.go": "Continue", "hb2.here": "On this phone · {when}", "hb2.takes": "{n} takes · {when}", "hb2.take1": "1 take · {when}",
@@ -2150,7 +2151,7 @@ const I18N_FR = /*@FR*/{
   "exp.fab": "Exporter",
   "ws.n": " · {a} sur {b}",
   "gd.pp.t": "10 montages différents de ce son pour la semaine", "gd.pp.s": "Les mêmes prises, 10 nouvelles coupes à poster. Et plus de logo Stalak sur tes vidéos.", "gd.pp.go": "Passer à Creator Plus", "gd.pp.goT": "Essayer {n} jours gratuits", "gd.pp.legal": "Puis {m}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.", "gd.pp.billM": "Facturé chaque mois · annulable à tout moment", "gd.pp.billT": "{n} jours gratuits, puis {m}/mois · annulable avant la fin", "gd.pp.pro": "Juste enlever le logo — Pro",
-  "hero.make": "Créer ma vidéo", "gd.home": "Touche ici, choisis ton son", "gd.homeS": "Touche ici pour faire ta vidéo", "gd.x": "Fermer le guide", "gd.again": "Revoir le guide", "gd.newP": "Ton son + 2 prises → un TikTok",
+  "hero.make": "Créer ma vidéo", "gd.home": "Touche ici, choisis ton son", "gd.homeS": "Touche ici pour créer ton premier snippet\u00a0!", "gd.x": "Fermer le guide", "gd.again": "Revoir le guide", "gd.newP": "Ton son + 2 prises → un TikTok",
   "hb.bub": "Appuie ici pour créer ton premier snippet !", "hb.tag": "Fait avec 3 prises",
   "hero.note": "{n}/5",
   "hero.vids": "{n} vidéos montées",
@@ -2200,6 +2201,7 @@ const I18N_FR = /*@FR*/{
   "tr.menu": "Essai Pro : encore {n} jour",
   "tr.menu_p": "Essai Pro : encore {n} jours",
   "mh.hi": "Salut {name}", "mh.pill": "Stalak Pro",
+  "lob.h": "Ton son. Tes prises. Ton clip.", "lob.free": "Gratuit pour toujours · Sans inscription", "sc.use": "Utiliser ce passage",
   "lob.go": "Créer mon snippet", "lob.made": "Fait avec Stalak", "lob.yours": "Ton snippet", "lob.take": "Prise {n}", "lob.aria": "Exemple : deux prises et la vidéo que Stalak en a faite",
   "hb2.sub": "Prêt pour la vidéo du jour ?", "hb2.newP": "Choisis un son, filme 2 prises, Stalak coupe sur le rythme",
   "hb2.res": "Reprends où tu t’es arrêté", "hb2.all": "Tout", "hb2.go": "Continuer", "hb2.here": "Sur ce téléphone · {when}", "hb2.takes": "{n} prises · {when}", "hb2.take1": "1 prise · {when}",
@@ -3465,7 +3467,7 @@ function segAuto(){
 function segAutoRef(){
   if (!segGuided() || S.segUser || S.exporting || !S.segPick){ segTell(); return; }
   const c = segChorus();
-  if (c){ segPut(c.t0, Math.min(c.t1, c.t0 + 30)); S.segPick = 'ref'; try { renderWave(); rebuild(false); } catch(e){} }
+  if (c){ if (sprintSync()) segPut(c.t0, Math.min(S.song.duration, c.t0 + 15)); else segPut(c.t0, Math.min(c.t1, c.t0 + 30)); S.segPick = 'ref'; try { renderWave(); rebuild(false); } catch(e){} }   // (7/12, Sprint conversion, screen 3) on a phone: 15 s chosen from the start, at the chorus when there is one
   segTell();
 }
 function segTell(){ try { document.dispatchEvent(new CustomEvent('stalak:seg')); } catch(e){} }
@@ -9590,6 +9592,10 @@ function excludeCut(){
 /* (3/12, owner) at least 2 takes to go on (Stalak cuts between them), no maximum; 3 are a tip, not a limit (mobile3 says it) */
 const MIN_TAKES = 2;
 const phoneNow = () => { try { return matchMedia(PHONE_MQ).matches; } catch(e){ return false; } };
+/* (7/12, Sprint conversion, screen 1) one home screen for everyone on a phone, signed in or not: the lobby (a snippet and two takes
+   playing, the big yellow button), with its headline and, signed out, « Free forever · No signup needed ». On once src/sprint.js
+   is there (stalak.app), like the other screens of the sprint. */
+const lobAll = () => { try { return !!(window.StalakSprint && window.StalakSprint.home) && matchMedia(PHONE_MQ).matches && !!window.StalakAccount; } catch(e){ return false; } };
 const sprintSync = () => !!(window.StalakSprint && window.StalakSprint.sync && guideOn());
 function canGo(n){ if (n <= 1) return true; if (!S.song) return false; if (n === 2) return true; return readyTakes().length >= MIN_TAKES; }
 function updateNav(){
@@ -9598,6 +9604,7 @@ function updateNav(){
   // (7/12, Sprint conversion, screens 4 to 6) on a phone: « Make my snippet », to touch as soon as 2 takes are there; if they are
   // still being synced, « Syncing your takes to the beat » (src/sprint.js) waits for them and opens the preview by itself
   const scSync = sprintSync();
+  { const b1 = $('#next1'), k1 = scSync ? 'sc.use' : 'nav.next'; if (b1.dataset.i18n !== k1 || b1.textContent !== _t(k1)){ b1.dataset.i18n = k1; b1.textContent = _t(k1); } }
   if (scSync) $('#next2').disabled = !S.song || S.takes.filter(t => !t.broll).length < MIN_TAKES;
   { const n = readyTakes().length, k = scSync ? 'sc.make' : !S.song || n >= MIN_TAKES ? 'nav.next' : n === MIN_TAKES - 1 ? 'nav.more1' : 'nav.more2';   // (3/12) the button says why it waits
     const b2 = $('#next2'); if (b2.dataset.i18n !== k || b2.textContent !== _t(k)){ b2.dataset.i18n = k; b2.textContent = _t(k); } }
@@ -10266,7 +10273,7 @@ async function loadSongFile(f){
     const saved = store.get(lyricsKey()); S.lyrics.lines = Array.isArray(saved) && saved.length ? saved : prevLines.filter(l => l.text && l.text.trim()).map(l => ({ text: l.text, t: null }));
     $('#lyText').value = S.lyrics.lines.map(l => l.text).join('\n');
     $('#songBox').hidden = false; setT($('#songDrop').querySelector('strong'), 'song.change');
-    rebuild(false); say('song.tempo', { bpm: S.song.bpm.toFixed(1) }); stepEv('step_song');
+    rebuild(false); if (sprintSync()) status(''); else say('song.tempo', { bpm: S.song.bpm.toFixed(1) }); stepEv('step_song');   // (screen 3) no « Tempo detected » line on a phone
   } catch(err){ diag('son : ' + (err && err.message || err)); status(''); sayNear('#songNear', err && err.noSound ? 'song.nosound' : 'song.bad'); }
 }
 /* computer: the file can be dropped on the import square (it turns to ice while a file is over it) */
@@ -11169,7 +11176,9 @@ function homeEv(name){
 const HOME_AB = (() => { try {
   if (!window.matchMedia || !matchMedia(PHONE_MQ).matches) return null;
   if (window.__stalakHomeAB === 'a' || window.__stalakHomeAB === 'b') return window.__stalakHomeAB;
-  if (navigator.webdriver) return null;
+  // (7/12, Sprint conversion, owner: « un seul écran pour tout le monde ») the test is over: no draw any more, no version sent with
+  // the counters (the counters themselves stay); a test can still ask for the screens of before (window.__stalakHomeAB)
+  if (true) return null;
   // (4/12, Chef) a new draw for everyone (the old « stalak:homeAB » is set aside): the two halves start again together
   let v = localStorage.getItem('stalak:homeAB2');
   if (v !== 'a' && v !== 'b'){ v = Math.random() < 0.5 ? 'a' : 'b'; localStorage.setItem('stalak:homeAB2', v); }
@@ -11213,7 +11222,7 @@ function homeAbUi(){
 // the bubble bobs and the outline beats only while the home screen is shown (nothing with « reduce motion »)
 function homeAbLive(on){
   hbLoops.forEach(t => { try { t.kill(); } catch(e){} }); hbLoops = [];
-  if (HOME_AB) { if (on) homeEv('home_view'); } homeAbUi(); if (HOME_AB !== 'b') return;
+  if (HOME_AB || lobAll()) { if (on) homeEv('home_view'); } homeAbUi(); if (HOME_AB !== 'b') return;
   if (!on) return;
   const first = !homeAbLive.seen; homeAbLive.seen = true;
   mobGsap().then(g => { if (!g || hbLoops.length || !mobHome()) return; mobPlay(g => {
@@ -13004,7 +13013,7 @@ function mobUi(){
   const was = mobState; mobState = state;
   if (was !== state || !homeAbLive.did){ homeAbLive.did = true; homeAbLive(state === 'home' && !u); }   // (2/12) the A/B test of the signed-out home screen
   root.classList.toggle('medit', !home); root.classList.toggle('mpage', home && keep); root.classList.toggle('mfull', home && !!page && !keep);
-  root.classList.toggle('mnoacct', !ACCT); root.classList.toggle('msigned', !!u);
+  root.classList.toggle('mnoacct', !ACCT); root.classList.toggle('msigned', !!u || lobAll()); root.classList.toggle('lob-out', !u && lobAll()); root.classList.toggle('nostats', lobAll());
   // the bar: which tab is the current one
   const cur = keep ? page : 'home';
   $$('#tabBar [data-tab]').forEach(b => { if (b.dataset.tab === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -13129,12 +13138,16 @@ async function lobMine(){
   LOB.mine = out; return out;
 }
 function lobUi(){
-  const root = document.documentElement, on = MOB.matches && !!ACCT && !!ACCT.state.user;
+  const root = document.documentElement, on = MOB.matches && !!ACCT && (!!ACCT.state.user || lobAll());
   root.classList.toggle('lob', on);
   let box = $('#lob'); const mn = $('#mhNew'); if (!mn) return;
   if (!on){ if (box) lobFree(); return; }
   if (!box){ box = document.createElement('div'); box.id = 'lob'; box.className = 'lob-show'; box.setAttribute('role', 'img'); mn.before(box); }
   const go = mn.querySelector('.mh-go span'); if (go && go.dataset.i18n !== 'lob.go') setT(go, 'lob.go');
+  if (lobAll()){
+    let h = $('#lobH'); if (!h){ h = document.createElement('h2'); h.id = 'lobH'; h.className = 'lob-h'; setT(h, 'lob.h'); box.before(h); }
+    let f = $('#lobFree'); if (!f){ f = document.createElement('p'); f.id = 'lobFree'; f.className = 'lob-free'; setT(f, 'lob.free'); mn.after(f); }
+  }
   // only while the home screen is on screen
   if (!mobHome() || root.classList.contains('medit')){ if (box.innerHTML) lobFree(); return; }
   if (LOB.busy) return; LOB.busy = true;
@@ -13251,6 +13264,9 @@ function mobInit(){
     // (refonte mobile, lot 3) the editor: its step, its takes, the camera; nothing here changes a setting
     ed: Object.freeze({ step: () => S.step, go: n => go(n), done: () => document.body.classList.contains('isdone'), song: () => !!S.song, kind: () => S.kind,
       demoSong: () => !!(S.song && S.song.demo) || S.takes.some(t => t.demoReal),   // (3/12) the example: no goal of takes
+      // (7/12, Sprint conversion, screen 11) « Same song, new version »: the song and its passage stay, back to the takes
+      again: () => { if (S.exporting) return; doneHide(); if (S.song) go(2); },
+      segPlay: () => { const b = $('#segPlay'); if (b) b.click(); }, segOn: () => !!(S.playing && listenSeg), part: () => ($('#wPart') ? $('#wPart').textContent : ''),
       can: f => can(f), playing: () => !!S.playing, lyr: () => S.lyrics.mode, exporting: () => !!S.exporting,
       takes: () => S.takes.filter(t => !t.broll).map(t => ({ el: t.kind === 'video' ? t.el || null : null, thumb: t.thumb || (t.live && t.live.ts != null ? t.live.cv : null) || null, demo: t.kind === 'demo', look: t.look || null, stars: t.qual ? qualSummary(t).stars : 0, pend: t.status === 'pending', dur: t.duration || 0 })),
       filtThumbs: () => filtThumbs(),
@@ -13296,7 +13312,8 @@ mobInit();
    src/sprint.js (stalak.app only, every width), loaded after the app. The app asks them through this object: exportAsk() before
    a free export (resolves 'free', or null: nothing exported), recap({plan, int}) before the payment of a free trial (resolves
    true to go on). Without the file (the claude.ai version, an older page) both are null and nothing changes. ---- */
-const SPRINT = window.StalakSprint = { exportAsk: null, recap: null, sync: null,
+const SPRINT = window.StalakSprint = { exportAsk: null, recap: null, sync: null, home: false,
+  homeUi: () => { try { mobUi(); hb2Ui(); homeAbLive.did = false; mobUi(); } catch(e){} },
   // (lot 2, screen 6) the takes being synced (the real stage of each), the edit once they are, the preview opened and played
   takes: () => S.takes.filter(t => !t.broll).map((t, i) => ({ n: i + 1, pend: t.status === 'pending', p: t.status === 'pending' ? Math.min(0.97, t.sp || 0) : 1 })),
   step: () => S.step, cuts: () => S.cuts.length, edit: () => { if (S.step !== 4) go(4); return S.step === 4; },

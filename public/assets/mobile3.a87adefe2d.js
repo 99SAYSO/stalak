@@ -24,7 +24,8 @@ var store = { get: function(k){ try { return localStorage.getItem(k); } catch(e)
 
 /* ---- words (the demo's own, word for word in French) ------------------------------------------------------------------ */
 var TX = {
-fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Ajoute tes prises', s2: 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', h3: 'Des paroles à l’écran ?',
+fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h1g: 'Choisis tes 15 meilleures secondes', lis: 'Écouter ce passage', lisStop: 'Arrêter',
+  sonT2: 'Ajoute ton son', sonUp: 'Importer mon son', sonVid: 'Prendre le son d’une vidéo', sonVidP: 'Choisis une vidéo de ta galerie, on garde le son', sonLost: 'Tu ne trouves pas ton son ?', sonLostP: 'On te montre où chercher', sonLostH: 'Ton son doit d’abord aller dans Fichiers.', tabVo: 'Dictaphone', h2: 'Ajoute tes prises', s2: 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', h3: 'Des paroles à l’écran ?',
   kick3: 'Étape {n} sur 3', tipT: 'Appuie, rappe ton passage, appuie encore.', nudge: 'Ça rend bien. Exporte-la !', gdX: 'Fermer le guide', tipR: 'On a choisi le refrain. Glisse pour le changer.', tipP: 'On a choisi un passage. Glisse pour le changer.', tip2: 'Filme le même passage sous plusieurs angles.',
   lyA: 'Automatiques', lyAs: 'Stalak écoute ton son et écrit tout.', lyP: 'Je colle mon texte', lyPs: 'Puis tu tapes le rythme avec ton pouce.',
   lyN: 'Sans paroles', lyNs: 'Tu pourras en ajouter plus tard.', rec: 'Filmer une prise', add: 'Importer des vidéos', more: 'Plus de réglages',
@@ -47,7 +48,8 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Ajoute tes prise
   done: 'Terminer', steps: 'Étapes', take: 'Prise {n}', timer: 'Minuteur', timerOff: 'Sans', takes: 'Tes prises', play: 'Lecture',
   fs: 'Plein écran', fsx: 'Quitter le plein écran', plan: 'Plan {n}', pause: 'Pause', seek: 'Position dans la vidéo',
   tkH: 'Plan {n} · {a} – {b} s', tkP: 'Choisis la prise de ce passage : l’aperçu change tout de suite.', tkUsedW: 'utilisée', tkOff: 'Pas à ce moment', tkMore: 'Plus de réglages' },
-en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Add your takes', s2: 'At least 2 takes: Stalak cuts between them on the beat.', h3: 'Lyrics on screen?',
+en: { kick: 'Step {n} of 4', h1: 'Pick your part', h1g: 'Pick your best 15 seconds', lis: 'Listen to this part', lisStop: 'Stop',
+  sonT2: 'Add your song', sonUp: 'Upload my song', sonVid: 'Use audio from a video', sonVidP: 'Pick a video from your gallery, we’ll keep the sound', sonLost: 'Can’t find your song?', sonLostP: 'We’ll show you where to look', sonLostH: 'Your song first has to go to Files.', tabVo: 'Voice Memos', h2: 'Add your takes', s2: 'At least 2 takes: Stalak cuts between them on the beat.', h3: 'Lyrics on screen?',
   kick3: 'Step {n} of 3', tipT: 'Tap, rap your part, tap again.', nudge: 'Looks fire. Export it!', gdX: 'Close the guide', tipR: 'We picked the chorus. Drag to change it.', tipP: 'We picked a part. Drag to change it.', tip2: 'Film the same part from several angles.',
   lyA: 'Automatic', lyAs: 'Stalak listens to your song and writes it all.', lyP: 'I paste my lyrics', lyPs: 'Then you tap the rhythm with your thumb.',
   lyN: 'No lyrics', lyNs: 'You can add some later.', rec: 'Film a take', add: 'Import videos', more: 'More settings',
@@ -400,6 +402,16 @@ var CSS_SC = ''
 + 'html.m3 .m3-grid li.take,html.m3 .m3-ph,html.m3 .m3-add{max-height:max(112px,calc(100svh - 436px))}'
 /* (lot 3, screen 9) the export: one line under the bar (« About 12 s left · Keep Stalak open »), the 4 short steps */
 + 'html.m3 #expScreen .expstay{display:none}html.m3 #expScreen .expeta{margin:10px 0 0;font:700 15px/1.3 var(--body)}html.m3 #expScreen .xsteps li{font-size:15.5px}'
+/* (lot 4, screens 2 and 3) the song step of the guided journey: « Pick your best 15 seconds », 15 / 30 / 60 s (no « Chorus » button:
+   the chorus is where the 15 s start by themselves), the play button and the place of the passage, « Change song », a yellow
+   « Use this part » */
++ 'html.gd.m3 #segQuick button[data-q="ref"]{display:none}html.gd.m3.m3s1 #status{display:none !important}'
++ 'html.m3 .m3-lis{order:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 2px}html.m3 .m3-lis[hidden]{display:none}'
++ 'html.m3 .m3-lis button{display:flex;align-items:center;gap:10px;min-height:48px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:' + INK + ';font:800 15.5px/1.15 var(--body);text-align:left;cursor:pointer}'
++ 'html.m3 .m3-lis button i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:' + INK + '}html.m3 .m3-lis button i svg{width:22px;height:22px;fill:#fff}html.m3 .m3-lis button:active i{transform:scale(.94)}'
++ 'html.m3 .m3-lis #wPart{margin:0;font:800 14.5px/1.2 var(--body);color:' + BLUE + ';text-align:right;white-space:nowrap}'
++ 'html.gd.m3.m3song #songDrop strong{color:#0a2350 !important}'
++ 'html.gd.m3.m3s1 #next1{background:#ffd23f;color:' + INK + ';font-size:22px}'
 + '@media (prefers-reduced-motion:reduce){html.m3 .m3-bn[data-st="sync"] i,html.m3 .m3-grid li.take[data-pend="1"]::before{animation:none}}';
 var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more, phs = [], galL;
 /* a control moved somewhere else on a phone; put back where it was when the page becomes a computer's */
@@ -498,7 +510,7 @@ function build(){
   }, true);
   // what changes by itself: the takes, the camera, the lyrics' screens, the play button, the time of a take
   var mo = new MutationObserver(function(){ if (on) refresh(); });
-  ['#takeList', '#recPanel', '#lyEdit', '#tapZone', '#playBtn', '#recTime', '#songBox', '#fxSeg', '#expFab', '#recGo'].forEach(function(s){ var n = $(s); if (n) mo.observe(n, { attributes: true, childList: true, characterData: true, subtree: s === '#takeList' || s === '#playBtn' || s === '#recTime' }); });
+  ['#takeList', '#recPanel', '#lyEdit', '#tapZone', '#playBtn', '#recTime', '#songBox', '#fxSeg', '#expFab', '#recGo', '#segPlay'].forEach(function(s){ var n = $(s); if (n) mo.observe(n, { attributes: true, childList: true, characterData: true, subtree: s === '#takeList' || s === '#playBtn' || s === '#recTime' }); });
   D.addEventListener('keydown', function(e){ if (e.key === 'Escape' && fsAt){ e.stopPropagation(); fsClose(); return; } if (e.key === 'Escape' && cur){ e.stopPropagation(); sheet(0); } }, true);
 }
 /* the controls go to their phone places (and back to their own on a computer) */
@@ -650,6 +662,17 @@ function thumbs(){
   if (!wait || thumbs.t) return;
   thumbs.t = setTimeout(function(){ thumbs.t = 0; if (on && E.step() === 2) thumbs(); }, 900);
 }
+/* (7/12, Sprint conversion, screen 3) under the wave: a big round play button « Listen to this part » (the app's own « Écouter le
+   passage ») and, on its right, where the passage is (« 2:10 → 2:25 · 15 s ») */
+var lisB = null;
+function lisUi(){
+  var box = $('#songBox'), wp = $('#wPart'); if (!box || !wp || !G()){ if (lisB) lisB.hidden = true; return; }
+  if (!lisB){ lisB = el('div', 'm3-lis', '<button type="button"><i aria-hidden="true"></i><span></span></button>'); $('button', lisB).onclick = function(){ if (E.segPlay) E.segPlay(); setTimeout(lisUi, 60); }; }
+  if (wp.parentNode !== lisB){ wp.parentNode.insertBefore(lisB, wp); move(wp, lisB); }
+  var onP = !!(E.segOn && E.segOn()), b = $('button', lisB); lisB.hidden = !E.song();
+  if (b.dataset.on !== String(onP)){ b.dataset.on = String(onP); $('i', b).innerHTML = onP ? SVG_PAUSE : SVG_PLAY; $('span', b).textContent = t(onP ? 'lisStop' : 'lis'); }
+  else if (!$('span', b).textContent) $('span', b).textContent = t(onP ? 'lisStop' : 'lis');
+}
 function dur(x){ var m = Math.floor(x / 60), sec = x - m * 60, a = sec.toFixed(2); if (+a >= 60){ m++; a = '0.00'; } return m + ':' + (+a < 10 ? '0' : '') + (M.lang() === 'fr' ? a.replace('.', ',') : a); }
 var camRaf = 0;
 function camUi(){
@@ -758,7 +781,7 @@ function refresh(){
   $('.m3-back', bar).setAttribute('aria-label', t('back')); $('.m3-cube', bar).setAttribute('aria-label', t('help'));
   var into = s === 1 ? $('#p1 > .card:not(.lpoffer)') : s === 2 ? $('#p2 > .card') : s === 3 ? $('#p3') : $('#p4');
   if (s === 4){ if (head.parentNode) head.remove(); }
-  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = t('h' + s); $('.m3-s', head).textContent = '';   // (7/12) the takes step: its banner says it
+  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = t(s === 1 && gd ? 'h1g' : 'h' + s); $('.m3-s', head).textContent = '';   // (7/12) the takes step: its banner says it
     if (head.parentNode !== into) into.insertBefore(head, into.firstChild); }
   var sd = $('#songDrop'); if (sd && sd.parentNode) sd.parentNode.appendChild(sd);
   more.hidden = !E.song(); $('summary', more).textContent = t('more');
@@ -776,6 +799,7 @@ function refresh(){
   nudgeSync();
   var rl = $('#recOpen .m3-rl'); if (rl) rl.textContent = t('film'); if (addL) addL.setAttribute('aria-label', t('addA'));
   if (s === 2){ thumbs(); goalUi(); }
+  if (s === 1) lisUi();
   // the camera
   var c = !!($('#recPanel') && !$('#recPanel').hidden);
   if (c !== root.classList.contains('m3cam')){ root.classList.toggle('m3cam', c); if (c) camLoop(); }
@@ -859,6 +883,24 @@ var SON_CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (m
 + '.m3-son .pg{margin:18px 0 6px;height:14px;border-radius:9px;border:2.5px solid ' + INK + ';overflow:hidden;background:#eef6ff}.m3-son .pg i{display:block;height:100%;width:30%;background:' + BLUE + ';animation:m3pg 1.2s ease-in-out infinite alternate}'
 + '@keyframes m3pg{from{margin-left:0}to{margin-left:70%}}.m3-son .fn{margin:8px 0 0;font:700 15px/1.3 var(--body);overflow-wrap:anywhere}'
 + '@media (max-height:700px){.m3-son .tp img{width:44px;height:44px}.m3-son h2{font-size:23px}.m3-son .tp p,.m3-son .op small{display:none}.m3-son .op{min-height:52px;margin-bottom:8px}.m3-son .ic{width:38px;height:38px;font-size:19px}.m3-son .or{margin:8px 0}.m3-son .dm{padding:8px 10px}.m3-son .dm img{width:44px;height:44px}.m3-son .gr{margin-bottom:8px}.m3-son .go{min-height:52px;margin-top:8px}}'
+/* (7/12, Sprint conversion, screen 2) the sheet as a whole screen of the journey */
++ '.m3-son .sv{display:none}.m3-son .sh{inset:0;max-height:none;box-sizing:border-box;padding:max(10px,env(safe-area-inset-top,0px)) 18px calc(22px + env(safe-area-inset-bottom,0px));border:0;border-radius:0;animation:m3fade .22s ease-out both;'
++   'background:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'240\' height=\'240\' viewBox=\'0 0 240 240\'%3E%3Cg fill=\'%23ffffff\'%3E%3Ccircle cx=\'18\' cy=\'22\' r=\'3\' opacity=\'.9\'/%3E%3Ccircle cx=\'96\' cy=\'12\' r=\'2\' opacity=\'.6\'/%3E%3Ccircle cx=\'170\' cy=\'40\' r=\'3.5\' opacity=\'.85\'/%3E%3Ccircle cx=\'222\' cy=\'96\' r=\'2\' opacity=\'.6\'/%3E%3Ccircle cx=\'60\' cy=\'88\' r=\'2.5\' opacity=\'.7\'/%3E%3Ccircle cx=\'128\' cy=\'120\' r=\'3\' opacity=\'.9\'/%3E%3Ccircle cx=\'30\' cy=\'160\' r=\'2\' opacity=\'.6\'/%3E%3Ccircle cx=\'196\' cy=\'176\' r=\'3\' opacity=\'.8\'/%3E%3Ccircle cx=\'92\' cy=\'204\' r=\'2.5\' opacity=\'.7\'/%3E%3Ccircle cx=\'150\' cy=\'224\' r=\'2\' opacity=\'.6\'/%3E%3C/g%3E%3C/svg%3E\") 0 0/240px 240px,radial-gradient(90vw 36vh at 50% 20%,rgba(255,255,255,.2),transparent 70%),linear-gradient(180deg,#0b2f73 0%,#1f6fd6 50%,#6fb6ff 82%,#cfe8ff 100%);background-color:#1f6fd6}'
++ '.m3-son .st-top{display:flex;align-items:center;gap:12px;min-height:44px}.m3-son .st-bk{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:3px solid ' + INK + ';border-radius:50%;background:#fff;box-shadow:0 3px 0 ' + INK + ';cursor:pointer}'
++ '.m3-son .st-bk svg{width:22px;height:22px;fill:none;stroke:' + INK + ';stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.m3-son .st-bk:active{transform:translateY(3px);box-shadow:0 1px 0 ' + INK + '}'
++ '.m3-son .st-bars{flex:1;display:flex;gap:7px}.m3-son .st-bars i{flex:1;height:10px;border:2.5px solid ' + INK + ';border-radius:99px;background:#fff}.m3-son .st-bars i.on{background:#4a93ea}.m3-son .st-sp{flex:none;width:44px}'
++ '.m3-son .st-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:14px 0 14px}.m3-son .st-hd > div{min-width:0}.m3-son .st-hd img{flex:none;width:84px;height:84px;object-fit:contain;margin:0 -4px -6px 0;filter:drop-shadow(0 3px 0 rgba(10,13,20,.25))}'
++ '.m3-son .st-k{margin:0;font:800 12.5px/1 var(--body);letter-spacing:.07em;text-transform:uppercase;color:#ffd23f}'
++ '.m3-son .st-hd h2{margin:7px 0 0;font:400 clamp(26px,8vw,31px)/1.08 var(--display);color:#fff;-webkit-text-stroke:6px ' + INK + ';paint-order:stroke fill;text-shadow:0 3px 0 ' + INK + ';text-wrap:balance}'
++ '.m3-son .st-s{margin:8px 0 0;font:600 14.5px/1.3 var(--body);color:#fff;text-shadow:0 1px 2px rgba(10,13,20,.55)}.m3-son .st-s[hidden]{display:none}'
++ '.m3-son .op{min-height:76px;margin:0 0 12px;padding:10px 12px;border-width:3.5px;border-radius:20px;box-shadow:0 5px 0 ' + INK + '}.m3-son .op:active{transform:translateY(3px);box-shadow:0 2px 0 ' + INK + '}'
++ '.m3-son .ic{width:50px;height:50px;border-radius:14px}.m3-son .ic svg{width:28px;height:28px;fill:none;stroke:' + INK + ';stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}'
++ '.m3-son .op b{font:400 19px/1.15 var(--display)}.m3-son .op small{margin-top:3px;font:600 13.5px/1.3 var(--body)}.m3-son .op .ch{font:800 24px var(--body)}'
++ '.m3-son .cd{margin:0 0 14px;padding:14px 16px;border:3.5px solid ' + INK + ';border-radius:22px;background:#fff;box-shadow:0 5px 0 ' + INK + '}.m3-son .cd h3{margin:0;font:400 21px/1.1 var(--display)}.m3-son .cd .tp{margin:0}.m3-son .cd .wt{margin:6px 0 0;font:600 14px var(--body);color:#3d4a63}'
++ '.m3-son .tb{flex-wrap:wrap;margin:0 0 8px}.m3-son .tb button{min-height:40px}'
++ '.m3-son .go{min-height:60px;margin:0;border-width:3.5px;border-radius:20px;background:#ffd23f;color:' + INK + ';font-size:22px;box-shadow:0 6px 0 ' + INK + '}.m3-son .go:active{transform:translateY(4px);box-shadow:0 2px 0 ' + INK + '}'
++ '.m3-son .op:focus-visible,.m3-son .go:focus-visible,.m3-son .st-bk:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}'
++ '@media (max-height:700px){.m3-son .tp p,.m3-son .op small{display:block}.m3-son .op{min-height:66px;margin-bottom:10px}.m3-son .ic{width:44px;height:44px}.m3-son .st-hd img{width:68px;height:68px}}'
 + '@media (prefers-reduced-motion:reduce){.m3-son .sh,.m3-son .sv{animation:none}.m3-son .pg i{animation:none;width:100%}}'
 + '}';
 function hev(n){ try { if (M.homeEv) M.homeEv(n); } catch(e){} }   // (2/12) the home screen's counters (src/app.js homeEv)
@@ -874,47 +916,49 @@ function sonPick(accept){
     if (/^video\//.test(f.type) || /\.(mp4|mov|m4v)$/i.test(f.name)) sonVideo(f); else { sonClose(); E.loadSong(f); } };
   i.click();
 }
+/* (7/12, Sprint conversion, screen 2: « Add your song ») the same sheet, as a whole screen of the journey: the sky of the app, the
+   bar of the steps (1 of 3), three ways in (« Upload my song », « Use audio from a video », « Can't find your song? » where
+   AirDrop, WhatsApp and Voice Memos are explained) and no example song any more (owner, 7/12: no « Try a demo »). */
+var SON_I = { fi: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  vi: '<rect x="3" y="9" width="18" height="11" rx="2.5"/><path d="M3.5 9l1.200-4.200 16 1.700L20 9M8 5.200l1.500 3.800M13 5.700l1.500 3.300"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.800 2.800 0 1 1 4.200 2.400c-.9.5-1.500 1.100-1.500 2.100M12 17.200h.01"/>' };
+function sonIc(k, bg){ return '<span class="ic" style="background:' + bg + '"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + SON_I[k].replace(/(\d)\.(\d)00/g, '$1.$2') + '</svg></span>'; }
 function sonVideo(f){
-  sonPage('<div class="tp"><span class="ic" style="background:#efe3ff;width:54px;height:54px;font-size:26px">🎬</span><div><h2></h2><p></p></div></div><p class="fn"></p><div class="pg"><i></i></div><p class="wt" style="margin:4px 0 0;font:600 14px var(--body);color:#3d4a63"></p>');
-  $('h2', son).textContent = t('sonViT'); $('.tp p', son).textContent = t('sonViH'); $('.fn', son).textContent = f.name; $('.wt', son).textContent = t('sonViW');
+  sonPage('<div class="cd"><div class="tp">' + sonIc('vi', '#efe3ff') + '<div><h3></h3><p></p></div></div><p class="fn"></p><div class="pg"><i></i></div><p class="wt"></p></div>', sonHome, 'sonT2');
+  $('h3', son).textContent = t('sonViT'); $('.tp p', son).textContent = t('sonViH'); $('.fn', son).textContent = f.name; $('.wt', son).textContent = t('sonViW');
   Promise.resolve(E.loadSong(f)).then(sonClose, sonClose);
 }
-function sonPage(html){ var sh = $('.sh', son); sh.innerHTML = '<div class="gr"></div>' + html; sh.scrollTop = 0; }
+function sonPage(html, back, title, sub){
+  var sh = $('.sh', son);
+  sh.innerHTML = '<div class="st-top"><button type="button" class="st-bk"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><div class="st-bars" aria-hidden="true"><i class="on"></i><i></i><i></i></div><span class="st-sp"></span></div>'
+    + '<div class="st-hd"><div><p class="st-k"></p><h2></h2><p class="st-s"></p></div><img src="/emoji/hello.webp" alt="" width="84" height="84"></div>' + html;
+  $('.st-k', sh).textContent = t('kick3', { n: 1 }); $('h2', sh).textContent = t(title || 'sonT2'); $('.st-s', sh).textContent = sub ? t(sub) : ''; $('.st-s', sh).hidden = !sub;
+  $('.st-bk', sh).setAttribute('aria-label', t('back')); $('.st-bk', sh).onclick = back || sonClose; sh.scrollTop = 0;
+}
 function sonHome(){
-  sonPage('<div class="tp"><img src="/emoji/think.webp" alt=""><div><h2></h2><p></p></div></div>'
-    + '<button type="button" class="op" data-k="fi"><span class="ic" style="background:#d6ecff">📁</span><span><b></b><small></small></span><span class="ch" aria-hidden="true">›</span></button>'
-    + '<button type="button" class="op" data-k="wa"><span class="ic" style="background:#d9f7e4">💬</span><span><b></b><small></small></span><span class="ch" aria-hidden="true">›</span></button>'
-    + '<button type="button" class="op" data-k="vi"><span class="ic" style="background:#efe3ff">🎬</span><span><b></b><small></small></span><span class="ch" aria-hidden="true">›</span></button>'
-    + '<button type="button" class="op" data-k="vo"><span class="ic" style="background:#ffe1e1">🎙️</span><span><b></b><small></small></span><span class="ch" aria-hidden="true">›</span></button>'
-    + '<div class="or"></div><div class="dm"><img src="/emoji/hello.webp" alt=""><div><b></b><small></small></div></div><button type="button" class="go"></button>');
-  $('h2', son).textContent = t('sonT'); $('.tp p', son).textContent = t('sonP');
-  [['fi', 'sonFi', 'sonFiP'], ['wa', 'sonWa', 'sonWaP'], ['vi', 'sonVi', 'sonViP'], ['vo', 'sonVo', 'sonVoP']].forEach(function(x){ var b = $('.op[data-k="' + x[0] + '"]', son); $('b', b).textContent = t(x[1]); $('small', b).textContent = t(x[2]); });
-  $('.or', son).textContent = t('sonOr'); $('.dm b', son).textContent = t('sonDemoT'); $('.dm small', son).textContent = t('sonDemoP'); $('.go', son).textContent = t('sonDemo');
+  function op(k, ic, bg){ return '<button type="button" class="op" data-k="' + k + '">' + sonIc(ic, bg) + '<span><b></b><small></small></span><span class="ch" aria-hidden="true">›</span></button>'; }
+  sonPage(op('fi', 'fi', '#d6ecff') + op('vi', 'vi', '#efe3ff') + op('help', 'help', '#d6ecff'), sonClose, 'sonT2', 'sonP');
+  [['fi', 'sonUp', 'sonFiP'], ['vi', 'sonVid', 'sonVidP'], ['help', 'sonLost', 'sonLostP']].forEach(function(x){ var b = $('.op[data-k="' + x[0] + '"]', son); $('b', b).textContent = t(x[1]); $('small', b).textContent = t(x[2]); });
   $('.op[data-k="fi"]', son).onclick = function(){ hev('home_src_files'); sonPick(SON_AUDIO); };
   $('.op[data-k="vi"]', son).onclick = function(){ hev('home_src_gallery'); sonPick('video/*'); };
-  $('.op[data-k="wa"]', son).onclick = function(){ hev('home_src_msg'); sonHelp('wa'); };
-  $('.op[data-k="vo"]', son).onclick = function(){ hev('home_src_voice'); sonHelp('vo'); };
-  $('.go', son).onclick = function(){ hev('home_src_demo'); sonClose(); E.demo(); };
+  $('.op[data-k="help"]', son).onclick = function(){ hev('home_src_msg'); sonHelp('wa'); };
   var f = $('.op', son); if (f) try { f.focus({ preventScroll: true }); } catch(e){}
 }
-function sonHelp(k, tab){
-  tab = tab || 'wa';
-  var steps = k === 'vo' ? ['sonVo1', 'sonVo2', 'sonVo3'] : tab === 'ad' ? ['sonAd1', 'sonAd2'] : ['sonWa1', 'sonWa2', 'sonWa3'];
-  sonPage('<button type="button" class="bk"></button><div class="tp" style="margin-bottom:4px"><span class="ic" style="background:' + (k === 'vo' ? '#ffe1e1' : '#d9f7e4') + ';width:54px;height:54px;font-size:26px">' + (k === 'vo' ? '🎙️' : '💬') + '</span><div><h2></h2><p></p></div></div>'
-    + (k === 'wa' ? '<div class="tb" role="group"><button type="button" data-t="wa"></button><button type="button" data-t="ad"></button></div>' : '')
-    + '<ol>' + steps.map(function(s){ return '<li>' + esc(t(s)) + '</li>'; }).join('') + '</ol><button type="button" class="go"></button>');
-  $('.bk', son).textContent = '‹ ' + t('sonBack'); $('.bk', son).onclick = sonHome;
-  $('h2', son).textContent = t(k === 'vo' ? 'sonVoT' : 'sonWaT'); $('.tp p', son).textContent = t(k === 'vo' ? 'sonVoH' : 'sonWaH');
-  $$('.tb button', son).forEach(function(b){ b.textContent = t(b.dataset.t === 'wa' ? 'tabWa' : 'tabAd'); b.setAttribute('aria-pressed', String(b.dataset.t === tab)); b.onclick = function(){ sonHelp(k, b.dataset.t); }; });
+function sonHelp(tab){
+  tab = tab === 'ad' || tab === 'vo' ? tab : 'wa';
+  var steps = tab === 'vo' ? ['sonVo1', 'sonVo2', 'sonVo3'] : tab === 'ad' ? ['sonAd1', 'sonAd2'] : ['sonWa1', 'sonWa2', 'sonWa3'];
+  sonPage('<div class="cd"><div class="tb" role="group"><button type="button" data-t="wa"></button><button type="button" data-t="ad"></button><button type="button" data-t="vo"></button></div>'
+    + '<ol>' + steps.map(function(x){ return '<li>' + esc(t(x)) + '</li>'; }).join('') + '</ol></div><button type="button" class="go"></button>', sonHome, 'sonLost', 'sonLostH');
+  $$('.tb button', son).forEach(function(b){ b.textContent = t(b.dataset.t === 'wa' ? 'tabWa' : b.dataset.t === 'ad' ? 'tabAd' : 'tabVo'); b.setAttribute('aria-pressed', String(b.dataset.t === tab));
+    b.onclick = function(){ if (b.dataset.t === 'vo') hev('home_src_voice'); sonHelp(b.dataset.t); }; });
   $('.go', son).textContent = t('sonOpen'); $('.go', son).onclick = function(){ sonClose(); E.pickFile(); };
 }
 function sonOpen(){
   if (!son){ var st = D.createElement('style'); st.textContent = SON_CSS; D.head.appendChild(st);
     son = el('div', 'm3-son'); son.setAttribute('role', 'dialog'); son.setAttribute('aria-modal', 'true');
     son.innerHTML = '<div class="sv"></div><div class="sh"></div>'; D.body.appendChild(son);
-    $('.sv', son).onclick = sonClose;
-    D.addEventListener('keydown', function(e){ if (e.key === 'Escape' && son.classList.contains('on')) sonClose(); }); }
-  sonHome(); son.classList.add('on'); son.setAttribute('aria-label', t('sonT'));
+    D.addEventListener('keydown', function(e){ if (e.key === 'Escape' && son.classList.contains('on')){ var k = $('.st-bk', son); if (k) k.click(); else sonClose(); } }); }
+  sonHome(); son.classList.add('on'); son.setAttribute('aria-label', t('sonT2'));
   return true;
 }
 function sonClose(){ if (son) son.classList.remove('on'); }

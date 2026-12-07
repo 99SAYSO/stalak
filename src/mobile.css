@@ -306,4 +306,24 @@ html.splash-on #splash{display:block}
   .hb2-idea p{margin:0;font:600 16px/1.35 var(--body)}.hb2-idea small{display:block;margin-top:6px;font:500 12.5px/1.3 var(--body);color:#4b5872}
   .hb2-tag{display:inline-block;margin-bottom:6px;padding:3px 8px;border:2px solid var(--ink);border-radius:8px;background:#d6ecff;font:700 11px/1 var(--body);letter-spacing:.06em;text-transform:uppercase}
   .hb2-try{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:14px;border:3px solid var(--ink);border-radius:18px;background:#1f6fd6;color:#fff;box-shadow:0 4px 0 var(--ink);font:400 18px/1 var(--display);cursor:pointer}
+  /* ---- (7/12, Sprint conversion, screen 1: docs/handoff/chef-sprint-conversion.md) one home screen for everyone: the lobby with its
+     headline, « Free forever · No signup needed » for someone signed out, and a bar without « Stats » (its page is kept) ---- */
+  html.nostats .tabbar [data-tab="stats"]{display:none}
+  .lob-h,.lob-free{display:none}
+  html.lob.msigned:not(.medit) .lob-h{display:block;margin:10px 4px 0;font:400 clamp(23px,7vw,29px)/1.08 var(--display);color:#fff;text-align:center;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink);text-wrap:balance}
+  html.lob.msigned:not(.medit):has(#lobH) .lob-show{margin-top:10px}
+  html.lob.msigned:not(.medit):has(#lobH) .lob-show{--lc:clamp(84px,calc((100svh - 478px) * .5625),36vw)}
+  html.lob.msigned:not(.medit):has(#lobH) .lob-c{width:var(--lc)}html.lob.msigned:not(.medit):has(#lobH) .lob-s{width:calc(var(--lc) * .6);margin-top:20px}
+  html.lob.msigned:not(.medit):has(#lobH) #mhNew .mh-go{min-height:78px}html.lob.msigned:not(.medit):has(#lobH) #gdBubS{margin-top:40px}
+  html.lob.msigned:not(.medit):has(#lobH) .lob-s .lob-lab{max-width:none;overflow:visible;padding:4px 8px 2px;font-size:11.5px}
+  html.lob.lob-out:not(.medit) .lob-free{display:block;margin:44px 0 0;font:700 14.5px/1.3 var(--body);color:#0a2350;text-align:center}
+  html.lob.lob-out:not(.medit):has(#lobH) #gdBubS{margin-top:10px}
+  html.lob.lob-out:not(.medit):has(#lobH) .lob-show{--lc:clamp(70px,calc((100svh - 506px) * .5625),36vw)}
+  html.lob.lob-out:not(.medit) .mh-top{min-height:44px}
+  @media (max-height:600px){ html.lob.msigned:not(.medit) .lob-h{font-size:21px;margin-top:2px}
+    html.lob.msigned:not(.medit):has(#lobH) .lob-show{--lc:clamp(64px,calc((100svh - 452px) * .5625),36vw);margin-top:6px}
+    html.lob.lob-out:not(.medit):has(#lobH) .lob-show{--lc:clamp(64px,calc((100svh - 474px) * .5625),36vw)}
+    html.lob.msigned:not(.medit):has(#lobH) .lob-s{margin-top:14px}html.lob.msigned:not(.medit):has(#lobH) #mhNew{margin-top:10px}
+    html.lob.msigned:not(.medit):has(#lobH) #mhNew .mh-go{min-height:66px;font-size:24px}html.lob.msigned:not(.medit):has(#lobH) #gdBubS{margin-top:38px}
+    html.lob.lob-out:not(.medit) .lob-free{margin-top:40px;font-size:13.5px}html.lob.lob-out:not(.medit):has(#lobH) #gdBubS{margin-top:6px} }
 }

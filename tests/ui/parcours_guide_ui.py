@@ -171,7 +171,7 @@ def main():
             check('4. bulle « We picked the chorus. Drag to change it. »', vis(pg, '.m3-tip') and txt(pg, '.m3-tip p') == 'We picked the chorus. Drag to change it.', txt(pg, '.m3-tip p'))
             bs = pg.evaluate("() => [...document.querySelectorAll('#segQuick button')].filter(b => b.getClientRects().length).sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left).map(b => b.textContent.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))")
             qy, wy = rect(pg, '#segQuick')[1], rect(pg, '#wave')[1]
-            check('4. « Chorus », « 15 s », « 30 s », « 60 s » au-dessus de la vague', bs == ['Chorus*', '15 s', '30 s', '60 s'] and qy < wy, (bs, qy, wy))
+            check('4. « 15 s », « 30 s », « 60 s » au-dessus de la vague (plus de bouton « Chorus » : Sprint conversion, 7/12)', bs == ['15 s', '30 s', '60 s'] and qy < wy, (bs, qy, wy))
             check('4. plus de « Listen », « Play the part », poignées ni choix TikTok / Clip', not vis(pg, '#songPlay') and not vis(pg, '#segPlay') and not vis(pg, '#gripL') and not vis(pg, '#kindSeg'))
             check('4. le grand cadre sur la vague', vis(pg, '#wFrame') and rect(pg, '#wFrame')[2] > 20 and vis(pg, '#wPart'), txt(pg, '#wPart'))
             check('4. plus de « More settings » ; la bulle de la mascotte au-dessus du choix du passage, dès l’arrivée', not vis(pg, '.m3-more') and rect(pg, '.m3-tip')[1] + rect(pg, '.m3-tip')[3] <= rect(pg, '#songBox')[1] + 1 and pg.evaluate('() => scrollY') == 0, (rect(pg, '.m3-tip'), rect(pg, '#songBox')))

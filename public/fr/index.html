@@ -2403,6 +2403,25 @@ html.splash-on #splash{display:block}
   .hb2-idea p{margin:0;font:600 16px/1.35 var(--body)}.hb2-idea small{display:block;margin-top:6px;font:500 12.5px/1.3 var(--body);color:#4b5872}
   .hb2-tag{display:inline-block;margin-bottom:6px;padding:3px 8px;border:2px solid var(--ink);border-radius:8px;background:#d6ecff;font:700 11px/1 var(--body);letter-spacing:.06em;text-transform:uppercase}
   .hb2-try{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:14px;border:3px solid var(--ink);border-radius:18px;background:#1f6fd6;color:#fff;box-shadow:0 4px 0 var(--ink);font:400 18px/1 var(--display);cursor:pointer}
+  
+  html.nostats .tabbar [data-tab="stats"]{display:none}
+  .lob-h,.lob-free{display:none}
+  html.lob.msigned:not(.medit) .lob-h{display:block;margin:10px 4px 0;font:400 clamp(23px,7vw,29px)/1.08 var(--display);color:#fff;text-align:center;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink);text-wrap:balance}
+  html.lob.msigned:not(.medit):has(#lobH) .lob-show{margin-top:10px}
+  html.lob.msigned:not(.medit):has(#lobH) .lob-show{--lc:clamp(84px,calc((100svh - 478px) * .5625),36vw)}
+  html.lob.msigned:not(.medit):has(#lobH) .lob-c{width:var(--lc)}html.lob.msigned:not(.medit):has(#lobH) .lob-s{width:calc(var(--lc) * .6);margin-top:20px}
+  html.lob.msigned:not(.medit):has(#lobH) #mhNew .mh-go{min-height:78px}html.lob.msigned:not(.medit):has(#lobH) #gdBubS{margin-top:40px}
+  html.lob.msigned:not(.medit):has(#lobH) .lob-s .lob-lab{max-width:none;overflow:visible;padding:4px 8px 2px;font-size:11.5px}
+  html.lob.lob-out:not(.medit) .lob-free{display:block;margin:44px 0 0;font:700 14.5px/1.3 var(--body);color:#0a2350;text-align:center}
+  html.lob.lob-out:not(.medit):has(#lobH) #gdBubS{margin-top:10px}
+  html.lob.lob-out:not(.medit):has(#lobH) .lob-show{--lc:clamp(70px,calc((100svh - 506px) * .5625),36vw)}
+  html.lob.lob-out:not(.medit) .mh-top{min-height:44px}
+  @media (max-height:600px){ html.lob.msigned:not(.medit) .lob-h{font-size:21px;margin-top:2px}
+    html.lob.msigned:not(.medit):has(#lobH) .lob-show{--lc:clamp(64px,calc((100svh - 452px) * .5625),36vw);margin-top:6px}
+    html.lob.lob-out:not(.medit):has(#lobH) .lob-show{--lc:clamp(64px,calc((100svh - 474px) * .5625),36vw)}
+    html.lob.msigned:not(.medit):has(#lobH) .lob-s{margin-top:14px}html.lob.msigned:not(.medit):has(#lobH) #mhNew{margin-top:10px}
+    html.lob.msigned:not(.medit):has(#lobH) #mhNew .mh-go{min-height:66px;font-size:24px}html.lob.msigned:not(.medit):has(#lobH) #gdBubS{margin-top:38px}
+    html.lob.lob-out:not(.medit) .lob-free{margin-top:40px;font-size:13.5px}html.lob.lob-out:not(.medit):has(#lobH) #gdBubS{margin-top:6px} }
 }
 
 .about{font-size:15px;line-height:1.6}.about h2,.about x-h2 {font:400 24px/1.2 var(--display);margin:0 0 8px}.about p{margin:0 0 8px}.about ul{margin:0 0 8px;padding-left:20px}.about strong{font-weight:700}.about a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
@@ -2445,7 +2464,7 @@ html.splash-on #splash{display:block}
 </style>
 </head>
 <body>
-<script>window.STALAK_M2="/assets/mobile2.cbffddb027.js";window.STALAK_M3="/assets/mobile3.67e990e9dd.js";window.STALAK_M4="/assets/mobile4.7d83c60fe9.js";window.STALAK_M5="/assets/mobile5.128d3e9866.js";window.STALAK_SC="/assets/sprint.f035eb7740.js";(function(){var d=document,W=window,G=W.STALAK_GSAP="/vendor/gsap-3.15.0.min.js";try{if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(navigator.webdriver&&!W.__stalakSplash)return;if(location.hash&&location.hash.length>1)return;if(sessionStorage.getItem('stalak:splash')||sessionStorage.getItem('stalak:openProject'))return;sessionStorage.setItem('stalak:splash','1');}catch(e){return;}var sp=d.createElement('div'),r=d.documentElement;sp.id='splash';sp.setAttribute('aria-hidden','true');sp.innerHTML='<div class="sp-curtain"><div class="sp-bg"></div></div>';r.classList.add('splash-on');d.body.insertBefore(sp,d.body.firstChild);W.__stalakSplashT=Date.now();function bye(){if(W.__stalakSplashGo||!sp.parentNode)return;sp.style.transition='opacity .3s ease-out';sp.style.opacity='0';setTimeout(function(){r.classList.remove('splash-on');if(sp.parentNode)sp.parentNode.removeChild(sp);W.__stalakSplashDone=true;},320);}[G,"/assets/splash.5480163793.js"].forEach(function(u){var s=d.createElement('script');s.src=u;s.async=false;s.onerror=bye;d.head.appendChild(s);});setTimeout(bye,3000);})();</script>
+<script>window.STALAK_M2="/assets/mobile2.cbffddb027.js";window.STALAK_M3="/assets/mobile3.a87adefe2d.js";window.STALAK_M4="/assets/mobile4.f41946d4b0.js";window.STALAK_M5="/assets/mobile5.128d3e9866.js";window.STALAK_SC="/assets/sprint.c33095a3c3.js";(function(){var d=document,W=window,G=W.STALAK_GSAP="/vendor/gsap-3.15.0.min.js";try{if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(navigator.webdriver&&!W.__stalakSplash)return;if(location.hash&&location.hash.length>1)return;if(sessionStorage.getItem('stalak:splash')||sessionStorage.getItem('stalak:openProject'))return;sessionStorage.setItem('stalak:splash','1');}catch(e){return;}var sp=d.createElement('div'),r=d.documentElement;sp.id='splash';sp.setAttribute('aria-hidden','true');sp.innerHTML='<div class="sp-curtain"><div class="sp-bg"></div></div>';r.classList.add('splash-on');d.body.insertBefore(sp,d.body.firstChild);W.__stalakSplashT=Date.now();function bye(){if(W.__stalakSplashGo||!sp.parentNode)return;sp.style.transition='opacity .3s ease-out';sp.style.opacity='0';setTimeout(function(){r.classList.remove('splash-on');if(sp.parentNode)sp.parentNode.removeChild(sp);W.__stalakSplashDone=true;},320);}[G,"/assets/splash.5480163793.js"].forEach(function(u){var s=d.createElement('script');s.src=u;s.async=false;s.onerror=bye;d.head.appendChild(s);});setTimeout(bye,3000);})();</script>
 
 
 <div class="wrap">
@@ -3624,6 +3643,6 @@ html.splash-on #splash{display:block}
   <button class="hp-human" id="helpHuman" type="button" data-i18n="help.human" hidden>Parler à un humain</button>
   <button class="hp-diag" id="helpDiag" type="button" data-i18n="help.diag">Copier les infos pour l’équipe</button>
 </section>
-<script>/* App & montage: the app after the first picture (audit 13/11) */(function(){var L=["/assets/consent.24fab07172.js", "/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/account.6c85df62d3.js", "/assets/app.7708059702.js", "/assets/tiktok.8ef3bc5ace.js"];function go(){L.forEach(function(s){var e=document.createElement("script");e.src=s;e.async=false;document.body.appendChild(e);});}requestAnimationFrame(function(){setTimeout(go,0);});function vid(){var v=document.querySelector("video.hero-v");if(!v||!v.offsetParent)return;var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}if(calm)return;v.preload="auto";var p=v.play();if(p&&p.catch)p.catch(function(){});}if(document.readyState==="complete")setTimeout(vid,0);else addEventListener("load",function(){setTimeout(vid,0);});})();</script>
+<script>/* App & montage: the app after the first picture (audit 13/11) */(function(){var L=["/assets/consent.24fab07172.js", "/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/account.6c85df62d3.js", "/assets/app.1700f99bb0.js", "/assets/tiktok.8ef3bc5ace.js"];function go(){L.forEach(function(s){var e=document.createElement("script");e.src=s;e.async=false;document.body.appendChild(e);});}requestAnimationFrame(function(){setTimeout(go,0);});function vid(){var v=document.querySelector("video.hero-v");if(!v||!v.offsetParent)return;var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}if(calm)return;v.preload="auto";var p=v.play();if(p&&p.catch)p.catch(function(){});}if(document.readyState==="complete")setTimeout(vid,0);else addEventListener("load",function(){setTimeout(vid,0);});})();</script>
 <div class="rot-ask" role="alert" aria-live="polite" lang="fr"><i class="rot-m" aria-hidden="true"></i><div class="rot-t"><span class="rot-p"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="12" y="4" width="16" height="32" rx="3.5"/><path d="M18 31.5h4"/></svg></span><p class="rot-h">Tourne ton téléphone</p></div></div></body>
 </html>

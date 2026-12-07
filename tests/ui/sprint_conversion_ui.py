@@ -1,4 +1,4 @@
-"""Test of the « Sprint conversion » (lots 1 to 3) (7/12/2026, docs/handoff/chef-sprint-conversion.md; src/sprint.js, src/mobile4.js, src/app.js).
+"""Test of the « Sprint conversion » (lots 1 to 4) (7/12/2026, docs/handoff/chef-sprint-conversion.md; src/sprint.js, src/mobile4.js, src/app.js).
 Lot 1: screen 8 « Export your snippet » (before every free export: a real free button, or Pro), screen 13 « How your free week
 works » (before Paddle, the date and the amount of the offer chosen), screen 12 (the paywall: the small recap under the offers,
 « Keep the free version »). Phone (390 px) and computer (1280 px), EN and FR: the words, the figures, nothing cut, no sideways
@@ -49,7 +49,7 @@ def shot(pg, name):
     if SHOTS: os.makedirs(SHOTS, exist_ok=True); pg.screenshot(path=os.path.join(SHOTS, name + '.png'))
 
 
-def open_page(b, PW, base, lang, dev, eligible=True, guide=False):
+def open_page(b, PW, base, lang, dev, eligible=True, guide=False, signed=True):
     kw = dict(PW.devices[dev]) if dev != 'desktop' else {'viewport': {'width': 1280, 'height': 800}}
     ctx = b.new_context(**kw, locale='fr-FR' if lang == 'fr' else 'en-US'); ctx.add_init_script(('window.__stalakGuideOn = 1; ' if guide else '') + INIT)
     cfg = {'paddle': {'environment': 'sandbox', 'clientToken': 'test_x', 'prices': PRICES}, 'plans': PLANS, 'trial': {'days': 7, 'plans': ['pro'], 'offers': ['pro:month', 'pro:year', 'creator:month', 'creator:year']}}
@@ -59,7 +59,7 @@ def open_page(b, PW, base, lang, dev, eligible=True, guide=False):
     def api(r):
         path = r.request.url.split('?')[0]
         j = lambda o: r.fulfill(status=200, content_type='application/json', body=json.dumps(o))
-        if path.endswith('/api/me'): return j(me)
+        if path.endswith('/api/me'): return j(me) if signed else r.fulfill(status=401, content_type='application/json', body='{"error":"unauthorized"}')
         if path.endswith('/api/config'): return j(cfg)
         if path.endswith('/api/event'):
             try: sent.append(json.loads(r.request.post_data or '{}').get('name'))
@@ -69,7 +69,7 @@ def open_page(b, PW, base, lang, dev, eligible=True, guide=False):
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     pg.goto(base + ('fr/' if lang == 'fr' else ''), wait_until='load', timeout=120000)
-    pg.wait_for_function('() => typeof window.__ev === "function" && window.StalakM && window.StalakSprint && __ev("!!(ACCT && ACCT.state.user)")', timeout=60000, polling=200)
+    pg.wait_for_function('() => typeof window.__ev === "function" && window.StalakM && window.StalakSprint && __ev("!!(ACCT && (ACCT.state.user || %s))")' % ('false' if signed else 'ACCT.state.ready !== false'), timeout=60000, polling=200)
     pg.wait_for_function('() => !!window.StalakSprint.exportAsk && !!window.StalakSprint.recap', timeout=30000, polling=200)
     pg.wait_for_timeout(1000)
     ev(pg, "window.__co = null, ACCT.checkout = async (p, i, o) => { window.__co = [p, i, !!(o && o.trial)]; }, apRun = f => f(), 0")
@@ -349,6 +349,114 @@ def run_lot3(b, PW, base, lang):
     ctx.close()
 
 
+# ---------------------------------------------------------------------------------------------------------------------------
+# Lot 4 (screens 1 to 3 and 11): one home screen for everyone on a phone (the lobby, its headline, « Free forever · No signup
+# needed » signed out, a bar without « Stats », no A/B draw any more), « Add your song » (3 ways in, no example song), « Pick your
+# best 15 seconds » (15 / 30 / 60 s, 15 s from the start, no tempo line, « Listen to this part », « Use this part »), and the end
+# of an export (a yellow « Save video », « Same song, new version »).
+L4 = {'en': {'h': 'Your song. Your takes. Your music video.', 'go': 'Make my snippet', 'free': 'Free forever · No signup needed', 'bub': 'Tap here to make your first snippet!', 'tabs': ['Home', 'Edits', 'Account'], 'hi': 'Hey sayso',
+             'k': 'Step 1 of 3', 'son': 'Add your song', 'ops': ['Upload my song', 'Use audio from a video', 'Can’t find your song?'], 'help': ['WhatsApp', 'AirDrop', 'Voice Memos'], 'open': 'Open Files',
+             'pass': 'Pick your best 15 seconds', 'q': ['15 s', '30 s', '60 s'], 'lis': 'Listen to this part', 'stop': 'Stop', 'use': 'Use this part', 'chg': 'Change song',
+             'ready': 'Your video is ready', 'save': 'Save video', 'again': 'Same song, new version'},
+      'fr': {'h': 'Ton son. Tes prises. Ton clip.', 'go': 'Créer mon snippet', 'free': 'Gratuit pour toujours · Sans inscription', 'bub': 'Touche ici pour créer ton premier snippet !', 'tabs': ['Accueil', 'Montages', 'Compte'], 'hi': 'Salut sayso',
+             'k': 'Étape 1 sur 3', 'son': 'Ajoute ton son', 'ops': ['Importer mon son', 'Prendre le son d’une vidéo', 'Tu ne trouves pas ton son ?'], 'help': ['WhatsApp', 'AirDrop', 'Dictaphone'], 'open': 'Ouvrir Fichiers',
+             'pass': 'Choisis tes 15 meilleures secondes', 'q': ['15 s', '30 s', '60 s'], 'lis': 'Écouter ce passage', 'stop': 'Arrêter', 'use': 'Utiliser ce passage', 'chg': 'Changer de son',
+             'ready': 'Ta vidéo est prête', 'save': 'Enregistrer la vidéo', 'again': 'Même son, nouvelle version'}}
+SHOWN = "s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')"
+
+
+def long_song():
+    """a 75 s song with a clear beat and a louder part every other 8 bars (the example song of the site lasts 12 s: too short to pick 15 s in)"""
+    import math, random, struct, wave
+    path = os.path.join(tempfile.mkdtemp(prefix='stalak-song-'), 'long.wav'); sr = 22050; rnd = random.Random(7); fr = bytearray()
+    for i in range(sr * 75):
+        t = i / sr; beat = t * 2; ph = beat - int(beat); bar = int(beat / 4); loud = 1.0 if (bar // 8) % 2 == 1 else 0.45
+        v = (math.sin(2 * math.pi * 60 * t) * math.exp(-ph * 18) * 0.7 + (rnd.random() * 2 - 1) * math.exp(-((beat * 2) % 1) * 30) * 0.25 + math.sin(2 * math.pi * (220 + 55 * (bar % 4)) * t) * 0.2 * loud) * loud
+        fr += struct.pack('<h', int(max(-1, min(1, v)) * 30000))
+    w = wave.open(path, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(bytes(fr)); w.close(); return path
+
+
+def run_lot4(b, PW, base, lang, dev, song):
+    t = L4[lang]; tag = 'lot 4 · %s %s' % (dev, lang)
+    ctx, pg, errs, sent = open_page(b, PW, base, lang, dev, guide=True, signed=False)
+    bodies = []
+    pg.on('request', lambda r: bodies.append(r.post_data or '') if r.url.split('?')[0].endswith('/api/event') else None)
+    pg.wait_for_function("() => document.documentElement.classList.contains('lob') && document.querySelectorAll('#lob video').length === 3", timeout=30000); pg.wait_for_timeout(1500)
+    shot(pg, 'ecran1-%s-%s' % (dev.replace(' ', ''), lang))
+    # ---- screen 1, signed out
+    vids = pg.evaluate("() => [...document.querySelectorAll('#lob video')].map(v => new URL(v.src).pathname)")
+    check(tag + ' · 1 : pas connecté : le même accueil (« %s », l’exemple du propriétaire : son snippet et 2 prises)' % t['h'], txt(pg, '#lobH') == t['h'] and '/demo/edit.mp4' in vids and all(v.startswith('/demo/') for v in vids) and not pg.evaluate(VISIBLE, '#heroPitch'), vids)
+    check(tag + ' · 1 : un seul bouton principal « %s », « %s », la bulle « %s »' % (t['go'], t['free'], t['bub']), txt(pg, '#mhNew .mh-go span') == t['go'] and txt(pg, '#lobFree') == t['free'] and pg.evaluate(VISIBLE, '#lobFree') and norm(pg.locator('#gdBubS').inner_text()) == t['bub'] and pg.evaluate(VISIBLE, '#gdBubS'), [txt(pg, '#lobFree'), norm(pg.locator('#gdBubS').inner_text())])
+    tabs = [norm(x) for x in pg.evaluate("() => [...document.querySelectorAll('#tabBar button')].filter(e => e.getClientRects().length).map(b => b.querySelector('span') ? b.querySelector('span').textContent : '+')")]
+    check(tag + ' · 1 : la barre du bas sans Stats (%s, +, %s)' % (', '.join(t['tabs'][:2]), t['tabs'][2]), tabs == [t['tabs'][0], t['tabs'][1], '+', t['tabs'][2]], tabs)
+    fit = pg.evaluate("() => { const top = document.querySelector('#tabBar').getBoundingClientRect().top, W = innerWidth; return ['#lobH', '#lob', '#mhNew .mh-go', '#lobFree', '#gdBubS'].map(s => document.querySelector(s).getBoundingClientRect()).every(r => r.bottom <= top + 1 && r.left >= -1 && r.right <= W + 1) && document.documentElement.scrollWidth <= document.documentElement.clientWidth; }")
+    check(tag + ' · 1 : tout tient au-dessus de la barre, rien de coupé, pas de défilement sur le côté', fit)
+    check(tag + ' · 1 : plus de tirage A/B (rien de gardé dans le téléphone, aucune version envoyée), le compteur home_view reste', pg.evaluate("() => localStorage.getItem('stalak:homeAB2')") is None and 'home_view' in sent and not any('"ab"' in x for x in bodies), [x for x in bodies if '"ab"' in x][:2])
+    check(tag + ' · 1 : pas de « Try a demo » ni de « See an example »', not pg.evaluate(VISIBLE, '#mhEx') and not pg.evaluate(VISIBLE, '#heroDemo'))
+    # ---- screen 2
+    pg.locator('#mhNew').click(force=True); pg.wait_for_selector('.m3-son.on', timeout=10000); pg.wait_for_timeout(700)
+    shot(pg, 'ecran2-%s-%s' % (dev.replace(' ', ''), lang))
+    check(tag + ' · 2 : « %s », « %s »' % (t['k'], t['son']), norm(txt(pg, '.m3-son .st-k')) == t['k'] and txt(pg, '.m3-son h2') == t['son'] and pg.locator('.m3-son .st-bars i.on').count() == 1, [txt(pg, '.m3-son .st-k'), txt(pg, '.m3-son h2')])
+    check(tag + ' · 2 : 3 entrées (%s), des icônes dessinées' % ' / '.join(t['ops']), texts(pg, '.m3-son .op b') == t['ops'] and pg.locator('.m3-son .op .ic svg').count() == 3, texts(pg, '.m3-son .op b'))
+    low = pg.locator('.m3-son').inner_text().lower()
+    check(tag + ' · 2 : plus de son d’exemple (« Try a demo »)', pg.locator('.m3-son .dm').count() == 0 and 'example' not in low and 'exemple' not in low)
+    check(tag + ' · 2 : rien de coupé, tout tient dans l’écran', pg.evaluate("() => { const W = innerWidth; return [...document.querySelectorAll('.m3-son .op, .m3-son h2, .m3-son .st-top')].every(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= W && r.bottom <= innerHeight; }) && document.querySelector('.m3-son .sh').scrollWidth <= document.querySelector('.m3-son .sh').clientWidth; }"))
+    pg.locator('.m3-son .op[data-k="help"]').click(); pg.wait_for_timeout(500)
+    check(tag + ' · 2 : « %s » : %s, « %s »' % (t['ops'][2], ', '.join(t['help']), t['open']), txt(pg, '.m3-son h2') == t['ops'][2] and texts(pg, '.m3-son .tb button') == t['help'] and txt(pg, '.m3-son .go') == t['open'] and pg.locator('.m3-son ol li').count() == 3, texts(pg, '.m3-son .tb button'))
+    pg.locator('.m3-son .tb button[data-t="vo"]').click(); pg.wait_for_timeout(300); pg.locator('.m3-son .st-bk').click(); pg.wait_for_timeout(400)
+    check(tag + ' · 2 : la flèche retour ramène aux 3 entrées', texts(pg, '.m3-son .op b') == t['ops'])
+    with pg.expect_file_chooser() as fc: pg.locator('.m3-son .op[data-k="fi"]').click()
+    fc.value.set_files(song); pg.wait_for_function('() => __ev("!!S.song") && !document.querySelector(".m3-son.on")', timeout=60000); pg.wait_for_timeout(2200)
+    # ---- screen 3
+    shot(pg, 'ecran3-%s-%s' % (dev.replace(' ', ''), lang))
+    head = pg.evaluate("() => [document.querySelector('.m3-k').textContent, document.querySelector('.m3-h').textContent]")
+    check(tag + ' · 3 : « %s », « %s »' % (t['k'], t['pass']), [norm(x) for x in head] == [t['k'], t['pass']], head)
+    q = [norm(x.text_content()) for x in pg.locator('#segQuick button').all() if x.is_visible()]
+    seg = ev(pg, 'Math.round((S.segEnd - S.segStart) * 10) / 10')
+    check(tag + ' · 3 : 15 s / 30 s / 60 s, 15 s choisi d’office (passage de %s s)' % seg, q == t['q'] and seg == 15 and pg.evaluate("() => document.querySelector('#segQuick [data-q=\"15\"]').getAttribute('aria-pressed')") == 'true', [q, seg])
+    check(tag + ' · 3 : plus de ligne « Tempo detected »', not pg.evaluate(VISIBLE, '#status') and 'BPM' not in pg.locator('#p1').inner_text())
+    check(tag + ' · 3 : « %s », l’endroit du passage à côté, « %s »' % (t['lis'], t['chg']), txt(pg, '.m3-lis button') == t['lis'] and '15 s' in norm(txt(pg, '.m3-lis #wPart')) and norm(txt(pg, '#songDrop strong')) == t['chg'], [txt(pg, '.m3-lis button'), txt(pg, '.m3-lis #wPart')])
+    pg.locator('.m3-lis button').click()
+    try: pg.wait_for_function('() => __ev("!!S.playing")', timeout=8000)
+    except Exception: pass
+    pg.wait_for_timeout(500)
+    check(tag + ' · 3 : le bouton lance le passage (« %s »), puis l’arrête' % t['stop'], ev(pg, '!!S.playing') and txt(pg, '.m3-lis button') == t['stop'])
+    pg.locator('.m3-lis button').click()
+    try: pg.wait_for_function('() => __ev("!S.playing")', timeout=8000)
+    except Exception: pass
+    pg.wait_for_timeout(300)
+    bb = pg.evaluate("() => { const b = document.querySelector('#next1'), s = getComputedStyle(b); return [s.backgroundColor, b.disabled, b.getBoundingClientRect().bottom <= innerHeight]; }")
+    check(tag + ' · 3 : un seul bouton principal « %s », jaune ; pas de défilement sur le côté' % t['use'], ev(pg, '!S.playing') and txt(pg, '#next1') == t['use'] and bb == ['rgb(255, 210, 63)', False, True] and pg.evaluate('() => document.documentElement.scrollWidth <= document.documentElement.clientWidth'), [txt(pg, '#next1'), bb])
+    pg.locator('#next1').click(force=True); pg.wait_for_function('() => __ev("S.step === 2")', timeout=10000); pg.wait_for_timeout(700)
+    # ---- on to the end of an export
+    takes = [os.path.join(PUBLIC, 'demo', 'example', 'take%d.mp4' % i) for i in (1, 2)]
+    pg.set_input_files('#takeFiles', takes); pg.wait_for_function("() => __ev('readyTakes().length === 2')", timeout=90000); pg.wait_for_timeout(600)
+    pg.locator('#next2').click(force=True); pg.wait_for_function("() => __ev('S.step === 4 && S.cuts.length > 0')", timeout=60000); pg.wait_for_timeout(700); ev(pg, 'stop(true)')
+    pg.evaluate('() => { __ev("exportOne()"); }'); pg.wait_for_selector('.sc-gofree', timeout=10000); pg.wait_for_timeout(800); pg.locator('.sc-gofree').click()
+    pg.wait_for_function('() => __ev("S.done === true && !S.exporting")', timeout=240000); pg.wait_for_selector('.m4-same', timeout=20000); pg.wait_for_timeout(2500)
+    shot(pg, 'ecran11-%s-%s' % (dev.replace(' ', ''), lang))
+    sb = pg.evaluate("() => { const b = document.querySelector('#saveBtn'), s = getComputedStyle(b); return [s.backgroundColor, s.color]; }")
+    check(tag + ' · 11 : « %s », « %s » en jaune' % (t['ready'], t['save']), norm(txt(pg, '.m4-of1h span')) == t['ready'] and t['save'] in norm(pg.locator('#saveBtn').inner_text()) and sb == ['rgb(255, 210, 63)', 'rgb(10, 13, 20)'], [txt(pg, '.m4-of1h span'), sb])
+    check(tag + ' · 11 : « %s » sous le bouton, rien de coupé' % t['again'], txt(pg, '.m4-same') == t['again'] and pg.evaluate(VISIBLE, '.m4-same') and pg.evaluate("() => { const a = document.querySelector('#saveBtn').getBoundingClientRect(), b = document.querySelector('.m4-same').getBoundingClientRect(); return b.top >= a.bottom + 4 && b.left >= 0 && b.right <= innerWidth; }") and pg.evaluate('() => document.documentElement.scrollWidth <= document.documentElement.clientWidth'))
+    check(tag + ' · 11 : « Post on TikTok » reste caché tant que TikTok n’a pas validé l’appli', not pg.evaluate(VISIBLE, '#ttkPub'))
+    a0 = ev(pg, '[S.song.name, S.segStart, S.segEnd]')
+    pg.locator('.m4-same').click(force=True); pg.wait_for_timeout(1200)
+    check(tag + ' · 11 : ce bouton garde le son et le passage et ramène aux prises', ev(pg, 'S.step === 2 && !S.done') and ev(pg, '[S.song.name, S.segStart, S.segEnd]') == a0 and pg.evaluate(VISIBLE, '.m3-bn'), ev(pg, '[S.step, S.done]'))
+    check(tag + ' : compteurs de l’accueil et du parcours toujours envoyés', all(n in sent for n in ('home_view', 'home_song', 'home_src_msg', 'home_src_voice', 'home_src_files', 'step_song', 'step_passage', 'step_preview', 'export_ok')), sent)
+    check(tag + ' : aucune erreur', not errs, errs)
+    ctx.close()
+
+
+def run_lot4_signed(b, PW, base, lang):
+    t = L4[lang]; tag = 'lot 4 · iPhone 12 %s, connecté' % lang
+    ctx, pg, errs, sent = open_page(b, PW, base, lang, 'iPhone 12', guide=True)
+    pg.wait_for_function("() => document.documentElement.classList.contains('lob') && document.querySelectorAll('#lob video').length === 3", timeout=30000); pg.wait_for_timeout(1200)
+    shot(pg, 'ecran1-connecte-' + lang)
+    check(tag + ' · 1 : le même accueil avec « %s », sans la ligne « sans inscription »' % t['hi'], norm(txt(pg, '#mhHiT')) == t['hi'] and txt(pg, '#lobH') == t['h'] and txt(pg, '#mhNew .mh-go span') == t['go'] and not pg.evaluate(VISIBLE, '#lobFree'), [txt(pg, '#mhHiT'), txt(pg, '#lobH')])
+    check(tag + ' · 1 : tout tient au-dessus de la barre, sans Stats', pg.evaluate("() => { const top = document.querySelector('#tabBar').getBoundingClientRect().top; return ['#lobH', '#lob', '#mhNew .mh-go'].every(s => document.querySelector(s).getBoundingClientRect().bottom <= top + 1); }") and not pg.evaluate(VISIBLE, '#tabBar [data-tab="stats"]') and not errs, errs)
+    ctx.close()
+
+
 def main():
     site = os.path.join(tempfile.mkdtemp(prefix='stalak-sc-'), 'site'); shutil.copytree(PUBLIC, site)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -357,18 +465,27 @@ def main():
     base = 'http://127.0.0.1:%d/' % srv.server_address[1]
     with sync_playwright() as PW:
         b = PW.chromium.launch()
-        for dev in ('iPhone 12', 'iPhone SE', 'desktop'):
-            for lang in ('en', 'fr'): run(b, PW, base, lang, dev)
-        run_no_trial(b, PW, base)
-        run_real_export(b, PW, base)
-        for dev in ('iPhone 12', 'iPhone SE'):
+        only = os.environ.get('SC_ONLY')   # SC_ONLY=4: the last lot alone (the whole test lasts about 15 minutes)
+        if only != '4':
+            for dev in ('iPhone 12', 'iPhone SE', 'desktop'):
+                for lang in ('en', 'fr'): run(b, PW, base, lang, dev)
+            run_no_trial(b, PW, base)
+            run_real_export(b, PW, base)
+            for dev in ('iPhone 12', 'iPhone SE'):
+                for lang in ('en', 'fr'):
+                    try: run_lot2(b, PW, base, lang, dev)
+                    except Exception as e: check('lot 2 · %s %s : déroulé complet' % (dev, lang), False, str(e)[:300])
+            run_lot2_computer(b, PW, base)
             for lang in ('en', 'fr'):
-                try: run_lot2(b, PW, base, lang, dev)
-                except Exception as e: check('lot 2 · %s %s : déroulé complet' % (dev, lang), False, str(e)[:300])
-        run_lot2_computer(b, PW, base)
+                try: run_lot3(b, PW, base, lang)
+                except Exception as e: check('lot 3 · iPhone 12 %s : déroulé complet' % lang, False, str(e)[:300])
+        song = long_song()
+        for dev, lang in (('iPhone 12', 'en'), ('iPhone 12', 'fr'), ('iPhone SE', 'en')):
+            try: run_lot4(b, PW, base, lang, dev, song)
+            except Exception as e: check('lot 4 · %s %s : déroulé complet' % (dev, lang), False, str(e)[:300])
         for lang in ('en', 'fr'):
-            try: run_lot3(b, PW, base, lang)
-            except Exception as e: check('lot 3 · iPhone 12 %s : déroulé complet' % lang, False, str(e)[:300])
+            try: run_lot4_signed(b, PW, base, lang)
+            except Exception as e: check('lot 4 · connecté %s : déroulé complet' % lang, False, str(e)[:300])
         b.close()
     srv.shutdown()
     print('%d/%d' % (sum(results), len(results)))

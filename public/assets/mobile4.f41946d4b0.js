@@ -32,7 +32,7 @@ fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', t1: 'Choisis ton s
   legalM: 'Puis {a}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
   paidY: '{a} par an. Annulable à tout moment en ligne.', paidM: '{a} par mois. Annulable à tout moment en ligne.', all: 'Voir toutes les formules', allT: 'Toutes les formules', secY: 'À l’année', secM: 'Au mois',
   termsY: 'Rien aujourd’hui. Puis {y} par an dans {n} jours. Annulable à tout moment.', termsM: 'Rien aujourd’hui. Puis {m} par mois dans {n} jours. Annulable à tout moment.',
-  reviews: 'Avis clients', home: 'Retour au menu principal', ready: 'Ta vidéo est prête', of1T: 'Retire le filigrane pour {p}', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement (avec filigrane)', rmWm: 'Retirer le filigrane',
+  reviews: 'Avis clients', home: 'Retour au menu principal', same: 'Même son, nouvelle version', ready: 'Ta vidéo est prête', of1T: 'Retire le filigrane pour {p}', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement (avec filigrane)', rmWm: 'Retirer le filigrane',
   thxT: 'Bienvenue dans Stalak {plan} !', thxP: 'Plus de filigrane. Tous les effets et les paroles automatiques sont débloqués.',
   thxPc: 'Plus de filigrane. Les effets, les paroles automatiques, les packs et la sauvegarde en ligne sont débloqués.', thxGo: 'Faire un montage', thxPlan: 'Voir ma formule' },
 en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: 'Keep the part you want to post.', bpm: '144 BPM', sec: '24 seconds picked',
@@ -48,7 +48,7 @@ en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: '
   legalM: 'Then {a}/month from {d} unless you cancel. Cancel anytime.',
   paidY: '{a} a year. Cancel anytime online.', paidM: '{a} a month. Cancel anytime online.', all: 'View all plans', allT: 'All plans', secY: 'Yearly', secM: 'Monthly',
   termsY: 'Nothing today. Then {y} a year in {n} days. Cancel anytime.', termsM: 'Nothing today. Then {m} a month in {n} days. Cancel anytime.',
-  reviews: 'Customer reviews', home: 'Back to home', ready: 'Your video is ready', of1T: 'Remove the watermark for {p}', of1Go: 'Remove for {p}', saveWm: 'Save for free (with watermark)', rmWm: 'Remove the watermark',
+  reviews: 'Customer reviews', home: 'Back to home', same: 'Same song, new version', ready: 'Your video is ready', of1T: 'Remove the watermark for {p}', of1Go: 'Remove for {p}', saveWm: 'Save for free (with watermark)', rmWm: 'Remove the watermark',
   thxT: 'Welcome to Stalak {plan}!', thxP: 'No more watermark. All the effects and the automatic lyrics are unlocked.',
   thxPc: 'No more watermark. The effects, the automatic lyrics, the packs and online saving are unlocked.', thxGo: 'Make an edit', thxPlan: 'See my plan' }
 };
@@ -188,6 +188,12 @@ var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-h
 + 'html.m4wm #dvCmpGo{display:block;width:auto;min-height:44px;margin:8px auto -6px;padding:0 8px;border:0;background:none;box-shadow:none;font-size:0}html.m4wm #dvCmpGo::before,html.m4wm #dvCmpGo::after{display:none}html.m4wm #dvCmpGo > *{display:none}'
 + 'html.m4wm #dvCmpGo > .m4-rw{display:inline;font:700 15px/1.2 var(--body);color:' + BLUE + ';text-decoration:underline;text-underline-offset:3px}'
 + 'html.m4fe .m4-of1s #ttkPub{display:flex;box-sizing:border-box;width:100%;min-height:56px;margin:12px 0 0;border-radius:18px}html.m4fe .m4-of1s #ttkPub[hidden]{display:none}'
+/* (7/12, Sprint conversion, screen 11) the end of an export: a yellow « Save video », « Same song, new version » in white under it,
+   and « PRO » on « Post on TikTok » for a free account (it opens the Pro offer) */
++ 'html.m4fe:not(.m4of1) #saveBtn{background:#ffd23f !important;color:' + INK + ' !important;font-size:22px}'
++ '.m4-same{display:none}html.m4fe .m4-same:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:100%;min-height:56px;margin:14px 0 0;padding:8px 12px;border:3px solid ' + INK + ';border-radius:18px;background:#fff;box-shadow:0 4px 0 ' + INK + ';color:' + INK + ';font:400 18.5px/1.1 var(--display);cursor:pointer}'
++ 'html.m4fe .m4-same svg{flex:none;width:22px;height:22px;fill:none;stroke:' + INK + ';stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}html.m4fe .m4-same:active{transform:translateY(3px);box-shadow:0 1px 0 ' + INK + '}'
++ 'html.m4fe #ttkPub.m4-pro::after{content:"PRO";display:inline-block;margin-left:10px;padding:3px 7px 2px;border-radius:7px;background:#ffd23f;color:' + INK + ';font:400 12px/1 var(--display);letter-spacing:.04em;vertical-align:2px}'
 + '.m4-home{display:none}html.m4fe .m4-home:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:100%;min-height:58px;margin:14px 0 0;padding:8px 14px;border:3.5px solid ' + INK + ';border-radius:20px;background:#ffd23f;color:' + INK + ';box-shadow:0 5px 0 ' + INK + ';font:400 21px/1.1 var(--display);cursor:pointer;animation:m4homeIn .24s cubic-bezier(.165,.84,.44,1) both}'
 + '.m4-home i{font-style:normal;font-size:22px}@keyframes m4homeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.m4-home{animation:none !important}}'
 // confetti, once, when the screen comes (GSAP, as in the HyperFrames demos; never with « reduce motion »)
@@ -391,7 +397,7 @@ function pwUi(){
 }
 
 /* ---- the end of an export (all cases): the sky, the halo, the mascot, the cards; with the 1 € offer, the offer's card --------- */
-var of1Moved = [], feWas = '', fbg = null, halo = null, fem = null, feHome = null;
+var of1Moved = [], feWas = '', fbg = null, halo = null, fem = null, feHome = null, feAgain = null;
 (function(){ var sb = $('#saveBtn'); if (sb) sb.addEventListener('click', function(){ if (feHome && feWas) feHome.hidden = false; }); })();
 function feBack(){
   var tk = $('#ttkPub'), tin = !!(tk && of1s && of1s.contains(tk));
@@ -417,6 +423,12 @@ function feOn(mode){
     ttkIn();
     $('span', of1h).textContent = t('ready');
     // (26/11, owner) after « Enregistrer la vidéo »: « Retour au menu principal », at the end of the white card
+    // (7/12, Sprint conversion, screen 11) « Same song, new version »: the song and its passage stay, back to the takes
+    if (!feAgain){ feAgain = el('button', 'm4-same', '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.5 9A8 8 0 0 0 5 8.5M5 4v4.5h4.5"/><path d="M4.5 15A8 8 0 0 0 19 15.5M19 20v-4.5h-4.5"/></svg><span></span>'); feAgain.type = 'button';
+      feAgain.onclick = function(){ if (M.ed && M.ed.again) M.ed.again(); }; }
+    $('span', feAgain).textContent = t('same'); feAgain.hidden = !(M.ed && M.ed.again) || mode === 'of1';
+    if (feAgain.parentNode !== of1s) of1s.appendChild(feAgain);
+    { var tkp = $('#ttkPub'); if (tkp) tkp.classList.toggle('m4-pro', !M.paid()); }
     $('span', feHome).textContent = t('home'); if (feHome.parentNode !== of1s || feHome.nextSibling) of1s.appendChild(feHome);
     var pr = mode === 'of1' && P.of1();
     $('h3', of1s).innerHTML = pr ? esc(t('of1T', { p: '\u0001' })).replace('\u0001', '<b>' + esc(pr.today) + '</b>') : '';
@@ -428,7 +440,7 @@ function feOn(mode){
     if (!feWas) feParty();
   } else if (feWas || of1Moved.length){
     root.classList.remove('m4fe', 'm4of1'); feBack(); if (feHome) feHome.hidden = true;
-    if (of1s) of1s.remove(); if (of1h) of1h.remove(); if (halo) halo.remove();
+    if (of1s) of1s.remove(); if (of1h) of1h.remove(); if (halo) halo.remove(); if (feAgain) feAgain.remove();
   }
   feWas = mode && res ? mode : '';
 }

@@ -1,6 +1,6 @@
 # Compte rendu : Sprint conversion (`app/sprint-conversion`)
 
-Statut : EN COURS (lots 1, 2 et 3 sur 4 livrés le 7/12/2026)
+Statut : EN COURS (les 4 lots sont livrés le 7/12/2026 ; le lot 4 attend le « ok » du propriétaire sur la maquette, puis ce compte rendu passera à PRÊT)
 
 Demande : `docs/handoff/chef-sprint-conversion.md` (branche `chef/sprint-conversion`). Lot 1 : conversation « Marketing & croissance ». À partir du lot 2 : conversation « App & montage ».
 
@@ -50,18 +50,42 @@ Lot 2 validé par le propriétaire le 7/12 à 11 h 29 (« ok » après son test 
 - « Try again in full quality » refait l'export en 1080p avec les réglages sûrs et un débit plus léger (comme avant après un onglet fermé).
 - La barre « Ton export s'est arrêté » d'avant ne s'affiche plus quand l'écran 10 s'ouvre (elle reste pour un pack ou sur ordinateur).
 
+## Lot 4 : accueil, son, passage, fin (écrans 1 à 3 et 11) — fait (App, 7/12, téléphone)
+
+Lot 3 validé par le propriétaire le 7/12 à 12 h 03.
+
+- **Écran 1, accueil : un seul écran pour tout le monde.** Sur téléphone, quelqu'un qui n'est pas connecté voit le même accueil que quelqu'un de connecté (le « lobby » validé le 5/12 : le snippet du propriétaire au milieu, 2 prises, le gros bouton jaune « Make my snippet → »), avec le titre « Your song. Your takes. Your music video. », la bulle « Tap here to make your first snippet! » la première fois, et « Free forever · No signup needed » sous le bouton (seulement si on n'est pas connecté). Connecté : « Hey sayso » en plus. Les vidéos restent celles du propriétaire, puis celles de l'utilisateur après son premier snippet.
+- **Fin du test A/B `homeAB2`** : plus de tirage, plus de version envoyée avec les compteurs. Les compteurs restent (`home_view`, `home_song`, `home_src_*`).
+- **Barre du bas** : Home, Edits, « + », Account. L'onglet Stats est caché, son code et sa page restent.
+- **Pas de « Try a demo »** : ni sur l'accueil (« See an example » n'y est plus), ni à l'étape du son.
+- **Écran 2, « Add your song »** (STEP 1 OF 3) : l'ancienne feuille « Où est ton son ? » devient un écran entier : « Upload my song », « Use audio from a video », « Can't find your song? » (AirDrop, WhatsApp et Voice Memos sont dedans, en 3 onglets). Icônes dessinées.
+- **Écran 3, « Pick your best 15 seconds »** : 15 s / 30 s / 60 s, **15 s choisies d'office** (au refrain quand Stalak en trouve un, sinon aux 15 s les plus fortes) ; plus de ligne « Tempo detected » ; gros bouton rond « Listen to this part » avec l'endroit du passage à côté ; « Change song » ; bouton jaune « Use this part ».
+- **Écran 11, vidéo prête** : « Save video » en jaune, et « Same song, new version » dessous (garde le son et le passage, ramène aux prises ; les prises déjà là restent, on peut en retirer ou en ajouter).
+
+### À savoir (lot 4)
+
+- **Le bouton « Chorus » n'est plus affiché** sur téléphone (l'image cible n'a que 15 / 30 / 60 s). Le refrain reste le point de départ choisi tout seul, et la bulle « We picked the chorus. Drag to change it. » le dit toujours.
+- **Avant, le passage choisi d'office pouvait faire jusqu'à 30 s** (tout le refrain). Maintenant c'est 15 s, comme demandé.
+- **« Post on TikTok » + étiquette PRO** : l'étiquette est prête, mais le bouton reste caché tant que TikTok n'a pas validé l'appli (règle en vigueur ; rien à faire ici le jour où `TIKTOK_PUBLIC` passe à 1). Pas testé à l'écran, puisque le bouton n'apparaît pas.
+- **« Free forever »** est une promesse écrite sur l'accueil : à faire relire par Juridique avant la mise en ligne.
+- **L'ancien accueil des non-connectés** (grande mascotte, « Make my video », note 4,7/5) n'est plus affiché sur téléphone mais son code est toujours là (les anciens tests `accueil_a_ui` et `accueil_ab_ui` le testent encore, en le demandant exprès). À retirer dans un ménage à part si le propriétaire garde le nouvel accueil. Conséquence : la note 4,7/5 n'est plus sur l'accueil du téléphone.
+- **Ordinateur : rien ne change** (accueil, son, passage, fin).
+- Anciens tests mis à jour : `ou_est_ton_son_ui` et `compteurs_accueil_ui` (nouvel écran du son), `parcours_guide_ui` (plus de bouton « Chorus »), `suite_clarity_ui` (il comptait 3 choix rapides alors qu'il y en a 4 depuis le « 60 s » du 4/12 : il échouait déjà sur main).
+- Tests qui échouent **aussi sur main** (vérifié en les lançant sur main le 7/12, sans rapport avec le sprint) : `export_igloo_ui`, `fin_export_belle_ui`, et 2 lignes de `refonte_mobile4_ui`.
+
 ## Fichiers
 
 - `src/sprint.js` (nouveau), `src/app.js` (3 blocs marqués « Sprint conversion » : `exportOne`, `plBuy`, l'objet `StalakSprint` après `mobInit()`), `src/mobile4.js` (récapitulatif et lien du paywall), `build_site.py` (le fichier `/assets/sprint.<hash>.js`), `functions/_lib/metrics.js` (noms des compteurs).
 - `site_src/img/mascot-pouce.webp`, `mascot-pointe.webp` (poses officielles, pour les lots suivants).
 - `tests/ui/sprint_conversion_ui.py` (nouveau).
+- Lot 4 : `src/app.js` (`lobAll()`, `lobUi`, `HOME_AB` éteint, `segAutoRef`, `updateNav`, `ed.again / segPlay / segOn`), `src/mobile.css` (accueil, barre sans Stats), `src/mobile3.js` (écran du son, étape du passage), `src/mobile4.js` (écran de fin), `src/sprint.js` (`home`).
 - Lot 3 : `src/sprint.js` (écran 10), `src/app.js` (`exportOne` : 720p `S.exp720`, `S.skipAsk`, l'offre après l'échec ; `StalakSprint.light / crashed / lightGo` ; ligne `exps.keep` ; mots `xs.0` à `xs.3`), `src/markup.html` (les 4 étapes en français), `src/mobile3.js` (style de l'écran d'export).
 - Lot 2 : `src/mobile3.js` (étapes Prises et Montage du téléphone), `src/sprint.js` (écran 6), `src/app.js` (paliers `tk.sp`, `sprintSync()`, bouton `#next2`, clé `sc.make`, objet `StalakSprint`), les 4 tests ci-dessus.
 - Pas de migration.
 
 ## Tests
 
-- `python3 tests/ui/sprint_conversion_ui.py $PWD/public` : **290/290 avec les lots 2 et 3** (dont un vrai export 720p et un vrai retour après onglet fermé) (iPhone 12, iPhone SE, ordinateur 1280 px ; EN et FR ; un vrai export gratuit de bout en bout).
+- `python3 tests/ui/sprint_conversion_ui.py $PWD/public` : **366/366 avec les 4 lots** (dont un vrai export 720p et un vrai retour après onglet fermé ; environ 15 minutes ; `SC_ONLY=4` pour le lot 4 seul) (iPhone 12, iPhone SE, ordinateur 1280 px ; EN et FR ; un vrai export gratuit de bout en bout).
 - `node tests/backend/run.mjs` : 171/171. `build.py` passe (la version claude.ai n'a pas ces écrans : rien n'y change).
 - Sous test automatique, `src/sprint.js` reste éteint sauf si le test le demande (`window.__stalakSCon`), comme les autres fichiers téléphone.
 
@@ -83,4 +107,4 @@ Lot 2 validé par le propriétaire le 7/12 à 11 h 29 (« ok » après son test 
 
 ## Reste à faire
 
-Lot 4 (écrans 1 à 3 et 11, barre du bas sans Stats, fin du test A/B), suivi par projet.
+Le « ok » du propriétaire sur le lot 4. Suivi par projet (un identifiant de projet sur les compteurs d'étapes) : pas commencé, il faut une table côté serveur (Comptes). Les deux questions ouvertes : + et − des prises sur ordinateur ; décor du haut de l'écran Offres.

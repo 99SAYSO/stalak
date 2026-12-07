@@ -1,4 +1,6 @@
-"""Test of « Où est ton son ? » (25/11, Clarity: on an iPhone « Choisir mon son » was tapped 4 times then dropped; the owner
+"""(7/12, Sprint conversion, screen 2: the sheet became the screen « Add your song »: 3 ways in, AirDrop / WhatsApp / Voice Memos
+under « Can't find your song? », no example song any more; this test follows it.)
+Test of « Où est ton son ? » (25/11, Clarity: on an iPhone « Choisir mon son » was tapped 4 times then dropped; the owner
 validated the mock-up docs/audit/maquettes/son-2026-11-25). Python Playwright (chromium, an iPhone emulated).
 
 Usage: python3 tests/ui/ou_est_ton_son_ui.py <public dir>
@@ -15,8 +17,8 @@ from playwright.sync_api import sync_playwright
 
 PUBLIC = os.path.abspath(sys.argv[1])
 results = []
-T = {'fr': {'t': 'Où est ton son ?', 'ops': ['Dans Fichiers', 'Reçu par AirDrop ou WhatsApp', 'Le son d’une vidéo', 'Une note vocale'], 'demo': 'Essayer avec le son d’exemple', 'open': 'Ouvrir Fichiers'},
-     'en': {'t': 'Where is your song?', 'ops': ['In Files', 'Received by AirDrop or WhatsApp', 'The sound of a video', 'A voice memo'], 'demo': 'Try with the example song', 'open': 'Open Files'}}
+T = {'fr': {'t': 'Ajoute ton son', 'ops': ['Importer mon son', 'Prendre le son d’une vidéo', 'Tu ne trouves pas ton son ?'], 'open': 'Ouvrir Fichiers'},
+     'en': {'t': 'Add your song', 'ops': ['Upload my song', 'Use audio from a video', 'Can’t find your song?'], 'open': 'Open Files'}}
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -39,20 +41,20 @@ def run(b, PW, base, dev, lang, vid):
     on = pg.evaluate("() => !!document.querySelector('.m3-son.on')")
     check(tag + ' : « Choisir mon son » ouvre « %s », pas le sélecteur de fichiers' % t['t'], on and not chooser and pg.locator('.m3-son h2').inner_text().strip() == t['t'], [on, len(chooser)])
     ops = pg.locator('.m3-son .op b').all_inner_texts()
-    check(tag + ' : 4 choix : Fichiers, AirDrop / WhatsApp, vidéo, note vocale', ops == t['ops'], ops)
-    box = pg.evaluate("() => { const g = document.querySelector('.m3-son .go').getBoundingClientRect(), d = document.querySelector('.m3-son .dm'); return [g.bottom <= innerHeight + 1, getComputedStyle(d).backgroundColor, Math.round(g.bottom), innerHeight]; }")
-    check(tag + ' : le son d’exemple en jaune et son bouton, visibles sans faire défiler', box[:2] == [True, "rgb(255, 210, 63)"] and pg.locator('.m3-son .go').inner_text().strip() == t['demo'], box)
-    pg.locator('.m3-son .op[data-k="wa"]').click(); pg.wait_for_timeout(300)
+    check(tag + ' : 3 entrées : importer, le son d’une vidéo, « tu ne trouves pas ton son ? »', ops == t['ops'], ops)
+    box = pg.evaluate("() => [[...document.querySelectorAll('.m3-son .op')].every(e => e.getBoundingClientRect().bottom <= innerHeight + 1), !!document.querySelector('.m3-son .dm')]")
+    check(tag + ' : tout est visible sans faire défiler, plus de son d’exemple', box == [True, False], box)
+    pg.locator('.m3-son .op[data-k="help"]').click(); pg.wait_for_timeout(300)
     check(tag + ' : AirDrop / WhatsApp : les étapes et « %s »' % t['open'], pg.locator('.m3-son ol li').count() == 3 and pg.locator('.m3-son .go').inner_text().strip() == t['open'])
     pg.locator('.m3-son .tb button[data-t="ad"]').click(); pg.wait_for_timeout(200)
     check(tag + ' : onglet AirDrop : ses propres étapes', pg.locator('.m3-son ol li').count() == 2)
     pg.locator('.m3-son .go').click(); pg.wait_for_timeout(400)
-    check(tag + ' : « %s » ouvre le sélecteur de fichiers, la feuille se ferme' % t['open'], len(chooser) == 1 and not pg.evaluate("() => document.querySelector('.m3-son').classList.contains('on')"), len(chooser))
+    check(tag + ' : « %s » ouvre le sélecteur de fichiers, l’écran se ferme' % t['open'], len(chooser) == 1 and not pg.evaluate("() => document.querySelector('.m3-son').classList.contains('on')"), len(chooser))
     pg.locator('#mhNew:visible, #heroSong:visible').first.click(); pg.wait_for_timeout(400)
-    pg.locator('.m3-son .op[data-k="vo"]').click(); pg.wait_for_timeout(200)
+    pg.locator('.m3-son .op[data-k="help"]').click(); pg.wait_for_timeout(200); pg.locator('.m3-son .tb button[data-t="vo"]').click(); pg.wait_for_timeout(200)
     check(tag + ' : note vocale : les étapes de Dictaphone', pg.locator('.m3-son ol li').count() == 3)
-    pg.locator('.m3-son .bk').click(); pg.wait_for_timeout(200)
-    check(tag + ' : « ‹ %s » revient aux choix' % t['t'], pg.locator('.m3-son .op').count() == 4)
+    pg.locator('.m3-son .st-bk').click(); pg.wait_for_timeout(200)
+    check(tag + ' : la flèche retour revient aux entrées', pg.locator('.m3-son .op').count() == 3)
     with pg.expect_file_chooser() as fc: pg.locator('.m3-son .op[data-k="vi"]').click()
     check(tag + ' : « Le son d’une vidéo » : un sélecteur de vidéos', fc.value.element.get_attribute('accept') == 'video/*')
     fc.value.set_files(vid); pg.wait_for_function("() => __ev('!!S.song')", timeout=30000); pg.wait_for_timeout(500)

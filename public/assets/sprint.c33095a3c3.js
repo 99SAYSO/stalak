@@ -292,5 +292,7 @@ H.light = function(o){
 // the tab was closed during the last export: asked a few times, the project kept in the phone is read a moment after the page
 (function(){ var n = 0, iv = setInterval(function(){ var c = 'no'; try { c = H.crashed(); } catch(e){}
   if (c === 'yes' && !$('.sc')){ clearInterval(iv); H.light({ why: 'crash' }); } else if (c === 'no' || ++n > 40) clearInterval(iv); }, 300); })();
+// (lot 4, screen 1) the home screen of the sprint: the lobby for everyone on a phone (src/app.js lobAll)
+H.home = true; try { H.homeUi(); } catch(e){}
 try { H.nav(); } catch(e){}
 })();
