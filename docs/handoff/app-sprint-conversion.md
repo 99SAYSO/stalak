@@ -1,6 +1,6 @@
 # Compte rendu : Sprint conversion (`app/sprint-conversion`)
 
-Statut : EN COURS (les 4 lots sont validés par le propriétaire le 7/12/2026 ; quatre séries de retouches — 13 h 56, 14 h 43, 21 h 23, 23 h 44 — sont sur la maquette et attendent son « ok », puis ce compte rendu passera à PRÊT)
+Statut : PRÊT (maquette entière validée par le propriétaire le 8/12/2026 à 19 h 25 : les 4 lots, les 4 séries de retouches, la qualité de l'aperçu, le projet gardé sur iPhone et le correctif des exports ratés ; à fusionner par le Chef, aucune migration)
 
 Demande : `docs/handoff/chef-sprint-conversion.md` (branche `chef/sprint-conversion`). Lot 1 : conversation « Marketing & croissance ». À partir du lot 2 : conversation « App & montage ».
 

@@ -400,6 +400,7 @@
 - Supprimer l'ancien projet Cloudflare « stalak » en double.
 
 ### App & montage
+- 8/12 19 h 25 — `app/sprint-conversion` **PRÊT** : maquette entière **validée par le propriétaire** (lots 1–4, 4 séries de retouches, aperçu, projet gardé sur iPhone, exports ratés). À fusionner par le Chef, aucune migration. Reste à vérifier sur son iPhone après mise en ligne : pack de 30, fluidité caméra, paroles au tap.
 - 8/12 8 h — `app/sprint-conversion` : **exports ratés (urgent)** : 54 des 59 échecs viennent d'un abonné Creator Plus sur Mac qui a relancé son pack ~50 fois le 7/12. Encodeur logiciel cherché dans tous les profils H.264 (baseline compris) et gardé pour la visite ; nouveau compteur `ev_xf_why_*` qui dit ce qui a cassé. Vérifié en simulation, **à fusionner vite** (Chef).
 - 8/12 4 h — `app/sprint-conversion` : **micro-saccades de l'export** : sa vidéo a 22 images en double (prises sombres, caméra ralentie à ~26 i/s dans la pénombre), pas une faute du moteur (fluidité 30/30). La caméra est maintenant demandée à 30 i/s minimum ; le journal mesure la fluidité de chaque prise. **À vérifier sur son iPhone.**
 - 8/12 3 h — `app/sprint-conversion` : **qualité de l'aperçu du montage** (après l'essai du propriétaire sur iPhone) : aperçu et copies légères en 720×1280 sur téléphone au lieu de 360×640, mesure des images de prise en retard dans le journal, tournage à 10 Mb/s en 1080p, projet gardé dans le téléphone en copie quand Safari refuse le fichier (« pas gardé (Error) » à chaque étape). **À vérifier sur son iPhone.**
