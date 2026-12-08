@@ -5425,7 +5425,11 @@ async function camStream(facing){
   // not a cropped one), then the camera alone, then anything; a refusal by the person stops at once.
   // The videos are made at 1080 px on their short side (1080×1920 or 1920×1080): the camera is asked for that, never more,
   // at 30 pictures a second like the export (a 4K or 60 i/s take only costs decoding time)
+  // (8/12, the owner's export: in dim light, the camera of the iPhone slows down to about 26 pictures a second to let more light
+  // in, and the video shows a picture twice every 7 or 8: a small judder) first ask for 30 pictures a second, never fewer; a
+  // camera that cannot promise it is asked again without that rule
   const tries = [
+    { video:{ facingMode:{ ideal:facing }, width:{ ideal:1920, max:1920 }, height:{ ideal:1080, max:1920 }, frameRate:{ ideal:30, min:30, max:30 } }, audio },
     { video:{ facingMode:{ ideal:facing }, width:{ ideal:1920, max:1920 }, height:{ ideal:1080, max:1920 }, frameRate:{ ideal:30, max:30 } }, audio },
     { video:{ facingMode:{ ideal:facing }, width:{ ideal:1920 }, height:{ ideal:1080 }, frameRate:{ ideal:30 } }, audio },
     { video:{ facingMode:facing }, audio },
@@ -5725,6 +5729,11 @@ async function remuxTake(file){
     } else { muxer.addAudioChunkRaw(x.data, 'key', us(it.t), d, firstA ? aMeta : undefined); firstA = false; }
   }
   if (lastKey != null) gap = Math.max(gap, end - lastKey);
+  // how smooth the camera was: pictures more than 1.4 frame apart (a camera slowed down by dim light) and the worst second
+  { const ts = vs.map(x => x.cts / x.timescale).sort((a, b) => a - b); let late = 0, worst = 99;
+    for (let i=1; i<ts.length; i++) if (ts[i] - ts[i-1] > 0.047) late++;
+    for (let i=0, j=0; i<ts.length; i++){ while (j < ts.length && ts[j] < ts[i] + 1) j++; if (ts[ts.length-1] - ts[i] >= 1) worst = Math.min(worst, j - i); }
+    diag('tournage : fluidité de la caméra : ' + late + ' trou(s) de plus de 47 ms, seconde la plus pauvre ' + (worst === 99 ? '?' : worst + ' images')); }
   muxer.finalize();
   const buf = muxer.target.buffer, vStart = us(vs[0].cts / vs[0].timescale), dur = (end - vStart) / 1e6;
   diag('tournage : MP4 remis en ordre (' + vc + ' ' + r.vW + '×' + r.vH + ', ' + vs.length + ' images, ' + dur.toFixed(1) + ' s, ' + keys + ' images clés, écart max ' + (gap / 1e6).toFixed(1) + ' s' + (ak ? ', son ' + ak : ', sans son') + ', ' + (buf.byteLength / 1048576).toFixed(1) + ' Mo, ' + Math.round(performance.now() - T0) + ' ms)');
