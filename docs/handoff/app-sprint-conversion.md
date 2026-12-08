@@ -139,6 +139,7 @@ Tout est sur téléphone, dans le parcours en 3 étapes.
 
 - Analyse de sa vidéo (`stalak-v1-916.mp4`, 1080×1920) : 450 images, exactement 30 par seconde, aucun trou dans le temps. Mais 22 images sont la copie exacte de la précédente, regroupées dans 3 passages (3,4–4,8 s ; 9,4–10,8 s ; 12,6–14,2 s), une toutes les 7 à 8 images, sans image sautée à côté. C'est la signature d'une prise qui n'a que ~26 images par seconde : la caméra de l'iPhone ralentit dans la pénombre pour laisser entrer plus de lumière (ses prises de 3 h 45 sont très sombres : lumière moyenne 44/19/61 sur 255). Le moteur de Stalak n'y est pour rien : `tests/ui/fluidite_ui.py` (30/30) mesure 0 image en double, 0 sautée sur des prises régulières, export simple et pack.
 - Changé : la caméra est d'abord demandée à 30 images par seconde **minimum** (`camStream`), puis sans ce minimum si l'appareil refuse. Sur iPhone, ça devrait garder 30 i/s dans le noir (image un peu plus sombre ou plus granuleuse). Non vérifié sur un vrai iPhone.
+- Projet gardé dans le téléphone : son 2e journal montre « UnknownError Error preparing Blob/File data » même avec une copie en Blob. Les fichiers sont maintenant gardés en octets bruts (ArrayBuffer) quand Safari refuse, et relus en fichier. Vérifié en simulant le refus de Safari dans Chromium ; pas sur un vrai iPhone.
 - Nouvelle ligne du journal après chaque prise filmée : « tournage : fluidité de la caméra : N trou(s) de plus de 47 ms, seconde la plus pauvre X images ».
 
 ## Fichiers

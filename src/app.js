@@ -12927,7 +12927,7 @@ async function lpSave(now){
     // a file that comes from the camera or the file picker as it is: it is then kept as a plain copy of its bytes
     for (const m of col.media){ if (have.has(m.id)) continue; if (S.exporting) throw new Error('export');
       try { await lpPut('media', m.id, m.file); }
-      catch(e1){ if (/quota/i.test(e1 && (e1.name || e1.message) || '')) throw e1; const b = new Blob([await m.file.arrayBuffer()], { type: m.file.type || '' }); await lpPut('media', m.id, b); if (!LP.copyNote){ LP.copyNote = 1; diag('projet dans le téléphone : fichier gardé en copie (' + ((e1 && (e1.name + ' ' + (e1.message || ''))) || '?').trim() + ')'); } } }
+      catch(e1){ if (/quota/i.test(e1 && (e1.name || e1.message) || '')) throw e1; await lpPut('media', m.id, await m.file.arrayBuffer()); /* (8/12 4 h: his iPhone refused even a fresh Blob, « Error preparing Blob/File data »: plain bytes are kept another way) */ if (!LP.copyNote){ LP.copyNote = 1; diag('projet dans le téléphone : fichier gardé en copie (' + ((e1 && (e1.name + ' ' + (e1.message || ''))) || '?').trim() + ')'); } } }
     await lpPut('kv', 'last', { state: col.state, files: col.media.map(m => ({ id: m.id, name: m.file.name || 'video', type: m.file.type || '', lastModified: m.file.lastModified || 0 })),
       at: Date.now(), name: lpName(), takes: S.takes.filter(t => !t.broll).length, step: S.step });
     for (const k of have) if (!keep.has(k)) await lpDel('media', k);
@@ -13164,7 +13164,7 @@ async function hb2Frames(last){
   for (const r of vids){
     try {
       const b = await lpGet('media', r.id); if (!b) continue;
-      const url = URL.createObjectURL(b), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+      const url = URL.createObjectURL(b instanceof Blob ? b : new Blob([b], { type: r.type || '' })), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
       await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; setTimeout(no, 6000); });
       await new Promise(ok => { v.onseeked = ok; v.currentTime = Math.min(1, (v.duration || 2) / 2); setTimeout(ok, 2500); });
       const c = document.createElement('canvas'), w = 180, h = Math.round(w * 14 / 9); c.width = w; c.height = h;
