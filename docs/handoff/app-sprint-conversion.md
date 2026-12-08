@@ -142,6 +142,15 @@ Tout est sur téléphone, dans le parcours en 3 étapes.
 - Projet gardé dans le téléphone : son 2e journal montre « UnknownError Error preparing Blob/File data » même avec une copie en Blob. Les fichiers sont maintenant gardés en octets bruts (ArrayBuffer) quand Safari refuse, et relus en fichier. Vérifié en simulant le refus de Safari dans Chromium ; pas sur un vrai iPhone.
 - Nouvelle ligne du journal après chaque prise filmée : « tournage : fluidité de la caméra : N trou(s) de plus de 47 ms, seconde la plus pauvre X images ».
 
+## 8/12, 8 h : exports ratés (« seulement 37,2 % réussis ces 3 derniers jours », urgent)
+
+- Dans la base (lecture seule) : 54 des 59 échecs sont du 7/12, presque tous sur ordinateur, en pack, « encoder », en moins de 10 s, 4 prises 720p, mémoire 8 Go : un seul abonné Creator Plus sur Mac qui a relancé son pack une cinquantaine de fois (dont une partie avant le correctif ca4e4c0 de la nuit). Aucun échec le 8/12 à 7 h 30.
+- Cause probable restante : sur ce Mac, l'encodeur matériel est refusé, et l'encodeur logiciel de Chrome ne fait peut-être que le profil H.264 « baseline » ; ca4e4c0 ne le demandait qu'en profil « high », donc « non pris en charge » et échec quand même.
+- Corrigé : l'encodeur logiciel est cherché dans tous les profils (high, main, baseline) ; une fois trouvé, il est gardé pour toute la visite (les exports suivants y vont directement, sans échouer d'abord) ; une panne de l'encodeur du son n'est plus prise pour une panne de l'image.
+- Nouveau compteur, liste fermée, sans donnée personnelle : `ev_xf_why_*` (aenc son, vcfg image refusée au départ, venc image pendant le travail, venc_nosw plus d'encodeur logiciel, vdec lecture des prises, frame, mem, other). Les prochains échecs diront ce qui a cassé.
+- Vérifié en simulation (Mac dont l'encodeur matériel est refusé, avec ou sans profil baseline seul) : pack de 5 réussi dans les deux cas. Lent sans encodeur matériel (~45 s par vidéo de 12 s).
+- Les échecs iPhone (crash 38) ne sont pas traités ici : déjà en partie corrigés le 4–5/12 (une vidéo = un encodeur), à revoir avec le nouveau compteur.
+
 ## Fichiers
 
 - `src/sprint.js` (nouveau), `src/app.js` (3 blocs marqués « Sprint conversion » : `exportOne`, `plBuy`, l'objet `StalakSprint` après `mobInit()`), `src/mobile4.js` (récapitulatif et lien du paywall), `build_site.py` (le fichier `/assets/sprint.<hash>.js`), `functions/_lib/metrics.js` (noms des compteurs).

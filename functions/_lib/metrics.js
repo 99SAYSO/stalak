@@ -68,6 +68,9 @@ export const EXPORT_X = {
   // 3/12 (App): the biggest take (its height: up to 720, 1080, more) and the number of takes (2, 3, 4 or more)
   res: ['r720', 'r1080', 'r4k'],
   takes: ['k2', 'k3', 'k4p'],
+  // 8/12 (App, urgent): what broke — sound encoder, picture encoder refused at the start or during the work, no software
+  // encoder left, reader of the takes, a picture, memory, other (failed exports only: not in CRASH_KEYS)
+  why: ['aenc', 'vcfg', 'venc', 'venc_nosw', 'vdec', 'frame', 'mem', 'other'],
 };
 // 3/12 (« Exports qui plantent »): the same details for the exports that crash AND those that work, per device, so the dashboard
 // can give a crash rate per bucket: ev_xk_<device>_<key>_<value> (failed, all but « cancel »: the person stopped it) and

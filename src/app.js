@@ -7862,6 +7862,16 @@ function memPlan(n, bitrate){
   return { ok: false, bitrate: floor, need: memNeed(n, floor), budget, nMax, sMax };
 }
 const plainCfg = cfg => { const c = Object.assign({}, cfg); delete c.hardwareAcceleration; return c; };
+/* the browser's own software H.264 encoder, tried in every profile from the best (8/12): null when there is none */
+let SW_ENC = null;
+async function swFind(vcfg){
+  for (const codec of [vcfg.codec, 'avc1.640028', 'avc1.4D0028', 'avc1.42E028', 'avc1.42002A', 'avc1.42E01F']){
+    const c = Object.assign(plainCfg(vcfg), { codec, hardwareAcceleration: 'prefer-software' });
+    try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c; } catch(e){}
+  }
+  return null;
+}
+const swEncCfg = vcfg => SW_ENC ? Object.assign(plainCfg(vcfg), { codec: SW_ENC.codec, hardwareAcceleration: 'prefer-software' }) : null;
 // (7/11, Clip mode n° 5) the sound in YouTube's quality, for everyone: AAC stereo 384 kbit/s (YouTube's advice), else 320, else
 // 256, else the 192 of before (some encoders refuse the highest rates)
 const AUDIO_BR = [384000, 320000, 256000, 192000];
@@ -8150,9 +8160,9 @@ async function renderMp4(vcfg, acfg, onProg, cutsIn){
   // AAC settings written by hand: some browsers describe their own AAC output wrongly
   const aenc = late ? null : new AudioEncoder({ output:(ch, meta) => {
       if (aFirst){ aFirst = false; if (aac) meta = { decoderConfig: { codec:'mp4a.40.2', sampleRate: sr, numberOfChannels: 2, description: makeAsc(2, AAC_FREQ.indexOf(sr), 2) } }; }
-      muxer.addAudioChunk(ch, meta); }, error:e => err = e });
+      muxer.addAudioChunk(ch, meta); }, error:e => err = audErr(e) });
   if (aenc){
-    aenc.configure(acfg);
+    try { aenc.configure(acfg); } catch(e){ throw audErr(e); }
     const sp = exportAudioSpan(total), a0 = sp.a0, a1 = sp.a1;
     for (let p=a0; p<a1; p+=4096){
       const len = Math.min(4096, a1-p), data = exportAudioData(sp, p, len);
@@ -8248,8 +8258,8 @@ async function encodeAudio(acfg, total){
       // AAC settings written by hand: some browsers describe their own AAC output wrongly
       if (!meta) meta = aac ? { decoderConfig: { codec:'mp4a.40.2', sampleRate: sr, numberOfChannels: 2, description: makeAsc(2, AAC_FREQ.indexOf(sr), 2) } } : (m || {});
       const data = new Uint8Array(ch.byteLength); ch.copyTo(data);
-      out.push({ data, type: ch.type, ts: ch.timestamp, dur: ch.duration || 0 }); }, error:e => err = e });
-  aenc.configure(acfg);
+      out.push({ data, type: ch.type, ts: ch.timestamp, dur: ch.duration || 0 }); }, error:e => err = audErr(e) });
+  try { aenc.configure(acfg); } catch(e){ throw audErr(e); }
   // the passage, then (free videos) the song going on under the ending, fading out: encoded once for all the videos
   const sp = exportAudioSpan(total), a0 = sp.a0, a1 = sp.a1;
   try {
@@ -8590,6 +8600,7 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
   // (6/12) a pack drawn from many takes (one encoder per take used and per video): past 24, the safe way from the start (the
   // Mac of a Creator Plus subscriber refused new encoders around the fiftieth; one encoder per video never fails that way)
   if (!why && list.length > 1 && plan.streams.length > MAX_PACK_STREAMS) why = plan.streams.length + ' flux pour le pack (plus de ' + MAX_PACK_STREAMS + ')';
+  if (!why && SW_ENC) why = 'encodeur de l’ordinateur déjà refusé pendant cette visite';
   if (!why){
     // a few streams at a time: each has its own decoder and encoder, they work side by side.
     // (4/12, figures of the base) on iPhones every export with 4 takes or more failed (encoder error, crash, cancelled after the
@@ -8657,19 +8668,22 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
   diag((PHONE_DEV && list.length === 1 && !tilesBad && !S.noTiles ? 'rendu par prise évité (' : 'rendu par prise impossible (') + why + ') : chaque vidéo est encodée en entier');
   // (7/12, same Creator Plus subscriber on a Mac: the pack still failed, « encoder » at the start of this safe way too) when
   // the computer refuses its video encoder, the video is made again with Chrome's software encoder (slower, never refused)
-  let sw = null;
+  // (8/12, urgent: 49 packs failed on a computer on 7/12, all in under 10 s, the same Creator Plus subscriber on a Mac, after the
+  // fix of the night) the software encoder is now looked for in every H.264 profile (the software one of Chrome may only make
+  // the baseline profile: asked for « high », it said « not supported » and the pack failed), and once found it is kept for the
+  // whole visit: the next exports go straight to it instead of failing on the computer's encoder first
+  let sw = swEncCfg(vcfg);
   for (let k=0; k<list.length; k++){
     const go = c => renderMp4(c, acfg, p => onProg((k + p) / list.length, 'images'), list[k]);
     let ab;
     try { ab = await go(sw || plainCfg(vcfg)); }
     catch(e){
       const m = String(e && (e.name + ' ' + e.message) || e);
-      if (sw || S.cancel || m.includes('annulé') || !/encod|codec|reclaim|VideoFrame|OperationError|NotSupported/i.test(m)) throw e;
-      const c = Object.assign(plainCfg(vcfg), { hardwareAcceleration: 'prefer-software' });
-      let ok = false; try { ok = (await VideoEncoder.isConfigSupported(c)).supported; } catch(e2){}
-      if (!ok) throw e;
-      diag('encodeur de l’ordinateur refusé (' + m.slice(0, 120) + ') : encodeur logiciel de Chrome pour la suite');
-      sw = c; ab = await go(sw);
+      if (sw || S.cancel || (e && e.stalakAudio) || m.includes('annulé') || !/encod|codec|reclaim|VideoFrame|OperationError|NotSupported/i.test(m)) throw e;
+      const c = await swFind(vcfg);
+      if (!c){ S.expWhy = 'venc_nosw'; throw e; }
+      diag('encodeur de l’ordinateur refusé (' + m.slice(0, 120) + ') : encodeur logiciel ' + c.codec + ' pour la suite de la visite');
+      SW_ENC = c; sw = c; ab = await go(sw);
     }
     await onVideo(k, ab);
   }
@@ -8725,7 +8739,7 @@ function expFailCat(e){
    and the memory the browser tells (iPhones never tell it). Never the video, the song, a file's size nor the account. */
 function expX(){
   const x = S.expX || {}, p = S.expP || 0, sec = (performance.now() - (x.t0 || performance.now())) / 1000, d = S.segEnd - S.segStart, dm = navigator.deviceMemory;
-  return { st: S.realtime ? 'realtime' : x.st || (p >= 0.92 ? 'assemble' : p > 0 ? 'frames' : 'prepare'), fmt: S.fmt, kind: S.packN > 1 ? 'pack' : 'one', path: x.path || 'none',
+  return { why: S.expWhy || undefined, st: S.realtime ? 'realtime' : x.st || (p >= 0.92 ? 'assemble' : p > 0 ? 'frames' : 'prepare'), fmt: S.fmt, kind: S.packN > 1 ? 'pack' : 'one', path: x.path || 'none',
     dur: d < 15 ? 'd15' : d < 30 ? 'd30' : d < 60 ? 'd60' : 'dlong', took: sec < 10 ? 't10' : sec < 30 ? 't30' : sec < 60 ? 't60' : sec < 180 ? 't180' : 'tlong',
     mem: !dm ? 'unk' : dm <= 1 ? 'm1' : dm <= 2 ? 'm2' : dm <= 4 ? 'm4' : 'm8', res: expRes(), takes: expTakes() };
 }
@@ -8740,7 +8754,17 @@ function expRes(){
 /* (5/12, owner: « l'export est ultra long ce soir ») a video made carries the same buckets as a failed one, but where it broke: how
    long it took from the click (took), the passage (dur), the shape, the way, the memory, the biggest take and the number of takes,
    so the dashboard compares the time of the exports day by day (ev_xo_<device>_took_*, functions/_lib/metrics.js CRASH_KEYS) */
-function expOkX(){ const x = expX(); delete x.st; return x; }
+/* (8/12, urgent: 59 exports failed in 3 days, « encoder » only) what broke, as a closed list (functions/_lib/metrics.js EXPORT_X
+   why): the sound encoder (aenc), the picture encoder refused at the start (vcfg) or during the work (venc), no software encoder
+   left (venc_nosw), the reader of the takes (vdec), a picture (frame), the memory (mem), something else (other) */
+function audErr(e){ try { if (e && typeof e === 'object') e.stalakAudio = 1; } catch(x){} return e; }
+function expWhyOf(e){
+  if (S.expWhy) return S.expWhy;
+  const m = String(e && ((e.name || '') + ' ' + (e.message || '')) || e);
+  return e && e.stalakAudio ? 'aenc' : /memory|mémoire|allocat|Quota|RangeError/i.test(m) ? 'mem' : /decod|décod/i.test(m) ? 'vdec'
+    : /NotSupported|not supported|configur|non pris/i.test(m) ? 'vcfg' : /VideoFrame/i.test(m) ? 'frame' : /encod|codec|reclaim|OperationError/i.test(m) ? 'venc' : 'other';
+}
+function expOkX(){ const x = expX(); delete x.st; delete x.why; return x; }
 function expTakes(){ const n = S.takes.filter(t => !t.broll && t.kind !== 'demo').length; return n >= 4 ? 'k4p' : n === 3 ? 'k3' : 'k2'; }
 /* an export under way is written down (on this device only) as it goes: if the browser closes the tab in the middle (a phone
    out of memory), the next visit finds it and counts it (« crash »); a page closed by the person counts as « closed ».
@@ -8751,7 +8775,7 @@ function expRunClear(){ S.expMarked = null; try { localStorage.removeItem(EXP_RU
 addEventListener('pagehide', () => { if (!S.exporting || S.cancel) return; acctEvent('export_fail', { cat: 'closed', x: expX() }); expRunClear(); });
 // an export that failed is made again once by itself: for these reasons (a cancel or a browser that cannot export are not)
 function expRetryable(cat, e){ return ['hidden', 'decoder', 'encoder', 'memory', 'other'].includes(cat) && !String(e && e.message || '').includes(_t('exp.nosupport')); }
-function beginExport(again){ lastPack = null; clearTimeout(ppTimer); ppTimer = 0; ppClose(); crashWas = false; crashBarUi(); S.expP = 0; S.expX = { t0: performance.now(), st: 'start', path: null }; if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_start'); } expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
+function beginExport(again){ lastPack = null; clearTimeout(ppTimer); ppTimer = 0; ppClose(); crashWas = false; crashBarUi(); S.expP = 0; S.expWhy = null; S.expX = { t0: performance.now(), st: 'start', path: null }; if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_start'); } expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
   resultPark();
   S.takes.forEach(t => { if (t.orig && !t.orig.parentNode) $('#vpool').append(t.orig); }); S.cancel = false; setBusy(true); progress(0); $('#cancelBtn').hidden = false; $('#result').hidden = true; }
 /* the video already made, during a new export: stopped and let go of (a video playing behind kept its sound going, and on
@@ -9038,7 +9062,7 @@ async function exportOne(again){
     // (made again only an export that really began: S.expX is set by beginExport and cleared by endExport)
     if (ANDROID_DEV && S.expX && S.expX.path === 'wc' && ['decoder', 'encoder', 'memory', 'other'].includes(cat) && rtCan()){ wcBadSet(true); diag('export : WebCodecs a échoué sur Android, la méthode d’avant pour la suite'); }
     if (!again && S.expX && expRetryable(cat, e)){ retry = cat; acctEvent('export_retry', { cat, x: expX() }); diag('export : nouvel essai automatique (' + cat + ')'); }
-    else { acctEvent('export_fail', { cat, x: expX() });
+    else { S.expWhy = expWhyOf(e); acctEvent('export_fail', { cat, x: expX() });
       // (screen 10) the memory ran out twice on a phone, at full size: « Your iPhone ran out of memory », with the 720p way out
       offer = !lite && cat === 'memory' && !S.leftDuring && !!SPRINT.light && (PHONE_DEV || phoneNow());
       if (!offer) expFailSay(e, 'exp.cancelled', 'exp.fail'); }
@@ -9131,7 +9155,7 @@ async function exportPackRun(){
     if (S.expX) S.expX.st = 'file'; lastBlob = makeZip(files); lastName = 'pack-' + N + '-videos.zip'; try { lastPack = files.map(f => new File([f.blob], f.name, { type: 'video/mp4' })); } catch(e){ lastPack = null; } resultDone();
     { const rv = $('#resultVideo'); rv.removeAttribute('src'); rv.hidden = true; } $('#result').hidden = false; postShow(); setT('#saveNote', 'pack.zip', { n: N, mb: (lastBlob.size/1048576).toFixed(0) });
     say('pack.ready', { n: N }); acctEvent('export_ok', { cat: 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_ok'); made = true; badgeClaim();
-  } catch(e){ diag('pack : ' + (e && e.message || e)); resultBack(); acctEvent('export_fail', { cat: expFailCat(e), x: expX() }); expFailSay(e, 'pack.cancelled', 'pack.fail'); }
+  } catch(e){ diag('pack : ' + (e && e.message || e)); resultBack(); S.expWhy = expWhyOf(e); acctEvent('export_fail', { cat: expFailCat(e), x: expX() }); expFailSay(e, 'pack.cancelled', 'pack.fail'); }
   renderTimeline(); endExport(made);
 }
 /* zip checksum, 8 bytes at a time (a pack holds hundreds of MB: byte by byte it took seconds) */
