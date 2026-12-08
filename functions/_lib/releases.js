@@ -1,15 +1,17 @@
-// Comptes (3/12, tableau de bord v2): the versions of Stalak. The Chef de projet adds a line here at each big release, and
+// Comptes (3/12, tableau de bord v2): the versions of Stalak. (8/12, the owner: the release of 8/12 is the official « v1 »; the
+// ones before are v0.1 to v0.7. `v` stays the code stored with each measure, `name` is what people read.) The Chef de projet adds a line here at each big release, and
 // writes the same name in the VERSION file at the root (the site puts it in <meta name="stalak-version">; the page sends it
 // with each measure as `av`). Dates are the day of the release (UTC). A day before the measure by version (or a measure
 // without `av`) belongs to the version that was live that day.
 export const RELEASES = [
-  { v: 'v1', d: '2026-10-31', title: 'Lancement', notes: 'Offre gratuite + Pro, premiers exports' },
-  { v: 'v2', d: '2026-11-01', title: 'Anglais d’abord, Paddle', notes: 'Site en anglais à l’adresse principale, paiements Paddle' },
-  { v: 'v3', d: '2026-11-24', title: 'Refonte mobile, offre 1 €', notes: 'Refonte mobile (lot 1) et offre à 1 €' },
-  { v: 'v4', d: '2026-11-26', title: 'Essai Pro 7 jours', notes: 'Essai gratuit de Pro, carte demandée au début' },
-  { v: 'v5', d: '2026-11-29', title: 'Activation rapide', notes: 'Le « wow » plus tôt dans l’éditeur' },
-  { v: 'v6', d: '2026-12-02', title: 'Exports corrigés', notes: 'Exports iPhone et Android, test A/B de l’accueil, e-mails d’essai' },
-  { v: 'v7', d: '2026-12-03', title: 'Badges à collectionner', notes: 'Badges du filigrane, drops à l’export, formules et pages légales' },
+  { v: 'v1', name: 'v0.1', d: '2026-10-31', title: 'Lancement', notes: 'Offre gratuite + Pro, premiers exports' },
+  { v: 'v2', name: 'v0.2', d: '2026-11-01', title: 'Anglais d’abord, Paddle', notes: 'Site en anglais à l’adresse principale, paiements Paddle' },
+  { v: 'v3', name: 'v0.3', d: '2026-11-24', title: 'Refonte mobile, offre 1 €', notes: 'Refonte mobile (lot 1) et offre à 1 €' },
+  { v: 'v4', name: 'v0.4', d: '2026-11-26', title: 'Essai Pro 7 jours', notes: 'Essai gratuit de Pro, carte demandée au début' },
+  { v: 'v5', name: 'v0.5', d: '2026-11-29', title: 'Activation rapide', notes: 'Le « wow » plus tôt dans l’éditeur' },
+  { v: 'v6', name: 'v0.6', d: '2026-12-02', title: 'Exports corrigés', notes: 'Exports iPhone et Android, test A/B de l’accueil, e-mails d’essai' },
+  { v: 'v7', name: 'v0.7', d: '2026-12-03', title: 'Badges à collectionner', notes: 'Badges du filigrane, drops à l’export, formules et pages légales' },
+  { v: 'v8', name: 'v1', d: '2026-12-08', title: 'Stalak v1 officielle (Sprint conversion)', notes: 'Accueil unique, parcours en 3 étapes, synchro et aperçu automatiques, écran Free / Pro, récapitulatif avant paiement, secours 720p, pack de 30, correctif des exports ratés' },
 ];
 
 // the version live on a day ('YYYY-MM-DD')

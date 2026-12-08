@@ -30,6 +30,7 @@ const SCRIPT = String.raw`
 var DEMO = __DEMO__;
 __DEMO_JS__
 var DAY = 864e5, VERS = [], DAYS = [], N = 0, D = null, X = {}, LOADING = false, LOAD_ERR = null, CMP_OK = true;
+function VN(v){ var x = VERS.filter(function(y){ return y.v === v; })[0]; return x ? x.name : v; }
 function verOf(t){ var r = 'v1'; VERS.forEach(function(x){ if (x.t != null && t >= x.t) r = x.v; }); return r; }
 var S = { tab: 'overview', per: 7, cmp: 'prev', country: '', device: '', lang: '', source: '', ver: '', tz: 'paris', vA: 'v5', vB: 'v6', split: 'device' };
 var TABS = [['overview', 'Vue d’ensemble'], ['journey', 'Parcours'], ['money', 'Argent'], ['versions', 'Versions'], ['acq', 'Acquisition'], ['ret', 'Rétention'], ['quality', 'Exports et qualité'], ['behav', 'Comportement'], ['users', 'Utilisateurs'], ['where', 'Où est passé quoi ?']];
@@ -80,7 +81,7 @@ function waiting(r){ return !r ? '<div class="load">Chargement…</div>' : '<div
 
 function range(){ var last = DAYS[N - 1].t, n = S.per || N; return { from: Math.max(DAYS[0].t, last - (n - 1) * DAY), to: last, n: Math.min(n, N) }; }
 function cmpRange(){ var r = range(); if (S.cmp === 'prev') return { from: r.from - r.n * DAY, to: r.from - DAY, label: 'période d’avant' };
-  var V = VERS.filter(function(x){ return x.v === S.cmp; })[0], nx = VERS[VERS.indexOf(V) + 1]; return { from: V.t, to: nx && nx.t ? nx.t - DAY : DAYS[N - 1].t, label: V.v, ver: V.v }; }
+  var V = VERS.filter(function(x){ return x.v === S.cmp; })[0], nx = VERS[VERS.indexOf(V) + 1]; return { from: V.t, to: nx && nx.t ? nx.t - DAY : DAYS[N - 1].t, label: VN(V.v), ver: V.v }; }
 function rows(from, to){ return DAYS.filter(function(d){ return d.t >= from && d.t <= to && (!S.ver || d.v === S.ver); }); }
 function load(){
   if (!DAYS.length && !D) { LOADING = true; }
@@ -89,7 +90,7 @@ function load(){
   LOADING = true; render();
   api(q).then(function(d){
     D = d; LOADING = false; LOAD_ERR = null;
-    VERS = d.versions.map(function(x){ return { v: x.v, d: x.d, t: x.d ? Date.parse(x.d + 'T00:00:00Z') : null, title: x.title, notes: x.notes }; });
+    VERS = d.versions.map(function(x){ return { v: x.v, name: x.name || x.v, d: x.d, t: x.d ? Date.parse(x.d + 'T00:00:00Z') : null, title: x.title, notes: x.notes }; });
     DAYS = d.days.map(function(x){ var o = {}; for (var k in x) o[k] = x[k]; o.t = Date.parse(x.d + 'T00:00:00Z'); return o; }); N = DAYS.length;
     var known = VERS.filter(function(x){ return x.t != null; }).map(function(x){ return x.v; });
     if (known.indexOf(S.vB) < 0) S.vB = known[known.length - 1]; if (known.indexOf(S.vA) < 0) S.vA = known[Math.max(0, known.length - 2)];
@@ -104,14 +105,14 @@ function fillSelects(){
   var srcs = D.cuts.source.slice(0, 15).map(function(c){ return [c.k, srcName(c.k)]; });
   if (S.source && !srcs.some(function(x){ return x[0] === S.source; })) srcs.push([S.source, srcName(S.source)]);
   keep('#fSource', srcs, S.source);
-  keep('#fVer', VERS.filter(function(x){ return x.t != null; }).map(function(x){ return [x.v, x.v]; }), S.ver);
-  $('#cmp').innerHTML = '<option value="prev">la période d’avant</option>' + VERS.filter(function(x){ return x.t != null; }).map(function(x){ return '<option value="' + x.v + '"' + (S.cmp === x.v ? ' selected' : '') + '>' + x.v + ' · ' + esc(x.title) + '</option>'; }).join('');
+  keep('#fVer', VERS.filter(function(x){ return x.t != null; }).map(function(x){ return [x.v, VN(x.v)]; }), S.ver);
+  $('#cmp').innerHTML = '<option value="prev">la période d’avant</option>' + VERS.filter(function(x){ return x.t != null; }).map(function(x){ return '<option value="' + x.v + '"' + (S.cmp === x.v ? ' selected' : '') + '>' + VN(x.v) + ' · ' + esc(x.title) + '</option>'; }).join('');
 }
 
 // ---------- the tabs ----------
 var VIEW = {};
 function filtNote(){ return D.filtered ? ' <span class="pill">filtre : ' + esc([S.country && ctyName(S.country), S.device && DEV_NAMES[S.device], S.lang && LANG_NAMES[S.lang], S.source && srcName(S.source)].filter(Boolean).join(', ')) + '</span>' : ''; }
-function tableView(R, cols){ return '<details><summary>Voir le tableau</summary>' + table(['Jour', 'Version'].concat(cols.map(function(c){ return c[1]; })), R.slice().reverse().map(function(d){ return [dshort(d.t), d.v].concat(cols.map(function(c){ return d[c[0]] == null ? '—' : nf.format(Math.round(d[c[0]])); })); })) + '</details>'; }
+function tableView(R, cols){ return '<details><summary>Voir le tableau</summary>' + table(['Jour', 'Version'].concat(cols.map(function(c){ return c[1]; })), R.slice().reverse().map(function(d){ return [dshort(d.t), VN(d.v)].concat(cols.map(function(c){ return d[c[0]] == null ? '—' : nf.format(Math.round(d[c[0]])); })); })) + '</details>'; }
 function rate(a, b){ return b ? a / b : 0; }
 VIEW.overview = function(){
   var r = range(), R = rows(r.from, r.to), c = cmpRange(), C = rows(c.from, c.to), xs = R.map(function(d){ return d.t; });
@@ -244,19 +245,19 @@ function verStats(v){ var x = D.versions.filter(function(y){ return y.v === v; }
     until: nx && nx.t ? dshort(nx.t - DAY) : 'aujourd’hui' }; }
 VIEW.versions = function(){
   var opts = VERS.filter(function(x){ return x.t != null; }).map(function(x){ return x.v; });
-  var sel = function(id, val){ return '<select id="' + id + '">' + opts.map(function(v){ return '<option' + (v === val ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select>'; };
+  var sel = function(id, val){ return '<select id="' + id + '">' + opts.map(function(v){ return '<option value="' + v + '"' + (v === val ? ' selected' : '') + '>' + VN(v) + '</option>'; }).join('') + '</select>'; };
   var A = verStats(S.vA), B = verStats(S.vB);
   var line = function(k, lbl, fmt){ var a = A[k], b = B[k]; if (a == null || b == null) return [lbl, a == null ? NF : fmt(a), b == null ? NF : fmt(b), '']; var r = a ? (b - a) / a : 0, cls = Math.abs(r) < .02 ? 'flat' : r > 0 ? 'up' : 'down';
     return [lbl, fmt(a), fmt(b), a ? '<span class="d ' + cls + '">' + (r > 0 ? '▲ +' : r < 0 ? '▼ ' : '') + nf1.format(r * 100) + ' %</span>' : '']; };
-  var warn = (A.vis < 100 || A.days < 7 || B.vis < 100 || B.days < 7) ? '<div class="alert warn">⚠ Pas assez de données pour conclure : ' + [A, B].filter(function(x){ return x.vis < 100 || x.days < 7; }).map(function(x){ return x.v + ' n’a que ' + x.days + ' jour' + (x.days > 1 ? 's' : '') + ' et ' + nf.format(x.vis) + ' visiteurs'; }).join(' ; ') + ' (il faut au moins 7 jours et 100 visiteurs). Les écarts peuvent venir du hasard.</div>' : '';
+  var warn = (A.vis < 100 || A.days < 7 || B.vis < 100 || B.days < 7) ? '<div class="alert warn">⚠ Pas assez de données pour conclure : ' + [A, B].filter(function(x){ return x.vis < 100 || x.days < 7; }).map(function(x){ return VN(x.v) + ' n’a que ' + x.days + ' jour' + (x.days > 1 ? 's' : '') + ' et ' + nf.format(x.vis) + ' visiteurs'; }).join(' ; ') + ' (il faut au moins 7 jours et 100 visiteurs). Les écarts peuvent venir du hasard.</div>' : '';
   var per = function(x){ return x.V && x.V.d ? x.V.d.split('-').reverse().slice(0, 2).join('/') + ' → ' + x.until : ''; };
   var h = '<div class="grid">' + card('', 'Comparer deux versions' + filtNote(), 'Des taux, jamais des totaux : les versions n’ont pas duré le même nombre de jours.' + (D.hasAv ? '' : ' Pour l’instant chaque visite est rangée dans la version en ligne ce jour-là.'), '<div class="vs"><label for="vA">Version</label>' + sel('vA', S.vA) + '<span>contre</span><label for="vB" class="sr">Version</label>' + sel('vB', S.vB) + '</div>' + warn
-    + table(['', A.v + ' (' + per(A) + ')', B.v + ' (' + per(B) + ')', 'Écart'], [
+    + table(['', VN(A.v) + ' (' + per(A) + ')', VN(B.v) + ' (' + per(B) + ')', 'Écart'], [
       ['Jours', A.days, B.days, ''], ['Visiteurs', nf.format(A.vis), nf.format(B.vis), ''],
       line('ed', 'Éditeur ouvert (par visiteur)', pc), line('ok', 'Vidéo faite (par visiteur)', pc), line('exOk', 'Export réussi (par export lancé)', pc),
       line('tr', 'Essai démarré (par visiteur)', pc), line('pay', 'Nouveau payant (par visiteur)', pc), line('rpv', 'Encaissé par visiteur', function(x){ return '$' + x.toFixed(3); })]))
   + card('', 'Les versions de Stalak', 'Une ligne à chaque grosse mise en ligne.',
-    table(['Version', 'Date', 'Titre', 'Ce qui a changé'], VERS.slice().reverse().map(function(x){ return ['<b>' + x.v + '</b>', x.d ? x.d.split('-').reverse().join('/') : '<span class="pill">à venir</span>', esc(x.title), esc(x.notes)]; }), 'txt')
+    table(['Version', 'Date', 'Titre', 'Ce qui a changé'], VERS.slice().reverse().map(function(x){ return ['<b>' + esc(x.name) + '</b>', x.d ? x.d.split('-').reverse().join('/') : '<span class="pill">à venir</span>', esc(x.title), esc(x.notes)]; }), 'txt')
     + '<p class="note">Pour ajouter une version : le Chef de projet l’ajoute dans la liste des versions (functions/_lib/releases.js) et écrit son nom dans le fichier VERSION ; elle apparaît ici à la mise en ligne.</p>') + '</div>';
   return h;
 };

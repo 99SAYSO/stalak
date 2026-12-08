@@ -193,7 +193,7 @@ export async function dash2(env, f, now = Date.now()) {
     const b = byVer[row.v] || (byVer[row.v] = { days: 0, acc: 0, tr: 0, pay: 0, rev: 0 });
     b.days++; for (const k of ['acc', 'tr', 'pay', 'rev']) b[k] += row[k] || 0;
   }
-  const versions = RELEASES.map((x) => ({ v: x.v, d: x.d, title: x.title, notes: x.notes,
+  const versions = RELEASES.map((x) => ({ v: x.v, name: x.name || x.v, d: x.d, title: x.title, notes: x.notes,
     ...(cuts.version.find((c) => c.k === x.v) || { vis: 0, ed: 0, exl: 0, ok: 0 }), k: undefined,
     days: (byVer[x.v] || {}).days || 0, acc: f.filtered ? null : (byVer[x.v] || {}).acc || 0, tr: f.filtered ? null : (byVer[x.v] || {}).tr || 0,
     pay: f.filtered ? null : (byVer[x.v] || {}).pay || 0, rev: f.filtered ? null : Math.round(((byVer[x.v] || {}).rev || 0) * 100) / 100,
