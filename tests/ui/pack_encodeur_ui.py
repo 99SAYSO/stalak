@@ -95,7 +95,7 @@ def main():
                 ok = [e for e in events if e.get('name') == 'export_ok']; bad = [e for e in events if e.get('name') == 'export_fail']
                 check(tag + ' : pack réussi (5 vidéos)', bool(ok) and not bad and any('pack : 5 vidéos' in m for m in d), json.dumps(d[-4:], ensure_ascii=False)[:400])
                 check(tag + ' : méthode sûre utilisée', any('chaque vidéo est encodée en entier' in m for m in d))
-                if force == 'hw': check(tag + ' : encodeur logiciel pris', any('encodeur logiciel de Chrome' in m for m in d))
+                if force == 'hw': check(tag + ' : encodeur logiciel pris', any('encodeur logiciel' in m and 'pour la suite de la visite' in m for m in d))
                 check(tag + ' : message de réussite, pas d’échec', not ev(pg, "/didn.t work|n.a pas marché/.test(document.body.innerText)"))
                 check(tag + ' : aucune erreur dans la page', not errs, str(errs[:2]))
             except Exception as e: check(tag + ' : déroulé', False, str(e)[:300])

@@ -162,7 +162,7 @@ def flow(b, base, lang, iphone, PW):
     pg.evaluate('() => { __ev("exportPack()"); }')
     pg.wait_for_function('() => __ev("S.done === true && /zip$/.test(lastName)")', timeout=30000); pg.wait_for_timeout(300)
     check(tag + ' : fin d’un pack : « %s », « %s », ni légende, ni partage, ni Pro' % (t['readyp'], t['pack']),
-          pg.locator('#dvT').inner_text().strip() == t['readyp'] and pg.locator('#saveBtn').inner_text().strip() == t['pack'] and not visible(pg, '#capCopy') and not visible(pg, '#saveDl') and not visible(pg, '#postHint') and not visible(pg, '#dvPro'))
+          pg.locator('#dvT').inner_text().strip() == t['readyp'] and (pg.locator('#saveBtn').inner_text().strip() == ('Save my 5 videos' if 'Save' in t['pack'] else 'Enregistrer mes 5 vidéos') and ev(pg, 'lastPack.length === 5 && S.packShares === true') if ev(pg, '!!S.saveShares') else pg.locator('#saveBtn').inner_text().strip() == t['pack'] and not visible(pg, '#saveDl') and not visible(pg, '#postHint')) and not visible(pg, '#capCopy') and not visible(pg, '#dvPro'))   # (7/12 evening) a phone that shares files: the 5 videos go to Photos, no zip to open
     check(tag + ' : aucune erreur dans la page', not errs, errs)
     ctx.close()
 

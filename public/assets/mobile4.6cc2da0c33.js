@@ -26,12 +26,13 @@ fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', t1: 'Choisis ton s
   pwT: 'Fais décoller {ts}', pwTs: 'ton son', codeS: '−{p} % le 1er mois', codeT: '−{p} % sur ton 1er mois avec {c}, puis {m} par mois. Annulable à tout moment.', or: 'ou', nothing: 'Rien à payer aujourd’hui · Annulable en 1 geste', payY: '{y} par an. Annulable à tout moment.', payM: '{m} par mois. Annulable à tout moment.', best: 'Meilleur prix · -{p} %', year: 'Pro · à l’année', month: 'Pro · au mois', free: '{n} jours gratuits',
   perM: '{m}/mois', perY: '{y} par an', creator: 'Voir Creator Plus (packs, sauvegarde en ligne)', tryF: 'Essayer gratuitement', choose: 'Choisir Pro',
   most: 'Le plus choisi', nCr: 'Creator Plus', nPro: 'Pro', sCr: 'Packs de 10 vidéos · tout Pro', sPro: 'Sans logo · filtres · mode Clip', per12: '12 mois • {y}',
+  rcToday: 'Aujourd’hui', rcThenY: 'Le {d}, puis chaque année', rcThenM: 'Le {d}, puis chaque mois', rcNowY: 'Aujourd’hui, puis chaque année', rcNowM: 'Aujourd’hui, puis chaque mois', keep: 'Garder la version gratuite',
   week: 'Commencer ma semaine gratuite', tryN: 'Essayer {n} jours gratuits', getPro: 'Prendre Pro', getCr: 'Prendre Creator Plus',
   legalY: 'Puis {a}/an dès le {d}, sauf si tu annules. Annulable à tout moment.',
   legalM: 'Puis {a}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
   paidY: '{a} par an. Annulable à tout moment en ligne.', paidM: '{a} par mois. Annulable à tout moment en ligne.', all: 'Voir toutes les formules', allT: 'Toutes les formules', secY: 'À l’année', secM: 'Au mois',
   termsY: 'Rien aujourd’hui. Puis {y} par an dans {n} jours. Annulable à tout moment.', termsM: 'Rien aujourd’hui. Puis {m} par mois dans {n} jours. Annulable à tout moment.',
-  reviews: 'Avis clients', home: 'Retour au menu principal', ready: 'Ta vidéo est prête', of1T: 'Retire le filigrane pour {p}', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement (avec filigrane)', rmWm: 'Retirer le filigrane',
+  reviews: 'Avis clients', home: 'Retour au menu principal', same: 'Même son, nouvelle version', pkT: 'Filme une fois. Poste tout le mois.', pkS: '30 snippets différents. 30 jours de contenu. Tout ça avec les prises que tu viens de filmer.', pkGo: 'Faire mes 30 vidéos', readyN: 'Tes {n} vidéos sont prêtes', ready: 'Ta vidéo est prête', of1T: 'Retire le filigrane pour {p}', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement (avec filigrane)', rmWm: 'Retirer le filigrane',
   thxT: 'Bienvenue dans Stalak {plan} !', thxP: 'Plus de filigrane. Tous les effets et les paroles automatiques sont débloqués.',
   thxPc: 'Plus de filigrane. Les effets, les paroles automatiques, les packs et la sauvegarde en ligne sont débloqués.', thxGo: 'Faire un montage', thxPlan: 'Voir ma formule' },
 en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: 'Keep the part you want to post.', bpm: '144 BPM', sec: '24 seconds picked',
@@ -41,12 +42,13 @@ en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: '
   pwT: 'Make {ts} take off', pwTs: 'your song', codeS: '−{p} % on the 1st month', codeT: '−{p} % on your 1st month with {c}, then {m} a month. Cancel anytime.', or: 'or', nothing: 'Nothing to pay today · Cancel in 1 tap', payY: '{y} a year. Cancel anytime.', payM: '{m} a month. Cancel anytime.', best: 'Best price · -{p}%', year: 'Pro · yearly', month: 'Pro · monthly', free: '{n} days free',
   perM: '{m}/mo', perY: '{y} a year', creator: 'See Creator Plus (packs, online saving)', tryF: 'Try it free', choose: 'Choose Pro',
   most: 'Most popular', nCr: 'Creator Plus', nPro: 'Pro', sCr: 'Packs of 10 videos · everything in Pro', sPro: 'No logo · all filters · Clip mode', per12: '12 mo • {y}',
+  rcToday: 'Today', rcThenY: '{d}, then every year', rcThenM: '{d}, then every month', rcNowY: 'Today, then every year', rcNowM: 'Today, then every month', keep: 'Keep the free version',
   week: 'Start my free week', tryN: 'Try {n} days free', getPro: 'Get Pro', getCr: 'Get Creator Plus',
   legalY: 'Then {a}/year from {d} unless you cancel. Cancel anytime.',
   legalM: 'Then {a}/month from {d} unless you cancel. Cancel anytime.',
   paidY: '{a} a year. Cancel anytime online.', paidM: '{a} a month. Cancel anytime online.', all: 'View all plans', allT: 'All plans', secY: 'Yearly', secM: 'Monthly',
   termsY: 'Nothing today. Then {y} a year in {n} days. Cancel anytime.', termsM: 'Nothing today. Then {m} a month in {n} days. Cancel anytime.',
-  reviews: 'Customer reviews', home: 'Back to home', ready: 'Your video is ready', of1T: 'Remove the watermark for {p}', of1Go: 'Remove for {p}', saveWm: 'Save for free (with watermark)', rmWm: 'Remove the watermark',
+  reviews: 'Customer reviews', home: 'Back to home', same: 'Same song, new version', pkT: 'Film once. Post all month.', pkS: '30 different snippets. 30 days of content. All from the takes you just filmed.', pkGo: 'Make my 30 videos', readyN: 'Your {n} videos are ready', ready: 'Your video is ready', of1T: 'Remove the watermark for {p}', of1Go: 'Remove for {p}', saveWm: 'Save for free (with watermark)', rmWm: 'Remove the watermark',
   thxT: 'Welcome to Stalak {plan}!', thxP: 'No more watermark. All the effects and the automatic lyrics are unlocked.',
   thxPc: 'No more watermark. The effects, the automatic lyrics, the packs and online saving are unlocked.', thxGo: 'Make an edit', thxPlan: 'See my plan' }
 };
@@ -101,14 +103,14 @@ var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-h
 /* the paywall « Salle » (maquette D, owner 24/11 18 h 18): the drawn concert hall, the star sticker, the night blue */
 + 'html.m4pw:not(.m4pwall) #apPro > :not(.m4-pw){display:none !important}html.m4pw .m4-pw{display:block;margin:calc(-1 * max(14px,env(safe-area-inset-top,0px))) -16px 0;padding-bottom:max(18px,env(safe-area-inset-bottom,0px));color:#fff}'
 + 'html.m4pw:not(.m4pwall) #acctPage .ap-top{display:none}html.m4pw:not(.m4pwall) #acctPage,html.m4pw:not(.m4pwall) #acctPage .ap-in{background:#081a45 !important;background-image:none !important}'
-+ '.m4-ph{position:relative;height:min(42svh,340px);overflow:hidden;background:#081a45}'
++ '.m4-ph{position:relative;height:min(31.5svh,255px);overflow:hidden;background:#081a45}'
 + '.m4-bg{position:absolute;inset:0;background:#0b2a6b center 30%/cover no-repeat;transform-origin:50% 40%}'
 + '.m4-ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(rgba(8,26,69,0),#081a45);pointer-events:none}'
 + '.m4-beam{position:absolute;top:-10%;width:34%;height:95%;background:linear-gradient(rgba(180,220,255,.55),rgba(180,220,255,0) 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);mix-blend-mode:screen;opacity:.7;transform-origin:50% 0}'
 + '.m4-beam.l{left:8%;transform:rotate(18deg)}.m4-beam.r{right:8%;transform:rotate(-18deg)}'
 + '.m4-fl{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px rgba(255,255,255,.85);opacity:0}'
 + '.m4-cf{position:absolute;top:-14px;width:7px;height:12px;border-radius:2px}'
-+ '.m4-star{position:absolute;left:50%;top:14%;width:min(34vw,140px);margin-left:calc(min(34vw,140px) / -2);transform-origin:50% 100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}'
++ '.m4-star{position:absolute;left:50%;top:14%;width:min(26vw,106px);margin-left:calc(min(26vw,106px) / -2);transform-origin:50% 100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}'
 + '.m4-x{position:absolute;z-index:3;right:16px;top:max(14px,env(safe-area-inset-top,0px));width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:0;background:rgba(8,26,69,.45);color:#fff;display:grid;place-items:center;cursor:pointer}.m4-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}'
 + '.m4-pb{position:relative;z-index:1;margin-top:-30px;padding:0 16px}'
 + '.m4-pt{margin:0 0 14px;text-align:center;white-space:nowrap;font:900 clamp(22px,7.2vw,30px)/1.1 var(--body);letter-spacing:-.02em;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);-webkit-text-stroke:0}.m4-pt .m4-ts{color:#ffd23f}'
@@ -128,6 +130,10 @@ var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-h
 + '@keyframes m4glint{0%{transform:translateX(0) skewX(-18deg)}45%,100%{transform:translateX(560%) skewX(-18deg)}}'
 + '.m4-go.pulse{animation:m4pulse 2.4s ease-in-out infinite}@keyframes m4pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}'
 + '.m4-terms{margin:10px 0 0;text-align:center;font:600 13px/1.4 var(--body);color:rgba(255,255,255,.8)}.m4-terms:empty{display:none}'
+/* (7/12, Sprint conversion, screen 12) under the offers: what is paid today and at the end of the trial; « Keep the free version » */
++ '.m4-rc{margin:16px 2px 2px;padding:9px 14px;border:2px solid rgba(255,255,255,.28);border-radius:14px;background:rgba(6,20,54,.38);font:600 14px/1.3 var(--body);color:#fff}.m4-rc:empty{display:none}'
++ '.m4-rc div{display:flex;justify-content:space-between;gap:12px}.m4-rc div + div{margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.22)}.m4-rc b{font-weight:800;white-space:nowrap}'
++ '.m4-pw .m4-keep{margin-top:0;color:#fff}'
 + '.m4-link{display:block;margin:4px auto 0;min-height:44px;padding:0 8px;border:0;background:none;color:#9cc6f5;font:700 14px/1.2 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
 // (4/12, owner) the paywall « façon Duolingo »: 2 yearly offers, the legal line just above the one button, « View all plans » (a sheet)
 + '.m4-pw .m4-pt{margin-bottom:8px}.m4-pw .m4-rv li{padding:8px 14px}.m4-pw .m4-rv blockquote{-webkit-line-clamp:2}.m4-pw .m4-dots{margin:3px 0 9px}'
@@ -182,6 +188,27 @@ var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-h
 + 'html.m4wm #dvCmpGo{display:block;width:auto;min-height:44px;margin:8px auto -6px;padding:0 8px;border:0;background:none;box-shadow:none;font-size:0}html.m4wm #dvCmpGo::before,html.m4wm #dvCmpGo::after{display:none}html.m4wm #dvCmpGo > *{display:none}'
 + 'html.m4wm #dvCmpGo > .m4-rw{display:inline;font:700 15px/1.2 var(--body);color:' + BLUE + ';text-decoration:underline;text-underline-offset:3px}'
 + 'html.m4fe .m4-of1s #ttkPub{display:flex;box-sizing:border-box;width:100%;min-height:56px;margin:12px 0 0;border-radius:18px}html.m4fe .m4-of1s #ttkPub[hidden]{display:none}'
+/* (7/12, Sprint conversion, screen 11) the end of an export: a yellow « Save video », « Same song, new version » in white under it,
+   and « PRO » on « Post on TikTok » for a free account (it opens the Pro offer) */
++ 'html.m4fe:not(.m4of1) #saveBtn{background:#ffd23f !important;color:' + INK + ' !important;font-size:22px}'
+/* (7/12, owner: « make a pack, trop timide, les gens s'en foutent ») the pack as a real card on the end screen: 5 small pictures
+   of the person's own takes, fanned out, and a yellow button */
++ '.m4-pk{display:none}html.m4fe .m4-pk:not([hidden]){display:block;box-sizing:border-box;width:100%;margin:16px 0 0;padding:16px 14px 14px;border:3px solid ' + INK + ';border-radius:22px;background:linear-gradient(165deg,#e3efff,#cfe3ff 60%,#bfd8ff);box-shadow:0 5px 0 ' + INK + ';text-align:center;color:' + INK + ';overflow:hidden;position:relative}'
++ 'html.m4fe #optBox{display:none !important}'
++ 'html.m4fe #dvCmp .cmp-f:not(.cmp-pro),html.m4fe #dvCmp .cmp-f:not(.cmp-pro) video,html.m4fe #dvCmp .cmp-f:not(.cmp-pro) canvas,html.m4fe #dvCmp .cmp-f:not(.cmp-pro) img{max-height:52svh !important;height:auto;width:auto !important;max-width:100%}'   /* (7/12 evening, owner: the finished video a quarter smaller, the actions come up) */   /* (7/12 evening, owner: « enlève le truc du mail tout en bas ») */
++ '.m4-pk-f{position:relative;display:block;height:118px;margin:0 0 12px}.m4-pk-f canvas{position:absolute;left:50%;top:8px;width:58px;height:102px;margin-left:-29px;border:3px solid ' + INK + ';border-radius:11px;background:#9fc4f5;box-shadow:0 3px 0 rgba(10,13,20,.35);transform-origin:50% 125%;transform:rotate(var(--r));animation:m4pkFan .7s cubic-bezier(.2,1.3,.4,1) both,m4pkSway 5s ease-in-out .9s infinite}'
++ '.m4-pk-f canvas:nth-child(1){--r:-26deg;animation-delay:.05s,.9s}.m4-pk-f canvas:nth-child(2){--r:-13deg;animation-delay:.12s,1.1s}.m4-pk-f canvas:nth-child(3){--r:0deg;animation-delay:.19s,1.3s}.m4-pk-f canvas:nth-child(4){--r:13deg;animation-delay:.26s,1.5s}.m4-pk-f canvas:nth-child(5){--r:26deg;animation-delay:.33s,1.7s}'
++ '@keyframes m4pkFan{0%{transform:rotate(0deg) scale(.6);opacity:0}100%{transform:rotate(var(--r)) scale(1);opacity:1}}@keyframes m4pkSway{0%,100%{transform:rotate(var(--r))}50%{transform:rotate(calc(var(--r) * 1.12)) translateY(-2px)}}'
++ '.m4-pk-f em{position:absolute;left:calc(50% + 46px);top:-2px;padding:6px 10px;border:3px solid ' + INK + ';border-radius:12px;background:#ffd23f;box-shadow:0 3px 0 ' + INK + ';font:400 20px/1 var(--display);font-style:normal;transform:rotate(8deg);animation:m4pkPop .5s cubic-bezier(.2,1.6,.4,1) .55s both,m4pkBeat 2.6s ease-in-out 1.4s infinite}'
++ '@keyframes m4pkPop{0%{transform:rotate(8deg) scale(0)}100%{transform:rotate(8deg) scale(1)}}@keyframes m4pkBeat{0%,100%{transform:rotate(8deg) scale(1)}50%{transform:rotate(5deg) scale(1.1)}}'
++ '.m4-pk b{display:block;font:400 23px/1.1 var(--display)}.m4-pk small{display:block;margin:6px 4px 13px;font:600 14px/1.38 var(--body);color:#3d4a63}'
++ '.m4-pk-go{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-height:58px;padding:8px;border:3px solid ' + INK + ';border-radius:16px;background:#ffd23f;box-shadow:0 4px 0 ' + INK + ';font:400 19px/1 var(--display);color:' + INK + ';cursor:pointer}.m4-pk-go:active{transform:translateY(3px);box-shadow:0 1px 0 ' + INK + '}'
++ '.m4-pk-go::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);animation:m4pkShine 3.6s ease-in-out 1.6s infinite}@keyframes m4pkShine{0%,70%{left:-40%}100%{left:120%}}'
++ '.m4-pk-go i{font:800 10.5px/1 var(--body);font-style:normal;letter-spacing:.09em;opacity:.78}.m4-pk-go i[hidden]{display:none}'
++ '@media (prefers-reduced-motion:reduce){.m4-pk-f canvas,.m4-pk-f em,.m4-pk-go::after{animation:none}}'
++ '.m4-same{display:none}html.m4fe .m4-same:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:100%;min-height:56px;margin:14px 0 0;padding:8px 12px;border:3px solid ' + INK + ';border-radius:18px;background:#fff;box-shadow:0 4px 0 ' + INK + ';color:' + INK + ';font:400 18.5px/1.1 var(--display);cursor:pointer}'
++ 'html.m4fe .m4-same svg{flex:none;width:22px;height:22px;fill:none;stroke:' + INK + ';stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}html.m4fe .m4-same:active{transform:translateY(3px);box-shadow:0 1px 0 ' + INK + '}'
++ 'html.m4fe #ttkPub.m4-pro::after{content:"PRO";display:inline-block;margin-left:10px;padding:3px 7px 2px;border-radius:7px;background:#ffd23f;color:' + INK + ';font:400 12px/1 var(--display);letter-spacing:.04em;vertical-align:2px}'
 + '.m4-home{display:none}html.m4fe .m4-home:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:100%;min-height:58px;margin:14px 0 0;padding:8px 14px;border:3.5px solid ' + INK + ';border-radius:20px;background:#ffd23f;color:' + INK + ';box-shadow:0 5px 0 ' + INK + ';font:400 21px/1.1 var(--display);cursor:pointer;animation:m4homeIn .24s cubic-bezier(.165,.84,.44,1) both}'
 + '.m4-home i{font-style:normal;font-size:22px}@keyframes m4homeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.m4-home{animation:none !important}}'
 // confetti, once, when the screen comes (GSAP, as in the HyperFrames demos; never with « reduce motion »)
@@ -276,7 +303,7 @@ function pwBuild(){
       + '<div class="m4-pb"><h2 class="m4-pt"></h2><ul class="m4-rv" aria-roledescription="carrousel"></ul><div class="m4-dots" aria-hidden="true"></div>'
       + '<button type="button" class="m4-opt" role="radio" data-plan="creator" data-int="year"><i aria-hidden="true"></i><span><b></b><small></small></span><strong></strong></button>'
       + '<button type="button" class="m4-opt m4-pop" role="radio" data-plan="pro" data-int="year"><em class="m4-tag"></em><i aria-hidden="true"></i><span><b></b><small></small></span><strong></strong></button>'
-      + '<p class="m4-terms"></p><button type="button" class="m4-cta m4-go"></button><button type="button" class="m4-link m4-all"></button></div>';
+      + '<p class="m4-terms"></p><button type="button" class="m4-cta m4-go"></button><div class="m4-rc"></div><button type="button" class="m4-link m4-all"></button><button type="button" class="m4-link m4-keep"></button></div>';
     ap.insertBefore(pw, ap.firstChild);
     // the drawn hall and the sticker: loaded only now, when the paywall opens
     $('.m4-bg', pw).style.backgroundImage = 'url("/decors/scene-salle.webp")'; $('.m4-star', pw).src = '/emoji/star.webp';
@@ -286,6 +313,7 @@ function pwBuild(){
     // a card: that yearly offer (a partner code in use, monthly only, is put aside: the code's own box brings it back)
     $$('.m4-opt', pw).forEach(function(b){ b.onclick = function(){ sel = b.dataset.plan; P.setInt('year'); pwUi(); }; });
     $('.m4-all', pw).onclick = function(){ shOpen(); };
+    $('.m4-keep', pw).onclick = function(){ $('.m4-x', pw).click(); };
     $('.m4-go', pw).onclick = function(){ var c = P.code ? P.code() : null; if (c && c.use) P.buy($('.m4-go', pw)); else P.buyOf(sel, 'year', $('.m4-go', pw)); };
     // the reviews: the real ones of the page (avis.json, word for word), moved with the finger; the dots follow
     var rv = $('.m4-rv', pw), src = $$('.rv-list > li').slice(0, 6);
@@ -347,7 +375,8 @@ function offer(plan, int){
   var a = P.amountsOf(plan), n = P.trialFor(plan, int), amt = P.money(int === 'year' ? a.y : a.m, a.cur), o = { plan: plan, int: int, trial: n > 0 };
   o.price = t('perM', { m: P.money(int === 'year' ? Math.round(a.y / 12 * 100) / 100 : a.m, a.cur) });
   o.sub12 = int === 'year' ? t('per12', { y: amt }) : '';
-  if (n > 0){ var d = new Date(Date.now() + n * 864e5), ds = d.toLocaleDateString(M.lang() === 'fr' ? 'fr-FR' : 'en-US', { month: 'short', day: 'numeric' });
+  o.amt = amt; o.n = n;
+  if (n > 0){ var d = new Date(Date.now() + n * 864e5), ds = d.toLocaleDateString(M.lang() === 'fr' ? 'fr-FR' : 'en-US', { month: 'short', day: 'numeric' }); o.date = ds;
     o.line = t(int === 'year' ? 'legalY' : 'legalM', { a: amt, d: ds }); o.go = n === 7 ? t('week') : t('tryN', { n: n }); }
   else { o.line = t(int === 'year' ? 'paidY' : 'paidM', { a: amt }); o.go = t(plan === 'creator' ? 'getCr' : 'getPro'); }
   return o;
@@ -366,7 +395,12 @@ function pwUi(){
   var cb = $('.m4-opt[data-plan="creator"]', pw), pb = $('.m4-opt[data-plan="pro"]', pw), oc = offer('creator', 'year'), op = offer('pro', code ? 'month' : 'year'), cur = sel === 'creator' ? oc : op;
   $('.m4-tag', pb).textContent = t('most');
   optFill(cb, oc, sel === 'creator', t('sCr')); optFill(pb, op, sel !== 'creator', code ? t('codeS', { p: cd.pct }) : t('sPro'));
-  $('.m4-all', pw).textContent = t('all');
+  $('.m4-all', pw).textContent = t('all'); $('.m4-keep', pw).textContent = t('keep');
+  // (7/12, screen 12) the recap of the chosen offer: today, then the day and the amount of the first payment (never written by hand)
+  { var z = '0.00'; try { z = new Intl.NumberFormat(M.lang() === 'fr' ? 'fr-FR' : 'en-US', { style: 'currency', currency: P.amountsOf(cur.plan).cur || 'USD', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2 }).format(0); } catch(e){}
+    var yr = cur.int === 'year';
+    $('.m4-rc', pw).innerHTML = code ? '' : cur.n > 0 ? '<div><span>' + esc(t('rcToday')) + '</span><b>' + esc(z) + '</b></div><div><span>' + esc(t(yr ? 'rcThenY' : 'rcThenM', { d: cur.date })) + '</span><b>' + esc(cur.amt) + '</b></div>'
+      : '<div><span>' + esc(t(yr ? 'rcNowY' : 'rcNowM')) + '</span><b>' + esc(cur.amt) + '</b></div>'; }
   // just above the one button: the legal line of the chosen offer (the exact amount and the day it is charged); without a trial
   // (an account that already had one, or an offer without it): what is paid, and the button names the plan
   $('.m4-go', pw).textContent = code ? t('getPro') : cur.go;
@@ -378,13 +412,21 @@ function pwUi(){
 }
 
 /* ---- the end of an export (all cases): the sky, the halo, the mascot, the cards; with the 1 € offer, the offer's card --------- */
-var of1Moved = [], feWas = '', fbg = null, halo = null, fem = null, feHome = null;
+var of1Moved = [], feWas = '', fbg = null, halo = null, fem = null, feHome = null, feAgain = null, fePack = null;
 (function(){ var sb = $('#saveBtn'); if (sb) sb.addEventListener('click', function(){ if (feHome && feWas) feHome.hidden = false; }); })();
 function feBack(){
   var tk = $('#ttkPub'), tin = !!(tk && of1s && of1s.contains(tk));
   for (var i = of1Moved.length - 1; i >= 0; i--){ var m = of1Moved[i]; try { m[1].insertBefore(m[0], m[2] && m[2].parentNode === m[1] ? m[2] : null); } catch(e){} } of1Moved = [];
   $$('.m4-o1g, .m4-sw').forEach(function(n){ n.remove(); });
   var sr = $('#saveRow'); if (tin && sr) sr.after(tk);
+}
+// the 5 small pictures of the pack card: the person's own takes, one after the other, each framed a little differently
+function pkDraw(n){
+  var tk = (M.ed && M.ed.takes ? M.ed.takes() : []).filter(function(x){ return x.thumb || (x.el && x.el.videoWidth); }), cs = $$('.m4-pk-f canvas', fePack);
+  if (!tk.length){ if (!(n > 5)) setTimeout(function(){ if (fePack && fePack.parentNode) pkDraw((n || 0) + 1); }, 700); return; }
+  cs.forEach(function(c, i){ var x = tk[i % tk.length], src = x.thumb || x.el, sw = src.videoWidth || src.width, sh = src.videoHeight || src.height; if (!sw || !sh) return;
+    var z = 1 + (i % 3) * 0.14, k = Math.max(c.width / sw, c.height / sh) * z, w = sw * k, h = sh * k, g = c.getContext('2d');
+    try { g.drawImage(src, (c.width - w) / 2, (c.height - h) * (0.3 + 0.1 * (i % 3)), w, h); } catch(e){} });
 }
 // mode: 'of1' (the offer), 'wm' (watermark, no offer this time), 'plain' (nothing to sell), '' (not the end of an export)
 function feOn(mode){
@@ -404,6 +446,21 @@ function feOn(mode){
     ttkIn();
     $('span', of1h).textContent = t('ready');
     // (26/11, owner) after « Enregistrer la vidéo »: « Retour au menu principal », at the end of the white card
+    // (7/12, Sprint conversion, screen 11) « Same song, new version »: the song and its passage stay, back to the takes
+    if (!feAgain){ feAgain = el('button', 'm4-same', '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.5 9A8 8 0 0 0 5 8.5M5 4v4.5h4.5"/><path d="M4.5 15A8 8 0 0 0 19 15.5M19 20v-4.5h-4.5"/></svg><span></span>'); feAgain.type = 'button';
+      feAgain.onclick = function(){ if (M.ed && M.ed.again) M.ed.again(); }; }
+    $('span', feAgain).textContent = t('same'); feAgain.hidden = !(M.ed && M.ed.again) || mode === 'of1';
+    if (feAgain.parentNode !== of1s) of1s.appendChild(feAgain);
+    if (!fePack){ fePack = el('div', 'm4-pk', '<span class="m4-pk-f" aria-hidden="true"><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><em>×30</em></span><b></b><small></small><button type="button" class="m4-pk-go"><span></span><i>CREATOR PLUS</i></button>');
+      $('.m4-pk-go', fePack).onclick = function(){ if (M.ed && M.ed.pack) M.ed.pack(30); }; }
+    $('b', fePack).textContent = t('pkT'); $('small', fePack).textContent = t('pkS'); $('span', $('.m4-pk-go', fePack)).textContent = t('pkGo');
+    $('i', $('.m4-pk-go', fePack)).hidden = !!(M.ed && M.ed.packFree && M.ed.packFree(30));
+    var pkN = M.ed && M.ed.packN ? M.ed.packN() : 0;   // a pack has just been made: its own title, and no card to sell another one
+    fePack.hidden = !(M.ed && M.ed.pack && M.ed.packOk && M.ed.packOk()) || mode === 'of1' || pkN > 0;
+    if (pkN) $('span', of1h).textContent = t('readyN', { n: pkN });
+    if (fePack.parentNode !== of1s || fePack.nextSibling !== feAgain) of1s.insertBefore(fePack, feAgain);
+    if (!fePack.hidden && mode !== feWas) pkDraw();
+    { var tkp = $('#ttkPub'); if (tkp) tkp.classList.toggle('m4-pro', !M.paid()); }
     $('span', feHome).textContent = t('home'); if (feHome.parentNode !== of1s || feHome.nextSibling) of1s.appendChild(feHome);
     var pr = mode === 'of1' && P.of1();
     $('h3', of1s).innerHTML = pr ? esc(t('of1T', { p: '\u0001' })).replace('\u0001', '<b>' + esc(pr.today) + '</b>') : '';
@@ -415,7 +472,7 @@ function feOn(mode){
     if (!feWas) feParty();
   } else if (feWas || of1Moved.length){
     root.classList.remove('m4fe', 'm4of1'); feBack(); if (feHome) feHome.hidden = true;
-    if (of1s) of1s.remove(); if (of1h) of1h.remove(); if (halo) halo.remove();
+    if (of1s) of1s.remove(); if (of1h) of1h.remove(); if (halo) halo.remove(); if (feAgain) feAgain.remove(); if (fePack) fePack.remove();
   }
   feWas = mode && res ? mode : '';
 }

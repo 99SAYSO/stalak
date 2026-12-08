@@ -25,10 +25,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SONG = os.path.join(HERE, '..', '..', 'site_src', 'demo', 'example', 'song.mp3')
 VIDEO = os.path.join(PUBLIC, 'demo', 'edit.mp4')
 results = []
-TX = {'fr': {'rec1': 'Filmer la prise 1', 'rec3': 'Filmer la prise 3', 'rec5': 'Filmer la prise 5', 'w0': 'Filme 2 prises pour continuer', 'w1': 'Encore 1 prise et je coupe entre elles', 'go': 'Continuer',
-             'g0': '3 prises conseillées', 'g1': '1 prise · encore 1 pour continuer', 'g2': '2 prises · tu peux continuer', 'g4': '4 prises ✓', 'b1': 'Belle prise ! Encore 1 et je coupe entre elles.'},
-      'en': {'rec1': 'Film take 1', 'rec3': 'Film take 3', 'rec5': 'Film take 5', 'w0': 'Film 2 takes to continue', 'w1': 'One more take and I cut between them', 'go': 'Continue',
-             'g0': '3 takes recommended', 'g1': '1 take · 1 more to continue', 'g2': '2 takes · you can continue', 'g4': '4 takes ✓', 'b1': 'Nice take! 1 more and I cut between them.'}}
+# (7/12, Sprint conversion, lot 2) the rounds and the mascot's bubble gave way to one banner; « Film now » and « My gallery » side by side
+TX = {'fr': {'rec': 'Filmer', 'gal': 'Ma galerie', 'opt': 'Facultatif', 'w0': 'Filme 2 prises pour continuer', 'w1': 'Encore 1 prise et je coupe entre elles', 'go': 'Continuer',
+             'b1': 'Bien\u00a0! Encore une prise et je fais ma magie.', 'b2': 'T’es prêt\u00a0! On fait ton snippet.', 'b4': 'Parfait\u00a0! Plus d’angles, de meilleures coupes.', 'b0': 'Rappe le même passage dans 2 vidéos différentes.'},
+      'en': {'rec': 'Film now', 'gal': 'My gallery', 'opt': 'Optional', 'w0': 'Film 2 takes to continue', 'w1': 'One more take and I cut between them', 'go': 'Continue',
+             'b1': 'Nice! One more take and I’ll do my magic.', 'b2': 'You’re ready! Let’s make your snippet.', 'b4': 'Perfect! More angles, better cuts.', 'b0': 'Rap the same part in 2 different videos.'}}
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -82,30 +83,36 @@ def close_cam(pg):
     pg.locator('#recClose').click(); pg.wait_for_function("() => __ev('readyTakes().length === S.takes.filter(t => !t.broll).length')", timeout=30000); pg.wait_for_timeout(900)
 
 
+def places(pg): return pg.evaluate("() => [...document.querySelectorAll('.m3-grid li.take, .m3-grid .m3-ph, .m3-grid .m3-add')].filter(e => e.getClientRects().length).length")
+
+
 def phone(b, base, PW, lang):
     tag = 'iPhone 12 ' + lang; T = TX[lang]
     ctx, pg, events, errs = setup(b, base, PW, 'iPhone 12', lang); song(pg)
     n2 = pg.locator('#next2')
-    check(tag + ' : 0 prise : « %s » est le bouton principal, « Continuer » attend et dit « %s », 3 ronds vides, « %s »' % (T['rec1'], T['w0'], T['g0']),
-          txt(pg, '#recOpen .m3-rl') == T['rec1'] and pg.evaluate("document.querySelector('#recOpen').classList.contains('m3-main')") and n2.is_disabled() and txt(pg, '#next2') == T['w0']
-          and pg.locator('.m3-goal .m3-dots i').count() == 3 and pg.locator('.m3-goal .m3-dots i.on').count() == 0 and txt(pg, '.m3-gl') == T['g0'], (txt(pg, '#recOpen .m3-rl'), txt(pg, '#next2'), txt(pg, '.m3-gl')))
-    col = pg.evaluate("(s => [s.color, s.backgroundColor, s.opacity])(getComputedStyle(document.querySelector('#next2')))")
-    check(tag + ' : le bouton qui attend se lit (texte foncé sur bleu clair)', col[0] == 'rgb(34, 48, 74)' and col[1] == 'rgb(214, 236, 255)' and col[2] == '1', col)
+    side = pg.evaluate("() => { const a = document.querySelector('#recOpen').getBoundingClientRect(), b = document.querySelector('.m3-gal').getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 && a.right <= b.left && a.height >= 44 && b.height >= 44; }")
+    check(tag + ' : 0 prise : « %s » et « %s » côte à côte, 3 places vides, la mascotte explique quoi filmer (7/12 au soir), « Continuer » attend (« %s »)' % (T['rec'], T['gal'], T['w0']),
+          txt(pg, '#recOpen .m3-rl') == T['rec'] and txt(pg, '.m3-gal') == T['gal'] and side and places(pg) == 3 and txt(pg, '.m3-bn').startswith(T['b0']) and n2.is_disabled() and txt(pg, '#next2') == T['w0'], (txt(pg, '#recOpen .m3-rl'), txt(pg, '.m3-gal'), side, places(pg)))
     film(pg, 1)
     check(tag + ' : dans la caméra, 1 rond vert sur 3', pg.locator('.m3-cdots i.on').count() == 1 and pg.locator('.m3-cdots i').count() == 3 and vis(pg, '.m3-cdots'))
     if SHOTS: pg.screenshot(path=os.path.join(SHOTS, 'prises-%s-cam1.png' % lang))
     close_cam(pg)
     page = pg.evaluate('document.body.innerText')
-    check(tag + ' : 1 prise : la bulle « %s », « Continuer » attend (« %s »), pas de « continuer avec 1 prise »' % (T['b1'], T['w1']),
-          txt(pg, '.m3-gb b') == T['b1'] and n2.is_disabled() and txt(pg, '#next2') == T['w1'] and txt(pg, '.m3-gl') == T['g1'] and 'with 1 take' not in page and 'avec 1 prise' not in page, (txt(pg, '.m3-gb b'), txt(pg, '#next2')))
+    check(tag + ' : 1 prise : le bandeau « %s » (pas vert), « Continuer » attend (« %s »), pas de « continuer avec 1 prise »' % (T['b1'], T['w1']),
+          txt(pg, '.m3-bn') == T['b1'] and pg.evaluate("document.querySelector('.m3-bn').dataset.st") == 'one' and n2.is_disabled() and txt(pg, '#next2') == T['w1'] and places(pg) == 3 and 'with 1 take' not in page and 'avec 1 prise' not in page, (txt(pg, '.m3-bn'), txt(pg, '#next2')))
     if SHOTS: pg.screenshot(path=os.path.join(SHOTS, 'prises-%s-1.png' % lang))
     pg.set_input_files('#takeFiles', VIDEO); pg.wait_for_function("() => __ev(\"S.takes.filter(t => !t.broll && t.kind !== 'demo').length === 2 && readyTakes().length === 2\")", timeout=90000); pg.wait_for_timeout(900)
-    check(tag + ' : une vidéo importée compte comme une prise : 2 prises, « %s » se touche, « %s » n’est plus le bouton principal' % (T['go'], T['rec3']),
-          own(pg) == 2 and not n2.is_disabled() and txt(pg, '#next2') == T['go'] and txt(pg, '#recOpen .m3-rl') == T['rec3'] and not pg.evaluate("document.querySelector('#recOpen').classList.contains('m3-main')") and txt(pg, '.m3-gl') == T['g2'], (own(pg), txt(pg, '#next2'), txt(pg, '.m3-gl')))
+    check(tag + ' : une vidéo importée compte comme une prise : 2 prises calées, bandeau vert « %s », « %s » se touche, la 3e place dit « %s »' % (T['b2'], T['go'], T['opt']),
+          own(pg) == 2 and not n2.is_disabled() and txt(pg, '#next2') == T['go'] and txt(pg, '.m3-bn') == T['b2'] and pg.evaluate("document.querySelector('.m3-bn').dataset.st") == 'ok'
+          and pg.evaluate("document.querySelector('.m3-add').dataset.opt") == T['opt'] and places(pg) == 3, (own(pg), txt(pg, '#next2'), txt(pg, '.m3-bn')))
+    one = pg.evaluate("() => [...document.querySelectorAll('.m3-grid li.take')].every(li => [...li.querySelectorAll('.ctl .btn')].filter(b => b.getClientRects().length).length === 1 && li.querySelector('.ctl .btn:last-child').getBoundingClientRect().width >= 44)")
+    check(tag + ' : sur chaque prise, une seule croix (plus de + ni de −), assez grande pour le pouce', one)
     film(pg, 3); close_cam(pg); film(pg, 4); close_cam(pg)
-    check(tag + ' : 4 prises : 4 ronds verts, « %s », « %s » toujours là (pas de maximum)' % (T['g4'], T['rec5']),
-          pg.locator('.m3-goal .m3-dots i.on').count() == 4 and pg.locator('.m3-goal .m3-dots i').count() == 4 and txt(pg, '.m3-gl') == T['g4'] and txt(pg, '#recOpen .m3-rl') == T['rec5'] and not n2.is_disabled(), (txt(pg, '.m3-gl'), txt(pg, '#recOpen .m3-rl')))
+    check(tag + ' : 4 prises : « %s », une place « %s » de plus, « %s » toujours là (pas de maximum)' % (T['b4'], T['opt'], T['rec']),
+          txt(pg, '.m3-bn') == T['b4'] and places(pg) == 5 and txt(pg, '#recOpen .m3-rl') == T['rec'] and not n2.is_disabled(), (txt(pg, '.m3-bn'), places(pg)))
     if SHOTS: pg.screenshot(path=os.path.join(SHOTS, 'prises-%s-4.png' % lang))
+    pg.locator('.m3-grid li.take .ctl .btn:last-child').last.tap(); pg.wait_for_timeout(700)
+    check(tag + ' : la croix retire la prise', own(pg) == 3 and pg.locator('.m3-grid li.take').count() == 3, own(pg))
     names = [e.get('name') for e in events if str(e.get('name', '')).startswith('take_')]
     check(tag + ' : comptés : take_cam_open et take_import une fois chacun, avec le numéro de visite', names == ['take_cam_open', 'take_import'] and all(e.get('vid') for e in events if str(e.get('name', '')).startswith('take_')), names)
     n2.click(); pg.wait_for_function('() => __ev("S.step === 3")', timeout=10000)

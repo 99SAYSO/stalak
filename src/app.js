@@ -398,8 +398,8 @@ const I18N_EN = /*@EN*/{
   "tk.ok": "<span class=\"ok\">Synced to the song</span>",
   "tk.rec": "<span class=\"ok\">Filmed here, synced</span>",
   "tk.ambig": "<span class=\"warn\">Repeated part in the song</span> · try ⇄ if the lips don’t match",
-  "tk.check": "<span class=\"warn\">Check this one</span> · adjust with − / +",
-  "tk.manual": "<span class=\"warn\">Can’t read the video’s sound</span> · sync with − / +",
+  "tk.check": "<span class=\"warn\">Check this one</span> · film it again if the lips don’t match",
+  "tk.manual": "<span class=\"warn\">Can’t read the video’s sound</span> · film this take again",
   "tk.unreadable": "<span class=\"warn\">Can’t show the picture in this browser</span> · export it as MP4 H.264 or HEVC",
   "tk.proxy": " · smooth preview {pct}%",
   "tk.alt": "Try the other possible spot in the song",
@@ -531,6 +531,7 @@ const I18N_EN = /*@EN*/{
   "auto.novoice": "There isn’t enough voice in this song to sync the lyrics automatically. Use “Sync by tapping”.",
   "auto.changed": "The song changed while syncing: run “Sync automatically” again.",
   "auto.done": "Lyrics synced automatically to the voice. It’s a suggestion: listen with ▶ and fix with − / + if needed",
+  "ly.onVideo": "Your lyrics are on the video.",
   "auto.unsure": " ({n} line to check)",
   "auto.unsure_p": " ({n} lines to check)",
   "auto.fail": "Auto sync failed. Use “Sync by tapping”.",
@@ -723,6 +724,7 @@ const I18N_EN = /*@EN*/{
   "rec.cancel": "✕ Cancel",
   "rec.done": "Take {n} saved ✓ · for take {m}, try another spot or get closer",
   "nav.more1": "One more take and I cut between them", "nav.more2": "Film 2 takes to continue",
+  "sc.make": "Make my snippet",
   "rec.count": "{n} take filmed",
   "rec.count_p": "{n} takes filmed",
   "rec.goN": "● Start take {n}",
@@ -734,6 +736,8 @@ const I18N_EN = /*@EN*/{
   "lq.no": "No",
   "save.video": "Save video",
   "save.packBtn": "Save the pack (.zip)",
+  "save.packPhone": "Save my {n} videos",
+  "pack.photos": "In the list that opens, « Save {n} Videos » puts them all in your Photos.",
   "dv.t": "Your video is ready ✓",
   "dv.tPack": "Your pack is ready ✓",
   "dv.edit": "Edit the video",
@@ -1162,7 +1166,7 @@ const I18N_EN = /*@EN*/{
   "hero.s": "Film a few takes of your song. Stalak cuts them on the beat, lips in sync: your snippet is ready to post tonight.",
   "hero.v": "Example: a video Stalak edited from three takes",
   "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.goT": "Try Creator Plus free for {n} days", "gd.pp.legal": "Then {m}/month from {d} unless you cancel. Cancel anytime.", "gd.pp.billM": "Billed monthly · cancel anytime", "gd.pp.billT": "{n} days free, then {m}/month · cancel anytime before", "gd.pp.pro": "Just remove the logo — Pro",
-  "hero.make": "Make my video", "gd.home": "Tap here, pick your song", "gd.homeS": "Tap here to make your video", "gd.x": "Close the guide", "gd.again": "See the guide again", "gd.newP": "Your song + 2 takes → a TikTok",
+  "hero.make": "Make my video", "gd.home": "Tap here, pick your song", "gd.homeS": "Tap here to make your first snippet!", "gd.x": "Close the guide", "gd.again": "See the guide again", "gd.newP": "Your song + 2 takes → a TikTok",
   "hb.bub": "Tap here to make your first snippet!", "hb.tag": "From 3 takes",
   "hero.clip": "<b>Music video mode</b>: your whole song in 16:9, for subscribers",
   "hero.song": "Choose my song",
@@ -1325,10 +1329,11 @@ const I18N_EN = /*@EN*/{
   "exp.mem": "This video of {s} s is too long for this device’s memory: it could close the page halfway. Pick a part of up to {smax} s (step 1), or export it on a computer.",
   "exp.mem0": "This video is too long for this device’s memory: it could close the page halfway. Export it on a computer.",
   "exp.fab": "Export",
-  "xs.0": "<b>Getting your takes ready</b> in full quality",
-  "xs.1": "<b>Making the pictures</b>: cuts, effects, lyrics",
-  "xs.2": "<b>Putting the picture and your song together</b>",
-  "xs.3": "<b>Finishing your MP4 file</b>, ready for TikTok and Insta",
+  "xs.0": "<b>Getting your takes ready</b>",
+  "xs.1": "<b>Making the cuts and effects</b>",
+  "xs.2": "<b>Putting everything together</b>",
+  "xs.3": "<b>Finalizing your video (MP4)</b>",
+  "exps.keep": "Keep Stalak open",
   "ws.t": "Stalak is editing your video",
   "ws.song": "<b>Listening to your song</b> and finding its strong beats",
   "ws.sync": "<b>Setting each take on your song</b>, so your lips land right",
@@ -1391,6 +1396,8 @@ const I18N_EN = /*@EN*/{
   "tr.menu_p": "Pro trial: {n} days left",
   "tab.aria": "Navigation", "tab.home": "Home", "tab.gallery": "Edits", "tab.stats": "Stats", "tab.account": "Account",
   "mh.hi": "Hey {name}", "mh.sub": "Ready for your next snippet?", "mh.pill": "Stalak Pro",
+  "lob.sub": "Auto lip-sync. Cuts on beat. Ready to post.", "lob.say": "Let’s make your first snippet!",
+  "lob.h": "Your song. Your takes. Your music video.", "lob.h1": "Your song. Your takes.", "lob.h2": "Your music video.", "lob.rate": "{n}/5 · Rated by rappers", "lob.free": "Free forever · No signup needed", "sc.use": "Use this part",
   "lob.go": "Make my snippet", "lob.made": "Made with Stalak", "lob.yours": "Your snippet", "lob.take": "Take {n}", "lob.aria": "Example: two takes and the video Stalak made from them",
   "hb2.sub": "Ready for today’s video?", "hb2.newP": "Pick a song, film 2 takes, Stalak cuts it on the beat",
   "hb2.res": "Pick up where you left off", "hb2.all": "All", "hb2.go": "Continue", "hb2.here": "On this phone · {when}", "hb2.takes": "{n} takes · {when}", "hb2.take1": "1 take · {when}",
@@ -1463,8 +1470,8 @@ const I18N_FR = /*@FR*/{
   "tk.ok": "<span class=\"ok\">Calée sur le son</span>",
   "tk.rec": "<span class=\"ok\">Filmée ici, calée</span>",
   "tk.ambig": "<span class=\"warn\">Passage répété dans le son</span> · essaie ⇄ si la bouche ne suit pas",
-  "tk.check": "<span class=\"warn\">À vérifier</span> · ajuste avec − / +",
-  "tk.manual": "<span class=\"warn\">Son de la vidéo illisible</span> · cale avec − / +",
+  "tk.check": "<span class=\"warn\">À vérifier</span> · refais-la si la bouche ne suit pas",
+  "tk.manual": "<span class=\"warn\">Son de la vidéo illisible</span> · refais cette prise",
   "tk.unreadable": "<span class=\"warn\">Images illisibles sur ce navigateur</span> · exporte-la en MP4 H.264 ou HEVC",
   "tk.proxy": " · aperçu fluide {pct} %",
   "tk.alt": "Essayer l’autre position possible dans le son",
@@ -1596,6 +1603,7 @@ const I18N_FR = /*@FR*/{
   "auto.novoice": "Je n’entends pas assez de voix dans ce son pour caler les paroles. Utilise « Caler au tap ».",
   "auto.changed": "Le son a changé pendant le calage : relance « Caler automatiquement ».",
   "auto.done": "Paroles calées automatiquement sur la voix. C’est une proposition : écoute avec ▶ et corrige avec − / + si besoin",
+  "ly.onVideo": "Tes paroles sont sur la vidéo.",
   "auto.unsure": " ({n} phrase à vérifier)",
   "auto.unsure_p": " ({n} phrases à vérifier)",
   "auto.fail": "Le calage automatique a échoué. Utilise « Caler au tap ».",
@@ -1787,6 +1795,7 @@ const I18N_FR = /*@FR*/{
   "rec.cancel": "✕ Annuler",
   "rec.done": "Prise {n} enregistrée ✓ · pour la {m}, change d’endroit ou rapproche-toi",
   "nav.more1": "Encore 1 prise et je coupe entre elles", "nav.more2": "Filme 2 prises pour continuer",
+  "sc.make": "Créer mon snippet",
   "rec.count": "{n} prise filmée",
   "rec.count_p": "{n} prises filmées",
   "rec.goN": "● Lancer la prise {n}",
@@ -1798,6 +1807,8 @@ const I18N_FR = /*@FR*/{
   "lq.no": "Non",
   "save.video": "Enregistrer la vidéo",
   "save.packBtn": "Enregistrer le pack (.zip)",
+  "save.packPhone": "Enregistrer mes {n} vidéos",
+  "pack.photos": "Dans la liste qui s’ouvre, « Enregistrer {n} vidéos » les met toutes dans tes Photos.",
   "dv.t": "Ta vidéo est prête ✓",
   "dv.tPack": "Ton pack est prêt ✓",
   "dv.edit": "Modifier la vidéo",
@@ -2138,6 +2149,7 @@ const I18N_FR = /*@FR*/{
   "exp.failMem": "Cette vidéo est trop lourde pour la mémoire de cet appareil. Choisis un passage plus court du son, puis réessaie.",
   "exps.stay": "Reste sur Stalak jusqu’à la fin : l’écran reste allumé.",
   "exps.eta": "Encore environ {s} s",
+  "exps.keep": "Garde Stalak ouvert",
   "exps.etaM": "Encore environ {m} min {s}",
   "pack.mem": "Trop lourd pour la mémoire de cet appareil : {n} vidéos de {s} s. Choisis un pack de {nmax} vidéos, ou un passage plus court (jusqu’à {smax} s).",
   "pack.mem1": "Trop lourd pour la mémoire de cet appareil : {n} vidéos de {s} s. Choisis un passage plus court du son (jusqu’à {smax} s).",
@@ -2146,7 +2158,7 @@ const I18N_FR = /*@FR*/{
   "exp.fab": "Exporter",
   "ws.n": " · {a} sur {b}",
   "gd.pp.t": "10 montages différents de ce son pour la semaine", "gd.pp.s": "Les mêmes prises, 10 nouvelles coupes à poster. Et plus de logo Stalak sur tes vidéos.", "gd.pp.go": "Passer à Creator Plus", "gd.pp.goT": "Essayer {n} jours gratuits", "gd.pp.legal": "Puis {m}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.", "gd.pp.billM": "Facturé chaque mois · annulable à tout moment", "gd.pp.billT": "{n} jours gratuits, puis {m}/mois · annulable avant la fin", "gd.pp.pro": "Juste enlever le logo — Pro",
-  "hero.make": "Créer ma vidéo", "gd.home": "Touche ici, choisis ton son", "gd.homeS": "Touche ici pour faire ta vidéo", "gd.x": "Fermer le guide", "gd.again": "Revoir le guide", "gd.newP": "Ton son + 2 prises → un TikTok",
+  "hero.make": "Créer ma vidéo", "gd.home": "Touche ici, choisis ton son", "gd.homeS": "Touche ici pour créer ton premier snippet\u00a0!", "gd.x": "Fermer le guide", "gd.again": "Revoir le guide", "gd.newP": "Ton son + 2 prises → un TikTok",
   "hb.bub": "Appuie ici pour créer ton premier snippet !", "hb.tag": "Fait avec 3 prises",
   "hero.note": "{n}/5",
   "hero.vids": "{n} vidéos montées",
@@ -2196,6 +2208,8 @@ const I18N_FR = /*@FR*/{
   "tr.menu": "Essai Pro : encore {n} jour",
   "tr.menu_p": "Essai Pro : encore {n} jours",
   "mh.hi": "Salut {name}", "mh.pill": "Stalak Pro",
+  "lob.sub": "Lèvres synchro. Coupes sur le rythme. Prêt à poster.", "lob.say": "On fait ton premier snippet\u00a0!",
+  "lob.h": "Ton son. Tes prises. Ton clip.", "lob.h1": "Ton son. Tes prises.", "lob.h2": "Ton clip.", "lob.rate": "{n}/5 · Noté par des rappeurs", "lob.free": "Gratuit pour toujours · Sans inscription", "sc.use": "Utiliser ce passage",
   "lob.go": "Créer mon snippet", "lob.made": "Fait avec Stalak", "lob.yours": "Ton snippet", "lob.take": "Prise {n}", "lob.aria": "Exemple : deux prises et la vidéo que Stalak en a faite",
   "hb2.sub": "Prêt pour la vidéo du jour ?", "hb2.newP": "Choisis un son, filme 2 prises, Stalak coupe sur le rythme",
   "hb2.res": "Reprends où tu t’es arrêté", "hb2.all": "Tout", "hb2.go": "Continuer", "hb2.here": "Sur ce téléphone · {when}", "hb2.takes": "{n} prises · {when}", "hb2.take1": "1 prise · {when}",
@@ -3461,7 +3475,7 @@ function segAuto(){
 function segAutoRef(){
   if (!segGuided() || S.segUser || S.exporting || !S.segPick){ segTell(); return; }
   const c = segChorus();
-  if (c){ segPut(c.t0, Math.min(c.t1, c.t0 + 30)); S.segPick = 'ref'; try { renderWave(); rebuild(false); } catch(e){} }
+  if (c){ if (sprintSync()) segPut(c.t0, Math.min(S.song.duration, c.t0 + 15)); else segPut(c.t0, Math.min(c.t1, c.t0 + 30)); S.segPick = 'ref'; try { renderWave(); rebuild(false); } catch(e){} }   // (7/12, Sprint conversion, screen 3) on a phone: 15 s chosen from the start, at the chorus when there is one
   segTell();
 }
 function segTell(){ try { document.dispatchEvent(new CustomEvent('stalak:seg')); } catch(e){} }
@@ -3520,9 +3534,11 @@ async function addVideo(file, hint){
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline',''); v.preload = hint && hint.filmed && recStream ? 'metadata' : 'auto';
   v.src = URL.createObjectURL(file); tk.el = v; tk.file = file; $('#vpool').append(v); watchSeeks(tk, v);
   if (hint && hint.thumb) tk.thumb = hint.thumb;
+  tk.sp = 0.08;   // (7/12, Sprint conversion, screen 6) how far its sync is: the real stages (file opened, index read, sound decoded, set on the song)
   S.takes.push(tk); renderTakes();
   // the browser's own player is only asked for the size and length; the page reads the file itself anyway
   await new Promise(r => { v.onloadedmetadata = r; v.onerror = r; setTimeout(r, 4000); });
+  tk.sp = 0.25;
   tk.duration = isFinite(v.duration) && v.duration > 0 ? v.duration : (hint && hint.duration) || 0;
   diagT(tk, (file.type || 'type inconnu') + ' · ' + (file.size/1048576).toFixed(1) + ' Mo' + (v.videoWidth ? ' · ' + v.videoWidth + '×' + v.videoHeight + ' · ' + tk.duration.toFixed(1) + ' s' : '') + (tk.mirror ? ' · miroir (caméra selfie)' : ''));
   let res = null;
@@ -3531,7 +3547,7 @@ async function addVideo(file, hint){
   if (!tk.duration && tk.meta && tk.meta.dur) tk.duration = tk.meta.dur;
   const an = res ? analyse(res.mono, res.sr) : null; tk.on = an ? an.on : null; tk.bands = an ? an.bands : null;
   if (res && !tk.duration) tk.duration = res.mono.length / res.sr;
-  alignTake(tk);
+  tk.sp = 0.92; alignTake(tk); tk.sp = 1;
   diagT(tk, tk.status === 'manual' ? 'non calée automatiquement' : 'calée à ' + tk.offset.toFixed(3) + ' s du son' + (tk.conf ? ' (fiabilité ' + tk.conf.toFixed(1) + ')' : ''));
   // (25/11) a take filmed here: its pictures are decoded once the camera is closed, one take after the other (see proxyWorker)
   if (hint && hint.filmed){
@@ -3657,7 +3673,7 @@ function renderTakes(){
     const ctl = li.querySelector('.ctl');
     if (tk.kind === 'video' && tk.status !== 'pending'){
       if (tk.cands && tk.cands.length > 1) ctl.append(mkBtn('⇄', _t('tk.alt'), () => { tk.ci = (tk.ci + 1) % tk.cands.length; tk.offset = tk.cands[tk.ci]; S.locks = []; rebuild(false); }));
-      ctl.append(mkBtn('−', _t('tk.earlier'), () => nudge(tk, -1/30)), mkBtn('+', _t('tk.later'), () => nudge(tk, 1/30)));
+      // (7/12, owner: « tout doit être simple », and « oui » for the computer too) no more − and + on a take
     }
     ctl.append(mkBtn('×', _t('tk.remove'), () => removeTake(tk)));
     ul.append(li);
@@ -4776,11 +4792,11 @@ function lyricsView(){
 /* tap-to-sync */
 let tapping = false, tapIdx = 0;
 let tapOld = null;
-async function startTap(){
+async function startTap(short){
   const lines = parseLyrics($('#lyText').value);
   if (!lines.length){ say('ly.st.paste'); return; }
   tapOld = S.lyrics.lines.slice(); S.lyrics.lines = lines; tapping = true; tapIdx = 0; lyricsView(); tapUi();
-  await play(Math.max(0, S.segStart - (60/S.song.bpm)*4), { onEnd: endTap });
+  await play(Math.max(0, S.segStart - (60/S.song.bpm)*(short === true ? 2 : 4)), { onEnd: endTap });
 }
 function tapUi(){
   const L = S.lyrics.lines;
@@ -4810,7 +4826,7 @@ function endTap(){
 
 /* automatic timing: the lines pasted are placed on the voice heard in the song (see voiceMap / placeLines) */
 let autoBusy = false;
-async function autoSync(fromLines){
+async function autoSync(fromLines, partOnly){
   if (!S.song || autoBusy || S.exporting) return;
   const songAt = S.song;
   const lines = fromLines ? S.lyrics.lines.map(l => ({ text: l.text, t: null })) : parseLyrics($('#lyText').value);
@@ -4834,7 +4850,11 @@ async function autoSync(fromLines){
     // the lines may go anywhere in the song, but the voice of the passage chosen in step 1 should get lyrics:
     // that works whether the whole song or only the passage was pasted
     const p0 = S.segStart * FPS, p1 = S.segEnd * FPS;
-    const pl = await placeAuto(vm, sylls, lg.beats, p0, p1, nextFrame);
+    // (7/12 evening, owner: « j'ai cliqué pour les caler et ils sont même pas apparus sur la vidéo ») from the edit's panel the
+    // lyrics are those of the passage: never read as the whole song, which could put every line outside the snippet
+    let pl;
+    if (partOnly){ pl = await placeLines(vm, sylls, 0, vm.N, lg.beats, null, p0, p1, nextFrame, false); if (pl){ pl.scope = 'passage'; pl.alt = Infinity; } }
+    else pl = await placeAuto(vm, sylls, lg.beats, p0, p1, nextFrame);
     const scope = pl ? 'paroles lues comme ' + pl.scope + ' (passage ' + fmt(p0 / FPS) + '–' + fmt(p1 / FPS) + ', coûts ' + pl.total.toFixed(1) + ' / ' + (isFinite(pl.alt) ? pl.alt.toFixed(1) : 'impossible') + ')' : '';
     if (!pl){ say('auto.novoice'); diag('calage auto : pas de voix trouvée (' + scope + ')'); return; }
     pl.lines.forEach((p, i) => {
@@ -6117,6 +6137,9 @@ function drawFrame(c, cut, t, overlay, src){
 let lyrMs = 0, pstat = null;
 function frameStat(ms, lms){ const p = pstat || (pstat = { n:0, slow:0, worst:0, worstLyr:0, lyr:0, filt:0 }); p.n++; p.lyr += lms; p.filt += filtMs; if (ms > 80) p.slow++; if (ms > p.worst){ p.worst = ms; p.worstLyr = lms; } }
 function logStat(){ const p = pstat; pstat = null; if (!p || p.n < 10) return;
+  if (p.tk) diag('lecture : images des prises à l’heure ' + Math.round(100 - 100 * (p.stale || 0) / p.tk) + ' % (' + (p.stale || 0) + ' en retard sur ' + p.tk + ') · aperçu ' + view.width + '×' + view.height);
+  // a phone that cannot keep up at this size gets the former size back, for the rest of the visit (the export is not affected)
+  if (PREV > 0.5 && !S.exporting && (p.slow / p.n > 0.05 || (p.tk > 60 && (p.stale || 0) / p.tk > 0.25))){ PREV = 0.5; setRes(PREV); diag('aperçu : trop lourd pour cet appareil, repassé en 540×960'); }
   diag('lecture : ' + p.n + ' images, ' + p.slow + ' lentes (> 80 ms), pire ' + Math.round(p.worst) + ' ms (dont paroles ' + p.worstLyr.toFixed(1) + ' ms), paroles en moyenne ' + (p.lyr / p.n).toFixed(2) + ' ms' + (S.filter !== 'none' ? ', filtre ' + S.filter + ' en moyenne ' + (p.filt / p.n).toFixed(1) + ' ms' : '') + (tapping ? ' · Tap' : '')); }
 function drawEmpty(){ g.setTransform(RES, 0, 0, RES, 0, 0); g.fillStyle = '#111'; g.fillRect(0,0,W,H); }
 /* redraws the picture already on screen (no seeking), used when only the text style changes */
@@ -6427,6 +6450,7 @@ async function takeAudio(tk){
   const f = tk.file; let res = null, r = null;
   // 1. through the file's index: fast and light whatever the size
   try { r = await withTimeout(readMp4Indexed(f), 60000, 'lecture de l’index'); } catch(e){ diagT(tk, 'son : ' + (e && e.message)); }
+  if (tk.sp < 0.45) tk.sp = 0.45;
   if (r){
     tk.meta = { vW: r.vW, vH: r.vH, rot: r.rot, dur: r.vDur, vcodec: r.vt ? r.vt.codec : null };
     diagT(tk, 'MP4/MOV · vidéo ' + (r.vt ? r.vt.codec + ' ' + r.vW + '×' + r.vH + (r.vDur ? ' · ' + r.vDur.toFixed(1) + ' s' : '') : 'aucune') + ' · son ' + (r.at ? r.at.codec + (r.at.audio ? ' ' + r.at.audio.sample_rate + ' Hz' : '') : 'aucun'));
@@ -6447,6 +6471,7 @@ async function takeAudio(tk){
       else if (r.aS.length) res = await trackAudio(r, tk);
     } else diagT(tk, 'format non reconnu pour la lecture de la piste son');
   }
+  if (tk.sp < 0.8) tk.sp = 0.8;
   if (res) diagT(tk, 'son lu (' + res.how + ', ' + (res.mono.length / res.sr).toFixed(1) + ' s)');
   else diagT(tk, 'son de la vidéo illisible : à caler à la main');
   return res;
@@ -6646,7 +6671,10 @@ class FrameSource {
    one on this browser is kept after a few pictures: drawing the picture onto it (very cheap with a graphics card, as on Safari;
    20 to 55 ms a picture when the browser draws in software), or reading the raw planes of the picture (under 1 ms) and making
    the small picture here (8-bit I420 / NV12 pictures only: a 10-bit HDR iPhone picture is always drawn by the browser). */
-const SMALL = 640;
+/* (8/12, owner: « le rendu dans Montage doit équivaloir au rendu exporté, la qualité c'est le but de l'app ») the picture of the
+   preview is no longer a small 360×640 one stretched on a sharp phone screen: the light copies and the preview are as fine as the
+   screen shows them (720×1280 on a phone, 540×960 elsewhere). The export always used the originals at full size. */
+const SMALL = (() => { try { return /iPhone|iPad|Android/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 600 ? 1280 : 960; } catch(e){ return 960; } })();
 function smallSize(w, h, rot){ const side = rot % 180 !== 0, uw = side ? h : w, uh = side ? w : h, k = Math.min(1, SMALL / Math.max(uw, uh)); return [Math.max(2, Math.round(uw * k / 2) * 2), Math.max(2, Math.round(uh * k / 2) * 2)]; }
 const PLANE_FMT = { I420: 1, NV12: 1 };
 const convChooser = name => ({ name, draw: [], planes: [], pick: null });
@@ -6758,7 +6786,7 @@ function needProxy(src){
 }
 async function pickProxyEncoder(w, h){
   for (const [codec, mux] of [['avc1.42E01F','avc'], ['avc1.4D401F','avc'], ['vp09.00.10.08','vp9']]){
-    const base = { codec, width: w, height: h, bitrate: 1.5e6, framerate: 30 };
+    const base = { codec, width: w, height: h, bitrate: Math.round(Math.max(1.5e6, Math.min(5e6, w * h * 4.4))), framerate: 30 };   // 4 Mb/s at 720×1280
     // pictures handed over as soon as they are made, by the graphics chip when there is one
     for (const extra of [{ latencyMode: 'realtime', hardwareAcceleration: 'prefer-hardware' }, { latencyMode: 'realtime' }, {}]){
       const cfg = Object.assign({}, base, extra);
@@ -6789,6 +6817,7 @@ async function makeProxy(tk){
       chunks.push({ cts: c.timestamp, dts: c.timestamp, duration: c.duration || Math.round(1e6 / 30), timescale: 1e6, is_sync: c.type === 'key', offset: 0, size: data.length, data });
     }, error: e => { err = e; } }); venc.configure(enc.cfg);
   const total = Math.max(1, Math.floor((tk.duration || r.vS.length / fps) * 30));
+  const refI = Math.min(total - 1, Math.floor(total / 2)), tint = window.__stalakCopyTint; let refL = null;   // (tint: the tests only, a copy made darker on purpose)
   try {
     for (let i=0; i<total; i++){
       if (err) throw err;
@@ -6797,13 +6826,16 @@ async function makeProxy(tk){
       // the preview comes first: nothing is made while it plays
       if (S.playing || liveRecent()){ const w0 = performance.now(); while ((S.playing || liveRecent()) && !S.exporting) await sleep(100); waitMs += performance.now() - w0; if (S.exporting) throw new Error('pause'); }
       const f = await fs.frameAt(i / 30); if (!f) break;
+      // (7/12) one picture of the original, as the preview shows it, kept to compare the copy with (see colorFit)
+      if (i === refI){ try { const rc = document.createElement('canvas'); rc.width = PW; rc.height = PH; refL = { cv: rc, cx: rc.getContext('2d', { willReadFrequently: true }), rot: r.rot, img: null }; await liveShow(refL, f, true); } catch(e){ refL = null; } }
       const way = convWay(CONV_COPY, f), ts = Math.round(i * 1e6 / 30), dur = Math.round(1e6 / 30);
       let vf, c0 = performance.now(), ms0 = 0;
-      if (way === 'planes'){ ms0 = await shrinkPlanes(f, r.rot, PW, PH, yuv, keep); c0 = performance.now(); vf = new VideoFrame(yuv, { format: 'I420', codedWidth: PW, codedHeight: PH, timestamp: ts, duration: dur, colorSpace: colorInit(f) }); }
+      if (way === 'planes'){ ms0 = await shrinkPlanes(f, r.rot, PW, PH, yuv, keep); if (tint) for (let k=0, n=PW*PH; k<n; k++) yuv[k] = yuv[k] * tint; c0 = performance.now(); vf = new VideoFrame(yuv, { format: 'I420', codedWidth: PW, codedHeight: PH, timestamp: ts, duration: dur, colorSpace: colorInit(f) }); }
       else {
         const sw = f.displayWidth, sh = f.displayHeight, sc = side ? PW / sh : PW / sw;
         cx.save(); cx.translate(PW / 2, PH / 2); if (r.rot) cx.rotate(r.rot * Math.PI / 180);
         cx.drawImage(f, -sw * sc / 2, -sh * sc / 2, sw * sc, sh * sc); cx.restore();
+        if (tint){ cx.fillStyle = 'rgba(0,0,0,' + (1 - tint) + ')'; cx.fillRect(0, 0, PW, PH); }
         vf = new VideoFrame(cv, { timestamp: ts, duration: dur });
       }
       convNote(CONV_COPY, way, ms0 + performance.now() - c0);
@@ -6815,6 +6847,7 @@ async function makeProxy(tk){
   } finally { fs.close(); try { venc.close(); } catch(e){} }
   muxer.finalize();
   const L = await makeLive(tk, chunks, dcfg, enc.cfg, PW, PH);
+  if (L && refL) try { const g = await L.src.frameAt(refI / 30); if (g){ const c = g.clone(); try { await liveShow(L, c, true); } finally { c.close(); } colorFit(tk, refL, L); } } catch(e){ diagT(tk, 'copie légère : couleurs non comparées (' + (e && e.message || e) + ')'); }
   if (!tk.duration && chunks.length) tk.duration = chunks.length / 30;
   const how = chunks.length + ' images, ' + PW + '×' + PH + ', ' + enc.cfg.codec + ', fait en ' + ((performance.now() - t0 - waitMs) / 1000).toFixed(1) + ' s' + (waitMs > 500 ? ' (+ ' + (waitMs / 1000).toFixed(0) + ' s de pause pendant la lecture)' : '');
   if (L){
@@ -6869,18 +6902,42 @@ async function liveOrig(tk){
   return true;
 }
 /* puts a decoded picture into the take's small canvas */
-async function liveShow(L, f){
-  const way = convWay(CONV_LIVE, f), W2 = L.cv.width, H2 = L.cv.height; let ms;
+async function liveShow(L, f, quiet){
+  const way = convWay(CONV_LIVE, f), W2 = L.cv.width, H2 = L.cv.height, lut = L.lut; let ms;
   if (way === 'planes'){
     if (!L.img) L.img = L.cx.createImageData(W2, H2);
     ms = await planesRGBA(f, L.rot, W2, H2, L.img.data, L);
-    const t0 = performance.now(); L.cx.putImageData(L.img, 0, 0); ms += performance.now() - t0;
+    const t0 = performance.now(); if (lut) lutApply(L.img.data, lut); L.cx.putImageData(L.img, 0, 0); ms += performance.now() - t0;
   } else {
     const t0 = performance.now(), sw = f.displayWidth, sh = f.displayHeight, sc = L.rot % 180 !== 0 ? W2 / sh : W2 / sw, c = L.cx;
     c.save(); c.translate(W2 / 2, H2 / 2); if (L.rot) c.rotate(L.rot * Math.PI / 180); c.drawImage(f, -sw * sc / 2, -sh * sc / 2, sw * sc, sh * sc); c.restore();
+    if (lut){ const im = c.getImageData(0, 0, W2, H2); lutApply(im.data, lut); c.putImageData(im, 0, 0); }
     ms = performance.now() - t0;
   }
-  convNote(CONV_LIVE, way, ms);
+  if (!quiet) convNote(CONV_LIVE, way, ms);
+}
+/* (7/12, owner: « dès que j'enregistre 3 prises, une des prises est beaucoup plus foncée ; avec 2, non ») the light copies are
+   made two at a time and never while the preview plays: with 3 takes, one take is still shown from its original while the two
+   others are shown from their copy. On a browser whose copy does not come out with the light of the original (colour range
+   read differently), that take looks darker or lighter than the others. So each copy is compared with its original, on the
+   same picture, both as the preview shows them: when they differ, the copy is corrected as it is drawn (one straight line per
+   colour, fitted on that picture). The export never used the copies: it was always right. */
+function lutApply(d, lut){ const r = lut[0], g = lut[1], b = lut[2]; for (let i=0, n=d.length; i<n; i+=4){ d[i] = r[d[i]]; d[i+1] = g[d[i+1]]; d[i+2] = b[d[i+2]]; } }
+function colorFit(tk, ref, L){
+  const w = Math.min(ref.cv.width, L.cv.width), h = Math.min(ref.cv.height, L.cv.height); if (w < 16 || h < 16) return;
+  const A = ref.cx.getImageData(0, 0, w, h).data, B = L.cv.getContext('2d').getImageData(0, 0, w, h).data, fit = [];
+  for (let c=0; c<3; c++){
+    let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (let i=c; i<A.length; i+=28){ const x = B[i], y = A[i]; n++; sx += x; sy += y; sxx += x*x; sxy += x*y; }
+    const mx = sx / n, my = sy / n, vx = sxx / n - mx*mx, a = vx > 60 ? (sxy / n - mx*my) / vx : 1;
+    fit.push([a, my - a * mx, mx, my]);
+  }
+  const off = Math.max(...fit.map(([a, b]) => Math.max(...[40, 128, 215].map(v => Math.abs(a * v + b - v)))));
+  const txt = fit.map(([a, b, mx, my]) => Math.round(my) + ' / ' + Math.round(mx) + ' (×' + a.toFixed(2) + ' ' + (b < 0 ? '−' : '+') + ' ' + Math.abs(b).toFixed(0) + ')').join(', ');
+  if (off <= 5){ diagT(tk, 'copie légère : mêmes couleurs que l’original (rouge, vert, bleu : ' + txt + ')'); return; }
+  if (fit.some(([a, b]) => !(a > 0.55 && a < 1.8 && Math.abs(b) < 80))){ diagT(tk, 'copie légère : couleurs trop loin de l’original pour être corrigées (' + txt + ')'); return; }
+  L.lut = fit.map(([a, b]) => { const t = new Uint8ClampedArray(256); for (let v=0; v<256; v++) t[v] = a * v + b; return t; });
+  diagT(tk, 'copie légère : lumière différente de l’original sur cet appareil, corrigée à l’affichage (original / copie : ' + txt + ')');
 }
 /* a take changes source only when it cannot be seen: not while its picture is on screen or about to be */
 function liveSet(tk, L){
@@ -6973,7 +7030,7 @@ function liveWait(tk, lt, cap){
     chk();
   });
 }
-function liveSrc(tk, lt, tol){ const L = tk.live; if (!L || !L.frame || Math.abs(L.t - lt) > (tol || 0.12)) return null; return { img: L.frame, w: L.cv.width, h: L.cv.height, rot: 0 }; }
+function liveSrc(tk, lt, tol){ const L = tk.live; if (S.playing && pstat && L && L.frame){ pstat.tk = (pstat.tk || 0) + 1; if (Math.abs(L.t - lt) > 0.05) pstat.stale = (pstat.stale || 0) + 1; } if (!L || !L.frame || Math.abs(L.t - lt) > (tol || 0.12)) return null; return { img: L.frame, w: L.cv.width, h: L.cv.height, rot: 0 }; }
 /* the takes of the next shots (up to 12 s ahead) start decoding early enough to be ready on their cut */
 function livePreheat(i, tt, CU){
   CU = CU || S.cuts;
@@ -7173,7 +7230,7 @@ function qualTag(tk){
 }
 
 /* ---------- live preview: the song plays through an <audio> element, which is also the clock ---------- */
-const PREV = 0.5; let RES = PREV;
+let PREV = SMALL >= 1280 ? 2/3 : 0.5, RES = PREV;   // the preview canvas: 720×1280 on a phone (see SMALL)
 function setRes(r){ RES = r; view.width = Math.round(W * r); view.height = Math.round(H * r); }
 const player = new Audio(); player.preload = 'auto';
 let songURL = null, clickWav = null, clickBuilding = null, playBase = 0, playFrom = 0, clockPerf = false, perfT0 = 0, raf = 0, cur = -1, endHook = null, actx = null;
@@ -7434,7 +7491,11 @@ async function camStream(facing){
   // not a cropped one), then the camera alone, then anything; a refusal by the person stops at once.
   // The videos are made at 1080 px on their short side (1080×1920 or 1920×1080): the camera is asked for that, never more,
   // at 30 pictures a second like the export (a 4K or 60 i/s take only costs decoding time)
+  // (8/12, the owner's export: in dim light, the camera of the iPhone slows down to about 26 pictures a second to let more light
+  // in, and the video shows a picture twice every 7 or 8: a small judder) first ask for 30 pictures a second, never fewer; a
+  // camera that cannot promise it is asked again without that rule
   const tries = [
+    { video:{ facingMode:{ ideal:facing }, width:{ ideal:1920, max:1920 }, height:{ ideal:1080, max:1920 }, frameRate:{ ideal:30, min:30, max:30 } }, audio },
     { video:{ facingMode:{ ideal:facing }, width:{ ideal:1920, max:1920 }, height:{ ideal:1080, max:1920 }, frameRate:{ ideal:30, max:30 } }, audio },
     { video:{ facingMode:{ ideal:facing }, width:{ ideal:1920 }, height:{ ideal:1080 }, frameRate:{ ideal:30 } }, audio },
     { video:{ facingMode:facing }, audio },
@@ -7611,12 +7672,13 @@ function recCancel(quiet){
   try { player.pause(); } catch(e){} player.muted = false;
   recUi('idle'); if (!quiet) diag('tournage : compte à rebours annulé');
 }
-/* the recorder's settings: the camera's size decides the bitrate (about 5 Mb/s in 1080p, 3 Mb/s below); a key picture
+/* the recorder's settings: the camera's size decides the bitrate (10 Mb/s in 1080p, 6 Mb/s below); a key picture
    every second when the browser lets us ask (the preview and the export can then start anywhere in the take quickly) */
 function recOptions(mime){
   const t = recStream.getVideoTracks()[0], st = t && t.getSettings ? t.getSettings() : {};
   const big = Math.max(st.width || 1920, st.height || 1080) >= 1600;
-  const o = { videoBitsPerSecond: big ? 5e6 : 3e6, audioBitsPerSecond: 128000, videoKeyFrameIntervalDuration: 1000 };
+  // (8/12, owner: « la qualité vidéo, c'est le but de l'app ») an iPhone films in H.264 « baseline », which needs more bits to stay sharp: 10 Mb/s in 1080p (5 before), 6 below
+  const o = { videoBitsPerSecond: big ? 10e6 : 6e6, audioBitsPerSecond: 128000, videoKeyFrameIntervalDuration: 1000 };
   if (mime) o.mimeType = mime;
   return o;
 }
@@ -7733,6 +7795,11 @@ async function remuxTake(file){
     } else { muxer.addAudioChunkRaw(x.data, 'key', us(it.t), d, firstA ? aMeta : undefined); firstA = false; }
   }
   if (lastKey != null) gap = Math.max(gap, end - lastKey);
+  // how smooth the camera was: pictures more than 1.4 frame apart (a camera slowed down by dim light) and the worst second
+  { const ts = vs.map(x => x.cts / x.timescale).sort((a, b) => a - b); let late = 0, worst = 99;
+    for (let i=1; i<ts.length; i++) if (ts[i] - ts[i-1] > 0.047) late++;
+    for (let i=0, j=0; i<ts.length; i++){ while (j < ts.length && ts[j] < ts[i] + 1) j++; if (ts[ts.length-1] - ts[i] >= 1) worst = Math.min(worst, j - i); }
+    diag('tournage : fluidité de la caméra : ' + late + ' trou(s) de plus de 47 ms, seconde la plus pauvre ' + (worst === 99 ? '?' : worst + ' images')); }
   muxer.finalize();
   const buf = muxer.target.buffer, vStart = us(vs[0].cts / vs[0].timescale), dur = (end - vStart) / 1e6;
   diag('tournage : MP4 remis en ordre (' + vc + ' ' + r.vW + '×' + r.vH + ', ' + vs.length + ' images, ' + dur.toFixed(1) + ' s, ' + keys + ' images clés, écart max ' + (gap / 1e6).toFixed(1) + ' s' + (ak ? ', son ' + ak : ', sans son') + ', ' + (buf.byteLength / 1048576).toFixed(1) + ' Mo, ' + Math.round(performance.now() - T0) + ' ms)');
@@ -7741,6 +7808,8 @@ async function remuxTake(file){
 
 /* ---------- export ---------- */
 let lastBlob = null, lastName = '', exporting = null;
+// (7/12 evening) the videos of the last pack, one file each: a phone that can share files saves them straight to Photos, no zip to open
+let lastPack = null;
 /* the video encoder: the graphics chip when the browser accepts it (much faster on a Mac), else whatever the browser picks */
 async function pickVideoConfig(){
   if (!window.VideoEncoder || !window.Mp4Muxer) return null;
@@ -7793,6 +7862,16 @@ function memPlan(n, bitrate){
   return { ok: false, bitrate: floor, need: memNeed(n, floor), budget, nMax, sMax };
 }
 const plainCfg = cfg => { const c = Object.assign({}, cfg); delete c.hardwareAcceleration; return c; };
+/* the browser's own software H.264 encoder, tried in every profile from the best (8/12): null when there is none */
+let SW_ENC = null;
+async function swFind(vcfg){
+  for (const codec of [vcfg.codec, 'avc1.640028', 'avc1.4D0028', 'avc1.42E028', 'avc1.42002A', 'avc1.42E01F']){
+    const c = Object.assign(plainCfg(vcfg), { codec, hardwareAcceleration: 'prefer-software' });
+    try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c; } catch(e){}
+  }
+  return null;
+}
+const swEncCfg = vcfg => SW_ENC ? Object.assign(plainCfg(vcfg), { codec: SW_ENC.codec, hardwareAcceleration: 'prefer-software' }) : null;
 // (7/11, Clip mode n° 5) the sound in YouTube's quality, for everyone: AAC stereo 384 kbit/s (YouTube's advice), else 320, else
 // 256, else the 192 of before (some encoders refuse the highest rates)
 const AUDIO_BR = [384000, 320000, 256000, 192000];
@@ -8081,9 +8160,9 @@ async function renderMp4(vcfg, acfg, onProg, cutsIn){
   // AAC settings written by hand: some browsers describe their own AAC output wrongly
   const aenc = late ? null : new AudioEncoder({ output:(ch, meta) => {
       if (aFirst){ aFirst = false; if (aac) meta = { decoderConfig: { codec:'mp4a.40.2', sampleRate: sr, numberOfChannels: 2, description: makeAsc(2, AAC_FREQ.indexOf(sr), 2) } }; }
-      muxer.addAudioChunk(ch, meta); }, error:e => err = e });
+      muxer.addAudioChunk(ch, meta); }, error:e => err = audErr(e) });
   if (aenc){
-    aenc.configure(acfg);
+    try { aenc.configure(acfg); } catch(e){ throw audErr(e); }
     const sp = exportAudioSpan(total), a0 = sp.a0, a1 = sp.a1;
     for (let p=a0; p<a1; p+=4096){
       const len = Math.min(4096, a1-p), data = exportAudioData(sp, p, len);
@@ -8179,8 +8258,8 @@ async function encodeAudio(acfg, total){
       // AAC settings written by hand: some browsers describe their own AAC output wrongly
       if (!meta) meta = aac ? { decoderConfig: { codec:'mp4a.40.2', sampleRate: sr, numberOfChannels: 2, description: makeAsc(2, AAC_FREQ.indexOf(sr), 2) } } : (m || {});
       const data = new Uint8Array(ch.byteLength); ch.copyTo(data);
-      out.push({ data, type: ch.type, ts: ch.timestamp, dur: ch.duration || 0 }); }, error:e => err = e });
-  aenc.configure(acfg);
+      out.push({ data, type: ch.type, ts: ch.timestamp, dur: ch.duration || 0 }); }, error:e => err = audErr(e) });
+  try { aenc.configure(acfg); } catch(e){ throw audErr(e); }
   // the passage, then (free videos) the song going on under the ending, fading out: encoded once for all the videos
   const sp = exportAudioSpan(total), a0 = sp.a0, a1 = sp.a1;
   try {
@@ -8521,6 +8600,7 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
   // (6/12) a pack drawn from many takes (one encoder per take used and per video): past 24, the safe way from the start (the
   // Mac of a Creator Plus subscriber refused new encoders around the fiftieth; one encoder per video never fails that way)
   if (!why && list.length > 1 && plan.streams.length > MAX_PACK_STREAMS) why = plan.streams.length + ' flux pour le pack (plus de ' + MAX_PACK_STREAMS + ')';
+  if (!why && SW_ENC) why = 'encodeur de l’ordinateur déjà refusé pendant cette visite';
   if (!why){
     // a few streams at a time: each has its own decoder and encoder, they work side by side.
     // (4/12, figures of the base) on iPhones every export with 4 takes or more failed (encoder error, crash, cancelled after the
@@ -8588,19 +8668,22 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
   diag((PHONE_DEV && list.length === 1 && !tilesBad && !S.noTiles ? 'rendu par prise évité (' : 'rendu par prise impossible (') + why + ') : chaque vidéo est encodée en entier');
   // (7/12, same Creator Plus subscriber on a Mac: the pack still failed, « encoder » at the start of this safe way too) when
   // the computer refuses its video encoder, the video is made again with Chrome's software encoder (slower, never refused)
-  let sw = null;
+  // (8/12, urgent: 49 packs failed on a computer on 7/12, all in under 10 s, the same Creator Plus subscriber on a Mac, after the
+  // fix of the night) the software encoder is now looked for in every H.264 profile (the software one of Chrome may only make
+  // the baseline profile: asked for « high », it said « not supported » and the pack failed), and once found it is kept for the
+  // whole visit: the next exports go straight to it instead of failing on the computer's encoder first
+  let sw = swEncCfg(vcfg);
   for (let k=0; k<list.length; k++){
     const go = c => renderMp4(c, acfg, p => onProg((k + p) / list.length, 'images'), list[k]);
     let ab;
     try { ab = await go(sw || plainCfg(vcfg)); }
     catch(e){
       const m = String(e && (e.name + ' ' + e.message) || e);
-      if (sw || S.cancel || m.includes('annulé') || !/encod|codec|reclaim|VideoFrame|OperationError|NotSupported/i.test(m)) throw e;
-      const c = Object.assign(plainCfg(vcfg), { hardwareAcceleration: 'prefer-software' });
-      let ok = false; try { ok = (await VideoEncoder.isConfigSupported(c)).supported; } catch(e2){}
-      if (!ok) throw e;
-      diag('encodeur de l’ordinateur refusé (' + m.slice(0, 120) + ') : encodeur logiciel de Chrome pour la suite');
-      sw = c; ab = await go(sw);
+      if (sw || S.cancel || (e && e.stalakAudio) || m.includes('annulé') || !/encod|codec|reclaim|VideoFrame|OperationError|NotSupported/i.test(m)) throw e;
+      const c = await swFind(vcfg);
+      if (!c){ S.expWhy = 'venc_nosw'; throw e; }
+      diag('encodeur de l’ordinateur refusé (' + m.slice(0, 120) + ') : encodeur logiciel ' + c.codec + ' pour la suite de la visite');
+      SW_ENC = c; sw = c; ab = await go(sw);
     }
     await onVideo(k, ab);
   }
@@ -8656,7 +8739,7 @@ function expFailCat(e){
    and the memory the browser tells (iPhones never tell it). Never the video, the song, a file's size nor the account. */
 function expX(){
   const x = S.expX || {}, p = S.expP || 0, sec = (performance.now() - (x.t0 || performance.now())) / 1000, d = S.segEnd - S.segStart, dm = navigator.deviceMemory;
-  return { st: S.realtime ? 'realtime' : x.st || (p >= 0.92 ? 'assemble' : p > 0 ? 'frames' : 'prepare'), fmt: S.fmt, kind: S.packN > 1 ? 'pack' : 'one', path: x.path || 'none',
+  return { why: S.expWhy || undefined, st: S.realtime ? 'realtime' : x.st || (p >= 0.92 ? 'assemble' : p > 0 ? 'frames' : 'prepare'), fmt: S.fmt, kind: S.packN > 1 ? 'pack' : 'one', path: x.path || 'none',
     dur: d < 15 ? 'd15' : d < 30 ? 'd30' : d < 60 ? 'd60' : 'dlong', took: sec < 10 ? 't10' : sec < 30 ? 't30' : sec < 60 ? 't60' : sec < 180 ? 't180' : 'tlong',
     mem: !dm ? 'unk' : dm <= 1 ? 'm1' : dm <= 2 ? 'm2' : dm <= 4 ? 'm4' : 'm8', res: expRes(), takes: expTakes() };
 }
@@ -8671,18 +8754,28 @@ function expRes(){
 /* (5/12, owner: « l'export est ultra long ce soir ») a video made carries the same buckets as a failed one, but where it broke: how
    long it took from the click (took), the passage (dur), the shape, the way, the memory, the biggest take and the number of takes,
    so the dashboard compares the time of the exports day by day (ev_xo_<device>_took_*, functions/_lib/metrics.js CRASH_KEYS) */
-function expOkX(){ const x = expX(); delete x.st; return x; }
+/* (8/12, urgent: 59 exports failed in 3 days, « encoder » only) what broke, as a closed list (functions/_lib/metrics.js EXPORT_X
+   why): the sound encoder (aenc), the picture encoder refused at the start (vcfg) or during the work (venc), no software encoder
+   left (venc_nosw), the reader of the takes (vdec), a picture (frame), the memory (mem), something else (other) */
+function audErr(e){ try { if (e && typeof e === 'object') e.stalakAudio = 1; } catch(x){} return e; }
+function expWhyOf(e){
+  if (S.expWhy) return S.expWhy;
+  const m = String(e && ((e.name || '') + ' ' + (e.message || '')) || e);
+  return e && e.stalakAudio ? 'aenc' : /memory|mémoire|allocat|Quota|RangeError/i.test(m) ? 'mem' : /decod|décod/i.test(m) ? 'vdec'
+    : /NotSupported|not supported|configur|non pris/i.test(m) ? 'vcfg' : /VideoFrame/i.test(m) ? 'frame' : /encod|codec|reclaim|OperationError/i.test(m) ? 'venc' : 'other';
+}
+function expOkX(){ const x = expX(); delete x.st; delete x.why; return x; }
 function expTakes(){ const n = S.takes.filter(t => !t.broll && t.kind !== 'demo').length; return n >= 4 ? 'k4p' : n === 3 ? 'k3' : 'k2'; }
 /* an export under way is written down (on this device only) as it goes: if the browser closes the tab in the middle (a phone
    out of memory), the next visit finds it and counts it (« crash »); a page closed by the person counts as « closed ».
    After such a crash the next export is made with the lighter settings (S.lightNext). */
 const EXP_RUN = 'stalak:expRun';
-function expRunMark(){ if (!S.exporting) return; const x = expX(); if (S.expMarked === x.st) return; S.expMarked = x.st; try { localStorage.setItem(EXP_RUN, JSON.stringify(Object.assign(x, { left: !!S.leftDuring }))); } catch(e){} }
+function expRunMark(){ if (!S.exporting) return; const x = expX(); if (S.expMarked === x.st) return; S.expMarked = x.st; try { localStorage.setItem(EXP_RUN, JSON.stringify(Object.assign(x, { left: !!S.leftDuring, lite: !!S.exp720 }))); } catch(e){} }
 function expRunClear(){ S.expMarked = null; try { localStorage.removeItem(EXP_RUN); } catch(e){} }
 addEventListener('pagehide', () => { if (!S.exporting || S.cancel) return; acctEvent('export_fail', { cat: 'closed', x: expX() }); expRunClear(); });
 // an export that failed is made again once by itself: for these reasons (a cancel or a browser that cannot export are not)
 function expRetryable(cat, e){ return ['hidden', 'decoder', 'encoder', 'memory', 'other'].includes(cat) && !String(e && e.message || '').includes(_t('exp.nosupport')); }
-function beginExport(again){ clearTimeout(ppTimer); ppTimer = 0; ppClose(); crashWas = false; crashBarUi(); S.expP = 0; S.expX = { t0: performance.now(), st: 'start', path: null }; if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_start'); } expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
+function beginExport(again){ lastPack = null; clearTimeout(ppTimer); ppTimer = 0; ppClose(); crashWas = false; crashBarUi(); S.expP = 0; S.expWhy = null; S.expX = { t0: performance.now(), st: 'start', path: null }; if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_start'); } expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
   resultPark();
   S.takes.forEach(t => { if (t.orig && !t.orig.parentNode) $('#vpool').append(t.orig); }); S.cancel = false; setBusy(true); progress(0); $('#cancelBtn').hidden = false; $('#result').hidden = true; }
 /* the video already made, during a new export: stopped and let go of (a video playing behind kept its sound going, and on
@@ -8755,7 +8848,10 @@ function expTick(){
   const el = $('#expEta');
   if (el){ const left = rate > 0 && now - expT > 3000 && sm.target > 0.03 ? (1 - sm.target) / rate : null;
     if (left != null && isFinite(left) && left < 3600){ const r = left > 20 ? Math.ceil(left / 5) * 5 : Math.ceil(left), txt = r >= 60 ? _t('exps.etaM', { m: Math.floor(r / 60), s: String(r % 60).padStart(2, '0') }) : _t('exps.eta', { s: Math.max(1, r) });
-      if (el.textContent !== txt) el.textContent = txt; el.hidden = false; } else el.hidden = true; }
+      const w = phoneNow() ? txt + ' · ' + _t('exps.keep') : txt;   // (7/12, Sprint conversion, screen 9) on a phone: « About 12 s left · Keep Stalak open », one line under the bar
+      if (el.textContent !== w) el.textContent = w; el.hidden = false; }
+    else if (phoneNow()){ const w = _t('exps.keep'); if (el.textContent !== w) el.textContent = w; el.hidden = false; }
+    else el.hidden = true; }
   sm.raf = requestAnimationFrame(expTick);
 }
 function expBuild(){
@@ -8822,7 +8918,7 @@ document.addEventListener('keydown', e => {
   else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); }
 }, true);
 function expOpen(){
-  expBuild(); expShown = -1; expT = performance.now(); EXP_SM.p = 0; EXP_SM.target = 0; EXP_SM.hist = []; $('#expEta').hidden = true;
+  expBuild(); expShown = -1; expT = performance.now(); EXP_SM.p = 0; EXP_SM.target = 0; EXP_SM.hist = []; $('#expEta').hidden = true; if (phoneNow()){ $('#expEta').textContent = _t('exps.keep'); $('#expEta').hidden = false; }
   expBlocks.forEach(b => b.classList.remove('on')); $('#expDoor').classList.remove('on'); $('#expFlag').classList.remove('on');
   $('#expRetry').hidden = true; $('#expMsg').hidden = true; setT('#expMsg', null); const sc = $('#expScreen'); sc.classList.remove('done'); sc.hidden = false; modalOn(true); expUpdate(0); $('#expCancel').disabled = false;
   $('#expTitle').textContent = S.packN > 1 ? _t('exps.many', { n: S.packN }) : _t('exps.one');
@@ -8903,8 +8999,12 @@ async function exportOne(again){
   // lower at its top, the safe way (and no slower)
   const longPhone = PHONE_DEV && S.segEnd - S.segStart > 45;
   const rtWay = wcBadOn() && rtCan();   // Android after a WebCodecs crash: the way of before
-  const safe = !!again || !!S.lightNext || longPhone, light = again === 'memory' || again === 'crash' || S.lightNext === 'crash';
-  const keep = { noTiles: S.noTiles, noGl: S.noGl }; let retry = null, made = false;
+  // (7/12, Sprint conversion, screen 10) « Export in 720p »: the same edit made at two thirds of the size (720×1280 instead of
+  // 1080×1920), the safe way, with a lighter bitrate; its automatic second go stays in 720p
+  const lite = again ? !!S.exp720 : !!S.exp720Next; S.exp720Next = false; S.exp720 = lite;
+  const skipAsk = !!S.skipAsk; S.skipAsk = false;
+  const safe = !!again || !!S.lightNext || longPhone || lite, light = lite || again === 'memory' || again === 'crash' || S.lightNext === 'crash';
+  const keep = { noTiles: S.noTiles, noGl: S.noGl }; let retry = null, made = false, offer = false;
   if (safe){ S.noTiles = true; S.noGl = true; diag('export : réglages plus sûrs' + (again ? ' (nouvel essai après « ' + again + ' »)' : S.lightNext ? ' (après un onglet fermé pendant l’export)' : ' (longue vidéo sur téléphone)')); }
   // (7/11, Clip mode, before n° 1) a video too long for this device's memory even at the lowest bitrate is not started (the
   // browser would close the tab in the middle): said, with the longest passage that fits, as for a pack
@@ -8914,15 +9014,22 @@ async function exportOne(again){
       sayNear(expNearAt(), mp.sMax ? 'exp.mem' : 'exp.mem0', { s: secs, smax: mp.sMax }); acctEvent('export_refused', { cat: 'memory' }); return; } } }
   S.lightNextWas = !!S.lightNext; S.lightNext = false; try { localStorage.removeItem('stalak:expLight'); } catch(e){}
   // (2/12) the badge drop of this export, drawn before the video is made (a free video carries it); its automatic second go keeps it
+  // (7/12, Sprint conversion, screen 8) a free export first shows « Export your snippet » (src/sprint.js): the free video, a real
+  // button, or Pro. Nothing is exported until the person chooses; « free » goes on exactly as before.
+  if (!again && !skipAsk && wmOn() && SPRINT.exportAsk){ let c = null; exportGate = true; try { c = await SPRINT.exportAsk(); } catch(e){} finally { exportGate = false; }
+    if (c !== 'free' || !S.cuts.length || S.exporting) return; S.askedExp = true; }
   if (!again){ exportGate = true; try { await badgeRoll(); } finally { exportGate = false; } if (!S.cuts.length || S.exporting) return; }
-  S.packN = 1; S.wm = wmOn(); S.wmB = wmMark(); beginExport(!!again); const TX = performance.now(); await fontsReady();
+  S.packN = 1; S.wm = wmOn(); S.wmB = wmMark();
+  if (lite){ [W, H] = FORMATS[S.fmt].map(v => Math.round(v * 2 / 3 / 2) * 2); diag('export : en 720p (' + W + '×' + H + ')'); }
+  beginExport(!!again); const TX = performance.now(); await fontsReady();
   if (again){ setT('#expRetry', 'exp.retry'); $('#expRetry').hidden = false; }
   try {
     let vcfg = rtWay ? null : await pickVideoConfig(); const acfg = vcfg && await pickAudioConfig(S.song.buffer.sampleRate);
     if (S.expX){ S.expX.st = null; S.expX.path = vcfg && acfg ? (acfg.rec ? 'wr' : 'wc') : window.MediaRecorder && view.captureStream ? 'rt' : 'none'; }
     if (rtWay) diag('export : Android, la méthode d’avant (WebCodecs a planté sur cet appareil)');
     // (a long video on a phone keeps its encoder: only the drawing is made the safe way)
-    if (vcfg && (again || S.lightNextWas)){ vcfg = plainCfg(vcfg); if (light) vcfg.bitrate = Math.max(3e6, Math.round(vcfg.bitrate * 0.6 / 1e5) * 1e5); }
+    if (vcfg && lite) vcfg = Object.assign({}, vcfg, { bitrate: Math.min(vcfg.bitrate, 5e6) });
+    if (vcfg && (again || S.lightNextWas)){ vcfg = plainCfg(vcfg); if (light && !lite) vcfg.bitrate = Math.max(3e6, Math.round(vcfg.bitrate * 0.6 / 1e5) * 1e5); }
     if (vcfg){ const mp = memPlan(1, vcfg.bitrate);
       if (mp.bitrate < vcfg.bitrate){ vcfg = Object.assign({}, vcfg, { bitrate: mp.bitrate }); diag('mémoire : ' + Math.round(memNeed(1, 10e6)) + ' Mo à 10 Mbit/s pour ' + mp.budget + ' Mo sur cet appareil, débit ' + (mp.bitrate / 1e6).toFixed(1) + ' Mbit/s'); } }
     let ext = 'mp4', blob = null;
@@ -8944,7 +9051,7 @@ async function exportOne(again){
     lastName = 'stalak-' + (isClip() ? 'clip-' : '') + 'v' + S.version + '-' + S.fmt + '.' + ext;
     const rv = $('#resultVideo'); rv.src = URL.createObjectURL(lastBlob); rv.hidden = false;
     $('#result').hidden = false; postShow(); setT('#saveNote', ext === 'mp4' ? (isClip() ? 'save.mp4clip' : 'save.mp4reel') : 'save.webm');
-    say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel', x: expOkX() }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again });
+    say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel', x: expOkX() }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again }); if (lite) acctEvent('export_light_ok', VISIT_ID ? { vid: VISIT_ID } : undefined);
     wmUI();
     // (the example's videos do not count: the offer is for the first video of the person's own)
     if (!S.lastDemo){ try { localStorage.setItem('stalak:snips', '1'); } catch(e){} S.okCount = (S.okCount || 0) + 1; if (S.okCount === 1) S.okFirst = lastBlob; } proOfferUi();
@@ -8955,10 +9062,16 @@ async function exportOne(again){
     // (made again only an export that really began: S.expX is set by beginExport and cleared by endExport)
     if (ANDROID_DEV && S.expX && S.expX.path === 'wc' && ['decoder', 'encoder', 'memory', 'other'].includes(cat) && rtCan()){ wcBadSet(true); diag('export : WebCodecs a échoué sur Android, la méthode d’avant pour la suite'); }
     if (!again && S.expX && expRetryable(cat, e)){ retry = cat; acctEvent('export_retry', { cat, x: expX() }); diag('export : nouvel essai automatique (' + cat + ')'); }
-    else { acctEvent('export_fail', { cat, x: expX() }); expFailSay(e, 'exp.cancelled', 'exp.fail'); }
+    else { S.expWhy = expWhyOf(e); acctEvent('export_fail', { cat, x: expX() });
+      // (screen 10) the memory ran out twice on a phone, at full size: « Your iPhone ran out of memory », with the 720p way out
+      offer = !lite && cat === 'memory' && !S.leftDuring && !!SPRINT.light && (PHONE_DEV || phoneNow());
+      if (!offer) expFailSay(e, 'exp.cancelled', 'exp.fail'); }
   }
   S.noTiles = keep.noTiles; S.noGl = keep.noGl;
+  if (lite){ [W, H] = FORMATS[S.fmt]; }
   endExport(made);
+  if (lite) setRes(PREV);
+  if (offer) setTimeout(() => { try { SPRINT.light({ why: 'fail' }); } catch(e){} }, 300);
   // the second go is only planned: this export ends now, properly (it never waits for the person to come back)
   if (retry){
     if (document.visibilityState === 'hidden'){ const at = expNearAt(); sayNear(at, 'exp.retryBack'); expResumeOnShow(retry, at); }   // (the same signal as S.leftDuring)
@@ -9004,16 +9117,24 @@ async function exportPackRun(){
   if (!(vcfg && acfg)){ say('pack.nosupport'); return; }
   { const mp = memPlan(N, vcfg.bitrate), secs = Math.round(S.segEnd - S.segStart);
     diag('mémoire du pack : ' + Math.round(mp.need) + ' Mo pour ' + mp.budget + ' Mo sur cet appareil' + (mp.ok ? (mp.bitrate < vcfg.bitrate ? ', débit ' + (mp.bitrate / 1e6).toFixed(1) + ' Mbit/s' : '') : ', pack refusé'));
-    if (!mp.ok){ sayNear('#packBox', mp.nMax ? 'pack.mem' : 'pack.mem1', { n: N, s: secs, nmax: mp.nMax, smax: mp.sMax }); acctEvent('export_refused', { cat: 'memory' }); return; }
+    // (7/12 evening) asked from the end screen of a phone: when this many videos do not fit in the phone's memory, the biggest pack that fits is made instead
+    if (!mp.ok && S.packAuto && mp.nMax >= 5){ S.packAuto = false; $('#packSel').value = String(mp.nMax); diag('pack : ' + N + ' vidéos de trop pour cet appareil, ' + mp.nMax + ' à la place'); return exportPackRun(); }
+    S.packAuto = false;
+    if (!mp.ok){ say(mp.nMax ? 'pack.mem' : 'pack.mem1', { n: N, s: secs, nmax: mp.nMax, smax: mp.sMax }); sayNear('#packBox', mp.nMax ? 'pack.mem' : 'pack.mem1', { n: N, s: secs, nmax: mp.nMax, smax: mp.sMax }); acctEvent('export_refused', { cat: 'memory' }); return; }
     if (mp.bitrate < vcfg.bitrate) vcfg = Object.assign({}, vcfg, { bitrate: mp.bitrate }); }
   // (7/11) after the browser closed the tab during an export: a lighter pack this time
   if (S.lightNext){ vcfg = Object.assign({}, vcfg, { bitrate: Math.max(5e6, Math.round(vcfg.bitrate * 0.6 / 1e5) * 1e5) }); S.lightNext = false; try { localStorage.removeItem('stalak:expLight'); } catch(e){} diag('pack : débit plus léger après un onglet fermé pendant l’export'); }
   await badgeRoll();   // (2/12) one drop per pack, not one per video
   S.wm = wmOn(); S.wmB = wmMark(); beginExport(); if (S.expX){ S.expX.st = null; S.expX.path = 'wc'; } await fontsReady();
-  const sigs = [], files = [], list = []; let seed = S.seed * 1000 + 1, made = false;
+  const sigs = [], files = [], list = [], dists = []; let seed = S.seed * 1000 + 1, made = false;
   try {
     const T0 = performance.now();
-    for (let k=0; k<N; k++){
+    // (7/12 night, owner: « il faudra que les 30 vidéos soient suffisamment variées ») the videos of a pack do not only change
+    // which take is seen when: they also change pace (calm / normal / nervous), so they do not feel alike; the person's own
+    // pace is the first video's, and everything is put back after
+    const pace0 = S.pace, paceK = Object.keys(isClip() ? PACES_CLIP : PACES), paceOrder = [pace0].concat(paceK.filter(p => p !== pace0));
+    try { for (let k=0; k<N; k++){
+      S.pace = N > 1 ? paceOrder[k % paceOrder.length] : pace0;
       // find an edit that differs enough from all the previous ones
       let best = null, bestD = -1;
       for (let tries=0; tries<25; tries++){
@@ -9022,18 +9143,19 @@ async function exportPackRun(){
         if (d > bestD){ bestD = d; best = { c, sg }; }
         if (d >= 0.3){ break; }
       }
-      sigs.push(best.sg); list.push(best.c);
-    }
+      sigs.push(best.sg); list.push(best.c); dists.push(bestD);
+    } } finally { S.pace = pace0; }
+    { const ds = dists.slice(1).sort((a, b) => a - b); if (ds.length) diag('pack : écart entre les montages (part des plans qui changent) : min ' + Math.round(ds[0] * 100) + ' %, médiane ' + Math.round(ds[ds.length >> 1] * 100) + ' %, ' + ds.filter(d => d < 0.3).length + ' sous 30 %'); }
     shareBroll(list);
     S.lastEdits = list;
     // all the edits are rendered together: each take is encoded once, the videos are put together from the pieces
     await renderVideos(list, vcfg, acfg, (p, stage, k) => { progress(p); if (stage === 'assemblage') say('pack.asm', { k: k+1, n: N, pct: Math.round(p*100) }); else say('pack.prog', { n: N, pct: Math.round(p*100) }); },
       (k, ab) => { const bytes = new Uint8Array(ab); files.push({ name: 'stalak-' + String(k+1).padStart(2,'0') + '.mp4', crc: crc32(bytes), size: bytes.length, blob: new Blob([bytes], { type:'video/mp4' }) }); });
     diag('pack : ' + N + ' vidéos en ' + ((performance.now() - T0) / 1000).toFixed(1) + ' s');
-    if (S.expX) S.expX.st = 'file'; lastBlob = makeZip(files); lastName = 'pack-' + N + '-videos.zip'; resultDone();
+    if (S.expX) S.expX.st = 'file'; lastBlob = makeZip(files); lastName = 'pack-' + N + '-videos.zip'; try { lastPack = files.map(f => new File([f.blob], f.name, { type: 'video/mp4' })); } catch(e){ lastPack = null; } resultDone();
     { const rv = $('#resultVideo'); rv.removeAttribute('src'); rv.hidden = true; } $('#result').hidden = false; postShow(); setT('#saveNote', 'pack.zip', { n: N, mb: (lastBlob.size/1048576).toFixed(0) });
     say('pack.ready', { n: N }); acctEvent('export_ok', { cat: 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_ok'); made = true; badgeClaim();
-  } catch(e){ diag('pack : ' + (e && e.message || e)); resultBack(); acctEvent('export_fail', { cat: expFailCat(e), x: expX() }); expFailSay(e, 'pack.cancelled', 'pack.fail'); }
+  } catch(e){ diag('pack : ' + (e && e.message || e)); resultBack(); S.expWhy = expWhyOf(e); acctEvent('export_fail', { cat: expFailCat(e), x: expX() }); expFailSay(e, 'pack.cancelled', 'pack.fail'); }
   renderTimeline(); endExport(made);
 }
 /* zip checksum, 8 bytes at a time (a pack holds hundreds of MB: byte by byte it took seconds) */
@@ -9111,12 +9233,13 @@ function postShow(){
   const wide = W > H, links = $$('#postBox a');
   links.forEach(a => { if (/tiktok/.test(a.href)) a.hidden = wide; if (/youtube/.test(a.href)) a.textContent = wide ? 'YouTube' : 'YouTube Shorts'; });
   let can = false;
-  try { can = !!(navigator.canShare && navigator.share && lastBlob && navigator.canShare({ files: [new File([lastBlob], lastName || 'stalak.mp4', { type: lastBlob.type || 'video/mp4' })] })); } catch(e){}
+  let canPack = false; try { canPack = !!(lastPack && lastPack.length && navigator.canShare && navigator.share && navigator.canShare({ files: lastPack })); } catch(e){} S.packShares = canPack;
+  try { can = canPack || !!(navigator.canShare && navigator.share && lastBlob && navigator.canShare({ files: [new File([lastBlob], lastName || 'stalak.mp4', { type: lastBlob.type || 'video/mp4' })] })); } catch(e){}
   // « Enregistrer la vidéo » first and big (owner, 06/11), the only button (owner, 22/11: « Enregistrer » and « Partager » made
   // one). Phones and tablets that can share a file: it opens the phone's share list with the video (on an iPhone « Enregistrer
   // la vidéo » there puts it in Photos; TikTok / Instagram open with the video already in), the hint under it says so.
   // A computer, a pack, or a phone that cannot share a file: the file is downloaded, as before.
-  const sv = $('#saveBtn'), box = $('#shareBox'), main = PHONE_DEV && can && !S.noShare && !zip;
+  const sv = $('#saveBtn'), box = $('#shareBox'), main = PHONE_DEV && can && !S.noShare && (!zip || canPack);
   S.saveShares = main;
   if (main){ if ($('#postHint').parentNode !== box) box.append($('#saveDl'), $('#postHint')); }
   else if ($('#postHint').parentNode === box){ $('#postBox .row').after($('#postHint')); $('#saveRow').after($('#saveDl')); }
@@ -9159,7 +9282,7 @@ function doneUi(){
   $('#dvPro').hidden = !ACCT || can('nowm') || zip || demo || cmp;
   cmpUi(cmp); trialUi();
   $('#saveBtn').classList.toggle('primary', !demo && !redo);
-  if (S.done) setT('#saveBtn', zip ? 'save.packBtn' : redo ? 'save.videoWm' : 'save.video');
+  if (S.done){ if (zip && S.saveShares && S.packShares && lastPack){ setT('#saveBtn', 'save.packPhone', { n: lastPack.length }); setT('#saveNote', 'pack.photos', { n: lastPack.length }); } else setT('#saveBtn', zip ? 'save.packBtn' : redo ? 'save.videoWm' : 'save.video'); }
 }
 /* the person's own song after the example: a fresh page, on the song step, its button picked out */
 $('#dvTry').onclick = () => { try { sessionStorage.setItem('stalak:trySong', '1'); } catch(e){} homeGo(); };
@@ -9379,7 +9502,7 @@ $('#saveBtn').onclick = async () => {
 async function saveRun(){
   // (owner, 22/11) a phone or tablet that can share the file: the share list, opened at once (it needs the tap itself)
   if (S.saveShares){
-    try { await navigator.share({ files: [new File([lastBlob], lastName, { type: lastBlob.type || 'video/mp4' })], title: 'Stalak' }); setT('#saveNote', 'post.sent'); return; }
+    try { await navigator.share({ files: S.packShares && lastPack ? lastPack : [new File([lastBlob], lastName, { type: lastBlob.type || 'video/mp4' })], title: 'Stalak' }); setT('#saveNote', 'post.sent'); return; }
     catch(e){
       if (e && e.name === 'AbortError') return;   // the list closed by the person
       diag('partage : ' + (e && (e.name + ' ' + e.message) || e) + ', téléchargement à la place'); S.noShare = true; postShow();
@@ -9561,11 +9684,22 @@ function excludeCut(){
 /* ---------- steps ---------- */
 /* (3/12, owner) at least 2 takes to go on (Stalak cuts between them), no maximum; 3 are a tip, not a limit (mobile3 says it) */
 const MIN_TAKES = 2;
+const phoneNow = () => { try { return matchMedia(PHONE_MQ).matches; } catch(e){ return false; } };
+/* (7/12, Sprint conversion, screen 1) one home screen for everyone on a phone, signed in or not: the lobby (a snippet and two takes
+   playing, the big yellow button), with its headline and, signed out, « Free forever · No signup needed ». On once src/sprint.js
+   is there (stalak.app), like the other screens of the sprint. */
+const lobAll = () => { try { return !!(window.StalakSprint && window.StalakSprint.home) && matchMedia(PHONE_MQ).matches && !!window.StalakAccount; } catch(e){ return false; } };
+const sprintSync = () => !!(window.StalakSprint && window.StalakSprint.sync && guideOn());
 function canGo(n){ if (n <= 1) return true; if (!S.song) return false; if (n === 2) return true; return readyTakes().length >= MIN_TAKES; }
 function updateNav(){
   mobUi();
   $('#next1').disabled = !canGo(2); $('#next2').disabled = !canGo(3);
-  { const n = readyTakes().length, k = !S.song || n >= MIN_TAKES ? 'nav.next' : n === MIN_TAKES - 1 ? 'nav.more1' : 'nav.more2';   // (3/12) the button says why it waits
+  // (7/12, Sprint conversion, screens 4 to 6) on a phone: « Make my snippet », to touch as soon as 2 takes are there; if they are
+  // still being synced, « Syncing your takes to the beat » (src/sprint.js) waits for them and opens the preview by itself
+  const scSync = sprintSync();
+  { const b1 = $('#next1'), k1 = scSync ? 'sc.use' : 'nav.next'; if (b1.dataset.i18n !== k1 || b1.textContent !== _t(k1)){ b1.dataset.i18n = k1; b1.textContent = _t(k1); } }
+  if (scSync) $('#next2').disabled = !S.song || S.takes.filter(t => !t.broll).length < MIN_TAKES;
+  { const n = readyTakes().length, k = scSync ? 'sc.make' : !S.song || n >= MIN_TAKES ? 'nav.next' : n === MIN_TAKES - 1 ? 'nav.more1' : 'nav.more2';   // (3/12) the button says why it waits
     const b2 = $('#next2'); if (b2.dataset.i18n !== k || b2.textContent !== _t(k)){ b2.dataset.i18n = k; b2.textContent = _t(k); } }
   $$('#stepper button').forEach(b => { const n = +b.dataset.go; b.disabled = S.exporting || !canGo(n); b.setAttribute('aria-current', n === S.step ? 'step' : 'false'); b.classList.toggle('done', n < S.step); });
   wmUI();
@@ -9927,7 +10061,7 @@ function styleChanged(){
 /* ---------- events ---------- */
 $$('#stepper button').forEach(b => b.onclick = () => go(+b.dataset.go));
 $$('[data-back]').forEach(b => b.onclick = () => go(+b.dataset.back));
-$('#next1').onclick = () => go(2); $('#next2').onclick = () => { if (guideOn()) go(4); /* (3/12, guided journey) no lyrics step: they are set in the edit */ else if (window.StalakM3 && StalakM3.on()) go(3); else lyAsk(); }; $('#next3').onclick = () => go(4);   // (refonte mobile, lot 3) on a phone, step 3 is the question itself
+$('#next1').onclick = () => go(2); $('#next2').onclick = () => { if (sprintSync()) window.StalakSprint.sync(); else if (guideOn()) go(4); /* (3/12, guided journey) no lyrics step: they are set in the edit */ else if (window.StalakM3 && StalakM3.on()) go(3); else lyAsk(); }; $('#next3').onclick = () => go(4);   // (refonte mobile, lot 3) on a phone, step 3 is the question itself
 /* « Continuer » after the takes (owner, 06/11): « Tu veux ajouter les paroles à la vidéo ? » Oui: the Lyrics step; Non: straight
    to the edit. Lyrics already there (a project picked up): the Lyrics step, as before. Échap or a tap beside: nothing changes */
 function lyAsk(){
@@ -10232,7 +10366,7 @@ async function loadSongFile(f){
     const saved = store.get(lyricsKey()); S.lyrics.lines = Array.isArray(saved) && saved.length ? saved : prevLines.filter(l => l.text && l.text.trim()).map(l => ({ text: l.text, t: null }));
     $('#lyText').value = S.lyrics.lines.map(l => l.text).join('\n');
     $('#songBox').hidden = false; setT($('#songDrop').querySelector('strong'), 'song.change');
-    rebuild(false); say('song.tempo', { bpm: S.song.bpm.toFixed(1) }); stepEv('step_song');
+    rebuild(false); if (sprintSync()) status(''); else say('song.tempo', { bpm: S.song.bpm.toFixed(1) }); stepEv('step_song');   // (screen 3) no « Tempo detected » line on a phone
   } catch(err){ diag('son : ' + (err && err.message || err)); status(''); sayNear('#songNear', err && err.noSound ? 'song.nosound' : 'song.bad'); }
 }
 /* computer: the file can be dropped on the import square (it turns to ice while a file is over it) */
@@ -10359,7 +10493,7 @@ setRes(PREV); renderTakes(); drawEmpty(); updateNav(); go(1);
    (LP, « Reprendre ton snippet ? »); the banner says what happened and takes back to it in one tap. Shown once the kept edit is
    found (or already back on screen), gone after a tap, ✕, or a new export. The export itself is not touched (Chef: a week of
    figures first). */
-let crashWas = false;
+let crashWas = false, crashRun = null;
 function crashBarUi(){
   let b = $('#crashBar');
   const can = crashWas && !S.exporting && ((LP.offered && !LP.applying) || (S.song && S.takes.length > 0));
@@ -10382,7 +10516,7 @@ function crashBarUi(){
 { let run = null; try { run = JSON.parse(localStorage.getItem(EXP_RUN) || 'null'); localStorage.removeItem(EXP_RUN); if (localStorage.getItem('stalak:expLight')) S.lightNext = 'crash'; } catch(e){}
   // (sent once the whole app has started: acctEvent reads names set further down)
   if (run && typeof run === 'object' && ANDROID_DEV && !run.left){ if (run.path === 'wc' || run.path === 'wr') wcBadSet(true); else if (run.path === 'rt') wcBadSet(false); }
-  if (run && typeof run === 'object'){ crashWas = true; const { left, ...x } = run; setTimeout(() => acctEvent('export_fail', { cat: 'crash', x }), 0); S.lightNext = 'crash'; try { localStorage.setItem('stalak:expLight', '1'); } catch(e){}
+  if (run && typeof run === 'object'){ crashWas = true; crashRun = { lite: !!run.lite, pack: run.kind === 'pack' }; const { left, lite, ...x } = run; setTimeout(() => acctEvent('export_fail', { cat: 'crash', x }), 0); S.lightNext = 'crash'; try { localStorage.setItem('stalak:expLight', '1'); } catch(e){}
     diag('export précédent jamais fini (onglet fermé par le navigateur' + (left ? ', après avoir quitté Stalak' : '') + ') : le prochain sera plus léger'); setTimeout(() => say('exp.crashed'), 800); setTimeout(crashBarUi, 900); } }
 { let t = null; try { t = sessionStorage.getItem('stalak:trySong'); sessionStorage.removeItem('stalak:trySong'); } catch(e){}
   if (t){ const d = [$('#songDrop'), $('#mhNew'), $('#heroSong')].find(e => e && e.getClientRects().length) || $('#songDrop'); /* (refonte mobile) on a phone the import square is not on the home screen: its main button is put forward */ d.classList.add('try'); try { d.scrollIntoView({ block: 'center' }); (d.id === 'songDrop' ? $('#songFile') : d).focus({ preventScroll: true }); } catch(e){} say('dv.tryNow'); setTimeout(() => d.classList.remove('try'), 6000); } }
@@ -11135,7 +11269,9 @@ function homeEv(name){
 const HOME_AB = (() => { try {
   if (!window.matchMedia || !matchMedia(PHONE_MQ).matches) return null;
   if (window.__stalakHomeAB === 'a' || window.__stalakHomeAB === 'b') return window.__stalakHomeAB;
-  if (navigator.webdriver) return null;
+  // (7/12, Sprint conversion, owner: « un seul écran pour tout le monde ») the test is over: no draw any more, no version sent with
+  // the counters (the counters themselves stay); a test can still ask for the screens of before (window.__stalakHomeAB)
+  if (true) return null;
   // (4/12, Chef) a new draw for everyone (the old « stalak:homeAB » is set aside): the two halves start again together
   let v = localStorage.getItem('stalak:homeAB2');
   if (v !== 'a' && v !== 'b'){ v = Math.random() < 0.5 ? 'a' : 'b'; localStorage.setItem('stalak:homeAB2', v); }
@@ -11179,7 +11315,7 @@ function homeAbUi(){
 // the bubble bobs and the outline beats only while the home screen is shown (nothing with « reduce motion »)
 function homeAbLive(on){
   hbLoops.forEach(t => { try { t.kill(); } catch(e){} }); hbLoops = [];
-  if (HOME_AB) { if (on) homeEv('home_view'); } homeAbUi(); if (HOME_AB !== 'b') return;
+  if (HOME_AB || lobAll()) { if (on) homeEv('home_view'); } homeAbUi(); if (HOME_AB !== 'b') return;
   if (!on) return;
   const first = !homeAbLive.seen; homeAbLive.seen = true;
   mobGsap().then(g => { if (!g || hbLoops.length || !mobHome()) return; mobPlay(g => {
@@ -11597,8 +11733,14 @@ function plResume(){
   // (4/12) the free week asked before signing in stays a free week (the paywall's « Start my free week »), when the new account has it
   setTimeout(() => apRun(async () => { const trial = trialFor(w.plan, w.int) > 0; apSay('acct.paying'); diag('compte : paiement après connexion ' + w.plan + ' ' + w.int + (trial ? ' (essai)' : '')); await ACCT.checkout(w.plan, w.int, trial ? { trial: true } : undefined); apSay(null); }), 60);
 }
-function plBuy(plan, btn){
+function plBuy(plan, btn, recapOk){
   plan = plNorm(plan);
+  // (7/12, Sprint conversion, screen 13) a free trial: « How your free week works » (src/sprint.js) before the sign-in and Paddle;
+  // « Continue to payment » comes back here. The date and the amount shown are those of this offer (trialFor, plAmounts).
+  if (!recapOk && SPRINT.recap && !acctPaid() && !plCodeOn() && trialFor(plan, plInt) > 0){
+    const int = plInt; SPRINT.recap({ plan, int }).then(ok => { if (ok){ if (plInt !== int){ const ib = $('#plInt [data-int="' + int + '"]'); if (ib) ib.click(); } plBuy(plan, btn, true); } }, () => {});
+    return;
+  }
   if (!ACCT.state.user){ plWant(plan, plInt); apAfter = 'pro'; apGo('login', { mode: store.get('stalak:hadAcct') ? 'in' : 'up' }); return; }
   if (acctPaid()){
     // a subscriber: another plan on the same subscription. First tap: what it costs today (Paddle's preview) or when it
@@ -12773,7 +12915,7 @@ function lpReq(store, mode, fn){
   return lpDb().then(d => new Promise((res, rej) => {
     const tx = d.transaction(store, mode), r = fn(tx.objectStore(store)); let out;
     if (r) r.onsuccess = () => { out = r.result; };
-    tx.oncomplete = () => res(out); tx.onerror = tx.onabort = () => rej(tx.error || new Error('idb'));
+    tx.oncomplete = () => res(out); tx.onerror = tx.onabort = ev => rej(tx.error || (ev && ev.target && ev.target.error) || new Error('idb ' + (ev && ev.type || '')));
   }));
 }
 const lpGet = (st, k) => lpReq(st, 'readonly', o => o.get(k));
@@ -12805,7 +12947,11 @@ async function lpSave(now){
   LP.running = true;
   try {
     const have = new Set(await lpKeys('media')), keep = new Set(col.media.map(m => m.id));
-    for (const m of col.media){ if (have.has(m.id)) continue; if (S.exporting) throw new Error('export'); await lpPut('media', m.id, m.file); }
+    // (8/12, the owner's log: « projet dans le téléphone : pas gardé (Error) » at every step on his iPhone) Safari can refuse to keep
+    // a file that comes from the camera or the file picker as it is: it is then kept as a plain copy of its bytes
+    for (const m of col.media){ if (have.has(m.id)) continue; if (S.exporting) throw new Error('export');
+      try { await lpPut('media', m.id, m.file); }
+      catch(e1){ if (/quota/i.test(e1 && (e1.name || e1.message) || '')) throw e1; await lpPut('media', m.id, await m.file.arrayBuffer()); /* (8/12 4 h: his iPhone refused even a fresh Blob, « Error preparing Blob/File data »: plain bytes are kept another way) */ if (!LP.copyNote){ LP.copyNote = 1; diag('projet dans le téléphone : fichier gardé en copie (' + ((e1 && (e1.name + ' ' + (e1.message || ''))) || '?').trim() + ')'); } } }
     await lpPut('kv', 'last', { state: col.state, files: col.media.map(m => ({ id: m.id, name: m.file.name || 'video', type: m.file.type || '', lastModified: m.file.lastModified || 0 })),
       at: Date.now(), name: lpName(), takes: S.takes.filter(t => !t.broll).length, step: S.step });
     for (const k of have) if (!keep.has(k)) await lpDel('media', k);
@@ -12813,7 +12959,7 @@ async function lpSave(now){
   } catch(e){
     const full = e && /quota/i.test(e.name || e.message || '');
     if (full) LP.full = true; else LP.waitUntil = Date.now() + 20e3;
-    diag('projet dans le téléphone : pas gardé (' + (e && (e.name || e.message)) + ')' + (full ? ', plus de place' : ''));
+    diag('projet dans le téléphone : pas gardé (' + ((e && ((e.name || '') + ' ' + (e.message || ''))) || '?').trim() + ')' + (full ? ', plus de place' : ''));
   } finally { LP.running = false; }
 }
 // something on screen that is not kept yet (asked before leaving the page)
@@ -12964,7 +13110,7 @@ function mobUi(){
   const was = mobState; mobState = state;
   if (was !== state || !homeAbLive.did){ homeAbLive.did = true; homeAbLive(state === 'home' && !u); }   // (2/12) the A/B test of the signed-out home screen
   root.classList.toggle('medit', !home); root.classList.toggle('mpage', home && keep); root.classList.toggle('mfull', home && !!page && !keep);
-  root.classList.toggle('mnoacct', !ACCT); root.classList.toggle('msigned', !!u);
+  root.classList.toggle('mnoacct', !ACCT); root.classList.toggle('msigned', !!u || lobAll()); root.classList.toggle('lob-out', !u && lobAll()); root.classList.toggle('nostats', lobAll());
   // the bar: which tab is the current one
   const cur = keep ? page : 'home';
   $$('#tabBar [data-tab]').forEach(b => { if (b.dataset.tab === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -13042,7 +13188,7 @@ async function hb2Frames(last){
   for (const r of vids){
     try {
       const b = await lpGet('media', r.id); if (!b) continue;
-      const url = URL.createObjectURL(b), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+      const url = URL.createObjectURL(b instanceof Blob ? b : new Blob([b], { type: r.type || '' })), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
       await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; setTimeout(no, 6000); });
       await new Promise(ok => { v.onseeked = ok; v.currentTime = Math.min(1, (v.duration || 2) / 2); setTimeout(ok, 2500); });
       const c = document.createElement('canvas'), w = 180, h = Math.round(w * 14 / 9); c.width = w; c.height = h;
@@ -13073,7 +13219,7 @@ function lobKeep(blob){
   try { if (!LP.ok || !blob || demoOnly() || !/^video\//.test(blob.type || '') || blob.size > LOB_MAX) return;
     lpPut('kv', 'lastOut', { blob, at: Date.now() }).then(() => { LOB.mine = null; LOB.key = ''; }).catch(() => {}); } catch(e){}
 }
-function lobFree(){ const box = $('#lob'); if (box){ box.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){} }); box.innerHTML = ''; }
+function lobFree(){ clearInterval(LOB.tt); LOB.tt = 0; const box = $('#lob'); if (box){ box.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){} }); box.innerHTML = ''; }
   LOB.urls.forEach(u => { try { URL.revokeObjectURL(u); } catch(e){} }); LOB.urls = []; LOB.key = ''; }
 async function lobMine(){
   if (LOB.mine) return LOB.mine;
@@ -13089,17 +13235,29 @@ async function lobMine(){
   LOB.mine = out; return out;
 }
 function lobUi(){
-  const root = document.documentElement, on = MOB.matches && !!ACCT && !!ACCT.state.user;
+  const root = document.documentElement, on = MOB.matches && !!ACCT && (!!ACCT.state.user || lobAll());
   root.classList.toggle('lob', on);
   let box = $('#lob'); const mn = $('#mhNew'); if (!mn) return;
   if (!on){ if (box) lobFree(); return; }
   if (!box){ box = document.createElement('div'); box.id = 'lob'; box.className = 'lob-show'; box.setAttribute('role', 'img'); mn.before(box); }
   const go = mn.querySelector('.mh-go span'); if (go && go.dataset.i18n !== 'lob.go') setT(go, 'lob.go');
+  if (lobAll()){
+    let h = $('#lobH'); if (!h){ h = document.createElement('h2'); h.id = 'lobH'; h.className = 'lob-h'; h.innerHTML = '<span></span> <b></b>'; setT(h.firstChild, 'lob.h1'); setT(h.lastChild, 'lob.h2'); box.before(h); }
+    // (7/12 evening, owner) what is missing: that the edit is automatic; and the mascot, who invites to create: its ice-blue bubble only until the first snippet
+    if (!$('#lobSub')){ const p = document.createElement('p'); p.id = 'lobSub'; p.className = 'lob-sub'; setT(p, 'lob.sub'); box.before(p); }
+    if (!$('#lobSay')){ const p = document.createElement('p'); p.id = 'lobSay'; p.className = 'lob-say'; p.innerHTML = '<span></span>'; setT(p.firstChild, 'lob.say'); mn.before(p); }
+    root.classList.toggle('lob-new', !snipMade());
+    // (7/12 14 h, owner) under the button, light: the real average of the reviews, its stars in yellow
+    let r = $('#lobRate'); if (!r){ r = document.createElement('p'); r.id = 'lobRate'; r.className = 'lob-rate'; r.innerHTML = '<i aria-hidden="true">★★★★★</i><span></span>'; mn.after(r); }
+    { const hp = $('#heroProof'), mean = hp ? parseFloat(hp.dataset.mean) : NaN, ok = mean >= 1 && mean <= 5; r.hidden = !ok;
+      if (ok){ const w = _t('lob.rate', { n: mean.toLocaleString(LANG === 'en' ? 'en-US' : 'fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }); if (r.lastChild.textContent !== w) r.lastChild.textContent = w; } }
+    let f = $('#lobFree'); if (!f){ f = document.createElement('p'); f.id = 'lobFree'; f.className = 'lob-free'; setT(f, 'lob.free'); ($('#lobRate') || mn).after(f); }
+  }
   // only while the home screen is on screen
   if (!mobHome() || root.classList.contains('medit')){ if (box.innerHTML) lobFree(); return; }
   if (LOB.busy) return; LOB.busy = true;
   lobMine().then(m => {
-    const own = snipMade() && (!!m.snip || m.takes.length > 0), key = LANG + '|' + (own ? 'own' + (m.snip ? m.snip.size : 0) + '/' + m.takes.map(t => t.size).join(',') : 'demo');
+    const own = snipMade() && (!!m.snip || m.takes.length > 0), key = LANG + '|' + (lobAll() ? 'ba|' : '') + (own ? 'own' + (m.snip ? m.snip.size : 0) + '/' + m.takes.map(t => t.size).join(',') : 'demo');
     if (key === LOB.key && box.innerHTML) return;
     lobFree(); LOB.key = key;
     const url = b => { const u = URL.createObjectURL(b); LOB.urls.push(u); return u; };
@@ -13108,10 +13266,19 @@ function lobUi(){
     const calm = calmMotion(), esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const vid = x => { const big = typeof x !== 'string' && x.size > LOB_MAX, src = typeof x === 'string' ? x : url(x);
       return '<video src="' + esc(src) + (calm || big ? '#t=0.5' : '') + '" muted loop playsinline webkit-playsinline disablepictureinpicture preload="' + (calm || big ? 'metadata' : 'auto') + '"' + (calm || big ? '' : ' autoplay') + '></video>'; };
-    const card = (x, cls, lab, y) => '<div class="lob-card ' + cls + '"><span class="lob-lab' + (y ? ' y' : '') + '">' + esc(lab) + '</span><div class="lob-v">' + vid(x) + '</div></div>';
+    const card = (x, cls, lab, y, more) => '<div class="lob-card ' + cls + '"><span class="lob-lab' + (y ? ' y' : '') + '">' + esc(lab) + '</span><div class="lob-v">' + vid(x) + (more || '') + '</div></div>';
+    // (7/12 evening, owner) on the example made with Stalak: TikTok's likes, comments and shares on the right, the views at the bottom, all of them climbing (a picture of what a post looks like, never on the person's own video)
+    const tt = !own && lobAll() ? '<span class="lob-tt" aria-hidden="true"><i data-k="l"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.8 12 21 12 21z"/></svg><b></b></i><i data-k="c"><svg viewBox="0 0 24 24"><path d="M12 4c5 0 9 3.3 9 7.5S17 19 12 19c-.9 0-1.8-.1-2.6-.3L5 21l1.1-3.7C4.2 15.9 3 13.8 3 11.5 3 7.3 7 4 12 4z"/></svg><b></b></i><i data-k="s"><svg viewBox="0 0 24 24"><path d="M13 5l8 7-8 7v-4.2C8 14.6 5 16 3 19.5 3.6 13.5 7 9.7 13 9.2z"/></svg><b></b></i></span><span class="lob-vw" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg><b></b></span>' : '';
     box.setAttribute('aria-label', _t(own ? 'lob.yours' : 'lob.aria'));
-    box.innerHTML = (side[0] ? card(side[0], 'lob-s lob-l', _t('lob.take', { n: 1 })) : '') + card(mid, 'lob-c', _t(own && m.snip ? 'lob.yours' : own ? 'lob.take' : 'lob.made', { n: 1 }), true)
-      + (side[1] ? card(side[1], 'lob-s lob-r', _t('lob.take', { n: 2 })) : '');
+    // (7/12 14 h, owner on the mock-up) the sprint's home: the takes on the left, an arrow, the result on the right with a glow
+    const midC = card(mid, 'lob-c', _t(own && m.snip ? 'lob.yours' : own ? 'lob.take' : 'lob.made', { n: 1 }), true, tt), s0 = side[0] ? card(side[0], 'lob-s lob-l', _t('lob.take', { n: 1 })) : '', s1 = side[1] ? card(side[1], 'lob-s lob-r', _t('lob.take', { n: 2 })) : '';
+    box.classList.toggle('lob-ba', lobAll());
+    box.innerHTML = lobAll() ? s0 + s1 + (s0 || s1 ? '<span class="lob-arw" aria-hidden="true"><svg viewBox="0 0 40 32" focusable="false"><path d="M4 12h17V4l15 12-15 12v-8H4z"/></svg></span>' : '') + midC : s0 + midC + s1;
+    // the counters of the example climb, a little at a time (still with « reduce motion »: the figures only)
+    { const tb = box.querySelector('.lob-tt'); if (tb){ const n = { l: 12400, c: 318, s: 1070, v: 248000 }, kf = x => x >= 1e6 ? (x / 1e6).toFixed(1) + 'M' : x >= 1e4 ? (x / 1e3).toFixed(1) + 'K' : x >= 1e3 ? (x / 1e3).toFixed(2).replace(/0$/, '') + 'K' : String(x);
+        const put = () => { tb.querySelectorAll('i').forEach(i => { i.lastChild.textContent = kf(n[i.dataset.k]); }); const vw = box.querySelector('.lob-vw b'); if (vw) vw.textContent = kf(n.v); };
+        put(); clearInterval(LOB.tt); LOB.tt = setInterval(() => { if (!tb.isConnected){ clearInterval(LOB.tt); LOB.tt = 0; return; } if (document.hidden) return;
+          n.v += 300 + Math.floor(Math.random() * 900); n.l += 10 + Math.floor(Math.random() * 60); if (Math.random() < 0.5) n.c += 1; if (Math.random() < 0.6) n.s += 1 + Math.floor(Math.random() * 3); put(); }, 1100); } }
     box.querySelectorAll('video').forEach(v => { v.muted = true; if (v.autoplay){ const p = v.play(); if (p && p.catch) p.catch(() => {}); } });
   }).catch(() => {}).finally(() => { LOB.busy = false; });
 }
@@ -13211,8 +13378,40 @@ function mobInit(){
     // (refonte mobile, lot 3) the editor: its step, its takes, the camera; nothing here changes a setting
     ed: Object.freeze({ step: () => S.step, go: n => go(n), done: () => document.body.classList.contains('isdone'), song: () => !!S.song, kind: () => S.kind,
       demoSong: () => !!(S.song && S.song.demo) || S.takes.some(t => t.demoReal),   // (3/12) the example: no goal of takes
+      // (7/12, Sprint conversion, screen 11) « Same song, new version »: the song and its passage stay, back to the takes
+      again: () => { if (S.exporting) return; doneHide(); if (S.song) go(2); },
+      // (7/12, owner: « make a pack, trop timide ») the pack offered on the end screen (src/mobile4.js): same takes, same passage
+      pack: n => { if (S.exporting) return; const f = packFeat(n); if (!can(f)){ lockOpen(f, 'pack'); return; } doneHide(); const ps = $('#packSel'); if (ps) ps.value = String(n); S.packAuto = true; exportPack(); },
+      segLen: () => { const b = $('#segQuick button[aria-pressed="true"]'); const q = b && +b.dataset.q; return q > 0 ? q : 15; },
+      packOk: () => readyTakes().length >= 2 && S.cuts.length > 0, packFree: n => can(packFeat(n)), packN: () => /\.zip$/i.test(lastName) && S.done ? (S.packN || 0) : 0,
+      segPlay: () => { const b = $('#segPlay'); if (b) b.click(); }, segOn: () => !!(S.playing && listenSeg), part: () => ($('#wPart') ? $('#wPart').textContent : ''),
       can: f => can(f), playing: () => !!S.playing, lyr: () => S.lyrics.mode, exporting: () => !!S.exporting,
-      takes: () => S.takes.filter(t => !t.broll).map(t => ({ el: t.kind === 'video' ? t.el || null : null, thumb: t.thumb || (t.live && t.live.ts != null ? t.live.cv : null) || null, demo: t.kind === 'demo', look: t.look || null, stars: t.qual ? qualSummary(t).stars : 0 })),
+      // (7/12, owner: « l'ajout de lyrics complique la tâche, ça ouvre une fenêtre différente ») the lyrics from the edit's own panel
+      // (src/mobile3.js): pasted and placed on the voice in one go, written by Stalak (Pro), or taken off
+      ly: () => ({ mode: S.lyrics.mode, on: S.lyrics.mode !== 'none' && S.lyrics.lines.some(l => l.t != null), text: S.lyrics.lines.length ? S.lyrics.lines.map(l => l.text).join('\n') : $('#lyText').value, busy: autoBusy || trBusy, auto: trAvail(), pro: can('lyrics') }),
+      lyPaste: async text => { if (!S.song || autoBusy || trBusy || S.exporting) return 'busy';
+        $('#lyText').value = String(text || ''); S.lyrics.mode = 'paste'; S.lyrUser = true; stop(true); lyricsView();
+        const was = S.lyrics.lines; await autoSync(false, true);
+        const inPart = l => l.t != null && l.t < S.segEnd - 0.2 && l.t >= S.segStart - 0.5;
+        const ok = S.lyrics.lines !== was && S.lyrics.lines.some(inPart); if (ok) say('ly.onVideo'); showFrame(ok ? lyricShowTime() : S.cursor); return ok ? 'ok' : 'fail'; },
+      // the lines, for the panel: read, corrected, moved a little earlier or later, listened to, taken off
+      lyLines: () => S.lyrics.lines.map(l => ({ text: l.text, t: l.t, chk: !!l.chk, out: l.t != null && (l.t >= S.segEnd || l.t < S.segStart - 0.5) })),
+      lyText: (i, text) => { const l = S.lyrics.lines[i]; if (!l) return; l.text = String(text); saveLyrics(); $('#lyText').value = S.lyrics.lines.map(x => x.text).join('\n'); if (!S.playing) redraw(); },
+      lyShift: (i, d) => { const l = S.lyrics.lines[i]; if (!l || l.t == null) return; l.t = Math.max(0, l.t + d); l.chk = false; afterLyricEdit(i); },
+      lyDel: i => { const L = S.lyrics.lines; if (!L[i]) return; L.splice(i, 1); lyricsChanged(); },
+      lyPlay: i => { const l = S.lyrics.lines[i]; if (!l || l.t == null) return; stop(true); play(Math.max(S.segStart, l.t - 0.5)); },
+      lyShow: () => { stop(true); play(S.segStart); },
+      // placed by hand: the passage plays, one touch at the start of each line
+      lyTapStart: text => { if (!S.song || autoBusy || trBusy || S.exporting) return false; $('#lyText').value = String(text || ''); S.lyrics.mode = 'paste'; S.lyrUser = true; stop(true); lyricsView(); startTap(true); return tapping; },
+      lyTap: () => doTap(), lyTapStop: () => { if (tapping){ stop(true); endTap(); } },
+      lyTapState: () => { const L = S.lyrics.lines; return { on: tapping, i: tapIdx, n: L.length, now: tapping && L[tapIdx] ? L[tapIdx].text : '', next: tapping && L[tapIdx + 1] ? L[tapIdx + 1].text : '', playing: !!S.playing }; },
+      lyAuto: async () => { if (!S.song || autoBusy || trBusy || S.exporting) return 'busy'; if (!trAvail()) return 'na';
+        if (!can('lyrics')){ lockOpen('lyrics'); return 'lock'; }
+        S.lyrics.mode = 'auto'; S.lyrUser = true; stop(true); lyricsView();
+        const was = S.lyrics.lines; await transcribeLyrics();
+        const ok = S.lyrics.lines !== was && S.lyrics.lines.some(l => l.t != null); showFrame(S.cursor); return ok ? 'ok' : 'fail'; },
+      lyOff: () => { const b = $('#lyrMode button[data-mode="none"]'); if (b) b.click(); },
+      takes: () => S.takes.filter(t => !t.broll).map(t => ({ el: t.kind === 'video' ? t.el || null : null, thumb: t.thumb || (t.live && t.live.ts != null ? t.live.cv : null) || null, demo: t.kind === 'demo', look: t.look || null, stars: t.qual ? qualSummary(t).stars : 0, pend: t.status === 'pending', dur: t.duration || 0 })),
       filtThumbs: () => filtThumbs(),
       // (3/12) the full-screen preview (src/mobile3.js): where the playhead is, in which shot and take, and moving it
       pv: () => { if (!S.song) return null; const t = S.cursor, i = S.cuts.length ? cutAt(t) : -1, c = i >= 0 ? S.cuts[i] : null;
@@ -13251,6 +13450,34 @@ function mobInit(){
   m5(); try { MOB.addEventListener('change', m5); } catch(e){}
 }
 mobInit();
+
+/* ---- App & montage (7/12, « Sprint conversion », docs/handoff/chef-sprint-conversion.md): the new screens of the journey are in
+   src/sprint.js (stalak.app only, every width), loaded after the app. The app asks them through this object: exportAsk() before
+   a free export (resolves 'free', or null: nothing exported), recap({plan, int}) before the payment of a free trial (resolves
+   true to go on). Without the file (the claude.ai version, an older page) both are null and nothing changes. ---- */
+const SPRINT = window.StalakSprint = { exportAsk: null, recap: null, sync: null, home: false,
+  homeUi: () => { try { mobUi(); hb2Ui(); homeAbLive.did = false; mobUi(); } catch(e){} },
+  // (lot 2, screen 6) the takes being synced (the real stage of each), the edit once they are, the preview opened and played
+  takes: () => S.takes.filter(t => !t.broll).map((t, i) => ({ n: i + 1, pend: t.status === 'pending', p: t.status === 'pending' ? Math.min(0.97, t.sp || 0) : 1 })),
+  step: () => S.step, cuts: () => S.cuts.length, edit: () => { if (S.step !== 4) go(4); return S.step === 4; },
+  play: () => { try { if (S.step === 4 && !S.playing && !S.exporting && S.cuts.length) $('#playBtn').click(); } catch(e){} }, nav: () => updateNav(), quiet: () => status(''),
+  // (lot 3, screen 10) after an export stopped by the memory: is there something to offer (the tab was closed by the browser and
+  // the project is in the phone, or still open), and the two ways on: the takes come back if needed, then the export, 720p or not
+  light: null, dev: () => (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ipad' : /iPhone|iPod/.test(navigator.userAgent) ? 'iphone' : PHONE_DEV || phoneNow() ? 'phone' : 'computer'),
+  crashed: () => (!crashWas || !crashRun || crashRun.lite || crashRun.pack || !(PHONE_DEV || phoneNow()) ? 'no' : S.exporting || askDone ? 'wait' : (LP.offered && !LP.applying) || (S.song && S.takes.length > 0) ? 'yes' : 'wait'),
+  crashSeen: () => { crashWas = false; crashBarUi(); status(''); },
+  lightGo: async lite => {
+    if (S.exporting || askDone) return false;
+    crashWas = false; crashBarUi();
+    if (LP.offered) await lpResume();
+    for (let i = 0; i < 60 && !(S.song && canGo(4)); i++) await sleep(250);
+    if (!S.song || !canGo(4)) return false;
+    if (S.step !== 4) go(4);
+    if (!S.cuts.length) return false;
+    S.exp720Next = !!lite; S.skipAsk = true; setTimeout(() => exportOne(), 0); return true; },
+  ev: n => acctEvent(n, VISIT_ID ? { vid: VISIT_ID } : undefined),
+  plans: () => lockOpen('nowm'), busy: () => !!S.exporting, clip: () => isClip() };
+if (ACCT && window.STALAK_SC){ const e = document.createElement('script'); e.src = window.STALAK_SC; e.async = false; document.head.appendChild(e); }
 
 /* ---- Réseaux sociaux (21/11): what « Publier sur TikTok » and « Mes stats » (src/tiktok.js, stalak.app only) may read and
    open. Read-only: the exported file and its caption, the plan, the language; nothing here changes the edit. ---- */

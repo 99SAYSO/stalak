@@ -45,7 +45,7 @@ def run(b, PW, base, lang, dev):
     check(tag + ' : caméra : sans image après 4 s, un message clair', len(ev(pg, "_t('cam.black')")) > 40 and 'cam.black' in ev(pg, 'openCamera.toString()'))
     # 2. the passage
     ev(pg, 'go(1)'); pg.wait_for_timeout(800)
-    check(tag + ' : passage : les choix rapides 15 s / 30 s / refrain sont là', pg.locator('#segQuick button').count() == 3 and ev(pg, "!$('#segQuick').hidden"))
+    check(tag + ' : passage : les choix rapides 15 s / 30 s / 60 s / refrain sont là', pg.locator('#segQuick button').count() == 4 and ev(pg, "!$('#segQuick').hidden"))
     dur = ev(pg, 'S.song.duration')
     pg.locator('#segQuick [data-q="15"]').scroll_into_view_if_needed(); pg.locator('#segQuick [data-q="15"]').click(); pg.wait_for_timeout(600)
     d = ev(pg, 'S.segEnd - S.segStart')

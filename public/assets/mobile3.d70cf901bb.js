@@ -24,8 +24,9 @@ var store = { get: function(k){ try { return localStorage.getItem(k); } catch(e)
 
 /* ---- words (the demo's own, word for word in French) ------------------------------------------------------------------ */
 var TX = {
-fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2: 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', h3: 'Des paroles à l’écran ?',
-  kick3: 'Étape {n} sur 3', tipT: 'Appuie, rappe ton passage, appuie encore.', nudge: 'Ça rend bien. Exporte-la !', gdX: 'Fermer le guide', tipR: 'On a choisi le refrain. Glisse pour le changer.', tipP: 'On a choisi un passage. Glisse pour le changer.', tip2: 'Filme le même passage sous plusieurs angles.',
+fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h1g: 'Choisis tes 15 meilleures secondes', h1gN: 'Choisis tes {n} meilleures secondes', bn0s: 'Essaie d’autres angles ou d’autres endroits\u00a0!', tk: 'Prise {n}', lis: 'Écouter ce passage', lisStop: 'Arrêter',
+  sonT2: 'Ajoute ton son', sonUp: 'Importer mon son', sonVid: 'Prendre le son d’une vidéo', sonVidP: 'Choisis une vidéo de ta galerie, on garde le son', sonLost: 'Tu ne trouves pas ton son ?', sonLostP: 'On te montre où chercher', sonLostH: 'Ton son doit d’abord aller dans Fichiers.', tabVo: 'Dictaphone', h2: 'Ajoute tes prises', s2: 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', h3: 'Des paroles à l’écran ?',
+  kick3: 'Étape {n} sur 3', tipT: 'Appuie, rappe ton passage, appuie encore.', nudge: 'Ça rend bien. Exporte-la !', gdX: 'Fermer le guide', tipR: 'J’ai choisi ton refrain. Écoute-le\u00a0!', tipP: 'J’ai choisi un passage pour toi. Écoute-le\u00a0!', tip2: 'Filme le même passage sous plusieurs angles.',
   lyA: 'Automatiques', lyAs: 'Stalak écoute ton son et écrit tout.', lyP: 'Je colle mon texte', lyPs: 'Puis tu tapes le rythme avec ton pouce.',
   lyN: 'Sans paroles', lyNs: 'Tu pourras en ajouter plus tard.', rec: 'Filmer une prise', add: 'Importer des vidéos', more: 'Plus de réglages',
   sonT: 'Où est ton son ?', sonP: 'Choisis où il se trouve, on t’aide à le retrouver.', sonFi: 'Dans Fichiers', sonFiP: 'MP3, WAV, M4A… sur ton iPhone ou iCloud',
@@ -37,7 +38,13 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2:
   sonVoT: 'Une note vocale', sonVoH: 'Ta note doit d’abord aller dans Fichiers.', sonVo1: 'Dans Dictaphone, touche ta note, puis « … ».', sonVo2: 'Touche « Enregistrer dans Fichiers ».', sonVo3: 'Reviens ici et touche « Ouvrir Fichiers ».',
   sonViT: 'On garde le son', sonViH: 'De ta vidéo, seul le son est utilisé.', sonViW: 'On récupère le son…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak construit ton igloo', igD: 'Igloo terminé ! Ta vidéo est prête',
   cuts: 'Coupes', fx: 'Effets', filt: 'Filtres', ly: 'Paroles', mix: 'Remixer', fmt: 'Format', exp: 'Exporter ma vidéo', wmi: 'avec filigrane',
-  lyEdit: 'Modifier les paroles', fxNo: 'Les effets se posent dans un clip 16:9 (mode Clip).', back: 'Retour', help: 'Aide', close: 'Fermer',
+  lqH: 'Colle les paroles de ton passage, puis tape au début de chaque phrase pour les caler sur ta voix.', lqTapGo: 'Caler en tapant', lqP: 'Seulement ce que tu rappes dans ton passage ({p}).', lqPh: 'Une phrase par ligne…', lqOk: 'Terminé', lqAu: 'Écris-les pour moi',
+  lqBusy: 'Je cale tes paroles sur ta voix…', lqBusyA: 'J’écoute ton son…', lqOn: 'Tes paroles sont sur la vidéo', lqSee: 'Voir', lqCh: 'Changer', lqRm: 'Retirer', lqRetap: 'Caler en tapant', lqEmpty: 'Colle d’abord tes paroles.',
+  lqFail: 'Ça n’a pas marché. Réessaie.', lqSt: 'Le style', lqTp: 'Ou cale-les toi-même en tapant', lqTapH: 'Le son se lance. Touche TAP pile quand chaque phrase commence.', lqTap: 'TAP', lqTapNx: 'Ensuite : {x}', lqTapEnd: 'C’est tout !',
+  lqStop: 'Arrêter', lqTapNo: 'Aucune phrase calée. Réessaie.', lqList: 'Touche une phrase pour la corriger.', lqEarly: 'Plus tôt', lqLate: 'Plus tard', lqDel: 'Supprimer', lqChk: 'À vérifier : écoute-la', lqOut: 'Hors de ton passage', lqNoT: 'Pas encore calée',
+  lqPlay: 'Écouter cette phrase', lqLine: 'Phrase {n}', fxNo: 'Les effets se posent dans un clip 16:9 (mode Clip).', back: 'Retour', help: 'Aide', close: 'Fermer',
+  // (7/12, Sprint conversion, screens 4 and 5) the banner of the takes (green only once they are synced), the two ways to add one
+  bn0: 'Rappe le même passage dans 2 vidéos différentes.', bn1: 'Bien\u00a0! Encore une prise et je fais ma magie.', bnS: 'Je cale tes prises sur le rythme…', bnOk: 'T’es prêt\u00a0! On fait ton snippet.', bn3: 'Parfait\u00a0! Plus d’angles, de meilleures coupes.', rdy: 'Ton snippet est prêt\u00a0!', drag: 'Fais glisser le cadre bleu pour choisir ton passage préféré.', film: 'Filmer', gal: 'Ma galerie', opt: 'Facultatif', rm: 'Retirer la prise {n}', addA: 'Ajouter une prise',
   g0: '3 prises conseillées', g1: '1 prise · encore 1 pour continuer', g2: '2 prises · tu peux continuer', gN: '{n} prises ✓',
   b1: 'Belle prise ! Encore 1 et je coupe entre elles.', b1s: 'Pour la prochaine : un autre endroit ou un plan plus serré.',
   b2: 'Tu peux continuer ! Une 3e prise, c’est encore mieux.', b2s: 'Plus elles sont différentes, plus les coupes sont belles.',
@@ -45,8 +52,9 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h2: 'Tes prises', s2:
   done: 'Terminer', steps: 'Étapes', take: 'Prise {n}', timer: 'Minuteur', timerOff: 'Sans', takes: 'Tes prises', play: 'Lecture',
   fs: 'Plein écran', fsx: 'Quitter le plein écran', plan: 'Plan {n}', pause: 'Pause', seek: 'Position dans la vidéo',
   tkH: 'Plan {n} · {a} – {b} s', tkP: 'Choisis la prise de ce passage : l’aperçu change tout de suite.', tkUsedW: 'utilisée', tkOff: 'Pas à ce moment', tkMore: 'Plus de réglages' },
-en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'At least 2 takes: Stalak cuts between them on the beat.', h3: 'Lyrics on screen?',
-  kick3: 'Step {n} of 3', tipT: 'Tap, rap your part, tap again.', nudge: 'Looks fire. Export it!', gdX: 'Close the guide', tipR: 'We picked the chorus. Drag to change it.', tipP: 'We picked a part. Drag to change it.', tip2: 'Film the same part from several angles.',
+en: { kick: 'Step {n} of 4', h1: 'Pick your part', h1g: 'Pick your best 15 seconds', h1gN: 'Pick your best {n} seconds', bn0s: 'Try different angles or locations!', tk: 'Take {n}', lis: 'Listen to this part', lisStop: 'Stop',
+  sonT2: 'Add your song', sonUp: 'Upload my song', sonVid: 'Use audio from a video', sonVidP: 'Pick a video from your gallery, we’ll keep the sound', sonLost: 'Can’t find your song?', sonLostP: 'We’ll show you where to look', sonLostH: 'Your song first has to go to Files.', tabVo: 'Voice Memos', h2: 'Add your takes', s2: 'At least 2 takes: Stalak cuts between them on the beat.', h3: 'Lyrics on screen?',
+  kick3: 'Step {n} of 3', tipT: 'Tap, rap your part, tap again.', nudge: 'Looks fire. Export it!', gdX: 'Close the guide', tipR: 'I picked your chorus. Give it a listen!', tipP: 'I picked a part for you. Give it a listen!', tip2: 'Film the same part from several angles.',
   lyA: 'Automatic', lyAs: 'Stalak listens to your song and writes it all.', lyP: 'I paste my lyrics', lyPs: 'Then you tap the rhythm with your thumb.',
   lyN: 'No lyrics', lyNs: 'You can add some later.', rec: 'Film a take', add: 'Import videos', more: 'More settings',
   sonT: 'Where is your song?', sonP: 'Pick where it is, we’ll help you find it.', sonFi: 'In Files', sonFiP: 'MP3, WAV, M4A… on your iPhone or iCloud',
@@ -58,7 +66,12 @@ en: { kick: 'Step {n} of 4', h1: 'Pick your part', h2: 'Your takes', s2: 'At lea
   sonVoT: 'A voice memo', sonVoH: 'Your memo first has to go to Files.', sonVo1: 'In Voice Memos, tap your memo, then “…”.', sonVo2: 'Tap “Save to Files”.', sonVo3: 'Come back here and tap “Open Files”.',
   sonViT: 'We keep the sound', sonViH: 'From your video, only the sound is used.', sonViW: 'Getting the sound…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak is building your igloo', igD: 'Igloo finished! Your video is ready',
   cuts: 'Cuts', fx: 'Effects', filt: 'Filters', ly: 'Lyrics', mix: 'Remix', fmt: 'Format', exp: 'Export my video', wmi: 'with watermark',
-  lyEdit: 'Edit the lyrics', fxNo: 'Effects are added in a 16:9 clip (Music video mode).', back: 'Back', help: 'Help', close: 'Close',
+  lqH: 'Paste the lyrics of your part, then tap at the start of each line to put them on your voice.', lqTapGo: 'Place them by tapping', lqP: 'Only what you rap in your part ({p}).', lqPh: 'One line of the song per line…', lqOk: 'Done', lqAu: 'Write them for me',
+  lqBusy: 'Placing your lyrics on your voice…', lqBusyA: 'Listening to your song…', lqOn: 'Your lyrics are on the video', lqSee: 'Watch', lqCh: 'Change', lqRm: 'Remove', lqRetap: 'Place by tapping', lqEmpty: 'Paste your lyrics first.',
+  lqFail: 'That didn’t work. Try again.', lqSt: 'The style', lqTp: 'Or place them yourself by tapping', lqTapH: 'The song starts. Hit TAP right when each line begins.', lqTap: 'TAP', lqTapNx: 'Then: {x}', lqTapEnd: 'That’s all!',
+  lqStop: 'Stop', lqTapNo: 'No line was placed. Try again.', lqList: 'Touch a line to fix it.', lqEarly: 'Earlier', lqLate: 'Later', lqDel: 'Delete', lqChk: 'Check this one: listen to it', lqOut: 'Outside your part', lqNoT: 'Not placed yet',
+  lqPlay: 'Listen to this line', lqLine: 'Line {n}', fxNo: 'Effects are added in a 16:9 clip (Music video mode).', back: 'Back', help: 'Help', close: 'Close',
+  bn0: 'Rap the same part in 2 different videos.', bn1: 'Nice! One more take and I’ll do my magic.', bnS: 'Syncing your takes to the beat…', bnOk: 'You’re ready! Let’s make your snippet.', bn3: 'Perfect! More angles, better cuts.', rdy: 'Your snippet is ready!', drag: 'Drag the blue box to select your favorite part.', film: 'Film now', gal: 'My gallery', opt: 'Optional', rm: 'Remove take {n}', addA: 'Add a take',
   g0: '3 takes recommended', g1: '1 take · 1 more to continue', g2: '2 takes · you can continue', gN: '{n} takes ✓',
   b1: 'Nice take! 1 more and I cut between them.', b1s: 'For the next one: another spot or a closer angle.',
   b2: 'You can continue! A 3rd take is even better.', b2s: 'The more different they are, the better the cuts.',
@@ -276,6 +289,29 @@ var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-h
 + '.m3-sheet .m3-rows > .seg{display:flex;flex-wrap:wrap;width:100%;box-sizing:border-box}.m3-sheet .m3-rows > .seg[hidden]{display:none}.m3-sheet .m3-rows > .seg button{flex:1 1 auto;min-height:44px}'
 + '.m3-sheet #lyStyle{margin:0;padding:0;border:0;background:none;box-shadow:none}.m3-sheet #lyStyle::before,.m3-sheet #lyStyle::after,.m3-sheet #lyStyle > h2{display:none}'
 + '.m3-sheet #filtBox{margin:0}.m3-sheet .m3-note{margin:6px 0 0;font:500 15px/1.4 var(--body);color:#3d4a63}.m3-sheet .m3-note[hidden]{display:none}'
+/* (7/12, owner: « l'ajout de lyrics complique la tâche, ça ouvre une fenêtre différente ») the lyrics in the edit's own panel */
++ '.m3-lq-h{margin:2px 0 10px;font:600 15px/1.35 var(--body);color:#3d4a63}.m3-lq-t{display:block;box-sizing:border-box;width:100%;height:132px;margin:0;padding:12px 14px;border:3px solid ' + INK + ';border-radius:16px;background:#f4f9ff;font:500 16px/1.4 var(--body);color:' + INK + ';resize:none}.m3-lq-t:focus{outline:3px solid #4a93ea;outline-offset:2px}'
++ '.m3-lq .m3-lq-ok{margin-top:12px;min-height:54px;background:#ffd23f;font:400 20px/1 var(--display)}.m3-lq button:disabled{opacity:.55}.m3-lq-ok:active,.m3-lq-au:active{transform:translateY(3px);box-shadow:0 1px 0 ' + INK + '}'
++ '.m3-lq-au{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:12px 0 0;border:3px solid ' + INK + ';border-radius:16px;background:#e6f0ff;box-shadow:0 4px 0 ' + INK + ';font:800 15px/1 var(--body);color:' + INK + ';cursor:pointer}.m3-lq-au[hidden]{display:none}'
++ '.m3-lq-au em{padding:3px 7px;border:2px solid ' + INK + ';border-radius:8px;background:#ffd23f;font:800 11px/1 var(--body);font-style:normal;letter-spacing:.04em}.m3-lq-au em[hidden]{display:none}'
++ '.m3-lq-on{display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:12px 14px;border:3px solid ' + INK + ';border-radius:16px;background:#d9f7e3;font:800 16px/1.25 var(--body);color:' + INK + '}.m3-lq-on i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1faa59;color:#fff;font:800 15px/1 var(--body);font-style:normal}'
++ '.m3-lq-r{display:flex;gap:10px}.m3-lq-r button{flex:1;min-height:48px;border:3px solid ' + INK + ';border-radius:14px;background:#fff;box-shadow:0 3px 0 ' + INK + ';font:800 15px/1 var(--body);color:' + INK + ';cursor:pointer}.m3-lq-r .m3-lq-rm{flex:0 0 34%;background:#ffe3e3}'
++ '.m3-lq-st{min-height:20px;margin:10px 0 0;font:700 14px/1.35 var(--body);color:#1f6fd6;text-align:center}.m3-lq-st:empty{display:none}.m3-lq-st.err{color:#c62828}'
++ '.m3-lq:not(.v-a) .m3-lq-a,.m3-lq:not(.v-b) .m3-lq-b,.m3-lq:not(.v-c) .m3-lq-c{display:none}.m3-lq.v-b ~ #lyStyle{margin-top:16px}.m3-lq:not(.v-b) ~ #lyStyle{display:none}'
++ 'html.m3 .m3-sheet.m3-low{max-height:min(47svh,420px) !important}'
++ '.m3-lq-p{margin:-4px 0 10px;font:700 13.5px/1.3 var(--body);color:#1f6fd6}.m3-lq-lk{display:block;width:100%;min-height:44px;margin:8px 0 0;border:0;background:none;font:700 14.5px/1.2 var(--body);color:#1f6fd6;text-decoration:underline;cursor:pointer}'
++ '.m3-lq-on{margin-bottom:8px}.m3-lq-on span{flex:1}.m3-lq-see{flex:none;min-height:36px;padding:0 12px;border:2.5px solid ' + INK + ';border-radius:11px;background:#fff;font:800 13.5px/1 var(--body);color:' + INK + ';cursor:pointer}'
++ '.m3-lq-n{margin:0 0 8px;font:600 13.5px/1.3 var(--body);color:#3d4a63}.m3-lq-l{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}'
++ '.m3-lq-l li{border:2.5px solid ' + INK + ';border-radius:14px;background:#f4f9ff;overflow:hidden}.m3-lq-l li.sel{background:#fff;box-shadow:0 3px 0 ' + INK + '}'
++ '.m3-lq-li{display:flex;align-items:center;gap:6px;padding:5px 8px 5px 5px}.m3-lq-li button{flex:none;width:40px;height:40px;border:2.5px solid ' + INK + ';border-radius:50%;background:#ffd23f;font:800 13px/1 var(--body);color:' + INK + ';padding:0 0 0 2px;cursor:pointer}'
++ '.m3-lq-li input{flex:1;min-width:0;height:40px;border:0;background:none;font:600 16px/1.2 var(--body);color:' + INK + ';padding:0 2px;outline:none}.m3-lq-li .tm{flex:none;font:700 12px/1 var(--body);color:#6b7890}'
++ '.m3-lq-ck{margin:-2px 10px 6px 51px;font:700 12.5px/1.3 var(--body);color:#b3541e}'
++ '.m3-lq-x{display:none;gap:8px;padding:0 8px 8px}.m3-lq-l li.sel .m3-lq-x{display:flex}.m3-lq-x button{flex:1;min-height:42px;border:2.5px solid ' + INK + ';border-radius:12px;background:#e6f0ff;font:800 14px/1 var(--body);color:' + INK + ';cursor:pointer}.m3-lq-x .del{flex:0 0 30%;background:#ffe3e3}'
++ '.m3-lq-r button{font-size:13.5px;padding:0 4px}'
++ '.m3-lq-th{margin:2px 0 10px;font:600 15px/1.35 var(--body);color:#3d4a63;text-align:center}.m3-lq-now{min-height:52px;margin:0;display:grid;place-items:center;padding:8px 12px;border:3px solid ' + INK + ';border-radius:16px;background:#fff;font:800 18px/1.25 var(--body);color:' + INK + ';text-align:center}'
++ '.m3-lq-nx{min-height:18px;margin:6px 0 10px;font:600 13.5px/1.3 var(--body);color:#6b7890;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++ '.m3-lq-tap{display:block;width:100%;height:92px;border:3px solid ' + INK + ';border-radius:22px;background:#ffd23f;box-shadow:0 6px 0 ' + INK + ';font:400 34px/1 var(--display);color:' + INK + ';cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}'
++ '.m3-lq-tap.hit{animation:m3tap .16s ease-out}.m3-lq-tap:disabled{opacity:.5}@keyframes m3tap{0%{transform:translateY(5px);box-shadow:0 1px 0 ' + INK + ';background:#fff2b8}100%{transform:none}}@media (prefers-reduced-motion:reduce){.m3-lq-tap.hit{animation:none}}'
 + '.m3-go{display:block;width:100%;min-height:52px;margin:18px 0 0;border:3px solid ' + INK + ';border-radius:16px;background:#fff;box-shadow:0 4px 0 ' + INK + ';font:800 16px/1 var(--body);color:' + INK + ';cursor:pointer}'
 // (25/11, owner: the panel of a shot never closed and moved everything below) the shot and the effect open in a sheet from the
 // bottom, over a veil: it closes with ✕, by sliding it down or by touching beside it, and nothing under it moves
@@ -352,7 +388,74 @@ var SVG_X = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path
 var SVG_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>';
 var SVG_FS = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 var SVG_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
-var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more;
+var CSS_SC = ''
+/* ==== (7/12, Sprint conversion, lot 2: docs/handoff/chef-sprint-conversion.md, screens 4, 5 and 7 of the target picture) ====
+   Takes: « Add your takes », a banner (green only when the takes are synced), 3 places (the 3rd « Optional »), each take with
+   its number, its length and one small cross (no + and −: owner, 7/12), « Film now » and « My gallery » side by side, one
+   yellow button « Make my snippet ». Edit: the preview, the shots and the tools on one screen (no « Version 1 », no count of
+   shots, no « Zoom + »), a yellow « Export my video ». */
++ 'html.m3 .m3-goal{order:0;margin:0 0 14px}html.m3 .m3-bn{display:flex;align-items:center;gap:10px;margin:0;padding:10px 14px;border:3px solid ' + INK + ';border-radius:16px;background:#fff;color:' + INK + ';box-shadow:0 4px 0 ' + INK + ';font:700 clamp(13px,4vw,15.5px)/1.25 var(--body);text-wrap:balance}'
++ 'html.m3 .m3-goal{display:flex;align-items:flex-end;gap:8px}html.m3 .m3-goal[hidden]{display:none}.m3-gm{flex:none;width:54px;height:64px;margin-left:4px;background:url(/img/mascot.webp) center bottom/contain no-repeat;transform-origin:50% 90%;animation:gdLive 4.6s ease-in-out infinite}'
++ 'html.m3 .m3-goal[data-st="ok"] .m3-gm{background-image:url(/img/mascot-pouce.webp)}html.m3 .m3-goal .m3-bn{flex:1;position:relative;margin-bottom:10px;border-radius:18px 18px 18px 6px;background:#dff0ff}html.m3 .m3-goal .m3-bn[data-st="zero"] i{display:none}'
++ 'html.gd.m3 #p2 .m3-tip{display:none !important}@media (prefers-reduced-motion:reduce){.m3-gm{animation:none}}'
++ '@media (max-height:620px){html.m3 .m3-goal{margin-bottom:6px;gap:6px}.m3-gm{width:38px;height:46px}html.m3 .m3-goal .m3-bn{margin-bottom:4px;padding:6px 10px;font-size:12.5px;box-shadow:0 3px 0 ' + INK + '}}@media (max-height:600px){html.m3.m3s4 .m3-rdy{display:none !important}html.m3.m3s4 #view{max-height:clamp(24svh,calc(100svh - 382px),56svh) !important}html.m3.m3s4:has(#status:not(:empty)) #view{max-height:clamp(27svh,calc(100svh - 486px),54svh) !important}html.m3.m3s4 #work{row-gap:12px !important}}'   /* the smallest phones: the video keeps its size, no title above it */
+/* (7/12 evening) « Your snippet is ready! » above the video of the edit; the instruction under the title of the passage step; the big Export card of the page is not shown on a phone (the yellow button at the bottom is the export) */
++ '.m3-rdy{display:none}html.m3.m3s4 .m3-rdy{display:block;margin:-6px 0 5px;font:400 clamp(18px,5.2vw,21px)/1.1 var(--display);color:#fff;text-align:center;-webkit-text-stroke:4px ' + INK + ';paint-order:stroke fill}html.m3.m3fs .m3-rdy{display:none}'
++ 'html.m3.m3s4 .m3-expc{display:none !important}'
++ 'html.m3 .m3-bn i{flex:none;width:24px;height:24px;border-radius:50%;border:2.5px solid ' + INK + ';background:#fff;box-sizing:border-box}'
++ 'html.m3 .m3-bn[data-st="ok"]{background:#8ef0a4}html.m3 .m3-bn[data-st="ok"] i{background:#2fbf5b url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'3.4\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M6.5 12.5l3.5 3.5 7.5-8\'/%3E%3C/svg%3E") center/100% no-repeat}'
++ 'html.m3 .m3-bn[data-st="sync"] i{border-color:' + BLUE + ';border-top-color:transparent;animation:m3turn .9s linear infinite}@keyframes m3turn{to{transform:rotate(360deg)}}'
++ 'html.m3 .m3-bn[data-st="one"] i{background:' + BLUE + ';box-shadow:inset 0 0 0 4px #fff}'
++ 'html.m3.m3s2 .m3-s{display:none}html.m3 .m3-grid li.empty{display:none}'
++ 'html.m3 .m3-grid li.take{padding:6px 4px 8px;align-items:center;text-align:center;border-radius:18px}html.m3 .m3-grid li.take .st{display:none}'
++ 'html.m3 .m3-grid li.take .name{font:400 16px/1.1 var(--display);letter-spacing:.01em}html.m3 .m3-du{display:block;margin-top:2px;font:700 12.5px/1.1 var(--body);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}'
++ 'html.m3 .m3-grid li.take .ctl{position:absolute;z-index:2;top:0;right:0;width:auto;margin:0;gap:0}html.m3 .m3-grid li.take .ctl .btn:not(:last-child){display:none !important}'
++ 'html.m3 .m3-grid li.take .ctl .btn{display:grid;place-items:center;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0;border:0 !important;background:none !important;box-shadow:none !important;color:transparent;font-size:0}'
++ 'html.m3 .m3-grid li.take .ctl .btn::before{content:"";width:26px;height:26px;border-radius:50%;border:2.5px solid ' + INK + ';background:#fff url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%230a0d14\' stroke-width=\'3.6\' stroke-linecap=\'round\'%3E%3Cpath d=\'M7.5 7.5l9 9M16.5 7.5l-9 9\'/%3E%3C/svg%3E") center/78% no-repeat;box-sizing:border-box}'
++ 'html.m3 .m3-grid li.take[data-pend="1"] .m3-th{opacity:.55}html.m3 .m3-grid li.take[data-pend="1"]::before{content:"";position:absolute;z-index:1;left:50%;top:38%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:4px solid #fff;border-top-color:transparent;animation:m3turn .9s linear infinite}'
++ 'html.m3 .m3-add,html.m3 .m3-ph{aspect-ratio:9/16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:0;padding:0;border:3px dashed ' + INK + ' !important;border-radius:18px;background:rgba(214,236,255,.92) !important;box-shadow:none !important;cursor:pointer;min-height:0}'
++ 'html.m3 .m3-ph{order:7}html.m3 .m3-ph[hidden]{display:none}.m3-ph{display:none}html.m3 .m3-add::before,html.m3 .m3-ph::before{content:"+";font:400 44px/.8 var(--display);color:' + BLUE + '}'
++ 'html.m3 .m3-add::after,html.m3 .m3-ph::after{content:attr(data-opt);font:800 13px/1 var(--body);color:' + INK + '}html.m3 .m3-add{background:rgba(190,214,236,.92) !important}html.m3 .m3-goal .m3-bn small{display:block;margin-top:3px;font:600 0.86em/1.25 var(--body);color:#3d4a63}html.m3 .m3-add:active,html.m3 .m3-ph:active{transform:scale(.97)}'
++ 'html.m3.m3s2:not(.m3cam) body > #takeChoices:not([hidden]){display:flex;gap:10px;bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 78px)}'
++ 'html.m3 #recOpen,html.m3 .m3-gal{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;width:auto;min-width:0;min-height:54px;margin:0;padding:0 8px;border:3px solid ' + INK + ' !important;border-radius:18px;background:#fff !important;box-shadow:0 5px 0 ' + INK + ' !important;color:' + INK + ';font:400 clamp(15px,4.6vw,18px)/1 var(--display);cursor:pointer}'
++ '.m3-gal{display:none}html.m3 #recOpen:active,html.m3 .m3-gal:active{transform:translateY(3px);box-shadow:0 2px 0 ' + INK + ' !important}'
++ 'html.m3 #recOpen .m3-rl{font:inherit;color:' + INK + ' !important;-webkit-text-stroke:0 !important}html.m3 #recOpen .m3-rl::before{display:none}'
++ 'html.m3 #recOpen::before,html.m3 .m3-gal::before{content:"";flex:none;width:26px;height:26px;background:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%230a0d14\' stroke-width=\'2.4\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M3 8.5h3.5l1.8-2.5h7.4l1.8 2.5H21v10.5H3z\'/%3E%3Ccircle cx=\'12\' cy=\'13.5\' r=\'3.3\'/%3E%3C/svg%3E\") center/contain no-repeat}html.m3 .m3-gal::before{background-image:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%230a0d14\' stroke-width=\'2.4\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Crect x=\'3\' y=\'4.5\' width=\'18\' height=\'15\' rx=\'3\'/%3E%3Ccircle cx=\'8.5\' cy=\'10\' r=\'1.6\'/%3E%3Cpath d=\'M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4\'/%3E%3C/svg%3E\")}'
++ 'html.m3 #recOpen.m3-main{background:#fff !important}'
++ 'html.m3.m3s2 #next2,html.m3 #expFab .expbar-go{display:flex;align-items:center;justify-content:center;gap:10px;background:#ffd23f;color:' + INK + ';font-size:22px}'
++ 'html.m3.m3s2 #next2:not(:disabled)::after{display:block !important;content:"";position:static;flex:none;width:24px;height:24px;margin:0;border:0;border-radius:0;transform:none;opacity:1;animation:none;background:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%230a0d14\' stroke-width=\'2.4\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M4 12h15M13 6l6 6-6 6\' stroke-width=\'3\'/%3E%3C/svg%3E\") center/contain no-repeat}'
++ 'html.m3.m3s2 #next2:disabled{background:#d6ecff;color:#5b6884;font-size:22px;box-shadow:0 6px 0 #5b6884;border-color:#5b6884}'
++ 'html.m3.m3s2 .wrap{padding-bottom:210px}html.m3.m3s2 .m3-fade{height:196px}'
+/* the edit: nothing but the preview, the shots, the tools and the export on one screen */
++ 'html.m3.m3s4 #p4 .row:has(> #verLbl){display:none !important}html.m3.m3s4 #tlZoom{display:none !important}'
++ 'html.m3.m3s4 #view{max-height:clamp(24svh,calc(100svh - 404px),56svh)}html.m3.m3s4:has(#status:not(:empty)) #view{max-height:clamp(24svh,calc(100svh - 502px),54svh)}html.m3.m3s4 #work{row-gap:8px}'
++ 'html.m3.m3s4 #work{row-gap:12px}html.m3 .m3-tools{margin:10px -4px 0;padding:2px 4px 6px}html.m3.m3s4 .m3-tools{margin-bottom:136px}html.m3 .m3-tools button{flex:1 1 0;min-width:0;gap:5px;font-size:12.5px}'
++ 'html.m3 .m3-tools i svg{width:27px;height:27px;fill:none;stroke:' + INK + ';stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}html.m3 .m3-tools button[aria-expanded="true"] i svg{stroke:#fff}'
++ 'html.m3 #recOpen{flex-direction:row;flex-wrap:nowrap}html.m3 #recOpen::before,html.m3 #recOpen::after{position:static;transform:none;opacity:1;animation:none;border:0;border-radius:0;margin:0}html.m3 #recOpen::after{display:none !important}'
+/* the banner says where the takes are: the news line of the top stays for the other steps; the edit keeps the screen for the video */
++ 'html.m3.m3s2 #status,html.m3.m3s2 #wSteps{display:none !important}html.m3.m3s4 #wsSlot4,html.m3.m3s4 #lyState{display:none !important}'
+/* the guide's bubble before the first take: shorter places, so the whole screen stays in sight */
++ 'html.m3 #p2 > .card:has(.m3-tip) .m3-ph,html.m3 #p2 > .card:has(.m3-tip) .m3-add{aspect-ratio:1/1.2}'
+/* a small phone: the takes never go under the two buttons */
++ 'html.m3 .m3-grid li.take,html.m3 .m3-ph,html.m3 .m3-add{max-height:max(112px,calc(100svh - 436px))}'
+/* (lot 3, screen 9) the export: one line under the bar (« About 12 s left · Keep Stalak open »), the 4 short steps */
++ 'html.m3 #expScreen .expstay{display:none}html.m3 #expScreen .expeta{margin:10px 0 0;font:700 15px/1.3 var(--body)}html.m3 #expScreen .xsteps li{font-size:15.5px}'
+/* (lot 4, screens 2 and 3) the song step of the guided journey: « Pick your best 15 seconds », 15 / 30 / 60 s (no « Chorus » button:
+   the chorus is where the 15 s start by themselves), the play button and the place of the passage, « Change song », a yellow
+   « Use this part » */
++ 'html.gd.m3 #segQuick button[data-q="ref"]{display:none}html.gd.m3.m3s1 #status{display:none !important}'
++ 'html.m3 .m3-lis{order:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 2px}html.m3 .m3-lis[hidden]{display:none}'
++ 'html.m3 .m3-lis button{display:flex;align-items:center;gap:10px;min-height:48px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:' + INK + ';font:800 15.5px/1.15 var(--body);text-align:left;cursor:pointer}'
++ 'html.m3 .m3-lis button i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:' + INK + '}html.m3 .m3-lis button i svg{width:22px;height:22px;fill:#fff}html.m3 .m3-lis button:active i{transform:scale(.94)}'
++ 'html.m3 .m3-lis #wPart{margin:0;font:800 14.5px/1.2 var(--body);color:' + BLUE + ';text-align:right;white-space:nowrap}'
++ 'html.gd.m3.m3song #songDrop strong{color:#0a2350 !important}'
++ 'html.gd.m3.m3s1 #next1{background:#ffd23f;color:' + INK + ';font-size:22px}'
+/* (7/12 14 h, owner) a colour on each tool of the edit */
++ 'html.m3 .m3-tools button[data-tool="cuts"] i{background:#ffc9dc}html.m3 .m3-tools button[data-tool="fx"] i{background:#ffd9a8}html.m3 .m3-tools button[data-tool="filt"] i{background:#ffe27a}'
++ 'html.m3 .m3-tools button[data-tool="ly"] i{background:#b9f0cb}html.m3 .m3-tools button[data-tool="mix"] i{background:#a9d6ff}html.m3 .m3-tools button[data-tool="fmt"] i{background:#d9c4ff}'
++ 'html.m3 .m3-tools button[aria-expanded="true"] i{background:' + BLUE + '}'
++ '@media (prefers-reduced-motion:reduce){html.m3 .m3-bn[data-st="sync"] i,html.m3 .m3-grid li.take[data-pend="1"]::before{animation:none}}';
+var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, rdy = null, lq = null, lqView = 'a', lqSel = -1, lqPoll = 0, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more, phs = [], galL;
 /* a control moved somewhere else on a phone; put back where it was when the page becomes a computer's */
 function move(node, into, before){ if (!node) return; moved.push([node, node.parentNode, node.nextSibling]); if (before) into.insertBefore(node, before); else into.appendChild(node); }
 function moveBack(){ for (var i = moved.length - 1; i >= 0; i--){ var m = moved[i]; try { m[1].insertBefore(m[0], m[2] && m[2].parentNode === m[1] ? m[2] : null); } catch(e){} } moved = []; }
@@ -361,7 +464,7 @@ function pair(sel, into, before){ var c = $(sel); if (!c) return; var l = c.prev
 
 function build(){
   if (built) return; built = true;
-  var st = el('style'); st.textContent = CSS; D.head.appendChild(st);
+  var st = el('style'); st.textContent = CSS + CSS_SC; D.head.appendChild(st);
   // the top bar
   bar = el('div', 'm3-bar'); bar.setAttribute('role', 'navigation');
   bar.innerHTML = '<button type="button" class="m3-rd m3-back">' + SVG_BACK + '</button><ol class="m3-segs"><li></li><li></li><li></li><li></li></ol><button type="button" class="m3-rd m3-cube"></button>';
@@ -369,6 +472,8 @@ function build(){
   $('.m3-back', bar).onclick = backTap;
   $('.m3-cube', bar).onclick = function(){ var h = $('#helpBtn'); if (h) h.click(); };
   head = el('div', 'm3-head', '<p class="m3-k"></p><h1 class="m3-h"></h1><p class="m3-s"></p>');
+  { var stg = $('#work .stage'); if (stg){ rdy = el('p', 'm3-rdy'); rdy.textContent = t('rdy'); stg.insertBefore(rdy, stg.firstChild); }
+    var ec = $('#expRow'); ec = ec && ec.closest('.card'); if (ec) ec.classList.add('m3-expc'); }
   fade = el('div', 'm3-fade'); D.body.appendChild(fade);
   tip = el('div', 'm3-tip', '<i aria-hidden="true"></i><p><span></span>' + '<button type="button" class="gd-x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg></button>' + '</p>'); gdX(tip);
   // 1. the settings of the passage and the beat, in a fold under the song
@@ -378,6 +483,9 @@ function build(){
   grid = el('div', 'm3-grid'); var tl = $('#takeList'); if (tl) tl.parentNode.insertBefore(grid, tl);
   addL = $('#takeChoices label.drop[for="takeFiles"]');
   var ro = $('#recOpen'); if (ro && !$('.m3-rl', ro)) ro.appendChild(el('span', 'm3-rl'));
+  // (7/12, Sprint conversion) 3 places in sight (the 3rd, and any after, « Optional »), and « My gallery » beside « Film now »
+  phs = [0, 1].map(function(){ var l = el('label', 'm3-ph'); l.htmlFor = 'takeFiles'; grid.appendChild(l); return l; });
+  galL = el('label', 'm3-gal', '<span></span>'); galL.htmlFor = 'takeFiles'; var tc = $('#takeChoices'); if (tc) tc.appendChild(galL);
   // the camera's own screen: progress of the song, close, take number, timer, the stack of takes
   cam = el('div', 'm3-cam', '<div class="m3-cp"><i></i></div><button type="button" class="m3-cb m3-cx">' + SVG_X + '</button><div class="m3-pill" aria-live="polite"></div>'
     + '<button type="button" class="m3-cb m3-ct"></button><button type="button" class="m3-stack"><b></b></button>');
@@ -398,7 +506,14 @@ function build(){
     var vw = $('#view'); if (vw && W.ResizeObserver) new ResizeObserver(pvPos).observe(vw); W.addEventListener('resize', pvPos); }
   fsBuild();
   tools = el('div', 'm3-tools'); tools.setAttribute('role', 'toolbar');
+  var TI = { cuts: '<circle cx="6.5" cy="7" r="2.8"/><circle cx="6.5" cy="17" r="2.8"/><path d="M8.8 8.6L20 16.5M8.8 15.4L20 7.5"/>',
+    fx: '<path d="M13.5 3L5.5 13.5h5.5l-1 7.5 8.5-11h-5.5z"/>',
+    filt: '<path d="M12 3.5c-5 0-8.5 3.6-8.5 8.3 0 4.7 3.8 8.7 8.5 8.7 1.5 0 2.3-.9 2.3-2 0-1.3-.9-1.7-.9-2.8 0-1 .8-1.7 1.9-1.7h1.7c2.2 0 4-1.6 4-4 0-3.7-4-6.5-9-6.5z"/><circle cx="8" cy="10.5" r="1.1"/><circle cx="12" cy="8" r="1.1"/><circle cx="16" cy="10" r="1.1"/>',
+    ly: '<path d="M5.5 5h13a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17H5.5A2.5 2.5 0 0 1 3 14.5v-7A2.5 2.5 0 0 1 5.5 5z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>',
+    mix: '<path d="M4 9a7 7 0 0 1 12.5-2.5L19 9M20 15a7 7 0 0 1-12.5 2.5L5 15"/><path d="M19 4.5V9h-4.5M5 19.5V15h4.5"/>',
+    fmt: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 6.5h3"/>' };
   [['cuts', '✂️'], ['fx', '⚡'], ['filt', '🎨'], ['ly', '💬'], ['mix', '🔀'], ['fmt', '📐']].forEach(function(x){
+    x[1] = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + TI[x[0]] + '</svg>';
     var b = el('button', null, '<i aria-hidden="true">' + x[1] + '</i><span></span>'); b.type = 'button'; b.dataset.tool = x[0];
     if (x[0] !== 'mix'){ b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'm3Sh_' + x[0]); }
     b.onclick = function(){ if (x[0] === 'mix'){ var s = $('#shuffleBtn'); if (s) s.click(); return; } sheet(cur === x[0] ? 0 : x[0]); };
@@ -426,7 +541,48 @@ function build(){
     D.body.appendChild(s); sheets[k] = s;
   });
   $('.m3-rows', sheets.fx).appendChild(el('p', 'm3-note m3-fxno'));
-  var lg = el('button', 'm3-go m3-lyedit'); lg.type = 'button'; lg.onclick = function(){ sheet(0); E.go(3); }; $('.m3-rows', sheets.ly).appendChild(lg);
+  { var sq = $('#segQuick'); if (sq) sq.addEventListener('click', function(){ setTimeout(function(){ if (head && head.isConnected && E.step() === 1) $('.m3-h', head).textContent = h1Len(); }, 60); }); }
+  lq = el('div', 'm3-lq', '<div class="m3-lq-a"><p class="m3-lq-h"></p><p class="m3-lq-p"></p><textarea class="m3-lq-t" rows="4" autocapitalize="sentences" spellcheck="false"></textarea><button type="button" class="m3-go m3-lq-ok"></button>'
+    + '<button type="button" class="m3-lq-au"><span></span><em>PRO</em></button><button type="button" class="m3-lq-lk m3-lq-tp"></button></div>'
+    + '<div class="m3-lq-b"><p class="m3-lq-on"><i aria-hidden="true">✓</i><span></span><button type="button" class="m3-lq-see"></button></p><p class="m3-lq-n"></p><ul class="m3-lq-l"></ul>'
+    + '<div class="m3-lq-r"><button type="button" class="m3-lq-ch"></button><button type="button" class="m3-lq-rt"></button><button type="button" class="m3-lq-rm"></button></div></div>'
+    + '<div class="m3-lq-c"><p class="m3-lq-th"></p><p class="m3-lq-now"></p><p class="m3-lq-nx"></p><button type="button" class="m3-lq-tap"></button><button type="button" class="m3-lq-lk m3-lq-stop"></button></div>'
+    + '<p class="m3-lq-st" role="status"></p>');
+  $('.m3-rows', sheets.ly).appendChild(lq);
+  var lqSay = function(k, err){ var st = $('.m3-lq-st', lq); st.className = 'm3-lq-st' + (err ? ' err' : ''); st.textContent = k ? t(k) : ''; };
+  var lqRun = function(busyKey, fn){ lqSay(busyKey); lq.classList.add('busy'); $$('button, textarea, input', lq).forEach(function(b){ b.disabled = true; });
+    Promise.resolve().then(fn).then(function(r){ return r; }, function(){ return 'fail'; }).then(function(r){ lq.classList.remove('busy'); $$('button, textarea, input', lq).forEach(function(b){ b.disabled = false; });
+      if (r === 'ok'){ lqView = 'b'; lqSel = -1; lqSay(''); lqUi(); E.lyShow(); } else { lqSay(r === 'fail' ? 'lqFail' : '', true); lqUi(); }
+      if (r === 'lock') sheet(0); }); };
+  // (7/12 night, owner: « le placement automatique ne marche pas bien, laisse seulement le calage avec le tap en principal »)
+  // the main button places the lines by tapping; the placing by ear is no longer offered here
+  $('.m3-lq-ok', lq).onclick = function(){ tapGo($('.m3-lq-t', lq).value.trim()); };
+  $('.m3-lq-au', lq).onclick = function(){ if (!E.can('lyrics')){ E.lyAuto(); sheet(0); return; } lqRun('lqBusyA', function(){ return E.lyAuto(); }); };
+  $('.m3-lq-ch', lq).onclick = function(){ lqView = 'a'; lqSay(''); lqUi(true); try { $('.m3-lq-t', lq).focus(); } catch(e){} };
+  $('.m3-lq-rm', lq).onclick = function(){ E.lyOff(); lqView = 'a'; lqSay(''); lqUi(true); };
+  $('.m3-lq-see', lq).onclick = function(){ E.lyShow(); };
+  // by hand: the passage plays, one touch on the big button at the start of each line
+  var tapGo = function(text){ if (!text){ lqSay('lqEmpty', true); return; } try { $('.m3-lq-t', lq).blur(); } catch(e){}
+    if (!E.lyTapStart(text)){ lqSay('lqFail', true); return; } lqView = 'c'; lqSay(''); lqUi(); clearInterval(lqPoll);
+    lqPoll = setInterval(function(){ var x = E.lyTapState(); if (x.on){ tapUi(x); return; } clearInterval(lqPoll); lqPoll = 0; var y = E.ly(); lqView = y.on ? 'b' : 'a'; lqSel = -1; lqSay(y.on ? '' : 'lqTapNo', !y.on); lqUi(true); if (y.on) E.lyShow(); }, 120); };
+  var tapUi = function(x){ $('.m3-lq-now', lq).textContent = x.now || t('lqTapEnd'); $('.m3-lq-nx', lq).textContent = x.next ? t('lqTapNx', { x: x.next }) : ''; $('.m3-lq-tap', lq).disabled = !x.now; };
+  $('.m3-lq-rt', lq).onclick = function(){ tapGo(E.ly().text); };
+  var tapB = $('.m3-lq-tap', lq), hit = function(e){ e.preventDefault(); E.lyTap(); tapB.classList.remove('hit'); void tapB.offsetWidth; tapB.classList.add('hit'); tapUi(E.lyTapState()); };
+  tapB.addEventListener('touchstart', hit, { passive: false }); tapB.addEventListener('mousedown', hit);
+  $('.m3-lq-stop', lq).onclick = function(){ E.lyTapStop(); };
+  // the lines: touch one to fix it (its words, a little earlier or later, listen, delete)
+  $('.m3-lq-l', lq).addEventListener('click', function(e){ var b = e.target.closest('button'), li = e.target.closest('li'); if (!li) return; var i = +li.dataset.i;
+    if (b && b.dataset.a === 'e'){ E.lyShift(i, -0.1); E.lyPlay(i); lqList(); return; }
+    if (b && b.dataset.a === 'l'){ E.lyShift(i, 0.1); E.lyPlay(i); lqList(); return; }
+    if (b && b.dataset.a === 'd'){ E.lyDel(i); lqSel = -1; if (!E.ly().on){ lqView = 'a'; lqUi(true); } else lqList(); return; }
+    if (b && b.dataset.a === 'p'){ E.lyPlay(i); }
+    if (lqSel !== i){ lqSel = i; $$('li', $('.m3-lq-l', lq)).forEach(function(x){ x.classList.toggle('sel', +x.dataset.i === i); }); } });
+  $('.m3-lq-l', lq).addEventListener('input', function(e){ var li = e.target.closest('li'); if (li && e.target.tagName === 'INPUT') E.lyText(+li.dataset.i, e.target.value); });
+  $('.m3-lq-l', lq).addEventListener('focusin', function(e){ var li = e.target.closest('li'); if (li && lqSel !== +li.dataset.i){ lqSel = +li.dataset.i; $$('li', $('.m3-lq-l', lq)).forEach(function(x){ x.classList.toggle('sel', x === li); }); } });
+  // the keyboard of a phone covers the bottom of the screen: the panel is lifted just above it, as wide as the screen
+  if (W.visualViewport){ var kb = function(){ var s = sheets.ly, vv = W.visualViewport; if (!s) return; var up = cur === 'ly' ? Math.max(0, W.innerHeight - vv.height - vv.offsetTop) : 0;
+      s.style.bottom = up > 40 ? up + 'px' : ''; s.style.maxHeight = up > 40 ? Math.max(200, vv.height - 10) + 'px' : ''; };
+    W.visualViewport.addEventListener('resize', kb); W.visualViewport.addEventListener('scroll', kb); }
   var eb = $('#expFab .expbar-go'); if (eb && !$('.m3-el', eb)) eb.appendChild(el('span', 'm3-el'));
   /* (2/12, docs/handoff/chef-exports-par-visite.md) on a phone, « Exporter ma vidéo » exports. Before, it only scrolled down to
      the computer's export card (under the analysis card, half hidden by the bottom of the screen) where a second button,
@@ -439,7 +595,7 @@ function build(){
   }, true);
   // what changes by itself: the takes, the camera, the lyrics' screens, the play button, the time of a take
   var mo = new MutationObserver(function(){ if (on) refresh(); });
-  ['#takeList', '#recPanel', '#lyEdit', '#tapZone', '#playBtn', '#recTime', '#songBox', '#fxSeg', '#expFab', '#recGo'].forEach(function(s){ var n = $(s); if (n) mo.observe(n, { attributes: true, childList: true, characterData: true, subtree: s === '#takeList' || s === '#playBtn' || s === '#recTime' }); });
+  ['#takeList', '#recPanel', '#lyEdit', '#tapZone', '#playBtn', '#recTime', '#songBox', '#fxSeg', '#expFab', '#recGo', '#segPlay'].forEach(function(s){ var n = $(s); if (n) mo.observe(n, { attributes: true, childList: true, characterData: true, subtree: s === '#takeList' || s === '#playBtn' || s === '#recTime' }); });
   D.addEventListener('keydown', function(e){ if (e.key === 'Escape' && fsAt){ e.stopPropagation(); fsClose(); return; } if (e.key === 'Escape' && cur){ e.stopPropagation(); sheet(0); } }, true);
 }
 /* the controls go to their phone places (and back to their own on a computer) */
@@ -453,7 +609,7 @@ function place(){
   pair('#brollSeg', R('cuts'));
   pair('#fxSeg', R('fx'), $('.m3-fxno', sheets.fx)); move($('#fxHint'), R('fx'), $('.m3-fxno', sheets.fx));
   move($('#filtBox'), R('filt'));
-  move($('#lyStyle'), R('ly'), $('.m3-lyedit', sheets.ly));
+  move($('#lyStyle'), R('ly'));
   pair('#kindSeg4', R('fmt')); pair('#fmtSeg', R('fmt')); pair('#frameSeg', R('fmt')); pair('#badgeBox', R('fmt'));   // (2/12) the badge, at the Montage step
   // what stays at the bottom of the screen, and the camera, leave their step: a step glides in with a transform, which
   // would hold them inside it; each one is shown only with its step (html.m3s1…)
@@ -514,13 +670,40 @@ function sheet(k){
   Object.keys(sheets).forEach(function(x){ sheets[x].classList.toggle('on', x === k); });
   scrim.classList.toggle('on', !!k);
   $$('button[data-tool]', tools).forEach(function(b){ if (b.dataset.tool !== 'mix') b.setAttribute('aria-expanded', String(b.dataset.tool === k)); });
+  if (k === 'ly' && was !== 'ly' && lq){ lqView = E.ly && E.ly().on ? 'b' : 'a'; lqSel = -1; $('.m3-lq-st', lq).textContent = ''; lqUi(true); }
+  if (was === 'ly' && k !== 'ly' && lqView === 'c' && E.lyTapStop) E.lyTapStop();
   if (k){ sheetUi(k); M.play(function(g){ return g.fromTo(sheets[k], { yPercent: 100 }, { yPercent: 0, duration: 0.28, ease: 'power3.out', clearProps: 'transform' }); }); try { $('.m3-rd', sheets[k]).focus({ preventScroll: true }); } catch(e){} }
   else if (was){ var b = $('button[data-tool="' + was + '"]', tools); try { b && b.focus({ preventScroll: true }); } catch(e){} }
 }
 function sheetUi(k){
   var s = sheets[k]; if (!s) return; $('h3', s).textContent = t(k);
   if (k === 'fx'){ var fs = $('#fxSeg'), no = $('.m3-fxno', s); no.hidden = !!(fs && !fs.hidden); no.textContent = t('fxNo'); }
-  if (k === 'ly') $('.m3-lyedit', s).textContent = t('lyEdit');
+  if (k === 'ly') lqUi();
+}
+/* the lyrics' panel, three views and never another screen (7/12 evening, owner: « l'ancien affichage ne doit plus être utilisé »):
+   a · a box to paste the lines of the passage, « Done » (Stalak places them on the voice), or by hand, or written by Stalak (Pro);
+   b · on the video: the lines, each one fixed by touching it, and the style under them;  c · by hand: one touch per line */
+function lqTime(x){ var m = Math.floor(x / 60), sec = Math.floor(x % 60); return m + ':' + (sec < 10 ? '0' : '') + sec; }
+function lqList(){
+  var ul = $('.m3-lq-l', lq), L = E.lyLines(), keep = D.activeElement && D.activeElement.closest && D.activeElement.closest('.m3-lq-l') ? D.activeElement : null;
+  if (keep && ul.children.length === L.length){ $$('li', ul).forEach(function(li, i){ $('.tm', li).textContent = L[i].t == null ? '–' : lqTime(L[i].t); }); return; }
+  ul.innerHTML = L.map(function(l, i){ return '<li data-i="' + i + '"' + (i === lqSel ? ' class="sel"' : '') + '><div class="m3-lq-li"><button type="button" data-a="p" aria-label="' + t('lqPlay') + '">▶</button><input type="text" enterkeyhint="done" spellcheck="false" aria-label="' + t('lqLine', { n: i + 1 }) + '"><span class="tm">' + (l.t == null ? '–' : lqTime(l.t)) + '</span></div>'
+    + (l.chk || l.out || l.t == null ? '<p class="m3-lq-ck">' + t(l.t == null ? 'lqNoT' : l.out ? 'lqOut' : 'lqChk') + '</p>' : '')
+    + '<div class="m3-lq-x"><button type="button" data-a="e">' + t('lqEarly') + '</button><button type="button" data-a="l">' + t('lqLate') + '</button><button type="button" data-a="d" class="del">' + t('lqDel') + '</button></div></li>'; }).join('');
+  $$('input', ul).forEach(function(inp, i){ inp.value = L[i].text; });
+}
+function lqUi(fresh){
+  if (!lq || !E.ly) return; var x = E.ly(), ta = $('.m3-lq-t', lq);
+  if (lqView === 'b' && !x.on) lqView = 'a';
+  lq.className = 'm3-lq v-' + lqView + (lq.classList.contains('busy') ? ' busy' : '');
+  if (sheets.ly) sheets.ly.classList.toggle('m3-low', lqView !== 'a');   // the lines and the tap: the video stays in sight above the panel
+  $('.m3-lq-h', lq).textContent = t('lqH'); $('.m3-lq-p', lq).textContent = t('lqP', { p: (E.part ? E.part() : '').split('·')[0].trim() }); ta.placeholder = t('lqPh'); $('.m3-lq-ok', lq).textContent = t('lqTapGo');
+  $('span', $('.m3-lq-au', lq)).textContent = t('lqAu'); $('.m3-lq-au', lq).hidden = !x.auto; $('em', $('.m3-lq-au', lq)).hidden = !!x.pro; $('.m3-lq-tp', lq).hidden = true;
+  $('span', $('.m3-lq-on', lq)).textContent = t('lqOn'); $('.m3-lq-see', lq).textContent = t('lqSee'); $('.m3-lq-n', lq).textContent = t('lqList');
+  $('.m3-lq-ch', lq).textContent = t('lqCh'); $('.m3-lq-rt', lq).textContent = t('lqRetap'); $('.m3-lq-rm', lq).textContent = t('lqRm');
+  $('.m3-lq-th', lq).textContent = t('lqTapH'); $('.m3-lq-tap', lq).textContent = t('lqTap'); $('.m3-lq-stop', lq).textContent = t('lqStop');
+  if (lqView === 'b') lqList();
+  if (fresh || (!ta.value && D.activeElement !== ta)) ta.value = x.text || ta.value || '';
 }
 
 /* ---- (3/12, guided journey) the nudge towards the export: 8 s without touching anything on the edit, « Exporter ma vidéo » beats
@@ -551,6 +734,8 @@ function seenSet(n){ if (gdTip(n)){ if (M.gdDone) M.gdDone(n); } else store.set(
 // the ✕ of a bubble: the guide stops (the buttons keep beating)
 function gdX(box){ var x = $('.gd-x', box); x.setAttribute('aria-label', t('gdX')); x.onclick = function(e){ e.stopPropagation(); if (M.gdEnd) M.gdEnd(); }; }
 D.addEventListener('stalak:guide', function(){ if (!M.gdBub || M.gdBub()) { if (on) refresh(); return; } if (tip && gdTip(tip.dataset.n) && tip.parentNode){ tip.remove(); tip.dataset.at = ''; } if (ndB) ndB.remove(); });
+/* (7/12 night, owner) the title says the length chosen: 15, 30 or 60 seconds */
+function h1Len(){ var n = E.segLen ? E.segLen() : 15; return n > 0 && n !== 15 ? t('h1gN', { n: n }) : t('h1g'); }
 function tipAt(n, into, before){
   if (!into) return; if (before && before.parentNode !== into) before = null;
   if (seen(n)){ if (tip.parentNode) tip.remove(); return; }
@@ -577,6 +762,9 @@ function thumbs(){
   // per take again: thousands of timers in a few seconds, the page ran out of memory) one retry at a time
   var tk = E.takes(), wait = false; $$('#takeList li.take').forEach(function(li, i){
     var x = tk[i]; if (!x) return; var c = $('.m3-th', li);
+    if (!$('.m3-du', li)){ var nm = $('.name', li), du = el('span', 'm3-du'); du.textContent = x.dur ? dur(x.dur) : ''; if (nm) nm.parentNode.insertBefore(du, nm.nextSibling);
+      var rmB = $('.ctl .btn:last-child', li); if (rmB) rmB.setAttribute('aria-label', t('rm', { n: i + 1 })); }
+    var pd = x.pend ? '1' : '0'; if (li.dataset.pend !== pd) li.dataset.pend = pd;
     if (!c){ c = el('canvas', 'm3-th'); c.width = 180; c.height = 320; c.setAttribute('aria-hidden', 'true'); li.insertBefore(c, li.firstChild); }
     if (c.dataset.ok) return;
     var src = x.thumb, sw = src && src.width, sh = src && src.height, v = x.el;
@@ -588,6 +776,18 @@ function thumbs(){
   if (!wait || thumbs.t) return;
   thumbs.t = setTimeout(function(){ thumbs.t = 0; if (on && E.step() === 2) thumbs(); }, 900);
 }
+/* (7/12, Sprint conversion, screen 3) under the wave: a big round play button « Listen to this part » (the app's own « Écouter le
+   passage ») and, on its right, where the passage is (« 2:10 → 2:25 · 15 s ») */
+var lisB = null;
+function lisUi(){
+  var box = $('#songBox'), wp = $('#wPart'); if (!box || !wp || !G()){ if (lisB) lisB.hidden = true; return; }
+  if (!lisB){ lisB = el('div', 'm3-lis', '<button type="button"><i aria-hidden="true"></i><span></span></button>'); $('button', lisB).onclick = function(){ if (E.segPlay) E.segPlay(); setTimeout(lisUi, 60); }; }
+  if (wp.parentNode !== lisB){ wp.parentNode.insertBefore(lisB, wp); move(wp, lisB); }
+  var onP = !!(E.segOn && E.segOn()), b = $('button', lisB); lisB.hidden = !E.song();
+  if (b.dataset.on !== String(onP)){ b.dataset.on = String(onP); $('i', b).innerHTML = onP ? SVG_PAUSE : SVG_PLAY; $('span', b).textContent = t(onP ? 'lisStop' : 'lis'); }
+  else if (!$('span', b).textContent) $('span', b).textContent = t(onP ? 'lisStop' : 'lis');
+}
+function dur(x){ var m = Math.floor(x / 60), sec = x - m * 60, a = sec.toFixed(2); if (+a >= 60){ m++; a = '0.00'; } return m + ':' + (+a < 10 ? '0' : '') + (M.lang() === 'fr' ? a.replace('.', ',') : a); }
 var camRaf = 0;
 function camUi(){
   var v = E.timer(); ctimer.textContent = v ? v + ' s' : '⏱';
@@ -605,25 +805,30 @@ function camLoop(){ cancelAnimationFrame(camRaf); var go = function(){ if (!root
 var cdots, goal, gPrev = -1;
 function dots(box, n){ var k = Math.max(3, n), h = ''; for (var i = 0; i < k; i++) h += '<i' + (i < n ? ' class="on">✓' : '>') + '</i>'; if (box.dataset.k !== k + ':' + n){ box.dataset.k = k + ':' + n; box.innerHTML = h; } }
 function goalUi(){
+  // (7/12, Sprint conversion, screens 4 and 5) one banner instead of the rounds and the bubble: nothing at 0 take, « 1 take
+  // added », « syncing » while 2 takes or more are not all synced, green « ready » only once they all are
   var card = $('#p2 > .card'); if (!card) return;
-  if (!goal){ goal = el('div', 'm3-goal', '<div class="m3-gr"><div class="m3-dots" aria-hidden="true"></div><span class="m3-gl" role="status"></span></div><p class="m3-gb" hidden><img alt="" width="42" height="42"><span><b></b><small></small></span></p>'); }
+  // (7/12 evening, owner: « c'est ici que ta mascotte devrait devenir utile ») the mascot says it, and what it says follows the takes:
+  // 0 · what to film, 1 · one more, 2 · ready, 3 and more · more angles
+  if (!goal){ goal = el('div', 'm3-goal', '<b class="m3-gm" aria-hidden="true"></b><p class="m3-bn" role="status"><i aria-hidden="true"></i><span></span></p>'); }
   if (goal.parentNode !== card || goal.previousElementSibling !== head) card.insertBefore(goal, head.parentNode === card ? head.nextSibling : card.firstChild);
-  var tk = E.takes(), demo = (E.demoSong && E.demoSong()) || tk.some(function(x){ return x.demo; }), n = tk.length;
-  goal.hidden = demo || !E.song();
+  var tk = E.takes(), demo = (E.demoSong && E.demoSong()) || tk.some(function(x){ return x.demo; }), n = tk.length, pend = tk.filter(function(x){ return x.pend; }).length;
   var ro = $('#recOpen'), rl = ro && $('.m3-rl', ro);
-  if (ro) ro.classList.toggle('m3-main', !demo && n < 2);
-  if (rl) rl.textContent = demo ? t('rec') : t('recN', { n: n + 1 });
-  if (goal.hidden) return;
-  dots($('.m3-dots', goal), n);
-  $('.m3-gl', goal).textContent = n === 0 ? t('g0') : n === 1 ? t('g1') : n === 2 ? t('g2') : t('gN', { n: n });
-  var gb = $('.m3-gb', goal), k = n >= 3 ? 3 : n;
-  gb.hidden = !n;
-  if (n){ $('img', gb).src = '/emoji/' + (n >= 3 ? 'hype' : 'cool') + '.webp?v=2'; $('b', gb).textContent = t('b' + k, { n: n }); $('small', gb).textContent = t('b' + k + 's'); }
-  if (n !== gPrev){ var was = gPrev; gPrev = n;
-    if (was >= 0 && n > was && !M.calm()) M.gsap().then(function(g){ if (g) M.play(function(g){ var tl = g.timeline(), last = $$('.m3-dots i.on', goal).pop();
-      if (last) tl.fromTo(last, { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(3)' }, 0);
-      if (n) tl.fromTo(gb, { opacity: 0, scale: 0.8, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'opacity,transform' }, 0.1);
-      return tl; }); }); }
+  if (ro) ro.classList.remove('m3-main');
+  if (rl) rl.textContent = t('film');
+  if (galL){ $('span', galL).textContent = t('gal'); }
+  // (7/12 night, owner) from the start: « Take 1 », « Take 2 », and the third one says it is optional (greyer)
+  if (addL){ addL.dataset.opt = t('opt'); addL.setAttribute('aria-label', t('addA')); }
+  phs.forEach(function(l, i){ l.hidden = n + i + 1 >= 3; l.dataset.opt = t('tk', { n: n + i + 1 }); l.setAttribute('aria-label', t('addA')); });
+  goal.hidden = demo || !E.song();
+  if (goal.hidden){ gPrev = n; return; }
+  var st = n === 0 ? 'zero' : n === 1 ? 'one' : pend ? 'sync' : 'ok', bn = $('.m3-bn', goal), w = st === 'zero' ? t('bn0') : st === 'one' ? t('bn1') : st === 'sync' ? t('bnS') : t(n >= 3 ? 'bn3' : 'bnOk');
+  goal.dataset.st = st;
+  if (bn.dataset.st !== st) bn.dataset.st = st; var sp = $('span', bn), w2 = st === 'zero' ? t('bn0s') : ''; if (sp.dataset.w !== w + w2){ sp.dataset.w = w + w2; sp.textContent = w; if (w2){ var sm = D.createElement('small'); sm.textContent = w2; sp.appendChild(sm); } }
+  var key = st + n;
+  if (key !== gPrev){ var was = gPrev; gPrev = key;
+    if (was !== -1 && st !== 'sync' && !M.calm()) M.gsap().then(function(g){ if (g) M.play(function(g){
+      return g.timeline().fromTo(bn, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power3.out', clearProps: 'opacity,transform' }, 0); }); }); }
 }
 /* ---- (3/12) the full-screen preview ----------------------------------------------------------------------------------------
    The preview's own canvas goes into a layer over the whole screen (the app keeps drawing in it, nothing is drawn twice) and
@@ -694,7 +899,7 @@ function refresh(){
   $('.m3-back', bar).setAttribute('aria-label', t('back')); $('.m3-cube', bar).setAttribute('aria-label', t('help'));
   var into = s === 1 ? $('#p1 > .card:not(.lpoffer)') : s === 2 ? $('#p2 > .card') : s === 3 ? $('#p3') : $('#p4');
   if (s === 4){ if (head.parentNode) head.remove(); }
-  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = t('h' + s); $('.m3-s', head).textContent = s === 2 ? t('s2') : '';
+  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = s === 1 && gd ? h1Len() : t('h' + s); $('.m3-s', head).textContent = s === 1 && gd && E.song() ? t('drag') : ''; if (rdy) rdy.textContent = t('rdy');   // (7/12) the takes step: its banner says it
     if (head.parentNode !== into) into.insertBefore(head, into.firstChild); }
   var sd = $('#songDrop'); if (sd && sd.parentNode) sd.parentNode.appendChild(sd);
   more.hidden = !E.song(); $('summary', more).textContent = t('more');
@@ -710,8 +915,9 @@ function refresh(){
   var pu = !gd ? null : s === 1 ? (E.song() ? n1 : null) : s === 2 ? (ok2 ? n2 : ro) : null;
   [n1, n2, ro].forEach(function(b){ if (b) b.classList.toggle('gd-pulse', b === pu); });
   nudgeSync();
-  var rl = $('#recOpen .m3-rl'); if (rl) rl.textContent = t('rec'); if (addL) addL.setAttribute('aria-label', t('add'));
+  var rl = $('#recOpen .m3-rl'); if (rl) rl.textContent = t('film'); if (addL) addL.setAttribute('aria-label', t('addA'));
   if (s === 2){ thumbs(); goalUi(); }
+  if (s === 1) lisUi();
   // the camera
   var c = !!($('#recPanel') && !$('#recPanel').hidden);
   if (c !== root.classList.contains('m3cam')){ root.classList.toggle('m3cam', c); if (c) camLoop(); }
@@ -795,7 +1001,35 @@ var SON_CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (m
 + '.m3-son .pg{margin:18px 0 6px;height:14px;border-radius:9px;border:2.5px solid ' + INK + ';overflow:hidden;background:#eef6ff}.m3-son .pg i{display:block;height:100%;width:30%;background:' + BLUE + ';animation:m3pg 1.2s ease-in-out infinite alternate}'
 + '@keyframes m3pg{from{margin-left:0}to{margin-left:70%}}.m3-son .fn{margin:8px 0 0;font:700 15px/1.3 var(--body);overflow-wrap:anywhere}'
 + '@media (max-height:700px){.m3-son .tp img{width:44px;height:44px}.m3-son h2{font-size:23px}.m3-son .tp p,.m3-son .op small{display:none}.m3-son .op{min-height:52px;margin-bottom:8px}.m3-son .ic{width:38px;height:38px;font-size:19px}.m3-son .or{margin:8px 0}.m3-son .dm{padding:8px 10px}.m3-son .dm img{width:44px;height:44px}.m3-son .gr{margin-bottom:8px}.m3-son .go{min-height:52px;margin-top:8px}}'
-+ '@media (prefers-reduced-motion:reduce){.m3-son .sh,.m3-son .sv{animation:none}.m3-son .pg i{animation:none;width:100%}}'
+/* (7/12, Sprint conversion, screen 2) the sheet as a whole screen of the journey */
++ '.m3-son .sv{display:none}.m3-son .sh{inset:0;max-height:none;box-sizing:border-box;padding:max(10px,env(safe-area-inset-top,0px)) 18px calc(22px + env(safe-area-inset-bottom,0px));border:0;border-radius:0;animation:m3fade .22s ease-out both;'
++   'background:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'240\' height=\'240\' viewBox=\'0 0 240 240\'%3E%3Cg fill=\'%23ffffff\'%3E%3Ccircle cx=\'18\' cy=\'22\' r=\'3\' opacity=\'.9\'/%3E%3Ccircle cx=\'96\' cy=\'12\' r=\'2\' opacity=\'.6\'/%3E%3Ccircle cx=\'170\' cy=\'40\' r=\'3.5\' opacity=\'.85\'/%3E%3Ccircle cx=\'222\' cy=\'96\' r=\'2\' opacity=\'.6\'/%3E%3Ccircle cx=\'60\' cy=\'88\' r=\'2.5\' opacity=\'.7\'/%3E%3Ccircle cx=\'128\' cy=\'120\' r=\'3\' opacity=\'.9\'/%3E%3Ccircle cx=\'30\' cy=\'160\' r=\'2\' opacity=\'.6\'/%3E%3Ccircle cx=\'196\' cy=\'176\' r=\'3\' opacity=\'.8\'/%3E%3Ccircle cx=\'92\' cy=\'204\' r=\'2.5\' opacity=\'.7\'/%3E%3Ccircle cx=\'150\' cy=\'224\' r=\'2\' opacity=\'.6\'/%3E%3C/g%3E%3C/svg%3E\") 0 0/240px 240px,radial-gradient(90vw 36vh at 50% 20%,rgba(255,255,255,.2),transparent 70%),linear-gradient(180deg,#0b2f73 0%,#1f6fd6 50%,#6fb6ff 82%,#cfe8ff 100%);background-color:#1f6fd6}'
++ '.m3-son .st-top{display:flex;align-items:center;gap:12px;min-height:44px}.m3-son .st-bk{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:3px solid ' + INK + ';border-radius:50%;background:#fff;box-shadow:0 3px 0 ' + INK + ';cursor:pointer}'
++ '.m3-son .st-bk svg{width:22px;height:22px;fill:none;stroke:' + INK + ';stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.m3-son .st-bk:active{transform:translateY(3px);box-shadow:0 1px 0 ' + INK + '}'
++ '.m3-son .st-bars{flex:1;display:flex;gap:7px}.m3-son .st-bars i{flex:1;height:10px;border:2.5px solid ' + INK + ';border-radius:99px;background:#fff}.m3-son .st-bars i.on{background:#4a93ea}.m3-son .st-sp{flex:none;width:44px}'
++ '.m3-son .st-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:14px 0 14px}.m3-son .st-hd > div{min-width:0}.m3-son .st-hd img{flex:none;width:84px;height:84px;object-fit:contain;margin:0 -4px -6px 0;filter:drop-shadow(0 3px 0 rgba(10,13,20,.25))}'
++ '.m3-son .st-k{margin:0;font:800 12.5px/1 var(--body);letter-spacing:.07em;text-transform:uppercase;color:#ffd23f}'
++ '.m3-son .st-hd h2{margin:7px 0 0;font:400 clamp(26px,8vw,31px)/1.08 var(--display);color:#fff;-webkit-text-stroke:6px ' + INK + ';paint-order:stroke fill;text-shadow:0 3px 0 ' + INK + ';text-wrap:balance}'
++ '.m3-son .st-s{margin:8px 0 0;font:600 14.5px/1.3 var(--body);color:#fff;text-shadow:0 1px 2px rgba(10,13,20,.55)}.m3-son .st-s[hidden]{display:none}'
++ '.m3-son .op{min-height:76px;margin:0 0 12px;padding:10px 12px;border-width:3.5px;border-radius:20px;box-shadow:0 5px 0 ' + INK + '}.m3-son .op:active{transform:translateY(3px);box-shadow:0 2px 0 ' + INK + '}'
++ '.m3-son .ic{width:50px;height:50px;border-radius:14px}.m3-son .ic svg{width:28px;height:28px;fill:none;stroke:' + INK + ';stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}'
++ '.m3-son .op b{font:400 19px/1.15 var(--display)}.m3-son .op small{margin-top:3px;font:600 13.5px/1.3 var(--body)}.m3-son .op .ch{font:800 24px var(--body)}'
++ '.m3-son .cd{margin:0 0 14px;padding:14px 16px;border:3.5px solid ' + INK + ';border-radius:22px;background:#fff;box-shadow:0 5px 0 ' + INK + '}.m3-son .cd h3{margin:0;font:400 21px/1.1 var(--display)}.m3-son .cd .tp{margin:0}.m3-son .cd .wt{margin:6px 0 0;font:600 14px var(--body);color:#3d4a63}'
++ '.m3-son .tb{flex-wrap:wrap;margin:0 0 8px}.m3-son .tb button{min-height:40px}'
++ '.m3-son .go{min-height:60px;margin:0;border-width:3.5px;border-radius:20px;background:#ffd23f;color:' + INK + ';font-size:22px;box-shadow:0 6px 0 ' + INK + '}.m3-son .go:active{transform:translateY(4px);box-shadow:0 2px 0 ' + INK + '}'
++ '.m3-son .op:focus-visible,.m3-son .go:focus-visible,.m3-son .st-bk:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}'
++ '@media (max-height:700px){.m3-son .tp p,.m3-son .op small{display:block}.m3-son .op{min-height:66px;margin-bottom:10px}.m3-son .ic{width:44px;height:44px}.m3-son .st-hd img{width:68px;height:68px}}'
+/* (7/12 14 h, owner on the mock-up) the snow falls on this screen too; each way in has its own light colour; the steps of the help
+   have room (a round number, its line beside it, never one on the other) */
++ '.m3-son .sh{background:radial-gradient(90vw 36vh at 50% 20%,rgba(255,255,255,.2),transparent 70%),linear-gradient(180deg,#0b2f73 0%,#1f6fd6 50%,#6fb6ff 82%,#cfe8ff 100%);background-color:#1f6fd6;overflow-x:hidden}'
++ '.m3-son .sh::before,.m3-son .sh::after{content:"";position:fixed;z-index:0;left:-60px;right:-60px;top:-240px;height:calc(100vh + 480px);background:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'240\' height=\'240\' viewBox=\'0 0 240 240\'%3E%3Cg fill=\'%23ffffff\'%3E%3Ccircle cx=\'18\' cy=\'22\' r=\'3\' opacity=\'.9\'/%3E%3Ccircle cx=\'96\' cy=\'12\' r=\'2\' opacity=\'.6\'/%3E%3Ccircle cx=\'170\' cy=\'40\' r=\'3.5\' opacity=\'.85\'/%3E%3Ccircle cx=\'222\' cy=\'96\' r=\'2\' opacity=\'.6\'/%3E%3Ccircle cx=\'60\' cy=\'88\' r=\'2.5\' opacity=\'.7\'/%3E%3Ccircle cx=\'128\' cy=\'120\' r=\'3\' opacity=\'.9\'/%3E%3Ccircle cx=\'30\' cy=\'160\' r=\'2\' opacity=\'.6\'/%3E%3Ccircle cx=\'196\' cy=\'176\' r=\'3\' opacity=\'.8\'/%3E%3Ccircle cx=\'92\' cy=\'204\' r=\'2.5\' opacity=\'.7\'/%3E%3Ccircle cx=\'150\' cy=\'224\' r=\'2\' opacity=\'.6\'/%3E%3C/g%3E%3C/svg%3E\") 0 0/240px 240px;pointer-events:none;will-change:transform}'
++ '.m3-son .sh::before{background-size:150px 150px;background-position:70px 40px;opacity:.45;animation:al-snow-far 19s linear infinite}.m3-son .sh::after{animation:al-snow-near 13s linear infinite}.m3-son .sh > *{position:relative;z-index:1}'
++ '.m3-son .op[data-k="fi"]{background:#e6f3ff}.m3-son .op[data-k="fi"] .ic{background:#9fd0ff !important}'
++ '.m3-son .op[data-k="vi"]{background:#f1e8ff}.m3-son .op[data-k="vi"] .ic{background:#cfb2ff !important}'
++ '.m3-son .op[data-k="help"]{background:#fff5cf}.m3-son .op[data-k="help"] .ic{background:#ffd23f !important}'
++ '.m3-son ol{margin:4px 0 0}.m3-son ol li{display:flex;align-items:center;box-sizing:border-box;min-height:58px;padding:11px 0 11px 50px;font:600 15.5px/1.35 var(--body)}'
++ '.m3-son ol li::before{top:50%;margin-top:-17px;width:34px;height:34px;box-sizing:border-box;font:400 18px/1 var(--display)}'
++ '@media (prefers-reduced-motion:reduce){.m3-son .sh,.m3-son .sv{animation:none}.m3-son .pg i{animation:none;width:100%}.m3-son .sh::before,.m3-son .sh::after{animation:none}}'
 + '}';
 function hev(n){ try { if (M.homeEv) M.homeEv(n); } catch(e){} }   // (2/12) the home screen's counters (src/app.js homeEv)
 /* (3/12, owner on an iPhone) « Dans Fichiers » opens the Files app directly: an iPhone shows its menu « Photothèque / Prendre une
@@ -810,47 +1044,49 @@ function sonPick(accept){
     if (/^video\//.test(f.type) || /\.(mp4|mov|m4v)$/i.test(f.name)) sonVideo(f); else { sonClose(); E.loadSong(f); } };
   i.click();
 }
+/* (7/12, Sprint conversion, screen 2: « Add your song ») the same sheet, as a whole screen of the journey: the sky of the app, the
+   bar of the steps (1 of 3), three ways in (« Upload my song », « Use audio from a video », « Can't find your song? » where
+   AirDrop, WhatsApp and Voice Memos are explained) and no example song any more (owner, 7/12: no « Try a demo »). */
+var SON_I = { fi: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  vi: '<rect x="3" y="9" width="18" height="11" rx="2.5"/><path d="M3.5 9l1.200-4.200 16 1.700L20 9M8 5.200l1.500 3.800M13 5.700l1.500 3.300"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.800 2.800 0 1 1 4.200 2.400c-.9.5-1.500 1.100-1.500 2.100M12 17.200h.01"/>' };
+function sonIc(k, bg){ return '<span class="ic" style="background:' + bg + '"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + SON_I[k].replace(/(\d)\.(\d)00/g, '$1.$2') + '</svg></span>'; }
 function sonVideo(f){
-  sonPage('<div class="tp"><span class="ic" style="background:#efe3ff;width:54px;height:54px;font-size:26px">🎬</span><div><h2></h2><p></p></div></div><p class="fn"></p><div class="pg"><i></i></div><p class="wt" style="margin:4px 0 0;font:600 14px var(--body);color:#3d4a63"></p>');
-  $('h2', son).textContent = t('sonViT'); $('.tp p', son).textContent = t('sonViH'); $('.fn', son).textContent = f.name; $('.wt', son).textContent = t('sonViW');
+  sonPage('<div class="cd"><div class="tp">' + sonIc('vi', '#efe3ff') + '<div><h3></h3><p></p></div></div><p class="fn"></p><div class="pg"><i></i></div><p class="wt"></p></div>', sonHome, 'sonT2');
+  $('h3', son).textContent = t('sonViT'); $('.tp p', son).textContent = t('sonViH'); $('.fn', son).textContent = f.name; $('.wt', son).textContent = t('sonViW');
   Promise.resolve(E.loadSong(f)).then(sonClose, sonClose);
 }
-function sonPage(html){ var sh = $('.sh', son); sh.innerHTML = '<div class="gr"></div>' + html; sh.scrollTop = 0; }
+function sonPage(html, back, title, sub){
+  var sh = $('.sh', son);
+  sh.innerHTML = '<div class="st-top"><button type="button" class="st-bk"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><div class="st-bars" aria-hidden="true"><i class="on"></i><i></i><i></i></div><span class="st-sp"></span></div>'
+    + '<div class="st-hd"><div><p class="st-k"></p><h2></h2><p class="st-s"></p></div><img src="/emoji/hello.webp" alt="" width="84" height="84"></div>' + html;
+  $('.st-k', sh).textContent = t('kick3', { n: 1 }); $('h2', sh).textContent = t(title || 'sonT2'); $('.st-s', sh).textContent = sub ? t(sub) : ''; $('.st-s', sh).hidden = !sub;
+  $('.st-bk', sh).setAttribute('aria-label', t('back')); $('.st-bk', sh).onclick = back || sonClose; sh.scrollTop = 0;
+}
 function sonHome(){
-  sonPage('<div class="tp"><img src="/emoji/think.webp" alt=""><div><h2></h2><p></p></div></div>'
-    + '<button type="button" class="op" data-k="fi"><span class="ic" style="background:#d6ecff">📁</span><span><b></b><small></small></span><span class="ch" aria-hidden="true">›</span></button>'
-    + '<button type="button" class="op" data-k="wa"><span class="ic" style="background:#d9f7e4">💬</span><span><b></b><small></small></span><span class="ch" aria-hidden="true">›</span></button>'
-    + '<button type="button" class="op" data-k="vi"><span class="ic" style="background:#efe3ff">🎬</span><span><b></b><small></small></span><span class="ch" aria-hidden="true">›</span></button>'
-    + '<button type="button" class="op" data-k="vo"><span class="ic" style="background:#ffe1e1">🎙️</span><span><b></b><small></small></span><span class="ch" aria-hidden="true">›</span></button>'
-    + '<div class="or"></div><div class="dm"><img src="/emoji/hello.webp" alt=""><div><b></b><small></small></div></div><button type="button" class="go"></button>');
-  $('h2', son).textContent = t('sonT'); $('.tp p', son).textContent = t('sonP');
-  [['fi', 'sonFi', 'sonFiP'], ['wa', 'sonWa', 'sonWaP'], ['vi', 'sonVi', 'sonViP'], ['vo', 'sonVo', 'sonVoP']].forEach(function(x){ var b = $('.op[data-k="' + x[0] + '"]', son); $('b', b).textContent = t(x[1]); $('small', b).textContent = t(x[2]); });
-  $('.or', son).textContent = t('sonOr'); $('.dm b', son).textContent = t('sonDemoT'); $('.dm small', son).textContent = t('sonDemoP'); $('.go', son).textContent = t('sonDemo');
+  function op(k, ic, bg){ return '<button type="button" class="op" data-k="' + k + '">' + sonIc(ic, bg) + '<span><b></b><small></small></span><span class="ch" aria-hidden="true">›</span></button>'; }
+  sonPage(op('fi', 'fi', '#d6ecff') + op('vi', 'vi', '#efe3ff') + op('help', 'help', '#d6ecff'), sonClose, 'sonT2', 'sonP');
+  [['fi', 'sonUp', 'sonFiP'], ['vi', 'sonVid', 'sonVidP'], ['help', 'sonLost', 'sonLostP']].forEach(function(x){ var b = $('.op[data-k="' + x[0] + '"]', son); $('b', b).textContent = t(x[1]); $('small', b).textContent = t(x[2]); });
   $('.op[data-k="fi"]', son).onclick = function(){ hev('home_src_files'); sonPick(SON_AUDIO); };
   $('.op[data-k="vi"]', son).onclick = function(){ hev('home_src_gallery'); sonPick('video/*'); };
-  $('.op[data-k="wa"]', son).onclick = function(){ hev('home_src_msg'); sonHelp('wa'); };
-  $('.op[data-k="vo"]', son).onclick = function(){ hev('home_src_voice'); sonHelp('vo'); };
-  $('.go', son).onclick = function(){ hev('home_src_demo'); sonClose(); E.demo(); };
+  $('.op[data-k="help"]', son).onclick = function(){ hev('home_src_msg'); sonHelp('wa'); };
   var f = $('.op', son); if (f) try { f.focus({ preventScroll: true }); } catch(e){}
 }
-function sonHelp(k, tab){
-  tab = tab || 'wa';
-  var steps = k === 'vo' ? ['sonVo1', 'sonVo2', 'sonVo3'] : tab === 'ad' ? ['sonAd1', 'sonAd2'] : ['sonWa1', 'sonWa2', 'sonWa3'];
-  sonPage('<button type="button" class="bk"></button><div class="tp" style="margin-bottom:4px"><span class="ic" style="background:' + (k === 'vo' ? '#ffe1e1' : '#d9f7e4') + ';width:54px;height:54px;font-size:26px">' + (k === 'vo' ? '🎙️' : '💬') + '</span><div><h2></h2><p></p></div></div>'
-    + (k === 'wa' ? '<div class="tb" role="group"><button type="button" data-t="wa"></button><button type="button" data-t="ad"></button></div>' : '')
-    + '<ol>' + steps.map(function(s){ return '<li>' + esc(t(s)) + '</li>'; }).join('') + '</ol><button type="button" class="go"></button>');
-  $('.bk', son).textContent = '‹ ' + t('sonBack'); $('.bk', son).onclick = sonHome;
-  $('h2', son).textContent = t(k === 'vo' ? 'sonVoT' : 'sonWaT'); $('.tp p', son).textContent = t(k === 'vo' ? 'sonVoH' : 'sonWaH');
-  $$('.tb button', son).forEach(function(b){ b.textContent = t(b.dataset.t === 'wa' ? 'tabWa' : 'tabAd'); b.setAttribute('aria-pressed', String(b.dataset.t === tab)); b.onclick = function(){ sonHelp(k, b.dataset.t); }; });
+function sonHelp(tab){
+  tab = tab === 'ad' || tab === 'vo' ? tab : 'wa';
+  var steps = tab === 'vo' ? ['sonVo1', 'sonVo2', 'sonVo3'] : tab === 'ad' ? ['sonAd1', 'sonAd2'] : ['sonWa1', 'sonWa2', 'sonWa3'];
+  sonPage('<div class="cd"><div class="tb" role="group"><button type="button" data-t="wa"></button><button type="button" data-t="ad"></button><button type="button" data-t="vo"></button></div>'
+    + '<ol>' + steps.map(function(x){ return '<li>' + esc(t(x)) + '</li>'; }).join('') + '</ol></div><button type="button" class="go"></button>', sonHome, 'sonLost', 'sonLostH');
+  $$('.tb button', son).forEach(function(b){ b.textContent = t(b.dataset.t === 'wa' ? 'tabWa' : b.dataset.t === 'ad' ? 'tabAd' : 'tabVo'); b.setAttribute('aria-pressed', String(b.dataset.t === tab));
+    b.onclick = function(){ if (b.dataset.t === 'vo') hev('home_src_voice'); sonHelp(b.dataset.t); }; });
   $('.go', son).textContent = t('sonOpen'); $('.go', son).onclick = function(){ sonClose(); E.pickFile(); };
 }
 function sonOpen(){
   if (!son){ var st = D.createElement('style'); st.textContent = SON_CSS; D.head.appendChild(st);
     son = el('div', 'm3-son'); son.setAttribute('role', 'dialog'); son.setAttribute('aria-modal', 'true');
     son.innerHTML = '<div class="sv"></div><div class="sh"></div>'; D.body.appendChild(son);
-    $('.sv', son).onclick = sonClose;
-    D.addEventListener('keydown', function(e){ if (e.key === 'Escape' && son.classList.contains('on')) sonClose(); }); }
-  sonHome(); son.classList.add('on'); son.setAttribute('aria-label', t('sonT'));
+    D.addEventListener('keydown', function(e){ if (e.key === 'Escape' && son.classList.contains('on')){ var k = $('.st-bk', son); if (k) k.click(); else sonClose(); } }); }
+  sonHome(); son.classList.add('on'); son.setAttribute('aria-label', t('sonT2'));
   return true;
 }
 function sonClose(){ if (son) son.classList.remove('on'); }

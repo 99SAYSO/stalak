@@ -132,7 +132,7 @@ def run_ab(b, PW, base):
     ctx, pg, events, errs = page(b, PW, base, True, 'en', init)
     pg.wait_for_timeout(1500)
     v = pg.evaluate("() => [localStorage.getItem('stalak:homeAB2'), localStorage.getItem('stalak:homeAB')]")
-    check('A/B : un nouveau tirage sous « stalak:homeAB2 » (a ou b), l’ancienne clé laissée de côté', v[0] in ('a', 'b') and v[1] == 'b', v)
+    check('A/B : fini depuis le Sprint conversion (7/12, un seul accueil) : plus de tirage sous « stalak:homeAB2 », l’ancienne clé laissée de côté', v[0] is None and v[1] == 'b', v)
     hv1 = [e for e in events if e.get('name') == 'home_view']
     del events[:]
     pg.reload(wait_until='load'); pg.wait_for_function('() => typeof window.__ev === "function" && window.StalakM', timeout=60000); pg.wait_for_timeout(2500)
