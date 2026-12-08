@@ -127,6 +127,14 @@ Tout est sur téléphone, dans le parcours en 3 étapes.
 - **Paroles** : le calage à l'oreille n'est plus proposé dans le panneau. Le bouton principal est « Place them by tapping » (le son part, un gros TAP). « Write them for me » (Pro, transcription) reste.
 - **Vitesse d'enregistrement** (demande nouvelle) : **pas faite**, proposée comme lot à part (voir la réponse au propriétaire) : elle touche le tournage, le calage des prises, l'aperçu et l'export.
 
+## 8/12, nuit : qualité de l'aperçu du montage (le propriétaire, essai sur son iPhone, journaux de 3 prises)
+
+- **Aperçu plus net** : les copies légères de l'aperçu passent de 360×640 à 720×1280 sur téléphone (540×960 sur ordinateur), à 4 Mb/s, et le dessin de l'aperçu de 540×960 à 720×1280 sur téléphone (`SMALL`, `PREV`). L'export n'a jamais utilisé ces copies : il lit les originaux en 1080×1920 à 10 Mb/s. Filet de sécurité : si la lecture rame (plus de 5 % d'images lentes, ou plus de 25 % d'images de prise en retard), l'aperçu repasse en 540×960 pour le reste de la visite, et le journal l'écrit.
+- **Images perdues** : nouvelle mesure dans le journal à chaque lecture : « images des prises à l'heure N % (x en retard sur y) · aperçu 720×1280 ». Sur un iPhone simulé : 100 %. Sur le vrai iPhone, c'est cette ligne qui dira si l'aperçu saute des images.
+- **Tournage** : 10 Mb/s en 1080p au lieu de 5 (l'iPhone filme en H.264 « baseline », qui a besoin de plus de débit pour rester net), 6 Mb/s en dessous.
+- **« projet dans le téléphone : pas gardé (Error) »** à chaque étape dans son journal : le projet n'était jamais gardé sur son iPhone. Safari peut refuser de garder tel quel un fichier venu de la caméra ou du sélecteur ; il est maintenant gardé en copie de ses octets, et le journal donne la vraie erreur. Non vérifié sur iPhone.
+- Son journal confirme la correction de la prise sombre : « copie légère : lumière différente de l'original sur cet appareil, corrigée à l'affichage » pour 1 prise sur 3, puis 2 sur 3.
+
 ## Fichiers
 
 - `src/sprint.js` (nouveau), `src/app.js` (3 blocs marqués « Sprint conversion » : `exportOne`, `plBuy`, l'objet `StalakSprint` après `mobInit()`), `src/mobile4.js` (récapitulatif et lien du paywall), `build_site.py` (le fichier `/assets/sprint.<hash>.js`), `functions/_lib/metrics.js` (noms des compteurs).

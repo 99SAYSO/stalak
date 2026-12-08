@@ -4071,6 +4071,9 @@ function drawFrame(c, cut, t, overlay, src){
 let lyrMs = 0, pstat = null;
 function frameStat(ms, lms){ const p = pstat || (pstat = { n:0, slow:0, worst:0, worstLyr:0, lyr:0, filt:0 }); p.n++; p.lyr += lms; p.filt += filtMs; if (ms > 80) p.slow++; if (ms > p.worst){ p.worst = ms; p.worstLyr = lms; } }
 function logStat(){ const p = pstat; pstat = null; if (!p || p.n < 10) return;
+  if (p.tk) diag('lecture : images des prises à l’heure ' + Math.round(100 - 100 * (p.stale || 0) / p.tk) + ' % (' + (p.stale || 0) + ' en retard sur ' + p.tk + ') · aperçu ' + view.width + '×' + view.height);
+  // a phone that cannot keep up at this size gets the former size back, for the rest of the visit (the export is not affected)
+  if (PREV > 0.5 && !S.exporting && (p.slow / p.n > 0.05 || (p.tk > 60 && (p.stale || 0) / p.tk > 0.25))){ PREV = 0.5; setRes(PREV); diag('aperçu : trop lourd pour cet appareil, repassé en 540×960'); }
   diag('lecture : ' + p.n + ' images, ' + p.slow + ' lentes (> 80 ms), pire ' + Math.round(p.worst) + ' ms (dont paroles ' + p.worstLyr.toFixed(1) + ' ms), paroles en moyenne ' + (p.lyr / p.n).toFixed(2) + ' ms' + (S.filter !== 'none' ? ', filtre ' + S.filter + ' en moyenne ' + (p.filt / p.n).toFixed(1) + ' ms' : '') + (tapping ? ' · Tap' : '')); }
 function drawEmpty(){ g.setTransform(RES, 0, 0, RES, 0, 0); g.fillStyle = '#111'; g.fillRect(0,0,W,H); }
 /* redraws the picture already on screen (no seeking), used when only the text style changes */
@@ -4602,7 +4605,10 @@ class FrameSource {
    one on this browser is kept after a few pictures: drawing the picture onto it (very cheap with a graphics card, as on Safari;
    20 to 55 ms a picture when the browser draws in software), or reading the raw planes of the picture (under 1 ms) and making
    the small picture here (8-bit I420 / NV12 pictures only: a 10-bit HDR iPhone picture is always drawn by the browser). */
-const SMALL = 640;
+/* (8/12, owner: « le rendu dans Montage doit équivaloir au rendu exporté, la qualité c'est le but de l'app ») the picture of the
+   preview is no longer a small 360×640 one stretched on a sharp phone screen: the light copies and the preview are as fine as the
+   screen shows them (720×1280 on a phone, 540×960 elsewhere). The export always used the originals at full size. */
+const SMALL = (() => { try { return /iPhone|iPad|Android/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 600 ? 1280 : 960; } catch(e){ return 960; } })();
 function smallSize(w, h, rot){ const side = rot % 180 !== 0, uw = side ? h : w, uh = side ? w : h, k = Math.min(1, SMALL / Math.max(uw, uh)); return [Math.max(2, Math.round(uw * k / 2) * 2), Math.max(2, Math.round(uh * k / 2) * 2)]; }
 const PLANE_FMT = { I420: 1, NV12: 1 };
 const convChooser = name => ({ name, draw: [], planes: [], pick: null });
@@ -4714,7 +4720,7 @@ function needProxy(src){
 }
 async function pickProxyEncoder(w, h){
   for (const [codec, mux] of [['avc1.42E01F','avc'], ['avc1.4D401F','avc'], ['vp09.00.10.08','vp9']]){
-    const base = { codec, width: w, height: h, bitrate: 1.5e6, framerate: 30 };
+    const base = { codec, width: w, height: h, bitrate: Math.round(Math.max(1.5e6, Math.min(5e6, w * h * 4.4))), framerate: 30 };   // 4 Mb/s at 720×1280
     // pictures handed over as soon as they are made, by the graphics chip when there is one
     for (const extra of [{ latencyMode: 'realtime', hardwareAcceleration: 'prefer-hardware' }, { latencyMode: 'realtime' }, {}]){
       const cfg = Object.assign({}, base, extra);
@@ -4958,7 +4964,7 @@ function liveWait(tk, lt, cap){
     chk();
   });
 }
-function liveSrc(tk, lt, tol){ const L = tk.live; if (!L || !L.frame || Math.abs(L.t - lt) > (tol || 0.12)) return null; return { img: L.frame, w: L.cv.width, h: L.cv.height, rot: 0 }; }
+function liveSrc(tk, lt, tol){ const L = tk.live; if (S.playing && pstat && L && L.frame){ pstat.tk = (pstat.tk || 0) + 1; if (Math.abs(L.t - lt) > 0.05) pstat.stale = (pstat.stale || 0) + 1; } if (!L || !L.frame || Math.abs(L.t - lt) > (tol || 0.12)) return null; return { img: L.frame, w: L.cv.width, h: L.cv.height, rot: 0 }; }
 /* the takes of the next shots (up to 12 s ahead) start decoding early enough to be ready on their cut */
 function livePreheat(i, tt, CU){
   CU = CU || S.cuts;
@@ -5158,7 +5164,7 @@ function qualTag(tk){
 }
 
 /* ---------- live preview: the song plays through an <audio> element, which is also the clock ---------- */
-const PREV = 0.5; let RES = PREV;
+let PREV = SMALL >= 1280 ? 2/3 : 0.5, RES = PREV;   // the preview canvas: 720×1280 on a phone (see SMALL)
 function setRes(r){ RES = r; view.width = Math.round(W * r); view.height = Math.round(H * r); }
 const player = new Audio(); player.preload = 'auto';
 let songURL = null, clickWav = null, clickBuilding = null, playBase = 0, playFrom = 0, clockPerf = false, perfT0 = 0, raf = 0, cur = -1, endHook = null, actx = null;
@@ -5596,12 +5602,13 @@ function recCancel(quiet){
   try { player.pause(); } catch(e){} player.muted = false;
   recUi('idle'); if (!quiet) diag('tournage : compte à rebours annulé');
 }
-/* the recorder's settings: the camera's size decides the bitrate (about 5 Mb/s in 1080p, 3 Mb/s below); a key picture
+/* the recorder's settings: the camera's size decides the bitrate (10 Mb/s in 1080p, 6 Mb/s below); a key picture
    every second when the browser lets us ask (the preview and the export can then start anywhere in the take quickly) */
 function recOptions(mime){
   const t = recStream.getVideoTracks()[0], st = t && t.getSettings ? t.getSettings() : {};
   const big = Math.max(st.width || 1920, st.height || 1080) >= 1600;
-  const o = { videoBitsPerSecond: big ? 5e6 : 3e6, audioBitsPerSecond: 128000, videoKeyFrameIntervalDuration: 1000 };
+  // (8/12, owner: « la qualité vidéo, c'est le but de l'app ») an iPhone films in H.264 « baseline », which needs more bits to stay sharp: 10 Mb/s in 1080p (5 before), 6 below
+  const o = { videoBitsPerSecond: big ? 10e6 : 6e6, audioBitsPerSecond: 128000, videoKeyFrameIntervalDuration: 1000 };
   if (mime) o.mimeType = mime;
   return o;
 }
@@ -10809,7 +10816,7 @@ function lpReq(store, mode, fn){
   return lpDb().then(d => new Promise((res, rej) => {
     const tx = d.transaction(store, mode), r = fn(tx.objectStore(store)); let out;
     if (r) r.onsuccess = () => { out = r.result; };
-    tx.oncomplete = () => res(out); tx.onerror = tx.onabort = () => rej(tx.error || new Error('idb'));
+    tx.oncomplete = () => res(out); tx.onerror = tx.onabort = ev => rej(tx.error || (ev && ev.target && ev.target.error) || new Error('idb ' + (ev && ev.type || '')));
   }));
 }
 const lpGet = (st, k) => lpReq(st, 'readonly', o => o.get(k));
@@ -10841,7 +10848,11 @@ async function lpSave(now){
   LP.running = true;
   try {
     const have = new Set(await lpKeys('media')), keep = new Set(col.media.map(m => m.id));
-    for (const m of col.media){ if (have.has(m.id)) continue; if (S.exporting) throw new Error('export'); await lpPut('media', m.id, m.file); }
+    // (8/12, the owner's log: « projet dans le téléphone : pas gardé (Error) » at every step on his iPhone) Safari can refuse to keep
+    // a file that comes from the camera or the file picker as it is: it is then kept as a plain copy of its bytes
+    for (const m of col.media){ if (have.has(m.id)) continue; if (S.exporting) throw new Error('export');
+      try { await lpPut('media', m.id, m.file); }
+      catch(e1){ if (/quota/i.test(e1 && (e1.name || e1.message) || '')) throw e1; const b = new Blob([await m.file.arrayBuffer()], { type: m.file.type || '' }); await lpPut('media', m.id, b); if (!LP.copyNote){ LP.copyNote = 1; diag('projet dans le téléphone : fichier gardé en copie (' + ((e1 && (e1.name + ' ' + (e1.message || ''))) || '?').trim() + ')'); } } }
     await lpPut('kv', 'last', { state: col.state, files: col.media.map(m => ({ id: m.id, name: m.file.name || 'video', type: m.file.type || '', lastModified: m.file.lastModified || 0 })),
       at: Date.now(), name: lpName(), takes: S.takes.filter(t => !t.broll).length, step: S.step });
     for (const k of have) if (!keep.has(k)) await lpDel('media', k);
@@ -10849,7 +10860,7 @@ async function lpSave(now){
   } catch(e){
     const full = e && /quota/i.test(e.name || e.message || '');
     if (full) LP.full = true; else LP.waitUntil = Date.now() + 20e3;
-    diag('projet dans le téléphone : pas gardé (' + (e && (e.name || e.message)) + ')' + (full ? ', plus de place' : ''));
+    diag('projet dans le téléphone : pas gardé (' + ((e && ((e.name || '') + ' ' + (e.message || ''))) || '?').trim() + ')' + (full ? ', plus de place' : ''));
   } finally { LP.running = false; }
 }
 // something on screen that is not kept yet (asked before leaving the page)
