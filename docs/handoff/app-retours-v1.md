@@ -1,6 +1,6 @@
 # Compte rendu : retours Clarity et compteurs depuis la v1 (`app/retours-v1`)
 
-Statut : EN COURS (sur la maquette, en attente du « ok » du propriétaire)
+Statut : PRÊT (maquette validée par le propriétaire le 10/12/2026 à 0 h 33 ; à fusionner par le Chef, aucune migration)
 
 Demande : message du Chef du 9/12 (4 points). Branche partie de main `fdf74fb` (v1 en ligne, Sprint conversion fusionnée).
 
