@@ -60,7 +60,8 @@ for _var, _name in (('--mascot', 'mascot'), ('--mascot-head', 'mascot-head'), ('
     _bytes = _b64.b64decode(_m.group(1)); IMG_FILES[_name + '.webp'] = _bytes
     _url = '/img/%s.webp?v=%s' % (_name, _hl.sha1(_bytes).hexdigest()[:8])
     css = css[:_m.start()] + _var + ':url("' + _url + '")' + css[_m.end():]
-    if _name == 'mascot': IMG_PRELOAD = '<link rel="preload" as="image" type="image/webp" href="' + _url + '">\n'
+    # (9/12, Clarity: LCP 4.3 s on phones) the waving mascot is the first picture on a computer only; a phone opens on the lobby
+    if _name == 'mascot': IMG_PRELOAD = '<link rel="preload" as="image" type="image/webp" href="' + _url + '" media="(min-width:900px)">\n'
 assert 'data:image/webp' not in css
 PRICING_CSS = (src / 'pricing.css').read_text(encoding='utf-8')   # plan cards: in the app's Stalak Pro page and in /pricing.css for /tarifs
 markup = (src / 'markup.html').read_text(encoding='utf-8')
@@ -77,7 +78,14 @@ head = re.sub(r'<link rel="icon" type="image/svg\+xml" href="data:[^"]*">',
               '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" type="image/svg+xml" href="/icons/icon.svg">\n<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">', head)
 head = re.sub(r'<link rel="preconnect" href="https://fonts.googleapis.com">\n?', '', head)
 head = re.sub(r'<link rel="stylesheet" href="https://fonts.googleapis.com[^"]*">', '<link rel="stylesheet" href="/fonts/fonts.css">', head)
-head = head.replace('<link rel="stylesheet" href="/fonts/fonts.css">', IMG_PRELOAD + '<link rel="stylesheet" href="/fonts/fonts.css">', 1)
+# (9/12, Clarity: LCP 4.3 s, CLS on phones) the two fonts of the first screen (titles and buttons: Lilita One; text: DM Sans) are
+# asked for at once, not after fonts.css; on a phone, the lobby's mascot too (the picture is in mobile.css, found late)
+_FONTS = (extra / 'fonts' / 'fonts.css').read_text(encoding='utf-8')
+FONT_PRELOAD = ''.join('<link rel="preload" as="font" type="font/woff2" crossorigin href="' + m + '">\n'
+                       for m in re.findall(r"url\('(/fonts/(?:lilitaone|dmsans)\.[0-9a-f]+\.woff2)'\)", _FONTS))
+assert FONT_PRELOAD.count('preload') == 2, 'fonts to preload not found in site_src/fonts/fonts.css'
+IMG_PRELOAD += '<link rel="preload" as="image" type="image/webp" href="/img/mascot-pointe-bas.webp" media="(max-width:899px)">\n'
+head = head.replace('<link rel="stylesheet" href="/fonts/fonts.css">', IMG_PRELOAD + FONT_PRELOAD + '<link rel="stylesheet" href="/fonts/fonts.css">', 1)
 head = head.replace('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js', '/vendor/mp4-muxer.min.js')
 head = head.replace('https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js', '/vendor/mp4box.all.min.js')
 # App & montage (audit 6/11, n° 10): the two video libraries no longer hold up the first paint (« defer »: they run after the
@@ -92,6 +100,16 @@ head = re.sub(r'<script defer src="/vendor/[^"]+"></script>\n?', '', head)
 assert 'googleapis' not in head and 'jsdelivr' not in head, 'an outside resource is left in the head'
 head = re.sub(r'<meta charset="utf-8">\n?|<meta name="viewport"[^>]*>\n?', '', head)
 assert '<title>Stalak</title>' in head
+# App & montage (9/12, Clarity: CLS 0.91 and « Make my video » tapped with no effect on phones) the phone's home is drawn as it
+# ends up from the first picture: before anything is painted, the classes of the lobby are put on the page (the app keeps them,
+# src/app.js lobPre, until the account script has answered). Only on a phone; never under test unless the test asks.
+LOB_PRE = ("<script>(function(){try{var h=document.documentElement,W=window,L=localStorage;"
+           "if(!W.matchMedia||!matchMedia('" + "(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)" + "').matches)return;"
+           "if(navigator.webdriver&&!(W.__stalakSCon&&W.__stalakGuideOn))return;"
+           "var c=['lob','lob-pre','msigned','lob-out','nostats','gd'];"
+           "if(L.getItem('stalak:gd2')!=='off'&&L.getItem('stalak:gd2:home')!=='1')c.push('gd-h1');"
+           "if(!L.getItem('stalak:snips'))c.push('lob-new');h.className+=(h.className?' ':'')+c.join(' ');}catch(e){}})();</script>\n")
+head = LOB_PRE + head
 
 # the texts of each page
 PAGE = {

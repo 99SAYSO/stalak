@@ -381,3 +381,28 @@ html.splash-on #splash{display:block}
     html.lob.gd-h1.lob-out:not(.medit):has(#lobH) .lob-show{--lc:clamp(58px,calc((100svh - 560px) * .5625),38vw)} }
   @media (prefers-reduced-motion:reduce){ html.lob .lob-ba .lob-c .lob-v::before{animation:none;opacity:.8} }
 }
+
+/* App & montage (9/12): « Make my snippet » tapped before the app is ready: pressed, the arrow beats until it opens */
+#mhNew[aria-busy="true"]{transform:translateY(3px)}
+#mhNew[aria-busy="true"] .mh-go svg{animation:mhWait .7s ease-in-out infinite alternate}
+@keyframes mhWait{to{transform:translateX(6px)}}
+
+/* App & montage (9/12, Clarity: the home's examples tapped with no effect) an example opened big: dark veil, the video whole with
+   its sound, its label above, the big yellow button under it; it comes in softly (nothing appears all at once) */
+.lobv{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 56px) 22px calc(env(safe-area-inset-bottom) + 22px);box-sizing:border-box;
+  background:radial-gradient(120% 80% at 50% 30%,rgba(31,111,214,.55),rgba(10,13,20,.92) 70%);animation:lobvIn .22s ease-out both}
+.lobv-x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:46px;height:46px;border:3px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);font:700 20px/1 var(--body);box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.lobv-lab{padding:6px 14px 4px;border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--ink);font:400 16px/1.1 var(--display)}
+.lobv-lab.y{background:#ffd23f}
+.lobv-v{height:min(62svh,calc((100vw - 44px) * 16 / 9));aspect-ratio:9/16;border:4.5px solid var(--ink);border-radius:24px;overflow:hidden;background:var(--ink);box-shadow:0 7px 0 var(--ink);animation:lobvPop .3s cubic-bezier(.2,1.3,.4,1) both}
+.lobv-v video{display:block;width:100%;height:100%;object-fit:contain;background:var(--ink)}
+.lobv-go{display:flex;align-items:center;justify-content:center;gap:10px;width:min(100%,360px);min-height:62px;border:4px solid var(--ink);border-radius:22px;background:#ffd23f;color:var(--ink);font:400 24px/1 var(--display);
+  box-shadow:inset 0 -5px 0 #e2a700,inset 0 5px 0 #ffe98a,0 6px 0 var(--ink);cursor:pointer}
+.lobv-go svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lobv-go:active{transform:translateY(4px);box-shadow:inset 0 -5px 0 #e2a700,inset 0 5px 0 #ffe98a,0 2px 0 var(--ink)}
+html.lob.msigned:not(.medit) #lob .lob-card[role="button"]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.lob.msigned:not(.medit) #lob .lob-card[role="button"]:active .lob-v{transform:scale(.96)}
+@keyframes lobvIn{from{opacity:0}}
+@keyframes lobvPop{from{opacity:0;transform:scale(.82)}}
+@media (prefers-reduced-motion:reduce){ .lobv,.lobv-v{animation:none} }
+html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:scale(.96)}

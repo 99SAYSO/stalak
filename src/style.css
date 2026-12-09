@@ -227,3 +227,6 @@ body.lite .tl .cut{box-shadow:none!important;text-shadow:none!important}
 
 .work.wide canvas#view{width:min(100%,calc(60vh*var(--ar)))}
 .ap-noacct{margin:-4px 0 12px;text-align:center;font-size:14px;font-weight:600;color:#fff}
+
+/* App & montage (9/12): the phone's lobby written in the page (markup.html #lobH, #lobSub, #lob, #lobSay) shows only with html.lob */
+html:not(.lob) :is(#lobH, #lobSub, #lob, #lobSay){display:none}

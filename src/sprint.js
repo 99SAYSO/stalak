@@ -40,7 +40,8 @@ en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most:
   rcGo: 'Continue to payment', rcBack: 'Back to my video',
   syT: 'Syncing your takes to the beat', syB: 'Nothing to do. Your preview opens by itself in a few seconds.', syTk: 'Take {n}', syOk: 'Ready', syCut: 'Making the cuts',
   liT: 'Your {d} ran out of memory', d_iphone: 'iPhone', d_ipad: 'iPad', d_phone: 'phone', d_computer: 'computer',
-  li1: 'Your takes are safe', li2: 'Same cuts, same lip sync', li3: 'Lighter file: 720p instead of 1080p', liGo: 'Export in 720p', liFull: 'Try again in full quality', liWait: 'Getting your takes back…' },
+  li1: 'Your takes are safe', li2: 'Same cuts, same lip sync', li3: 'Lighter file: 720p instead of 1080p', liGo: 'Export in 720p', liFull: 'Try again in full quality', liWait: 'Getting your takes back…',
+  liLT: 'Long video: let’s go easy on your {d}', liL2: '720p: made in one go, even when it’s long', liL3: 'Full quality can stop past 45 seconds', liLFull: 'Export in full quality' },
 fr: { back: 'Retour', expT: 'Exporte ton snippet', free: 'Gratuit', pro: 'Pro', most: 'Le plus choisi', perM: '{m}/mois',
   unl: 'Exports illimités', wm: 'Avec le filigrane Stalak', nowm: 'Sans filigrane', goFree: 'Exporter gratuitement',
   week: 'Commencer ma semaine gratuite', tryN: 'Essayer {n} jours gratuits', getPro: 'Prendre Pro',
@@ -52,7 +53,8 @@ fr: { back: 'Retour', expT: 'Exporte ton snippet', free: 'Gratuit', pro: 'Pro', 
   rcGo: 'Continuer vers le paiement', rcBack: 'Retour à ma vidéo',
   syT: 'On cale tes prises sur le rythme', syB: 'Rien à faire. Ton aperçu s’ouvre tout seul dans quelques secondes.', syTk: 'Prise {n}', syOk: 'Prête', syCut: 'On fait les coupes',
   liT: 'Ton {d} a manqué de mémoire', d_iphone: 'iPhone', d_ipad: 'iPad', d_phone: 'téléphone', d_computer: 'ordinateur',
-  li1: 'Tes prises sont à l’abri', li2: 'Mêmes coupes, même synchro des lèvres', li3: 'Fichier plus léger : 720p au lieu de 1080p', liGo: 'Exporter en 720p', liFull: 'Réessayer en pleine qualité', liWait: 'On récupère tes prises…' }
+  li1: 'Tes prises sont à l’abri', li2: 'Mêmes coupes, même synchro des lèvres', li3: 'Fichier plus léger : 720p au lieu de 1080p', liGo: 'Exporter en 720p', liFull: 'Réessayer en pleine qualité', liWait: 'On récupère tes prises…',
+  liLT: 'Vidéo longue : on ménage ton {d}', liL2: '720p : faite d’une traite, même longue', liL3: 'La pleine qualité peut s’arrêter après 45 secondes', liLFull: 'Exporter en pleine qualité' }
 };
 function t(k, v){ var s = (TX[M.lang()] || TX.en)[k] || TX.en[k] || k; if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
 function loc(){ return M.lang() === 'fr' ? 'fr-FR' : 'en-US'; }
@@ -289,14 +291,15 @@ H.sync = function(){
 var li = null;
 H.light = function(o){
   if (li || H.busy()) return;
-  var s = screen('sc-li', 'scLiT'), box = $('.sc-in', s);
-  function row(k){ return '<li><span class="sc-ic">' + I.ok + '</span><span>' + esc(t(k)) + '</span></li>'; }
+  // (9/12, Chef: iOS crashes on long videos) why 'long': offered BEFORE a long export on an iPhone / iPad, not after a failure
+  var s = screen('sc-li', 'scLiT'), box = $('.sc-in', s), lg = !!(o && o.why === 'long'), dv = { d: t('d_' + H.dev()) };
+  function row(k){ return '<li><span class="sc-ic">' + I.ok + '</span><span>' + esc(t(k, dv)) + '</span></li>'; }
   box.innerHTML = top(3)
-    + '<div class="sc-hd"><h2 class="sc-h" id="scLiT">' + esc(t('liT', { d: t('d_' + H.dev()) })) + '</h2><img class="sc-m" src="/img/mascot-pouce.webp" alt="" width="98" height="98"></div>'
-    + '<section class="sc-card"><ul class="sc-rows">' + row('li1') + row('li2') + row('li3') + '</ul></section>'
+    + '<div class="sc-hd"><h2 class="sc-h" id="scLiT">' + esc(t(lg ? 'liLT' : 'liT', dv)) + '</h2><img class="sc-m" src="/img/mascot-pouce.webp" alt="" width="98" height="98"></div>'
+    + '<section class="sc-card"><ul class="sc-rows">' + (lg ? row('li2') + row('liL2') + row('liL3') : row('li1') + row('li2') + row('li3')) + '</ul></section>'
     + '<button type="button" class="sc-btn sc-y sc-ligo">' + esc(t('liGo')) + '</button>'
-    + '<button type="button" class="sc-btn sc-lifull">' + esc(t('liFull')) + '</button>';
-  var close = show(s); li = s; H.ev('export_light_offer'); if (o && o.why === 'crash') H.crashSeen();
+    + '<button type="button" class="sc-btn sc-lifull">' + esc(t(lg ? 'liLFull' : 'liFull')) + '</button>';
+  var close = show(s); li = s; H.ev(lg ? 'export_long_offer' : 'export_light_offer'); if (o && o.why === 'crash') H.crashSeen();
   function end(){ if (li !== s) return; li = null; close(); }
   function pick(lite){ var a = $('.sc-ligo', box), b = $('.sc-lifull', box); if (a.disabled) return; a.disabled = b.disabled = true; (lite ? a : b).textContent = t('liWait');
     H.lightGo(lite).then(end, end); }

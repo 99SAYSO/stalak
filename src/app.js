@@ -1398,7 +1398,7 @@ const I18N_EN = /*@EN*/{
   "mh.hi": "Hey {name}", "mh.sub": "Ready for your next snippet?", "mh.pill": "Stalak Pro",
   "lob.sub": "Auto lip-sync. Cuts on beat. Ready to post.", "lob.say": "Let’s make your first snippet!",
   "lob.h": "Your song. Your takes. Your music video.", "lob.h1": "Your song. Your takes.", "lob.h2": "Your music video.", "lob.rate": "{n}/5 · Rated by rappers", "lob.free": "Free forever · No signup needed", "sc.use": "Use this part",
-  "lob.go": "Make my snippet", "lob.made": "Made with Stalak", "lob.yours": "Your snippet", "lob.take": "Take {n}", "lob.aria": "Example: two takes and the video Stalak made from them",
+  "lob.go": "Make my snippet", "lob.made": "Made with Stalak", "lob.yours": "Your snippet", "lob.take": "Take {n}", "lob.t1": "Take 1", "lob.t2": "Take 2", "lob.close": "Close", "lob.tap": "{x}: play it big", "lob.aria": "Example: two takes and the video Stalak made from them",
   "hb2.sub": "Ready for today’s video?", "hb2.newP": "Pick a song, film 2 takes, Stalak cuts it on the beat",
   "hb2.res": "Pick up where you left off", "hb2.all": "All", "hb2.go": "Continue", "hb2.here": "On this phone · {when}", "hb2.takes": "{n} takes · {when}", "hb2.take1": "1 take · {when}",
   "hb2.week": "This week", "hb2.vids": "videos made", "hb2.vid1": "video made", "hb2.listen": "Spotify listeners", "hb2.ch": "{v} in 4 weeks",
@@ -2210,7 +2210,7 @@ const I18N_FR = /*@FR*/{
   "mh.hi": "Salut {name}", "mh.pill": "Stalak Pro",
   "lob.sub": "Lèvres synchro. Coupes sur le rythme. Prêt à poster.", "lob.say": "On fait ton premier snippet\u00a0!",
   "lob.h": "Ton son. Tes prises. Ton clip.", "lob.h1": "Ton son. Tes prises.", "lob.h2": "Ton clip.", "lob.rate": "{n}/5 · Noté par des rappeurs", "lob.free": "Gratuit pour toujours · Sans inscription", "sc.use": "Utiliser ce passage",
-  "lob.go": "Créer mon snippet", "lob.made": "Fait avec Stalak", "lob.yours": "Ton snippet", "lob.take": "Prise {n}", "lob.aria": "Exemple : deux prises et la vidéo que Stalak en a faite",
+  "lob.go": "Créer mon snippet", "lob.made": "Fait avec Stalak", "lob.yours": "Ton snippet", "lob.take": "Prise {n}", "lob.t1": "Prise 1", "lob.t2": "Prise 2", "lob.close": "Fermer", "lob.tap": "{x} : la voir en grand", "lob.aria": "Exemple : deux prises et la vidéo que Stalak en a faite",
   "hb2.sub": "Prêt pour la vidéo du jour ?", "hb2.newP": "Choisis un son, filme 2 prises, Stalak coupe sur le rythme",
   "hb2.res": "Reprends où tu t’es arrêté", "hb2.all": "Tout", "hb2.go": "Continuer", "hb2.here": "Sur ce téléphone · {when}", "hb2.takes": "{n} prises · {when}", "hb2.take1": "1 prise · {when}",
   "hb2.week": "Cette semaine", "hb2.vids": "vidéos faites", "hb2.vid1": "vidéo faite", "hb2.listen": "auditeurs Spotify", "hb2.ch": "{v} en 4 semaines",
@@ -9018,6 +9018,12 @@ async function exportOne(again){
   // button, or Pro. Nothing is exported until the person chooses; « free » goes on exactly as before.
   if (!again && !skipAsk && wmOn() && SPRINT.exportAsk){ let c = null; exportGate = true; try { c = await SPRINT.exportAsk(); } catch(e){} finally { exportGate = false; }
     if (c !== 'free' || !S.cuts.length || S.exporting) return; S.askedExp = true; }
+  // (9/12, Chef: 2 iPhone crashes today on long videos, an iPad user « the export doesn't work ») on an iPhone or an iPad, a video
+  // of more than 45 s at full size: « Export in 720p » is offered BEFORE, the full quality kept as the second button (src/sprint.js
+  // light, why 'long'); once a visit. The choice comes back here through lightGo (skipAsk: « Export your snippet » is not shown twice).
+  if (!again && !lite && !skipAsk && IOS_DEV && S.segEnd - S.segStart > 45 && !S.longSaid && SPRINT.light){
+    S.longSaid = true; S.noTiles = keep.noTiles; S.noGl = keep.noGl; diag('export : vidéo longue sur ' + (SPRINT.dev ? SPRINT.dev() : 'iOS') + ', 720p proposé avant');
+    try { SPRINT.light({ why: 'long' }); return; } catch(e){} }
   if (!again){ exportGate = true; try { await badgeRoll(); } finally { exportGate = false; } if (!S.cuts.length || S.exporting) return; }
   S.packN = 1; S.wm = wmOn(); S.wmB = wmMark();
   if (lite){ [W, H] = FORMATS[S.fmt].map(v => Math.round(v * 2 / 3 / 2) * 2); diag('export : en 720p (' + W + '×' + H + ')'); }
@@ -9688,7 +9694,12 @@ const phoneNow = () => { try { return matchMedia(PHONE_MQ).matches; } catch(e){ 
 /* (7/12, Sprint conversion, screen 1) one home screen for everyone on a phone, signed in or not: the lobby (a snippet and two takes
    playing, the big yellow button), with its headline and, signed out, « Free forever · No signup needed ». On once src/sprint.js
    is there (stalak.app), like the other screens of the sprint. */
-const lobAll = () => { try { return !!(window.StalakSprint && window.StalakSprint.home) && matchMedia(PHONE_MQ).matches && !!window.StalakAccount; } catch(e){ return false; } };
+/* (9/12, Clarity: CLS 0.91, « Make my video » tapped with no effect) the page is drawn with the lobby from the first picture (head
+   script of build_site.py: html.lob-pre and the lobby's classes; markup.html: its texts and the example): until the account
+   script and the sprint's script (loaded after this one) are there, the lobby is kept as it is instead of falling back on the
+   old screen and coming back */
+const lobPre = () => { try { return document.documentElement.classList.contains('lob-pre') && !(window.StalakSprint && window.StalakSprint.home); } catch(e){ return false; } };
+const lobAll = () => { try { return matchMedia(PHONE_MQ).matches && ((!!(window.StalakSprint && window.StalakSprint.home) && !!window.StalakAccount) || lobPre()); } catch(e){ return false; } };
 const sprintSync = () => !!(window.StalakSprint && window.StalakSprint.sync && guideOn());
 function canGo(n){ if (n <= 1) return true; if (!S.song) return false; if (n === 2) return true; return readyTakes().length >= MIN_TAKES; }
 function updateNav(){
@@ -11301,7 +11312,7 @@ function homeAbUi(){
       setT(bb.querySelector('span > span'), up ? 'gd.homeS' : 'gd.home'); return bb; };
     if (sg) sg.parentNode.insertBefore(bub('gdBub'), sg);
     const mn = $('#mhNew'); if (mn) mn.after(bub('gdBubS', true));
-    const go = $('#mhNew .mh-go span'); if (go) setT(go, 'hero.make'); }
+    const go = $('#mhNew .mh-go span'); if (go && !root.classList.contains('lob')) setT(go, 'hero.make'); }
   if (!b || hbBuilt) return; const v = $('#heroPitch .hero-v'), song = $('#heroSong'); if (!v || !song) return; hbBuilt = true;
   const w = document.createElement('div'); w.className = 'hb-hero'; v.parentNode.insertBefore(w, v);
   const sc = v.nextElementSibling && v.nextElementSibling.tagName === 'SCRIPT' ? v.nextElementSibling : null; w.append(v); if (sc) sc.remove();
@@ -13110,6 +13121,8 @@ function mobUi(){
   const was = mobState; mobState = state;
   if (was !== state || !homeAbLive.did){ homeAbLive.did = true; homeAbLive(state === 'home' && !u); }   // (2/12) the A/B test of the signed-out home screen
   root.classList.toggle('medit', !home); root.classList.toggle('mpage', home && keep); root.classList.toggle('mfull', home && !!page && !keep);
+  // (9/12) the sprint's script is there: the lobby's first classes give way to the real ones
+  if (window.StalakSprint && window.StalakSprint.home) root.classList.remove('lob-pre');
   root.classList.toggle('mnoacct', !ACCT); root.classList.toggle('msigned', !!u || lobAll()); root.classList.toggle('lob-out', !u && lobAll()); root.classList.toggle('nostats', lobAll());
   // the bar: which tab is the current one
   const cur = keep ? page : 'home';
@@ -13235,12 +13248,14 @@ async function lobMine(){
   LOB.mine = out; return out;
 }
 function lobUi(){
-  const root = document.documentElement, on = MOB.matches && !!ACCT && (!!ACCT.state.user || lobAll());
+  const root = document.documentElement, on = MOB.matches && ((!!ACCT && (!!ACCT.state.user || lobAll())) || lobPre());
   root.classList.toggle('lob', on);
   let box = $('#lob'); const mn = $('#mhNew'); if (!mn) return;
   if (!on){ if (box) lobFree(); return; }
   if (!box){ box = document.createElement('div'); box.id = 'lob'; box.className = 'lob-show'; box.setAttribute('role', 'img'); mn.before(box); }
-  const go = mn.querySelector('.mh-go span'); if (go && go.dataset.i18n !== 'lob.go') setT(go, 'lob.go');
+  const go = mn.querySelector('.mh-go span'); if (go && (go.dataset.i18n !== 'lob.go' || go.textContent !== _t('lob.go'))) setT(go, 'lob.go');
+  // (9/12) the lobby's title, line and bubble written in the page belong to the lobby for everyone (lobAll): not to the older one
+  if (!lobAll()) ['#lobH', '#lobSub', '#lobSay'].forEach(q => { const e = $(q); if (e) e.remove(); });
   if (lobAll()){
     let h = $('#lobH'); if (!h){ h = document.createElement('h2'); h.id = 'lobH'; h.className = 'lob-h'; h.innerHTML = '<span></span> <b></b>'; setT(h.firstChild, 'lob.h1'); setT(h.lastChild, 'lob.h2'); box.before(h); }
     // (7/12 evening, owner) what is missing: that the edit is automatic; and the mascot, who invites to create: its ice-blue bubble only until the first snippet
@@ -13254,12 +13269,12 @@ function lobUi(){
     let f = $('#lobFree'); if (!f){ f = document.createElement('p'); f.id = 'lobFree'; f.className = 'lob-free'; setT(f, 'lob.free'); ($('#lobRate') || mn).after(f); }
   }
   // only while the home screen is on screen
-  if (!mobHome() || root.classList.contains('medit')){ if (box.innerHTML) lobFree(); return; }
+  if (!mobHome() || root.classList.contains('medit')){ if (box.innerHTML && box.dataset.pre !== '1') lobFree(); return; }
   if (LOB.busy) return; LOB.busy = true;
   lobMine().then(m => {
     const own = snipMade() && (!!m.snip || m.takes.length > 0), key = LANG + '|' + (lobAll() ? 'ba|' : '') + (own ? 'own' + (m.snip ? m.snip.size : 0) + '/' + m.takes.map(t => t.size).join(',') : 'demo');
     if (key === LOB.key && box.innerHTML) return;
-    lobFree(); LOB.key = key;
+    if (!(box.dataset.pre === '1' && !own && lobAll())) lobFree(); LOB.key = key;
     const url = b => { const u = URL.createObjectURL(b); LOB.urls.push(u); return u; };
     // the middle, then the sides: the person's own, else the example
     const mid = own ? (m.snip || m.takes[0]) : '/demo/edit.mp4', side = own ? (m.snip ? m.takes : m.takes.slice(1)) : ['/demo/example/take2.mp4', '/demo/example/take3.mp4'];
@@ -13273,14 +13288,54 @@ function lobUi(){
     // (7/12 14 h, owner on the mock-up) the sprint's home: the takes on the left, an arrow, the result on the right with a glow
     const midC = card(mid, 'lob-c', _t(own && m.snip ? 'lob.yours' : own ? 'lob.take' : 'lob.made', { n: 1 }), true, tt), s0 = side[0] ? card(side[0], 'lob-s lob-l', _t('lob.take', { n: 1 })) : '', s1 = side[1] ? card(side[1], 'lob-s lob-r', _t('lob.take', { n: 2 })) : '';
     box.classList.toggle('lob-ba', lobAll());
-    box.innerHTML = lobAll() ? s0 + s1 + (s0 || s1 ? '<span class="lob-arw" aria-hidden="true"><svg viewBox="0 0 40 32" focusable="false"><path d="M4 12h17V4l15 12-15 12v-8H4z"/></svg></span>' : '') + midC : s0 + midC + s1;
+    // (9/12) the example already written in the page (markup.html): kept as it is (no black flash), the counters put on it
+    const pre = box.dataset.pre === '1' && !own && lobAll() && !!box.querySelector('.lob-c .lob-v'); delete box.dataset.pre;
+    if (pre){ const cv = box.querySelector('.lob-c .lob-v'); if (tt && !cv.querySelector('.lob-tt')) cv.insertAdjacentHTML('beforeend', tt);
+      if (!calm) box.querySelectorAll('video').forEach(v => { v.preload = 'auto'; v.autoplay = true; }); }
+    else box.innerHTML = lobAll() ? s0 + s1 + (s0 || s1 ? '<span class="lob-arw" aria-hidden="true"><svg viewBox="0 0 40 32" focusable="false"><path d="M4 12h17V4l15 12-15 12v-8H4z"/></svg></span>' : '') + midC : s0 + midC + s1;
     // the counters of the example climb, a little at a time (still with « reduce motion »: the figures only)
     { const tb = box.querySelector('.lob-tt'); if (tb){ const n = { l: 12400, c: 318, s: 1070, v: 248000 }, kf = x => x >= 1e6 ? (x / 1e6).toFixed(1) + 'M' : x >= 1e4 ? (x / 1e3).toFixed(1) + 'K' : x >= 1e3 ? (x / 1e3).toFixed(2).replace(/0$/, '') + 'K' : String(x);
         const put = () => { tb.querySelectorAll('i').forEach(i => { i.lastChild.textContent = kf(n[i.dataset.k]); }); const vw = box.querySelector('.lob-vw b'); if (vw) vw.textContent = kf(n.v); };
         put(); clearInterval(LOB.tt); LOB.tt = setInterval(() => { if (!tb.isConnected){ clearInterval(LOB.tt); LOB.tt = 0; return; } if (document.hidden) return;
           n.v += 300 + Math.floor(Math.random() * 900); n.l += 10 + Math.floor(Math.random() * 60); if (Math.random() < 0.5) n.c += 1; if (Math.random() < 0.6) n.s += 1 + Math.floor(Math.random() * 3); put(); }, 1100); } }
     box.querySelectorAll('video').forEach(v => { v.muted = true; if (v.autoplay){ const p = v.play(); if (p && p.catch) p.catch(() => {}); } });
+    lobTapUi(box);
   }).catch(() => {}).finally(() => { LOB.busy = false; });
+}
+/* (9/12, Clarity: « Your snippet », « Take 1 », « Take 2 » tapped again and again with no effect) a card of the phone's home opens
+   big: the video from its start, with its sound, its label above, and the big button under it (it closes and starts the edit) */
+function lobTapUi(box){
+  box.querySelectorAll('.lob-card').forEach(c => { const l = c.querySelector('.lob-lab'); c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', _t('lob.tap', { x: l ? l.textContent : '' })); });
+  if (box.dataset.tap) return; box.dataset.tap = '1';
+  const open = e => { const c = e.target.closest && e.target.closest('.lob-card'); if (!c || !box.contains(c)) return;
+    if (e.type === 'keydown'){ if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); }
+    lobView(c); };
+  box.addEventListener('click', open); box.addEventListener('keydown', open);
+  // (9/12) a card tapped before the app was ready (markup.html): opened now
+  window.__stalakLob = 1; const q = window.__lobQ; window.__lobQ = null; box.querySelectorAll('.lob-card[aria-busy]').forEach(c => c.removeAttribute('aria-busy'));
+  if (q != null && q >= 0 && mobHome()){ const c = box.querySelectorAll('.lob-card')[q]; if (c) lobView(c); }
+}
+function lobView(card){
+  const sv = card.querySelector('video'), src = sv && (sv.currentSrc || sv.getAttribute('src') || '').replace(/#t=[\d.]+$/, ''); if (!src) return;
+  const lab = card.querySelector('.lob-lab'), y = lab && lab.classList.contains('y');
+  let w = $('#lobView'); if (w) w.remove();
+  w = document.createElement('div'); w.id = 'lobView'; w.className = 'lobv'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+  w.innerHTML = '<button class="lobv-x" type="button">✕</button><span class="lobv-lab' + (y ? ' y' : '') + '"></span><div class="lobv-v"><video playsinline webkit-playsinline loop disablepictureinpicture></video></div>'
+    + '<button class="lobv-go" type="button"><span></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>';
+  w.querySelector('.lobv-x').setAttribute('aria-label', _t('lob.close')); w.querySelector('.lobv-lab').textContent = lab ? lab.textContent : '';
+  w.setAttribute('aria-label', lab ? lab.textContent : ''); w.querySelector('.lobv-go span').textContent = _t('lob.go');
+  const v = w.querySelector('video'); v.src = src; if (sv && sv.poster) v.poster = sv.poster;
+  const close = () => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){} w.remove(); document.removeEventListener('keydown', esc); try { card.focus({ preventScroll: true }); } catch(e){} };
+  const esc = e => { if (e.key === 'Escape') close(); };
+  w.querySelector('.lobv-x').onclick = close;
+  w.addEventListener('click', e => { if (e.target === w) close(); });
+  v.onclick = () => { if (v.paused){ const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); };
+  w.querySelector('.lobv-go').onclick = () => { close(); songPick(); };
+  document.addEventListener('keydown', esc); document.body.appendChild(w);
+  // with its sound: the tap that opened it lets it play; if the browser refuses, muted, then the sound on the next tap
+  const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); });
+  w.querySelector('.lobv-x').focus({ preventScroll: true });
+  homeEv('lob_view');
 }
 function hb2Ui(){
   lobUi();
@@ -13357,6 +13412,10 @@ function mobInit(){
   window.__stalakTabs = 1;
   if (window.__tabQ){ const k = window.__tabQ; window.__tabQ = null; $$('#tabBar [aria-busy]').forEach(b => b.removeAttribute('aria-busy')); setTimeout(() => mobTab(k), 0); }
   $('#mhNew').onclick = songPick;
+  // (9/12) a tap given before the app was ready (markup.html): done now, as soon as the phone's « Where's your sound? » can open
+  window.__stalakHome = 1;
+  if (window.__homeQ){ window.__homeQ = 0; const t0 = Date.now(), mn = $('#mhNew');
+    const go = () => { if (window.StalakM3 && window.StalakM3.son && mobHome()){ mn.removeAttribute('aria-busy'); homeEv('home_early_tap'); songPick(); } else if (Date.now() - t0 < 15000) setTimeout(go, 200); else mn.removeAttribute('aria-busy'); }; go(); }
   $('#mhEx').onclick = () => { homeEv('home_demo'); $('#demoBtn').click(); };
   $('#mhPill').onclick = () => { if (S.exporting || askDone || !ACCT) return; if (acctPaid()) apGo('account'); else apGo('pro', { from: 'menu' }); };
   // what changes the state: a step, the song, the end screen, a page of the account, the person signed in

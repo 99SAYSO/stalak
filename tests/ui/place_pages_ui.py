@@ -32,7 +32,8 @@ for nm in names:
     for n, s in pages.items():
         check('2. %s pointe vers /img/%s.webp?v=…' % (n, nm), re.search(r'url\("/img/%s\.webp\?v=[0-9a-f]{8}"\)' % re.escape(nm), s) is not None)
 for n, s in pages.items():
-    check('2. %s précharge la mascotte' % n, re.search(r'<link rel="preload" as="image" type="image/webp" href="/img/mascot\.webp\?v=[0-9a-f]{8}">', s) is not None)
+    # (9/12) on a computer only: a phone opens on the lobby (its own mascot, mascot-pointe-bas, preloaded for phones)
+    check('2. %s précharge la mascotte (ordinateur) et celle du lobby (téléphone)' % n, re.search(r'<link rel="preload" as="image" type="image/webp" href="/img/mascot\.webp\?v=[0-9a-f]{8}" media="\(min-width:900px\)">', s) is not None and '/img/mascot-pointe-bas.webp" media="(max-width:899px)"' in s)
 hd = open(os.path.join(PUBLIC, '_headers'), encoding='utf-8').read()
 check('3. /img/* gardé un an', re.search(r'^/img/\*\n\s+Cache-Control: public, max-age=31536000, immutable', hd, re.M) is not None)
 sc = open(os.path.join(PUBLIC, 'site.css'), encoding='utf-8').read()
