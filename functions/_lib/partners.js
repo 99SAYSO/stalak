@@ -132,14 +132,14 @@ export async function partnerStats(env, now = Date.now()) {
   const out = partners.map((p) => {
     const mine = [...who].filter(([, r]) => r === p.ref).map(([uid]) => uid), set = new Set(mine);
     const row = { ref: p.ref, name: p.name, code: p.code || null, link: '/?ref=' + p.ref, ready: !!(p.code && p.discount_id), discountId: p.discount_id || null,
-      rate: p.rate_pct ? { fixed: p.rate_pct } : { steps: [30, 35, 40] }, months: p.months, active: !!p.active,
+      rate: p.rate_pct != null ? { fixed: p.rate_pct } : { steps: [30, 35, 40] }, months: p.months, active: !!p.active,
       clicks: ev['fs:visit:ref:' + p.ref] || 0, videos: ev['fs:export_ok:ref:' + p.ref] || 0,
       accounts: mine.length,   // the accounts it brought (by its code, else its link)
       codeUsers: users.filter((u) => u.partner_ref === p.ref).length,
       trials: subs.filter((s) => set.has(s.user_id) && s.trial_started_at).length,
       subscribers: mine.filter((uid) => firstPaid.has(uid) && endOf(uid) > now).length,
-      cashed: {}, net: {}, commission: {}, commissionMonth: {}, pending: 0, rateNow: p.rate_pct || stepRate(0) };
-    row.rateNow = p.rate_pct || stepRate(row.subscribers);
+      cashed: {}, net: {}, commission: {}, commissionMonth: {}, pending: 0, rateNow: p.rate_pct != null ? p.rate_pct : stepRate(0) };
+    row.rateNow = p.rate_pct != null ? p.rate_pct : stepRate(row.subscribers);
     for (const pay of pays) {
       if (!set.has(pay.user_id) || pay.total <= 0) continue;
       const add = (o, v) => { o[pay.currency] = Math.round(((o[pay.currency] || 0) + v) * 100) / 100; };
@@ -148,7 +148,7 @@ export async function partnerStats(env, now = Date.now()) {
       const net = pay.earnings * Math.max(0, 1 - (refunded.get(pay.id) || 0) / pay.total) / 100;
       add(row.net, net);
       if (pay.billed_at > firstPaid.get(pay.user_id) + (p.months || 12) * MONTH) continue;   // after the 12 months
-      const rate = p.rate_pct || stepRate(activeAt(p.ref, pay.billed_at));
+      const rate = p.rate_pct != null ? p.rate_pct : stepRate(activeAt(p.ref, pay.billed_at));
       add(row.commission, net * rate / 100);
       if (pay.billed_at >= monthStart) add(row.commissionMonth, net * rate / 100);
     }
@@ -169,7 +169,7 @@ export async function savePartner(env, b, now = Date.now()) {
   const discount = b.discount_id ? String(b.discount_id).trim() : null;
   if (discount && !DISCOUNT.test(discount)) throw new HttpError(400, 'invalid_discount', 'discount_id: dsc_…');
   const rate = b.rate_pct == null || b.rate_pct === '' ? null : Number(b.rate_pct);
-  if (rate != null && !(Number.isInteger(rate) && rate >= 1 && rate <= 90)) throw new HttpError(400, 'invalid_rate', 'rate_pct: 1-90, or empty for the Discord steps.');
+  if (rate != null && !(Number.isInteger(rate) && rate >= 0 && rate <= 90)) throw new HttpError(400, 'invalid_rate', 'rate_pct: 0-90 (0 = no commission), or empty for the Discord steps.');
   const active = b.active === false ? 0 : 1;
   if (code) {
     const other = await env.DB.prepare('SELECT ref FROM partners WHERE code = ?1 AND ref != ?2').bind(code, ref).first();
