@@ -426,7 +426,10 @@ function pwUi(){
   { var z = '0.00'; try { z = new Intl.NumberFormat(M.lang() === 'fr' ? 'fr-FR' : 'en-US', { style: 'currency', currency: P.amountsOf(cur.plan).cur || 'USD', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2 }).format(0); } catch(e){}
     var yr = cur.int === 'year';
     $('.m4-rc', pw).innerHTML = code ? '' : cur.n > 0 ? '<div><span>' + esc(t('rcToday')) + '</span><b>' + esc(z) + '</b></div><div><span>' + esc(t(yr ? 'rcThenY' : 'rcThenM', { d: cur.date })) + '</span><b>' + esc(cur.amt) + '</b></div>'
-      : '<div><span>' + esc(t(yr ? 'rcNowY' : 'rcNowM')) + '</span><b>' + esc(cur.amt) + '</b></div>'; }
+      : '';
+    // (10/12, owner: « ça donne une info inutile ») without a free trial, no recap under the button (« Today, then every month · $7.99 »
+    // repeated the line above it): the box is shown only for a trial (today 0, then the day and the amount)
+    $('.m4-rc', pw).hidden = !$('.m4-rc', pw).innerHTML; }
   // just above the one button: the legal line of the chosen offer (the exact amount and the day it is charged); without a trial
   // (an account that already had one, or an offer without it): what is paid, and the button names the plan
   $('.m4-go', pw).textContent = code ? t('getPro') : cur.go;

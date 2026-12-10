@@ -83,7 +83,7 @@ def T(pg, sel):
 def state(pg):
     return pg.evaluate("""() => { const q = s => document.querySelector('.m4-pw ' + s), tx = e => e ? e.textContent.replace(/[\\u00a0\\u202f]/g, ' ').replace(/\\s+/g, ' ').trim() : null;
       return { y: q('.m4-sw [data-int="year"]').getAttribute('aria-checked'), m: q('.m4-sw [data-int="month"]').getAttribute('aria-checked'),
-        cr: tx(q('.m4-opt[data-plan="creator"] strong')), pro: tx(q('.m4-opt[data-plan="pro"] strong')), terms: tx(q('.m4-terms')), rc: tx(q('.m4-rc')), go: tx(q('.m4-go')) }; }""")
+        cr: tx(q('.m4-opt[data-plan="creator"] strong')), pro: tx(q('.m4-opt[data-plan="pro"] strong')), terms: tx(q('.m4-terms')), rc: q('.m4-rc').hidden || !q('.m4-rc').offsetParent ? 'hidden' : tx(q('.m4-rc')), go: tx(q('.m4-go')) }; }""")
 def ns(x): return (x or '').replace(' ', '')
 W = {'en': {'y': 'Yearly', 'm': 'Monthly', 'off': '-48%', 'crY': '$8.33/mo', 'proY': '$4.17/mo', 'y12': '12 mo • $49.99', 'crM': '$14.99/mo', 'proM': '$7.99/mo', 'bill': 'billed monthly',
            'paidY': '$49.99 a year. Cancel anytime online.', 'paidM': '$7.99 a month. Cancel anytime online.', 'rcY': 'Today, then every year $49.99', 'rcM': 'Today, then every month $7.99', 'crPaidM': '$14.99 a month.'},
@@ -106,14 +106,14 @@ def run():
                 check(tag + ' : centré, entre les points des avis et la carte Creator Plus, sans rien toucher', abs(geo['cx'] - geo['vw'] / 2) <= 2 and geo['top'] >= geo['dots'] + 2 and geo['bottom'] <= geo['card'] - 2 and geo['w'] <= geo['vw'] - 32, geo)
                 st = state(pg); shot(pg, 'pw-annuel-%s-%s' % (dev.replace(' ', ''), lang))
                 check(tag + ' : s’ouvre sur « %s » (%s), « %s » à côté' % (w['y'], w['off'], w['m']), st['y'] == 'true' and st['m'] == 'false' and T(pg, '.m4-sw [data-int="year"]') == w['y'] + ' ' + w['off'] and T(pg, '.m4-sw [data-int="month"]') == w['m'], (st, T(pg, '.m4-sw')))
-                check(tag + ' : en Annuel, tout comme avant (prix au mois de l’année, ligne, récap)', ns(st['cr']).startswith(ns(w['crY'])) and ns(st['pro']) == ns(w['proY'] + w['y12']) and st['terms'] == w['paidY'] and ns(st['rc']) == ns(w['rcY']), st)
+                check(tag + ' : en Annuel, tout comme avant (prix au mois de l’année, ligne), pas de récap sous le bouton (10/12, propriétaire)', ns(st['cr']).startswith(ns(w['crY'])) and ns(st['pro']) == ns(w['proY'] + w['y12']) and st['terms'] == w['paidY'] and st['rc'] == 'hidden', st)
                 pg.click('.m4-pw .m4-sw [data-int="month"]'); pg.wait_for_timeout(500); st = state(pg); shot(pg, 'pw-mensuel-%s-%s' % (dev.replace(' ', ''), lang))
                 check(tag + ' : en Mensuel, les deux cartes au mois et « %s »' % w['bill'], st['m'] == 'true' and st['y'] == 'false' and ns(st['cr']) == ns(w['crM'] + w['bill']) and ns(st['pro']) == ns(w['proM'] + w['bill']), st)
-                check(tag + ' : en Mensuel, la ligne et le récap au mois', st['terms'] == w['paidM'] and ns(st['rc']) == ns(w['rcM']), st)
+                check(tag + ' : en Mensuel, la ligne au mois, pas de récap sous le bouton', st['terms'] == w['paidM'] and st['rc'] == 'hidden', st)
                 pg.click('.m4-pw .m4-go', force=True); pg.wait_for_timeout(600)
                 check(tag + ' : « Get Pro » achète Pro au mois', (ev(pg, 'window.__co') or [None, None])[:2] == ['pro', 'month'], ev(pg, 'window.__co'))
                 ev(pg, 'window.__co = null'); pg.click('.m4-pw .m4-opt[data-plan="creator"]'); pg.wait_for_timeout(400); st = state(pg)
-                check(tag + ' : Creator Plus en Mensuel : ligne et récap au mois', st['m'] == 'true' and w['crPaidM'] in st['terms'] and ('14,99' in st['rc'] or '14.99' in st['rc']), st)
+                check(tag + ' : Creator Plus en Mensuel : ligne au mois, pas de récap', st['m'] == 'true' and w['crPaidM'] in st['terms'] and st['rc'] == 'hidden', st)
                 pg.click('.m4-pw .m4-go', force=True); pg.wait_for_timeout(600)
                 check(tag + ' : Creator Plus acheté au mois', (ev(pg, 'window.__co') or [None, None])[:2] == ['creator', 'month'], ev(pg, 'window.__co'))
                 # the keyboard: arrows move the choice; back on Yearly, everything as before

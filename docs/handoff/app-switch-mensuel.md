@@ -21,11 +21,14 @@ Rien ne part sur stalak.app avant le « ok » du propriétaire sur la maquette.
 - En Mensuel :
   - cartes à 14,99 $/mo et 7,99 $/mo, avec « billed monthly » / « facturé au mois » à la place de « 12 mo • … » ;
   - ligne « $7.99 a month. Cancel anytime online. » ;
-  - récap « Today, then every month · $7.99 » ;
   - « Get Pro » / « Get Creator Plus » achètent au mois.
 - Retour sur Annuel : tout redevient exactement comme avant.
 - Avec un code partenaire (valable au mois seulement), le code garde son fonctionnement et sa ligne ; la pilule est cachée tant que le code est utilisé.
 - L'écran 8 et la page « All plans » ne bougent pas.
+
+## Retouche du propriétaire (10/12, 2 h 28)
+
+« Ce que j'ai entouré en rouge faut le retirer […] ça donne une info inutile » : le récap sous le bouton (« Today, then every year / month · prix ») est retiré quand il n'y a pas d'essai, en Annuel comme en Mensuel. Il répétait la ligne juste au-dessus. Rien d'autre n'est modifié. S'il y avait de nouveau un essai, le récap « Aujourd'hui 0 $, puis… » reviendrait, comme validé le 7/12.
 
 ## Compteurs
 
