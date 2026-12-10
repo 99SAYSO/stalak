@@ -1,6 +1,6 @@
 # Compte rendu : fin de l'essai gratuit, partie App (`app/fin-essai`)
 
-Statut : EN COURS (sur la maquette, en attente du « ok » du propriétaire ; à fusionner avec ou après la branche de Comptes)
+Statut : PRÊT (maquette validée par le propriétaire le 10/12/2026 à 1 h 40 ; à fusionner par le Chef avec ou après la branche de Comptes, aucune migration)
 
 Demande : `docs/handoff/chef-fin-essai.md` (branche `chef/fin-essai`), partie App. Branche partie de `chef/fin-essai` (`99ce069`).
 
