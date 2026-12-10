@@ -378,7 +378,7 @@
       if (!priceId) throw Object.assign(new Error('Payments are not configured yet.'), { code: 'not_configured' });
       return loadPaddle(cfg).then(function (P) {
         checkoutOpen = true;
-        event('checkout_open');
+        event('checkout_open', { cat: interval === 'month' ? 'month' : 'year' });   // 10/12: the billing bought (monthly / yearly switch of the paywall)
         // 23/11: the measuring consent goes with the purchase (and the TikTok click id after « Accepter »): the server sends the
         // TikTok conversion only then (functions/_lib/conversions.js)
         var cd = { user_id: st.user.id };

@@ -43,7 +43,9 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   // opened big (tapped). Nothing about the person.
   'home_early_tap', 'lob_view',
   // 9/12 (App): « Export in 720p » offered before a long export (over 45 s) on an iPhone or an iPad
-  'export_long_offer'];
+  'export_long_offer',
+  // 10/12 (App, owner's option C): the phone paywall's Monthly / Yearly switch, the side chosen
+  'pw_int_month', 'pw_int_year'];
 export const TAKE_STEPS = ['take_cam_open', 'take_cam_denied', 'take_cam_none', 'take_import'];
 // the A/B test of the phone's home screen (App draws a version per device and sends it as body.ab with home_* and step_*):
 // one counter per step and version, once per visit: ab:<step>:<a|b>. Nothing else is kept.
@@ -268,6 +270,8 @@ export async function event(request, env, excluded = null, who = null) {
     if (name === 'step_preview' && STEP_TOOK.includes(body.cat)) await bump(env, 'ev_step_preview_' + body.cat);
   }
   if (name === 'clip_ask') await bump(env, 'ev_clip_ask_' + (['pro', 'reel', 'none'].includes(body.cat) ? body.cat : 'none'));
+  // 10/12 (App, the paywall's Monthly / Yearly switch): the billing of each payment window opened (ev_checkout_open_month / _year)
+  if (name === 'checkout_open' && (body.cat === 'month' || body.cat === 'year')) await bump(env, 'ev_checkout_open_' + body.cat);
   if (name === 'plans_open' && typeof body.why === 'string') await bump(env, 'ev_plans_why_' + (EVENT_REASONS.includes(body.why) ? body.why : 'other'));
   // 7/11: the step of the funnel for its source (anonymous total), and where the payment window was closed without buying
   const src = srcOf(body.src);

@@ -23,6 +23,7 @@ fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', t1: 'Choisis ton s
   t2: 'Filme tes prises', p2: 'Le même passage, sous plusieurs angles.', take: 'Prise {n}', t3: 'Stalak coupe', t3b: 'sur le rythme', p3: 'Tout seul, lèvres synchro, prêt pour TikTok et Reels.',
   t4: 'Exporte et poste', p4: 'Ta vidéo est prête pour TikTok et Reels.', again: 'Revoir le tutoriel', againG: 'Revoir le guide', tuto: 'Tutoriel',
   hT: 'Le glaçon d’aide', hS: 'Répond tout de suite', today: 'Aujourd’hui', back: 'Retour', close: 'Fermer',
+  swM: 'Mensuel', swY: 'Annuel', swOff: '−{p}\u00a0%', swL: 'Facturation', billM: 'facturé au mois',
   pwT: 'Fais décoller {ts}', pwTs: 'ton son', codeS: '−{p} % le 1er mois', codeT: '−{p} % sur ton 1er mois avec {c}, puis {m} par mois. Annulable à tout moment.', or: 'ou', nothing: 'Rien à payer aujourd’hui · Annulable en 1 geste', payY: '{y} par an. Annulable à tout moment.', payM: '{m} par mois. Annulable à tout moment.', best: 'Meilleur prix · -{p} %', year: 'Pro · à l’année', month: 'Pro · au mois', free: '{n} jours gratuits',
   perM: '{m}/mois', perY: '{y} par an', creator: 'Voir Creator Plus (packs, sauvegarde en ligne)', tryF: 'Essayer gratuitement', choose: 'Choisir Pro',
   most: 'Le plus choisi', nCr: 'Creator Plus', nPro: 'Pro', sCr: 'Packs de 10 vidéos · tout Pro', sPro: 'Sans logo · filtres · mode Clip', per12: '12 mois • {y}',
@@ -39,6 +40,7 @@ en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: '
   t2: 'Film your takes', p2: 'The same part, from several angles.', take: 'Take {n}', t3: 'Stalak cuts', t3b: 'to the beat', p3: 'By itself, lips in sync, ready for TikTok and Reels.',
   t4: 'Export and post', p4: 'Your video is ready for TikTok and Reels.', again: 'See the tutorial again', againG: 'See the guide again', tuto: 'Tutorial',
   hT: 'The help ice cube', hS: 'Answers right away', today: 'Today', back: 'Back', close: 'Close',
+  swM: 'Monthly', swY: 'Yearly', swOff: '-{p}%', swL: 'Billing', billM: 'billed monthly',
   pwT: 'Make {ts} take off', pwTs: 'your song', codeS: '−{p} % on the 1st month', codeT: '−{p} % on your 1st month with {c}, then {m} a month. Cancel anytime.', or: 'or', nothing: 'Nothing to pay today · Cancel in 1 tap', payY: '{y} a year. Cancel anytime.', payM: '{m} a month. Cancel anytime.', best: 'Best price · -{p}%', year: 'Pro · yearly', month: 'Pro · monthly', free: '{n} days free',
   perM: '{m}/mo', perY: '{y} a year', creator: 'See Creator Plus (packs, online saving)', tryF: 'Try it free', choose: 'Choose Pro',
   most: 'Most popular', nCr: 'Creator Plus', nPro: 'Pro', sCr: 'Packs of 10 videos · everything in Pro', sPro: 'No logo · all filters · Clip mode', per12: '12 mo • {y}',
@@ -147,6 +149,14 @@ var CSS = '@media (max-width:899px){'
 + '.m4-sh .m4-opt{margin-bottom:11px;padding:10px 14px;min-height:54px;box-sizing:border-box}.m4-sh .m4-sec + .m4-opt ~ .m4-sec{margin-top:16px}.m4-sh .m4-terms{margin:6px 4px 0;text-align:center;font:500 12.5px/1.42 var(--body);color:#dbe7ff}.m4-sh .m4-cta{margin-top:14px}'
 + '@media (prefers-reduced-motion:reduce){.m4-go::after,.m4-go.pulse{animation:none}.m4-dots i{transition:none}.m4-sh,html.m4sh .m4-sh,.m4-dim{transition:none}}'
 + 'html.m4pwall .m4-pw{display:none}'
+/* (10/12, owner: option C) the Monthly / Yearly switch, centred between the reviews' dots and the cards */
++ '.m4-sw{display:flex;width:max-content;max-width:100%;margin:0 auto 10px;padding:3px;border:2.5px solid #0a0d14;border-radius:999px;background:rgba(255,255,255,.14);box-sizing:border-box}'
++ '.m4-sw[hidden]{display:none}'
++ '.m4-sw button{appearance:none;border:0;margin:0;padding:6px 16px;border-radius:999px;background:transparent;color:#fff;font:700 14px/1.15 var(--body);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background-color .18s ease,color .18s ease}'
++ '.m4-sw button[aria-checked="true"]{background:#fff;color:#0a0d14}'
++ '.m4-sw em{font-style:normal;color:#ffd23f}.m4-sw button[aria-checked="true"] em{color:#1f6fd6}'
++ '.m4-sw button:focus-visible{outline:2.5px solid #ffd23f;outline-offset:2px}'
++ '@media (prefers-reduced-motion:reduce){.m4-sw button{transition:none}}'
 // (3/12) the partner code in the paywall (night blue): the link in white, the box like the plans page
 + '.m4-pw .pl-code{margin:14px auto 26px}.m4-pw .pl-code-open{color:#fff}.m4-pw .pl-code-err{text-align:left}'
 /* (25/11, owner, 2nd time: « l'écran pour enregistrer la vidéo est tout noir et moche. Je veux une belle page comme les autres »;
@@ -301,6 +311,7 @@ function pwBuild(){
     pw.innerHTML = '<div class="m4-ph" aria-hidden="true"><div class="m4-bg"></div><i class="m4-beam l"></i><i class="m4-beam r"></i><img class="m4-star" alt=""></div>'
       + '<button type="button" class="m4-x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
       + '<div class="m4-pb"><h2 class="m4-pt"></h2><ul class="m4-rv" aria-roledescription="carrousel"></ul><div class="m4-dots" aria-hidden="true"></div>'
+      + '<div class="m4-sw" role="radiogroup"><button type="button" role="radio" data-int="month"></button><button type="button" role="radio" data-int="year"><span></span> <em></em></button></div>'
       + '<button type="button" class="m4-opt" role="radio" data-plan="creator" data-int="year"><i aria-hidden="true"></i><span><b></b><small></small></span><strong></strong></button>'
       + '<button type="button" class="m4-opt m4-pop" role="radio" data-plan="pro" data-int="year"><em class="m4-tag"></em><i aria-hidden="true"></i><span><b></b><small></small></span><strong></strong></button>'
       + '<p class="m4-terms"></p><button type="button" class="m4-cta m4-go"></button><div class="m4-rc"></div><button type="button" class="m4-link m4-all"></button><button type="button" class="m4-link m4-keep"></button></div>';
@@ -311,10 +322,16 @@ function pwBuild(){
     [[14, 72], [28, 84], [47, 78], [63, 88], [79, 74], [90, 86], [36, 92]].forEach(function(p){ var f = el('i', 'm4-fl'); f.style.left = p[0] + '%'; f.style.top = p[1] + '%'; ph.appendChild(f); });
     $('.m4-x', pw).onclick = function(){ var b = $('#apBack'); if (b) b.click(); else M.hide(); };
     // a card: that yearly offer (a partner code in use, monthly only, is put aside: the code's own box brings it back)
-    $$('.m4-opt', pw).forEach(function(b){ b.onclick = function(){ sel = b.dataset.plan; P.setInt('year'); pwUi(); }; });
+    $$('.m4-opt', pw).forEach(function(b){ b.onclick = function(){ sel = b.dataset.plan; P.setInt(pint); pwUi(); }; });
+    // (10/12, owner: option C) the Monthly / Yearly switch: the cards, the line, the recap and the purchase follow it
+    var sw = $('.m4-sw', pw), swGo = function(v, focus){ if (v === pint) return; pint = v; P.setInt(pint); pwUi(); try { if (window.StalakSprint && window.StalakSprint.ev) window.StalakSprint.ev('pw_int_' + v); } catch(e){}
+      if (focus){ var x = $('[data-int="' + v + '"]', sw); if (x) x.focus(); } };
+    $$('[data-int]', sw).forEach(function(b){ b.onclick = function(){ swGo(b.dataset.int); }; });
+    sw.addEventListener('keydown', function(e){ var k = e.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'ArrowUp' && k !== 'ArrowDown' && k !== 'Home' && k !== 'End') return; e.preventDefault();
+      swGo(k === 'Home' ? 'month' : k === 'End' ? 'year' : pint === 'year' ? 'month' : 'year', true); });
     $('.m4-all', pw).onclick = function(){ shOpen(); };
     $('.m4-keep', pw).onclick = function(){ $('.m4-x', pw).click(); };
-    $('.m4-go', pw).onclick = function(){ var c = P.code ? P.code() : null; if (c && c.use) P.buy($('.m4-go', pw)); else P.buyOf(sel, 'year', $('.m4-go', pw)); };
+    $('.m4-go', pw).onclick = function(){ var c = P.code ? P.code() : null; if (c && c.use) P.buy($('.m4-go', pw)); else P.buyOf(sel, pint, $('.m4-go', pw)); };
     // the reviews: the real ones of the page (avis.json, word for word), moved with the finger; the dots follow
     var rv = $('.m4-rv', pw), src = $$('.rv-list > li').slice(0, 6);
     src.forEach(function(li){ var n = el('li'), note = $('.rv-note', li), q = $('blockquote', li), who = $('.rv-who', li);
@@ -325,7 +342,7 @@ function pwBuild(){
     rv.addEventListener('pointerdown', function(){ clearInterval(rvTimer); rvTimer = 0; }, { passive: true });
   }
   // opened for a plan (a pack → Creator Plus; the logo, a filter, the menu → Pro, the most popular)
-  if (fresh || !root.classList.contains('m4pw')) sel = (P.want && P.want() === 'creator') ? 'creator' : 'pro';
+  if (fresh || !root.classList.contains('m4pw')){ sel = (P.want && P.want() === 'creator') ? 'creator' : 'pro'; pint = 'year'; }   // it always opens on Yearly
   codeHome(true);
   pwUi();
   if (fresh || !root.classList.contains('m4pw')) pwIntro();
@@ -386,13 +403,22 @@ function optFill(b, o, on, sub){
   $('strong', b).innerHTML = esc(o.price) + (o.sub12 ? '<small>' + esc(o.sub12) + '</small>' : '');
   b.setAttribute('aria-checked', String(!!on));
 }
-var sel = 'pro', sh = null, shSel = null, shBack = null;
+var sel = 'pro', pint = 'year', sh = null, shSel = null, shBack = null;
 function pwUi(){
   if (!pw) return;
   var cd = P.code ? P.code() : null, code = !!(cd && cd.use);
   if (code) sel = 'pro';
   $('.m4-pt', pw).innerHTML = esc(t('pwT')).replace('{ts}', '<span class="m4-ts">' + esc(t('pwTs')) + '</span>');
-  var cb = $('.m4-opt[data-plan="creator"]', pw), pb = $('.m4-opt[data-plan="pro"]', pw), oc = offer('creator', 'year'), op = offer('pro', code ? 'month' : 'year'), cur = sel === 'creator' ? oc : op;
+  var cb = $('.m4-opt[data-plan="creator"]', pw), pb = $('.m4-opt[data-plan="pro"]', pw), oc = offer('creator', pint), op = offer('pro', code ? 'month' : pint), cur = sel === 'creator' ? oc : op;
+  // monthly: « billed monthly » under the price, where « 12 mo • … » is by the year (a partner code keeps its own line)
+  if (pint === 'month'){ oc.sub12 = t('billM'); if (!code) op.sub12 = t('billM'); }
+  // the switch: its two sides, the yearly saving worked out from the real prices of Pro (49.99 against 12 × 7.99: −48 %); hidden
+  // while a partner code (monthly only) is in use
+  { var sw = $('.m4-sw', pw), ap = P.amountsOf('pro'), off = ap.m > 0 && ap.y > 0 ? Math.round((1 - ap.y / (12 * ap.m)) * 100) : 0;
+    sw.hidden = code; sw.setAttribute('aria-label', t('swL'));
+    $$('[data-int]', sw).forEach(function(b){ var on = b.dataset.int === pint; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    $('[data-int="month"]', sw).textContent = t('swM'); $('[data-int="year"] span', sw).textContent = t('swY');
+    var em = $('[data-int="year"] em', sw); em.textContent = off > 0 ? t('swOff', { p: off }) : ''; em.hidden = !(off > 0); }
   $('.m4-tag', pb).textContent = t('most');
   optFill(cb, oc, sel === 'creator', t('sCr')); optFill(pb, op, sel !== 'creator', code ? t('codeS', { p: cd.pct }) : t('sPro'));
   $('.m4-all', pw).textContent = t('all'); $('.m4-keep', pw).textContent = t('keep');
