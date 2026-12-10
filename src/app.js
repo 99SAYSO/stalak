@@ -174,6 +174,10 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catc
    stays in French: it is for the team. */
 /* the account client, loaded before this script on stalak.app only (not in the claude.ai page) */
 const ACCT = window.StalakAccount || null;
+/* (10/12, end of the free trial) on a mock-up only (*.pages.dev, never stalak.app): ?sansessai shows the app as it will be once
+   the server offers no trial (Comptes' switch, /api/config → trial: null), before that switch is live */
+try { if (ACCT && ACCT.config && /\.pages\.dev$/.test(location.hostname) && /[?&]sansessai\b/.test(location.search)){
+  const cf = ACCT.config.bind(ACCT); ACCT.config = (...a) => cf(...a).then(c => (c ? Object.assign({}, c, { trial: null }) : c)); } } catch(e){}
 const I18N_EN = /*@EN*/{
   "step.1": "<b>1</b>Sound",
   "step.2": "<b>2</b>Takes",
@@ -11638,6 +11642,9 @@ function offer1Ui(cmpGo){
   return true;
 }
 function trialUi(){
+  // (10/12, end of the free trial, docs/handoff/chef-fin-essai.md) the page's line « Stalak Pro: 7-day trial, card required… »
+  // (build_site.py, under the reviews on a computer) follows the server: hidden as soon as it offers no trial any more
+  if (plCfg) $$('.trial-line').forEach(e => { e.hidden = !trialDays(); });
   const on = trialOn(), days = trialDays();
   $$('.tr-terms').forEach(p => {
     const int = p.dataset.trialInt === 'plan' ? plInt : 'year';
