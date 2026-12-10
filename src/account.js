@@ -371,6 +371,9 @@
       else if (opts.kind === 'trial') priceId = plan === 'pro' && cfg.paddle.prices.proTrial ? cfg.paddle.prices.proTrial[interval]
         : plan === 'creator' && cfg.paddle.prices.creatorTrial ? cfg.paddle.prices.creatorTrial[interval] || null : null;
       else if (opts.kind === 'offer1') priceId = cfg.paddle.prices.proOffer1 || null;
+      // 10/12: no more free trial (server TRIAL_OFFER = "0": no trial prices in the config): a button still asking for the trial
+      // buys directly, at the same price
+      if (opts.kind === 'trial' && !priceId) { priceId = p && typeof p === 'object' ? p[interval] : null; opts = Object.assign({}, opts, { kind: 'normal' }); }
       buying = plan; buyingInfo = { plan: plan, interval: interval, kind: opts.kind || 'normal' };
       if (!priceId) throw Object.assign(new Error('Payments are not configured yet.'), { code: 'not_configured' });
       return loadPaddle(cfg).then(function (P) {

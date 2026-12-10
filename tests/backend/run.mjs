@@ -808,6 +808,70 @@ test('8/12 migration 0034: « paid » without any payment since the end of the t
   assert.equal(res('sub_fix34_paid'), 'paid');
 });
 
+test('10/12 fin de l’essai: TRIAL_OFFER = "0" → no trial offered, a new trial refused at once; running trials keep Pro; the 1 € offer stays', async () => {
+  const env = makeEnv({ AUTH_SECRET: TRIAL_SECRET, PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_cr_m_trial' });
+  const calls = []; extraFetch = paddleFake(calls);
+  try {
+    const a = await login(env, 'fin1@example.com'), b = await login(env, 'fin2@example.com'), c = await login(env, 'fin3@example.com');
+    // before: offered
+    let cfg = (await call(env, 'GET', '/api/config')).data;
+    assert.deepEqual(cfg.trial.plans, ['pro', 'creator']); assert.ok(cfg.paddle.prices.proTrial.month);
+    const ta = trialSub(a.user.id);
+    assert.equal((await webhook(env, subEvent('subscription.created', ta))).data.trial, 'started');
+    // the switch
+    env.TRIAL_OFFER = '0';
+    cfg = (await call(env, 'GET', '/api/config')).data;
+    assert.equal(cfg.trial, null);
+    assert.equal(cfg.paddle.prices.proTrial, undefined); assert.equal(cfg.paddle.prices.creatorTrial, undefined);
+    assert.equal(cfg.paddle.prices.proOffer1, 'pri_pro_offer1', 'the 1 € offer stays');
+    assert.ok(cfg.paddle.prices.pro.month !== undefined);
+    let d = await me(env, b);
+    assert.equal(d.entitlements.trialEligible, false); assert.deepEqual(d.entitlements.trialPlans, []);
+    assert.equal(d.entitlements.offer1Eligible, true);
+    // the trial already running: Pro to its end, its result still followed
+    d = await me(env, a);
+    assert.equal(d.entitlements.plan, 'pro'); assert.equal(d.subscription.status, 'trialing');
+    // a page opened before the switch: a trial on a trial price is refused at once (canceled at Paddle, nothing billed, no Pro)
+    const tb = trialSub(b.user.id);
+    let r = await webhook(env, subEvent('subscription.created', tb));
+    assert.equal(r.data.trial, 'refused');
+    assert.ok(calls.some((x) => x[0] === 'cancel' && x[1] === tb.id && x[2].effective_from === 'immediately'));
+    assert.equal((await me(env, b)).entitlements.plan, 'free');
+    assert.equal(env.DB.raw.prepare("SELECT SUM(n) AS n FROM daily_counts WHERE name = 'trial_refused_off'").get().n, 1);
+    // still one trial per person later: b did not use its right
+    assert.equal(env.DB.raw.prepare('SELECT trial_used_at FROM users WHERE id = ?').get(b.user.id).trial_used_at, null);
+    // the 1 € offer (its own price, a paid trial) is not refused
+    const tc = trialSub(c.user.id, { items: [{ ...trialSub(c.user.id).items[0], price: { ...trialSub(c.user.id).items[0].price, id: 'pri_pro_offer1' } }] });
+    r = await webhook(env, subEvent('subscription.created', tc));
+    assert.equal(r.data.trial, 'started');
+    // the running trial ends normally: paid
+    r = await webhook(env, subEvent('subscription.activated', { ...ta, status: 'active' }));
+    assert.equal(r.data.trial, 'paid');
+    // back on: offered again
+    env.TRIAL_OFFER = '1';
+    assert.deepEqual((await call(env, 'GET', '/api/config')).data.trial.plans, ['pro', 'creator']);
+  } finally { extraFetch = null; }
+});
+
+test('10/12 trial_failed counted once: Paddle\'s two messages for one change (updated + past_due) at the same time', async () => {
+  const env = makeEnv({ AUTH_SECRET: TRIAL_SECRET });
+  const calls = []; extraFetch = paddleFake(calls);
+  try {
+    const a = await login(env, 'twice1@example.com');
+    const ta = trialSub(a.user.id);
+    await webhook(env, subEvent('subscription.created', ta));
+    const n = (name) => env.DB.raw.prepare('SELECT COALESCE(SUM(n), 0) AS n FROM daily_counts WHERE name = ?').get(name).n;
+    // « active » twice (activated + updated), then « past_due » twice (updated + past_due), each pair together
+    let rs = await Promise.all([webhook(env, subEvent('subscription.activated', { ...ta, status: 'active' })), webhook(env, subEvent('subscription.updated', { ...ta, status: 'active' }))]);
+    assert.equal(rs.filter((r) => r.data.trial === 'paid').length, 1, JSON.stringify(rs.map((r) => r.data)));
+    rs = await Promise.all([webhook(env, subEvent('subscription.updated', { ...ta, status: 'past_due' })), webhook(env, subEvent('subscription.past_due', { ...ta, status: 'past_due' }))]);
+    assert.equal(rs.filter((r) => r.data.trial === 'failed').length, 1, JSON.stringify(rs.map((r) => r.data)));
+    assert.equal(n('trial_paid'), 1); assert.equal(n('trial_failed'), 1);
+    assert.equal(env.DB.raw.prepare('SELECT trial_result FROM subscriptions WHERE id = ?').get(ta.id).trial_result, 'failed');
+    assert.equal((await me(env, a)).entitlements.plan, 'free');
+  } finally { extraFetch = null; }
+});
+
 // ---- 23/11 (evening): measuring after consent, TikTok conversion API, the 1 € offer ----
 test('23/11 measure: config gives the Clarity / GA4 ids (not secrets) and whether TikTok is on, never the TikTok token; the banner answers are counted', async () => {
   let env = makeEnv();

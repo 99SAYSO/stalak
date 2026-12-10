@@ -12,7 +12,7 @@ import { partnerInfo, partnerCheckout } from './partners.js';
 import { getArtist, putArtist, putListeners, spotifyArtistId } from './artist.js';
 import { statsFor } from './stats.js';
 import { spotifyNow, spotifyWeekly, apifyOn } from './spotify.js';
-import { trialPrices, creatorTrialPrices, trialPlans, trialMarkOnDelete, cancelTrial, cancelPage, trialReminders, TRIAL_DAYS } from './trial.js';
+import { trialPrices, creatorTrialPrices, offeredTrialPlans, trialOffered, trialMarkOnDelete, cancelTrial, cancelPage, trialReminders, TRIAL_DAYS } from './trial.js';
 import { social, socialWebhook, isSocialWebhook, socialProviders, socialVisible, deleteSocialAccounts } from './social.js';
 import { tiktok } from './tiktok.js';   // Réseaux sociaux: « Publier sur TikTok », « Mes stats »
 import { clarityDaily } from './clarity.js';
@@ -84,7 +84,8 @@ function config(env, social) {
   return {
     // 23/11: the free trial as the app reads it (App, app/essai-pro: config.trial = {days, plans}); null without its prices
     // 4/12: plans = ['pro', 'creator'] once a Creator Plus trial price is set (PADDLE_PRICE_CREATOR_MONTH_TRIAL / _YEAR_TRIAL)
-    trial: trialPlans(env).length ? { days: TRIAL_DAYS, plans: trialPlans(env),
+    // 10/12: null when TRIAL_OFFER = "0" (back to buying directly), the trial prices kept for the trials already running
+    trial: offeredTrialPlans(env).length ? { days: TRIAL_DAYS, plans: offeredTrialPlans(env),
       // 4/12 (Chef): the offers (plan:billing) that have a 7-day trial, read by the Pro paywall « façon Duolingo » (app/paywall-duo)
       offers: [['pro', trialPrices(env)], ['creator', creatorTrialPrices(env)]].flatMap(([p, t]) => ['month', 'year'].filter((i) => t[i]).map((i) => p + ':' + i)) } : null,
     // 23/11 (owner): the measuring tools, loaded by src/consent.js only after « Accepter » (ids, not secrets; none = no banner)
@@ -104,9 +105,10 @@ function config(env, social) {
         month: env.PADDLE_PRICE_PRO_MONTH || null, year: env.PADDLE_PRICE_PRO_YEAR || null,
         // 23/11: Stalak Pro with a 7-day free trial (same amounts). Only for an account with entitlements.trialEligible;
         // a trial taken without the right to it is ended at once by the server (trial.js)
-        proTrial: trialPrices(env),
+        // 10/12: both absent when TRIAL_OFFER = "0"
+        ...(trialOffered(env) ? { proTrial: trialPrices(env),
         // 4/12: Creator Plus monthly with a 7-day free trial (same amount); same right as the Pro trial (one per person)
-        creatorTrial: creatorTrialPrices(env),
+        creatorTrial: creatorTrialPrices(env) } : {}),
         // 23/11 (evening): « Retire le filigrane pour 1 € » (end screen with the watermark only): 7 days of Pro for 1 €, then
         // Pro monthly. Only with entitlements.offer1Eligible (checked again by the server at the webhook)
         proOffer1: env.PADDLE_PRICE_PRO_OFFER1 || null,

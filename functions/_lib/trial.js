@@ -42,6 +42,12 @@ const NAME = { pro: ['Stalak Pro', 'Pro'], creator: ['Stalak Creator Plus', 'Cre
 // monthly with a PAID trial of 7 days (trial_period.unit_price = 1 €). Same rules as the free trial: once per person (one trial
 // of either kind per account), checked again at the webhook (a refused one is stopped and its 1 € paid back), same refunds.
 export const offer1Price = (env) => env.PADDLE_PRICE_PRO_OFFER1 || null;
+// 10/12 (owner's decision: back to buying directly): TRIAL_OFFER = "0" in wrangler.toml stops offering the free trial
+// (config.trial null, no proTrial / creatorTrial, trialEligible false) and a new trial on a trial price is refused at once.
+// The 4 trial prices stay set: the trials already running keep their plan (entitlements.js), results, e-mails, cancel page.
+// The 1 € offer (PADDLE_PRICE_PRO_OFFER1) is not concerned.
+export const trialOffered = (env) => String(env.TRIAL_OFFER == null ? '1' : env.TRIAL_OFFER).trim() !== '0';
+export const offeredTrialPlans = (env) => (trialOffered(env) ? trialPlans(env) : []);
 export const isOffer1 = (env, id) => !!id && id === env.PADDLE_PRICE_PRO_OFFER1;
 
 // One form per mailbox: « +anything » removed before the @, and the dots of a Gmail address.
@@ -62,7 +68,7 @@ export async function trialMark(env, email) {
 // Has this account still the right to a trial? (never a subscription nor a trial, here or on a deleted account with the
 // same address; and the trial prices exist)
 export async function trialEligible(env, user) {
-  if (!user || !user.id || !trialPlans(env).length) return false;
+  if (!user || !user.id || !offeredTrialPlans(env).length) return false;
   return trialRight(env, user);
 }
 // the 1 € offer: the same right (one trial of either kind per person) and its price set
@@ -124,14 +130,16 @@ export async function trialAfterWebhook(env, data, r, now = Date.now()) {
     if (!sub.user_id) { console.warn('[stalak] trial without a known account', data.id); return { trial: 'unknown_user' }; }
     const user = await env.DB.prepare('SELECT id, email FROM users WHERE id = ?1').bind(sub.user_id).first();
     const key = await trialMark(env, user && user.email);
+    // 10/12: the free trial is no longer offered (TRIAL_OFFER = "0"): a trial on a trial price (a page opened before) is refused
+    const off = !trialOffered(env) && isTrialPrice(env, priceOf(data)) && !isOffer1(env, priceOf(data));
     // one statement: the account takes its trial only if it never had one, nor another subscription, nor a mark
-    const c = await env.DB.prepare(`UPDATE users SET trial_used_at = ?2 WHERE id = ?1 AND trial_used_at IS NULL
+    const c = off ? { meta: { changes: 0 } } : await env.DB.prepare(`UPDATE users SET trial_used_at = ?2 WHERE id = ?1 AND trial_used_at IS NULL
         AND NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.user_id = ?1 AND s.env = ?3 AND s.id != ?4)
         AND NOT EXISTS (SELECT 1 FROM webhook_events WHERE event_id = ?5)`).bind(sub.user_id, now, payEnv(env), data.id, key || '-').run();
     if (c.meta && c.meta.changes === 1) { await bump(env, 'trial_start').catch(() => {}); return { trial: 'started' }; }
     // no right to it (the page should never have offered it): stopped now, nothing billed, no Pro from it
     await env.DB.prepare("UPDATE subscriptions SET trial_result = 'refused', status = 'canceled', cancel_at = ?2 WHERE id = ?1").bind(data.id, now).run();
-    await bump(env, 'trial_refused').catch(() => {});
+    await bump(env, off ? 'trial_refused_off' : 'trial_refused').catch(() => {});
     try { await paddleApi(env, 'POST', `/subscriptions/${encodeURIComponent(data.id)}/cancel`, { effective_from: 'immediately' }); }
     catch (e) { console.error('[stalak] trial refused but Paddle did not cancel it', data.id, e && e.paddleStatus, e && e.paddleCode); }
     // a paid trial (the 1 € offer): its payment is given back in full
@@ -154,7 +162,10 @@ export async function trialAfterWebhook(env, data, r, now = Date.now()) {
     return { trial: 'resumed' };
   }
   if (!result) return null;
-  await env.DB.prepare('UPDATE subscriptions SET trial_result = ?2 WHERE id = ?1').bind(data.id, result).run();
+  // 10/12: Paddle sends two messages a few ms apart for one change (subscription.updated + subscription.past_due / .activated):
+  // both read the old result, both wrote it and counted it (trial_failed twice per trial). Now only the one that really changes it.
+  const w = await env.DB.prepare('UPDATE subscriptions SET trial_result = ?2 WHERE id = ?1 AND trial_result IS ?3').bind(data.id, result, sub.trial_result ?? null).run();
+  if (!(w.meta && w.meta.changes === 1)) return null;
   await bump(env, 'trial_' + result).catch(() => {});
   return { trial: result };
 }

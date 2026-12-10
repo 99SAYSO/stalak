@@ -1,6 +1,6 @@
 // What each plan unlocks. The server is the source of truth; the client only reads this (GET /api/me → entitlements).
 import { HttpError } from './http.js';
-import { trialEligible, offer1Eligible, trialPlans, TRIAL_DAYS } from './trial.js';
+import { trialEligible, offer1Eligible, offeredTrialPlans, TRIAL_DAYS } from './trial.js';
 
 // Offer of 30/10/2026 (evening), STALAK_CONTEXTE.md section 2: Gratuit (no account needed, unlimited, watermark that a
 // rewarded ad removes for one video) + Stalak Pro + Stalak Creator Plus.
@@ -167,7 +167,7 @@ export async function entitlementsFor(env, user) {
   const { plan, sub, comp } = await planFor(env, user);
   return {
     entitlements: { ...entitlementsOf(plan), trialEligible: plan === 'free' ? await trialEligible(env, user) : false,
-      offer1Eligible: plan === 'free' ? await offer1Eligible(env, user) : false, trialDays: TRIAL_DAYS, trialPlans: plan === 'free' ? trialPlans(env) : [],
+      offer1Eligible: plan === 'free' ? await offer1Eligible(env, user) : false, trialDays: TRIAL_DAYS, trialPlans: plan === 'free' ? offeredTrialPlans(env) : [],
       // 2/12: Creator Plus offered (COMP_EMAILS), nothing to manage at Paddle
       ...(comp ? { offered: true } : {}) },
     subscription: sub ? {
