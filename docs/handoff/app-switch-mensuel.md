@@ -1,6 +1,6 @@
 # Compte rendu : bouton Mensuel / Annuel du paywall du téléphone (`app/switch-mensuel`)
 
-Statut : EN COURS (sur la maquette, en attente du « ok » du propriétaire)
+Statut : PRÊT (maquette validée par le propriétaire le 10/12/2026 à 2 h 46, récap retiré compris ; à fusionner par le Chef avec `chef/fin-essai-ensemble`, aucune migration)
 
 Demande : `docs/handoff/chef-switch-mensuel.md` (option C, choisie par le propriétaire le 10/12 à 2 h 04). Branche partie de `chef/fin-essai-ensemble` (`0f34f9d`, fin de l'essai déjà regroupée) pour que tout parte ensemble.
 
