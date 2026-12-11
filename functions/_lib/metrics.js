@@ -45,7 +45,10 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   // 9/12 (App): « Export in 720p » offered before a long export (over 45 s) on an iPhone or an iPad
   'export_long_offer',
   // 10/12 (App, owner's option C): the phone paywall's Monthly / Yearly switch, the side chosen
-  'pw_int_month', 'pw_int_year'];
+  'pw_int_month', 'pw_int_year',
+  // 11/12 (App, « qualité maximale »): the memory screen (full quality too heavy for the device) offered; the size the camera
+  // really gave for the takes filmed in the app (cat r2160 / r1080 / r720 / rlow)
+  'export_mem_offer', 'take_res'];
 export const TAKE_STEPS = ['take_cam_open', 'take_cam_denied', 'take_cam_none', 'take_import'];
 // the A/B test of the phone's home screen (App draws a version per device and sends it as body.ab with home_* and step_*):
 // one counter per step and version, once per visit: ab:<step>:<a|b>. Nothing else is kept.
@@ -78,11 +81,16 @@ export const EXPORT_X = {
   // 8/12 (App, urgent): what broke — sound encoder, picture encoder refused at the start or during the work, no software
   // encoder left, reader of the takes, a picture, memory, other (failed exports only: not in CRASH_KEYS)
   why: ['aenc', 'vcfg', 'venc', 'venc_nosw', 'vdec', 'frame', 'mem', 'other'],
+  // 11/12 (App, « qualité maximale »): the video's bitrate (16, 12, 10, 8, 5, 3 Mbit/s and more), its size (1080×1920 or 720×1280)
+  // and why it is lighter — only by the person's choice: full, mem (« Export lighter »), lite (720p), pack (said for the memory)
+  q: ['b16', 'b12', 'b10', 'b8', 'b5', 'b3'],
+  out: ['o1080', 'o720'],
+  low: ['full', 'mem', 'lite', 'pack'],
 };
 // 3/12 (« Exports qui plantent »): the same details for the exports that crash AND those that work, per device, so the dashboard
 // can give a crash rate per bucket: ev_xk_<device>_<key>_<value> (failed, all but « cancel »: the person stopped it) and
 // ev_xo_<device>_<key>_<value> (made); <device>_all for the totals. The st (where it broke) is only for the failed ones.
-export const CRASH_KEYS = ['fmt', 'kind', 'path', 'dur', 'took', 'mem', 'res', 'takes'];
+export const CRASH_KEYS = ['fmt', 'kind', 'path', 'dur', 'took', 'mem', 'res', 'takes', 'q', 'out', 'low'];
 export const EVENTS_PER_IP_HOUR = 120;
 // audit of 13/11: the plans opened without a feature are no longer all « other »: from the account menu or the header (menu),
 // from the account page (account), from the pricing page's « Choose Pro » (pricing), from a #pro link (link)
@@ -257,6 +265,8 @@ export async function event(request, env, excluded = null, who = null) {
     if (name === 'export_fail' && cat !== 'cancel') await bumpCrossed(env, 'ev_xk_', deviceOf(request) || 'desktop', body.x);
   }
   if (name === 'export_ok') await bumpCrossed(env, 'ev_xo_', deviceOf(request) || 'desktop', body.x);
+  // 11/12 (App): the size the camera gave for the takes filmed in the app, closed list (ev_take_res_r1080…)
+  if (name === 'take_res' && ['r2160', 'r1080', 'r720', 'rlow'].includes(body.cat)) await bump(env, 'ev_take_res_' + body.cat);
   // the same device split for the starts and the videos made, so the dashboard can tell the share that fails on each device
   if (name === 'export_start' || name === 'export_ok') {
     const p = name === 'export_start' ? 'ev_xs_' : 'ev_xo_';

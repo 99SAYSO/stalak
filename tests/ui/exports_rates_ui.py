@@ -8,7 +8,7 @@
    memory), only short words of the closed lists.
 3. Left Stalak during the export: it waits, says it will start again, and goes on by itself once the page is back.
 4. The browser closed the tab during an export: the next visit counts it (« crash ») once, says it, and makes the next export
-   lighter (then back to normal).
+   the safe way, at full quality (11/12: never lighter without the person's choice; then back to normal).
 5. The page closed during an export: counted « closed ».
 6. Cancelled by the person: not made again (export_fail « cancel »). A pack too big for the device: export_refused, not a failure.
 On an iPhone (390 px) and a computer (1280 px), in French and English."""
@@ -38,7 +38,9 @@ T = {
 X_KEYS = {'st': ['start', 'prepare', 'frames', 'assemble', 'file', 'realtime'], 'fmt': ['916', '45', '11', '169'], 'kind': ['one', 'pack'], 'path': ['wc', 'wr', 'rt', 'none'],
           'dur': ['d15', 'd30', 'd60', 'dlong'], 'took': ['t10', 't30', 't60', 't180', 'tlong'], 'mem': ['m1', 'm2', 'm4', 'm8', 'unk'],
           # (3/12 22 h, owner: measure the crashes) the biggest take used and the number of takes
-          'res': ['r720', 'r1080', 'r4k'], 'takes': ['k2', 'k3', 'k4p']}
+          'res': ['r720', 'r1080', 'r4k'], 'takes': ['k2', 'k3', 'k4p'],
+          # (11/12, « qualité maximale ») the video's bitrate, its size, and why it is lighter (the person's choice only)
+          'q': ['b16', 'b12', 'b10', 'b8', 'b5', 'b3'], 'out': ['o1080', 'o720'], 'low': ['full', 'mem', 'lite', 'pack']}
 RT = {'res': X_KEYS['res'], 'takes': X_KEYS['takes']}
 
 
@@ -63,8 +65,9 @@ def text(pg):
     return pg.evaluate("() => document.body.innerText")
 
 
+WHY = ['aenc', 'vcfg', 'venc', 'venc_nosw', 'vdec', 'frame', 'mem', 'other']   # (8/12) what broke, failed exports only
 def x_ok(x):
-    return isinstance(x, dict) and set(x) == set(X_KEYS) and all(x[k] in X_KEYS[k] for k in X_KEYS)
+    return isinstance(x, dict) and set(x) - {'why'} == set(X_KEYS) and all(x[k] in X_KEYS[k] for k in X_KEYS) and x.get('why', 'other') in WHY
 
 
 def shot(pg, name):
@@ -200,7 +203,7 @@ def run(b, base, lang, iphone, PW):
     print('·', tag, '4', flush=True)
     # 4. the browser closed the tab (no pagehide): found at the next visit
     del events[:]
-    pg.evaluate("""() => localStorage.setItem('stalak:expRun', JSON.stringify({ st: 'frames', fmt: '916', kind: 'one', path: 'wc', dur: 'd30', took: 't60', mem: 'unk', res: 'r1080', takes: 'k3', left: false }))""")
+    pg.evaluate("""() => localStorage.setItem('stalak:expRun', JSON.stringify({ st: 'frames', fmt: '916', kind: 'one', path: 'wc', dur: 'd30', took: 't60', mem: 'unk', res: 'r1080', takes: 'k3', q: 'b16', out: 'o1080', low: 'full', left: false }))""")
     open_app(pg, base, lang)
     # (the message comes 0.8 s after the app has started: waited for, up to 6 s, instead of a fixed time)
     try: pg.wait_for_function('t => document.body.innerText.includes(t)', arg=t['crash'], timeout=6000)
@@ -225,7 +228,9 @@ def run(b, base, lang, iphone, PW):
     ev(pg, FAKE % (0, json.dumps('x'), 0))
     pg.evaluate('() => { __ev("exportOne()"); }'); pg.wait_for_function('() => __ev("S.done === true && !S.exporting")', timeout=60000)
     runs = pg.evaluate('window.__runs')
-    check(tag + ' : l’export suivant est plus léger (débit réduit, réglages sûrs), puis plus rien de spécial', len(runs) == 1 and runs[0]['noTiles'] and runs[0]['br'] <= 6e6 and runs[0]['hw'] is None
+    # (11/12, owner: never a lower quality without saying it) the next export takes the safe way, at full quality: the bitrate is
+    # lowered only by the person's choice (« Export in 720p » / « Export lighter »)
+    check(tag + ' : l’export suivant prend les réglages sûrs, en qualité max (débit non réduit), puis plus rien de spécial', len(runs) == 1 and runs[0]['noTiles'] and runs[0]['br'] >= 10e6 and runs[0]['hw'] is None
           and not ev(pg, 'S.lightNext') and pg.evaluate("() => localStorage.getItem('stalak:expLight')") is None, runs)
     # (audit 13/11, n° 4) a long video on a phone (> 45 s): the safe drawing from the start (one take at a time, 2D), same encoder
     pg.locator('#dvEdit').click(); pg.wait_for_timeout(300)

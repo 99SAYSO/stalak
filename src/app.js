@@ -1331,6 +1331,7 @@ const I18N_EN = /*@EN*/{
   "pack.mem": "Too heavy for this device’s memory: {n} videos of {s} s. Pick a pack of {nmax} videos, or a shorter part (up to {smax} s).",
   "pack.mem1": "Too heavy for this device’s memory: {n} videos of {s} s. Pick a shorter part of the song (up to {smax} s).",
   "exp.mem": "This video of {s} s is too long for this device’s memory: it could close the page halfway. Pick a part of up to {smax} s (step 1), or export it on a computer.",
+  "pack.lighter": "Pack made at {b} Mbit/s instead of {q} so your phone keeps up. For full quality: a passage of {s} s or less, a smaller pack, or a computer.", "pack.lighter0": "Pack made at {b} Mbit/s instead of {q} so your phone keeps up. For full quality: a smaller pack, or a computer.",
   "exp.mem0": "This video is too long for this device’s memory: it could close the page halfway. Export it on a computer.",
   "exp.fab": "Export",
   "xs.0": "<b>Getting your takes ready</b>",
@@ -2158,6 +2159,7 @@ const I18N_FR = /*@FR*/{
   "pack.mem": "Trop lourd pour la mémoire de cet appareil : {n} vidéos de {s} s. Choisis un pack de {nmax} vidéos, ou un passage plus court (jusqu’à {smax} s).",
   "pack.mem1": "Trop lourd pour la mémoire de cet appareil : {n} vidéos de {s} s. Choisis un passage plus court du son (jusqu’à {smax} s).",
   "exp.mem": "Cette vidéo de {s} s est trop longue pour la mémoire de cet appareil : la page risquerait de se fermer en route. Choisis un passage de {smax} s au plus (étape 1), ou exporte-la sur un ordinateur.",
+  "pack.lighter": "Pack fait à {b} Mbit/s au lieu de {q} pour que ton téléphone tienne. Pour la qualité max : un passage de {s} s au plus, un pack plus petit, ou un ordinateur.", "pack.lighter0": "Pack fait à {b} Mbit/s au lieu de {q} pour que ton téléphone tienne. Pour la qualité max : un pack plus petit, ou un ordinateur.",
   "exp.mem0": "Cette vidéo est trop longue pour la mémoire de cet appareil : la page risquerait de se fermer en route. Exporte-la sur un ordinateur.",
   "exp.fab": "Exporter",
   "ws.n": " · {a} sur {b}",
@@ -3949,6 +3951,22 @@ function fixNeighbours(cuts){
   return cuts;
 }
 function signature(cuts){ const sg = S.song, out = []; for (const bt of sg.beats){ if (bt < S.segStart - 1e-6 || bt >= S.segEnd - 1e-6) continue; const c = cuts.find(c => bt >= c.t0 - 1e-6 && bt < c.t1 - 1e-6); out.push(c ? c.take.id : 0); } return out; }
+/* (11/12) « Shorten to N s (full quality) »: the passage ends on the last beat before N s; the edit is kept as it is up to there
+   (the cuts after it dropped, the last one ending on the new end), not made again */
+function qShorten(secs){
+  const sg = S.song; if (!sg || !(secs >= 3)) return false;
+  const lim = S.segStart + secs; let end = 0; for (const b of sg.beats) if (b > S.segStart + 2.9 && b <= lim + 1e-6) end = b;
+  if (!end) end = lim;
+  if (end >= S.segEnd - 0.05) return true;
+  S.segA = S.segStart; S.segB = end; S.segEnd = end; if (isClip()) S.clipEnd = end;
+  S.cuts = S.cuts.filter(c => c.t0 < end - 0.05).map(c => c.t1 > end ? Object.assign({}, c, { t1: end }) : c);
+  S.sel = -1; S.fxVer++;
+  renderTakes(); renderWave(); renderTimeline(); renderCutBar(); renderFxBar(); songMeta(); renderLines();
+  $('#lenLbl').textContent = '≈ ' + (S.segEnd - S.segStart).toFixed(1) + ' s';
+  if (!(S.cursor >= S.segStart && S.cursor <= S.segEnd)) S.cursor = S.segStart;
+  showFrame(S.cursor); updateNav(); diag('qualité : passage raccourci à ' + (end - S.segStart).toFixed(1) + ' s pour garder la qualité max');
+  return true;
+}
 function rebuild(newSeed){
   if (!S.song) return;
   if (S.exporting){ S.rebuildLater = true; return; }
@@ -7681,8 +7699,9 @@ function recCancel(quiet){
 function recOptions(mime){
   const t = recStream.getVideoTracks()[0], st = t && t.getSettings ? t.getSettings() : {};
   const big = Math.max(st.width || 1920, st.height || 1080) >= 1600;
-  // (8/12, owner: « la qualité vidéo, c'est le but de l'app ») an iPhone films in H.264 « baseline », which needs more bits to stay sharp: 10 Mb/s in 1080p (5 before), 6 below
-  const o = { videoBitsPerSecond: big ? 10e6 : 6e6, audioBitsPerSecond: 128000, videoKeyFrameIntervalDuration: 1000 };
+  // (8/12, owner: « la qualité vidéo, c'est le but de l'app ») an iPhone films in H.264 « baseline », which needs more bits to stay sharp
+  // (11/12, Chef « qualité maximale ») 12 Mb/s in 1080p (10 before), 8 below (6 before), the sound at 192 kbit/s (128 before)
+  const o = { videoBitsPerSecond: big ? 12e6 : 8e6, audioBitsPerSecond: 192000, videoKeyFrameIntervalDuration: 1000 };
   if (mime) o.mimeType = mime;
   return o;
 }
@@ -7706,7 +7725,10 @@ function startTake(){
   const done = new Promise(r => recRec.onstop = r);
   let recT0 = performance.now(); recRec.onstart = () => { recT0 = performance.now(); };
   recRec.start(1000);
-  diag('tournage : ' + (mime || 'format du navigateur') + ', ' + (opts.videoBitsPerSecond / 1e6) + ' Mb/s' + (mirror ? ', caméra selfie (prise en miroir)' : ''));
+  { const tr = recStream.getVideoTracks()[0], st = tr && tr.getSettings ? tr.getSettings() : {};
+    diag('tournage : ' + (mime || 'format du navigateur') + ', ' + (opts.videoBitsPerSecond / 1e6) + ' Mb/s' + (st.width ? ', caméra ' + st.width + '×' + st.height + (st.frameRate ? ' à ' + Math.round(st.frameRate) + ' i/s' : '') : '') + (mirror ? ', caméra selfie (prise en miroir)' : ''));
+    // (11/12) the size the camera really gives (closed list, short side): 2160, 1080, 720, below
+    const m = Math.min(st.width || 0, st.height || 0); if (m && !S.takeResSent){ S.takeResSent = true; acctEvent('take_res', { cat: m >= 2000 ? 'r2160' : m >= 1000 ? 'r1080' : m >= 700 ? 'r720' : 'rlow' }); } }
   recUi('rec'); $('#recTime').hidden = false;
   const samples = [];
   const tick = async () => {
@@ -7815,10 +7837,15 @@ let lastBlob = null, lastName = '', exporting = null;
 // (7/12 evening) the videos of the last pack, one file each: a phone that can share files saves them straight to Photos, no zip to open
 let lastPack = null;
 /* the video encoder: the graphics chip when the browser accepts it (much faster on a Mac), else whatever the browser picks */
+/* (11/12, owner: « quand on exporte, la qualité doit être maximale ») the bitrate of a 1080×1920 video by the length of the
+   passage: 16 Mbit/s under 30 s, 12 under 60 s, 10 beyond (H.264 High first, see pickVideoConfig; before: 10 for all) */
+function qFull(secs){ const d = secs == null ? S.segEnd - S.segStart : secs; return d < 30 ? 16e6 : d < 60 ? 12e6 : 10e6; }
+/* the longest passage (whole seconds, from 3) that this device's memory holds at full quality, or 0 */
+function qFitSecs(n){ const budget = memBudget(); for (let t = Math.floor(S.segEnd - S.segStart); t >= 3; t--) if (memNeed(n, qFull(t), t) <= budget) return t; return 0; }
 async function pickVideoConfig(){
   if (!window.VideoEncoder || !window.Mp4Muxer) return null;
   for (const codec of ['avc1.640028','avc1.4D0028','avc1.42E028']){
-    const base = { codec, width:W, height:H, bitrate: Math.max(W, H) > 1500 ? 10e6 : 8e6, framerate:OUT_FPS };
+    const base = { codec, width:W, height:H, bitrate: Math.max(W, H) > 1500 ? qFull() : 8e6, framerate:OUT_FPS };
     for (const cfg of [Object.assign({ hardwareAcceleration:'prefer-hardware' }, base), base]){
       try { const r = await VideoEncoder.isConfigSupported(cfg); if (r.supported) return cfg; } catch(e){}
     }
@@ -8745,10 +8772,14 @@ function expX(){
   const x = S.expX || {}, p = S.expP || 0, sec = (performance.now() - (x.t0 || performance.now())) / 1000, d = S.segEnd - S.segStart, dm = navigator.deviceMemory;
   return { why: S.expWhy || undefined, st: S.realtime ? 'realtime' : x.st || (p >= 0.92 ? 'assemble' : p > 0 ? 'frames' : 'prepare'), fmt: S.fmt, kind: S.packN > 1 ? 'pack' : 'one', path: x.path || 'none',
     dur: d < 15 ? 'd15' : d < 30 ? 'd30' : d < 60 ? 'd60' : 'dlong', took: sec < 10 ? 't10' : sec < 30 ? 't30' : sec < 60 ? 't60' : sec < 180 ? 't180' : 'tlong',
-    mem: !dm ? 'unk' : dm <= 1 ? 'm1' : dm <= 2 ? 'm2' : dm <= 4 ? 'm4' : 'm8', res: expRes(), takes: expTakes() };
+    mem: !dm ? 'unk' : dm <= 1 ? 'm1' : dm <= 2 ? 'm2' : dm <= 4 ? 'm4' : 'm8', res: expRes(), takes: expTakes(),
+    // (11/12, Chef « qualité maximale ») the bitrate of the video (closed buckets), its size, and why it is lighter (the
+    // person's choice only): full, mem (« Export lighter »), lite (720p), pack (a pack lighter for the memory, said)
+    q: expQBucket(), out: Math.max(W, H) >= 1900 ? 'o1080' : 'o720', low: (S.expQ && S.expQ.low) || 'full' };
 }
 /* (3/12 22 h, owner: measure the crashes) two more buckets, closed lists: the biggest take used in the edit, by its short side
    (720p, 1080p, 4K), and how many takes the edit has (2 or less, 3, 4 and more). Nothing about the person or the video. */
+function expQBucket(){ const b = (S.realtime ? 8e6 : S.expQ && S.expQ.br) || 0; return b >= 16e6 ? 'b16' : b >= 12e6 ? 'b12' : b >= 10e6 ? 'b10' : b >= 8e6 ? 'b8' : b >= 5e6 ? 'b5' : 'b3'; }
 function expRes(){
   const used = new Set(); S.cuts.forEach(c => { const t = c && c.take && baseOf(c.take); if (t && t.kind === 'video') used.add(t); });
   if (!used.size) S.takes.forEach(t => { if (t.kind === 'video' && !t.broll) used.add(t); });
@@ -8779,7 +8810,7 @@ function expRunClear(){ S.expMarked = null; try { localStorage.removeItem(EXP_RU
 addEventListener('pagehide', () => { if (!S.exporting || S.cancel) return; acctEvent('export_fail', { cat: 'closed', x: expX() }); expRunClear(); });
 // an export that failed is made again once by itself: for these reasons (a cancel or a browser that cannot export are not)
 function expRetryable(cat, e){ return ['hidden', 'decoder', 'encoder', 'memory', 'other'].includes(cat) && !String(e && e.message || '').includes(_t('exp.nosupport')); }
-function beginExport(again){ lastPack = null; clearTimeout(ppTimer); ppTimer = 0; ppClose(); crashWas = false; crashBarUi(); S.expP = 0; S.expWhy = null; S.expX = { t0: performance.now(), st: 'start', path: null }; if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_start'); } expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
+function beginExport(again){ lastPack = null; clearTimeout(ppTimer); ppTimer = 0; ppClose(); crashWas = false; crashBarUi(); S.expP = 0; S.expWhy = null; S.expQ = S.expQ || null; S.expX = { t0: performance.now(), st: 'start', path: null }; if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_start'); } expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
   resultPark();
   S.takes.forEach(t => { if (t.orig && !t.orig.parentNode) $('#vpool').append(t.orig); }); S.cancel = false; setBusy(true); progress(0); $('#cancelBtn').hidden = false; $('#result').hidden = true; }
 /* the video already made, during a new export: stopped and let go of (a video playing behind kept its sound going, and on
@@ -9007,12 +9038,22 @@ async function exportOne(again){
   // 1080×1920), the safe way, with a lighter bitrate; its automatic second go stays in 720p
   const lite = again ? !!S.exp720 : !!S.exp720Next; S.exp720Next = false; S.exp720 = lite;
   const skipAsk = !!S.skipAsk; S.skipAsk = false;
-  const safe = !!again || !!S.lightNext || longPhone || lite, light = lite || again === 'memory' || again === 'crash' || S.lightNext === 'crash';
+  // (11/12, owner: never a lower quality without saying it) a lighter bitrate only when the person chose it: « Export in 720p »
+  // (lite) or « Export lighter » when the memory is short (S.qLowNext). The safe way (after a failure or a closed tab) keeps the
+  // full bitrate: it only changes how the pictures are drawn.
+  const qLow = again ? S.qLow : S.qLowNext; S.qLowNext = null; S.qLow = qLow;
+  const safe = !!again || !!S.lightNext || longPhone || lite, light = lite || qLow === 'mem';
   const keep = { noTiles: S.noTiles, noGl: S.noGl }; let retry = null, made = false, offer = false;
   if (safe){ S.noTiles = true; S.noGl = true; diag('export : réglages plus sûrs' + (again ? ' (nouvel essai après « ' + again + ' »)' : S.lightNext ? ' (après un onglet fermé pendant l’export)' : ' (longue vidéo sur téléphone)')); }
   // (7/11, Clip mode, before n° 1) a video too long for this device's memory even at the lowest bitrate is not started (the
   // browser would close the tab in the middle): said, with the longest passage that fits, as for a pack
-  if (!rtWay){ const v0 = await pickVideoConfig(); if (v0){ const mp = memPlan(1, light ? Math.max(3e6, v0.bitrate * 0.6) : v0.bitrate);
+  if (!rtWay){ const v0 = await pickVideoConfig(); if (v0){ const mp = memPlan(1, lite ? Math.min(v0.bitrate, 5e6) : v0.bitrate);
+    // (11/12) full quality does not fit this device's memory: before anything, the choice (src/sprint.js light, why 'mem'): a
+    // shorter passage at full quality, or « Export lighter », said with its bitrate. Never lowered without the person knowing.
+    if (mp.ok && mp.bitrate < v0.bitrate && !light && !again && SPRINT.light){ const fit = qFitSecs(1);
+      S.noTiles = keep.noTiles; S.noGl = keep.noGl;
+      diag('qualité : ' + Math.round(mp.need) + ' Mo pour ' + mp.budget + ' Mo sur cet appareil à ' + (v0.bitrate / 1e6) + ' Mbit/s ; proposé : ' + (fit ? fit + ' s en qualité max, ou ' : '') + (mp.bitrate / 1e6).toFixed(1) + ' Mbit/s');
+      try { SPRINT.light({ why: 'mem', s: fit, b: Math.floor(mp.bitrate / 1e5) / 10, q: v0.bitrate / 1e6 }); return; } catch(e){} }
     if (!mp.ok){ S.noTiles = keep.noTiles; S.noGl = keep.noGl; const secs = Math.round(S.segEnd - S.segStart);
       diag('mémoire : ' + Math.round(mp.need) + ' Mo pour ' + mp.budget + ' Mo sur cet appareil, export refusé (' + secs + ' s, jusqu’à ' + mp.sMax + ' s)');
       sayNear(expNearAt(), mp.sMax ? 'exp.mem' : 'exp.mem0', { s: secs, smax: mp.sMax }); acctEvent('export_refused', { cat: 'memory' }); return; } } }
@@ -9025,9 +9066,8 @@ async function exportOne(again){
   // (9/12, Chef: 2 iPhone crashes today on long videos, an iPad user « the export doesn't work ») on an iPhone or an iPad, a video
   // of more than 45 s at full size: « Export in 720p » is offered BEFORE, the full quality kept as the second button (src/sprint.js
   // light, why 'long'); once a visit. The choice comes back here through lightGo (skipAsk: « Export your snippet » is not shown twice).
-  if (!again && !lite && !skipAsk && IOS_DEV && S.segEnd - S.segStart > 45 && !S.longSaid && SPRINT.light){
-    S.longSaid = true; S.noTiles = keep.noTiles; S.noGl = keep.noGl; diag('export : vidéo longue sur ' + (SPRINT.dev ? SPRINT.dev() : 'iOS') + ', 720p proposé avant');
-    try { SPRINT.light({ why: 'long' }); return; } catch(e){} }
+  // (11/12, Chef « qualité maximale », point 5) the 720p offer before every long video is no longer made: the choice now comes
+  // only when full quality does not fit the memory (just above); 720p stays offered after a failure (screen 10)
   if (!again){ exportGate = true; try { await badgeRoll(); } finally { exportGate = false; } if (!S.cuts.length || S.exporting) return; }
   S.packN = 1; S.wm = wmOn(); S.wmB = wmMark();
   if (lite){ [W, H] = FORMATS[S.fmt].map(v => Math.round(v * 2 / 3 / 2) * 2); diag('export : en 720p (' + W + '×' + H + ')'); }
@@ -9039,9 +9079,12 @@ async function exportOne(again){
     if (rtWay) diag('export : Android, la méthode d’avant (WebCodecs a planté sur cet appareil)');
     // (a long video on a phone keeps its encoder: only the drawing is made the safe way)
     if (vcfg && lite) vcfg = Object.assign({}, vcfg, { bitrate: Math.min(vcfg.bitrate, 5e6) });
-    if (vcfg && (again || S.lightNextWas)){ vcfg = plainCfg(vcfg); if (light && !lite) vcfg.bitrate = Math.max(3e6, Math.round(vcfg.bitrate * 0.6 / 1e5) * 1e5); }
-    if (vcfg){ const mp = memPlan(1, vcfg.bitrate);
-      if (mp.bitrate < vcfg.bitrate){ vcfg = Object.assign({}, vcfg, { bitrate: mp.bitrate }); diag('mémoire : ' + Math.round(memNeed(1, 10e6)) + ' Mo à 10 Mbit/s pour ' + mp.budget + ' Mo sur cet appareil, débit ' + (mp.bitrate / 1e6).toFixed(1) + ' Mbit/s'); } }
+    if (vcfg && (again || S.lightNextWas)) vcfg = plainCfg(vcfg);
+    S.expQ = { low: lite ? 'lite' : 'full' };
+    if (vcfg && light && !lite){ const mp = memPlan(1, vcfg.bitrate);
+      if (mp.bitrate < vcfg.bitrate){ vcfg = Object.assign({}, vcfg, { bitrate: mp.bitrate }); S.expQ.low = 'mem'; diag('qualité : plus léger, choisi (' + (mp.bitrate / 1e6).toFixed(1) + ' Mbit/s)'); } }
+    if (vcfg){ S.expQ.br = vcfg.bitrate; diag('qualité : ' + vcfg.width + '×' + vcfg.height + ', ' + (vcfg.bitrate / 1e6).toFixed(1) + ' Mbit/s, ' + vcfg.codec + ', son ' + (acfg && acfg.bitrate ? acfg.bitrate / 1000 + ' kbit/s' : acfg && acfg.rec ? 'enregistré' : '—')); }
+    else S.expQ.br = 8e6;   // the real-time way records at 8 Mbit/s
     let ext = 'mp4', blob = null;
     if (vcfg && acfg){
       const T0 = performance.now(); S.lastEdits = [S.cuts.slice()];
@@ -9131,9 +9174,13 @@ async function exportPackRun(){
     if (!mp.ok && S.packAuto && mp.nMax >= 5){ S.packAuto = false; $('#packSel').value = String(mp.nMax); diag('pack : ' + N + ' vidéos de trop pour cet appareil, ' + mp.nMax + ' à la place'); return exportPackRun(); }
     S.packAuto = false;
     if (!mp.ok){ say(mp.nMax ? 'pack.mem' : 'pack.mem1', { n: N, s: secs, nmax: mp.nMax, smax: mp.sMax }); sayNear('#packBox', mp.nMax ? 'pack.mem' : 'pack.mem1', { n: N, s: secs, nmax: mp.nMax, smax: mp.sMax }); acctEvent('export_refused', { cat: 'memory' }); return; }
-    if (mp.bitrate < vcfg.bitrate) vcfg = Object.assign({}, vcfg, { bitrate: mp.bitrate }); }
-  // (7/11) after the browser closed the tab during an export: a lighter pack this time
-  if (S.lightNext){ vcfg = Object.assign({}, vcfg, { bitrate: Math.max(5e6, Math.round(vcfg.bitrate * 0.6 / 1e5) * 1e5) }); S.lightNext = false; try { localStorage.removeItem('stalak:expLight'); } catch(e){} diag('pack : débit plus léger après un onglet fermé pendant l’export'); }
+    S.expQ = { low: 'full' };
+    // (11/12) a pack lighter than full quality because of the phone's memory: said (« pack.lighter »), with what keeps the full quality
+    if (mp.bitrate < vcfg.bitrate){ const q = vcfg.bitrate; vcfg = Object.assign({}, vcfg, { bitrate: mp.bitrate }); S.expQ.low = 'pack';
+      const fit = qFitSecs(N); sayNear('#packBox', fit ? 'pack.lighter' : 'pack.lighter0', { b: (Math.floor(mp.bitrate / 1e5) / 10).toLocaleString(LANG), q: q / 1e6, s: fit }); } }
+  // (7/11) after the browser closed the tab during an export the pack used to be made lighter; (11/12) no longer: full quality
+  if (S.lightNext){ S.lightNext = false; try { localStorage.removeItem('stalak:expLight'); } catch(e){} }
+  S.expQ.br = vcfg.bitrate; diag('qualité du pack : ' + vcfg.width + '×' + vcfg.height + ', ' + (vcfg.bitrate / 1e6).toFixed(1) + ' Mbit/s, son ' + (acfg.bitrate ? acfg.bitrate / 1000 + ' kbit/s' : 'enregistré'));
   await badgeRoll();   // (2/12) one drop per pack, not one per video
   S.wm = wmOn(); S.wmB = wmMark(); beginExport(); if (S.expX){ S.expX.st = null; S.expX.path = 'wc'; } await fontsReady();
   const sigs = [], files = [], list = [], dists = []; let seed = S.seed * 1000 + 1, made = false;
@@ -13540,6 +13587,9 @@ const SPRINT = window.StalakSprint = { exportAsk: null, recap: null, sync: null,
     if (!S.song || !canGo(4)) return false;
     if (S.step !== 4) go(4);
     if (!S.cuts.length) return false;
+    // (11/12) the memory screen: { short: s } (the passage cut to s seconds, full quality) or 'mem' (« Export lighter »)
+    if (lite && typeof lite === 'object' && lite.short){ if (!qShorten(lite.short)) return false; lite = false; }
+    if (lite === 'mem'){ S.qLowNext = 'mem'; lite = false; }
     S.exp720Next = !!lite; S.skipAsk = true; setTimeout(() => exportOne(), 0); return true; },
   ev: n => acctEvent(n, VISIT_ID ? { vid: VISIT_ID } : undefined),
   plans: () => lockOpen('nowm'), busy: () => !!S.exporting, clip: () => isClip() };

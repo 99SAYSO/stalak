@@ -41,6 +41,7 @@ en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most:
   syT: 'Syncing your takes to the beat', syB: 'Nothing to do. Your preview opens by itself in a few seconds.', syTk: 'Take {n}', syOk: 'Ready', syCut: 'Making the cuts',
   liT: 'Your {d} ran out of memory', d_iphone: 'iPhone', d_ipad: 'iPad', d_phone: 'phone', d_computer: 'computer',
   li1: 'Your takes are safe', li2: 'Same cuts, same lip sync', li3: 'Lighter file: 720p instead of 1080p', liGo: 'Export in 720p', liFull: 'Try again in full quality', liWait: 'Getting your takes back…',
+  liMT: 'Full quality is too heavy for your {d}', liM1: 'Full quality: 1080p, {q} Mbit/s', liM2: 'Cut to {s} s, it stays at full quality', liM3: 'Lighter: {b} Mbit/s, a little less sharp', liMShort: 'Cut to {s} s (full quality)', liMLight: 'Export lighter ({b} Mbit/s)',
   liLT: 'Long video: let’s go easy on your {d}', liL2: '720p: made in one go, even when it’s long', liL3: 'Full quality can stop past 45 seconds', liLFull: 'Export in full quality' },
 fr: { back: 'Retour', expT: 'Exporte ton snippet', free: 'Gratuit', pro: 'Pro', most: 'Le plus choisi', perM: '{m}/mois',
   unl: 'Exports illimités', wm: 'Avec le filigrane Stalak', nowm: 'Sans filigrane', goFree: 'Exporter gratuitement',
@@ -54,6 +55,7 @@ fr: { back: 'Retour', expT: 'Exporte ton snippet', free: 'Gratuit', pro: 'Pro', 
   syT: 'On cale tes prises sur le rythme', syB: 'Rien à faire. Ton aperçu s’ouvre tout seul dans quelques secondes.', syTk: 'Prise {n}', syOk: 'Prête', syCut: 'On fait les coupes',
   liT: 'Ton {d} a manqué de mémoire', d_iphone: 'iPhone', d_ipad: 'iPad', d_phone: 'téléphone', d_computer: 'ordinateur',
   li1: 'Tes prises sont à l’abri', li2: 'Mêmes coupes, même synchro des lèvres', li3: 'Fichier plus léger : 720p au lieu de 1080p', liGo: 'Exporter en 720p', liFull: 'Réessayer en pleine qualité', liWait: 'On récupère tes prises…',
+  liMT: 'La qualité max est trop lourde pour ton {d}', liM1: 'Qualité max : 1080p, {q} Mbit/s', liM2: 'Coupée à {s} s, elle reste en qualité max', liM3: 'Plus léger : {b} Mbit/s, un peu moins net', liMShort: 'Couper à {s} s (qualité max)', liMLight: 'Exporter plus léger ({b} Mbit/s)',
   liLT: 'Vidéo longue : on ménage ton {d}', liL2: '720p : faite d’une traite, même longue', liL3: 'La pleine qualité peut s’arrêter après 45 secondes', liLFull: 'Exporter en pleine qualité' }
 };
 function t(k, v){ var s = (TX[M.lang()] || TX.en)[k] || TX.en[k] || k; if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
@@ -292,18 +294,23 @@ var li = null;
 H.light = function(o){
   if (li || H.busy()) return;
   // (9/12, Chef: iOS crashes on long videos) why 'long': offered BEFORE a long export on an iPhone / iPad, not after a failure
-  var s = screen('sc-li', 'scLiT'), box = $('.sc-in', s), lg = !!(o && o.why === 'long'), dv = { d: t('d_' + H.dev()) };
+  // (11/12, owner: the quality at its best, never lowered without saying it) why 'mem': full quality does not fit this device's
+  // memory: cut the passage to o.s seconds at full quality (the first button), or « Export lighter » at o.b Mbit/s, both said
+  var s = screen('sc-li', 'scLiT'), box = $('.sc-in', s), lg = !!(o && o.why === 'long'), mm = !!(o && o.why === 'mem'), fr = M.lang() === 'fr',
+    nb = function(x){ return fr ? String(x).replace('.', ',') : String(x); },
+    dv = { d: t('d_' + H.dev()), s: mm ? o.s : '', b: mm ? nb(o.b) : '', q: mm ? nb(o.q) : '' };
   function row(k){ return '<li><span class="sc-ic">' + I.ok + '</span><span>' + esc(t(k, dv)) + '</span></li>'; }
   box.innerHTML = top(3)
-    + '<div class="sc-hd"><h2 class="sc-h" id="scLiT">' + esc(t(lg ? 'liLT' : 'liT', dv)) + '</h2><img class="sc-m" src="/img/mascot-pouce.webp" alt="" width="98" height="98"></div>'
-    + '<section class="sc-card"><ul class="sc-rows">' + (lg ? row('li2') + row('liL2') + row('liL3') : row('li1') + row('li2') + row('li3')) + '</ul></section>'
-    + '<button type="button" class="sc-btn sc-y sc-ligo">' + esc(t('liGo')) + '</button>'
-    + '<button type="button" class="sc-btn sc-lifull">' + esc(t(lg ? 'liLFull' : 'liFull')) + '</button>';
-  var close = show(s); li = s; H.ev(lg ? 'export_long_offer' : 'export_light_offer'); if (o && o.why === 'crash') H.crashSeen();
+    + '<div class="sc-hd"><h2 class="sc-h" id="scLiT">' + esc(t(mm ? 'liMT' : lg ? 'liLT' : 'liT', dv)) + '</h2><img class="sc-m" src="/img/mascot-pouce.webp" alt="" width="98" height="98"></div>'
+    + '<section class="sc-card"><ul class="sc-rows">' + (mm ? row('liM1') + (o.s ? row('liM2') : '') + row('liM3') : lg ? row('li2') + row('liL2') + row('liL3') : row('li1') + row('li2') + row('li3')) + '</ul></section>'
+    + (mm && !o.s ? '' : '<button type="button" class="sc-btn sc-y sc-ligo">' + esc(t(mm ? 'liMShort' : 'liGo', dv)) + '</button>')
+    + '<button type="button" class="sc-btn ' + (mm && !o.s ? 'sc-y ' : '') + 'sc-lifull">' + esc(t(mm ? 'liMLight' : lg ? 'liLFull' : 'liFull', dv)) + '</button>';
+  var close = show(s); li = s; H.ev(mm ? 'export_mem_offer' : lg ? 'export_long_offer' : 'export_light_offer'); if (o && o.why === 'crash') H.crashSeen();
   function end(){ if (li !== s) return; li = null; close(); }
-  function pick(lite){ var a = $('.sc-ligo', box), b = $('.sc-lifull', box); if (a.disabled) return; a.disabled = b.disabled = true; (lite ? a : b).textContent = t('liWait');
-    H.lightGo(lite).then(end, end); }
-  $('.sc-ligo', box).onclick = function(){ pick(true); };
+  function pick(lite){ var a = $('.sc-ligo', box), b = $('.sc-lifull', box); if ((a || b).disabled) return; if (a) a.disabled = true; b.disabled = true; (lite && a ? a : b).textContent = t('liWait');
+    // the memory screen: the first button cuts the passage (full quality), the second makes it lighter
+    H.lightGo(mm ? (lite ? { short: o.s } : 'mem') : lite).then(end, end); }
+  if ($('.sc-ligo', box)) $('.sc-ligo', box).onclick = function(){ pick(true); };
   $('.sc-lifull', box).onclick = function(){ pick(false); };
   $('.sc-bk', box).onclick = end;
 };
