@@ -31,7 +31,7 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
 var TX = {
 en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most: 'Most popular', perM: '{m}/mo',
   unl: 'Unlimited exports', wm: 'With Stalak watermark', nowm: 'No watermark', goFree: 'Export for free',
-  week: 'Start my free week', tryN: 'Try {n} days free', getPro: 'Get Pro',
+  week: 'Start my free week', tryN: 'Try {n} days free', getPro: 'Get Pro', o1Go: 'Remove the watermark for {p}',
   fine: '{n} days free then {m}/month. Auto-renews until canceled.', fine1: '{n} days free, then {m}/month from {d}. Auto-renews until canceled.', filt: 'Unlock all filters', clipm: 'Make a real music video (Clip mode)',
   legalY: 'Then {a}/year from {d} unless you cancel. Cancel anytime.', legalM: 'Then {a}/month from {d} unless you cancel. Cancel anytime.',
   paidM: '{a} a month. Cancel anytime online.', all: 'See all plans',
@@ -45,7 +45,7 @@ en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most:
   liLT: 'Long video: let’s go easy on your {d}', liL2: '720p: made in one go, even when it’s long', liL3: 'Full quality can stop past 45 seconds', liLFull: 'Export in full quality' },
 fr: { back: 'Retour', expT: 'Exporte ton snippet', free: 'Gratuit', pro: 'Pro', most: 'Le plus choisi', perM: '{m}/mois',
   unl: 'Exports illimités', wm: 'Avec le filigrane Stalak', nowm: 'Sans filigrane', goFree: 'Exporter gratuitement',
-  week: 'Commencer ma semaine gratuite', tryN: 'Essayer {n} jours gratuits', getPro: 'Prendre Pro',
+  week: 'Commencer ma semaine gratuite', tryN: 'Essayer {n} jours gratuits', getPro: 'Prendre Pro', o1Go: 'Retire le filigrane pour {p}',
   fine: '{n} jours gratuits puis {m}/mois. Renouvelé automatiquement jusqu’à l’annulation.', fine1: '{n} jours gratuits, puis {m}/mois à partir du {d}. Renouvelé automatiquement jusqu’à l’annulation.', filt: 'Tous les filtres débloqués', clipm: 'Fais un vrai clip (mode Clip)',
   legalY: 'Puis {a}/an dès le {d}, sauf si tu annules. Annulable à tout moment.', legalM: 'Puis {a}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
   paidM: '{a} par mois. Annulable à tout moment en ligne.', all: 'Voir toutes les formules',
@@ -187,6 +187,12 @@ var ask = null;   // { s, close, done }
 function askFill(){
   if (!ask) return;
   var a = P.amountsOf('pro'), n = P.trialFor('pro', 'month'), m = P.money(a.m, a.cur), box = $('.sc-in', ask.s);
+  // (14/12, owner) the Pro card becomes the 1 € offer for whoever has the right to it, the two amounts given by Paddle in clear;
+  // without the right, with a partner code in use, or until Paddle has given the amounts: the usual Pro card (never a guessed
+  // amount next to a payment button). The free card does not change.
+  var o1 = P.of1Here ? P.of1Here() : null;
+  if (!o1 && P.of1Fetch && !ask.fetched){ ask.fetched = true; P.of1Fetch().then(function(p){ if (p && ask) askFill(); }); }
+  if (o1 && !ask.o1Said){ ask.o1Said = true; P.of1Ev('shown', 'ask'); }
   // (7/12 evening, owner: « tu annonces deux fois le prix après l'essai, fusionne ») one sentence: the free days, the price, the real date, the renewal
   var fine = n > 0 ? '<p class="sc-fine">' + esc(t('fine1', { n: n, m: m, d: dayAfter(n) })) + '</p>'
     : '<p class="sc-fine">' + esc(t('paidM', { a: m })) + '</p>';
@@ -194,12 +200,16 @@ function askFill(){
     + '<div class="sc-hd"><h2 class="sc-h" id="scExpT">' + esc(t('expT')) + '</h2><img class="sc-m" src="/emoji/cool.webp" alt="" width="96" height="96"></div>'
     + '<section class="sc-card sc-free"><div class="sc-ch"><span class="sc-ic">' + I.cube + '</span><b>' + esc(t('free')) + '</b><strong>' + esc(P.money(0, a.cur)) + '</strong></div>'
     +   checks(['unl', 'wm']) + '<button type="button" class="sc-btn sc-gofree">' + esc(t('goFree')) + '</button></section>'
-    + '<section class="sc-card sc-pro"><div class="sc-ch"><span class="sc-ic">' + I.crown + '</span><b>' + esc(t('pro')) + '</b><em class="sc-tag">' + esc(t('most')) + '</em><strong>' + esc(t('perM', { m: m })) + '</strong></div>'
-    +   checks(['nowm', 'unl', 'filt', 'clipm']) + '<button type="button" class="sc-btn sc-y sc-gopro"><span>' + esc(n === 7 ? t('week') : n > 0 ? t('tryN', { n: n }) : t('getPro')) + '</span>' + I.go + '</button>' + fine + '</section>'
+    + (o1
+      ? '<section class="sc-card sc-pro sc-o1"><div class="sc-ch"><span class="sc-ic">' + I.crown + '</span><b>' + esc(t('pro')) + '</b><em class="sc-tag">' + esc(t('most')) + '</em><strong>' + esc(o1.today) + '</strong></div>'
+        + checks(['nowm', 'unl', 'filt', 'clipm']) + '<button type="button" class="sc-btn sc-y sc-gopro sc-goo1"><span>' + esc(t('o1Go', { p: o1.today })) + '</span>' + I.go + '</button>'
+        + '<p class="sc-fine">' + esc(P.of1Fine()) + '</p></section>'
+      : '<section class="sc-card sc-pro"><div class="sc-ch"><span class="sc-ic">' + I.crown + '</span><b>' + esc(t('pro')) + '</b><em class="sc-tag">' + esc(t('most')) + '</em><strong>' + esc(t('perM', { m: m })) + '</strong></div>'
+        + checks(['nowm', 'unl', 'filt', 'clipm']) + '<button type="button" class="sc-btn sc-y sc-gopro"><span>' + esc(n === 7 ? t('week') : n > 0 ? t('tryN', { n: n }) : t('getPro')) + '</span>' + I.go + '</button>' + fine + '</section>')
     + '<button type="button" class="sc-lnk sc-all">' + esc(t('all')) + '</button>';
   $('.sc-bk', box).onclick = function(){ askDone(null); };
   $('.sc-gofree', box).onclick = function(){ H.ev('export_ask_free'); askDone('free'); };
-  $('.sc-gopro', box).onclick = function(){ H.ev('export_ask_pro'); P.buyOf('pro', 'month', this); };
+  $('.sc-gopro', box).onclick = o1 ? function(){ H.ev('export_ask_pro'); P.of1Ev('go', 'ask'); P.of1Go(); } : function(){ H.ev('export_ask_pro'); P.buyOf('pro', 'month', this); };
   $('.sc-all', box).onclick = function(){ H.plans(); };
 }
 function askDone(v){ if (!ask) return; var a = ask; ask = null; a.close(); a.done(v); }
