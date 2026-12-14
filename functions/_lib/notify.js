@@ -11,6 +11,7 @@
 import { normPlan } from './entitlements.js';
 import { COUNTRY_NAMES_FR } from './admin-map.js';
 import { telegram, tgToken } from './telegram.js';
+import { isOffer1 } from './trial.js';
 
 const TOPIC = /^[A-Za-z0-9_-]{1,64}$/;
 const PLAN_NAME = { pro: 'Pro', creator: 'Creator Plus' };
@@ -94,6 +95,12 @@ export function isNewPurchase(sub, info) {
   return !!(fresh && String(sub.status || '') === 'active' && !sub.scheduled_change);
 }
 
+// the price of the subscription (its first active item), to tell the 1 € offer from the free trial
+function offerPriceId(sub) {
+  const item = (sub && sub.items || []).find((i) => i && i.status !== 'inactive') || (sub && sub.items || [])[0];
+  return (item && item.price && item.price.id) || (item && item.price_id) || '';
+}
+
 // 23/11, free trial: « 🎁 Essai Pro commencé » (quiet), then « 💸 Essai Pro devenu payant » or « Essai Pro : prélèvement
 // raté ». Once per subscription and kind.
 export async function trialNotice(env, sub, info, kind) {
@@ -102,6 +109,12 @@ export async function trialNotice(env, sub, info, kind) {
   const item = (sub.items || []).find((i) => i && i.status !== 'inactive') || (sub.items || [])[0];
   const price = priceText(item, info.interval) || (info.interval === 'year' ? 'annuel' : 'mensuel');
   const who = await whoText(env, info.userId);
+  // 14/12 (owner): the 1 € offer is a paid first week, not a free trial; Paddle calls both « trialing », the notices say which
+  if (isOffer1(env, offerPriceId(sub))) {
+    if (kind === 'started') return notifyOwner(env, { title: `${test}💶 Offre à 1 € prise (Pro)`, message: withWho(`1re semaine payée, puis ${price}`, who), tags: ['moneybag'] });
+    if (kind === 'paid') return notifyOwner(env, { title: `${test}💸 Offre à 1 € devenue abonnement Pro`, message: withWho(price, who), tags: ['moneybag'] });
+    return notifyOwner(env, { title: `${test}Offre à 1 € : 1er prélèvement au prix normal raté`, message: withWho('Paddle réessaie ; Pro est coupé en attendant.', who), tags: ['warning'], quiet: true });
+  }
   if (kind === 'started') return notifyOwner(env, { title: `${test}🎁 Essai Pro commencé`, message: withWho(`7 jours, puis ${price}`, who), tags: ['gift'], quiet: true });
   if (kind === 'paid') return notifyOwner(env, { title: `${test}💸 Essai Pro devenu payant`, message: withWho(price, who), tags: ['moneybag'] });
   return notifyOwner(env, { title: `${test}Essai Pro : 1er prélèvement raté`, message: withWho('Paddle réessaie ; Pro est coupé en attendant.', who), tags: ['warning'], quiet: true });
@@ -133,7 +146,10 @@ export async function subscriptionNotice(env, sub, info) {
     const end = sc && sc.action === 'cancel' && sc.effective_at ? new Date(sc.effective_at) : null;
     const day = end && !Number.isNaN(end.getTime()) ? end.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }) : '';
     const trial = status === 'trialing' || info.trial === 'canceled';
-    return notifyOwner(env, { title: `${test}${trial ? 'Essai' : 'Abonnement'} ${plan} annulé`, message: withWho(day ? `Fin le ${day}${trial ? ', rien prélevé' : ''}.` : '', await whoText(env, info.userId)), tags: ['wave'], quiet: true });
+    const offer1 = trial && isOffer1(env, offerPriceId(sub));
+    const label = offer1 ? 'Offre à 1 €' : trial ? 'Essai' : 'Abonnement';
+    const tail = offer1 ? ', rien d’autre prélevé' : trial ? ', rien prélevé' : '';
+    return notifyOwner(env, { title: `${test}${label} ${plan} annulé${offer1 ? 'e' : ''}`, message: withWho(day ? `Fin le ${day}${tail}.` : '', await whoText(env, info.userId)), tags: ['wave'], quiet: true });
   }
   return null;
 }
