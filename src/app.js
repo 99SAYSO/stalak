@@ -1169,7 +1169,7 @@ const I18N_EN = /*@EN*/{
   "hero.vids": "{n} videos made",
   "hero.s": "Film a few takes of your song. Stalak cuts them on the beat, lips in sync: your snippet is ready to post tonight.",
   "hero.v": "Example: a video Stalak edited from three takes",
-  "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.goT": "Try Creator Plus free for {n} days", "gd.pp.legal": "Then {m}/month from {d} unless you cancel. Cancel anytime.", "gd.pp.billM": "Billed monthly · cancel anytime", "gd.pp.billT": "{n} days free, then {m}/month · cancel anytime before", "gd.pp.pro": "Just remove the logo — Pro",
+  "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.goT": "Try Creator Plus free for {n} days", "gd.pp.legal": "Then {m}/month from {d} unless you cancel. Cancel anytime.", "gd.pp.billM": "Billed monthly · cancel anytime", "gd.pp.billT": "{n} days free, then {m}/month · cancel anytime before", "gd.pp.pro": "Just remove the logo — Pro", "of1.fine": "{p} today, then {m}/month in 7 days. Cancel anytime.", "of1.cp": "Packs of 10 videos — Creator Plus",
   "hero.make": "Make my video", "gd.home": "Tap here, pick your song", "gd.homeS": "Tap here to make your first snippet!", "gd.x": "Close the guide", "gd.again": "See the guide again", "gd.newP": "Your song + 2 takes → a TikTok",
   "hb.bub": "Tap here to make your first snippet!", "hb.tag": "From 3 takes",
   "hero.clip": "<b>Music video mode</b>: your whole song in 16:9, for subscribers",
@@ -2163,7 +2163,7 @@ const I18N_FR = /*@FR*/{
   "exp.mem0": "Cette vidéo est trop longue pour la mémoire de cet appareil : la page risquerait de se fermer en route. Exporte-la sur un ordinateur.",
   "exp.fab": "Exporter",
   "ws.n": " · {a} sur {b}",
-  "gd.pp.t": "10 montages différents de ce son pour la semaine", "gd.pp.s": "Les mêmes prises, 10 nouvelles coupes à poster. Et plus de logo Stalak sur tes vidéos.", "gd.pp.go": "Passer à Creator Plus", "gd.pp.goT": "Essayer {n} jours gratuits", "gd.pp.legal": "Puis {m}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.", "gd.pp.billM": "Facturé chaque mois · annulable à tout moment", "gd.pp.billT": "{n} jours gratuits, puis {m}/mois · annulable avant la fin", "gd.pp.pro": "Juste enlever le logo — Pro",
+  "gd.pp.t": "10 montages différents de ce son pour la semaine", "gd.pp.s": "Les mêmes prises, 10 nouvelles coupes à poster. Et plus de logo Stalak sur tes vidéos.", "gd.pp.go": "Passer à Creator Plus", "gd.pp.goT": "Essayer {n} jours gratuits", "gd.pp.legal": "Puis {m}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.", "gd.pp.billM": "Facturé chaque mois · annulable à tout moment", "gd.pp.billT": "{n} jours gratuits, puis {m}/mois · annulable avant la fin", "gd.pp.pro": "Juste enlever le logo — Pro", "of1.fine": "{p} aujourd’hui, puis {m}/mois dans 7 jours. Annulable à tout moment.", "of1.cp": "Des packs de 10 vidéos — Creator Plus",
   "hero.make": "Créer ma vidéo", "gd.home": "Touche ici, choisis ton son", "gd.homeS": "Touche ici pour créer ton premier snippet\u00a0!", "gd.x": "Fermer le guide", "gd.again": "Revoir le guide", "gd.newP": "Ton son + 2 prises → un TikTok",
   "hb.bub": "Appuie ici pour créer ton premier snippet !", "hb.tag": "Fait avec 3 prises",
   "hero.note": "{n}/5",
@@ -9355,7 +9355,7 @@ function doneHide(){
 }
 $('#dvEdit').onclick = doneHide;
 $('#dvPro').onclick = () => lockOpen('nowm');
-$('#dvCmpGo').onclick = () => offer1On() && of1Prices ? offer1Go() : lockOpen('nowm');
+$('#dvCmpGo').onclick = () => { if (offer1On() && of1Prices){ of1Ev('go', 'done'); offer1Go(); } else lockOpen('nowm'); };
 /* the two pictures: the same moment of the edit drawn by the preview, once with the logo (as in the video made) and once
    without; the one with the logo is the poster of the video made, in the left box */
 let cmpFor = null, cmpReady = null;   // cmpReady: the video whose two pictures are drawn
@@ -9466,7 +9466,8 @@ let ppTimer = 0, ppBack = null;
 function ppEligible(){
   if (!ACCT || can('nowm') || !lastBlob || /\.zip$/i.test(lastName) || S.lastDemo || !S.lastWm || S.exporting) return false;
   if (S.ppSavedBlob !== lastBlob || cmpReady !== lastBlob) return false;   // this video saved, its two pictures ready
-  if ((+store.get(PP_SAVES) || 0) < 2 || (+store.get(PP_LATER) || 0) >= PP_MAX_LATER) return false;
+  // (14/12, owner) from the 1st video saved (2nd before); still once a day at most and never after 3 « Plus tard »
+  if ((+store.get(PP_SAVES) || 0) < 1 || (+store.get(PP_LATER) || 0) >= PP_MAX_LATER) return false;
   return Date.now() - (+store.get(PP_KEY) || 0) >= PP_DAY;
 }
 // « Enregistrer la vidéo » used for this video (counted once per video)
@@ -9477,6 +9478,7 @@ function ppSaved(){
 // asked once the video is saved: the window comes 1 s later, if all is still as it was
 function proOfferUi(){
   if (ppTimer || !ppEligible()) return;
+  if (offer1Right()) of1Fetch();   // (14/12) its amounts, for the 1 € offer in the window
   // (the export screen waves goodbye first: the window waits for it to be gone, then 1 s more)
   let tries = 0;
   // the 1 s counts from the moment the video is there to see
@@ -9495,9 +9497,19 @@ function ppOpen(){
   $('#ppMonths').hidden = !(months > 0); if (months > 0) setT('#ppMonths', 'pl.months', { n: months });
   setT('#ppBill', 'pp.bill', { y: plMoney(a.y, a.cur) });
   trialUi();
+  const ppBox = $('#proPop'), o1 = of1Here(), per = ppBox.querySelector('.pp-price [data-i18n="pr.per"]');
+  ppBox.classList.toggle('pp-of1', !!o1); if (per) per.hidden = !!o1;
+  // (14/12, owner) the 1 € offer, phone and computer: the price of today, the two amounts in clear, the button pays the offer;
+  // on a phone Creator Plus is one discreet link at the bottom (it was put forward before)
+  if (o1){ ppBox.classList.remove('pp-gd'); setT('#proPopT', 'pp.t'); setT(ppBox.querySelector('.pp-s'), 'pp.s');
+    $('#ppAmt').textContent = o1.today; $('#ppWas').hidden = true; $('#ppMonths').hidden = true; $('#ppBill').hidden = false;
+    $('#ppBill').textContent = of1Fine(); setT('#proPopGo', 'of1.go', { p: o1.today });
+    const lg = $('#ppLegal'); if (lg) lg.hidden = true; $$('#proPop .tr-terms').forEach(e => { e.hidden = true; });
+    setT(ppBox.querySelector('.pp-also'), guideOn() ? 'of1.cp' : 'pp.also'); ppBox.querySelector('.pp-also').classList.toggle('pp-lnk', guideOn());
+    ppBox.dataset.o1 = '1'; of1Ev('shown', 'pop'); }
   // (3/12, guided journey) on a phone the window puts Creator Plus alone forward: 10 edits of this song for the week, no logo
   // (it has it too); Pro is one discreet link at the bottom
-  if (guideOn()){ const c = plAmounts('creator'), cm = plMonths(c), box = $('#proPop'); box.classList.add('pp-gd');
+  else if (guideOn()){ const c = plAmounts('creator'), cm = plMonths(c), box = $('#proPop'); box.classList.add('pp-gd');
     setT('#proPopT', 'gd.pp.t'); setT(box.querySelector('.pp-s'), 'gd.pp.s'); setT('#proPopGo', 'gd.pp.go'); setT(box.querySelector('.pp-also'), 'gd.pp.pro');
     box.querySelectorAll('.cmp-tag').forEach(e => { e.textContent = 'PLUS'; });
     // (4/12, owner) the monthly price first; the free trial only when the server gives one to Creator Plus (config.trial.plans)
@@ -9510,7 +9522,9 @@ function ppOpen(){
     lg.hidden = !tr; if (tr) setT(lg, 'gd.pp.legal', { n: td, d: trialDay(td), m: plMoney(c.m, c.cur) });
     $('#ppBill').hidden = tr;   // with the trial, the legal line says the price and the end of the trial: no second line under the price
   }
-  else { const lg = $('#ppLegal'); if (lg) lg.hidden = true; }
+  else { const lg = $('#ppLegal'); if (lg) lg.hidden = true;
+    // (14/12) back to the usual window after a 1 € offer shown in it before (the offer had, or a partner code)
+    if (ppBox.dataset.o1){ delete ppBox.dataset.o1; setT('#proPopT', 'pp.t'); setT(ppBox.querySelector('.pp-s'), 'pp.s'); setT('#proPopGo', 'pp.go'); setT(ppBox.querySelector('.pp-also'), 'pp.also'); ppBox.querySelector('.pp-also').classList.remove('pp-lnk'); $('#ppBill').hidden = false; trialUi(); } }
   store.set(PP_KEY, Date.now());
   ppBack = document.activeElement;
   const box = $('#proPop'); box.hidden = false; box.classList.remove('pp-in'); void box.offsetWidth; box.classList.add('pp-in');
@@ -9534,8 +9548,12 @@ $('#proPop').addEventListener('keydown', e => {
   if (e.key === 'Tab'){ const f = [...$('#proPop').querySelectorAll('button')].filter(b => !b.hidden); const i = f.indexOf(document.activeElement);
     if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); } }
 });
-$('#proPopGo').onclick = () => { const gd = $('#proPop').classList.contains('pp-gd'); ppClose(); if (gd){ acctOpen('pack10', { plan: 'creator' }); setTimeout(() => { const b = $('#plInt [data-int="month"]'); if (b && plInt !== 'month') b.click(); }, 60); } else acctOpen('nowm', { plan: 'pro' }); };
-{ const al = $('#proPop .pp-also'); if (al) al.onclick = () => { if (!$('#proPop').classList.contains('pp-gd')) return; ppClose(); acctOpen('nowm', { plan: 'pro' }); }; }
+$('#proPopGo').onclick = () => { if ($('#proPop').classList.contains('pp-of1') && of1Here()){ ppClose(); of1Ev('go', 'pop'); offer1Go(); return; }
+  const gd = $('#proPop').classList.contains('pp-gd'); ppClose(); if (gd){ acctOpen('pack10', { plan: 'creator' }); setTimeout(() => { const b = $('#plInt [data-int="month"]'); if (b && plInt !== 'month') b.click(); }, 60); } else acctOpen('nowm', { plan: 'pro' }); };
+{ const al = $('#proPop .pp-also'); if (al) al.onclick = () => { const b = $('#proPop');
+  // (14/12) with the 1 € offer on a phone: the link opens Creator Plus
+  if (b.classList.contains('pp-of1')){ if (!al.classList.contains('pp-lnk')) return; ppClose(); acctOpen('pack10', { plan: 'creator' }); return; }
+  if (!b.classList.contains('pp-gd')) return; ppClose(); acctOpen('nowm', { plan: 'pro' }); }; }
 $('#homeBtn').onclick = async () => { if (S.exporting || askDone) return; if (!S.song && !S.takes.length){ homeGo(); return; }
   if (await askSure(_t('home.askT'), _t('home.askP'), _t('home.title'))) homeGo(); };
 $('#homeNo').onclick = () => { if (askDone) askDone(false); };
@@ -11644,10 +11662,23 @@ function offer1Right(){
   // signed out: shown (the right is checked once signed in, as for the free trial)
   const st = ACCT.state; return st.user ? !!(st.entitlements && st.entitlements.offer1Eligible === true) : true;
 }
-/* (25/11, owner's decision) the offer is not shown at every export: at the 1st, then the 10th, the 20th… (exports counted in
-   this browser, stalak:exports) */
+/* (25/11, owner's decision) the offer was shown at the 1st export, then the 10th, the 20th…; (14/12, owner's decision,
+   docs/handoff/chef-offre1-partout.md) at EVERY export with the watermark (still once per person on the server, never to a
+   subscriber). stalak:exports still counts the exports of this browser. */
 const EXP_KEY = 'stalak:exports';
-const of1Turn = () => { const n = +store.get(EXP_KEY) || 0; return n === 1 || (n > 0 && n % 10 === 0); };
+const of1Turn = () => (+store.get(EXP_KEY) || 0) >= 1;
+/* (14/12) the offer wherever Pro is offered: screen 8 « Export your snippet », the end of an export, the Pro window. Its amounts
+   come from Paddle (asked once, again at most twice): until then, or with a partner code in use (it keeps priority), no offer
+   there — the usual Pro is offered instead. Counters of1_shown_<where> / of1_go_<where> (ask, done, pop). */
+function of1Fetch(){
+  if (of1Prices) return Promise.resolve(of1Prices);
+  if (of1Asked || of1Tries >= 3 || !ACCT || !ACCT.offerPrices) return Promise.resolve(null);
+  of1Asked = true; of1Tries++;
+  return ACCT.offerPrices().then(p => { if (p){ of1Prices = p; trialUi(); try { document.dispatchEvent(new Event('stalak:plans')); } catch(e){} } else setTimeout(() => { of1Asked = false; }, 15000); return p || null; }, () => { setTimeout(() => { of1Asked = false; }, 15000); return null; });
+}
+function of1Here(){ return offer1Right() && !plCodeOn() && of1Prices ? of1Prices : null; }
+function of1Fine(){ if (!of1Prices) return ''; const a = plAmounts('pro'); return _t('of1.fine', { p: of1Prices.today, m: of1Prices.then || plMoney(a.m, a.cur) }); }
+function of1Ev(kind, where){ acctEvent('of1_' + kind + '_' + where); }
 function offer1On(){ return offer1Right() && of1Turn(); }
 // 24/11: the two amounts come from Paddle, already short (« 1 € », « 7,99 € » ; « 1 $ », « 7,99 $ » in the United States),
 // ACCT.offerPrices. Until then (or if Paddle does not answer) the offer is not shown: never a guessed amount next to a payment
@@ -11677,8 +11708,10 @@ function of1Pay(){
 function offer1Ui(cmpGo){
   const want = offer1On() && cmpGo && !cmpGo.hidden, box = $('#dvOffer1');
   // asked once, again at most twice if Paddle did not answer (never in a loop)
-  if (want && !of1Asked && of1Tries < 3 && ACCT.offerPrices){ of1Asked = true; of1Tries++; ACCT.offerPrices().then(p => { if (p){ of1Prices = p; trialUi(); } else setTimeout(() => { of1Asked = false; }, 15000); }); }
+  if (want) of1Fetch();
   const on = want && !!of1Prices;
+  // (14/12) counted once per video
+  if (on && S.of1Seen !== lastBlob){ S.of1Seen = lastBlob; of1Ev('shown', 'done'); }
   if (box) box.hidden = !on;
   if (!on) return false;
   const t = offer1Text(), cg = $('#dvCmpGo span[data-i18n="cmp.go"]'), tag = $('#dvCmpGo .cmp-tag');
@@ -13549,7 +13582,7 @@ function mobInit(){
       amountsOf: p => plAmounts(p), trialFor: (p, i) => trialFor(p, i), want: () => plFocusP,
       buyOf: (p, i, btn) => { const b = $('#plInt [data-int="' + i + '"]'); if (b && plInt !== i) b.click(); plBuy(p, btn); },
       buy: btn => plBuy('pro', btn), code: () => (plPart ? Object.assign({ use: plCodeOn(), err: plPartErr, busy: plPartBusy }, plPart) : { err: plPartErr, busy: plPartBusy }),
-      codeCheck: c => plCodeCheck(c), codeUse: on => plCodeUse(on), codeClear: () => plCodeClear(), codeLink: () => plCodeLink(), of1: () => (offer1On() ? of1Prices : null), thxOpen: () => isShown($('#proThx')), thxClose: () => ptClose(), plan: () => acctPlan() }) });
+      codeCheck: c => plCodeCheck(c), codeUse: on => plCodeUse(on), codeClear: () => plCodeClear(), codeLink: () => plCodeLink(), of1: () => (offer1On() ? of1Prices : null), of1Here: () => of1Here(), of1Fetch: () => of1Fetch(), of1Fine: () => of1Fine(), of1Ev: (k, w) => of1Ev(k, w), of1Go: () => offer1Go(), thxOpen: () => isShown($('#proThx')), thxClose: () => ptClose(), plan: () => acctPlan() }) });
   const m2 = () => { if (!ACCT || !MOB.matches || !window.STALAK_M2 || m2.done) return; m2.done = true; const e = document.createElement('script'); e.src = window.STALAK_M2; e.async = false; document.head.appendChild(e); };
   m2(); try { MOB.addEventListener('change', m2); } catch(e){}
   // (refonte mobile, lot 3) the editor and the camera on a phone: one more file, loaded the same way

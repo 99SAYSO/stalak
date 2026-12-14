@@ -2,7 +2,7 @@
 
     python3 /abs/path/tests/ui/fenetre_pro_ui.py <built public/ folder> [folder for screenshots]
 
-When: never before « Enregistrer la vidéo »; not for the first video saved; from the 2nd one; once a day at most; never again
+When: never before « Enregistrer la vidéo »; from the 1st video saved (14/12, owner; the 2nd before); once a day at most; never again
 after 3 « Plus tard »; never for a subscriber.
 What: the person's own video with and without the logo (two different pictures, the one without the logo the bigger), one
 message, the price as on the plans page (the monthly price struck, 4,17 $ at 30 px as before, « 5 mois offerts », the yearly
@@ -58,18 +58,13 @@ def run(b, base, site, lang, dev, PW):
     pg.wait_for_function('''() => __ev("S.takes.length === 1 && S.takes.every(t => t.status !== 'pending')")''', timeout=180000)
     ev(pg, 'go(4)'); pg.wait_for_function('() => __ev("S.cuts.length > 0")', timeout=60000); pg.wait_for_timeout(1200)
     ev(pg, "acctOpen = (why, o) => { window.__open = [why, o && o.plan || null]; }")
-    # the 1st video: nothing before the saving, nothing after (the end screen shows the comparison)
+    # (14/12, owner) from the 1st video saved: nothing before the saving, then about 1 s after it
     export(pg); pg.wait_for_timeout(2600)
     check(tag + ' : 1re vidéo : pas de fenêtre avant « Enregistrer la vidéo »', not shown(pg))
-    pg.locator('#saveBtn').click(); pg.wait_for_timeout(2800)
-    check(tag + ' : 1re vidéo enregistrée : pas de fenêtre (la comparaison est sur l’écran de fin)', not shown(pg) and ev(pg, "+store.get(PP_SAVES)") == 1, ev(pg, "+store.get(PP_SAVES)"))
-    # the 2nd video: not before the saving, then about 1 s after it
-    export(pg); pg.wait_for_timeout(2600)
-    check(tag + ' : 2e vidéo : pas de fenêtre avant « Enregistrer la vidéo »', not shown(pg))
     pg.locator('#saveBtn').click()
     try: pg.wait_for_selector('#proPop:not([hidden])', timeout=6000); came = True
     except Exception: came = False
-    check(tag + ' : 2e vidéo enregistrée : la fenêtre s’ouvre', came)
+    check(tag + ' : 1re vidéo enregistrée : la fenêtre s’ouvre (14/12 : dès la 1re)', came and ev(pg, "+store.get(PP_SAVES)") == 1, ev(pg, "+store.get(PP_SAVES)"))
     pg.wait_for_timeout(700)
     if SHOTS: pg.screenshot(path=os.path.join(SHOTS, 'fenetre-%s-%s.png' % (dev.replace(' ', '').lower(), lang)))
     L = pg.evaluate('''async () => { const q = s => document.querySelector(s), r = s => { const b = q(s).getBoundingClientRect(); return { y: b.top, b: b.bottom, w: b.width, h: b.height, x: b.left, r: b.right }; };

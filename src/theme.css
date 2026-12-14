@@ -1479,3 +1479,6 @@ body.isdone > .bands{display:none}
 .cb-x{flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
 .cb-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
 @media (prefers-reduced-motion:reduce){.crashbar{animation:none}}
+
+/* App (14/12): the Pro window with the 1 € offer: on a phone, Creator Plus is a discreet link at the bottom */
+.propop .pp-also.pp-lnk{color:#1f6fd6;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0}

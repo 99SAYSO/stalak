@@ -48,7 +48,10 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   'pw_int_month', 'pw_int_year',
   // 11/12 (App, « qualité maximale »): the memory screen (full quality too heavy for the device) offered; the size the camera
   // really gave for the takes filmed in the app (cat r2160 / r1080 / r720 / rlow)
-  'export_mem_offer', 'take_res'];
+  'export_mem_offer', 'take_res',
+  // 14/12 (App, the 1 € offer wherever Pro is offered): shown and button touched, by place — ask (screen 8 « Export your
+  // snippet »), done (end of an export with the watermark), pop (the Pro window after a saved video)
+  'of1_shown_ask', 'of1_shown_done', 'of1_shown_pop', 'of1_go_ask', 'of1_go_done', 'of1_go_pop'];
 export const TAKE_STEPS = ['take_cam_open', 'take_cam_denied', 'take_cam_none', 'take_import'];
 // the A/B test of the phone's home screen (App draws a version per device and sends it as body.ab with home_* and step_*):
 // one counter per step and version, once per visit: ab:<step>:<a|b>. Nothing else is kept.
