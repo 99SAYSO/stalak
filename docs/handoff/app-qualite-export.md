@@ -1,6 +1,6 @@
 # Compte rendu : qualité maximale à l'export (`app/qualite-export`)
 
-Statut : EN COURS (sur la maquette, en attente du « ok » du propriétaire)
+Statut : EN LIGNE (14/12, « publie » du propriétaire)
 
 Demande : `docs/handoff/chef-qualite-export.md` (décision du propriétaire du 11/12 : « quand on exporte, la qualité doit être maximale »). Branche partie de `chef/qualite-export` (`cdcd24f`).
 
