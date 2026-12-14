@@ -47,7 +47,7 @@ Aucune limite au gratuit : exports illimités et bouton gratuit inchangés.
   - fin d'export aux exports 0, 1, 2, 3, 10 et 11 ;
   - fenêtre dès la 1re vidéo enregistrée, sur téléphone et sur ordinateur, en français et en anglais, avec et sans droit ;
   - un vrai export sur téléphone (fin d'export avec l'offre, puis fenêtre sur la vraie vidéo).
-- Serveur 174/174, fin_essai 53/53, switch_mensuel 60/60, essai_pro 205/205, vente 63/63, parcours_guide.
+- Serveur 174/174, sprint_conversion 431/431, fin_essai 53/53, switch_mensuel 60/60, essai_pro 205/205, vente 63/63, parcours_guide.
 - fenetre_pro 76/76, adapté à la nouvelle règle : la fenêtre s'ouvre dès la 1re vidéo enregistrée.
 - audit611 69/73 : les 4 « déroulé complet » échouent de la même façon sur la branche du Chef (sans rapport).
 
