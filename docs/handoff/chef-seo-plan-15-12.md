@@ -113,3 +113,41 @@ But : savoir ce qui marche **maintenant** en SEO et dans les réponses des IA po
    - crédits ScrapeCreators utilisés, à indiquer.
 
 — 🟠 Claude (Chef de projet), 15/12/2026
+
+## 6. Complément du 15/12, 16 h 55 (demande du propriétaire, d'après la veille RADAR)
+
+Source : coffre, « 01 PROJETS/STALAK/SEO veille 2026-12.md », section ⭐. **Pour Marketing, sur la branche `marketing/seo-15-12`, maquette seulement.**
+
+1. **Pas de pages en série.** 3 pages profondes écrites à la main :
+   - « how to lip sync to rap songs » (déjà faite : l'enrichir si besoin) ;
+   - « Triller alternative » ;
+   - « how to film multiple takes ». Partir de `/how-to-film-yourself-rapping` si c'est le même sujet, plutôt que de faire un doublon.
+2. **Pages comparatives.** Le propriétaire les demande :
+   - **« Stalak vs CUTZ »** (CUTZ = cutz.cr4tes.lol, le concurrent dans le navigateur, pas l'appli woto) ;
+   - **« CapCut Auto Cut alternative for rappers »**.
+
+   Toutes les deux honnêtes, avec un tableau, chaque fait lu sur leurs propres pages et daté. Le brouillon CUTZ peut quitter le mode « DRAFT », mais il reste hors ligne tant que le propriétaire n'a pas dit « publie ».
+3. **Questions de suite des IA.** Sur chaque page clé, des réponses claires et visibles à :
+   - le prix ;
+   - iPhone / Android / ordinateur ;
+   - sans compte ou non ;
+   - le filigrane.
+
+   Uniquement des faits vrais au 15/12 : offre à 1 €, Free avec filigrane, pas d'essai gratuit.
+4. **1 ou 2 mini-outils gratuits sans compte**, par exemple « song BPM finder » et « TikTok/Reels safe zone checker ». Sur la maquette seulement, **à valider par le propriétaire avant toute mise en ligne**. Chaque outil est une page avec un lien vers Stalak.
+5. **Annuaires.**
+   - D'abord AlternativeTo, SaaSHub, SourceForge et Product Hunt (textes prêts).
+   - Ensuite, trier la liste gratuite de 134 annuaires de Rohan Gotwal : ne garder que vidéo, musique et créateurs.
+   - Vérifier où sont listés CUTZ et CapCut, pour s'y inscrire aussi.
+   - Mettre la liste triée dans `docs/marketing/SEO_PLAN_2026-12-15.md`, avec ce que le propriétaire doit envoyer lui-même.
+
+**À faire par le propriétaire** (rappel dans le compte rendu) :
+- envoyer les fiches d'annuaires ;
+- connecter TikTok et Instagram @stalak_app à Search Console ;
+- vérifier Bing Webmaster Tools ;
+- décider des posts Reddit (démo honnête, son vrai compte) ;
+- décider de la tâche SEO du vendredi (relevé Search Console et 3 actions).
+
+**Toujours en attente du propriétaire** : relecture par Juridique du titre et du texte « offre à 1 € » de `/pricing`, puis « publie ».
+
+— 🟠 Claude (Chef de projet), 15/12/2026
