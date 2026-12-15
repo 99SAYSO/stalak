@@ -37,6 +37,8 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   // shown before a free export, export_ask_free / export_ask_pro: the button chosen; recap_*: « How your free week works » before
   // Paddle (opened, « Continue to payment », back); sync_done / preview_auto: the takes synced and the preview opened by itself;
   // export_light_*: the lighter export offered after a memory failure, and made. Nothing about the person or the video.
+  // 15/12 (App, the Chef's reading of 14/12): export_ask_plans (« View all plans » on that screen), export_ask_back (left by its arrow)
+  'export_ask_plans', 'export_ask_back',
   'export_ask', 'export_ask_free', 'export_ask_pro', 'recap_open', 'recap_continue', 'recap_back',
   'sync_done', 'preview_auto', 'export_light_offer', 'export_light_ok',
   // 9/12 (App, Clarity): « Make my snippet » tapped before the app was ready, done once it was; an example of the phone's home
@@ -97,7 +99,7 @@ export const CRASH_KEYS = ['fmt', 'kind', 'path', 'dur', 'took', 'mem', 'res', '
 export const EVENTS_PER_IP_HOUR = 120;
 // audit of 13/11: the plans opened without a feature are no longer all « other »: from the account menu or the header (menu),
 // from the account page (account), from the pricing page's « Choose Pro » (pricing), from a #pro link (link)
-export const EVENT_REASONS = ['filters', 'clip', 'fx', 'text', 'lyrics', 'pack', 'cloud', 'human', 'wm', 'menu', 'account', 'pricing', 'link', 'other'];
+export const EVENT_REASONS = ['filters', 'clip', 'fx', 'text', 'lyrics', 'pack', 'cloud', 'human', 'wm', 'menu', 'account', 'pricing', 'link', 'offer1', 'other'];   // 15/12: offer1 = the 1 € offer's button (it was counted in « other »)
 
 // 3/12: <prefix><device>_all and <prefix><device>_<key>_<value> for each known value of body.x (closed lists only)
 async function bumpCrossed(env, p, dev, x) {

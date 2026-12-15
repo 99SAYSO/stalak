@@ -207,10 +207,10 @@ function askFill(){
       : '<section class="sc-card sc-pro"><div class="sc-ch"><span class="sc-ic">' + I.crown + '</span><b>' + esc(t('pro')) + '</b><em class="sc-tag">' + esc(t('most')) + '</em><strong>' + esc(t('perM', { m: m })) + '</strong></div>'
         + checks(['nowm', 'unl', 'filt', 'clipm']) + '<button type="button" class="sc-btn sc-y sc-gopro"><span>' + esc(n === 7 ? t('week') : n > 0 ? t('tryN', { n: n }) : t('getPro')) + '</span>' + I.go + '</button>' + fine + '</section>')
     + '<button type="button" class="sc-lnk sc-all">' + esc(t('all')) + '</button>';
-  $('.sc-bk', box).onclick = function(){ askDone(null); };
+  $('.sc-bk', box).onclick = function(){ H.ev('export_ask_back'); askDone(null); };   // (15/12) counted: left without choosing
   $('.sc-gofree', box).onclick = function(){ H.ev('export_ask_free'); askDone('free'); };
   $('.sc-gopro', box).onclick = o1 ? function(){ H.ev('export_ask_pro'); P.of1Ev('go', 'ask'); P.of1Go(); } : function(){ H.ev('export_ask_pro'); P.buyOf('pro', 'month', this); };
-  $('.sc-all', box).onclick = function(){ H.plans(); };
+  $('.sc-all', box).onclick = function(){ H.ev('export_ask_plans'); H.plans(); };   // (15/12) counted apart from the other « watermark » doors
 }
 function askDone(v){ if (!ask) return; var a = ask; ask = null; a.close(); a.done(v); }
 H.exportAsk = function(){
