@@ -41,23 +41,35 @@ video{width:100%;max-width:340px;display:block;margin:12px auto;border:3px solid
 @media (max-width:560px){.tbl table{min-width:0;font-size:14px}.tbl th,.tbl td{padding:6px 7px}}
 .more{font-size:15px} footer{max-width:820px;margin:18px auto 0;color:#fff;font-size:13px;text-align:center}footer a{color:#fff}"""
 
-# the exact words of /pricing and /fr/tarifs (06/11)
+# the exact words of /pricing and /fr/tarifs (06/11).
+# 15/12 (plan SEO du Chef, complément, point 3): the follow-up questions AIs ask (price? iPhone or Android? account? watermark?),
+# answered in clear on every key page. True on 15/12/2026: no free trial (ended 10/12), the $1 / 1 € first week of Pro offered
+# once in the app after an export with the watermark, Free with a watermark. Shared by make_aide, make_aeo, make_triller, the comparisons.
 PLANS = {
- 'en': ('What’s free, what’s Pro', [
-   '<strong>Free</strong>: unlimited videos, auto cuts, lyrics one line at a time, 3 filters, 9:16 export, no ads. A small watermark (our mascot and stalak.app) on every video.',
-   '<strong>Stalak Pro</strong> ($7.99/mo or $49.99/yr): no watermark, 16:9 music videos, karaoke and word-by-word lyrics, auto lyrics, all filters and premium effects.',
-   '<strong>Creator Plus</strong> ($14.99/mo or $99.99/yr): everything in Pro, plus video packs, automatic cloud saving (100 GB) and “Talk to a human”.'],
+ 'en': ('Price, devices, account, watermark: quick answers', [
+   '<strong>Price</strong>: free forever. Stalak Pro is $7.99/mo or $49.99/yr ($4.17/mo); Creator Plus is $14.99/mo or $99.99/yr. No free trial: after your first export, the app offers your first week of Pro for $1, once per person.',
+   '<strong>iPhone, Android or computer</strong>: all three. Stalak runs in the browser (Safari, Chrome…), nothing to install.',
+   '<strong>Account</strong>: not needed for the free plan. You sign in only to subscribe.',
+   '<strong>Watermark</strong>: free videos carry a small watermark (our mascot and stalak.app). Pro and Creator Plus export without it.',
+   '<strong>What Pro adds</strong>: no watermark, 16:9 music videos, karaoke and word-by-word lyrics, auto lyrics, all filters. Creator Plus adds video packs, cloud saving (100 GB) and “Talk to a human”.'],
    ('/pricing', 'See pricing')),
- 'fr': ('Ce qui est gratuit, ce qui est Pro', [
-   '<strong>Gratuit</strong> : vidéos illimitées montées sur le rythme, paroles à l’écran en phrases entières, 3 filtres, vidéos 9:16, aucune pub. Un petit filigrane (un badge de la mascotte au hasard, avec stalak.app) sur chaque vidéo.',
-   '<strong>Stalak Pro</strong> (7,99 $/mois ou 49,99 $/an) : sans filigrane, le mode Clip 16:9, paroles mot par mot et karaoké, paroles écrites pour toi à partir de ta voix, tous les filtres et les effets premium.',
-   '<strong>Creator Plus</strong> (14,99 $/mois ou 99,99 $/an) : tout Pro, plus les packs de vidéos, la sauvegarde en ligne automatique (100 Go) et « Parler à un humain ».'],
+ 'fr': ('Prix, appareils, compte, filigrane : en bref', [
+   '<strong>Prix</strong> : gratuit pour toujours. Stalak Pro coûte 7,99 $/mois ou 49,99 $/an (4,17 $/mois) ; Creator Plus 14,99 $/mois ou 99,99 $/an. Pas d’essai gratuit : après ton premier export, l’appli t’offre ta première semaine de Pro à 1 €, une fois par personne.',
+   '<strong>iPhone, Android ou ordinateur</strong> : les trois. Stalak marche dans le navigateur (Safari, Chrome…), rien à installer.',
+   '<strong>Compte</strong> : pas besoin pour la version gratuite. Tu te connectes seulement pour t’abonner.',
+   '<strong>Filigrane</strong> : les vidéos gratuites portent un petit filigrane (un badge de la mascotte avec stalak.app). Pro et Creator Plus exportent sans.',
+   '<strong>Ce que Pro ajoute</strong> : sans filigrane, le mode Clip 16:9, paroles mot par mot et karaoké, paroles écrites pour toi, tous les filtres. Creator Plus ajoute les packs de vidéos, la sauvegarde en ligne (100 Go) et « Parler à un humain ».'],
    ('/fr/tarifs', 'Voir les tarifs')),
 }
+def plans_html(lang):
+    """the quick answers as HTML (h2 + list + link), for the pages that are not built by make_aide / make_aeo"""
+    h2, items, (url, txt) = PLANS[lang]
+    return (f'<h2 id="quick-answers">{H.escape(h2)}</h2>\n<ul class="quick">' + ''.join(f'<li>{x}</li>' for x in items)
+            + f'</ul>\n<p><a href="{url}">{txt}</a></p>\n')
 COMMON_FAQ = {
- 'en': [('Is Stalak free?', 'Yes. Unlimited videos, no account and no ads. Free videos carry a small watermark (a random badge of our mascot, with stalak.app); go Pro ($7.99/mo or $49.99/yr) to export without it.'),
+ 'en': [('Is Stalak free?', 'Yes. Unlimited videos, no account and no ads. Free videos carry a small watermark (a random badge of our mascot, with stalak.app); go Pro ($7.99/mo or $49.99/yr; your first week can be $1) to export without it.'),
         ('Do my videos get uploaded?', 'No. Editing happens in your browser, on your device. The only exceptions, if you use them: cloud projects (Creator Plus, saved automatically) and the audio sent for auto lyrics (Pro).')],
- 'fr': [('Stalak est gratuit ?', 'Oui : vidéos illimitées, sans compte et sans pub. Les vidéos gratuites portent un petit filigrane (un badge de la mascotte au hasard, avec stalak.app) ; passe à Pro (7,99 $/mois ou 49,99 $/an) pour exporter sans.'),
+ 'fr': [('Stalak est gratuit ?', 'Oui : vidéos illimitées, sans compte et sans pub. Les vidéos gratuites portent un petit filigrane (un badge de la mascotte au hasard, avec stalak.app) ; passe à Pro (7,99 $/mois ou 49,99 $/an ; ta première semaine peut être à 1 €) pour exporter sans.'),
         ('Mes vidéos sont envoyées en ligne ?', 'Non. Le montage se fait dans ton navigateur, sur ton appareil. Seules exceptions, si tu les utilises : les projets en ligne (Creator Plus, sauvegarde automatique) et le son envoyé pour les paroles automatiques (Pro).')],
 }
 MONTHS = {'en': ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -379,12 +391,13 @@ PAGES = [
         ('C’est difficile de faire un playback ?', 'Pas quand tu connais le morceau. L’essentiel, c’est de connaître chaque mot et de respirer là où l’enregistrement respire. Caler la vidéo sur le son, c’est la partie technique, et Stalak la fait pour toi.')],
    more=[('/fr/tarifs', 'Les tarifs de Stalak')]),
  ),
- dict(n=4, en_slug='how-to-film-yourself-rapping', fr_slug='se-filmer-en-train-de-rapper', mascot='focus', rel=[1, 3, 2, 5],
+ dict(n=4, en_slug='how-to-film-yourself-rapping', fr_slug='se-filmer-en-train-de-rapper', mascot='focus', rel=[1, 3, 2, 5], modified='2026-12-15',
+  # 15/12 (plan SEO du Chef, complément, point 1): THE deep page « how to film multiple takes » (same subject, so no new page)
   en=dict(
-   title='How to Film Yourself Rapping or Singing, Alone | Stalak',
-   desc='Film yourself rapping or singing with just your phone: where to put it, how to frame and light yourself, a timer, and the song playing while you film.',
+   title='How to Film Yourself Rapping: Multiple Takes, Alone | Stalak',
+   desc='Film yourself rapping or singing alone, in multiple takes: where to put the phone, framing, light, how many takes, what to change between them, the song out loud.',
    og=('Film yourself rapping or singing', 'Phone, light, timer, and the song playing'),
-   h1='How to film yourself rapping or singing', crumb='Film yourself rapping',
+   h1='How to film yourself rapping, in multiple takes', crumb='Film yourself rapping',
    lead='To film yourself rapping or singing alone, set the phone at eye level on something steady, face a window or a lamp, play the song out loud and record full takes of the part. Use a timer so you’re in place when the take starts. In Stalak, Film now plays the song while you record and lines each take up for you.',
    sections=[
     ('What is the best way to film yourself?',
@@ -400,6 +413,21 @@ PAGES = [
     ('How do you light yourself at home?',
      'Face a window in daylight, with the light in front of you, never behind. At night, one lamp at face height, a little to the side, beats the ceiling light. Avoid mixing daylight and lamps in the same take: your skin changes color from one side to the other.',
      None, None),
+    ('How do you film multiple takes of the same song?',
+     'Film the same part from start to finish several times, with the song playing out loud each time. Start a couple of seconds before your first bar and stop a couple after the last, so every take covers the whole part. Then line the takes up with the song and cut between them.',
+     ['Same part, same length, every take: an edit can only cut between takes that cover the moment.',
+      'Watch the first take back before filming the rest: framing and light problems repeat.',
+      'In Stalak, <strong>Film now</strong> lets you film take after take; each one is saved and lined up.'], None),
+    ('How many takes should you film, and what should change?',
+     'Two takes are enough to cut between; three or four give the best edits, because the cuts can follow the beat without repeating a shot too soon. Change one visible thing per take, so each cut feels like a new shot: the distance, the place, the light or the outfit.',
+     ['<strong>Take 1</strong>: close, head and shoulders, for the bars that matter.',
+      '<strong>Take 2</strong>: a step back, to show your moves.',
+      '<strong>Take 3 and 4</strong>: another wall, outside, another light or another outfit.'], None),
+    ('What mistakes ruin a multi-take edit?',
+     'Takes that start in the middle of the part, so there is nothing to cut to; Bluetooth earbuds, which make you perform late; mouthing instead of rapping, so your face stays still; and a phone that moves between takes when you wanted the same frame. Each of these shows on screen.',
+     ['Play the song from a speaker, not from earbuds.',
+      'Rap at full voice, even if you only keep the song’s audio.',
+      'If a take doesn’t hold, film it again rather than forcing it into the edit.'], None),
     ('How do you record yourself singing with music?',
      'Play the song out loud from a speaker or a second phone while you film, so the video’s sound matches the track. The phone’s microphone picks it up, and that’s fine: it only serves to line the take up. The finished video uses the real song.',
      ['Avoid Bluetooth earbuds: their delay makes you perform a little late.',
@@ -415,13 +443,14 @@ PAGES = [
           'Play the song out loud and start a timer.', 'Film several full takes, close and wide.'],
    faq=[('What app can I record myself singing with?', 'Your phone’s camera app works if the song plays from a speaker while you film. Stalak can also film right in the browser: tap Film now and it plays the song while you record.'),
         ('Should I use the front or the back camera?', 'The back camera is usually sharper; the front one lets you see yourself. Set the frame with the front camera, then switch if you can stay on your mark.'),
-        ('How do I film myself without a tripod?', 'Lean the phone on a shelf, a window sill or a stack of books, at eye level. A rubber band around a mug or a bottle can hold it upright.')],
-   more=[('/lip-sync-videos-for-singers', 'Performance videos for singers'), ('/music-video-maker-for-rappers', 'Music video maker for rappers')]),
+        ('How do I film myself without a tripod?', 'Lean the phone on a shelf, a window sill or a stack of books, at eye level. A rubber band around a mug or a bottle can hold it upright.'),
+        ('How many takes do I need for a rap video?', 'Two takes are enough to cut between; three or four give the best edits. Film each one from a different spot, and make every take cover the whole part.')],
+   more=[('/how-to-lip-sync-to-rap-songs', 'How to lip sync to rap songs'), ('/lip-sync-videos-for-singers', 'Performance videos for singers'), ('/music-video-maker-for-rappers', 'Music video maker for rappers')]),
   fr=dict(
-   title='Se filmer seul en train de rapper ou chanter | Stalak',
-   desc='Te filmer seul en train de rapper ou chanter avec ton téléphone : où le poser, comment te cadrer et t’éclairer, le minuteur, et le son pendant que tu filmes.',
+   title='Se filmer seul en train de rapper, en plusieurs prises | Stalak',
+   desc='Te filmer seul en train de rapper, en plusieurs prises : où poser le téléphone, le cadre, la lumière, combien de prises, quoi changer entre elles, le son en haut-parleur.',
    og=('Se filmer seul en train de rapper', 'Téléphone, lumière, minuteur et le son'),
-   h1='Comment se filmer seul en train de rapper', crumb='Se filmer en train de rapper',
+   h1='Comment se filmer seul en train de rapper, en plusieurs prises', crumb='Se filmer en train de rapper',
    lead='Pour te filmer seul en train de rapper ou chanter, pose le téléphone à hauteur des yeux sur quelque chose de stable, mets-toi face à une fenêtre ou une lampe, passe le son en haut-parleur et filme des prises entières du passage. Lance un minuteur pour être en place quand la prise commence. Dans Stalak, Filmer maintenant lance ton son pendant que tu filmes et cale chaque prise pour toi.',
    sections=[
     ('Quelle est la meilleure façon de se filmer ?',
@@ -437,6 +466,21 @@ PAGES = [
     ('Comment s’éclairer chez soi ?',
      'Mets-toi face à une fenêtre en journée, la lumière devant toi, jamais derrière. La nuit, une lampe à hauteur du visage, un peu sur le côté, vaut mieux que le plafonnier. Évite de mélanger la lumière du jour et les lampes dans la même prise : ta peau change de couleur d’un côté à l’autre.',
      None, None),
+    ('Comment filmer plusieurs prises du même son ?',
+     'Filme le même passage du début à la fin plusieurs fois, avec le son en haut-parleur à chaque fois. Commence deux secondes avant ta première phase et arrête deux secondes après la dernière, pour que chaque prise couvre tout le passage. Ensuite, cale les prises sur le son et coupe entre elles.',
+     ['Même passage, même longueur, à chaque prise : un montage ne peut couper qu’entre des prises qui couvrent le moment.',
+      'Regarde la première prise avant de filmer les autres : les soucis de cadre et de lumière se répètent.',
+      'Dans Stalak, <strong>Filmer maintenant</strong> te laisse enchaîner les prises ; chacune est gardée et calée.'], None),
+    ('Combien de prises filmer, et quoi changer ?',
+     'Deux prises suffisent pour couper entre elles ; trois ou quatre donnent les meilleurs montages, parce que les coupes peuvent suivre le rythme sans revenir trop vite au même plan. Change une chose visible à chaque prise, pour que chaque coupe ressemble à un nouveau plan : la distance, le lieu, la lumière ou la tenue.',
+     ['<strong>Prise 1</strong> : serrée, tête et épaules, pour les phases qui comptent.',
+      '<strong>Prise 2</strong> : un pas en arrière, pour montrer tes gestes.',
+      '<strong>Prises 3 et 4</strong> : un autre mur, dehors, une autre lumière ou une autre tenue.'], None),
+    ('Quelles erreurs gâchent un montage à plusieurs prises ?',
+     'Des prises qui commencent au milieu du passage, donc rien vers quoi couper ; des écouteurs Bluetooth, qui te font jouer en retard ; mimer au lieu de rapper, donc un visage figé ; et un téléphone qui bouge entre deux prises quand tu voulais le même cadre. Chacune se voit à l’écran.',
+     ['Passe le son sur une enceinte, pas dans des écouteurs.',
+      'Rappe à pleine voix, même si tu ne gardes que le son du morceau.',
+      'Si une prise ne tient pas, refais-la plutôt que de la forcer dans le montage.'], None),
     ('Comment se filmer en train de chanter avec la musique ?',
      'Passe le son en haut-parleur, sur une enceinte ou un deuxième téléphone, pendant que tu filmes : le son de la vidéo correspond alors au morceau. Le micro du téléphone le capte, et c’est très bien : il sert seulement à caler la prise. Le clip fini utilise le vrai son.',
      ['Évite les écouteurs Bluetooth : leur retard te fait jouer un peu en retard.',
@@ -452,7 +496,8 @@ PAGES = [
           'Passe le son en haut-parleur et lance un minuteur.', 'Filme plusieurs prises entières, serrées et larges.'],
    faq=[('Quelle application pour se filmer en train de chanter ?', 'L’appareil photo de ton téléphone suffit si le son passe sur une enceinte pendant que tu filmes. Stalak peut aussi filmer directement dans le navigateur : touche Filmer maintenant, et il lance ton son pendant que tu enregistres.'),
         ('Caméra avant ou arrière ?', 'La caméra arrière est souvent plus nette ; celle de devant te permet de te voir. Règle le cadre avec la caméra avant, puis passe à l’arrière si tu peux rester sur ta marque.'),
-        ('Comment se filmer sans trépied ?', 'Pose le téléphone sur une étagère, un rebord de fenêtre ou une pile de livres, à hauteur des yeux. Un élastique autour d’un mug ou d’une bouteille peut le tenir droit.')],
+        ('Comment se filmer sans trépied ?', 'Pose le téléphone sur une étagère, un rebord de fenêtre ou une pile de livres, à hauteur des yeux. Un élastique autour d’un mug ou d’une bouteille peut le tenir droit.'),
+        ('Combien de prises pour un clip de rap ?', 'Deux prises suffisent pour couper entre elles ; trois ou quatre donnent les meilleurs montages. Filme chacune à un endroit différent, et que chaque prise couvre tout le passage.')],
    more=[('/fr/tarifs', 'Les tarifs de Stalak')]),
  ),
  dict(n=5, en_slug='sync-video-to-music', modified='2026-12-15', fr_slug='synchroniser-video-et-musique',   # 15/12: no more − / + (removed 7/12)
@@ -984,7 +1029,7 @@ def _page(p, lang, U):
 <p><a class="cta" href="{U["home"]}?ref=seo">{U["cta"]}</a></p>
 <p class="small">{U["free_line"]}</p>
 </section>
-<h2>{H.escape(plans_h2)}</h2>
+<h2 id="quick-answers">{H.escape(plans_h2)}</h2>
 <ul>{li(plans)}</ul>
 <p><a href="{plans_url}">{plans_txt}</a></p>
 <h2>{U["faq"]}</h2>

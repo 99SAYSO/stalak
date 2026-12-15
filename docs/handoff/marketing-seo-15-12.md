@@ -62,3 +62,29 @@ Skills utilisés : `seo-audit`, `ai-seo`, `content-strategy`, `competitors`, `di
 ## Fichiers
 
 `site_drafts/make_triller.py`, `make_aeo.py`, `make_aide.py`, `make_percer.py`, `make_vs_cutz.py` (nouveau), `README.md` ; `src/footer.py` ; `site_src/_redirects`, `llms.txt`, `pricing.html`, `fr/tarifs.html`, pages régénérées, `og/how-to-lip-sync-to-rap-songs.jpg` ; pages et images Miss the Rage supprimées ; `public/` reconstruit ; `docs/marketing/ANNUAIRES_TRILLER_2026-12.md`, `docs/marketing/SEO_PLAN_2026-12-15.md` (nouveau), `docs/handoff/marketing-comptes-visites-ia.md` (nouveau), `docs/STATUS.md`.
+
+---
+
+# Complément du 15/12, 16 h 55 (partie 6 de la demande du Chef) — PRÊT, maquette seulement
+
+Même branche, même maquette. Rien n'est en ligne sans le « publie » du propriétaire.
+
+1. **3 pages profondes écrites à la main** (pas de pages en série) :
+   - `/how-to-lip-sync-to-rap-songs` (faite plus tôt ; reçoit maintenant les réponses rapides) ;
+   - `/triller-alternative` (EN/FR, faite plus tôt ; idem) ;
+   - **`/how-to-film-yourself-rapping`** (et `/fr/se-filmer-en-train-de-rapper`) : même sujet que « how to film multiple takes », donc enrichie plutôt que doublée. Nouveau titre « How to Film Yourself Rapping: Multiple Takes, Alone », 3 nouvelles sections (filmer plusieurs prises du même son ; combien de prises et quoi changer ; les erreurs qui gâchent un montage), 1 question de FAQ, date du 15/12.
+2. **Pages comparatives** (`site_drafts/make_vs.py`, liste `VS` de `src/footer.py`, dans le plan du site, liées de nulle part ailleurs) :
+   - **`/stalak-vs-cutz`** : sort du mode brouillon (plus de bandeau ni de `noindex`). CUTZ = cutz.cr4tes.lol ; la page dit que l'appli woto « Cutz - Reel Templates » est autre chose.
+   - **`/capcut-auto-cut-alternative-for-rappers`** : nouvelle. Faits lus sur l'aide de CapCut (page du 3/2/2026, lue le 15/12) : Auto Cut sur mobile et ordinateur, « not supported on CapCut Web », modes beat / pauses de voix / texte, son de la bibliothèque ou de l'appareil. Ce que CapCut ne dit pas (garder chaque prise calée sur le son, compte, prix d'Auto Cut) est écrit « non indiqué » ; aucun prix de CapCut Pro inventé.
+3. **Réponses rapides (prix, iPhone / Android / ordinateur, compte, filigrane)** sur chaque page clé : le bloc commun « What's free, what's Pro » des 20 pages d'aide et des pages « réponses » devient « Price, devices, account, watermark: quick answers » ; ajouté aussi à la page Triller, aux 2 comparatifs et aux 2 outils. Faits au 15/12 : gratuit avec filigrane, sans compte ; pas d'essai gratuit ; 1re semaine de Pro à 1 $ / 1 € proposée une fois dans l'appli ; Pro 7,99 $/mois ou 49,99 $/an ; Creator Plus 14,99 $/mois ou 99,99 $/an.
+4. **2 mini-outils gratuits sans compte, À VALIDER** (`site_drafts/make_tools.py`, bandeau jaune, `noindex`, hors plan du site) :
+   - **`/song-bpm-finder`** : on dépose un son, le tempo est calculé dans le navigateur (rien n'est envoyé), avec la moitié et le double, et un bouton « taper sur le temps ». Testé : 92, 128 et 140 BPM justes ; 75 BPM donné à 150 (le double, affiché aussi) ; clip de démo de Stalak : 154 contre 152 avec librosa ; l'extrait « neva die » de 12 s : 154, librosa dit 103-108 → **à vérifier par le propriétaire, qui connaît le tempo de son son.**
+   - **`/tiktok-safe-zone-checker`** : on dépose une vidéo ou une image, on voit en rouge ce que TikTok / Reels / Shorts recouvrent et le cadre sûr en jaune. Zones **approximatives** (celles du skill `planche-contact`), la page le dit.
+   - Si oui : `TOOLS_DRAFT = False`, ajouter les 2 pages au plan du site. Si non : supprimer `make_tools.py` et les 2 pages avant la fusion.
+5. **Annuaires** : liste triée et ce que le propriétaire doit envoyer dans `docs/marketing/SEO_PLAN_2026-12-15.md` §6. La « liste de 134 » trouvée est celle de DodoLaunch (141 annuaires, 134 gratuits) ; elle n'a **aucune catégorie vidéo / musique / créateurs** : 20 annuaires gardés (généraux, SaaS, lancement, gratuits). CapCut est sur AlternativeTo (vérifié) ; **CUTZ n'est sur aucun des annuaires vérifiés.**
+
+Nouveau concurrent repéré par RADAR, à surveiller : **Hot Take** (iPhone, bêta TestFlight, filme plusieurs prises sur une chanson et coupe sur le beat ; r/ContentCreators, 13/10). Pas mis dans les tableaux : pas de page officielle à citer.
+
+Contrôles : générateurs OK (contrôle des réponses de 40 à 60 mots passé) ; `build_site.py` OK (253 fichiers) ; plan du site : 2 comparatifs présents, 2 outils absents ; 6 pages à 390 px : pas de défilement horizontal, un pied de page, aucune erreur JavaScript.
+
+**À faire par le propriétaire** : envoyer les fiches d'annuaires ; connecter TikTok et Instagram @stalak_app à Search Console ; vérifier Bing Webmaster Tools ; décider des posts Reddit (démo honnête, son vrai compte) ; décider de la tâche SEO du vendredi ; valider ou refuser les 2 outils ; faire relire par Juridique le titre et le texte « offre à 1 € » de Tarifs ; puis « publie ».

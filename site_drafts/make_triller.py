@@ -3,6 +3,8 @@
 # Owner's decision of 31/10 (option B): ONE neutral, true comparison page with Triller, in English and French, linked from
 # nowhere else on the site (no link from the home page, the pricing page or the app). Facts about Triller are dated and sourced.
 import json, html as H, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import make_aide as A   # 15/12: the shared « quick answers » (price, devices, account, watermark)
 REPO = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent
 DATE = '2026-11-01'       # first published
 MODIFIED = '2026-12-15'   # 06/11: no more ads, new watermark; 02/12 (relevé AEO): short answer on top, questions as titles, longer FAQ, app schema;
@@ -275,7 +277,7 @@ def page(L):
 <h2>{P["s_how"]}</h2>
 <ol>{li(P["how"])}</ol>
 <p><a class="cta" href="{P["home"]}?ref=seo-triller">{P["cta2"]}</a></p>
-<h2>{P["s_faq"]}</h2>
+{A.plans_html(L)}<h2>{P["s_faq"]}</h2>
 {"".join(f"<details><summary>{H.escape(q)}</summary><p>{H.escape(a)}</p></details>" for q, a in P["faq"])}
 <p class="founder">{P["founder"]}</p>
 <h2>{P["s_src"]}</h2>

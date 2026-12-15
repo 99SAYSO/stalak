@@ -288,7 +288,7 @@ def page(p, lang):
 <p><a class="cta" href="{U["home"]}?ref={p["ref"]}">{U["cta"]}</a></p>
 <p class="small">{U["free_line"]}</p>
 </section>
-<h2>{H.escape(plans_h2)}</h2>
+<h2 id="quick-answers">{H.escape(plans_h2)}</h2>
 <ul>{li(plans)}</ul>
 <p><a href="{plans_url}">{plans_txt}</a></p>
 <h2>{U["faq"]}</h2>
