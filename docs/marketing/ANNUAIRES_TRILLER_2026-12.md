@@ -1,4 +1,26 @@
-# Fiches annuaires « alternative à Triller » (2/12/2026)
+# Fiches annuaires « alternative à Triller » (2/12/2026, mises à jour le 15/12)
+
+## ⚠️ Mise à jour du 15/12 (plan SEO du Chef, point 1) : à lire avant d'envoyer quoi que ce soit
+
+**Ce qui a changé depuis le 2/12 et qu'il faut corriger dans les textes plus bas :**
+- **Plus d'essai gratuit de 7 jours** (fin de l'essai le 10/12). Partout où il y a « 7-day free trial » ou « Free trial : yes », écrire : `Free plan (watermark). Stalak Pro $7.99/mo or $49.99/yr; first week of Pro for $1, offered once in the app.` et « Free trial : no (free plan instead) ».
+- **On peut nommer les concurrents** (décision du 5/12, qui remplace « ne cite que Triller » du 1/11). Dans les champs « Alternatives / Competitors » : **Triller, MshUp, CUTZ**.
+- **Triller n'est plus sur l'App Store** (Wikipédia, août 2026). Phrase sûre à réutiliser : `Triller's original app was shut down by its parent company in 2026; Stalak keeps its multi-take, cut-on-the-beat editing, in the browser.`
+
+**Où on en est (vérifié le 15/12) :**
+| Annuaire | État le 15/12 | Qui fait quoi |
+|---|---|---|
+| AlternativeTo, page Triller | 16 alternatives, **ni Stalak, ni MshUp, ni CUTZ** (Loops, diVine, RedNote, Coub, TikTok…). C'est la page la plus lue par les IA sur ce sujet. | **Toi** : regarde « My submissions » (fiche du 1/11 ?). Si rien : envoie la fiche (texte §2), puis « Suggest Alternatives » sur la page Triller. Option payante « Priority review » : à toi de décider. |
+| SourceForge « Alternatives to Triller » | Liste de réseaux sociaux (Clapper…). Apparaître ici est **payant** (à partir de PLUS). | **Toi** : fiche gratuite seulement (§5), rien de payé. |
+| Product Hunt « Triller alternatives » | Mixmi, Lomotif, InShot… | Le lancement du 8/12 est passé : **toi**, vérifie que la fiche Stalak a les sujets Video, Music, Video editing et le mot « Triller » dans la description. |
+| SaaSHub | Aucune fiche Stalak trouvée. | **Toi** : compte + envoi (§3). |
+| creatoreconomytools.com/alternatives/triller | Dit « Triller is no longer available », propose des outils sans rapport (1of10, Blort AI, Poppy AI). | **Toi** (ou Marketing prépare l'e-mail) : leur proposer Stalak, MshUp et CUTZ comme vraies alternatives. Rien n'est envoyé sans ton accord. |
+| etechshout.com « 11 apps like Triller » | Liste ancienne (Lomotif, Dubsmash, Funimate…), sans outil de montage multi-prises. | Idem : e-mail à l'auteur, préparé par Marketing, envoyé par toi. |
+
+**Captures** : toujours celles du 1/11 dans `docs/marketing/annuaires/`. À refaire avant AlternativeTo et SaaSHub (5 captures en anglais) : à demander à App ou au Chef.
+
+---
+
 
 Marketing & croissance, d'après le relevé AEO du 2/12 (`docs/audit/aeo-2026-12-02.md`, action 2). Sur « Triller alternative », Google ne montre que des annuaires : AlternativeTo, Product Hunt, Slashdot, SourceForge… Il faut que Stalak y soit.
 **Le propriétaire crée les comptes et clique sur « Envoyer ». Marketing prépare les textes.**

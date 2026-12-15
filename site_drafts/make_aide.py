@@ -15,7 +15,7 @@ body{margin:0;background:var(--sky);color:var(--ink);font:400 16px/1.6 Rubik,sys
 main{max-width:820px;margin:0 auto;background:#fff;border:3px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:28px 24px}
 h1{font:400 clamp(28px,6vw,38px)/1.1 'Lilita One',system-ui,sans-serif;margin:0 0 14px} h2{font-size:21px;line-height:1.25;margin:28px 0 8px}
 a{color:#1a64c8} .back{display:inline-block;margin-bottom:16px;color:#fff;font-weight:600}
-.lead{font-size:17px} ul li,ol li{margin:4px 0}
+.lead{font-size:17px} .updated{font-size:13.5px;color:#3f5170;margin:-6px 0 12px} ul li,ol li{margin:4px 0}
 details{border:2px solid var(--ink);border-radius:14px;padding:10px 14px;margin:10px 0;background:var(--frost)} summary{font-weight:700;cursor:pointer}
 .cta{display:inline-block;margin-top:10px;background:var(--ink);color:#fff!important;text-decoration:none;font-weight:700;border-radius:14px;padding:12px 18px}
 .founder{background:var(--frost);border-radius:14px;padding:12px 14px;margin-top:22px;font-size:15px}
@@ -60,6 +60,14 @@ COMMON_FAQ = {
  'fr': [('Stalak est gratuit ?', 'Oui : vidéos illimitées, sans compte et sans pub. Les vidéos gratuites portent un petit filigrane (un badge de la mascotte au hasard, avec stalak.app) ; passe à Pro (7,99 $/mois ou 49,99 $/an) pour exporter sans.'),
         ('Mes vidéos sont envoyées en ligne ?', 'Non. Le montage se fait dans ton navigateur, sur ton appareil. Seules exceptions, si tu les utilises : les projets en ligne (Creator Plus, sauvegarde automatique) et le son envoyé pour les paroles automatiques (Pro).')],
 }
+MONTHS = {'en': ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+          'fr': ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']}
+def upd(d, lang):
+    """(15/12, plan SEO du Chef, point 5) the date of the last update, visible under the title: AIs and readers trust a fresh, dated page"""
+    y, m, j = (int(x) for x in d.split('-'))
+    return (f'Updated {MONTHS["en"][m - 1]} {j}, {y} · by 99Sayso, creator of Stalak' if lang == 'en'
+            else f'Mis à jour le {"1er" if j == 1 else j} {MONTHS["fr"][m - 1]} {y} · par 99Sayso, créateur de Stalak')
+
 UI = {   # the words around the content, per language
  'en': dict(home='/', back='← Back to Stalak', cta='Try it free', cta_end='Make your music video now', free_line='Free, in your browser. No sign-up.',
             locale='en_US', lang='en-US', faq='FAQ', more='More guides', founder='Stalak is made by 99Sayso, an independent rapper from the Alaska collective. He coded it to cut his own takes to the beat.',
@@ -290,13 +298,14 @@ PAGES = [
         ('Il faut quelqu’un pour me filmer ?', 'Non. Pose le téléphone sur quelque chose de stable, ou demande à un pote pour les plans en mouvement. Stalak cale chaque prise sur le son, où qu’elle ait été filmée.')],
    more=[('/fr/tarifs', 'Les tarifs de Stalak')]),
  ),
- dict(n=3, en_slug='how-to-lip-sync', modified='2026-11-25', fr_slug='comment-faire-un-playback', mascot='cool', rel=[5, 4, 1, 6],
+ dict(n=3, en_slug='how-to-lip-sync', modified='2026-12-15',   # 15/12: any song (rap: /how-to-lip-sync-to-rap-songs); no more − / + (removed 7/12)
+  fr_slug='comment-faire-un-playback', mascot='cool', rel=[5, 4, 1, 6],
   en=dict(
-   title='How to Lip Sync to Rap Songs So It Looks Real | Stalak',
-   desc='Lip syncing a rap song is hard: fast bars, breaths, ad-libs. Learn the verse, rap it out loud as you film, shoot a few takes, fix the one that drifts.',
+   title='How to Lip Sync Perfectly to Any Song (Rap or Singing) | Stalak',
+   desc='How to lip sync to any song so it looks real: learn every word, perform it out loud as you film, hit the P, B and M sounds, shoot a few takes and keep the best.',
    og=('How to lip sync perfectly', 'Every word, every breath, in time'),
-   h1='How to lip sync to rap songs, perfectly', crumb='How to lip sync',
-   lead='To lip sync to a rap song, learn the verse until you can rap it without the track, then film with the song playing out loud and rap at full voice. Fast bars show every slip, so film several takes and keep each one lined up with the audio. Stalak does that last part for you, to the frame.',
+   h1='How to lip sync perfectly', crumb='How to lip sync',
+   lead='Stalak is a web app that lines your lip-sync takes up with your song. To lip sync perfectly, learn the song until you can perform it without the track, then film with it playing out loud and sing or rap every word at full voice. Film several takes and keep each one lined up with the audio.',
    sections=[
     ('How do you do a perfect lip sync?',
      'Perform the song instead of only moving your lips. Rap or sing every word out loud over the track, with the same breaths, pauses and energy as the recording. The camera sees your jaw, your throat and your chest, so a real performance reads as in sync.',
@@ -313,14 +322,14 @@ PAGES = [
      'Most of the time, the take sits a little early or late against the song, and a few frames are enough to see it. It happens when the video is placed by hand, or when you heard the song late while filming. Moving the take a frame or two fixes the first; a speaker fixes the second.',
      ['Play the song from a speaker, not Bluetooth earbuds: their delay makes you perform a little late.',
       'If a line repeats in the song, a take can be lined up on the wrong one: check the lips on the chorus.',
-      'In Stalak, each take has <strong>−</strong> and <strong>+</strong> to move it one frame earlier or later, and <strong>⇄</strong> to try the other spot when a part repeats.'], None),
+      'In Stalak, <strong>⇄</strong> tries the other spot when a part repeats; a take marked “Check this one” is best filmed again with the song playing out loud.'], None),
     ('Can you fix a lip sync that’s out of sync?',
      'Yes, if the take was filmed over the same song. Line it up again with the audio, frame by frame, until the lips land on the closed-mouth sounds. If the performance itself drifts on a few bars, use another take there instead.',
      ['In Stalak, tap a shot and <strong>Swap take</strong> to put another take at the same moment.',
       '<strong>Exclude this part</strong> stops a moment of a take from being used again, even when you shuffle.'], None),
    ],
    stalak=('Stalak in one minute', 'Here’s each step in Stalak at phone size, with the takes from the example above.', [
-    ('takes', '<strong>1. Add your takes.</strong> Stalak lines each one up with the song and shows “Synced to the song”. <strong>−</strong> / <strong>+</strong> move a take one frame earlier or later.'),
+    ('takes', '<strong>1. Add your takes.</strong> Stalak lines each one up with the song and shows “Synced to the song”.'),
     ('edit', '<strong>2. Check the lips.</strong> Play the edit and watch the closed-mouth sounds. If a shot doesn’t hold, swap the take, or exclude that part.'),
     ('export', '<strong>3. Export.</strong> The video is made on your device, in full quality from your original files, with your song as its sound.'),
    ]),
@@ -329,7 +338,7 @@ PAGES = [
    faq=[('How do I lip sync on TikTok?', 'Film yourself performing the song with the track playing out loud, at full voice. To keep it in sync, film a few takes, line them up with the audio and cut between them on the beat before you post: that’s what Stalak does.'),
         ('Why are my lips late in my video?', 'Often because you listened through Bluetooth earbuds while filming, or because the video was placed by hand. Play the song from a speaker next time, and move the take a frame or two earlier.'),
         ('Is lip syncing hard?', 'Not when you know the song. Most of it is knowing every word and breathing where the recording breathes. Lining the video up with the audio is the technical part, and Stalak does it for you.')],
-   more=[('/how-to-make-a-lip-sync-video', 'How to make a lip-sync video'), ('/lip-sync-video-editor', 'Lip-sync video editor')]),
+   more=[('/how-to-lip-sync-to-rap-songs', 'How to lip sync to rap songs'), ('/how-to-make-a-lip-sync-video', 'How to make a lip-sync video'), ('/lip-sync-video-editor', 'Lip-sync video editor')]),
   fr=dict(
    title='Comment faire un playback qui a l’air vrai | Stalak',
    desc='Comment faire un playback réussi : apprends chaque mot, mets le son fort, rappe à pleine voix, filme plusieurs prises et recale celle qui décale.',
@@ -352,14 +361,14 @@ PAGES = [
      'La plupart du temps, la prise est un peu en avance ou en retard sur le son, et quelques images suffisent pour que ça se voie. Ça arrive quand la vidéo est placée à la main, ou quand tu entendais le son en retard en filmant. Décaler la prise d’une ou deux images règle le premier cas ; une enceinte règle le second.',
      ['Passe le son sur une enceinte, pas dans des écouteurs Bluetooth : leur retard te fait jouer un peu en retard.',
       'Si une phrase revient dans le morceau, une prise peut se caler sur la mauvaise : vérifie la bouche sur le refrain.',
-      'Dans Stalak, chaque prise a <strong>−</strong> et <strong>+</strong> pour la décaler d’une image plus tôt ou plus tard, et <strong>⇄</strong> pour essayer l’autre position quand un passage revient.'], None),
+      'Dans Stalak, <strong>⇄</strong> essaie l’autre position quand un passage revient ; une prise marquée « À vérifier » se refait de préférence, avec le son en haut-parleur.'], None),
     ('Peut-on rattraper un playback décalé ?',
      'Oui, si la prise a été filmée sur le même son. Recale-la sur le son, image par image, jusqu’à ce que la bouche tombe sur les sons bouche fermée. Si c’est ton interprétation qui décale sur quelques mesures, utilise une autre prise à cet endroit.',
      ['Dans Stalak, touche un plan puis <strong>Changer de prise</strong> pour mettre une autre prise au même moment.',
       '<strong>Exclure ce passage</strong> empêche ce moment d’une prise de revenir, même quand tu régénères.'], None),
    ],
    stalak=('Stalak en une minute', 'Voici chaque étape dans Stalak en taille téléphone, avec les prises de l’exemple plus haut.', [
-    ('takes', '<strong>1. Ajoute tes prises.</strong> Stalak cale chacune sur le son et affiche « Calée sur le son ». <strong>−</strong> / <strong>+</strong> décalent une prise d’une image plus tôt ou plus tard.'),
+    ('takes', '<strong>1. Ajoute tes prises.</strong> Stalak cale chacune sur le son et affiche « Calée sur le son ».'),
     ('edit', '<strong>2. Vérifie la bouche.</strong> Lance le montage et regarde les sons bouche fermée. Si un plan ne tient pas, change de prise ou exclus ce passage.'),
     ('export', '<strong>3. Exporte.</strong> La vidéo est fabriquée sur ton appareil, en pleine qualité, à partir de tes vidéos originales, avec ton son.'),
    ]),
@@ -446,13 +455,14 @@ PAGES = [
         ('Comment se filmer sans trépied ?', 'Pose le téléphone sur une étagère, un rebord de fenêtre ou une pile de livres, à hauteur des yeux. Un élastique autour d’un mug ou d’une bouteille peut le tenir droit.')],
    more=[('/fr/tarifs', 'Les tarifs de Stalak')]),
  ),
- dict(n=5, en_slug='sync-video-to-music', fr_slug='synchroniser-video-et-musique', mascot='gg', rel=[3, 4, 6, 1],
+ dict(n=5, en_slug='sync-video-to-music', modified='2026-12-15', fr_slug='synchroniser-video-et-musique',   # 15/12: no more − / + (removed 7/12)
+  mascot='gg', rel=[3, 4, 6, 1],
   en=dict(
    title='How to Sync Your Video to Your Song (Lip Sync Fix) | Stalak',
    desc='How to sync a video with a song recorded separately: line up the sound, fix a take that’s a few frames off, and keep the studio track as the sound.',
    og=('Sync your video to your song', 'Line it up, nudge it, keep the real track'),
    h1='How to sync your video with your song', crumb='Sync video to music',
-   lead='To sync a video with your song, film it with the song playing, line up the video’s sound with the track, then keep the song as the sound. By hand, that means sliding each take until the two sounds match. Stalak listens to each take and lines it up for you, then lets you nudge it one frame at a time.',
+   lead='To sync a video with your song, film it with the song playing, line up the video’s sound with the track, then keep the song as the sound. By hand, that means sliding each take until the two sounds match. Stalak listens to each take and lines it up for you, and tells you when a take is better filmed again.',
    sections=[
     ('How do you sync separate audio and video files?',
      'Put the song and the video on the same timeline, find the same moment in both, like a kick, a clap or the first word, and slide the video until they match. Then mute the video’s own sound and keep the song. The clearer the sound in the video, the easier it is.',
@@ -468,21 +478,21 @@ PAGES = [
      'The phone’s microphone records the room: the echo, the speaker, your voice over the track. The song file is the real mix. Lining the video up with it gives you the studio sound with your performance on screen.',
      None, None),
     ('How does Stalak sync your takes?',
-     'When you add a take filmed with the song playing, Stalak listens to its sound, finds the matching spot in your song and lines it up. If a part repeats or the sound is hard to read, it says so, and <strong>−</strong> / <strong>+</strong> move the take one frame earlier or later.',
+     'When you add a take filmed with the song playing, Stalak listens to its sound, finds the matching spot in your song and lines it up. If a part repeats or the sound is hard to read, it says so and tells you what to do: try the other spot, or film that take again.',
      ['“Synced to the song”: done.',
       '“Repeated part in the song”: try <strong>⇄</strong> if the lips don’t match.',
-      '“Check this one”: adjust with − / +.',
-      '“Can’t read the video’s sound”: sync it by hand with − / +.'], None),
+      '“Check this one”: film it again if the lips don’t match.',
+      '“Can’t read the video’s sound”: film this take again, with the song playing out loud.'], None),
    ],
    stalak=('Stalak in one minute', 'Here’s each step in Stalak at phone size, with the takes from the example above.', [
-    ('takes', '<strong>1. Add your takes.</strong> Stalak listens to each one and lines it up with the song: “Synced to the song”. Each take also has − / + and ×.'),
-    ('edit', '<strong>2. Check and nudge.</strong> Play the edit. If a take is a frame off, − / + move it one frame earlier or later.'),
+    ('takes', '<strong>1. Add your takes.</strong> Stalak listens to each one and lines it up with the song: “Synced to the song”. × removes a take.'),
+    ('edit', '<strong>2. Check the lips.</strong> Play the edit. If a shot doesn’t hold, tap it and swap the take, or exclude that part.'),
     ('export', '<strong>3. Export with the real song.</strong> The video carries your song file as its sound, in full quality from your original files.'),
    ]),
    howto=['Film each take with the song playing out loud.', 'Find the same sharp sound in the video and in the song.',
-          'Slide the video until they match, then keep the song as the sound.', 'Check the lips on P, B and M sounds and nudge a frame if needed.'],
-   faq=[('How do I delay a video to sync with audio?', 'Move the video later on the timeline, or the audio earlier, until the lips match. In Stalak, + moves a take one frame later and − one frame earlier.'),
-        ('Can Stalak sync a video filmed without the song playing?', 'Stalak lines takes up by their sound, so film with the song playing. If it can’t read a take’s sound, it tells you, and you can still place the take by hand with − / +.'),
+          'Slide the video until they match, then keep the song as the sound.', 'Check the lips on P, B and M sounds and swap any take that drifts.'],
+   faq=[('How do I delay a video to sync with audio?', 'Move the video later on the timeline, or the audio earlier, until the lips match. Stalak does it by listening to each take, so you don’t have to.'),
+        ('Can Stalak sync a video filmed without the song playing?', 'Stalak lines takes up by their sound, so film with the song playing. If it can’t read a take’s sound, it tells you: film that take again with the song playing out loud.'),
         ('Does syncing change my video’s quality?', 'No. Stalak only changes where the take starts; the export is made from your original files, in full quality.')],
    more=[('/edit-video-to-the-beat', 'Edit video to the beat'), ('/lip-sync-video-editor', 'Lip-sync video editor')]),
   fr=dict(
@@ -490,7 +500,7 @@ PAGES = [
    desc='Synchroniser une vidéo avec un son enregistré à part : caler le son, rattraper une prise décalée de quelques images, et garder le vrai morceau comme son.',
    og=('Synchroniser vidéo et musique', 'Caler, ajuster, garder le vrai son'),
    h1='Comment synchroniser ta vidéo avec ton son', crumb='Synchroniser vidéo et son',
-   lead='Pour synchroniser une vidéo avec ton son, filme-la avec le son en haut-parleur, cale le son de la vidéo sur le morceau, puis garde le morceau comme son. À la main, il faut faire glisser chaque prise jusqu’à ce que les deux sons coïncident. Stalak écoute chaque prise et la cale pour toi, puis te laisse l’ajuster image par image.',
+   lead='Pour synchroniser une vidéo avec ton son, filme-la avec le son en haut-parleur, cale le son de la vidéo sur le morceau, puis garde le morceau comme son. À la main, il faut faire glisser chaque prise jusqu’à ce que les deux sons coïncident. Stalak écoute chaque prise et la cale pour toi, et te dit quand une prise est à refaire.',
    sections=[
     ('Comment synchroniser un son et une vidéo séparés ?',
      'Pose le son et la vidéo sur la même timeline, trouve le même moment dans les deux, comme une grosse caisse, un clap ou le premier mot, et fais glisser la vidéo jusqu’à ce qu’ils coïncident. Coupe ensuite le son de la vidéo et garde le morceau. Plus le son de la vidéo est clair, plus c’est facile.',
@@ -506,21 +516,21 @@ PAGES = [
      'Le micro du téléphone enregistre la pièce : l’écho, l’enceinte, ta voix par-dessus le son. Le fichier du morceau, c’est le vrai mix. En calant la vidéo dessus, tu as le son du studio avec ton interprétation à l’image.',
      None, None),
     ('Comment Stalak cale tes prises ?',
-     'Quand tu ajoutes une prise filmée avec le son en haut-parleur, Stalak écoute son son, trouve le bon endroit dans ton morceau et la cale. Si un passage revient ou si le son est difficile à lire, il te le dit, et <strong>−</strong> / <strong>+</strong> décalent la prise d’une image plus tôt ou plus tard.',
+     'Quand tu ajoutes une prise filmée avec le son en haut-parleur, Stalak écoute son son, trouve le bon endroit dans ton morceau et la cale. Si un passage revient ou si le son est difficile à lire, il te le dit et te dit quoi faire : essayer l’autre position, ou refaire cette prise.',
      ['« Calée sur le son » : c’est fait.',
       '« Passage répété dans le son » : essaie <strong>⇄</strong> si la bouche ne suit pas.',
-      '« À vérifier » : ajuste avec − / +.',
-      '« Son de la vidéo illisible » : cale-la à la main avec − / +.'], None),
+      '« À vérifier » : refais-la si la bouche ne suit pas.',
+      '« Son de la vidéo illisible » : refais cette prise, avec le son en haut-parleur.'], None),
    ],
    stalak=('Stalak en une minute', 'Voici chaque étape dans Stalak en taille téléphone, avec les prises de l’exemple plus haut.', [
-    ('takes', '<strong>1. Ajoute tes prises.</strong> Stalak écoute chacune et la cale sur le son : « Calée sur le son ». Chaque prise a aussi − / + et ×.'),
-    ('edit', '<strong>2. Vérifie et ajuste.</strong> Lance le montage. Si une prise est décalée d’une image, − / + la décalent d’une image plus tôt ou plus tard.'),
+    ('takes', '<strong>1. Ajoute tes prises.</strong> Stalak écoute chacune et la cale sur le son : « Calée sur le son ». × retire une prise.'),
+    ('edit', '<strong>2. Vérifie la bouche.</strong> Lance le montage. Si un plan ne tient pas, touche-le et change de prise, ou exclus ce passage.'),
     ('export', '<strong>3. Exporte avec le vrai son.</strong> La vidéo garde ton morceau comme son, en pleine qualité, à partir de tes vidéos originales.'),
    ]),
    howto=['Filme chaque prise avec le son en haut-parleur.', 'Trouve le même son sec dans la vidéo et dans le morceau.',
-          'Fais glisser la vidéo jusqu’à ce qu’ils coïncident, puis garde le morceau comme son.', 'Vérifie la bouche sur les sons P, B et M, et décale d’une image si besoin.'],
-   faq=[('Comment décaler une vidéo pour la caler sur le son ?', 'Décale la vidéo plus tard sur la timeline, ou le son plus tôt, jusqu’à ce que la bouche suive. Dans Stalak, + décale une prise d’une image plus tard et − d’une image plus tôt.'),
-        ('Stalak peut-il caler une vidéo filmée sans le son ?', 'Stalak cale les prises grâce à leur son, alors filme avec le son en haut-parleur. S’il n’arrive pas à lire le son d’une prise, il te le dit, et tu peux quand même la caler à la main avec − / +.'),
+          'Fais glisser la vidéo jusqu’à ce qu’ils coïncident, puis garde le morceau comme son.', 'Vérifie la bouche sur les sons P, B et M, et change la prise qui décale.'],
+   faq=[('Comment décaler une vidéo pour la caler sur le son ?', 'Décale la vidéo plus tard sur la timeline, ou le son plus tôt, jusqu’à ce que la bouche suive. Stalak le fait en écoutant chaque prise, tu n’as rien à faire.'),
+        ('Stalak peut-il caler une vidéo filmée sans le son ?', 'Stalak cale les prises grâce à leur son, alors filme avec le son en haut-parleur. S’il n’arrive pas à lire le son d’une prise, il te le dit : refais-la avec le son en haut-parleur.'),
         ('Caler la vidéo change sa qualité ?', 'Non. Stalak change seulement le moment où la prise commence ; l’export est fait à partir de tes vidéos originales, en pleine qualité.')],
    more=[('/fr/tarifs', 'Les tarifs de Stalak')]),
  ),
@@ -964,6 +974,7 @@ def _page(p, lang, U):
 <a class="back" href="{U["home"]}">{U["back"]}</a>
 <main>
 <h1>{H.escape(T["h1"])}</h1>
+<p class="updated">{upd(p.get("modified", TODAY), lang)}</p>
 <p class="lead">{T["lead"]}</p>
 <p><a class="cta" href="{U["home"]}?ref=seo">{U["cta"]}</a></p>
 {U["demo"]}

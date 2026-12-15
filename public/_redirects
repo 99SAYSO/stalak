@@ -10,11 +10,29 @@
 /integrations                  /                         301
 /images/                       /                         301
 /images                        /                         301
+# (15/12/2026, Search Console : 8 erreurs 404) morceaux de code de l'appli (src/account.js, app.js, mobile2.js) que Google a pris
+# pour des adresses : pas des pages. Une 301 vers l'accueil efface l'erreur ; /emoji/ seul (les images /emoji/*.webp ne bougent pas)
+/files                         /                         301
+/files/                        /                         301
+/mois                          /fr/                      301
+/mo                            /                         301
+/cover                         /                         301
+/emoji/                        /                         301
+/emoji                         /                         301
+/complete                      /                         301
+/start                         /                         301
+
 # relevé AEO du 2/12/2026 : ChatGPT donne stalak.app//feed/ (404) -> l'accueil français
 /feed                          /fr/                      301
 /feed/                         /fr/                      301
 //feed                         /fr/                      301
 //feed/                        /fr/                      301
+
+# (15/12/2026, décision du propriétaire) la page « Miss the Rage » est supprimée (947 impressions pour 2 clics) : vers la page snippet la plus proche
+/miss-the-rage-snippet-story            /rap-snippet-video   301
+/miss-the-rage-snippet-story.html       /rap-snippet-video   301
+/fr/histoire-snippet-miss-the-rage      /fr/snippet-rap      301
+/fr/histoire-snippet-miss-the-rage.html /fr/snippet-rap      301
 
 # anciennes pages anglaises (/en/…) -> la racine
 /en                            /                         301

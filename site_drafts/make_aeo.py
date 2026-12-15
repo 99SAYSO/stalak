@@ -63,9 +63,18 @@ OURS = {
  },
 }
 
+# (15/12, plan SEO du Chef, point 2) the export counter read again on 15/12/2026: 595
+OURS['lipsyncrap'] = {
+  'en': ('<p>595 videos have been exported with Stalak since launch (our public counter, December 15, 2026). The example on this page is 3 real takes of 99Sayso, cut by Stalak one bar per take.</p>'
+         '<p>Stalak was built by a rapper for his own snippets. Before it, he cut each snippet by hand in CapCut, which took him 30 to 40 minutes a video.</p>'
+         '<p class="small">Source: the export counter of stalak.app, read on 15/12/2026, and the founder’s own account.</p>'),
+}
 STALAK = {
  'promote': {
   'en': 'Film your part once, in 3 or 4 takes with the song playing. Stalak lines every take up with the audio and cuts between them on the beat, with your lyrics on screen. Tap Shuffle for a new edit of the same takes: one session gives you a week of different snippets. With Creator Plus, the pack generator makes 5 to 30 differently cut videos at once.',
+ },
+ 'lipsyncrap': {
+  'en': 'Stalak is a web app that cuts your rap lip-sync takes on the beat. Upload your song and 2 to 4 takes filmed with it playing: Stalak lines each take up with the track, cuts between them on the beat, on your words or every bar, adds your lyrics on screen and exports in 9:16 for TikTok, Reels and Shorts.',
  },
  'lipsync': {
   'en': 'Upload your song and 2 to 4 takes filmed with it playing. Stalak lines each take up with the track, cuts between them on the beat, adds your lyrics on screen and exports in 9:16 for TikTok, Reels and Shorts. Tap Shuffle for a new edit of the same takes. Everything happens in your browser, on your device.',
@@ -171,6 +180,46 @@ PAGES = [
    faq=[('Faut-il une IA pour faire un playback ?', 'Non. Un playback, c’est toi qui interprètes ton son face caméra. Il te faut le son, ton téléphone et quelques prises ; Stalak s’occupe de les caler et de les monter.'),
         ('Stalak marche sur iPhone ?', 'Oui. Stalak tourne dans le navigateur sur iPhone, Android et ordinateur, sans téléchargement. Le montage et l’export se font sur ton appareil.'),
         ('Combien coûte Stalak ?', 'La formule gratuite donne des vidéos illimitées avec un petit filigrane. Stalak Pro coûte 7,99 $/mois ou 49,99 $/an ; Creator Plus, avec les packs de vidéos et la sauvegarde en ligne, 14,99 $/mois ou 99,99 $/an.')])),
+ dict(key='lipsyncrap', en_slug='how-to-lip-sync-to-rap-songs', fr_slug=None, mascot='cool', ref='seo-lipsync-rap',
+  date='2026-12-15', date_txt={'en': 'December 15, 2026'},
+  src=[],
+  more={'en': [('/how-to-lip-sync', 'How to lip sync to any song, perfectly'), ('/lip-sync-video-editor', 'Lip-sync video editor: how Stalak lines up your takes'),
+               ('/music-video-maker-for-rappers', 'Music video maker for rappers, 9:16 or 16:9'), ('/how-to-film-yourself-rapping', 'How to film yourself rapping'),
+               ('/lip-sync-video-editor-for-rappers', 'Lip sync video editor for rappers: your real takes')]},
+  en=dict(
+   title='How to Lip Sync to Rap Songs: Fast Bars, Ad-Libs, Takes | Stalak',
+   desc='How to lip sync to rap songs: learn the verse, rap it out loud while you film, hit the P, B and M sounds, shoot 3 or 4 takes and cut them on the beat.',
+   og=('How to lip sync to rap songs', 'Fast bars, ad-libs, several takes'), h1='How to lip sync to rap songs', crumb='Lip sync to rap songs',
+   lead='To lip sync to a rap song, learn the verse until you can rap it without the track, then film with the song playing out loud and rap every word at full voice, breaths and ad-libs included. Film three or four takes from different spots and cut between them on the beat, so every bar lands on a clean take.',
+   sections=[
+    ('How do you lip sync to a fast rap verse?',
+     'Rap it, don’t mouth it. On fast bars your jaw, throat and chest move with every syllable, and silent lips can’t keep up. Learn the verse at full speed, then rap it out loud over the track while you film. Keep the mouth moves small and sharp, and land the hard consonants.',
+     ['Slow the verse down only to learn it, never to film it.',
+      'Mark the closed-mouth sounds (P, B, M): that’s where viewers see the sync.',
+      'Breathe exactly where the recording breathes.'], None),
+    ('Why does a rap lip sync look fake?',
+     'Usually one of three things: you heard the song late because of Bluetooth earbuds, you whispered instead of rapping so your face stays still, or the take sits a few frames early or late against the audio. Play the song from a speaker, rap at full voice, and line each take up with the track.',
+     ['Wireless earbuds add a delay you can’t feel but the camera shows.',
+      'Ad-libs and doubles count: mouth them, or you look frozen.',
+      'If a line repeats in the song, check the take is lined up on the right one.'], None),
+    ('How do you film multiple takes for a rap lip sync?',
+     'Film the same part three or four times, each from a different spot: a close-up, a wide shot, another wall, another light. Start every take a couple of seconds before your part and stop a couple after, so there is room to cut. Keep the song playing out loud the whole time.',
+     ['Two takes are enough to cut between; three or four make better edits.',
+      'Change one thing per take: angle, outfit, place or light.',
+      'Film vertical, at eye level or a little above.'], None),
+    ('How do you cut rap lip sync takes on the beat?',
+     'Line every take up with the song first, then switch takes on the beat: every bar, on each new line, or on the hard words. In a regular editor you match each take by its sound wave and cut by hand. Stalak does both for you: it lines the takes up and plans the cuts.',
+     ['In Stalak, tap a shot and <strong>Swap take</strong> to put another take there.',
+      '<strong>Exclude this part</strong> stops a weak moment from coming back.',
+      '<strong>⇄</strong> tries the other spot when a part repeats in the song.'], None),
+    ('Can you lip sync to someone else’s rap song?',
+     'You can practice on any song, but post only what you are allowed to use. On TikTok and Reels, songs from their sound library are usually fine for personal videos; for an ad, a brand post or YouTube, check the rights first. With your own song, there is no question to ask.',
+     None, None),
+   ],
+   faq=[('How do I lip sync rap fast?', 'Learn the verse at full speed, rap it out loud while you film instead of mouthing it, and keep your mouth moves small and sharp. Film a few takes and cut between them on the beat, so each bar uses the cleanest one.'),
+        ('What are the best mouth sync tips for rap?', 'Hit the closed-mouth sounds (P, B, M) clearly, breathe where the recording breathes, mouth your ad-libs and doubles, and play the song from a speaker rather than Bluetooth earbuds so you don’t perform late.'),
+        ('How many takes should I film for a rap lip sync video?', 'Two takes are enough to cut between; three or four give the best edits. Film each from a different spot and start a couple of seconds before your part.'),
+        ('Is there an app that cuts my rap takes on the beat?', 'Yes. Stalak is a web app that lines your takes up with your song and cuts between them on the beat, with your lyrics on screen. It’s free with a small watermark and runs in the browser on iPhone, Android and computer.')])),
 ]
 
 
@@ -188,7 +237,7 @@ def page(p, lang):
     faq = T['faq']
     sources = [S[k] for k in p['src']]
     art = {'@type': 'Article', 'headline': T['h1'], 'name': T['title'], 'description': T['desc'], 'inLanguage': U['lang'], 'url': url,
-           'mainEntityOfPage': url, 'datePublished': TODAY, 'dateModified': TODAY, 'author': AUTHOR,
+           'mainEntityOfPage': url, 'datePublished': p.get('date', TODAY), 'dateModified': p.get('date', TODAY), 'author': AUTHOR,
            'publisher': {'@type': 'Organization', 'name': 'Stalak', 'url': '{{URL}}/', 'logo': {'@type': 'ImageObject', 'url': '{{URL}}/icons/icon-512.png'}},
            'image': 'https://stalak.app/og/' + slug + '.jpg',
            'about': {'@type': 'SoftwareApplication', 'name': 'Stalak', 'applicationCategory': 'MultimediaApplication', 'operatingSystem': 'Web',
@@ -214,7 +263,7 @@ def page(p, lang):
 <meta property="og:type" content="article"><meta property="og:site_name" content="Stalak"><meta property="og:locale" content="{U["locale"]}">{loc_alt}
 <meta property="og:title" content="{H.escape(T["title"])}"><meta property="og:description" content="{H.escape(T["desc"])}">
 <meta property="og:url" content="https://stalak.app{path}"><meta property="og:image" content="https://stalak.app/og/{slug}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{H.escape(T["og"][0])}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://stalak.app/og/{slug}.jpg">
-<meta property="article:published_time" content="{TODAY}"><meta property="article:modified_time" content="{TODAY}">
+<meta property="article:published_time" content="{p.get('date', TODAY)}"><meta property="article:modified_time" content="{p.get('date', TODAY)}">
 <link rel="canonical" href="{url}">
 {alt}<link rel="icon" href="/icons/icon-192.png"><link rel="stylesheet" href="/fonts/fonts.css">
 <style>
@@ -227,7 +276,7 @@ def page(p, lang):
 <main>
 <article>
 <h1>{H.escape(T["h1"])}</h1>
-<p class="byline">{U["by"].format(d=U["date"])}</p>
+<p class="byline">{U["by"].format(d=p.get("date_txt", {}).get(lang, U["date"]))}</p>
 <p class="lead">{T["lead"]}</p>
 {U["demo"]}
 {secs}<section class="ours" aria-labelledby="ours-h"><h2 id="ours-h">{U["ours"]}</h2>

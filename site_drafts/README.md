@@ -48,6 +48,6 @@ Marketing & croissance, point SEO/AEO du Chef (`docs/audit/seo-aeo-2026-11-25.md
 - `/how-to-blow-up-as-a-rapper` · `/fr/comment-percer-dans-le-rap`
 - `/how-to-make-a-song-go-viral-on-tiktok` · `/fr/faire-decoller-un-son-sur-tiktok`
 - `/how-many-snippets-before-a-release` · `/fr/combien-de-snippets-avant-une-sortie`
-- `/miss-the-rage-snippet-story` · `/fr/histoire-snippet-miss-the-rage`
+- ~~`/miss-the-rage-snippet-story` · `/fr/histoire-snippet-miss-the-rage`~~ : supprimées le 15/12 (décision du propriétaire), 301 vers `/rap-snippet-video` et `/fr/snippet-rap`
 
 **Pour les modifier :** le texte est dans `site_drafts/make_percer.py` (la liste doit être la même que `PERCER` dans `src/footer.py`). `python3 site_drafts/make_percer.py` vérifie que chaque réponse fait 40 à 60 mots, écrit les pages et leurs images de partage (`--no-og` pour ne pas les refaire), puis reconstruire le site. Nos chiffres (compte TikTok @stalak_app, compteur de vidéos) sont datés dans la page : les mettre à jour en même temps.

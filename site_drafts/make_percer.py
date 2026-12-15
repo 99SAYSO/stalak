@@ -61,7 +61,7 @@ STALAK = {
 }
 
 PAGES = [
- dict(n=1, en_slug='how-to-blow-up-as-a-rapper', fr_slug='comment-percer-dans-le-rap', mascot='hype', rel=[2, 3, 4],
+ dict(n=1, en_slug='how-to-blow-up-as-a-rapper', fr_slug='comment-percer-dans-le-rap', mascot='hype', rel=[2, 3],
   src=['impact26', 'tt_reco', 'tt4a', 'spotify'],
   en=dict(
    title='How to Blow Up as a Rapper in 2026: What Actually Works | Stalak',
@@ -116,7 +116,7 @@ PAGES = [
    faq=[('Stalak peut me faire percer ?', 'Non, et aucune appli ne peut le promettre. Stalak monte tes prises sur le rythme à ta place : refaire une vidéo du même son prend quelques minutes au lieu d’une soirée. Ça t’aide à poster souvent, et ça, c’est la partie que tu contrôles.'),
         ('C’est trop tard pour commencer TikTok en 2026 ?', 'TikTok dit que le nombre d’abonnés ne compte pas directement dans ses recommandations : un nouveau compte peut encore toucher du monde. Ce qui compte, c’est que les gens regardent tes vidéos jusqu’au bout.')])),
 
- dict(n=2, en_slug='how-to-make-a-song-go-viral-on-tiktok', fr_slug='faire-decoller-un-son-sur-tiktok', mascot='shock', rel=[1, 3, 4],
+ dict(n=2, en_slug='how-to-make-a-song-go-viral-on-tiktok', fr_slug='faire-decoller-un-son-sur-tiktok', mascot='shock', rel=[1, 3],
   src=['tt_reco', 'impact26', 'prerelease'],
   en=dict(
    title='How to Make Your Song Take Off on TikTok (2026) | Stalak',
@@ -171,7 +171,7 @@ PAGES = [
    faq=[('Faut-il supprimer les vidéos qui ne marchent pas ?', 'TikTok ne dit pas que supprimer aide. Il est souvent plus utile de les garder, de lire leur temps de visionnage, et de changer une seule chose dans la vidéo suivante.'),
         ('Quelle durée pour une vidéo de son sur TikTok ?', 'Il n’y a pas de règle fixe. Les snippets courts qui commencent sur la phase la plus forte se regardent plus facilement jusqu’au bout ; regarde le temps de visionnage de tes propres vidéos pour trouver ta durée.')])),
 
- dict(n=3, en_slug='how-many-snippets-before-a-release', fr_slug='combien-de-snippets-avant-une-sortie', mascot='think', rel=[2, 4, 1],
+ dict(n=3, en_slug='how-many-snippets-before-a-release', fr_slug='combien-de-snippets-avant-une-sortie', mascot='think', rel=[2, 1],
   src=['spotify', 'prerelease', 'tt4a', 'wiki_mtr'],
   en=dict(
    title='How Many Snippets to Post Before a Release? | Stalak',
@@ -224,58 +224,6 @@ PAGES = [
    faq=[('Quelle durée pour un snippet ?', 'En général 10 à 30 secondes, en commençant sur la phase la plus forte. Les snippets courts se regardent plus facilement jusqu’au bout.'),
         ('Faut-il poster le snippet sur toutes les plateformes ?', 'Oui, les mêmes montages marchent sur TikTok, Instagram Reels et YouTube Shorts en vertical 9:16. Poste partout la version qui marche le mieux.')])),
 
- dict(n=4, en_slug='miss-the-rage-snippet-story', fr_slug='histoire-snippet-miss-the-rage', mascot='cool', rel=[3, 2, 1],
-  src=['songfacts', 'wiki_mtr', 'kym', 'rs'],
-  en=dict(
-   title='The Story of the “Miss the Rage” Snippet | Stalak',
-   desc='How Trippie Redd’s “Miss the Rage” spent five months as a snippet, how a TikTok fan edit brought Playboi Carti onto the song, and what independent rappers can learn from it.',
-   og=('The “Miss the Rage” snippet', 'Five months of hype before the release'), h1='The story of the “Miss the Rage” snippet', crumb='The Miss the Rage snippet',
-   lead='“Miss the Rage” lived as a snippet for almost five months before it came out. Trippie Redd teased it on Instagram on 21 December 2020; a TikTok fan edit with Playboi Carti’s vocals spread so far that Trippie invited Carti onto the song. Released on 7 May 2021, it peaked at number 11 on the Billboard Hot 100.',
-   sections=[
-    ('Where did the “Miss the Rage” snippet come from?',
-     'Trippie Redd first teased the song on Instagram on 21 December 2020, at a time when concerts were stopped by the pandemic: the title is about missing the energy of a live crowd. The short preview built a lot of hype, and fans started using the beat and the intro in their own videos.',
-     None, None),
-    ('How did Playboi Carti end up on the song?',
-     'As the intro caught on, fans layered Playboi Carti’s vocals from his unreleased song “Want To” over the beat, and that edit spread on TikTok. Its popularity led Trippie Redd to invite Carti onto the official track. The fans’ version of the song, in a way, decided the final feature.',
-     None, None),
-    ('What was the Mario Judah version?',
-     'Another version of the song, by Mario Judah, leaked on YouTube by 27 March 2021. Some fans thought he would be on the official track; Trippie Redd denied it on Instagram Live. After the release, Judah’s version was re-uploaded and passed 1.9 million views in two months, and became a meme of its own.',
-     None, None),
-    ('When did the real song come out, and how did it do?',
-     'The official “Miss the Rage” featuring Playboi Carti came out on 7 May 2021 as the lead single of Trippie Redd’s album “Trip at Knight”, produced by Loesoe. It peaked at number 11 on the Billboard Hot 100, his highest entry on that chart, and was certified Platinum in the United States.',
-     None,
-     '<ul class="tl"><li><b>21 December 2020</b>Trippie Redd teases the song on Instagram.</li><li><b>Early 2021</b>A fan edit with Playboi Carti’s vocals from “Want To” spreads on TikTok.</li><li><b>27 March 2021</b>Mario Judah’s version leaks on YouTube.</li><li><b>7 May 2021</b>The official song with Playboi Carti comes out.</li><li><b>27 May 2021</b>The music video comes out.</li><li><b>June 2021</b>“Miss the Rage” sounds spread across TikTok, with tens of thousands of videos.</li></ul>'),
-    ('What can an independent rapper learn from it?',
-     'A snippet can build demand for months if people keep hearing the same part. Watch what fans do with it, because their edits can tell you what the song needs. But keep it in proportion: Trippie Redd was already famous. For an independent artist, the lesson is to tease one part often, not to wait five months.',
-     None, None),
-   ],
-   faq=[('Who produced “Miss the Rage”?', 'Loesoe produced the song, according to its credits on Wikipedia.'),
-        ('Was “Miss the Rage” a TikTok song?', 'Partly. The snippet first circulated from Instagram, a TikTok fan edit brought Playboi Carti onto it, and after the release, sounds made from the song inspired a large TikTok trend in June 2021.')]),
-  fr=dict(
-   title='L’histoire du snippet de « Miss the Rage » | Stalak',
-   desc='Comment « Miss the Rage » de Trippie Redd a vécu cinq mois en snippet, comment un montage de fan sur TikTok a fait venir Playboi Carti, et ce qu’un rappeur indé en retient.',
-   og=('Le snippet de « Miss the Rage »', 'Cinq mois de hype avant la sortie'), h1='L’histoire du snippet de « Miss the Rage »', crumb='Le snippet de Miss the Rage',
-   lead='« Miss the Rage » a vécu cinq mois en snippet. Trippie Redd l’a teasé sur Instagram le 21 décembre 2020 ; un montage de fan avec la voix de Playboi Carti a tant tourné sur TikTok que Trippie a invité Carti sur le son. Sorti le 7 mai 2021, il a atteint la 11e place du Billboard Hot 100.',
-   sections=[
-    ('D’où vient le snippet de « Miss the Rage » ?',
-     'Trippie Redd a teasé le son pour la première fois sur Instagram le 21 décembre 2020, quand les concerts étaient arrêtés par la pandémie : le titre parle du manque de l’énergie d’une salle. Ce court extrait a créé beaucoup de hype, et les fans ont commencé à utiliser le beat et l’intro dans leurs propres vidéos.',
-     None, None),
-    ('Comment Playboi Carti s’est retrouvé sur le son ?',
-     'Quand l’intro a pris, des fans ont posé la voix de Playboi Carti, tirée de son son inédit « Want To », sur le beat, et ce montage a tourné sur TikTok. Son succès a poussé Trippie Redd à inviter Carti sur le morceau officiel. D’une certaine façon, la version des fans a décidé du featuring final.',
-     None, None),
-    ('C’est quoi la version de Mario Judah ?',
-     'Une autre version du son, par Mario Judah, a fuité sur YouTube au plus tard le 27 mars 2021. Des fans le croyaient sur le morceau officiel ; Trippie Redd l’a démenti en live sur Instagram. Remise en ligne après la sortie, la version de Judah a passé 1,9 million de vues en deux mois et est devenue un mème.',
-     None, None),
-    ('Quand est sorti le vrai son, et qu’est-ce qu’il a donné ?',
-     'Le vrai « Miss the Rage » avec Playboi Carti est sorti le 7 mai 2021, premier single de l’album « Trip at Knight » de Trippie Redd, produit par Loesoe. Il a atteint la 11e place du Billboard Hot 100, sa meilleure place dans ce classement, et a été certifié platine aux États-Unis.',
-     None,
-     '<ul class="tl"><li><b>21 décembre 2020</b>Trippie Redd teste le son sur Instagram.</li><li><b>Début 2021</b>Un montage de fan avec la voix de Playboi Carti (« Want To ») tourne sur TikTok.</li><li><b>27 mars 2021</b>La version de Mario Judah fuite sur YouTube.</li><li><b>7 mai 2021</b>Le vrai son avec Playboi Carti sort.</li><li><b>27 mai 2021</b>Le clip sort.</li><li><b>Juin 2021</b>Des sons tirés de « Miss the Rage » se répandent sur TikTok, avec des dizaines de milliers de vidéos.</li></ul>'),
-    ('Qu’est-ce qu’un rappeur indé peut en retenir ?',
-     'Un snippet peut créer de l’attente pendant des mois si les gens entendent souvent le même passage. Regarde ce que les fans en font : leurs montages te disent ce qui manque au son. Mais Trippie Redd était déjà connu. Pour un artiste indé, la leçon, c’est de teaser souvent un passage, pas d’attendre cinq mois.',
-     None, None),
-   ],
-   faq=[('Qui a produit « Miss the Rage » ?', 'Loesoe a produit le son, d’après ses crédits sur Wikipédia.'),
-        ('« Miss the Rage », c’est un son TikTok ?', 'En partie. Le snippet est d’abord parti d’Instagram, un montage de fan sur TikTok a fait venir Playboi Carti, et après la sortie, des sons tirés du morceau ont lancé une grosse tendance TikTok en juin 2021.')])),
 ]
 
 

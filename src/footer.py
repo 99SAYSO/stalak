@@ -44,8 +44,8 @@ assert [g[1] for g in GUIDES_FR] == [g[0] for g in GUIDES]
 PERCER = [
     ('comment-percer-dans-le-rap', 'how-to-blow-up-as-a-rapper', 'Percer dans le rap', 'Blow up as a rapper'),
     ('faire-decoller-un-son-sur-tiktok', 'how-to-make-a-song-go-viral-on-tiktok', 'Faire décoller un son sur TikTok', 'Make a song take off on TikTok'),
-    ('combien-de-snippets-avant-une-sortie', 'how-many-snippets-before-a-release', 'Combien de snippets avant une sortie', 'Snippets before a release'),
-    ('histoire-snippet-miss-the-rage', 'miss-the-rage-snippet-story', 'Le snippet de « Miss the Rage »', 'The “Miss the Rage” snippet')]
+    ('combien-de-snippets-avant-une-sortie', 'how-many-snippets-before-a-release', 'Combien de snippets avant une sortie', 'Snippets before a release')]
+# (15/12, décision du propriétaire) la page « Miss the Rage » est supprimée : redirections 301 dans site_src/_redirects
 # Marketing & croissance (09/11, A7) : les pages d'aide (tutos), en français ET en anglais : (page FR, page EN, nom FR, nom EN).
 # Écrites par site_drafts/make_aide.py ; ici pour le pied de page (colonne « Tutos » / « Tutorials »), le plan du site et FR / EN.
 AIDE = [   # the help pages (site_drafts/make_aide.py): fr slug, en slug, fr label, en label
@@ -89,7 +89,8 @@ PAIRS += [('/fr/' + fr, '/' + en) for fr, en, _, _ in AIDE]
 PAIRS += [('/fr/' + fr, '/' + en) for fr, en, _ in GUIDES_FR] + [('/fr/' + fr, '/' + en) for fr, en, _, _ in PERCER]
 # Marketing & croissance (02/12, relevé AEO du 2/12) : les pages « réponses » de site_drafts/make_aeo.py : (page FR ou None, page EN).
 # Dans le plan du site (build_site.py) et pour le lien Français / English ; pas dans les colonnes du pied de page.
-AEO = [(None, 'how-to-promote-your-rap-song-on-tiktok'), ('appli-playback-plusieurs-prises', 'lip-sync-video-editor-for-rappers')]
+AEO = [(None, 'how-to-promote-your-rap-song-on-tiktok'), ('appli-playback-plusieurs-prises', 'lip-sync-video-editor-for-rappers'),
+       (None, 'how-to-lip-sync-to-rap-songs')]   # (15/12, plan SEO du Chef, point 2)
 PAIRS += [('/fr/' + fr, '/' + en) for fr, en in AEO if fr]
 # Marketing & croissance (02/12) : la 2e page comparative (site_drafts/make_compare.py), permise par le propriétaire le 2/12 :
 # (page FR, page EN). Dans le plan du site et pour le lien Français / English ; liée de nulle part ailleurs, comme /triller-alternative.
