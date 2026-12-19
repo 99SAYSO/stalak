@@ -32,5 +32,6 @@ Statut : EN COURS — en attente de l'ok du propriétaire (rien en ligne sans «
 
 - `tests/ui/mobile_3_corrections_ui.py` : 17/17 (captures 390 × 844 et 390 × 664).
 - Backend 174/174 ; exports_ab 29/29 ; parcours_guide 64/64 ; place_pages 27/27.
-- refonte_mobile4 57/59 et sprint_conversion 429/431 : mêmes échecs que sur main (pas liés à cette branche).
+- sprint_conversion 431/431.
+- refonte_mobile4 57/59 : les mêmes 2 échecs sur main (pas liés à cette branche).
 - `guide_tous_ui.py` adapté (plus de bulle) ; il demande WebKit, absent ici.
