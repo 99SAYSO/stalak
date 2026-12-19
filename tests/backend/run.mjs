@@ -872,6 +872,57 @@ test('10/12 trial_failed counted once: Paddle\'s two messages for one change (up
   } finally { extraFetch = null; }
 });
 
+test('partenaire Instagram 19/12 (@whatgointwin): ?ref=whatgointwin counted, code WHATGOINTWIN −35 % once the Paddle discount is set, 30 % fixed for 12 months, no Pro given', async () => {
+  const env = makeEnv({ ...ADMIN_ENV, PADDLE_ENV: 'production' }), token = await accessToken(), db = env.DB.raw, d = new Date().toISOString().slice(0, 10);
+  // added from the dashboard's « Partenaires » card (same as the SQL line given to the Chef), Paddle discount not created yet
+  let r = await adminCall(env, 'POST', '/api/admin/partners', { token, body: { ref: 'whatgointwin', name: 'whatgointwin (Instagram)', code: 'whatgointwin', rate_pct: 30 } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  let w = r.data.partners.find((x) => x.ref === 'whatgointwin');
+  assert.equal(w.code, 'WHATGOINTWIN'); assert.deepEqual(w.rate, { fixed: 30 }); assert.equal(w.months, 12); assert.equal(w.link, '/?ref=whatgointwin'); assert.equal(w.ready, false);
+  // the link: the page sends src « ref:whatgointwin » (src/app.js), the server counts it for the card
+  r = await call(env, 'POST', '/api/presence', { body: { vid: 'v_wgt_' + 'x'.repeat(16), lang: 'fr', src: 'ref:whatgointwin', ref: 'whatgointwin' }, ip: '10.91.0.1' });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(db.prepare('SELECT n FROM daily_counts WHERE day = ? AND name = ?').get(d, 'fs:visit:ref:whatgointwin').n, 1);
+  // the code before the Paddle discount: known but not usable
+  assert.deepEqual((await call(env, 'GET', '/api/partner?code=whatgointwin')).data, { found: true, ref: 'whatgointwin', name: 'whatgointwin (Instagram)', code: 'WHATGOINTWIN', pct: 35, available: false });
+  const a = await login(env, 'wgt-a@example.com', 'fr');
+  r = await call(env, 'POST', '/api/partner/checkout', { cookie: a.cookie, body: { code: 'WHATGOINTWIN', plan: 'pro' } });
+  assert.equal(r.status, 409); assert.equal(r.data.error, 'code_not_ready');
+  // the owner pastes the dsc_… of the discount made in Paddle: the code is accepted
+  r = await adminCall(env, 'POST', '/api/admin/partners', { token, body: { ref: 'whatgointwin', name: 'whatgointwin (Instagram)', code: 'WHATGOINTWIN', discount_id: 'dsc_01whatgointwin00000', rate_pct: 30 } });
+  assert.equal(r.status, 200); assert.equal(r.data.partners.find((x) => x.ref === 'whatgointwin').ready, true);
+  assert.equal((await call(env, 'GET', '/api/partner?code=WhatGoinTwin')).data.available, true);
+  const calls = [];
+  extraFetch = async (url, init) => {
+    if (/paddle\.com\/transactions$/.test(url) && init.method === 'POST') { calls.push(JSON.parse(init.body)); return Response.json({ data: { id: 'txn_wgt' + calls.length } }, { status: 201 }); }
+    return null;
+  };
+  try {
+    r = await call(env, 'POST', '/api/partner/checkout', { cookie: a.cookie, body: { code: 'whatgointwin', plan: 'pro', src: 'ref:whatgointwin' } });
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    assert.deepEqual(calls[0].items, [{ price_id: 'pri_pro_m', quantity: 1 }]); assert.equal(calls[0].discount_id, 'dsc_01whatgointwin00000');
+    assert.equal(calls[0].custom_data.partner, 'whatgointwin');
+    // no Pro until a real payment: the partner code gives nothing for free (watermark kept)
+    assert.equal((await me(env, a)).entitlements.plan, 'free');
+    // 12 subscribers with the code: still 30 % (fixed, not the Discord steps), and only for 12 months from each one's 1st payment
+    const now = Date.now(), M = 31 * 864e5;   // a bit more than partners.js MONTH, so the 13th payment is after the 12 months
+    for (let i = 0; i < 12; i++) {
+      const u = await login(env, `wgt-${i}@example.com`, 'en');
+      db.prepare("INSERT INTO subscriptions (id, user_id, customer_id, status, price_id, current_period_end, last_event_at, updated_at, plan, env, started_at) VALUES (?, ?, 'ctm_w', 'active', 'pri_pro_m', ?, 0, 0, 'pro', 'production', ?)").run('sub_wgt' + i, u.user.id, now + M, now - 14 * M);
+      const ins = db.prepare("INSERT INTO payments (id, user_id, subscription_id, price_id, origin, currency, total, tax, earnings, billed_at, created_at, env, discount_id) VALUES (?, ?, ?, 'pri_pro_m', 'web', 'USD', ?, 0, ?, ?, ?, 'production', ?)");
+      if (i === 0) {   // the first one: paid 14 months ago, then every month → months 13 and 14 do not count
+        for (let k = 14; k >= 1; k--) ins.run(`txn_w0_${k}`, u.user.id, 'sub_wgt0', k === 14 ? 519 : 799, k === 14 ? 400 : 600, now - k * M, now - k * M, k === 14 ? 'dsc_01whatgointwin00000' : null);
+      } else ins.run('txn_w' + i, u.user.id, 'sub_wgt' + i, 519, 400, now - 5 * 864e5, now - 5 * 864e5, 'dsc_01whatgointwin00000');
+    }
+    r = await adminCall(env, 'GET', '/api/admin/partners', { token });
+    w = r.data.partners.find((x) => x.ref === 'whatgointwin');
+    assert.equal(w.subscribers, 12); assert.equal(w.rateNow, 30, 'fixed 30 %, not 35 % from 10 subscribers');
+    // the first: months 14..3 counted (12 payments: 4 + 11 × 6 = 70), the 2 later ones not; the 11 others: 4 each = 44 → 114 × 30 % = 34.2
+    assert.deepEqual(w.commission, { USD: 34.2 });
+    assert.ok(!JSON.stringify(r.data).includes('@'), 'no e-mail in the partners card');
+  } finally { extraFetch = null; }
+});
+
 // ---- 23/11 (evening): measuring after consent, TikTok conversion API, the 1 € offer ----
 test('23/11 measure: config gives the Clarity / GA4 ids (not secrets) and whether TikTok is on, never the TikTok token; the banner answers are counted', async () => {
   let env = makeEnv();
