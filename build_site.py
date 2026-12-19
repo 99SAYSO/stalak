@@ -45,7 +45,7 @@ SITEMAP_PAIRS += [('/fr/' + fr, '/' + en) for fr, en, _, _ in FOOT.AIDE]
 # version française vont avec les guides (anglais seulement) dans le plan du site
 SITEMAP_PAIRS += [('/fr/' + fr, '/' + en) for fr, en in FOOT.AEO if fr]
 GUIDES = GUIDES + [(en, en) for fr, en in FOOT.AEO if not fr]
-GUIDES = GUIDES + [(en, en) for en in FOOT.VS]   # Marketing (15/12) : les pages comparatives de site_drafts/make_vs.py
+GUIDES = GUIDES + [(en, en) for en in FOOT.VS] + [(en, en) for en in getattr(FOOT, 'TOOLS', [])]   # Marketing (15/12) : les pages comparatives de site_drafts/make_vs.py
 # Marketing & croissance (02/12) : la 2e page comparative (site_drafts/make_compare.py, src/footer.py COMPARE)
 SITEMAP_PAIRS += [('/fr/' + fr, '/' + en) for fr, en in FOOT.COMPARE]
 

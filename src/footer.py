@@ -99,6 +99,7 @@ PAIRS += [('/fr/' + fr, '/' + en) for fr, en in COMPARE]
 # Marketing & croissance (15/12, plan SEO, demande du propriétaire) : 2 pages comparatives en anglais (site_drafts/make_vs.py),
 # dans le plan du site seulement, liées de nulle part ailleurs (comme /triller-alternative)
 VS = ['stalak-vs-cutz', 'capcut-auto-cut-alternative-for-rappers']
+TOOLS = ['song-bpm-finder', 'tiktok-safe-zone-checker']   # 2 mini-outils, validés par le propriétaire le 19/12
 BOTTOM = '© 2026 Stalak · Made by 99Sayso'
 FLAG_FR = ('<svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill="#002654" d="M0 0h1v2H0z"/>'
            '<path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ce1126" d="M2 0h1v2H2z"/></svg>')

@@ -13,7 +13,7 @@ import html as H, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import make_aide as A
 REPO = pathlib.Path(__file__).resolve().parent.parent
-TOOLS_DRAFT = True
+TOOLS_DRAFT = False  # validé par le propriétaire le 19/12
 DATE = '2026-12-15'
 CSS = re.search(r'CSS = """(.*?)"""', (REPO / 'site_drafts' / 'make_triller.py').read_text(encoding='utf-8'), re.S).group(1)
 CSS += """
