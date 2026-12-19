@@ -121,7 +121,7 @@ def journey(b, PW, base, dev, lang, who, wav):
     pg.wait_for_function('() => !document.querySelector("#next2").disabled', timeout=120000); pg.wait_for_timeout(2500); st = pg.evaluate(STATE)
     check(tag + ' : étape 2 avec 2 prises : « Continue » pulse, entier', whole(st) and st['guided'][0][0] == 'next2', st)
     pg.locator('#next2').tap(force=True); pg.wait_for_timeout(4500); st = pg.evaluate(STATE)
-    check(tag + ' : montage : « Export my video » pulse, entier ; la mascotte « %s »' % t['nudge'], whole(st) and 'expbar-go' in st['guided'][0][0] and st['bub'] == [t['nudge']], st)
+    check(tag + ' : montage : « Export my video » pulse, entier ; plus de bulle « %s » (19/12)' % t['nudge'], whole(st) and 'expbar-go' in st['guided'][0][0] and st['bub'] == [], st)
     # « Refuse »: the banner goes, the bars come back down
     y0 = pg.evaluate("() => document.querySelector('#expFab').getBoundingClientRect().bottom")
     pg.locator('.st-cc button[data-cc="n"]').click(); pg.wait_for_timeout(500)

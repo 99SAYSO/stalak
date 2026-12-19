@@ -122,7 +122,7 @@ def run_nudge(b, PW, base, wav, tk):
     check('relance : pendant que l’aperçu joue, ni bulle ni battement', st == [True, False, False], st)
     ev(pg, 'stop(true)'); pg.wait_for_timeout(4500)
     st = pg.evaluate("() => [!!document.querySelector('.m3-nudge'), document.querySelector('#expFab .expbar-go').classList.contains('gd-pulse')]")
-    check('relance : l’aperçu arrêté, elle vient (bulle et battement)', st == [True, True], st)
+    check('relance : l’aperçu arrêté, le bouton bat (sans bulle depuis le 19/12)', st == [False, True], st)
     check('relance : aucune erreur', not errs, errs)
     ctx.close()
 

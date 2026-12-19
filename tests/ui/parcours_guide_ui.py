@@ -214,10 +214,10 @@ def main():
             # 10. the nudge
             check('10. rien ne pulse avant l’attente, pas de compteur', pulses(pg) == [] and not vis(pg, '.m3-nudge') and not pg.evaluate("() => /No tap for/i.test(document.body.innerText)"), pulses(pg))
             pg.wait_for_timeout(3600)
-            w = whole(pg, ['.m3-nudge p', '.m3-nudge i', '#expFab .expbar-go'])
-            check('10. après l’attente : « Export my video » pulse, « Looks fire. Export it! »', pulses(pg) == ['btn expbar-go gd-pulse'] and vis(pg, '.m3-nudge') and txt(pg, '.m3-nudge p') == 'Looks fire. Export it!' and w == [], (pulses(pg), txt(pg, '.m3-nudge p'), w))
+            w = whole(pg, ['#expFab .expbar-go'])
+            check('10. après l’attente : « Export my video » pulse, sans bulle (19/12)', pulses(pg) == ['btn expbar-go gd-pulse'] and not vis(pg, '.m3-nudge') and w == [], (pulses(pg), w))
             pg.touchscreen.tap(195, 8); pg.wait_for_timeout(300)
-            check('10. un toucher l’enlève', pulses(pg) == [] and not vis(pg, '.m3-nudge'), pulses(pg))
+            check('10. un toucher l’enlève', pulses(pg) == [], pulses(pg))
             pg.wait_for_timeout(3600)
             check('10. la fois suivante : le bouton pulse, sans la bulle', pulses(pg) == ['btn expbar-go gd-pulse'] and not vis(pg, '.m3-nudge'), pulses(pg))
             # 9. the lyrics, a tool of the edit

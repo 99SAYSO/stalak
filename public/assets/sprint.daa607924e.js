@@ -213,6 +213,7 @@ function askFill(){
   $('.sc-all', box).onclick = function(){ H.plans(); };
 }
 function askDone(v){ if (!ask) return; var a = ask; ask = null; a.close(); a.done(v); }
+H.asking = function(){ return !!ask; };   // (19/12) the question is on screen (the Pro thank-you waits for its export)
 H.exportAsk = function(){
   if (ask) return Promise.resolve(null);
   return new Promise(function(res){
@@ -222,7 +223,8 @@ H.exportAsk = function(){
 };
 // the plan paid while the screen is open (Paddle, the thank-you comes over it): the screen goes, the next export has no watermark;
 // the server's settings arriving late (prices, the trial): the figures are written again
-if (M.acct && M.acct.onChange) M.acct.onChange(function(){ if (!ask) return; if (M.paid()){ askDone(null); return; } var f = D.activeElement && ask.s.contains(D.activeElement) ? D.activeElement.className : ''; askFill();
+if (M.acct && M.acct.onChange) M.acct.onChange(function(){ if (!ask) return; if (M.paid()){ askDone('paid'); return; }   // (19/12) the export goes on, without the watermark (src/app.js exportOne)
+  var f = D.activeElement && ask.s.contains(D.activeElement) ? D.activeElement.className : ''; askFill();
   if (f){ var n = $('.' + f.split(' ').join('.'), ask.s); if (n) try { n.focus({ preventScroll: true }); } catch(e){} } });
 D.addEventListener('stalak:plans', function(){ if (ask) askFill(); });
 

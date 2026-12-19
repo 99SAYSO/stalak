@@ -31,7 +31,7 @@ html.gd-h1:not(.medit) .gd-bub > span::after{content:"";position:absolute;left:5
 .gd-bub > i{display:none}
 html.gd-h1:not(.medit) .gd-bub > span{padding-right:16px}
 .gd-x{position:absolute;z-index:1;top:-14px;right:-12px;width:30px;height:30px;margin:0;padding:0;box-sizing:border-box;border:3px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--ink);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.gd-x::before{content:"";position:absolute;inset:-9px}.gd-x svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round}.gd-x:active{transform:translateY(2px);box-shadow:none}
+.gd-x::before{content:"";position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%)}.gd-x svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round}.gd-x:active{transform:translateY(2px);box-shadow:none}
 html.gd-h1:not(.msigned) #gdBubS,html.gd-h1.msigned #gdBub{display:none !important}
 html.gd-h1:not(.medit) .gd-bub.gd-up{align-items:flex-start;justify-content:flex-start;margin:22px 0 0;padding:0 2px}
 html.gd-h1:not(.medit) .gd-bub.gd-up > span{order:-1;margin:0 0 0;max-width:calc(100% - 74px)}
@@ -6994,7 +6994,10 @@ async function exportOne(again){
   // (7/12, Sprint conversion, screen 8) a free export first shows « Export your snippet » (src/sprint.js): the free video, a real
   // button, or Pro. Nothing is exported until the person chooses; « free » goes on exactly as before.
   if (!again && !skipAsk && wmOn() && SPRINT.exportAsk){ let c = null; exportGate = true; try { c = await SPRINT.exportAsk(); } catch(e){} finally { exportGate = false; }
-    if (c !== 'free' || !S.cuts.length || S.exporting) return; S.askedExp = true; }
+    // (19/12) paid while the question was open (src/sprint.js answers 'paid'): the export goes on at once, without the watermark
+    if (c === 'paid' && !wmOn()){ S.paidAskAt = Date.now(); diag('export : payé pendant la question, export sans filigrane'); }
+    else if (c !== 'free') return;
+    if (!S.cuts.length || S.exporting) return; S.askedExp = true; }
   // (9/12, Chef: 2 iPhone crashes today on long videos, an iPad user « the export doesn't work ») on an iPhone or an iPad, a video
   // of more than 45 s at full size: « Export in 720p » is offered BEFORE, the full quality kept as the second button (src/sprint.js
   // light, why 'long'); once a visit. The choice comes back here through lightGo (skipAsk: « Export your snippet » is not shown twice).
@@ -7036,6 +7039,7 @@ async function exportOne(again){
     lastName = 'stalak-' + (isClip() ? 'clip-' : '') + 'v' + S.version + '-' + S.fmt + '.' + ext;
     const rv = $('#resultVideo'); rv.src = URL.createObjectURL(lastBlob); rv.hidden = false;
     $('#result').hidden = false; postShow(); setT('#saveNote', ext === 'mp4' ? (isClip() ? 'save.mp4clip' : 'save.mp4reel') : 'save.webm');
+    if (S.paidProj && !S.wm && !S.paidProjClean){ S.paidProjClean = true; acctEvent('paid_proj_clean'); }
     say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel', x: expOkX() }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again }); if (lite) acctEvent('export_light_ok', VISIT_ID ? { vid: VISIT_ID } : undefined);
     wmUI();
     // (the example's videos do not count: the offer is for the first video of the person's own)
@@ -7276,6 +7280,23 @@ function doneUi(){
 /* the person's own song after the example: a fresh page, on the song step, its button picked out */
 $('#dvTry').onclick = () => { try { sessionStorage.setItem('stalak:trySong', '1'); } catch(e){} homeGo(); };
 $('#dvNoWm').onclick = () => { if (!S.exporting) exportOne(); };
+/* (19/12, audit ChatGPT, mission « 3 corrections mobiles ») a purchase made while an edit is open (the question before the export,
+   the end of an export with the watermark, the 1 € offer, the window after a save): the thank-you brings the person back to HER
+   video without the watermark. Counters: paid_proj (such a purchase), paid_proj_clean (then a video without the watermark made in
+   the same visit; the aim is 95 %). A purchase from the Tarifs page, with no edit open, keeps the usual thank-you. */
+const projOpen = () => !!(S.song && S.cuts && S.cuts.length && !(S.done && S.lastDemo));
+window.addEventListener('stalak:purchase', () => { if (projOpen() && !S.paidProj){ S.paidProj = true; acctEvent('paid_proj'); }
+  // paid from the question before the export: its export comes first, the thank-you after it (proThanksMaybe)
+  if (SPRINT.asking && SPRINT.asking()) S.paidAskAt = Date.now(); });
+function thxMode(){ if (!projOpen()) return ''; return S.paidProjClean && lastBlob && !S.lastWm ? 'done' : 'redo'; }
+function thxExport(){
+  ptClose(); apHide();
+  if (S.exporting) return;
+  if (S.done && !$('#dvNoWm').hidden){ $('#dvNoWm').click(); return; }
+  if (S.step !== 4 && !S.done) go(4);
+  setTimeout(() => { if (!S.exporting) exportOne(); }, 0);
+}
+function thxSave(){ ptClose(); apHide(); const b = $('#saveBtn'); if (b && S.done && lastBlob) b.click(); }
 function doneHide(){
   if (!S.done) return;
   cmpUi(false);
@@ -10000,7 +10021,9 @@ function proThanksMaybe(){
   let seen = null; try { seen = localStorage.getItem(k); } catch(e){}
   if (seen){ ptSeen.add(id); return; }
   // not over an export, a question, or Paddle's own window (it shows its success screen first)
-  if (S.exporting || askDone || ACCT.checkoutOpen){ clearTimeout(ptWait); ptWait = setTimeout(proThanksMaybe, 1500); return; }
+  // (19/12) nor while the question before the export is open or its export is being prepared (paid from it: the video is made first)
+  const paidAsk = S.paidAskAt && Date.now() - S.paidAskAt < 120000 && !(S.paidProjClean && S.done);
+  if (S.exporting || exportGate || paidAsk || (SPRINT.asking && SPRINT.asking()) || askDone || ACCT.checkoutOpen){ clearTimeout(ptWait); ptWait = setTimeout(proThanksMaybe, 1500); return; }
   ptSeen.add(id); try { localStorage.setItem(k, String(Date.now())); } catch(e){}
   ptOpen();
 }
@@ -11514,7 +11537,7 @@ function mobInit(){
       amountsOf: p => plAmounts(p), trialFor: (p, i) => trialFor(p, i), want: () => plFocusP,
       buyOf: (p, i, btn) => { const b = $('#plInt [data-int="' + i + '"]'); if (b && plInt !== i) b.click(); plBuy(p, btn); },
       buy: btn => plBuy('pro', btn), code: () => (plPart ? Object.assign({ use: plCodeOn(), err: plPartErr, busy: plPartBusy }, plPart) : { err: plPartErr, busy: plPartBusy }),
-      codeCheck: c => plCodeCheck(c), codeUse: on => plCodeUse(on), codeClear: () => plCodeClear(), codeLink: () => plCodeLink(), of1: () => (offer1On() ? of1Prices : null), of1Here: () => of1Here(), of1Fetch: () => of1Fetch(), of1Fine: () => of1Fine(), of1Ev: (k, w) => of1Ev(k, w), of1Go: () => offer1Go(), thxOpen: () => isShown($('#proThx')), thxClose: () => ptClose(), plan: () => acctPlan() }) });
+      codeCheck: c => plCodeCheck(c), codeUse: on => plCodeUse(on), codeClear: () => plCodeClear(), codeLink: () => plCodeLink(), of1: () => (offer1On() ? of1Prices : null), of1Here: () => of1Here(), of1Fetch: () => of1Fetch(), of1Fine: () => of1Fine(), of1Ev: (k, w) => of1Ev(k, w), of1Go: () => offer1Go(), thxOpen: () => isShown($('#proThx')), thxMode: () => thxMode(), thxExport: () => thxExport(), thxSave: () => thxSave(), thxBack: () => { ptClose(); apHide(); }, thxClose: () => ptClose(), plan: () => acctPlan() }) });
   const m2 = () => { if (!ACCT || !MOB.matches || !window.STALAK_M2 || m2.done) return; m2.done = true; const e = document.createElement('script'); e.src = window.STALAK_M2; e.async = false; document.head.appendChild(e); };
   m2(); try { MOB.addEventListener('change', m2); } catch(e){}
   // (refonte mobile, lot 3) the editor and the camera on a phone: one more file, loaded the same way

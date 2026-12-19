@@ -35,7 +35,8 @@ fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', t1: 'Choisis ton s
   termsY: 'Rien aujourd’hui. Puis {y} par an dans {n} jours. Annulable à tout moment.', termsM: 'Rien aujourd’hui. Puis {m} par mois dans {n} jours. Annulable à tout moment.',
   reviews: 'Avis clients', home: 'Retour au menu principal', same: 'Même son, nouvelle version', pkT: 'Filme une fois. Poste tout le mois.', pkS: '30 snippets différents. 30 jours de contenu. Tout ça avec les prises que tu viens de filmer.', pkGo: 'Faire mes 30 vidéos', readyN: 'Tes {n} vidéos sont prêtes', ready: 'Ta vidéo est prête', of1T: 'Retire le filigrane pour {p}', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement (avec filigrane)', rmWm: 'Retirer le filigrane',
   thxT: 'Bienvenue dans Stalak {plan} !', thxP: 'Plus de filigrane. Tous les effets et les paroles automatiques sont débloqués.',
-  thxPc: 'Plus de filigrane. Les effets, les paroles automatiques, les packs et la sauvegarde en ligne sont débloqués.', thxGo: 'Faire un montage', thxPlan: 'Voir ma formule' },
+  thxPc: 'Plus de filigrane. Les effets, les paroles automatiques, les packs et la sauvegarde en ligne sont débloqués.', thxGo: 'Faire un montage', thxPlan: 'Voir ma formule',
+  thxPT: 'Ta vidéo. Sans filigrane.', thxPP: 'Stalak {plan} est activé. Exporte ton montage à nouveau : le logo n’y est plus.', thxPD: 'Ta vidéo vient d’être faite sans le logo.', thxEx: 'Exporter sans filigrane', thxSv: 'Enregistrer ma vidéo', thxBk: 'Retour à mon montage' },
 en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: 'Keep the part you want to post.', bpm: '144 BPM', sec: '24 seconds picked',
   t2: 'Film your takes', p2: 'The same part, from several angles.', take: 'Take {n}', t3: 'Stalak cuts', t3b: 'to the beat', p3: 'By itself, lips in sync, ready for TikTok and Reels.',
   t4: 'Export and post', p4: 'Your video is ready for TikTok and Reels.', again: 'See the tutorial again', againG: 'See the guide again', tuto: 'Tutorial',
@@ -52,7 +53,8 @@ en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: '
   termsY: 'Nothing today. Then {y} a year in {n} days. Cancel anytime.', termsM: 'Nothing today. Then {m} a month in {n} days. Cancel anytime.',
   reviews: 'Customer reviews', home: 'Back to home', same: 'Same song, new version', pkT: 'Film once. Post all month.', pkS: '30 different snippets. 30 days of content. All from the takes you just filmed.', pkGo: 'Make my 30 videos', readyN: 'Your {n} videos are ready', ready: 'Your video is ready', of1T: 'Remove the watermark for {p}', of1Go: 'Remove for {p}', saveWm: 'Save for free (with watermark)', rmWm: 'Remove the watermark',
   thxT: 'Welcome to Stalak {plan}!', thxP: 'No more watermark. All the effects and the automatic lyrics are unlocked.',
-  thxPc: 'No more watermark. The effects, the automatic lyrics, the packs and online saving are unlocked.', thxGo: 'Make an edit', thxPlan: 'See my plan' }
+  thxPc: 'No more watermark. The effects, the automatic lyrics, the packs and online saving are unlocked.', thxGo: 'Make an edit', thxPlan: 'See my plan',
+  thxPT: 'Your video. No watermark.', thxPP: 'Stalak {plan} is on. Export your edit again: the logo is gone.', thxPD: 'Your video was just made without the logo.', thxEx: 'Export without watermark', thxSv: 'Save my video', thxBk: 'Back to my edit' }
 };
 function t(k, v){ var s = (TX[M.lang()] || TX.en)[k] || TX.en[k] || k; if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
 
@@ -528,12 +530,25 @@ function thxOn(){
   var box = $('#proThx'); if (!box || thx) return;
   var plan = P.plan(), pn = M.t('pl.n.' + plan), crea = plan === 'creator';
   thx = el('div', 'm4-thx', '<div class="m4-conf" aria-hidden="true"></div><img src="/emoji/love.webp" alt=""><h2></h2><p></p><button type="button" class="m4-cta m4-tg"></button><button type="button" class="m4-link m4-tp"></button>');
-  $('h2', thx).innerHTML = esc(t('thxT', { plan: '\u0001' })).replace('\u0001', '<b>' + esc(String(pn).replace(/^Stalak\s+/i, '')) + '</b>');
-  $('p', thx).textContent = t(crea ? 'thxPc' : 'thxP');
-  $('.m4-tg', thx).textContent = t('thxGo'); $('.m4-tp', thx).textContent = t('thxPlan');
+  // (19/12, audit ChatGPT, mission « 3 corrections mobiles ») bought from an edit: back to HER video, without the watermark
+  // ('redo': « Export without watermark » makes it again; 'done': it was just made, « Save my video »); « Back to my edit » under it.
+  // Bought from the Tarifs page, no edit open: the usual screen (« Make an edit » / « See my plan »).
+  var mode = P.thxMode ? P.thxMode() : '';
+  if (mode){
+    $('h2', thx).textContent = t('thxPT');
+    $('p', thx).textContent = mode === 'done' ? t('thxPD') : t('thxPP', { plan: String(pn).replace(/^Stalak\s+/i, '') });
+    $('.m4-tg', thx).textContent = t(mode === 'done' ? 'thxSv' : 'thxEx'); $('.m4-tp', thx).textContent = t('thxBk');
+    $('.m4-tg', thx).onclick = function(){ if (mode === 'done') P.thxSave(); else P.thxExport(); };
+    $('.m4-tp', thx).onclick = function(){ P.thxBack(); };
+  } else {
+    $('h2', thx).innerHTML = esc(t('thxT', { plan: '\u0001' })).replace('\u0001', '<b>' + esc(String(pn).replace(/^Stalak\s+/i, '')) + '</b>');
+    $('p', thx).textContent = t(crea ? 'thxPc' : 'thxP');
+    $('.m4-tg', thx).textContent = t('thxGo'); $('.m4-tp', thx).textContent = t('thxPlan');
+    $('.m4-tg', thx).onclick = function(){ P.thxClose(); M.hide(); var n = $('#tabBar [data-tab="new"]'); if (n) n.click(); };
+    $('.m4-tp', thx).onclick = function(){ P.thxClose(); M.go('account'); };
+  }
+  thx.dataset.mode = mode || 'plan';
   box.appendChild(thx); root.classList.add('m4thx');
-  $('.m4-tg', thx).onclick = function(){ P.thxClose(); M.hide(); var n = $('#tabBar [data-tab="new"]'); if (n) n.click(); };
-  $('.m4-tp', thx).onclick = function(){ P.thxClose(); M.go('account'); };
   try { $('.m4-tg', thx).focus({ preventScroll: true }); } catch(e){}
   var cf = $('.m4-conf', thx), cols = ['#1f6fd6', '#ffffff', '#d6ecff', '#ffd23f', '#ff5fa2'];
   M.play(function(g){ var tl = g.timeline();

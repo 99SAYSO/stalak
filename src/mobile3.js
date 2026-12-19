@@ -716,8 +716,9 @@ function nudgeShow(){
   // (4/12) never while the preview plays (8 s without a touch is then someone watching), nor over a sheet or the full screen
   ndT = 0; if (!nudgeOk()) return; if (cur || fsAt || (E.playing && E.playing())){ ndT = setTimeout(nudgeShow, 2000); return; }
   ndOn = true; var b = ndBtn(); if (b) b.classList.add('gd-pulse');
-  if (ndSaid) return; ndSaid = true;
-  if (!M.gdBub || !M.gdBub()) return;   // (4/12) the guide closed or done: the button beats, without the bubble
+  // (19/12, audit ChatGPT, Chef: mission « 3 corrections mobiles ») no more bubble « Looks fire. Export it! »: it covered the tools of
+  // the edit (Cuts, Filters, Lyrics…) and could be tapped through; the yellow Export button beats, that is enough
+  ndSaid = true; return;
   if (!ndB){ ndB = el('div', 'm3-tip m3-nudge', '<p><span></span>' + '<button type="button" class="gd-x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg></button>' + '</p><i aria-hidden="true"></i>'); ndB.setAttribute('role', 'status'); gdX(ndB); }
   $('p > span', ndB).textContent = t('nudge'); D.body.appendChild(ndB);
 }
