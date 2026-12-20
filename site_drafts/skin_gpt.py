@@ -118,6 +118,16 @@ body.gpt>footer{margin-top:31px}
 @media(max-width:365px){.gpt h1{font-size:36px}.gpt .demo-fan{height:174px}.gpt .reel{inset-inline:0}.gpt .block{padding-inline:14px}.gpt .cta{font-size:20px}}
 @media(min-width:900px){.gpt h1{font-size:56px}.gpt .gtop .hook{max-width:560px;font-size:18px}.gpt .gtop .cta-top{max-width:430px;margin:0 auto}
   .gpt .demo-fan{height:300px;max-width:470px;margin:0 auto}}
+
+/* 20/12 (owner): the snow falls behind these pages too, like the rest of the site (two layers; stopped by prefers-reduced-motion) */
+html{background:linear-gradient(180deg,#1f6fd6,#2872d5 700px,#2869c7 1350px) fixed #1f6fd6}
+body.gpt{background:transparent}
+body.gpt::before,body.gpt::after{content:"";position:fixed;left:-60px;right:-60px;top:-240px;height:calc(100vh + 480px);height:calc(100lvh + 480px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='18' cy='22' r='3' opacity='.9'/%3E%3Ccircle cx='96' cy='12' r='2' opacity='.6'/%3E%3Ccircle cx='170' cy='40' r='3.5' opacity='.85'/%3E%3Ccircle cx='222' cy='96' r='2' opacity='.6'/%3E%3Ccircle cx='60' cy='88' r='2.5' opacity='.7'/%3E%3Ccircle cx='132' cy='120' r='3' opacity='.85'/%3E%3Ccircle cx='28' cy='160' r='2' opacity='.6'/%3E%3Ccircle cx='196' cy='176' r='3' opacity='.8'/%3E%3Ccircle cx='100' cy='204' r='2.5' opacity='.7'/%3E%3Ccircle cx='150' cy='226' r='1.6' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") 0 0/240px 240px;pointer-events:none;z-index:-1;will-change:transform}
+body.gpt::before{background-size:150px 150px;background-position:70px 40px;opacity:.4;animation:gpt-snow-far 19s linear infinite}
+body.gpt::after{opacity:.85;animation:gpt-snow-near 13s linear infinite}
+@keyframes gpt-snow-near{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(14px,60px,0)}50%{transform:translate3d(0,120px,0)}75%{transform:translate3d(-14px,180px,0)}100%{transform:translate3d(0,240px,0)}}
+@keyframes gpt-snow-far{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(-8px,37.5px,0)}50%{transform:translate3d(0,75px,0)}75%{transform:translate3d(8px,112.5px,0)}100%{transform:translate3d(0,150px,0)}}
+@media (prefers-reduced-motion:reduce){body.gpt::before,body.gpt::after{animation:none}}
 """
 
 JS = """(function(){var d=document.querySelector('.gpt-film'),v=d&&d.querySelector('video'),b=document.querySelector('.demo-fan');if(!d||!b)return;
