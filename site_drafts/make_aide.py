@@ -1101,7 +1101,11 @@ def main():
             for name, _ in p[lang]['stalak'][2]:
                 assert (ROOT / 'site_src' / 'aide' / f'{lang}-{name}.jpg').exists(), f'screenshot missing: site_src/aide/{lang}-{name}.jpg (site_drafts/aide_shots.py)'
         (ROOT / 'site_src' / (p['en_slug'] + '.html')).write_text(page(p, 'en'), encoding='utf-8')
-        (ROOT / 'site_src' / 'fr' / (p['fr_slug'] + '.html')).write_text(fr_typo(page(p, 'fr')), encoding='utf-8')
+        html_fr = fr_typo(page(p, 'fr'))
+        if p['en_slug'] == 'how-to-lip-sync':   # 20/12, partie 3: look of ChatGPT's mock-ups
+            import skin_gpt as SK
+            html_fr = SK.apply(html_fr, 'fr', 'playback', 'Voir le playback')
+        (ROOT / 'site_src' / 'fr' / (p['fr_slug'] + '.html')).write_text(html_fr, encoding='utf-8')
         print('wrote', p['en_slug'], '+ fr/' + p['fr_slug'])
     if '--no-og' not in sys.argv:
         sys.path.insert(0, str(ROOT / 'site_drafts')); og_images(); print('wrote the share pictures')

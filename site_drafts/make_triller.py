@@ -327,6 +327,7 @@ def page(L):
 </body></html>
 '''
 
-(REPO / 'site_src' / 'triller-alternative.html').write_text(page('en'), encoding='utf-8')
-(REPO / 'site_src' / 'fr' / 'alternative-triller.html').write_text(page('fr'), encoding='utf-8')
+import skin_gpt as SK   # 20/12, partie 3: look of ChatGPT's mock-ups
+(REPO / 'site_src' / 'triller-alternative.html').write_text(SK.apply(page('en'), 'en', 'rap videos', 'Play the edit'), encoding='utf-8')
+(REPO / 'site_src' / 'fr' / 'alternative-triller.html').write_text(SK.apply(page('fr'), 'fr', 'vidéos de rap', 'Voir le montage'), encoding='utf-8')
 print('ok')

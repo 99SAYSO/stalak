@@ -109,3 +109,32 @@ Captures (premier écran et page entière, avant et après) : `docs/handoff/img/
 générateurs : contrôle des réponses de 40 à 60 mots passé ; pas de défilement horizontal ni d'erreur JavaScript sur les 5 pages.
 
 Note pour le propriétaire : le détecteur de BPM avait donné 154 pour « neva die » ; le fichier de l'exemple dit **157**. Il était donc juste à 2 % près.
+
+# Partie 3 (20/12, 11 h 15) : le look des maquettes ChatGPT sur les 4 pages — **PRÊT**
+
+Décision du propriétaire (10 h 33) : même affichage que les maquettes, jaune adopté, sur ces pages seulement :
+`/triller-alternative`, `/fr/alternative-triller`, `/music-video-maker-for-rappers`, `/how-to-lip-sync-to-rap-songs`, `/fr/comment-faire-un-playback`.
+
+**Comment** : un seul fichier, `site_drafts/skin_gpt.py`, reprend le CSS des maquettes (bleu `#1f6fd6`, jaune `#ffe553`, encre `#101016`, Lilita One / Rubik, contours et ombres dures). Les 4 générateurs (`make_triller.py`, `make_pages.py`, `make_aeo.py`, `make_aide.py`) l'appliquent au moment d'écrire ces 5 fichiers, et seulement eux.
+
+Fait : bandeau bleu avec logo blanc (→ accueil) et pastille « Pricing → » / « Tarifs → » à la place de « ← Back to Stalak » ; ligne en capitales entre deux étoiles jaunes ; H1 centré blanc à contour noir, fin en jaune (texte du H1 inchangé) ; bouton jaune contour noir + ombre dure + « → » ; démo en éventail (3 prises, `/demo/takes.jpg`, 70 Ko), étoile jaune, bouton blanc « ▶ Play the edit / Voir le montage / Watch the lip sync / Voir le playback » qui ouvre la vraie `/demo/edit.mp4` (chargée seulement au clic) ; puis une carte blanche à contour noir par section, petite ligne bleue de catégorie (« FROM THE STALAK TEAM », « ON SET », « PRACTICE DRILL », « LE TEST DU B »…). Tout le contenu reste (sources, FAQ, tableau comparatif dans sa carte avec défilement horizontal interne).
+
+**Inchangé (vérifié par script contre le commit précédent)** : `title`, toutes les balises `meta`, les données structurées JSON-LD, tous les liens de `main` et leurs étiquettes `?ref=`, le pied de page commun. Aucune autre page du site n'a bougé.
+
+**Écart volontaire** : sur les deux guides playback, ChatGPT met le bouton sous la démo ; je l'ai laissé au-dessus pour respecter « bouton jaune dans le 1er écran ». La légende de l'ancienne démo (« A real Stalak edit… », « Avant / Après ») est remplacée par la légende des maquettes (« 99Sayso · 3 takes · 1 cut per bar »).
+
+## Contrôles
+
+| Page | Haut du bouton (390 × 844) | 1280 px | Poids hors vidéo | Défilement horizontal |
+|---|---|---|---|---|
+| `/triller-alternative` | 324 px | 339 px | 313 Ko | non |
+| `/fr/alternative-triller` | 368 px | 339 px | 316 Ko | non |
+| `/music-video-maker-for-rappers` | 301 px | 255 px | 300 Ko | non |
+| `/how-to-lip-sync-to-rap-songs` | 324 px | 281 px | 302 Ko | non |
+| `/fr/comment-faire-un-playback` | 390 px | 365 px | 305 Ko | non |
+
+« Play » : la fenêtre s'ouvre et la vidéo démarre sur les 5 pages ; aucune erreur JavaScript.
+Tests : serveur 174/174 ; `pied_de_page_ui` 1076/1076 ; `place_pages_ui` 27/27 ; `export_direct_ui` 14/14.
+À savoir : `make_aide.py` s'arrête à l'étape « images de partage » (KeyError 'free') **après** avoir écrit les pages ; l'erreur existe déjà sans mes changements (testé), aucune image n'est modifiée. À signaler à qui tient `make_og`.
+
+Captures côte à côte « maquette ChatGPT / ma version » : `docs/handoff/img/2026-12-20-look/`.

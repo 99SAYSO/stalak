@@ -359,7 +359,11 @@ def main():
     check()
     assert FOOT.AEO == [(p['fr_slug'], p['en_slug']) for p in PAGES], 'src/footer.py AEO and make_aeo.py PAGES differ'
     for p in PAGES:
-        (ROOT / 'site_src' / (p['en_slug'] + '.html')).write_text(page(p, 'en'), encoding='utf-8')
+        html_en = page(p, 'en')
+        if p['en_slug'] == 'how-to-lip-sync-to-rap-songs':   # 20/12, partie 3: look of ChatGPT's mock-ups
+            import skin_gpt as SK
+            html_en = SK.apply(html_en, 'en', 'rap songs', 'Watch the lip sync')
+        (ROOT / 'site_src' / (p['en_slug'] + '.html')).write_text(html_en, encoding='utf-8')
         if p['fr_slug']:
             (ROOT / 'site_src' / 'fr' / (p['fr_slug'] + '.html')).write_text(A.fr_typo(page(p, 'fr')), encoding='utf-8')
         print('wrote', p['en_slug'], ('+ fr/' + p['fr_slug']) if p['fr_slug'] else '(English only)')

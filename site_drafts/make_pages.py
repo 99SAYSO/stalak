@@ -195,6 +195,10 @@ def page(p, lang='en'):
 assert [p['slug'] for p in PAGES] == [g[0] for g in FOOT.GUIDES] and set(GF.FR) == {p['slug'] for p in PAGES}
 src = ROOT.parent / 'site_src'
 for p in PAGES:
-    (src / (p['slug'] + '.html')).write_text(page(p, 'en'), encoding='utf-8')
+    html_en = page(p, 'en')
+    if p['slug'] == 'music-video-maker-for-rappers':   # 20/12, partie 3: look of ChatGPT's mock-ups
+        import skin_gpt as SK
+        html_en = SK.apply(html_en, 'en', 'for rappers', 'Play the edit')
+    (src / (p['slug'] + '.html')).write_text(html_en, encoding='utf-8')
     (src / 'fr' / (GF.FR[p['slug']]['slug'] + '.html')).write_text(A.fr_typo(page(p, 'fr')), encoding='utf-8')
 print(len(PAGES), 'guides written in English and French -> site_src/ and site_src/fr/')
