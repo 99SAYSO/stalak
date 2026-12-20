@@ -6,6 +6,7 @@
 # To publish (after the owner's decision): copy out/*.html into site_src/ (root) or site_src/en/, add them to
 # SITEMAP_PAIRS-like list in build_site.py (English only, no French pair) and to the footer. No competitor is named.
 import json, html as H, pathlib, sys
+import refs as R   # 20/12: one ?ref= label per page (site_drafts/refs.py)
 ROOT = pathlib.Path(__file__).parent
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT.parent / 'src'))
 import guides_fr as GF
@@ -143,7 +144,7 @@ def page(p, lang='en'):
 <main>
 <h1>{T["h1"]}</h1>
 <p class="lead">{T["lead"]}</p>
-<p><a class="cta" href="{home}?ref=seo">{cta}</a></p>
+<p><a class="cta" href="{home}?ref={R.ref(en_slug, lang)}">{cta}</a></p>
 {U["demo"]}
 <h2>{T["why"][0]}</h2>
 <{tag}>{li(T["why"][1])}</{tag}>
@@ -161,7 +162,7 @@ def page(p, lang='en'):
 <p class="founder">{U["founder"]}</p>
 <h2>{"Autres guides" if fr else "More guides"}</h2>
 <ul class="more">{others}</ul>
-<p><a class="cta" href="{home}?ref=seo">{cta}</a></p>
+<p><a class="cta" href="{home}?ref={R.ref(en_slug, lang)}">{cta}</a></p>
 </main>
 <footer></footer>
 </body></html>

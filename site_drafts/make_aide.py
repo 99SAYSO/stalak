@@ -6,6 +6,7 @@
 # Run: python3 site_drafts/make_aide.py   -> writes site_src/<en slug>.html, site_src/fr/<fr slug>.html, site_src/og/<slug>.jpg
 # Rules: no competitor named, no invented number, prices and limits exactly as on /pricing, nothing written only for Google.
 import html as H, json, pathlib, sys
+import refs as R   # 20/12: one ?ref= label per page (site_drafts/refs.py)
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'src')); import footer as FOOT
 TODAY = '2026-11-09'   # each page's own date: « modified » (25/11: how-to-lip-sync, comment-faire-un-playback, format-video-clip, Search Console)
@@ -1021,12 +1022,12 @@ def _page(p, lang, U):
 <h1>{H.escape(T["h1"])}</h1>
 <p class="updated">{upd(p.get("modified", TODAY), lang)}</p>
 <p class="lead">{T["lead"]}</p>
-<p><a class="cta" href="{U["home"]}?ref=seo">{U["cta"]}</a></p>
+<p><a class="cta" href="{U["home"]}?ref={R.ref(p["en_slug"], lang)}">{U["cta"]}</a></p>
 {U["demo"]}
 {secs}<section class="stalak" aria-labelledby="st-h"><h2 id="st-h">{H.escape(st_h2)}</h2>
 <p>{st_intro}</p>
 <ol class="steps">{steps}</ol>
-<p><a class="cta" href="{U["home"]}?ref=seo">{U["cta"]}</a></p>
+<p><a class="cta" href="{U["home"]}?ref={R.ref(p["en_slug"], lang)}">{U["cta"]}</a></p>
 <p class="small">{U["free_line"]}</p>
 </section>
 <h2 id="quick-answers">{H.escape(plans_h2)}</h2>
@@ -1037,7 +1038,7 @@ def _page(p, lang, U):
 <p class="founder">{U["founder"]}</p>
 <h2>{U["more"]}</h2>
 <ul class="more">{"".join(f'<li><a href="{u}">{H.escape(n)}</a></li>' for u, n in more)}</ul>
-<p><a class="cta" href="{U["home"]}?ref=seo">{U["cta_end"]}</a></p>
+<p><a class="cta" href="{U["home"]}?ref={R.ref(p["en_slug"], lang)}">{U["cta_end"]}</a></p>
 </main>
 <footer></footer>
 </body></html>

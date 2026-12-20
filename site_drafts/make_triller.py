@@ -7,7 +7,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import make_aide as A   # 15/12: the shared « quick answers » (price, devices, account, watermark)
 REPO = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent
 DATE = '2026-11-01'       # first published
-MODIFIED = '2026-12-15'   # 06/11: no more ads, new watermark; 02/12 (relevé AEO): short answer on top, questions as titles, longer FAQ, app schema;
+MODIFIED = '2026-12-20'   # 06/11: no more ads, new watermark; 02/12 (relevé AEO): short answer on top, questions as titles, longer FAQ, app schema;
                           # 15/12 (plan SEO du Chef, point 1): « What is the new Triller app? », « Triller replacement / apps like Triller » with a sourced table (owner, 05/12: competitors may be named)
 
 SOURCES = {
@@ -21,9 +21,9 @@ SOURCES = {
   ('https://www.androidpolice.com/2015/12/19/hands-on-popular-lip-sync-music-video-app-triller-comes-to-google-play-its-actually-incredibly-fun-to-play-with/',
    'Android Police, hands-on with Triller on Google Play, December 19, 2015', 'how the app worked: a song, several takes, an automatic edit; free'),
   ('https://en.wikipedia.org/wiki/Triller_(app)', 'Wikipedia, “Triller (app)”', 'launch in 2015, the multi-take editing, the app’s history; as of August 2026, the app’s online services no longer work and it can no longer be downloaded from the App Store'),
-  ('https://apps.apple.com/us/app/mshup/id6818698815', 'App Store (US), “MshUp” by James Bridges, read on December 15, 2026', 'what it does, the free version (up to 3 takes, 45-second parts, watermark) and the prices of MshUp Pro'),
+  ('https://apps.apple.com/us/app/mshup/id6818698815', 'App Store (US), “MshUp” by James Bridges, read on December 15 and December 20, 2026', 'what it does, the free version (up to 3 takes, 45-second parts, watermark) and the prices of MshUp Pro'),
   ('https://www.appbrain.com/app/mshup/com.babydodge.mshup', 'AppBrain, “MshUp” on Google Play', 'the Android version'),
-  ('https://cutz.cr4tes.lol/cutz/', 'CUTZ, “Music Video Maker” (cutz.cr4tes.lol), read on December 15, 2026', 'a browser music video maker that calls itself a Triller alternative; free with a watermark, PRO at $7.50/mo'),
+  ('https://cutz.cr4tes.lol/cutz/', 'CUTZ, “Music Video Maker” (cutz.cr4tes.lol), read on December 15 and December 20, 2026', 'a browser music video maker that calls itself a Triller alternative; free with a watermark, PRO at $7.50/mo; since December 2026 its site also says it is on the App Store, free on iPhone'),
  ],
 }
 SOURCES['fr'] = [(u, t, {
@@ -34,7 +34,7 @@ SOURCES['fr'] = [(u, t, {
   4: 'la sortie en 2015, le montage multi-prises, l’histoire de l’appli ; depuis août 2026, les services en ligne de l’appli ne marchent plus et elle n’est plus téléchargeable sur l’App Store',
   5: 'ce que fait l’appli, la version gratuite (3 prises au plus, passages de 45 secondes, filigrane) et les prix de MshUp Pro',
   6: 'la version Android',
-  7: 'un outil de clip dans le navigateur qui se présente comme une alternative à Triller ; gratuit avec filigrane, PRO à 7,50 $/mois'}[i]) for i, (u, t, _) in enumerate(SOURCES['en'])]
+  7: 'un outil de clip dans le navigateur qui se présente comme une alternative à Triller ; gratuit avec filigrane, PRO à 7,50 $/mois ; depuis décembre 2026, son site dit aussi qu’il est sur l’App Store, gratuit sur iPhone'}[i]) for i, (u, t, _) in enumerate(SOURCES['en'])]
 
 T = {
  'en': dict(
@@ -43,11 +43,12 @@ T = {
   desc='Triller is no longer in the App Store. Stalak, MshUp and CUTZ now do its multi-take edit: compared here. Stalak cuts your takes on the beat, free.',
   crumb='Triller alternative', back='← Back to Stalak',
   h1='Triller alternative: cut your lip-sync takes on the beat',
-  updated='Updated December 15, 2026 · Written by the team that makes Stalak. Every fact about Triller on this page comes from a source listed at the bottom.',
+  updated='Updated December 20, 2026 · Written by the team that makes Stalak. Every fact about Triller on this page comes from a source listed at the bottom.',
   answer_h='Short answer',
   answer='Triller’s parent company says it shut down the original Triller app in 2026 and does not plan to bring it back as it was; since August 2026, the app can no longer be downloaded from the App Store. Stalak is a free alternative for Triller’s signature feature: it turns several takes of your song into one video cut on the beat, with your lips in sync, right in your browser.',
   lead='Upload your song, add a few takes of you performing it, and Stalak cuts between them on the beat, with your lyrics on screen if you want. Then post the video on TikTok, Reels or Shorts. There’s nothing to install, and the free plan needs no account.',
   cta1='Make my video, free', cta2='Make my video, free',
+  trust='No download · No account · Works on iPhone',
   s_what='What happened to Triller?',
   what=['In June 2026, Triller Group, Triller’s parent company, told its shareholders that the legacy Triller app had been shut down because it didn’t work economically, and that “the strategy is not to recreate old Triller”. In July 2026, Digital Music News also reported that Triller had shut down its video-sharing app earlier in the year.',
         'Triller launched in 2015 as a music video app. You picked a song, filmed yourself performing part of it a few times, and the app edited your takes into one clip timed to the music. You could then swap a shot for another take before sharing. Over the years, Triller grew into a social network and a media company.',
@@ -57,14 +58,15 @@ T = {
   new=['There is no new Triller app. Triller Group shut down the original app, says it won’t recreate it, and is renaming itself Eight Holdings. When people search for “the new Triller”, they usually mean an app that does what Triller’s editor did: turn several takes of one song into one video cut on the beat.',
        'In December 2026, three tools do that: Stalak, in the browser; MshUp, an iPhone and Android app; and CUTZ, in the browser. The table below compares them with their own published facts.'],
   s_apps='Triller replacement: apps like Triller in 2026',
-  apps_note='Facts about MshUp and CUTZ come from their own App Store and web pages, read on December 15, 2026 (links in the sources). Prices can change: check them before you pay. We make Stalak, so read this table knowing that.',
+  apps_note='Facts about MshUp and CUTZ come from their own App Store and web pages, read on December 15 and checked again on December 20, 2026 (links in the sources). Prices can change: check them before you pay. We make Stalak, so read this table knowing that.',
   apps_cols=('', 'Stalak', 'MshUp', 'CUTZ'),
-  apps_rows=[('Where it runs', 'In the browser: iPhone, Android, computer', 'iPhone app; Android app', 'In the browser'),
+  apps_rows=[('Where it runs', 'In the browser: iPhone, Android, computer', 'iPhone app; Android app', 'In the browser; its site says it is also a free iPhone app on the App Store'),
              ('Your song', 'Your own file (MP3, WAV, M4A) or a video’s sound', 'Import your song', 'A song from your music library'),
              ('How it edits your takes', 'Lines each take up with the song, cuts on the beat, on your words or every bar', 'Cuts between your takes in sync with the music; shuffle, swap a take', 'Record selfie cuts to the beat; it lines them up on the song’s beats'),
              ('Lyrics on screen', 'Yes (karaoke with Pro)', 'Your own text on the video', 'Not mentioned'),
              ('Free version', 'Unlimited videos, small watermark', 'Up to 3 takes, parts up to 45 s, small watermark (first video without)', 'Free, with a watermark'),
              ('Paid plan', 'Pro $7.99/mo or $49.99/yr', 'Pro $4.99/mo, $39.99/yr or $99.99 once (US App Store)', 'PRO $7.50/mo')],
+  more_vs='Side by side, in more detail: <a href="/stalak-vs-cutz">Stalak vs CUTZ</a> and <a href="/capcut-auto-cut-alternative-for-rappers">Stalak vs CapCut Auto Cut</a>. To cut on the beat, you need your song’s tempo: our free <a href="/song-bpm-finder">song BPM finder</a> gives it in seconds.',
   s_table='How does Stalak compare with Triller?',
   table_note='The Triller column describes the app as Android Police reviewed it in 2015 and as its parent company described it in 2026. Stalak’s prices and features are those of December 15, 2026.',
   cols=('', 'Triller', 'Stalak'),
@@ -104,7 +106,7 @@ T = {
        ('Does Stalak use AI to fake my lip sync?', 'No. Stalak never generates a face or moves your mouth. It edits your real takes: you perform the song, Stalak lines every take up with the audio and chooses which one is on screen, so your lips always follow the track.'),
        ('Is Stalak related to Triller?', 'No. Stalak is an independent tool made by 99Sayso, a rapper from the Alaska collective. It isn’t affiliated with Triller or Triller Group.')],
   founder='Stalak is made by 99Sayso, an independent rapper from the Alaska collective. He coded it to cut his own takes to the beat.',
-  s_src='Sources', src_note='Checked on November 1, 2026, then on December 2 and December 15, 2026.',
+  s_src='Sources', src_note='Checked on November 1, 2026, then on December 2, December 15 and December 20, 2026.',
   tm='Triller, MshUp and CUTZ are trademarks of their owners. Stalak is an independent product, not affiliated with, endorsed or sponsored by any of them.',
   lang_link=('Version française', 'fr'),
   footer=[('/pricing', 'Pricing'), ('/terms', 'Terms'), ('/refunds', 'Refunds'), ('/privacy', 'Privacy'), ('/legal-notice', 'Legal notice'), ('/privacy#cookies', 'Cookie settings'), ('/privacy#choices', 'Your Privacy Choices')],
@@ -115,11 +117,12 @@ T = {
   desc='Triller n’est plus sur l’App Store. Stalak, MshUp et CUTZ font son montage multi-prises : on les compare. Stalak coupe tes prises sur le rythme, gratuit.',
   crumb='Alternative à Triller', back='← Retour à Stalak',
   h1='Alternative à Triller : tes prises de playback montées sur le rythme',
-  updated='Mis à jour le 15 décembre 2026 · Écrit par l’équipe qui fait Stalak. Chaque information sur Triller vient d’une source citée en bas de page.',
+  updated='Mis à jour le 20 décembre 2026 · Écrit par l’équipe qui fait Stalak. Chaque information sur Triller vient d’une source citée en bas de page.',
   answer_h='En bref',
   answer='La société mère de Triller dit avoir arrêté l’appli Triller d’origine en 2026, et ne pas vouloir la refaire telle qu’elle était ; depuis août 2026, l’appli n’est plus téléchargeable sur l’App Store. Stalak est une alternative gratuite pour la fonction phare de Triller : il transforme plusieurs prises de ton son en une vidéo montée sur le rythme, lèvres synchro, directement dans ton navigateur.',
   lead='Tu importes ton son, tu ajoutes quelques prises où tu le chantes, et Stalak coupe de l’une à l’autre sur le rythme, avec tes paroles à l’écran si tu veux. Ensuite, tu postes ta vidéo sur TikTok, Reels ou Shorts. Rien à installer, et la formule gratuite ne demande pas de compte.',
   cta1='Monter ma vidéo, gratuit', cta2='Monter ma vidéo, gratuit',
+  trust='Rien à télécharger · Sans compte · Marche sur iPhone',
   s_what='Que s’est-il passé avec Triller ?',
   what=['En juin 2026, Triller Group, la société mère de Triller, a expliqué à ses actionnaires avoir arrêté l’ancienne appli Triller, faute de modèle économique viable, et que sa stratégie n’était pas de recréer l’ancien Triller. En juillet 2026, Digital Music News a aussi écrit que Triller avait fermé son appli de partage de vidéos plus tôt dans l’année.',
         'Triller est sortie en 2015 : c’était une appli de clips musicaux. Tu choisissais un son, tu te filmais plusieurs fois sur un passage, et l’appli montait tes prises en une seule vidéo calée sur la musique. Tu pouvais ensuite remplacer un plan par une autre prise avant de partager. Avec les années, Triller est devenue un réseau social et une entreprise de médias.',
@@ -129,14 +132,15 @@ T = {
   new=['Il n’y a pas de nouvelle appli Triller. Triller Group a arrêté l’appli d’origine, dit ne pas vouloir la recréer, et prend le nom d’Eight Holdings. Quand on cherche « le nouveau Triller », on cherche en général une appli qui fait ce que faisait l’éditeur de Triller : transformer plusieurs prises d’un même son en une vidéo montée sur le rythme.',
        'En décembre 2026, trois outils le font : Stalak, dans le navigateur ; MshUp, une appli iPhone et Android ; et CUTZ, dans le navigateur. Le tableau ci-dessous les compare avec ce qu’ils publient eux-mêmes.'],
   s_apps='Remplacer Triller : les applis comme Triller en 2026',
-  apps_note='Les infos sur MshUp et CUTZ viennent de leurs propres pages App Store et web, lues le 15 décembre 2026 (liens dans les sources). Les prix peuvent changer : vérifie-les avant de payer. Nous faisons Stalak : lis ce tableau en le sachant.',
+  apps_note='Les infos sur MshUp et CUTZ viennent de leurs propres pages App Store et web, lues le 15 décembre et vérifiées de nouveau le 20 décembre 2026 (liens dans les sources). Les prix peuvent changer : vérifie-les avant de payer. Nous faisons Stalak : lis ce tableau en le sachant.',
   apps_cols=('', 'Stalak', 'MshUp', 'CUTZ'),
-  apps_rows=[('Où ça marche', 'Dans le navigateur : iPhone, Android, ordinateur', 'Appli iPhone ; appli Android', 'Dans le navigateur'),
+  apps_rows=[('Où ça marche', 'Dans le navigateur : iPhone, Android, ordinateur', 'Appli iPhone ; appli Android', 'Dans le navigateur ; son site dit qu’il est aussi une appli iPhone gratuite sur l’App Store'),
              ('Ton son', 'Ton propre fichier (MP3, WAV, M4A) ou le son d’une vidéo', 'Tu importes ton son', 'Un son de ta bibliothèque musicale'),
              ('Comment il monte tes prises', 'Cale chaque prise sur le son, coupe sur les temps, sur les mots ou par mesure', 'Coupe entre tes prises en rythme avec la musique ; mélanger, changer une prise', 'Tu enregistres des plans selfie sur le rythme ; il les place sur les temps du son'),
              ('Paroles à l’écran', 'Oui (karaoké avec Pro)', 'Ton propre texte sur la vidéo', 'Pas indiqué'),
              ('Version gratuite', 'Vidéos sans limite, petit filigrane', '3 prises au plus, passages de 45 s au plus, petit filigrane (1re vidéo sans)', 'Gratuit, avec filigrane'),
              ('Formule payante', 'Pro 7,99 $/mois ou 49,99 $/an', 'Pro 4,99 $/mois, 39,99 $/an ou 99,99 $ une fois (App Store US)', 'PRO 7,50 $/mois')],
+  more_vs='En détail, côte à côte (en anglais) : <a href="/stalak-vs-cutz" hreflang="en">Stalak vs CUTZ</a> et <a href="/capcut-auto-cut-alternative-for-rappers" hreflang="en">Stalak vs CapCut Auto Cut</a>. Pour couper sur le rythme, il faut le tempo de ton son : notre <a href="/song-bpm-finder" hreflang="en">détecteur de BPM</a> gratuit te le donne en quelques secondes.',
   s_table='Comment Stalak se compare à Triller ?',
   table_note='La colonne Triller décrit l’appli telle qu’Android Police l’a testée en 2015 et telle que sa société mère la décrit en 2026. Les prix et fonctions de Stalak sont ceux du 15 décembre 2026.',
   cols=('', 'Triller', 'Stalak'),
@@ -176,7 +180,7 @@ T = {
        ('Stalak utilise-t-il une IA pour truquer mon playback ?', 'Non. Stalak ne crée jamais de visage et ne fait jamais bouger ta bouche. Il monte tes vraies prises : tu chantes ton son, Stalak cale chaque prise sur l’audio et choisit laquelle passe à l’écran, donc tes lèvres suivent toujours le morceau.'),
        ('Stalak a-t-il un lien avec Triller ?', 'Non. Stalak est un outil indépendant fait par 99Sayso, rappeur du collectif Alaska. Il n’est affilié ni à Triller ni à Triller Group.')],
   founder='Stalak est fait par 99Sayso, rappeur indépendant du collectif Alaska. Il l’a codé pour monter ses propres prises sur le rythme.',
-  s_src='Sources', src_note='Vérifiées le 1er novembre 2026, puis le 2 et le 15 décembre 2026 (en anglais).',
+  s_src='Sources', src_note='Vérifiées le 1er novembre 2026, puis le 2, le 15 et le 20 décembre 2026 (en anglais).',
   tm='Triller, MshUp et CUTZ sont des marques de leurs propriétaires. Stalak est un produit indépendant, sans lien avec eux, ni approuvé ou sponsorisé par eux.',
   lang_link=('English version', 'en'),
   footer=[('/fr/tarifs', 'Tarifs'), ('/fr/conditions', 'Conditions'), ('/fr/remboursement', 'Remboursement'), ('/fr/confidentialite', 'Confidentialité'), ('/fr/mentions-legales', 'Mentions légales'), ('/fr/confidentialite#cookies', 'Gérer les cookies')],
@@ -190,6 +194,8 @@ h1{font:400 clamp(28px,6vw,38px)/1.1 'Lilita One',system-ui,sans-serif;margin:0 
 a{color:#1a64c8} .back{display:inline-block;margin-bottom:16px;color:#fff;font-weight:600}
 .lead{font-size:17px} .answer{border:3px solid var(--ink);border-radius:18px;background:#fff8e1;padding:12px 16px;margin:6px 0 14px}
 .answer h2{margin:0 0 4px;font-size:17px}.answer p{margin:0;font-size:17px} .updated{font-size:13px;opacity:.75;margin:0 0 14px}
+.cta-top{margin:0 0 6px} .trust{font-size:14px;font-weight:600;margin:0 0 14px;opacity:.85}
+@media (max-width:480px){.answer{padding:10px 14px}.answer p{font-size:16px;line-height:1.45}}   /* 20/12: the button above the fold on an iPhone */
 .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0;border:2px solid var(--ink);border-radius:14px}
 table{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px}
 th,td{padding:9px 10px;border-bottom:1px solid #d5dbe6;text-align:left;vertical-align:top}
@@ -250,10 +256,11 @@ def page(L):
 <main>
 <h1>{P["h1"]}</h1>
 <section class="answer" aria-labelledby="answer-h"><h2 id="answer-h">{P["answer_h"]}</h2><p>{P["answer"]}</p></section>
+<p class="cta-top"><a class="cta" href="{P["home"]}?ref=seo-triller">{P["cta1"]}</a></p>
+<p class="trust">{P["trust"]}</p>
+<!--DEMO--><figure class="demo"><video src="/demo/edit.mp4" poster="/demo/edit.jpg" width="432" height="768" controls muted loop playsinline preload="none" aria-label="{"A video Stalak edited from three takes by 99Sayso" if L == "en" else "Une vidéo montée par Stalak à partir de trois prises de 99Sayso"}"></video><figcaption>{"A real Stalak edit: three takes by 99Sayso, one cut per bar. Play it with the sound on." if L == "en" else "Un vrai montage Stalak : trois prises de 99Sayso, une coupe par mesure. Lance-le avec le son."}</figcaption></figure><!--/DEMO-->
 <p class="updated">{P["updated"]}</p>
 <p class="lead">{P["lead"]}</p>
-<p><a class="cta" href="{P["home"]}?ref=seo-triller">{P["cta1"]}</a></p>
-<!--DEMO--><figure class="demo"><video src="/demo/edit.mp4" poster="/demo/edit.jpg" width="432" height="768" controls muted loop playsinline preload="none" aria-label="{"A video Stalak edited from three takes by 99Sayso" if L == "en" else "Une vidéo montée par Stalak à partir de trois prises de 99Sayso"}"></video><figcaption>{"A real Stalak edit: three takes by 99Sayso, one cut per bar. Play it with the sound on." if L == "en" else "Un vrai montage Stalak : trois prises de 99Sayso, une coupe par mesure. Lance-le avec le son."}</figcaption></figure><!--/DEMO-->
 <h2>{P["s_what"]}</h2>
 {"".join(f"<p>{x}</p>" for x in P["what"])}
 <h2 id="new-triller-app">{P["s_new"]}</h2>
@@ -263,6 +270,7 @@ def page(L):
 <div class="tbl"><table>
 <thead><tr><td></td>{"".join(f'<th scope="col">{c}</th>' for c in P["apps_cols"][1:])}</tr></thead>
 <tbody>{apps}</tbody></table></div>
+<p>{P["more_vs"]}</p>
 <h2>{P["s_table"]}</h2>
 <p class="note">{P["table_note"]}</p>
 <div class="tbl"><table>
