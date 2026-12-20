@@ -76,3 +76,48 @@ Vérifier que Cloudflare ne bloque pas les robots de recherche des IA : `OAI-Sea
 ## Pas dans cette mission
 
 Les nouvelles pages proposées par ChatGPT (MshUp, « automatic music video editor », « 10 TikToks d'un son ») et l'étude de cas : le propriétaire n'a rien décidé. Les maquettes de pages refaites par ChatGPT arriveront à part.
+
+---
+
+## Ajout du 20/12 à 10 h 10 — Refonte de 4 pages de contenu d'après les maquettes de ChatGPT
+
+**Accord du propriétaire (10 h 07) :** « mets en ligne que les pages SEO, pas ce qui touche à Stalak direct ». Donc :
+- **dans la mission :** `/triller-alternative`, `/music-video-maker-for-rappers`, `/how-to-lip-sync-to-rap-songs` et `/fr/comment-faire-un-playback` ;
+- **hors mission, à ne pas toucher :** l'accueil `/` et `/pricing`.
+
+Le propriétaire a demandé la mise en ligne. Le Chef publiera après avoir relu la maquette de test.
+
+**Les modèles** sont dans `docs/handoff/maquettes-chatgpt-20-12/` : 4 fichiers HTML, plus le texte extrait de chaque page dans un fichier `-texte.txt`.
+
+### La règle importante : on ajoute, on ne remplace pas
+
+Les maquettes de ChatGPT font environ 400 mots. Les pages en ligne en font de 850 à 2 100, et ce sont elles qui sont classées dans Google. `/triller-alternative`, par exemple, est en position 1 à 4 sur « what happened to Triller ». Remplacer les pages entières ferait perdre ces positions.
+
+**On reprend de ChatGPT :**
+1. **Le haut de page :** H1, phrase d'accroche, bouton, petite ligne sous le bouton, puis la démo, **dans le premier écran sur iPhone** (390 × 664 px). Pour `/triller-alternative`, cela remplace l'action 1 ci-dessus.
+2. **Ses nouvelles sections pratiques, ajoutées aux sections actuelles** :
+   - music-video-maker : « Steal this shot list », « Pick the frame before you shoot » ;
+   - lip sync rap : le test « back », « How do I keep up with a fast verse? », « Why does my lip sync look off? » ;
+   - playback FR : le test du B, « Comment se filmer seul ? » ;
+   - Triller : « What does Stalak replace? », avec la phrase honnête sur le fil d'actualité et les comptes Triller qu'on ne récupère pas, et « How do I get that Triller look? ».
+3. **Les nouvelles questions de sa FAQ,** ajoutées à la FAQ actuelle et aux données structurées. Ne pas faire de doublons.
+4. **Ses liens « Keep going »** vers des pages qui existent. Les étiquettes `ref` suivent l'action 2 ci-dessus.
+
+**On garde tel quel :** les balises `title` de `/triller-alternative` et `/how-to-lip-sync-to-rap-songs` (publiées récemment), les sources, les données structurées, la FAQ actuelle et le comparatif de la page Triller. Pour les deux autres pages, on peut prendre son `title` s'il fait 60 caractères au plus et garde le mot-clé principal.
+
+### À vérifier avant d'écrire, et à retirer si ce n'est pas vrai aujourd'hui dans l'app
+
+- « No sign-up » / « Sans compte » ;
+- « Open Stalak in Safari… film in the browser or add videos from your camera roll » ;
+- le bouton **Remix** (il faut qu'il existe sous ce nom) ;
+- « Import an MP3, WAV, M4A or the audio from a video » ;
+- « 16:9 music video mode is part of Pro » ;
+- les prix (« $7.99 a month or $49.99 a year ») : comparer avec la page Tarifs ;
+- « Triller Group told shareholders it shut down the original app » : la source doit déjà être sur la page, sinon on retire la phrase ;
+- les légendes de démo « 99Sayso · 3 takes · 1 cut per bar » : vraies pour la vidéo `site_src/demo/edit.mp4` ?
+
+On ne reprend pas : le bandeau « Preview only » des maquettes, ni les boutons qui ne mènent nulle part.
+
+### À rendre en plus
+
+Des captures à 390 px du premier écran et de la page entière, pour les 4 pages, avec le nombre de mots avant et après (il doit être au moins égal).
