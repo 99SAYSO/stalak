@@ -121,3 +121,31 @@ On ne reprend pas : le bandeau « Preview only » des maquettes, ni les boutons 
 ### À rendre en plus
 
 Des captures à 390 px du premier écran et de la page entière, pour les 4 pages, avec le nombre de mots avant et après (il doit être au moins égal).
+
+---
+
+## Partie 3 (20/12, 10 h 35) — Reprendre le LOOK des maquettes ChatGPT sur les 4 pages
+
+**Décision du propriétaire (10 h 33) :** « je voulais le même affichage » que les maquettes de ChatGPT. Il a choisi :
+- **seulement les 4 pages refaites :** `/triller-alternative` (et `/fr/alternative-triller`), `/music-video-maker-for-rappers`, `/how-to-lip-sync-to-rap-songs`, `/fr/comment-faire-un-playback`. Les autres guides gardent leur style actuel ;
+- **le jaune de ChatGPT est adopté** pour ces pages (boutons et mots mis en avant), même s'il ne fait pas partie des couleurs de base de Stalak.
+
+**Le modèle visuel :** les maquettes `docs/handoff/maquettes-chatgpt-20-12/01-triller.html`, `04-rap-maker.html`, `05-lip-sync.html` et `06-playback-fr.html`, et l'aperçu `Stalak-apercu.png`. Reprendre leur CSS : couleurs, polices, tailles, ombres, contours.
+
+**À reproduire :**
+1. **Haut de page bleu plein** sur toute la largeur. Le logo « Stalak » blanc est en haut à gauche, et une pastille blanche « Pricing → » (FR : « Tarifs → ») en haut à droite. Elle remplace le lien « ← Back to Stalak » actuel. Le logo mène à l'accueil.
+2. Une **petite ligne en majuscules** au-dessus du titre, encadrée par des étoiles jaunes (« ✦ MULTI-TAKE VIDEO EDITOR ✦ »).
+3. Le **titre H1 centré** en Lilita One blanc avec contour, la fin du titre en **jaune** (« for **rap videos** »). Le texte du H1 ne change pas.
+4. Le **bouton jaune** à contour noir et ombre dure, avec une flèche « → », et la petite ligne en dessous.
+5. **La démo en 3 vidéos en éventail**, avec une étoile jaune, le bouton blanc « ▶ Play the edit » par-dessus et la légende « 99Sayso · 3 takes · 1 cut per bar ». Utiliser les vraies images ou vidéos de la démo actuelle, en léger : pas de vidéo intégrée en base64 comme dans les maquettes. Le bouton « Play » lance la vraie démo.
+6. **Ensuite, des cartes blanches** à contour noir sur le fond bleu, une carte par section, avec la petite ligne de catégorie en bleu (« FROM THE STALAK TEAM », « ON SET », « PRACTICE DRILL »…). **Tout le contenu actuel est gardé**, y compris les sources, la FAQ et le comparatif : on change la présentation, pas le texte.
+
+**À ne pas changer :** les balises `title`, la meta description, les données structurées, les liens, les étiquettes `ref` et le pied de page commun. Rien sur l'accueil, Tarifs, les autres guides ou l'appli.
+
+**Contrôles :**
+- 390 × 844 et 1280 px, sans défilement horizontal. Le bouton jaune doit être dans le premier écran (moins de 664 px).
+- Le poids de chaque page doit rester raisonnable (moins de 400 Ko hors vidéo).
+- Les tests doivent passer.
+- Fournir des captures côte à côte : maquette ChatGPT / ta version.
+
+**Publication :** le propriétaire a déjà donné son accord pour ces 4 pages. Le Chef les met en ligne après avoir vérifié la maquette de test.
