@@ -1,6 +1,6 @@
 # Compte rendu : 3 actions SEO rapides (`marketing/seo-rapide-20-12`)
 
-Statut : **PRÊT** (20/12/2026). Demande : `docs/handoff/chef-mission-seo-20-12.md` (branche `chef/mission-seo-20-12`).
+Statut : EN LIGNE le 20/12 (accord du propriétaire 10 h 07, mis en ligne par le Chef)
 Maquette : https://marketing-seo-rapide-20-12.stalak-site.pages.dev — rien n'est en ligne avant le « publie » du propriétaire.
 Skills : `seo-audit`, `cro`, `webapp-testing`.
 
