@@ -61,3 +61,37 @@ SELECT COUNT(*) FROM email_optins WHERE confirmed_at IS NOT NULL;
 
 ## GA4 (23/11, après « Accepter » seulement)
 Les mêmes étapes partent aussi dans Google Analytics 4 quand la personne a accepté les cookies (`src/consent.js`). Correspondance : `ev_export_start` → `export_lance`, `ev_export_ok` → `export_ok`, `ev_plans_open` → `paywall_vu` (paramètre `endroit` = la raison), `ev_checkout_open` → `checkout_ouvert`, `ev_clip_open` → `clip_ouvert`, achat vu par la page → `achat` (`formule`, `periode`, `offre`, `value`, `currency`), page d'accueil → `accueil_vue`. L'app envoie elle-même `onboarding_etape_N` et `montage_lance` (`StalakConsent.track`). Les compteurs anonymes ci-dessus restent : eux comptent tout le monde, sans cookie.
+
+## Étiquettes `?ref=` des pages du site (20/12/2026, Marketing)
+
+Une étiquette par page, pour savoir quelle page apporte les visites, les exports et les paiements
+(compteurs `vs:ref:<étiquette>:<pays>` et `fs:<étape>:ref:<étiquette>`). Avant le 20/12, les 10 pages d'aide et les 6 guides
+envoyaient tous `?ref=seo`. La liste vient de `site_drafts/refs.py` (utilisée par `make_aide.py` et `make_pages.py`).
+Le serveur accepte ces valeurs sans liste à tenir (`functions/_lib/metrics.js` : `ref:[a-z0-9._-]{1,40}`).
+
+| Page (anglais) | Étiquette | Page française |
+|---|---|---|
+| `/how-to-make-a-music-video-on-your-phone` | `seo-mv-phone` | `seo-mv-phone-fr` |
+| `/music-video-ideas` | `seo-mv-ideas` | `seo-mv-ideas-fr` |
+| `/how-to-lip-sync` | `seo-lipsync` | `seo-lipsync-fr` |
+| `/how-to-film-yourself-rapping` | `seo-film-rapping` | `seo-film-rapping-fr` |
+| `/sync-video-to-music` | `seo-sync-music` | `seo-sync-music-fr` |
+| `/add-lyrics-to-video` | `seo-add-lyrics` | `seo-add-lyrics-fr` |
+| `/promote-your-music-on-tiktok` | `seo-promo-tk` | `seo-promo-tk-fr` |
+| `/promote-your-music-on-instagram` | `seo-promo-insta` | `seo-promo-insta-fr` |
+| `/how-to-tease-a-song` | `seo-tease` | `seo-tease-fr` |
+| `/music-video-format` | `seo-mv-format` | `seo-mv-format-fr` |
+| `/lip-sync-video-editor` | `seo-lipsync-editor` | `seo-lipsync-editor-fr` |
+| `/music-video-maker-for-rappers` | `seo-mvmaker` | `seo-mvmaker-fr` |
+| `/rap-snippet-video` | `seo-snippet` | `seo-snippet-fr` |
+| `/lip-sync-videos-for-singers` | `seo-singers` | `seo-singers-fr` |
+| `/how-to-make-a-lip-sync-video` | `seo-make-lipsync` | `seo-make-lipsync-fr` |
+| `/edit-video-to-the-beat` | `seo-beat-edit` | `seo-beat-edit-fr` |
+
+Étiquettes qui ne changent pas : `seo-triller` (`/triller-alternative` et `/fr/alternative-triller`), `seo-compare`
+(page comparative), `seo-percer` (les 3 pages « Percer »), `seo-vs-cutz`, `seo-vs-capcut`, `seo-lipsync-rap`,
+`seo-aeo-lipsync`, `seo-aeo-promote`, `tool-bpm`, `tool-safezone`.
+
+⚠️ `seo-triller` contient « triller » : `src/app.js` (`plat()`) le compte comme la plateforme **`triller`**, pas comme
+`ref:seo-triller` (voir plus haut). Les visites de la page Triller sont donc dans la source `triller`. Les nouvelles
+étiquettes évitent ces mots (tiktok, instagram, youtu, google, discord, triller, twitter, reddit, facebook, bing).

@@ -6,6 +6,8 @@
 # To publish (after the owner's decision): copy out/*.html into site_src/ (root) or site_src/en/, add them to
 # SITEMAP_PAIRS-like list in build_site.py (English only, no French pair) and to the footer. No competitor is named.
 import json, html as H, pathlib, sys
+import refs as R   # 20/12: one ?ref= label per page (site_drafts/refs.py)
+import hero as HE  # 20/12: the first screen and the blocks of ChatGPT's mock-ups (site_drafts/hero.py)
 ROOT = pathlib.Path(__file__).parent
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT.parent / 'src'))
 import guides_fr as GF
@@ -96,6 +98,29 @@ video{width:100%;max-width:340px;display:block;margin:12px auto;border:3px solid
 @media (max-width:560px){.ba-row{flex-direction:column;gap:8px}.ba-before{max-width:none;width:100%}.ba-arrow{transform:rotate(90deg)}.ba video{width:180px}}
 .more{font-size:15px} footer{max-width:820px;margin:18px auto 0;color:#fff;font-size:13px;text-align:center}footer a{color:#fff}"""
 
+# 20/12 (mission docs/handoff/chef-mission-seo-20-12.md, ajout de 10 h 10; ChatGPT's mock-up 04-rap-maker.html):
+# for the English music-video-maker-for-rappers page only, ADDED to the page (nothing removed). Checked in the app on 20/12:
+# « Film now », videos from the phone (file picker), the song from an audio file or a video, « ↻ Shuffle », 16:9 = Pro.
+X = {'music-video-maker-for-rappers': dict(
+  title='Music Video Maker for Rappers | Free to Start | Stalak', h1='Music video maker for rappers', kicker='Shot on your phone',
+  hook='Film your hook close up, then back up and do it again. Stalak turns those takes into a vertical video cut to your beat.',
+  cta='Make my snippet for free', line='No account · Free with a watermark',
+  shots=('Steal this shot list', [
+    ('Close-up for the opening line', 'Put your phone at eye level. Look into the lens and perform the whole hook. This is the take to come back to when a line hits.'),
+    ('Wide shot for movement', 'Play the same hook again. Step back far enough to get your hands in frame. Repeat the hook from the beginning.'),
+    ('Side angle for the switch', 'Move the phone to the side. Repeat a gesture on the same word so you can cut between angles in the middle of it.')]),
+  frame=('Pick the frame before you shoot', [
+    'Posting a snippet? Hold your phone upright. Leave space above and below your face for lyrics and the buttons on TikTok, Reels or Shorts. Check it with our free <a href="/tiktok-safe-zone-checker">TikTok safe zone checker</a>.',
+    'Shooting the full song? Turn the phone sideways and perform the full track in each take. The 16:9 music video mode is part of Pro.']),
+  cut=('Cut it to your track', [
+    'Import the song and drag the handles around the hook. Tap <strong>Film now</strong> to record in Stalak, or add your clips. For clips from your phone, keep the song audible in each recording so Stalak can sync them.',
+    'Preview the first angle change. Want a different edit there? Tap <strong>↻ Shuffle</strong> and compare the two. Add lyrics, then export.']),
+  faq=[('Can I do this alone?', 'Yes. Prop up the phone, frame the shot and perform the whole section. Move the phone between takes.'),
+       ('Do I need a different location for every take?', 'No. A close-up and a wider take in the same room can give you a clear change on the beat.'),
+       ('Can I export without a watermark?', 'Yes, with Pro. Free vertical exports include the Stalak watermark.')],
+  keep=('Keep going', [('/how-to-film-yourself-rapping', 'Film yourself rapping'), ('/how-to-lip-sync-to-rap-songs', 'Practice fast lines'), ('/pricing', 'Compare Free and Pro')]),
+  end=('Already shot your takes?', 'Choose the song first, then add your videos.'))}
+
 def page(p, lang='en'):
     en_slug = p['slug']; F = GF.FR[en_slug]; fr = lang == 'fr'
     T = F if fr else p
@@ -104,7 +129,8 @@ def page(p, lang='en'):
     path = ('/fr/' + F['slug']) if fr else ('/' + en_slug)
     url = '{{URL}}' + path
     en_url, fr_url = '{{URL}}/' + en_slug, '{{URL}}/fr/' + F['slug']
-    faq = T['faq'] + (GF.COMMON_FAQ_FR if fr else COMMON_FAQ)
+    x = None if fr else X.get(en_slug)
+    faq = T['faq'] + (x['faq'] if x else []) + (GF.COMMON_FAQ_FR if fr else COMMON_FAQ)
     cta = F['cta'] if fr else CTA[en_slug]
     og_slug = F['slug'] if fr else en_slug
     ld = {'@context': 'https://schema.org', '@graph': [
@@ -123,7 +149,7 @@ def page(p, lang='en'):
     other = 'en' if fr else 'fr'
     return f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{H.escape(T["title"])}</title>
+<title>{H.escape(x["title"] if x else T["title"])}</title>
 <meta name="description" content="{H.escape(T["desc"])}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stalak"><meta property="og:locale" content="{U["locale"]}"><meta property="og:locale:alternate" content="{A.UI[other]["locale"]}">
 <meta property="og:title" content="{H.escape(T["title"])}"><meta property="og:description" content="{H.escape(T["desc"])}">
@@ -135,22 +161,21 @@ def page(p, lang='en'):
 <link rel="icon" href="/icons/icon-192.png"><link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 {CSS}
+{HE.CSS}
 </style>
 <link rel="stylesheet" href="/site.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head><body>
 <a class="back" href="{home}">{U["back"]}</a>
 <main>
-<h1>{T["h1"]}</h1>
-<p class="lead">{T["lead"]}</p>
-<p><a class="cta" href="{home}?ref=seo">{cta}</a></p>
-{U["demo"]}
+{HE.top(x["kicker"], x["h1"], x["hook"], home + "?ref=" + R.ref(en_slug, lang), x["cta"], x["line"]) + U["demo"] + chr(10) + '<p class="lead">' + T["lead"] + '</p>' if x else '<h1>' + T["h1"] + '</h1>' + chr(10) + '<p class="lead">' + T["lead"] + '</p>' + chr(10) + '<p><a class="cta" href="' + home + '?ref=' + R.ref(en_slug, lang) + '">' + cta + '</a></p>' + chr(10) + U["demo"]}
 <h2>{T["why"][0]}</h2>
 <{tag}>{li(T["why"][1])}</{tag}>
 <h2>{T["deep"][0]}</h2>
 {"".join(f"<p>{x}</p>" for x in T["deep"][1])}
-<h2>{T["tips"][0]}</h2>
+{HE.steps(*x["shots"]) + HE.paras(*x["frame"], cls="frame") if x else ""}<h2>{T["tips"][0]}</h2>
 <ul>{li(T["tips"][1])}</ul>
+{HE.paras(*x["cut"], cls="cut") if x else ""}
 <h2>{plans_h2}</h2>
 <ul>
 {"".join(f"<li>{x}</li>" for x in plans)}
@@ -159,9 +184,9 @@ def page(p, lang='en'):
 <h2>{U["faq"] if fr else "FAQ"}</h2>
 {"".join(f"<details><summary>{H.escape(q)}</summary><p>{H.escape(a)}</p></details>" for q, a in faq)}
 <p class="founder">{U["founder"]}</p>
-<h2>{"Autres guides" if fr else "More guides"}</h2>
+{HE.keep(*x["keep"]) + HE.end(x["end"][0], x["end"][1], home + "?ref=" + R.ref(en_slug, lang), x["cta"]) if x else ""}<h2>{"Autres guides" if fr else "More guides"}</h2>
 <ul class="more">{others}</ul>
-<p><a class="cta" href="{home}?ref=seo">{cta}</a></p>
+<p><a class="cta" href="{home}?ref={R.ref(en_slug, lang)}">{cta}</a></p>
 </main>
 <footer></footer>
 </body></html>

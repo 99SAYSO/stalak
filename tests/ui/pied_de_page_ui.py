@@ -32,7 +32,8 @@ OTHER = dict([('/fr/', '/'), ('/fr/tarifs', '/pricing'), ('/fr/conditions', '/te
               ('/fr/mentions-legales', '/legal-notice'), ('/fr/alternative-triller', '/triller-alternative'), ('/fr/clip', '/music-video')] + list(zip(AIDE_FR, AIDE_EN)) + list(zip(GUIDES_FR, ['/' + a[1] for a in FOOT.GUIDES_FR])))
 OTHER.update({v: k for k, v in list(OTHER.items())})
 # (23/11, Marketing) the tutorials are folded under their title, which says how many there are
-HEADS = {'fr': ['Produit', 'Percer (4)', 'Tutos (10)', 'Légal', 'Tes choix'], 'en': ['Product', 'Blow up (4)', 'Tutorials (10)', 'Legal', 'Your choices']}
+HEADS = {'fr': ['Produit', 'Percer (3)', 'Tutos (10)', 'Légal', 'Tes choix'], 'en': ['Product', 'Blow up (3)', 'Tutorials (10)', 'Legal', 'Your choices']}
+# 20/12 (Marketing) : 3 pages « Percer » depuis le retrait de la page Miss the Rage (décision du propriétaire du 15/12)
 MUST = {'fr': ['/fr/tarifs', '/fr/clip', '/fr/alternative-triller', '/fr/conditions', '/fr/remboursement', '/fr/confidentialite', '/fr/mentions-legales'] + AIDE_FR,
         'en': ['/pricing', '/music-video', '/triller-alternative', '/terms', '/refunds', '/privacy', '/legal-notice'] + AIDE_EN}
 GUIDES = ['/lip-sync-video-editor', '/music-video-maker-for-rappers', '/rap-snippet-video', '/lip-sync-videos-for-singers',

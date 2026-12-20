@@ -28,11 +28,8 @@
 //feed                         /fr/                      301
 //feed/                        /fr/                      301
 
-# (15/12/2026, décision du propriétaire) la page « Miss the Rage » est supprimée (947 impressions pour 2 clics) : vers la page snippet la plus proche
-/miss-the-rage-snippet-story            /rap-snippet-video   301
-/miss-the-rage-snippet-story.html       /rap-snippet-video   301
-/fr/histoire-snippet-miss-the-rage      /fr/snippet-rap      301
-/fr/histoire-snippet-miss-the-rage.html /fr/snippet-rap      301
+# (20/12/2026, accord du propriétaire) les 4 adresses Miss the Rage ne redirigent plus : elles répondent 404.
+# La 301 vers /rap-snippet-video (une page qui ne répond pas à la question) risquait d'être lue comme un « soft 404 ».
 
 # anciennes pages anglaises (/en/…) -> la racine
 /en                            /                         301
