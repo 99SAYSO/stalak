@@ -2,7 +2,7 @@
 
 Branche : `app/mobile-3-corrections` (partie de main 15c3b38)
 Maquette : https://app-mobile-3-corrections.stalak-site.pages.dev
-Statut : EN COURS — en attente de l'ok du propriétaire (rien en ligne sans « publie »)
+Statut : EN LIGNE le 20/12 (« publie » du propriétaire, mis en ligne par le Chef)
 
 ## Ce qui change (téléphone)
 
