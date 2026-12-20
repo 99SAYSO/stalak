@@ -6,6 +6,8 @@ Skills : `seo-audit`, `cro`, `webapp-testing`.
 
 ## Action 1 — `/triller-alternative` : le bouton dans le premier écran
 
+> **Remplacée par la partie 2 ci-dessous** (le haut de page de ChatGPT). Les mesures restent vraies pour la version intermédiaire.
+
 - Nouvel ordre en haut (EN et FR, `site_drafts/make_triller.py`) : titre → réponse courte (texte inchangé) → bouton
   → « No download · No account · Works on iPhone » → démo → date et texte d'intro → le reste, sans rien retirer.
 - Sur téléphone (≤ 480 px), la réponse courte passe de 17 à 16 px pour que le bouton tienne.
@@ -55,3 +57,55 @@ Skills : `seo-audit`, `cro`, `webapp-testing`.
 - `tests/ui/pied_de_page_ui.py` : **1076/1076**. Il donnait 960/1076 aussi sur `main` : il attendait encore « Percer (4) »
   alors qu'il n'y a plus que 3 pages depuis le retrait de Miss the Rage (15/12). Attendu corrigé à 3, rien d'autre.
 - `tests/ui/place_pages_ui.py` : 27/27 ; `tests/ui/export_direct_ui.py` : 14/14.
+
+---
+
+# Partie 2 (ajout de 10 h 10) — Refonte de 4 pages d'après les maquettes de ChatGPT — PRÊT
+
+Même branche, même maquette. Modèles : `docs/handoff/maquettes-chatgpt-20-12/`. Règle suivie : **on ajoute, on ne remplace pas.**
+Outil commun : `site_drafts/hero.py` (haut de page, étapes numérotées, « Keep going », dernier appel).
+
+## Ce qui a été repris
+
+| Page | Haut de page (1er écran iPhone) | Sections ajoutées | FAQ ajoutée | `title` |
+|---|---|---|---|---|
+| `/triller-alternative` (+ `/fr/alternative-triller`) | petit titre, H1 « A Triller alternative for rap videos », accroche, bouton, « No sign-up · Free exports have a watermark », démo ; la réponse courte passe juste sous la démo | « What does Stalak replace? » (avec la phrase sur le fil et les comptes Triller qu'on ne récupère pas), « How do I get that Triller look? », « Keep going », dernier appel | « Can I use a song I already recorded? », « Can I use old takes? » | inchangé |
+| `/music-video-maker-for-rappers` | « Shot on your phone », H1 « Music video maker for rappers », accroche, bouton, « No account · Free with a watermark », démo | « Steal this shot list », « Pick the frame before you shoot » (+ lien vers la zone visible TikTok), « Cut it to your track », « Keep going », dernier appel | 3 questions (seul, lieux, filigrane) | **« Music Video Maker for Rappers \| Free to Start \| Stalak »** (52 car., mot-clé gardé) |
+| `/how-to-lip-sync-to-rap-songs` | « Performance guide · 99Sayso », accroche, bouton « Try it with my song », « Free with a watermark · No sign-up », démo (le 1er bouton était à 4 331 px) | « How do you check your lip sync? Try the “back” test » ; les 3 étapes du verset rapide et les 3 cas « look off » **ajoutés sous les sections existantes qui posent la même question** (pas de titre en double) ; lien « Sync existing footage to music » | aucune (la maquette n'en a pas) | inchangé |
+| `/fr/comment-faire-un-playback` | « Le guide de 99Sayso », H1 « Comment faire un playback au téléphone ? », accroche, bouton « Monter mon playback », « Gratuit avec filigrane · Sans compte », démo | « Le test du B », « Comment se filmer seul ? », « Comment monter plusieurs prises ? », 4 liens « Pour aller plus loin » | « Est-ce que je dois vraiment chanter ? » | **« Comment faire un playback au téléphone ? \| Stalak »** (49 car.) |
+
+Les données structurées gardent leur forme ; les nouvelles questions de FAQ y entrent (c'est la même liste). Sur la page Triller,
+le titre de l'article dans les données structurées reste l'ancien H1. Sources, comparatif et FAQ actuelle : inchangés.
+
+## Vérifié dans l'appli le 20/12 (et corrigé quand c'était faux)
+
+- « No sign-up / Sans compte » : vrai (`tests/ui/export_direct_ui.py`, iPhone, export sans compte, 14/14).
+- Filmer dans le navigateur ou ajouter des vidéos du téléphone : vrai (« Film now / Filmer maintenant », sélecteur de fichiers vidéo).
+- **« Remix » n'existe pas** : le bouton s'appelle **« ↻ Shuffle »** (EN) / **« ↻ Régénérer »** (FR). Remplacé partout.
+- MP3, WAV, M4A ou le son d'une vidéo : vrai (le champ du son accepte audio et vidéo).
+- 16:9 = Pro : vrai (« Music video mode (16:9) is for subscribers »).
+- Prix 7,99 $/mois ou 49,99 $/an : identiques à la page Tarifs.
+- « Triller Group told shareholders… » : la source (déclaration aux actionnaires) est déjà sur la page ; je n'ai pas ajouté de phrase.
+- Légende de la démo : `edit.mp4` = l'exemple « neva die » de 99Sayso, 3 prises (`site_src/demo/example/example.json`), une coupe par mesure : la légende actuelle le dit déjà, gardée.
+- « Une coupe par mesure » : le mode s'appelle « Every bar / Par mesure » ; « choisir le passage » : on tire les poignées du passage. Écrit ainsi.
+- **Pas repris** : « décale la prise entière » (maquette FR) : on ne peut plus décaler une prise dans Stalak depuis le 7/12 ; remplacé par « refilme avec le son sur haut-parleur ou passe sur une autre prise ». Le bandeau « Preview only » et les boutons qui ne mènent nulle part non plus.
+- Questions de FAQ déjà présentes, donc pas ajoutées : iPhone et gratuit (Triller), lèvres en retard et gratuit sur iPhone (playback FR).
+
+## Mots avant / après, bouton dans le 1er écran (390 × 664)
+
+| Page | Mots avant | Mots après | Haut du 1er bouton avant → après |
+|---|---|---|---|
+| `/triller-alternative` | 1 975 | 2 196 | 564 px (926 sur `main`) → **369 px** |
+| `/fr/alternative-triller` | 2 164 | 2 389 | 587 px (980 sur `main`) → **369 px** |
+| `/music-video-maker-for-rappers` | 717 | 1 046 | 481 → **344 px** |
+| `/how-to-lip-sync-to-rap-songs` | 1 078 | 1 353 | **4 331** → **344 px** |
+| `/fr/comment-faire-un-playback` | 1 032 | 1 334 | 528 → **393 px** |
+
+Captures (premier écran et page entière, avant et après) : `docs/handoff/img/2026-12-20-refonte/`.
+
+## Tests
+
+`node tests/backend/run.mjs` 174/174 ; `tests/ui/pied_de_page_ui.py` 1076/1076 ; `tests/ui/place_pages_ui.py` 27/27 ;
+générateurs : contrôle des réponses de 40 à 60 mots passé ; pas de défilement horizontal ni d'erreur JavaScript sur les 5 pages.
+
+Note pour le propriétaire : le détecteur de BPM avait donné 154 pour « neva die » ; le fichier de l'exemple dit **157**. Il était donc juste à 2 % près.

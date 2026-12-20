@@ -5,6 +5,7 @@
 import json, html as H, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import make_aide as A   # 15/12: the shared « quick answers » (price, devices, account, watermark)
+import hero as HE      # 20/12: the top of the page and the blocks taken from ChatGPT's mock-up (site_drafts/hero.py)
 REPO = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent
 DATE = '2026-11-01'       # first published
 MODIFIED = '2026-12-20'   # 06/11: no more ads, new watermark; 02/12 (relevé AEO): short answer on top, questions as titles, longer FAQ, app schema;
@@ -42,13 +43,25 @@ T = {
   title='Triller Alternative & Replacement (2026): Apps Like Triller | Stalak',
   desc='Triller is no longer in the App Store. Stalak, MshUp and CUTZ now do its multi-take edit: compared here. Stalak cuts your takes on the beat, free.',
   crumb='Triller alternative', back='← Back to Stalak',
-  h1='Triller alternative: cut your lip-sync takes on the beat',
+  h1_ld='Triller alternative: cut your lip-sync takes on the beat',   # kept in the structured data
+  # 20/12 (mission Chef, ChatGPT's mock-up 01-triller.html): the first screen and 2 practical sections, ADDED to the page
+  kicker='Multi-take video editor', h1='A Triller alternative for rap videos',
+  hook='Miss the way Triller switched angles on the beat? Add your song and a few lip-sync takes. Stalak lines them up and cuts between them in your browser.',
+  line='No sign-up · Free exports have a watermark',
+  s_replace='What does Stalak replace?',
+  replace=['Record several takes over your own track.', 'Switch angles on the beat while the song keeps playing.', 'Save a vertical video for TikTok, Reels or Shorts.'],
+  replace_note='Looking for the old feed or your Triller account? Stalak is an editor. It can’t bring back your posts, followers or drafts.',
+  s_look='How do I get that Triller look?',
+  look=[('Pick the hook', 'Import your song and drag the handles around the part you want to post.'),
+        ('Film it twice', 'Get close for one take. Step back for the next. Perform the same words both times.'),
+        ('Listen for the switch', 'Preview the edit. Try <strong>Every bar</strong> for one cut per bar, then tap <strong>↻ Shuffle</strong> if you want a different edit of the hook.')],
+  keep_h='Keep going', keep=[('/best-apps-for-rap-snippet-videos', 'Compare rap video apps'), ('/how-to-make-a-music-video-on-your-phone', 'Make a rap video on your phone'), ('/pricing', 'Compare Stalak plans')],
+  end=('Got a hook in mind?', 'Start with the audio. You can film inside Stalak.'),
   updated='Updated December 20, 2026 · Written by the team that makes Stalak. Every fact about Triller on this page comes from a source listed at the bottom.',
   answer_h='Short answer',
   answer='Triller’s parent company says it shut down the original Triller app in 2026 and does not plan to bring it back as it was; since August 2026, the app can no longer be downloaded from the App Store. Stalak is a free alternative for Triller’s signature feature: it turns several takes of your song into one video cut on the beat, with your lips in sync, right in your browser.',
   lead='Upload your song, add a few takes of you performing it, and Stalak cuts between them on the beat, with your lyrics on screen if you want. Then post the video on TikTok, Reels or Shorts. There’s nothing to install, and the free plan needs no account.',
-  cta1='Make my video, free', cta2='Make my video, free',
-  trust='No download · No account · Works on iPhone',
+  cta1='Make my video for free', cta2='Make my video, free',
   s_what='What happened to Triller?',
   what=['In June 2026, Triller Group, Triller’s parent company, told its shareholders that the legacy Triller app had been shut down because it didn’t work economically, and that “the strategy is not to recreate old Triller”. In July 2026, Digital Music News also reported that Triller had shut down its video-sharing app earlier in the year.',
         'Triller launched in 2015 as a music video app. You picked a song, filmed yourself performing part of it a few times, and the app edited your takes into one clip timed to the music. You could then swap a shot for another take before sharing. Over the years, Triller grew into a social network and a media company.',
@@ -97,6 +110,8 @@ T = {
        'Pick how it cuts (Auto, On the words or Every bar), add your lyrics if you want, and export for TikTok, Reels or Shorts.'],
   s_faq='FAQ',
   faq=[('What is the new Triller app?', 'There is no new Triller app: Triller’s parent company shut down the original one and says it won’t recreate it. Apps that now do Triller’s multi-take edit include Stalak (in the browser), MshUp (iPhone and Android) and CUTZ (in the browser).'),
+       ('Can I use a song I already recorded?', 'Yes. Import an MP3, WAV or M4A, or the audio from a video. Bring your own track.'),
+       ('Can I use old takes?', 'Yes, if you still have the files. Use takes in which the same version of the song can be heard.'),
        ('Is Triller still working?', 'Triller Group, Triller’s parent company, said in June 2026 that the legacy Triller app had been shut down, and that it doesn’t plan to recreate it as it was. For the latest, check the app store on your phone.'),
        ('What app does what Triller did?', 'Triller’s signature feature was turning several takes of one song into one video cut to the music. Stalak does that in your browser: upload the song, add your takes, and it cuts between them on the beat, on your lines or every bar, with your lyrics on screen if you want.'),
        ('Is Stalak free?', 'Yes, with no account and no ads: unlimited videos, lyrics one line at a time, 3 filters and 9:16 export. Free videos carry a small watermark (a random badge of our mascot, with stalak.app). Stalak Pro ($7.99/mo or $49.99/yr) removes it, and adds 16:9 music videos, karaoke lyrics, every filter and auto lyrics. Creator Plus ($14.99/mo or $99.99/yr) adds video packs, automatic cloud saving (100 GB) and “Talk to a human”.'),
@@ -116,13 +131,24 @@ T = {
   title='Alternative à Triller (2026) : les applis qui remplacent Triller | Stalak',
   desc='Triller n’est plus sur l’App Store. Stalak, MshUp et CUTZ font son montage multi-prises : on les compare. Stalak coupe tes prises sur le rythme, gratuit.',
   crumb='Alternative à Triller', back='← Retour à Stalak',
-  h1='Alternative à Triller : tes prises de playback montées sur le rythme',
+  h1_ld='Alternative à Triller : tes prises de playback montées sur le rythme',   # gardé dans les données structurées
+  kicker='Montage multi-prises', h1='Une alternative à Triller pour tes vidéos de rap',
+  hook='Tu regrettes Triller qui changeait d’angle sur le rythme ? Ajoute ton son et quelques prises de playback. Stalak les cale et coupe de l’une à l’autre, dans ton navigateur.',
+  line='Sans compte · Les exports gratuits ont un filigrane',
+  s_replace='Que remplace Stalak ?',
+  replace=['Enregistrer plusieurs prises sur ton propre son.', 'Changer d’angle sur le rythme pendant que le son continue.', 'Sortir une vidéo verticale pour TikTok, Reels ou Shorts.'],
+  replace_note='Tu cherches l’ancien fil d’actualité ou ton compte Triller ? Stalak est un outil de montage. Il ne peut pas récupérer tes posts, tes abonnés ni tes brouillons.',
+  s_look='Comment retrouver le style Triller ?',
+  look=[('Choisis le refrain', 'Importe ton son et tire les poignées autour du passage que tu veux poster.'),
+        ('Filme-le deux fois', 'Une prise de près, la suivante en reculant. Les mêmes paroles les deux fois.'),
+        ('Écoute le changement', 'Regarde le montage. Essaie <strong>Par mesure</strong> pour une coupe par mesure, puis touche <strong>↻ Régénérer</strong> pour un autre montage du refrain.')],
+  keep_h='Pour aller plus loin', keep=[('/fr/meilleures-applis-clip-rap-plusieurs-prises', 'Comparer les applis de clip rap'), ('/fr/faire-un-clip-avec-son-telephone', 'Faire un clip de rap avec ton téléphone'), ('/fr/tarifs', 'Comparer les formules de Stalak')],
+  end=('Un refrain en tête ?', 'Commence par le son. Tu peux filmer directement dans Stalak.'),
   updated='Mis à jour le 20 décembre 2026 · Écrit par l’équipe qui fait Stalak. Chaque information sur Triller vient d’une source citée en bas de page.',
   answer_h='En bref',
   answer='La société mère de Triller dit avoir arrêté l’appli Triller d’origine en 2026, et ne pas vouloir la refaire telle qu’elle était ; depuis août 2026, l’appli n’est plus téléchargeable sur l’App Store. Stalak est une alternative gratuite pour la fonction phare de Triller : il transforme plusieurs prises de ton son en une vidéo montée sur le rythme, lèvres synchro, directement dans ton navigateur.',
   lead='Tu importes ton son, tu ajoutes quelques prises où tu le chantes, et Stalak coupe de l’une à l’autre sur le rythme, avec tes paroles à l’écran si tu veux. Ensuite, tu postes ta vidéo sur TikTok, Reels ou Shorts. Rien à installer, et la formule gratuite ne demande pas de compte.',
   cta1='Monter ma vidéo, gratuit', cta2='Monter ma vidéo, gratuit',
-  trust='Rien à télécharger · Sans compte · Marche sur iPhone',
   s_what='Que s’est-il passé avec Triller ?',
   what=['En juin 2026, Triller Group, la société mère de Triller, a expliqué à ses actionnaires avoir arrêté l’ancienne appli Triller, faute de modèle économique viable, et que sa stratégie n’était pas de recréer l’ancien Triller. En juillet 2026, Digital Music News a aussi écrit que Triller avait fermé son appli de partage de vidéos plus tôt dans l’année.',
         'Triller est sortie en 2015 : c’était une appli de clips musicaux. Tu choisissais un son, tu te filmais plusieurs fois sur un passage, et l’appli montait tes prises en une seule vidéo calée sur la musique. Tu pouvais ensuite remplacer un plan par une autre prise avant de partager. Avec les années, Triller est devenue un réseau social et une entreprise de médias.',
@@ -171,6 +197,8 @@ T = {
        'Choisis comment ça coupe (Auto, Sur les mots ou Par mesure), ajoute tes paroles si tu veux, et exporte pour TikTok, Reels ou Shorts.'],
   s_faq='Questions fréquentes',
   faq=[('Quelle est la nouvelle appli Triller ?', 'Il n’y a pas de nouvelle appli Triller : la société mère a arrêté l’appli d’origine et dit ne pas vouloir la recréer. Les applis qui font aujourd’hui le montage multi-prises de Triller : Stalak (dans le navigateur), MshUp (iPhone et Android) et CUTZ (dans le navigateur).'),
+       ('Puis-je utiliser un son déjà enregistré ?', 'Oui. Importe un MP3, un WAV, un M4A ou le son d’une vidéo. Tu apportes ton propre morceau.'),
+       ('Puis-je utiliser d’anciennes prises ?', 'Oui, si tu as encore les fichiers. Prends des prises où l’on entend la même version du morceau.'),
        ('Triller marche-t-elle encore ?', 'Triller Group, la société mère de Triller, a indiqué en juin 2026 avoir arrêté l’ancienne appli Triller, et ne pas vouloir la recréer telle qu’elle était. Pour l’état le plus récent, regarde le magasin d’applis de ton téléphone.'),
        ('Quelle appli fait ce que faisait Triller ?', 'La fonction phare de Triller, c’était de transformer plusieurs prises d’un même son en une seule vidéo montée sur la musique. Stalak le fait dans ton navigateur : tu importes ton son, tu ajoutes tes prises, et il coupe de l’une à l’autre sur les temps, sur les mots ou par mesure, avec tes paroles à l’écran si tu veux.'),
        ('Stalak est-il gratuit ?', 'Oui, sans compte et sans pub : montage illimité, paroles en phrase entière, 3 filtres et export 9:16. Les vidéos gratuites ont un petit filigrane (un badge de la mascotte au hasard, avec stalak.app). Stalak Pro (7,99 $/mois ou 49,99 $/an) l’enlève, et ajoute le clip 16:9, le karaoké, tous les filtres et les paroles automatiques. Creator Plus (14,99 $/mois ou 99,99 $/an) ajoute les packs de vidéos, la sauvegarde en ligne automatique (100 Go) et « Parler à un humain ».'),
@@ -210,13 +238,14 @@ video{width:100%;max-width:340px;display:block;margin:12px auto;border:3px solid
 .demo{margin:14px 0}.demo video{max-width:210px;height:auto}.demo figcaption{text-align:center;font-size:14px}
 .src{font-size:13.5px} .src li{margin:3px 0} .tm{font-size:12.5px;opacity:.7;margin-top:18px}
 footer{max-width:860px;margin:18px auto 0;color:#fff;font-size:13px;text-align:center}footer a{color:#fff}"""
+CSS += HE.CSS   # 20/12
 
 def page(L):
     P = T[L]; url = '{{URL}}' + P['path']; abs_url = 'https://stalak.app' + P['path']
     og = 'https://stalak.app/' + ('og-en.png' if L == 'en' else 'og.png')   # 13/11: the share picture in the page's language
     src = SOURCES[L]
     ld = {'@context': 'https://schema.org', '@graph': [
-        {'@type': 'Article', 'headline': P['h1'], 'description': P['desc'], 'inLanguage': P['lang'], 'datePublished': DATE, 'dateModified': MODIFIED,
+        {'@type': 'Article', 'headline': P['h1_ld'], 'description': P['desc'], 'inLanguage': P['lang'], 'datePublished': DATE, 'dateModified': MODIFIED,
          'mainEntityOfPage': abs_url, 'image': og,
          'author': {'@type': 'Organization', 'name': 'Stalak', 'url': 'https://stalak.app' + P['home']}, 'publisher': {'@id': 'https://stalak.app/#organization'},
          'about': [{'@type': 'SoftwareApplication', 'name': 'Triller'}, {'@type': 'WebApplication', 'name': 'Stalak', 'url': 'https://stalak.app' + P['home']}],
@@ -254,16 +283,16 @@ def page(L):
 </head><body>
 <a class="back" href="{P["home"]}">{P["back"]}</a>
 <main>
-<h1>{P["h1"]}</h1>
+{HE.top(P["kicker"], P["h1"], P["hook"], P["home"] + "?ref=seo-triller", P["cta1"], P["line"])}<!--DEMO--><figure class="demo"><video src="/demo/edit.mp4" poster="/demo/edit.jpg" width="432" height="768" controls muted loop playsinline preload="none" aria-label="{"A video Stalak edited from three takes by 99Sayso" if L == "en" else "Une vidéo montée par Stalak à partir de trois prises de 99Sayso"}"></video><figcaption>{"A real Stalak edit: three takes by 99Sayso, one cut per bar. Play it with the sound on." if L == "en" else "Un vrai montage Stalak : trois prises de 99Sayso, une coupe par mesure. Lance-le avec le son."}</figcaption></figure><!--/DEMO-->
 <section class="answer" aria-labelledby="answer-h"><h2 id="answer-h">{P["answer_h"]}</h2><p>{P["answer"]}</p></section>
-<p class="cta-top"><a class="cta" href="{P["home"]}?ref=seo-triller">{P["cta1"]}</a></p>
-<p class="trust">{P["trust"]}</p>
-<!--DEMO--><figure class="demo"><video src="/demo/edit.mp4" poster="/demo/edit.jpg" width="432" height="768" controls muted loop playsinline preload="none" aria-label="{"A video Stalak edited from three takes by 99Sayso" if L == "en" else "Une vidéo montée par Stalak à partir de trois prises de 99Sayso"}"></video><figcaption>{"A real Stalak edit: three takes by 99Sayso, one cut per bar. Play it with the sound on." if L == "en" else "Un vrai montage Stalak : trois prises de 99Sayso, une coupe par mesure. Lance-le avec le son."}</figcaption></figure><!--/DEMO-->
 <p class="updated">{P["updated"]}</p>
 <p class="lead">{P["lead"]}</p>
 <h2>{P["s_what"]}</h2>
 {"".join(f"<p>{x}</p>" for x in P["what"])}
-<h2 id="new-triller-app">{P["s_new"]}</h2>
+<h2>{P["s_replace"]}</h2>
+<ul>{li(P["replace"])}</ul>
+<p>{P["replace_note"]}</p>
+{HE.steps(P["s_look"], P["look"])}<h2 id="new-triller-app">{P["s_new"]}</h2>
 {"".join(f"<p>{x}</p>" for x in P["new"])}
 <h2 id="apps-like-triller">{P["s_apps"]}</h2>
 <p class="note">{P["apps_note"]}</p>
@@ -292,7 +321,7 @@ def page(L):
 <p class="note">{P["src_note"]}</p>
 <ul class="src">{"".join(f'<li><a href="{H.escape(u)}" rel="noopener">{H.escape(t)}</a>: {H.escape(n)}.</li>' for u, t, n in src)}</ul>
 <p class="tm">{P["tm"]}</p>
-<p><a href="{P["other"]}" hreflang="{P["lang_link"][1]}" lang="{P["lang_link"][1]}">{P["lang_link"][0]}</a></p>
+{HE.keep(P["keep_h"], P["keep"])}{HE.end(P["end"][0], P["end"][1], P["home"] + "?ref=seo-triller", P["cta1"])}<p><a href="{P["other"]}" hreflang="{P["lang_link"][1]}" lang="{P["lang_link"][1]}">{P["lang_link"][0]}</a></p>
 </main>
 <footer>{" · ".join(f'<a href="{u}">{n}</a>' for u, n in P["footer"])}</footer>
 </body></html>

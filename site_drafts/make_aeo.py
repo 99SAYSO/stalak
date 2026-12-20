@@ -12,6 +12,7 @@ import html as H, json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'site_drafts')); sys.path.insert(0, str(ROOT / 'src'))
 import make_aide as A
+import hero as HE   # 20/12: the first screen and the blocks of ChatGPT's mock-ups (site_drafts/hero.py)
 import footer as FOOT
 TODAY = '2026-12-02'
 AUTHOR = {'@type': 'Person', 'name': '99Sayso', 'url': 'https://stalak.app/', 'description': 'Independent rapper (Alaska collective), creator of Stalak'}
@@ -181,27 +182,44 @@ PAGES = [
         ('Stalak marche sur iPhone ?', 'Oui. Stalak tourne dans le navigateur sur iPhone, Android et ordinateur, sans téléchargement. Le montage et l’export se font sur ton appareil.'),
         ('Combien coûte Stalak ?', 'La formule gratuite donne des vidéos illimitées avec un petit filigrane. Stalak Pro coûte 7,99 $/mois ou 49,99 $/an ; Creator Plus, avec les packs de vidéos et la sauvegarde en ligne, 14,99 $/mois ou 99,99 $/an.')])),
  dict(key='lipsyncrap', en_slug='how-to-lip-sync-to-rap-songs', fr_slug=None, mascot='cool', ref='seo-lipsync-rap',
-  date='2026-12-15', date_txt={'en': 'December 15, 2026'},
+  date='2026-12-20', date_txt={'en': 'December 20, 2026'},
+  # 20/12: the first screen of ChatGPT's mock-up (the title tag stays: published on 19/12)
+  x={'en': dict(kicker='Performance guide · 99Sayso',
+                hook='Rap out loud with the track. Match the breaths, then check a word that starts with P, B or M. Your lips should close just before the sound comes through.',
+                cta='Try it with my song', line='Free with a watermark · No sign-up')},
   src=[],
   more={'en': [('/how-to-lip-sync', 'How to lip sync to any song, perfectly'), ('/lip-sync-video-editor', 'Lip-sync video editor: how Stalak lines up your takes'),
                ('/music-video-maker-for-rappers', 'Music video maker for rappers, 9:16 or 16:9'), ('/how-to-film-yourself-rapping', 'How to film yourself rapping'),
-               ('/lip-sync-video-editor-for-rappers', 'Lip sync video editor for rappers: your real takes')]},
+               ('/lip-sync-video-editor-for-rappers', 'Lip sync video editor for rappers: your real takes'),
+               ('/sync-video-to-music', 'Sync existing footage to music')]},
   en=dict(
    title='How to Lip Sync to Rap Songs: Fast Bars, Ad-Libs, Takes | Stalak',
    desc='How to lip sync to rap songs: learn the verse, rap it out loud while you film, hit the P, B and M sounds, shoot 3 or 4 takes and cut them on the beat.',
    og=('How to lip sync to rap songs', 'Fast bars, ad-libs, several takes'), h1='How to lip sync to rap songs', crumb='Lip sync to rap songs',
    lead='To lip sync to a rap song, learn the verse until you can rap it without the track, then film with the song playing out loud and rap every word at full voice, breaths and ad-libs included. Film three or four takes from different spots and cut between them on the beat, so every bar lands on a clean take.',
    sections=[
+    # 20/12 (mock-up, « Try the back test »)
+    ('How do you check your lip sync? Try the “back” test',
+     'Say “back” into your camera, then freeze the video just before the B. Both lips meet, then open as you hear the word. Find a similar word in your verse, with a B, a P or an M, and watch your take the same way: that is where viewers see the sync.',
+     None, '<p>Check another B near the end. If the first one lines up and the last one slips, moving the whole clip won’t fix both: film that part again, or use another take there.</p>'),
     ('How do you lip sync to a fast rap verse?',
      'Rap it, don’t mouth it. On fast bars your jaw, throat and chest move with every syllable, and silent lips can’t keep up. Learn the verse at full speed, then rap it out loud over the track while you film. Keep the mouth moves small and sharp, and land the hard consonants.',
      ['Slow the verse down only to learn it, never to film it.',
       'Mark the closed-mouth sounds (P, B, M): that’s where viewers see the sync.',
-      'Breathe exactly where the recording breathes.'], None),
+      'Breathe exactly where the recording breathes.'],
+     # 20/12 (ChatGPT's mock-up 05-lip-sync.html, « How do I keep up with a fast verse? »): added under the section on the same question
+     HE.h3steps([('Find the breath', 'Loop the line before the fast part. Take a breath where you hear it on the record. Starting out of breath can make you rush the next line.'),
+                 ('Rehearse the tricky words', 'Slow the track down for practice. Bring it back to the original speed before filming.'),
+                 ('Perform the whole phrase', 'Start before the first word you want to keep. Finish the last syllable and stay in character through the pause.')])),
     ('Why does a rap lip sync look fake?',
      'Usually one of three things: you heard the song late because of Bluetooth earbuds, you whispered instead of rapping so your face stays still, or the take sits a few frames early or late against the audio. Play the song from a speaker, rap at full voice, and line each take up with the track.',
      ['Wireless earbuds add a delay you can’t feel but the camera shows.',
       'Ad-libs and doubles count: mouth them, or you look frozen.',
-      'If a line repeats in the song, check the take is lined up on the right one.'], None),
+      'If a line repeats in the song, check the take is lined up on the right one.'],
+     # 20/12 (mock-up, « Why does my lip sync look off? »): the 3 cases, added under the section on the same question
+     '<div class="diag"><p><strong>The whole take is late.</strong> Try the phone speaker instead of Bluetooth. Check the first consonant before filming another take.</p>'
+     '<p><strong>Only the fast bars slip.</strong> Rehearse where the words land. If another take is tighter, use that angle for the fast line.</p>'
+     '<p><strong>The words match but it looks flat.</strong> Use your voice. Match the pauses, head movement and energy of the recording.</p></div>'),
     ('How do you film multiple takes for a rap lip sync?',
      'Film the same part three or four times, each from a different spot: a close-up, a wide shot, another wall, another light. Start every take a couple of seconds before your part and stop a couple after, so there is room to cut. Keep the song playing out loud the whole time.',
      ['Two takes are enough to cut between; three or four make better edits.',
@@ -268,6 +286,7 @@ def page(p, lang):
 {alt}<link rel="icon" href="/icons/icon-192.png"><link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 {CSS}
+{HE.CSS}
 </style>
 <link rel="stylesheet" href="/site.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
@@ -275,10 +294,7 @@ def page(p, lang):
 <a class="back" href="{U["home"]}">{U["back"]}</a>
 <main>
 <article>
-<h1>{H.escape(T["h1"])}</h1>
-<p class="byline">{U["by"].format(d=p.get("date_txt", {}).get(lang, U["date"]))}</p>
-<p class="lead">{T["lead"]}</p>
-{U["demo"]}
+{(HE.top(p["x"][lang]["kicker"], T["h1"], p["x"][lang]["hook"], U["home"] + "?ref=" + p["ref"], p["x"][lang]["cta"], p["x"][lang]["line"]) + U["demo"] + chr(10) + '<p class="byline">' + U["by"].format(d=p.get("date_txt", {}).get(lang, U["date"])) + '</p>' + chr(10) + '<p class="lead">' + T["lead"] + '</p>') if lang in p.get("x", {}) else ('<h1>' + H.escape(T["h1"]) + '</h1>' + chr(10) + '<p class="byline">' + U["by"].format(d=p.get("date_txt", {}).get(lang, U["date"])) + '</p>' + chr(10) + '<p class="lead">' + T["lead"] + '</p>' + chr(10) + U["demo"])}
 {secs}<section class="ours" aria-labelledby="ours-h"><h2 id="ours-h">{U["ours"]}</h2>
 {OURS[p["key"]][lang]}
 </section>

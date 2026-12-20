@@ -7,6 +7,7 @@
 # Rules: no competitor named, no invented number, prices and limits exactly as on /pricing, nothing written only for Google.
 import html as H, json, pathlib, sys
 import refs as R   # 20/12: one ?ref= label per page (site_drafts/refs.py)
+import hero as HE  # 20/12: the first screen and the blocks of ChatGPT's mock-ups (site_drafts/hero.py)
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'src')); import footer as FOOT
 TODAY = '2026-11-09'   # each page's own date: « modified » (25/11: how-to-lip-sync, comment-faire-un-playback, format-video-clip, Search Console)
@@ -974,13 +975,38 @@ def page(p, lang):
     return _page(p, lang, UI_)
 
 
+# 20/12 (mission docs/handoff/chef-mission-seo-20-12.md, ajout de 10 h 10; ChatGPT's mock-up 06-playback-fr.html):
+# for /fr/comment-faire-un-playback only, ADDED to the page (nothing removed). Checked in the app on 20/12: « Filmer maintenant »,
+# the takes from the phone (file picker), the handles of the passage, « ↻ Régénérer ». Not taken: « décale la prise entière »
+# (Stalak has had no − / + since 7/12), the questions already answered on the page (lips late, free).
+X = {('how-to-lip-sync', 'fr'): dict(
+  modified='2026-12-20', title='Comment faire un playback au téléphone ? | Stalak', h1='Comment faire un playback au téléphone ?',
+  kicker='Le guide de 99Sayso',
+  hook='Lance ton morceau sur haut-parleur et chante ou rappe à voix haute en te filmant. Reprends le même passage sous un autre angle. Au montage, garde le son original et cale les deux prises dessus.',
+  cta='Monter mon playback', line='Gratuit avec filigrane · Sans compte',
+  btest=('Comment caler les lèvres sur le son ? Le test du B', [
+    'Dis « bébé » devant la caméra. Juste avant chaque B, tes lèvres se touchent. Regarde ensuite une prise de ton morceau et cherche le même mouvement sur un B, un P ou un M.',
+    'Si toute la prise est en retard, c’est souvent la faute d’écouteurs Bluetooth : refilme avec le son sur haut-parleur. Si un seul mot tombe à côté, refais la phrase ou passe sur une autre prise.']),
+  alone=('Comment se filmer seul ?', [
+    ('Choisis ton passage', 'Apprends les paroles, les silences et les respirations. Lance la musique un peu avant la première phrase à garder.'),
+    ('Filme une première prise de près', 'Pose le téléphone à hauteur des yeux. Regarde l’objectif et donne la même énergie que sur l’enregistrement.'),
+    ('Change de cadre', 'Recule pour qu’on voie tes mains et refais tout le passage. Si tu utilises la caméra du téléphone, garde la musique bien audible dans chaque vidéo.')]),
+  edit=('Comment monter plusieurs prises ?', [
+    'Dans Stalak, importe le morceau original et tire les poignées autour de ton passage. Filme dans l’appli avec <strong>Filmer maintenant</strong> ou ajoute les prises de ton téléphone. Stalak les synchronise avec le son et change de plan sur le rythme.',
+    'Regarde la première syllabe après chaque changement de plan. Essaie un autre montage avec <strong>↻ Régénérer</strong>, puis exporte ta vidéo verticale.']),
+  faq=[('Est-ce que je dois vraiment chanter ?', 'Chanter ou rapper à voix haute rend les mouvements plus naturels. Au montage, garde la piste du morceau : Stalak garde le son de ton morceau, pas celui des prises.')],
+  more=[('/fr/synchroniser-video-et-musique', 'Synchroniser une vidéo et une musique'), ('/fr/se-filmer-en-train-de-rapper', 'Se filmer en train de rapper'),
+        ('/fr/mettre-les-paroles-sur-une-video', 'Ajouter les paroles à une vidéo'), ('/fr/tarifs', 'Voir les tarifs')])}
+
 def _page(p, lang, U):
     T = p[lang]
+    x = X.get((p['en_slug'], lang))
+    if x: p = dict(p, modified=x['modified'])
     path = ('/fr/' + p['fr_slug']) if lang == 'fr' else ('/' + p['en_slug'])
     en_url, fr_url = '{{URL}}/' + p['en_slug'], '{{URL}}/fr/' + p['fr_slug']
     url = '{{URL}}' + path
     slug = p['fr_slug'] if lang == 'fr' else p['en_slug']
-    faq = T['faq'] + COMMON_FAQ[lang]
+    faq = T['faq'] + (x['faq'] if x else []) + COMMON_FAQ[lang]
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'WebPage', 'name': T['title'], 'description': T['desc'], 'inLanguage': U['lang'], 'url': url, 'dateModified': p.get('modified', TODAY),
          'about': {'@type': 'SoftwareApplication', 'name': 'Stalak', 'applicationCategory': 'MultimediaApplication', 'operatingSystem': 'Web',
@@ -999,9 +1025,10 @@ def _page(p, lang, U):
                     f'alt="{H.escape(SHOTS[name][0 if lang == "en" else 1])}"><figcaption>{cap}</figcaption></figure></li>' for name, cap in st_steps)
     plans_h2, plans, (plans_url, plans_txt) = PLANS[lang]
     more = other_tutos(p, lang) + T['more']
+    if x: more += [m for m in x['more'] if m[0] not in {u for u, _ in more}]
     return f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{H.escape(T["title"])}</title>
+<title>{H.escape(x["title"] if x else T["title"])}</title>
 <meta name="description" content="{H.escape(T["desc"])}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stalak"><meta property="og:locale" content="{U["locale"]}"><meta property="og:locale:alternate" content="{UI["fr" if lang == "en" else "en"]["locale"]}">
 <meta property="og:title" content="{H.escape(T["title"])}"><meta property="og:description" content="{H.escape(T["desc"])}">
@@ -1013,18 +1040,19 @@ def _page(p, lang, U):
 <link rel="icon" href="/icons/icon-192.png"><link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 {CSS}
+{HE.CSS}
 </style>
 <link rel="stylesheet" href="/site.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head><body>
 <a class="back" href="{U["home"]}">{U["back"]}</a>
 <main>
-<h1>{H.escape(T["h1"])}</h1>
-<p class="updated">{upd(p.get("modified", TODAY), lang)}</p>
-<p class="lead">{T["lead"]}</p>
-<p><a class="cta" href="{U["home"]}?ref={R.ref(p["en_slug"], lang)}">{U["cta"]}</a></p>
-{U["demo"]}
-{secs}<section class="stalak" aria-labelledby="st-h"><h2 id="st-h">{H.escape(st_h2)}</h2>
+{(HE.top(x["kicker"], x["h1"], x["hook"], U["home"] + "?ref=" + R.ref(p["en_slug"], lang), x["cta"], x["line"]) + U["demo"] + chr(10)
+  + '<p class="updated">' + upd(p.get("modified", TODAY), lang) + '</p>' + chr(10) + '<p class="lead">' + T["lead"] + '</p>' + chr(10)
+  + HE.paras(*x["btest"]) + HE.steps(*x["alone"])) if x else
+ ('<h1>' + H.escape(T["h1"]) + '</h1>' + chr(10) + '<p class="updated">' + upd(p.get("modified", TODAY), lang) + '</p>' + chr(10)
+  + '<p class="lead">' + T["lead"] + '</p>' + chr(10) + '<p><a class="cta" href="' + U["home"] + '?ref=' + R.ref(p["en_slug"], lang) + '">' + U["cta"] + '</a></p>' + chr(10) + U["demo"])}
+{secs}{HE.paras(*x["edit"]) if x else ""}<section class="stalak" aria-labelledby="st-h"><h2 id="st-h">{H.escape(st_h2)}</h2>
 <p>{st_intro}</p>
 <ol class="steps">{steps}</ol>
 <p><a class="cta" href="{U["home"]}?ref={R.ref(p["en_slug"], lang)}">{U["cta"]}</a></p>
