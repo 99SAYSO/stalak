@@ -1,0 +1,35 @@
+<script type=module>
+import {FilesetResolver,FaceLandmarker,FaceDetector,ImageSegmenter} from '/node_modules/@mediapipe/tasks-vision/vision_bundle.mjs';
+window.run=async(counts,dark)=>{
+ const fs=await FilesetResolver.forVisionTasks('/node_modules/@mediapipe/tasks-vision/wasm');
+ const o=(m)=>({baseOptions:{modelAssetPath:m,delegate:'CPU'},runningMode:'IMAGE'});
+ const fl=await FaceLandmarker.createFromOptions(fs,{...o('/face.task'),outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true,minFaceDetectionConfidence:.2,minFacePresenceConfidence:.2});
+ const fd=await FaceDetector.createFromOptions(fs,{...o('/blaze.tflite'),minDetectionConfidence:.25});
+ const sg=await ImageSegmenter.createFromOptions(fs,{...o('/seg.tflite'),outputCategoryMask:true,outputConfidenceMasks:false});
+ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
+ const out={},tm={fd:0,fl:0,sg:0,n:0};
+ for(const [k,n] of Object.entries(counts)){out[k]=[];let last=null;
+  for(let i=1;i<=n;i++){const im=new Image();im.src=`/g/${k}/${String(i).padStart(3,'0')}.jpg`;await im.decode();const W=im.width,H=im.height;
+   const [c,x]=mk(W,H);if(dark)x.filter=`brightness(${dark})`;x.drawImage(im,0,0);
+   // detector on a square of the upper part, second look on the lower/upper square
+   let t=performance.now(),best=null;
+   for(const [ox,oy,sz] of [[0,0,W],[0,Math.round(H*.18),W]].concat(last?[[Math.max(0,Math.min(W-W*.6,last.cx-W*.3)),Math.max(0,last.cy-W*.3),W*.6]]:[])){const[d,dx]=mk(256,256);dx.drawImage(c,ox,oy,sz,sz,0,0,256,256);
+    for(const q of fd.detect(d).detections){const s=sz/256,b=q.boundingBox,cx=ox+(b.originX+b.width/2)*s,cy=oy+(b.originY+b.height/2)*s,w=b.width*s,sc=q.categories[0].score;
+     const near=last?Math.hypot(cx-last.cx,cy-last.cy)<W*.35:true;const v=sc-(near?0:.3);if(w>W*.1&&(!best||v>best.v))best={cx,cy,w,sc,v}}}
+   tm.fd+=performance.now()-t;const r={t:(i-1)/10,det:best?+best.sc.toFixed(2):0};if(best&&best.sc>.45)last=best;
+   if(best){const S=best.w*2.2,ox=best.cx-S/2,oy=best.cy-S/2;const[d,dx]=mk(256,256);dx.drawImage(c,ox,oy,S,S,0,0,256,256);
+    t=performance.now();const a=fl.detect(d);tm.fl+=performance.now()-t;const L=a.faceLandmarks[0];r.cx=best.cx/W;r.cy=best.cy/H;r.w=best.w/W;
+    if(L){const p=j=>[L[j].x*256,L[j].y*256],bs={};for(const s of a.faceBlendshapes[0].categories)bs[s.categoryName]=s.score;r.jaw=+bs.jawOpen.toFixed(2);r.blink=+((bs.eyeBlinkLeft+bs.eyeBlinkRight)/2).toFixed(2);
+     const m=a.facialTransformationMatrixes[0].data;r.yaw=+(Math.asin(-m[2])*57.3).toFixed(1);r.pitch=+(Math.atan2(m[6],m[10])*57.3).toFixed(1);r.roll=+(Math.atan2(m[1],m[0])*57.3).toFixed(1);
+     // canonical 32x32 of the lower face, from the eyes' outer corners (33,263) and the chin (152)
+     const e1=p(33),e2=p(263),ch=p(152),mid=[(e1[0]+e2[0])/2,(e1[1]+e2[1])/2],ux=[(e2[0]-e1[0]),(e2[1]-e1[1])],uy=[ch[0]-mid[0],ch[1]-mid[1]];
+     const [q,qx]=mk(32,32);// canvas x in[-.6,.6]*ux , y in [.25,1.05]*uy
+     const A=[ux[0]*1.2/32,ux[1]*1.2/32,uy[0]*.8/32,uy[1]*.8/32,mid[0]-.6*ux[0]+.25*uy[0],mid[1]-.6*ux[1]+.25*uy[1]];const D=A[0]*A[3]-A[1]*A[2];
+     qx.setTransform(A[3]/D,-A[1]/D,-A[2]/D,A[0]/D,(A[2]*A[5]-A[3]*A[4])/D,(A[1]*A[4]-A[0]*A[5])/D);qx.drawImage(d,0,0);const pd=qx.getImageData(0,0,32,32).data;r.lo=[];for(let j=0;j<1024;j++)r.lo.push(Math.round(.3*pd[4*j]+.59*pd[4*j+1]+.11*pd[4*j+2]));
+     const fxs=L.map(z=>z.x*256),fys=L.map(z=>z.y*256),x0=Math.min(...fxs),x1=Math.max(...fxs),y0=Math.min(...fys),y1=Math.max(...fys);
+     const[s,sx]=mk(48,48);sx.drawImage(d,x0,y0,x1-x0,y1-y0,0,0,48,48);const z=sx.getImageData(0,0,48,48).data,Y=[];for(let j=0;j<2304;j++)Y[j]=.3*z[4*j]+.59*z[4*j+1]+.11*z[4*j+2];let v2=0,g2=0,mu=Y.reduce((a,b)=>a+b)/2304;for(let j of Y)g2+=(j-mu)**2;for(let y=1;y<47;y++)for(let w=1;w<47;w++){const j=y*48+w;v2+=(4*Y[j]-Y[j-1]-Y[j+1]-Y[j-48]-Y[j+48])**2}r.sharp=+(v2/(g2+1e3)).toFixed(3);r.lum=Math.round(mu);
+     t=performance.now();const G=sg.segment(d),ma=G.categoryMask.getAsUint8Array(),gw=G.categoryMask.width;const lip=[61,291,0,17,37,267,84,314,13,14].map(j=>L[j]),mx0=Math.min(...lip.map(z=>z.x)),mx1=Math.max(...lip.map(z=>z.x)),my0=Math.min(...lip.map(z=>z.y)),my1=Math.max(...lip.map(z=>z.y));let cl=[0,0,0,0,0,0],cn=0;for(let y=Math.floor(my0*gw);y<=my1*gw;y++)for(let w=Math.floor(mx0*gw);w<=mx1*gw;w++){cl[ma[y*gw+w]]++;cn++}r.seg=cl.map(z=>+(z/cn).toFixed(2));G.close();tm.sg+=performance.now()-t;
+    }}
+   tm.n++;out[k].push(r)}}
+ return {out,tm};}
+window.ready=1</script>
