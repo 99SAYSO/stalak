@@ -50,6 +50,7 @@
 
 /emoji/*
   Cache-Control: public, max-age=86400
+  X-Robots-Tag: noindex
 
 # App & montage (4/12): the 3 drawings of the mascot taken out of the app's pages; their address carries their version (?v=)
 /img/*
