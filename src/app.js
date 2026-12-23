@@ -3675,6 +3675,7 @@ function segFit(){
   S.takes.forEach(t => { if (!t.broll && t.status !== 'pending') ambPick(t); });
   const list = fitTakes(), put = () => list.forEach(t => { if (t.free) t.offset = S.segStart; }); put();
   if (!list.length) return false;
+  if ((S.nxUsed || []).length) return false;   // « Un autre passage » (branch 2761i3): that part was chosen for the next snippet, it never moves
   const a0 = S.segStart, b0 = S.segEnd, L = b0 - a0, fixed = list.filter(t => !t.free), sg = S.song;
   const many = (a, b) => fixed.filter(t => showsIn(t, a, b) >= 0.3 * (b - a)).length;
   const hole = blackIn(list, a0, b0) > BLACK_MIN;
