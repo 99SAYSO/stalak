@@ -110,7 +110,7 @@ def move(b, PW, base, d, lang, dev):
     check(tag + ' · … la bulle le dit', t['mv'] in bubble(pg), bubble(pg)); shot(pg, 'deplace-prises-%s-%s' % (lang, dev.replace(' ', '')))
     pg.locator('#next2').click(force=True); pg.wait_for_function('() => __ev("S.step === 4 && S.playing")', timeout=8000)
     check(tag + ' · l’aperçu se lance tout seul', True); pg.wait_for_timeout(3600)
-    ti = norm(pg.locator('.m3-rdy').text_content()); check(tag + ' · le titre dit « prêt » et le passage choisi', t['rdy'] in ti and t['mv'] in ti, ti)
+    ti = norm(pg.locator('.m3-rdy').text_content()); check(tag + ' · le titre dit « prêt », sans redire le passage déjà annoncé', t['rdy'] in ti and t['mv'] not in ti, ti)
     n = names(sent); check(tag + ' · mesures : aperçu lu (tout seul), passage déplacé, pas d’image noire', 'preview_play:auto' in n and 'seg_moved' in n and 'preview_auto' in n and not any(x.startswith('preview_black') or x.startswith('take_doubt') for x in n), n)
     check(tag + ' · pas de bouton « %s » quand le son sort' % t['hear'], not ev(pg, '!!S.mute') and pg.locator('.m3-play.hear').count() == 0)
     r = pg.evaluate("""() => { const q = s => document.querySelector(s).getBoundingClientRect(), v = q('#view'), e = q('#expFab .expbar-go'), tl = q('#p4 .tlwrap'), to = q('.m3-tools'), h = q('.m3-rdy'), bar = q('.m3-bar');

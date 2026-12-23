@@ -443,7 +443,9 @@ var CSS_SC = ''
 /* the guide's bubble before the first take: shorter places, so the whole screen stays in sight */
 + 'html.m3 #p2 > .card:has(.m3-tip) .m3-ph,html.m3 #p2 > .card:has(.m3-tip) .m3-add{aspect-ratio:1/1.2}'
 /* a small phone: the takes never go under the two buttons */
-+ 'html.m3 .m3-grid li.take,html.m3 .m3-ph,html.m3 .m3-add{max-height:max(112px,calc(100svh - 436px))}'
++ 'html.m3 .m3-grid li.take,html.m3 .m3-ph,html.m3 .m3-add{max-height:max(112px,calc(100svh - 436px - var(--bnx,0px)))}'
+  // (23/12) the bubble with a second line or its button is taller: the cards give the room back, never under the two buttons
++ 'html.m3 #p2:has(.m3-bn small){--bnx:58px}html.m3 #p2:has(.m3-bn[data-st="warn"]){--bnx:74px}'
 /* (lot 3, screen 9) the export: one line under the bar (« About 12 s left · Keep Stalak open »), the 4 short steps */
 + 'html.m3 #expScreen .expstay{display:none}html.m3 #expScreen .expeta{margin:10px 0 0;font:700 15px/1.3 var(--body)}html.m3 #expScreen .xsteps li{font-size:15.5px}'
 /* (lot 4, screens 2 and 3) the song step of the guided journey: « Pick your best 15 seconds », 15 / 30 / 60 s (no « Chorus » button:
@@ -845,7 +847,7 @@ function goalUi(){
   if (bn.dataset.st !== st) bn.dataset.st = st; var sp = $('span', bn), w2 = st === 'zero' ? t('bn0s') : (st === 'ok' || st === 'one') && E.moved && E.moved() ? t('mvS') : ''; if (sp.dataset.w !== w + w2){ sp.dataset.w = w + w2; sp.textContent = w; if (w2){ var sm = D.createElement('small'); sm.textContent = w2; sp.appendChild(sm); } }
   if (w2 && w2 === t('mvS') && E.step() === 2 && !$('.sc')) mvSaid = true;   // said here: not repeated over the preview
   if (!swB){ swB = el('button', 'm3-sw'); swB.type = 'button'; swB.onclick = function(){ E.swap(+swB.dataset.i); }; bn.appendChild(swB); }
-  swB.hidden = st !== 'warn'; swB.dataset.i = String(od); if (swB.textContent !== t('odGo')) swB.textContent = t('odGo');
+  swB.hidden = st !== 'warn'; swB.dataset.i = String(od); var sw = st === 'warn' ? t('odGo') : ''; if (swB.textContent !== sw) swB.textContent = sw;
   if (H){ var ok = st === 'warn' ? tk[od].odd + od + n : ''; if (ok !== H.oddK || !ok){ H.oddK = ok; H.oddAt = 0; } if (ok && !H.oddAt && E.step() === 2 && !$('.sc')) H.oddAt = Date.now(); }
   var key = st + n + (st === 'warn' ? tk[od].odd + od : '');
   if (key !== gPrev){ var was = gPrev; gPrev = key;

@@ -277,6 +277,7 @@ function syTick(){
   if (tk.length < 2 || H.busy()){ syEnd(false); return; }
   syRows();
   if (tk.some(function(x){ return x.pend; })) return;
+  if (doubt()){ syEnd(false); return; }   // (23/12, audit n° 1) a video that does not fit: back to the takes, the mascot says it there
   if (!sy.synced){ sy.synced = Date.now(); H.ev('sync_done'); }
   // every take is ready: the edit, under this screen; it stays a moment with every row ticked (never a flash), then goes
   if (H.step() !== 4 && !H.edit()){ syEnd(false); return; }
@@ -284,9 +285,19 @@ function syTick(){
   if (H.cuts() > 0 && now - sy.at > 1400 && now - sy.synced > 700) syEnd(true);
   else if (now - sy.synced > 20000) syEnd(true);
 }
+// (23/12, audit n° 1) true when the edit must wait: a take is doubtful (not the song, no sound, no picture) and the mascot has not
+// said it yet (H.oddAt: since when its bubble shows it, src/mobile3.js), or no take has a picture at all. Asked once: touching
+// « Make my snippet » again with the bubble in sight keeps the take.
+function doubt(){
+  if (!H.noPic || !H.odd || !(H.noPic() || H.odd() && !(H.oddAt && Date.now() - H.oddAt > 900))) return false;
+  try { D.dispatchEvent(new CustomEvent('stalak:odd')); } catch(e){}
+  return true;
+}
 H.sync = function(){
   if (sy || H.busy()) return; var tk = H.takes(); if (tk.length < 2) return;
-  if (!tk.some(function(x){ return x.pend; })){ H.edit(); return; }
+  if (H.prime) H.prime();   // the sound allowed by this touch: the preview plays by itself with it
+  // (23/12, audit n° 2) the takes already synced: the edit opens at once and plays by itself too
+  if (!tk.some(function(x){ return x.pend; })){ if (doubt()) return; if (H.edit()){ H.ev('preview_auto'); H.play(); } return; }
   var s = screen('sc-sy', 'scSyT'), box = $('.sc-in', s);
   box.innerHTML = top(2)
     + '<h2 class="sc-h" id="scSyT">' + esc(t('syT')) + '</h2>'
