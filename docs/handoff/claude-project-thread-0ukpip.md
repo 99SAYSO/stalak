@@ -1,6 +1,6 @@
 # Fin d'export sur téléphone : bouton gratuit réparé et offre à 1 € refaite (23/12/2026)
 
-Statut : EN ATTENTE du « ok » du propriétaire sur la maquette (ne pas fusionner avant)
+Statut : PRÊT. Validé par le propriétaire le 23/12 à 15 h 18 (« Oui, c'est bien comme ça »). Fusionner CE commit : la suite de la branche (export retrouvé après un rechargement) n'est pas encore validée.
 Maquette : https://claude-project-thread-0ukpip.stalak-site.pages.dev/fr/ (EN : sans `/fr/`)
 Migration : aucune.
 
