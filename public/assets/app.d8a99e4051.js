@@ -4940,6 +4940,8 @@ function liveTidy(){
   const now = performance.now(), open = [];
   for (const tk of S.takes){
     if (tk.liveNext && !S.exporting && !liveSoon(tk)) liveSwap(tk);
+    // (23/12) a light copy finished as an export starts waits for its end without its decoder
+    if (tk.liveNext && S.exporting && tk.liveNext.src.started) tk.liveNext.src.suspend();
     const L = tk.live; if (!L || !L.src.started || L.busy) continue;
     if (S.exporting || now - L.used > (S.playing ? 4000 : 15000)) L.src.suspend(); else open.push(L);
   }
@@ -6362,6 +6364,7 @@ class RenderTakes {
   async source(tk, s){
     if (s.fs || s.dead) return s.fs;
     const d = await videoSpec(tk); if (!d){ s.dead = true; return null; }
+    if (this.over) throw new Error('fini');   // (closed while the file was being read: nothing is opened any more)
     s.fs = new FrameSource(d); s.fs.seqOnly = s.seq; s.fs.lean = true; if (this.opt.depth) s.fs.depth = this.opt.depth;
     return s.fs;
   }
@@ -6413,7 +6416,7 @@ class RenderTakes {
     const fs = s.fs, us = lt * 1e6;
     if (!fs.seqOnly && fs.keys[fs.keyAt(us)] >= fs.next) fs.suspend(); else fs.skipTo(us);
   }
-  close(){ for (const s of this.map.values()){ if (s.fs) s.fs.close(); s.fs = null; s.warm = null; } }
+  close(){ this.over = true; for (const s of this.map.values()){ if (s.fs) s.fs.close(); s.fs = null; s.warm = null; } }
 }
 /* on a phone the browser's own player of a take read by the page is let go of during the export (it holds a decoder and its
    pictures for nothing), and loaded again at the end */
@@ -6424,7 +6427,7 @@ async function elUnpark(){ const l = [...elParked]; elParked.clear(); await Prom
    its decoders, the « montage qui voit » of its worker. The export then has the memory and the graphics chip to itself */
 async function exportQuiet(){
   const t0 = performance.now();
-  while ((!voitRest() || proxyMaking || S.takes.some(t => t.live && t.live.src.started)) && performance.now() - t0 < 2500 && !S.cancel){ liveTidy(); await sleep(40); }
+  while ((!voitRest() || proxyMaking || S.takes.some(t => (t.live && t.live.src.started) || (t.liveNext && t.liveNext.src.started))) && performance.now() - t0 < 2500 && !S.cancel){ liveTidy(); await sleep(40); }
   await sleep(40); return performance.now() - t0;
 }
 

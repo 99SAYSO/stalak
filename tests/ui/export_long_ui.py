@@ -113,8 +113,13 @@ def part1(b, base, PW):
     ctx, pg, events, errs = setup(b, PW, 'iPhone 13', base); n = total(pg)
     start(pg); f0 = finish(pg, 'plain'); p0 = probe(f0)
     check('iPhone, sans coupure : %d images, 1080×1920, son entier' % n, p0.get('n') == n and p0['w'] == 1080 and p0['h'] == 1920 and abs(p0['ad'] - n / 30) < 0.1 and p0['even'] and not p0['err'], p0)
+    # two light copies of the preview (they are made two at a time) ready just as the export starts: their decoders must not stay open
+    ev(pg, '''(async () => { window.__late = []; for (const tk of S.takes.filter(t => t.live && t.kind === "video").slice(0, 2)){ const d = await videoSpec(tk);
+      const L = newLive(Object.assign({}, d, { samples: d.samples.map(x => Object.assign({}, x, d.file ? { data: null } : {})) }), "copy"); await L.src.frameAt(1); window.__late.push([tk, L]); } })()''')
     del events[:]
-    start(pg); upto(pg, 0.45); pg.evaluate(HIDE, True); pg.wait_for_timeout(1500)
+    start(pg); k = ev(pg, 'window.__late.map(([tk, L]) => { liveSet(tk, L); return tk.liveNext === L; })')
+    check('(test) deux copies de l’aperçu arrivent au départ de l’export', k == [True, True], k)
+    upto(pg, 0.45); pg.evaluate(HIDE, True); pg.wait_for_timeout(1500)
     check('iPhone, page quittée : décodeurs et encodeur lâchés, l’export attend', pg.evaluate('[window.__encs.size, window.__decs.size]') == [0, 0] and ev(pg, 'S.exporting'), pg.evaluate('[window.__encs.size, window.__decs.size]'))
     check('iPhone, page quittée : noté comme parti (si le téléphone ferme la page)', pg.evaluate("() => JSON.parse(localStorage.getItem('stalak:expRun')).left") is True)
     at = ev(pg, 'S.expP'); pg.wait_for_timeout(700); check('iPhone, page quittée : plus rien ne tourne', ev(pg, 'S.expP') == at)
