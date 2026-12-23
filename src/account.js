@@ -287,7 +287,7 @@
     try {
       // 23/11: the same step in GA4, only after « Accepter » (consent.js); the anonymous counter below stays
       try { if (window.StalakConsent) window.StalakConsent.counter(String(name), extra); } catch (e) {}
-      var b = { name: String(name) }; if (IOS) b.ios = true; if (visitSrc) b.src = visitSrc; if (AV) b.av = AV;
+      var b = { name: String(name) }; if (IOS) b.ios = true; if (visitSrc) b.src = visitSrc; if (AV) b.av = AV; if (navigator.webdriver) b.wd = 1;   // 23/12: a page driven by a program is not counted
       if (extra && typeof extra === 'object') { if (extra.cat) b.cat = String(extra.cat); if (extra.why) b.why = String(extra.why); if (extra.vid) b.vid = String(extra.vid); if (extra.stage) b.stage = String(extra.stage);
         if (typeof extra.wm === 'boolean') b.wm = extra.wm;
         if (extra.ab === 'a' || extra.ab === 'b') b.ab = extra.ab;   // 2/12 (App): the version of the phone's home screen (A/B test), nothing else

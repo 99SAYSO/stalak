@@ -543,11 +543,12 @@ __DEMO_BANNER__<header class="top"><div class="in">
     </div>
     <div class="card hq" id="stCard" data-mt>
       <div class="hbest"><span>🪜 Du son au wow</span><span class="sp"></span><button class="q" type="button" aria-expanded="false" aria-label="Explication">?</button></div>
-      <p class="he">Les étapes de l’éditeur, chacune comptée une fois par visite (sans rien sur la personne) : arrivée, son choisi, passage, 1re et 3e prise, montage vu (le « wow » : la 1re prévisualisation de son son monté), paroles (facultatif), export lancé, vidéo exportée. Le % compare à l’étape d’avant ; « Export lancé » est comparé à « Montage vu » (les paroles sont facultatives). En rouge : l’étape où l’on perd le plus de monde. Dessous : le temps entre l’arrivée et le wow (objectif : moins de 60 s).</p>
+      <p class="he">Les étapes de l’éditeur, chacune comptée une fois par visite (sans rien sur la personne) : arrivée, son choisi, passage, 1re et 3e prise, montage vu (le « wow » : la 1re prévisualisation de son son monté), paroles (facultatif), export lancé, vidéo exportée. Le % compare à l’étape d’avant ; « Export lancé » est comparé à « Montage vu » (les paroles sont facultatives). En rouge : l’étape où l’on perd le plus de monde. Dessous : le temps entre l’arrivée et le wow (objectif : moins de 60 s), puis, depuis le 23/12, ce qui se passe vraiment dans l’aperçu : « Montage vu » compte l’écran ouvert, « Aperçu vraiment lu » compte 2 secondes lues avec le son. Les robots sont retirés des visites et des étapes depuis le 23/12.</p>
       <div class="row hctl"><div class="seg" role="group" aria-label="Période" id="stPer"><button type="button" data-d="7" aria-pressed="true">7 j</button><button type="button" data-d="30" aria-pressed="false">30 j</button></div>
         <div class="seg" role="group" aria-label="Appareil" id="stDev"><button type="button" data-v="all" aria-pressed="true">Tous</button><button type="button" data-v="ios" aria-pressed="false">iPhone</button><button type="button" data-v="android" aria-pressed="false">Android</button><button type="button" data-v="desktop" aria-pressed="false">Ordinateur</button></div></div>
       <div class="funnel" id="stFunnel"></div>
       <p class="ptbud" id="stWow" role="status"></p>
+      <ul class="blist" id="stPv"></ul>
     </div>
     <div class="card" data-mt><div class="head"><h2>Du visiteur à l’abonné</h2><p>Une étape faible = l’endroit où les gens s’arrêtent. C’est là qu’il faut agir.</p></div><div class="funnel" id="funnel"></div></div>
     <div class="grid2">
@@ -1227,6 +1228,14 @@ __DEMO_BANNER__<header class="top"><div class="in">
       var w = d.wow;
       set('#stWow', w.count ? 'Temps jusqu’au wow (arrivée → montage vu), médiane : ' + secsFr(w.median) + ' (la moitié entre ' + secsFr(w.p25) + ' et ' + secsFr(w.p75) + ') · ' + pct(w.under60, w.count) + ' % en moins d’une minute · sur ' + nf.format(w.count) + ' montage' + (w.count > 1 ? 's' : '') + ' vus. Objectif : moins de 60 s.'
         : 'Temps jusqu’au wow : pas encore de mesure.');
+      // 23/12: the preview really watched, black pictures, videos that do not fit, robots left out
+      var pv = d.preview || {}, cx = d.cats || {}, all = d.device === 'all', ul = $('#stPv'); ul.textContent = '';
+      function why(p, m) { if (!all) return ''; var o = Object.keys(m).filter(function (k) { return cx[p + '_' + k]; }).map(function (k) { return m[k] + ' ' + nf.format(cx[p + '_' + k]); }); return o.length ? ' (' + o.join(', ') + ')' : ''; }
+      [['▶️ Aperçu vraiment lu, avec le son' + why('preview_play', { auto: 'tout seul', tap: 'touché' }), pv.preview_play], ['🏁 Aperçu vu jusqu’au bout', pv.preview_full], ['🔇 Son bloqué par le téléphone', pv.preview_blocked],
+        ['⬛ Image noire pendant l’aperçu' + why('preview_black', { hole: 'aucune prise à ce moment', pic: 'vidéo illisible', dark: 'vidéo sombre' }), pv.preview_black],
+        ['🤔 Vidéo importée douteuse' + why('take_doubt', { sound: 'pas le bon son', none: 'sans son', pic: 'illisible', far: 'autre moment' }), pv.take_doubt], ['🔁 … « Choisir une autre vidéo » touché', pv.take_doubt_swap], ['👌 … gardée quand même', pv.take_doubt_keep],
+        ['🎯 Passage déplacé là où sont les vidéos', pv.seg_moved], ['⚠️ Export prévenu : une partie noire', pv.export_black_ask], ['… exporté quand même', pv.export_black_go]].concat(all ? [['🤖 Robots retirés des visites', d.bots]] : [])
+        .forEach(function (x) { var li = el('li'); li.style.gridTemplateColumns = 'minmax(0,1fr) auto'; li.append(el('span', null, x[0]), el('b', null, nf.format(x[1] || 0))); ul.append(li); });
     }).catch(function (e) { set('#stWow', 'Impossible de charger : ' + e.message); });
   }
   $('#stPer').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.stDays = b.dataset.d; stLoad(); });

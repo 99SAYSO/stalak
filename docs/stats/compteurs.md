@@ -17,6 +17,28 @@ Calculée par la page (`src/app.js` `VISIT_SRC`) à partir de `?ref=`, puis `utm
 seulement le temps de l'onglet (`sessionStorage` « stalak:vsrc »). Un `?ref=` qui contient le nom d'une plateforme
 (`seo-triller`, `ytshort`…) compte pour cette plateforme.
 
+## Robots (23/12)
+| Nom | Ce que c'est |
+|---|---|
+| `vs_bot` | une page ouverte par un robot : elle n'est **ni une visite, ni une étape** (rien dans `visits`, `vs:`, `ev_`, `st:`) |
+| `vs_bot:ua` / `:wd` / `:net` | pourquoi : le navigateur dit qu'il est un robot ; la page est pilotée par un programme (`navigator.webdriver`) ; la visite vient d'un grand hébergeur (Amazon, Google Cloud, Azure, DigitalOcean, Hetzner, Alibaba, Tencent) |
+
+Règle dans `functions/_lib/metrics.js` (`botOf`). Jamais écartés : le relais privé d'iCloud, le VPN de Google, un compte connecté
+derrière un hébergeur, un navigateur sans nom. **À partir du 23/12 les visites baissent donc un peu : ce sont les robots qui partent.**
+
+## L'aperçu du montage (23/12)
+Une fois par visite, par appareil : `st:<nom>:<ios|android|desktop>` ; le détail dans `ev_<nom>_<détail>`. Affiché sous « Du son au wow ».
+| Nom | Ce que c'est |
+|---|---|
+| `preview_play` (`auto`, `tap`) | 2 secondes du montage **vraiment lues avec le son** (tout seul, ou touché). `step_preview`, lui, compte l'écran ouvert |
+| `preview_full` | montage lu jusqu'au bout |
+| `preview_blocked` | le téléphone a bloqué le son : bouton « Écouter » affiché |
+| `preview_black` (`hole`, `pic`, `dark`) | image noire pendant 1 s : aucune prise à ce moment, vidéo illisible, vidéo très sombre |
+| `take_doubt` (`sound`, `none`, `pic`, `far`) | vidéo importée douteuse : pas le bon son, sans son, illisible, autre moment du son |
+| `take_doubt_swap`, `take_doubt_keep` | « Choisir une autre vidéo » touché, ou vidéo gardée quand même |
+| `seg_moved` | passage déplacé tout seul là où sont les vidéos |
+| `export_black_ask`, `export_black_go` | export prévenu d'une partie noire, exporté quand même |
+
 ## Entonnoir
 | Nom | Ce que c'est |
 |---|---|
