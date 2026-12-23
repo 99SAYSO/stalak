@@ -5229,11 +5229,13 @@ async function voitEngine(){
     w.onmessage = e => { const p = wait.get(e.data.id); if (!p) return; wait.delete(e.data.id); e.data.ok ? p.ok(e.data.r) : p.no(new Error(e.data.err)); };
     w.onerror = e => { for (const p of wait.values()) p.no(new Error(e.message || 'worker')); wait.clear(); };
     try { await call({ base }); } catch(e){ w.terminate(); throw e; }
-    return VOIT.eng = { how: 'à part', look: async (cv, first) => { const img = await createImageBitmap(cv); return call({ img, first }, [img]); } };
+    return VOIT.eng = { how: 'à part', look: async (cv, first) => { const img = await createImageBitmap(cv); return call({ img, first }, [img]); }, idle: () => !wait.size, end: () => w.terminate() };
   } catch(e){ diag('montage qui voit : pas à part (' + (e && e.message || e) + '), essai dans la page'); }
   const m = await import(VDIR + '/look.mjs'); await m.init(base);
   return VOIT.eng = { how: 'dans la page', look: async (cv, first) => m.look(cv, first) };
 }
+/* before an export on a phone: the worker and its model (about 100 MB) are let go of, and loaded again if they are needed later */
+function voitRest(){ const e = VOIT.eng; if (!e || !e.end || VOIT.st === 'load') return true; if (!e.idle()) return false; e.end(); VOIT.eng = null; return true; }
 async function voitRun(){
   if (VOIT.busy) return; VOIT.busy = true; const T0 = performance.now(); let seen = 0;
   try {
@@ -5269,6 +5271,7 @@ async function voitTake(tk, idx, tick){
     for (const i of idx){
       while (!qualIdle() || qualBusy){ if (fs){ fs.close(); fs = null; } if (!voitWanted()) return n; await sleep(300); }
       if (!voitWanted() || !S.takes.includes(tk) || !tk.live) return n;
+      if (!VOIT.eng) await voitEngine();   // (let go of by an export, see voitRest)
       if (!fs) fs = new FrameSource(spec);
       const f = await fs.frameAt(i * VSTEP);
       if (!f){ tk.voit.raw[i] = null; continue; }
@@ -6413,10 +6416,10 @@ const elParked = new Set();
 function elPark(tk){ if (tk.orig || !tk.el || tk.el.dataset.released || elParked.has(tk)) return; elParked.add(tk); releaseEl(tk); }
 async function elUnpark(){ const l = [...elParked]; elParked.clear(); await Promise.all(l.filter(tk => S.takes.includes(tk)).map(reloadEl)); }
 /* before the first picture: the light copies being made in the background stop at their next picture, and the preview lets go of
-   its decoders. The export then has the memory and the graphics chip to itself */
+   its decoders, the « montage qui voit » of its worker. The export then has the memory and the graphics chip to itself */
 async function exportQuiet(){
   const t0 = performance.now();
-  while ((proxyMaking || S.takes.some(t => t.live && t.live.src.started)) && performance.now() - t0 < 2500 && !S.cancel){ liveTidy(); await sleep(40); }
+  while ((!voitRest() || proxyMaking || S.takes.some(t => t.live && t.live.src.started)) && performance.now() - t0 < 2500 && !S.cancel){ liveTidy(); await sleep(40); }
   await sleep(40); return performance.now() - t0;
 }
 
