@@ -660,6 +660,24 @@
   </div>
 </div>
 
+<!-- (23/12, owner) after a save: a second snippet with the same song (src/app.js nxOpen), in place of the window with the 1 € offer -->
+<div class="propop nxpop" id="nxPop" role="dialog" aria-modal="true" aria-labelledby="nxT" aria-describedby="nxP" hidden>
+  <div class="card pp-card nx-card" tabindex="-1">
+    <img class="nx-masc" data-emo="hype" alt="" width="96" height="96">
+    <h2 id="nxT" data-i18n="nx.t">On en fait un deuxième ?</h2>
+    <p class="nx-p" id="nxP" data-i18n="nx.p">Ton son est déjà là. Choisis la suite.</p>
+    <button class="nx-opt nx-cut" id="nxCut" type="button">
+      <span class="nx-pic" aria-hidden="true"><canvas width="96" height="170"></canvas><canvas width="96" height="170"></canvas><canvas width="96" height="170"></canvas></span>
+      <span class="nx-tx"><b data-i18n="nx.cut">D’autres coupes</b><small data-i18n="nx.cutP">Mêmes prises, nouveau montage. Prêt tout de suite.</small></span>
+    </button>
+    <button class="nx-opt nx-part" id="nxPart" type="button">
+      <span class="nx-pic nx-wv" aria-hidden="true"><canvas id="nxWave" width="252" height="150"></canvas></span>
+      <span class="nx-tx"><b data-i18n="nx.part">Un autre passage</b><small id="nxPartP"></small></span>
+    </button>
+    <button class="btn pp-later nx-later" id="nxLater" type="button" data-i18n="pp.later">Plus tard</button>
+  </div>
+</div>
+
 <!-- « Your Privacy Choices » (United States: do not sell or share, kept on this device; GPC counts as a refusal) -->
 
 <div class="askbox" id="filtAsk" role="alertdialog" aria-modal="true" aria-labelledby="filtAskT" hidden>

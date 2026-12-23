@@ -1141,6 +1141,39 @@ body.fabon:has(> .help-cube) > .ft{padding-bottom:calc(env(safe-area-inset-botto
 @keyframes pp-rise{from{opacity:0;transform:translateY(12px) scale(.95)}to{opacity:1;transform:none}}
 @keyframes pp-masc{from{opacity:0;transform:translateY(14px) rotate(-8deg)}to{opacity:1;transform:rotate(-8deg)}}
 @media (prefers-reduced-motion:reduce){.propop.pp-in,.propop.pp-in .pp-card,.propop.pp-in .pp-masc{animation:none}}
+/* (23/12) after a save: a second snippet with the same song. Night-blue card (as the offer of the end screen), the mascot on its top
+   edge, two big choices, one colour each, each with its own picture (her takes, her song), « Plus tard » quiet at the end */
+.nxpop .nx-card{width:min(400px,100%);overflow:visible;margin-top:52px;padding:58px 16px 10px;gap:12px;text-align:center;color:#fff;background:linear-gradient(180deg,#0e3f8f,#0b2a63);max-height:none}
+.nx-masc{position:absolute;left:50%;top:-52px;width:104px;height:104px;margin-left:-52px;pointer-events:none}
+.nxpop h2{color:#fff;font-size:29px}
+.nxpop .nx-p{margin:-4px 0 2px;font:500 15.5px/1.35 var(--body);color:#d6ecff;text-wrap:balance}
+.nxpop .nx-card:focus{outline:none}
+.nx-opt{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;width:100%;min-height:104px;padding:10px 14px 10px 10px;border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);text-align:left;color:var(--ink);cursor:pointer;transition:transform 120ms var(--ease-out),box-shadow 120ms var(--ease-out)}
+.nx-opt[hidden]{display:none}
+.nx-opt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.nx-opt:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.nx-cut{background:#ffd23f}.nx-part{background:#c9f2dc}
+.nx-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nx-tx b{font:400 21px/1.1 var(--display)}
+.nx-tx small{font:500 14px/1.35 var(--body);color:#26334c;text-wrap:pretty}
+.nx-pic{position:relative;display:block;height:82px}
+.nx-pic canvas{position:absolute;top:0;left:50%;width:46px;height:82px;margin-left:-23px;border:2.5px solid var(--ink);border-radius:9px;background:#0a0d14;box-sizing:border-box}
+.nx-pic canvas:nth-child(1){transform:translateX(-26px) rotate(-9deg)}
+.nx-pic canvas:nth-child(3){transform:translateX(26px) rotate(9deg)}
+.nx-pic canvas:nth-child(2){z-index:1}
+.nx-wv{height:62px;box-sizing:border-box;padding:4px 7px;border:2.5px solid var(--ink);border-radius:12px;background:#0b2a63}
+.nx-pic.nx-wv canvas{position:static;display:block;width:100%;height:100%;margin:0;border:0;border-radius:0;background:none;transform:none}
+.nxpop .nx-later{min-height:46px;border:0;box-shadow:none;background:none;color:#d6ecff;text-decoration:underline;text-underline-offset:3px}
+@media (max-height:560px){.nxpop{align-items:flex-start;overflow:auto}}
+@media (min-width:820px) and (min-height:560px){.nxpop .nx-card{display:flex;width:460px;padding:62px 26px 14px}.nxpop h2{font-size:34px;padding:0}.nx-tx b{font-size:23px}.nx-tx small{font-size:15px}}
+@media (hover:hover){.nx-opt:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}}
+/* the mascot jumps in, the choices follow (ease-out, 60 ms apart); nothing moves with « reduce motion » */
+.nxpop.pp-in .nx-masc{animation:nx-masc 420ms 160ms cubic-bezier(.2,.9,.3,1.2) both}
+.nxpop.pp-in .nx-opt{animation:nx-opt 260ms 200ms var(--ease-out) backwards}
+.nxpop.pp-in .nx-part{animation-delay:260ms}
+@keyframes nx-masc{from{opacity:0;transform:translateY(46px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes nx-opt{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.nxpop.pp-in .nx-masc,.nxpop.pp-in .nx-opt{animation:none}.nx-opt{transition:none}}
 
 /* App & montage (06/11): « Tu veux ajouter les paroles à la vidéo ? » — Oui / Non side by side, same size */
 .lq-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
@@ -1485,4 +1518,3 @@ body.isdone > .bands{display:none}
 @media (prefers-reduced-motion:reduce){.crashbar{animation:none}}
 
 /* App (14/12): the Pro window with the 1 € offer: on a phone, Creator Plus is a discreet link at the bottom */
-.propop .pp-also.pp-lnk{color:#1f6fd6;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0}

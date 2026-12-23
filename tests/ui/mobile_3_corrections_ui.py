@@ -1,6 +1,7 @@
 """Test of the 3 phone corrections of 19/12/2026 (audit ChatGPT, docs/handoff/chef-mobile-3-corrections.md):
 1. a purchase made from an edit: the thank-you says « Your video. No watermark. », its button « Export without watermark » makes
-   the person's own video again without the logo (« Back to my edit » under it); bought while the question before the export was
+   the person's own video again without the logo (« Back to my edit » under it) — (23/12) bought from the end of an export, it is
+   made again by itself and the thank-you then offers to save it (tests/ui/deuxieme_snippet_ui.py); bought while the question before the export was
    open: the export goes on at once without the logo, and the thank-you then offers « Save my video »; bought with no edit open:
    the usual thank-you; counters paid_proj and paid_proj_clean;
 2. the edit: no more bubble « Looks fire. Export it! » over the tools (the Export button still beats); a guide's ✕ answers on
@@ -102,12 +103,12 @@ with sync_playwright() as PW:
     shot(pg, 'guide-croix-390x844')
     check('croix du guide : zone tactile d’au moins 44 × 44 px (touchée à ±21 px du centre)', xs and all(all(h) for h in xs), xs)
     ctx.close()
-    # ---- 1a. bought from the end of an export with the watermark: « Export without watermark » makes it again without the logo
+    # ---- 1a. bought back in the edit, after an export with the watermark: « Export without watermark » makes it again without the logo
     for size in ('844', '664'):
         ctx, pg, errs, events, st = phone(b, base, site, size)
         edit(pg, site); pg.evaluate('() => { __ev("S.skipAsk = true, exportOne()"); }')
         pg.wait_for_function('() => __ev("!S.exporting && !!lastBlob && S.done")', timeout=300000); pg.wait_for_timeout(1500)
-        wm0 = ev(pg, 'S.lastWm'); buy(pg, st)
+        wm0 = ev(pg, 'S.lastWm'); ev(pg, 'doneHide()'); pg.wait_for_timeout(500); buy(pg, st)
         pg.wait_for_selector('.m4-thx', timeout=15000); pg.wait_for_timeout(2600); shot(pg, 'merci-projet-390x%s' % size)
         t = [tx(pg, '.m4-thx h2'), tx(pg, '.m4-thx .m4-tg'), tx(pg, '.m4-thx .m4-tp')]
         r = pg.evaluate("() => { const b = document.querySelector('.m4-thx .m4-tg').getBoundingClientRect(); return [Math.round(b.bottom), innerHeight]; }")

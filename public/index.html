@@ -1403,6 +1403,39 @@ body.fabon:has(> .help-cube) > .ft{padding-bottom:calc(env(safe-area-inset-botto
 @keyframes pp-masc{from{opacity:0;transform:translateY(14px) rotate(-8deg)}to{opacity:1;transform:rotate(-8deg)}}
 @media (prefers-reduced-motion:reduce){.propop.pp-in,.propop.pp-in .pp-card,.propop.pp-in .pp-masc{animation:none}}
 
+.nxpop .nx-card{width:min(400px,100%);overflow:visible;margin-top:52px;padding:58px 16px 10px;gap:12px;text-align:center;color:#fff;background:linear-gradient(180deg,#0e3f8f,#0b2a63);max-height:none}
+.nx-masc{position:absolute;left:50%;top:-52px;width:104px;height:104px;margin-left:-52px;pointer-events:none}
+.nxpop h2,
+.nxpop x-h2 {color:#fff;font-size:29px}
+.nxpop .nx-p{margin:-4px 0 2px;font:500 15.5px/1.35 var(--body);color:#d6ecff;text-wrap:balance}
+.nxpop .nx-card:focus{outline:none}
+.nx-opt{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;width:100%;min-height:104px;padding:10px 14px 10px 10px;border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);text-align:left;color:var(--ink);cursor:pointer;transition:transform 120ms var(--ease-out),box-shadow 120ms var(--ease-out)}
+.nx-opt[hidden]{display:none}
+.nx-opt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.nx-opt:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.nx-cut{background:#ffd23f}.nx-part{background:#c9f2dc}
+.nx-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nx-tx b{font:400 21px/1.1 var(--display)}
+.nx-tx small{font:500 14px/1.35 var(--body);color:#26334c;text-wrap:pretty}
+.nx-pic{position:relative;display:block;height:82px}
+.nx-pic canvas{position:absolute;top:0;left:50%;width:46px;height:82px;margin-left:-23px;border:2.5px solid var(--ink);border-radius:9px;background:#0a0d14;box-sizing:border-box}
+.nx-pic canvas:nth-child(1){transform:translateX(-26px) rotate(-9deg)}
+.nx-pic canvas:nth-child(3){transform:translateX(26px) rotate(9deg)}
+.nx-pic canvas:nth-child(2){z-index:1}
+.nx-wv{height:62px;box-sizing:border-box;padding:4px 7px;border:2.5px solid var(--ink);border-radius:12px;background:#0b2a63}
+.nx-pic.nx-wv canvas{position:static;display:block;width:100%;height:100%;margin:0;border:0;border-radius:0;background:none;transform:none}
+.nxpop .nx-later{min-height:46px;border:0;box-shadow:none;background:none;color:#d6ecff;text-decoration:underline;text-underline-offset:3px}
+@media (max-height:560px){.nxpop{align-items:flex-start;overflow:auto}}
+@media (min-width:820px) and (min-height:560px) and (hover:hover),(min-width:820px) and (min-height:560px) and (pointer:fine),(min-width:820px) and (min-height:560px) and (pointer:none),(min-width:820px) and (min-height:560px) and (min-height:500.02px){.nxpop .nx-card{display:flex;width:460px;padding:62px 26px 14px}.nxpop h2,.nxpop x-h2 {font-size:34px;padding:0}.nx-tx b{font-size:23px}.nx-tx small{font-size:15px}}
+@media (hover:hover){.nx-opt:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}}
+
+.nxpop.pp-in .nx-masc{animation:nx-masc 420ms 160ms cubic-bezier(.2,.9,.3,1.2) both}
+.nxpop.pp-in .nx-opt{animation:nx-opt 260ms 200ms var(--ease-out) backwards}
+.nxpop.pp-in .nx-part{animation-delay:260ms}
+@keyframes nx-masc{from{opacity:0;transform:translateY(46px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes nx-opt{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.nxpop.pp-in .nx-masc,.nxpop.pp-in .nx-opt{animation:none}.nx-opt{transition:none}}
+
 
 .lq-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
 .lq-two .btn{min-width:0;justify-content:center;text-align:center}
@@ -1727,7 +1760,6 @@ body.isdone > .bands{display:none}
 @media (prefers-reduced-motion:reduce){.crashbar{animation:none}}
 
 
-.propop .pp-also.pp-lnk{color:#1f6fd6;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0}
 
 
 .pr-promo{align-self:center;display:inline-flex;align-items:center;gap:10px;margin:0 auto;max-width:100%;box-sizing:border-box;padding:6px 18px 6px 6px;background:var(--fur);color:var(--ink);border:2.5px solid var(--ink);border-radius:99px;box-shadow:0 4px 0 var(--ink);font:600 15px/1.3 var(--body);text-align:left}
@@ -2574,7 +2606,7 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
 </style>
 </head>
 <body>
-<script>window.STALAK_M2="/assets/mobile2.cbffddb027.js";window.STALAK_M3="/assets/mobile3.cca6bed0cd.js";window.STALAK_M4="/assets/mobile4.89ca675352.js";window.STALAK_M5="/assets/mobile5.128d3e9866.js";window.STALAK_SC="/assets/sprint.daa607924e.js";(function(){var d=document,W=window,G=W.STALAK_GSAP="/vendor/gsap-3.15.0.min.js";try{if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(navigator.webdriver&&!W.__stalakSplash)return;if(location.hash&&location.hash.length>1)return;if(sessionStorage.getItem('stalak:splash')||sessionStorage.getItem('stalak:openProject'))return;sessionStorage.setItem('stalak:splash','1');}catch(e){return;}var sp=d.createElement('div'),r=d.documentElement;sp.id='splash';sp.setAttribute('aria-hidden','true');sp.innerHTML='<div class="sp-curtain"><div class="sp-bg"></div></div>';r.classList.add('splash-on');d.body.insertBefore(sp,d.body.firstChild);W.__stalakSplashT=Date.now();function bye(){if(W.__stalakSplashGo||!sp.parentNode)return;sp.style.transition='opacity .3s ease-out';sp.style.opacity='0';setTimeout(function(){r.classList.remove('splash-on');if(sp.parentNode)sp.parentNode.removeChild(sp);W.__stalakSplashDone=true;},320);}[G,"/assets/splash.5480163793.js"].forEach(function(u){var s=d.createElement('script');s.src=u;s.async=false;s.onerror=bye;d.head.appendChild(s);});setTimeout(bye,3000);})();</script>
+<script>window.STALAK_M2="/assets/mobile2.cbffddb027.js";window.STALAK_M3="/assets/mobile3.cca6bed0cd.js";window.STALAK_M4="/assets/mobile4.615776b6eb.js";window.STALAK_M5="/assets/mobile5.128d3e9866.js";window.STALAK_SC="/assets/sprint.daa607924e.js";(function(){var d=document,W=window,G=W.STALAK_GSAP="/vendor/gsap-3.15.0.min.js";try{if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(navigator.webdriver&&!W.__stalakSplash)return;if(location.hash&&location.hash.length>1)return;if(sessionStorage.getItem('stalak:splash')||sessionStorage.getItem('stalak:openProject'))return;sessionStorage.setItem('stalak:splash','1');}catch(e){return;}var sp=d.createElement('div'),r=d.documentElement;sp.id='splash';sp.setAttribute('aria-hidden','true');sp.innerHTML='<div class="sp-curtain"><div class="sp-bg"></div></div>';r.classList.add('splash-on');d.body.insertBefore(sp,d.body.firstChild);W.__stalakSplashT=Date.now();function bye(){if(W.__stalakSplashGo||!sp.parentNode)return;sp.style.transition='opacity .3s ease-out';sp.style.opacity='0';setTimeout(function(){r.classList.remove('splash-on');if(sp.parentNode)sp.parentNode.removeChild(sp);W.__stalakSplashDone=true;},320);}[G,"/assets/splash.5480163793.js"].forEach(function(u){var s=d.createElement('script');s.src=u;s.async=false;s.onerror=bye;d.head.appendChild(s);});setTimeout(bye,3000);})();</script>
 <div class="frhint" id="frHint" lang="fr" hidden><a href="/fr/" id="frHintGo">Version française <span aria-hidden="true">→</span></a><button type="button" id="frHintX" aria-label="Fermer">×</button></div>
 <script>/* Marketing & croissance: « Version française → » on the English home, for a phone set to French */
 (function(){var b=document.getElementById('frHint');if(!b)return;
@@ -3285,6 +3317,24 @@ document.getElementById('frHintGo').onclick=function(){set('stalak:lang',JSON.st
   </div>
 </div>
 
+<!-- (23/12, owner) after a save: a second snippet with the same song (src/app.js nxOpen), in place of the window with the 1 € offer -->
+<div class="propop nxpop" id="nxPop" role="dialog" aria-modal="true" aria-labelledby="nxT" aria-describedby="nxP" hidden>
+  <div class="card pp-card nx-card" tabindex="-1">
+    <img class="nx-masc" data-emo="hype" alt="" width="96" height="96">
+    <x-h2 role="heading" aria-level="2" id="nxT" data-i18n="nx.t">Make a second one?</x-h2>
+    <p class="nx-p" id="nxP" data-i18n="nx.p">Your song is already in. Pick what comes next.</p>
+    <button class="nx-opt nx-cut" id="nxCut" type="button">
+      <span class="nx-pic" aria-hidden="true"><canvas width="96" height="170"></canvas><canvas width="96" height="170"></canvas><canvas width="96" height="170"></canvas></span>
+      <span class="nx-tx"><b data-i18n="nx.cut">New cuts</b><small data-i18n="nx.cutP">Same takes, new edit. Ready right now.</small></span>
+    </button>
+    <button class="nx-opt nx-part" id="nxPart" type="button">
+      <span class="nx-pic nx-wv" aria-hidden="true"><canvas id="nxWave" width="252" height="150"></canvas></span>
+      <span class="nx-tx"><b data-i18n="nx.part">Another part</b><small id="nxPartP"></small></span>
+    </button>
+    <button class="btn pp-later nx-later" id="nxLater" type="button" data-i18n="pp.later">Maybe later</button>
+  </div>
+</div>
+
 <!-- « Your Privacy Choices » (United States: do not sell or share, kept on this device; GPC counts as a refusal) -->
 
 <div class="askbox" id="filtAsk" role="alertdialog" aria-modal="true" aria-labelledby="filtAskT" hidden>
@@ -3773,6 +3823,6 @@ document.getElementById('frHintGo').onclick=function(){set('stalak:lang',JSON.st
   <button class="hp-human" id="helpHuman" type="button" data-i18n="help.human" hidden>Talk to a human</button>
   <button class="hp-diag" id="helpDiag" type="button" data-i18n="help.diag">Copy info for the team</button>
 </section>
-<script>/* App & montage: the app after the first picture (audit 13/11) */(function(){var L=["/assets/consent.24fab07172.js", "/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/account.7ca60ca357.js", "/assets/app.f4087f5340.js", "/assets/tiktok.8ef3bc5ace.js"];function go(){L.forEach(function(s){var e=document.createElement("script");e.src=s;e.async=false;document.body.appendChild(e);});}requestAnimationFrame(function(){setTimeout(go,0);});function vid(){var v=document.querySelector("video.hero-v");if(!v||!v.offsetParent)return;var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}if(calm)return;v.preload="auto";var p=v.play();if(p&&p.catch)p.catch(function(){});}if(document.readyState==="complete")setTimeout(vid,0);else addEventListener("load",function(){setTimeout(vid,0);});})();</script>
+<script>/* App & montage: the app after the first picture (audit 13/11) */(function(){var L=["/assets/consent.24fab07172.js", "/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/account.7ca60ca357.js", "/assets/app.c725097230.js", "/assets/tiktok.8ef3bc5ace.js"];function go(){L.forEach(function(s){var e=document.createElement("script");e.src=s;e.async=false;document.body.appendChild(e);});}requestAnimationFrame(function(){setTimeout(go,0);});function vid(){var v=document.querySelector("video.hero-v");if(!v||!v.offsetParent)return;var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}if(calm)return;v.preload="auto";var p=v.play();if(p&&p.catch)p.catch(function(){});}if(document.readyState==="complete")setTimeout(vid,0);else addEventListener("load",function(){setTimeout(vid,0);});})();</script>
 <div class="rot-ask" role="alert" aria-live="polite" lang="en"><i class="rot-m" aria-hidden="true"></i><div class="rot-t"><span class="rot-p"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="12" y="4" width="16" height="32" rx="3.5"/><path d="M18 31.5h4"/></svg></span><p class="rot-h">Turn your phone upright</p></div></div></body>
 </html>

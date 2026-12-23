@@ -461,7 +461,7 @@ function pwUi(){
 
 /* ---- the end of an export (all cases): the sky, the halo, the mascot, the cards; with the 1 € offer, the offer's card --------- */
 var of1o = null, of1Moved = [], feWas = '', fbg = null, halo = null, fem = null, feHome = null, feAgain = null, fePack = null;
-(function(){ var sb = $('#saveBtn'); if (sb) sb.addEventListener('click', function(){ if (feHome && feWas) feHome.hidden = false; }); })();
+(function(){ var sb = $('#saveBtn'); if (sb) sb.addEventListener('click', function(){ if (feHome && feWas) feHome.hidden = false; if (feAgain && feWas === 'of1') feAgain.hidden = false; }); })();
 function feBack(){
   var tk = $('#ttkPub'), tin = !!(tk && of1s && of1s.contains(tk));
   for (var i = of1Moved.length - 1; i >= 0; i--){ var m = of1Moved[i]; try { m[1].insertBefore(m[0], m[2] && m[2].parentNode === m[1] ? m[2] : null); } catch(e){} } of1Moved = [];
@@ -533,8 +533,8 @@ function feOn(mode){
     // (7/12, Sprint conversion, screen 11) « Same song, new version »: the song and its passage stay, back to the takes
     if (!feAgain){ feAgain = el('button', 'm4-same', '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.5 9A8 8 0 0 0 5 8.5M5 4v4.5h4.5"/><path d="M4.5 15A8 8 0 0 0 19 15.5M19 20v-4.5h-4.5"/></svg><span></span>'); feAgain.type = 'button';
       feAgain.onclick = function(){ if (M.ed && M.ed.again) M.ed.again(); }; }
-    $('span', feAgain).textContent = t('same'); feAgain.hidden = !(M.ed && M.ed.again) || mode === 'of1';
-    if (feAgain.parentNode !== of1s) of1s.appendChild(feAgain);
+    $('span', feAgain).textContent = t('same'); feAgain.hidden = !(M.ed && M.ed.again) || (mode === 'of1' && !(M.ed.saved && M.ed.saved()));   // (23/12) with the offer: once the video is saved
+    if (feAgain.parentNode !== of1s || mode !== feWas) of1s.appendChild(feAgain);   // (always under the save)
     if (!fePack){ fePack = el('div', 'm4-pk', '<span class="m4-pk-f" aria-hidden="true"><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><canvas width="92" height="160"></canvas><em>×30</em></span><b></b><small></small><button type="button" class="m4-pk-go"><span></span><i>CREATOR PLUS</i></button>');
       $('.m4-pk-go', fePack).onclick = function(){ if (M.ed && M.ed.pack) M.ed.pack(30); }; }
     $('b', fePack).textContent = t('pkT'); $('small', fePack).textContent = t('pkS'); $('span', $('.m4-pk-go', fePack)).textContent = t('pkGo');

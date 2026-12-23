@@ -508,8 +508,9 @@ def run_lot4(b, PW, base, lang, dev, song):
     shot(pg, 'offres-%s-%s' % (dev.replace(' ', ''), lang))
     pg.locator('.m4-x').click(); pg.wait_for_timeout(900)
     a0 = ev(pg, '[S.song.name, S.segStart, S.segEnd]')
-    pg.locator('.m4-same').click(force=True); pg.wait_for_timeout(1200)
-    check(tag + ' · 11 : ce bouton garde le son et le passage et ramène aux prises', ev(pg, 'S.step === 2 && !S.done') and ev(pg, '[S.song.name, S.segStart, S.segEnd]') == a0 and pg.evaluate(VISIBLE, '.m3-bn'), ev(pg, '[S.step, S.done]'))
+    # (23/12, owner) this button opens « Make a second one? »: new cuts of the same takes, or another part of the song
+    pg.locator('.m4-same').click(force=True); pg.wait_for_timeout(900); two = pg.evaluate(VISIBLE, '#nxPop') and pg.evaluate(VISIBLE, '#nxCut'); pg.locator('#nxCut').click(); pg.wait_for_timeout(1200)
+    check(tag + ' · 11 : ce bouton propose un deuxième snippet ; « autres coupes » garde le son et le passage, au montage', two and ev(pg, 'S.step === 4 && !S.done') and ev(pg, '[S.song.name, S.segStart, S.segEnd]') == a0, ev(pg, '[S.step, S.done]')); ev(pg, 'stop(true)')
     check(tag + ' : compteurs de l’accueil et du parcours toujours envoyés', all(n in sent for n in ('home_view', 'home_song', 'home_src_msg', 'home_src_voice', 'home_src_files', 'step_song', 'step_passage', 'step_preview', 'export_ok')), sent)
     check(tag + ' : aucune erreur', not errs, errs)
     ctx.close()

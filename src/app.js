@@ -66,7 +66,7 @@ function guideEnd(){
 /* (4/12) the cookie banner of a phone (src/consent.js) waits, or steps aside, while a sheet or a window is open over the app (« Où est
    ton son ? », a tool of the edit, the camera, the help, a paywall…): it would cover their buttons */
 window.__stalakCcHold = () => { const r = document.documentElement.classList, sh = s => { const e = $(s); return !!e && !e.hidden && e.getClientRects().length > 0; };
-  return !!$('.m3-son.on, .m3-sheet.on, .m3-scrim.on') || ['m3cam', 'm4tu', 'm4pw', 'm4help', 'm4thx', 'm4sh'].some(c => r.contains(c)) || sh('#helpPanel') || sh('#proPop'); };
+  return !!$('.m3-son.on, .m3-sheet.on, .m3-scrim.on') || ['m3cam', 'm4tu', 'm4pw', 'm4help', 'm4thx', 'm4sh'].some(c => r.contains(c)) || sh('#helpPanel') || sh('#proPop') || sh('#nxPop'); };
 function guideAgain(){
   try { Object.keys(localStorage).filter(k => k === GD2 || k.startsWith(GD2 + ':')).forEach(k => localStorage.removeItem(k)); } catch(e){}
   const hp = $('#helpPanel'); if (hp && !hp.hidden){ const c = $('#helpClose'); if (c) c.click(); }
@@ -1169,7 +1169,7 @@ const I18N_EN = /*@EN*/{
   "hero.vids": "{n} videos made",
   "hero.s": "Film a few takes of your song. Stalak cuts them on the beat, lips in sync: your snippet is ready to post tonight.",
   "hero.v": "Example: a video Stalak edited from three takes",
-  "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.goT": "Try Creator Plus free for {n} days", "gd.pp.legal": "Then {m}/month from {d} unless you cancel. Cancel anytime.", "gd.pp.billM": "Billed monthly · cancel anytime", "gd.pp.billT": "{n} days free, then {m}/month · cancel anytime before", "gd.pp.pro": "Just remove the logo — Pro", "of1.fine": "{p} today, then {m}/month in 7 days. Cancel anytime.", "of1.cp": "Packs of 10 videos — Creator Plus",
+  "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.goT": "Try Creator Plus free for {n} days", "gd.pp.legal": "Then {m}/month from {d} unless you cancel. Cancel anytime.", "gd.pp.billM": "Billed monthly · cancel anytime", "gd.pp.billT": "{n} days free, then {m}/month · cancel anytime before", "gd.pp.pro": "Just remove the logo — Pro", "of1.fine": "{p} today, then {m}/month in 7 days. Cancel anytime.",
   "hero.make": "Make my video", "gd.home": "Tap here, pick your song", "gd.homeS": "Tap here to make your first snippet!", "gd.x": "Close the guide", "gd.again": "See the guide again", "gd.newP": "Your song + 2 takes → a TikTok",
   "hb.bub": "Tap here to make your first snippet!", "hb.tag": "From 3 takes",
   "hero.clip": "<b>Music video mode</b>: your whole song in 16:9, for subscribers",
@@ -1414,6 +1414,11 @@ const I18N_EN = /*@EN*/{
   "tr.left_p": "Pro trial: {n} days left · first payment on {d} ·",
   "tr.leftEnds_p": "Pro trial: {n} days left · ends on {d}, nothing will be charged ·",
   "pp.later": "Maybe later",
+  "_bloc.app.nx": "App & montage : un deuxième snippet avec le même son, vidéo refaite après le paiement (23/12)",
+  "nx.t": "Make a second one?", "nx.p": "Your song is already in. Pick what comes next.",
+  "nx.cut": "New cuts", "nx.cutP": "Same takes, new edit. Ready right now.",
+  "nx.part": "Another part", "nx.partP": "{a} to {b} of your song. You film new takes.", "nx.partHas": "{a} to {b} of your song, with the same takes.",
+  "exp.paid": "Payment received. Making your video again, without the watermark.",
   "_bloc.app.badges": "App & montage : badges du filigrane (2/12)",
   "p4.badge": "Badge",
   "p4.badge.aria": "Badge in the video",
@@ -2163,7 +2168,7 @@ const I18N_FR = /*@FR*/{
   "exp.mem0": "Cette vidéo est trop longue pour la mémoire de cet appareil : la page risquerait de se fermer en route. Exporte-la sur un ordinateur.",
   "exp.fab": "Exporter",
   "ws.n": " · {a} sur {b}",
-  "gd.pp.t": "10 montages différents de ce son pour la semaine", "gd.pp.s": "Les mêmes prises, 10 nouvelles coupes à poster. Et plus de logo Stalak sur tes vidéos.", "gd.pp.go": "Passer à Creator Plus", "gd.pp.goT": "Essayer {n} jours gratuits", "gd.pp.legal": "Puis {m}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.", "gd.pp.billM": "Facturé chaque mois · annulable à tout moment", "gd.pp.billT": "{n} jours gratuits, puis {m}/mois · annulable avant la fin", "gd.pp.pro": "Juste enlever le logo — Pro", "of1.fine": "{p} aujourd’hui, puis {m}/mois dans 7 jours. Annulable à tout moment.", "of1.cp": "Des packs de 10 vidéos — Creator Plus",
+  "gd.pp.t": "10 montages différents de ce son pour la semaine", "gd.pp.s": "Les mêmes prises, 10 nouvelles coupes à poster. Et plus de logo Stalak sur tes vidéos.", "gd.pp.go": "Passer à Creator Plus", "gd.pp.goT": "Essayer {n} jours gratuits", "gd.pp.legal": "Puis {m}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.", "gd.pp.billM": "Facturé chaque mois · annulable à tout moment", "gd.pp.billT": "{n} jours gratuits, puis {m}/mois · annulable avant la fin", "gd.pp.pro": "Juste enlever le logo — Pro", "of1.fine": "{p} aujourd’hui, puis {m}/mois dans 7 jours. Annulable à tout moment.",
   "hero.make": "Créer ma vidéo", "gd.home": "Touche ici, choisis ton son", "gd.homeS": "Touche ici pour créer ton premier snippet\u00a0!", "gd.x": "Fermer le guide", "gd.again": "Revoir le guide", "gd.newP": "Ton son + 2 prises → un TikTok",
   "hb.bub": "Appuie ici pour créer ton premier snippet !", "hb.tag": "Fait avec 3 prises",
   "hero.note": "{n}/5",
@@ -2224,6 +2229,11 @@ const I18N_FR = /*@FR*/{
   "hb2.bdg": "Tes badges", "hb2.of": "{n} sur {t}", "hb2.wait": "Le badge {rar} « {name} » t’attend", "hb2.left": "Encore {h} h", "hb2.leftM": "Encore {m} min", "hb2.keepT": "pour le garder", "hb2.keep": "Le garder",
   "hb2.idea": "L’idée vidéo du jour", "hb2.ideaTag": "Idée", "hb2.ideaS": "Une idée, pas une règle : tirée de la liste d’idées de Stalak.", "hb2.try": "Essayer cette idée",
   "pp.later": "Plus tard",
+  "_bloc.app.nx": "App & montage : un deuxième snippet avec le même son, vidéo refaite après le paiement (23/12)",
+  "nx.t": "On en fait un deuxième ?", "nx.p": "Ton son est déjà là. Choisis la suite.",
+  "nx.cut": "D’autres coupes", "nx.cutP": "Mêmes prises, nouveau montage. Prêt tout de suite.",
+  "nx.part": "Un autre passage", "nx.partP": "De {a} à {b} dans ton son. Tu filmes de nouvelles prises.", "nx.partHas": "De {a} à {b} dans ton son, avec les mêmes prises.",
+  "exp.paid": "Paiement reçu. On refait ta vidéo sans le filigrane.",
   "_bloc.app.badges": "App & montage : badges du filigrane (2/12)",
   "p4.badge": "Badge",
   "p4.badge.aria": "Badge dans la vidéo",
@@ -3457,7 +3467,7 @@ async function setSong(buffer, name, demo){
   if (isClip()){ S.startBar = 0; S.clipEnd = null; }
   setSongAudio(buffer);
   songMeta();
-  S.segUser = false; S.segPick = null;
+  S.segUser = false; S.segPick = null; nxForget();
   const sg0 = S.song;
   // musical analysis for the Clip mode effects, in the background (S.song.music); on a phone the chorus it finds is the part
   musicStart(S.song, mono).then(() => { if (S.song === sg0) segAutoRef(); });
@@ -3704,7 +3714,8 @@ function renderBrolls(){
 }
 function mkBtn(txt, label, fn){ const b = document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=txt; b.setAttribute('aria-label',label); b.title=label; b.onclick=fn; return b; }
 function nudge(tk, d){ tk.offset -= d; renderTakes(); showFrame(S.cursor); }
-function removeTake(tk){ stop(); liveClose(tk); if (tk.elSrc) URL.revokeObjectURL(tk.elSrc); S.takes = S.takes.filter(x => x !== tk); S.locks = S.locks.filter(l => baseOf(l.take) !== tk); for (const v of [tk.el, tk.orig, tk.proxyEl]) if (v){ URL.revokeObjectURL(v.src); v.remove(); } $('#recDone').hidden = true; recGoUi(); rebuild(false); }
+function takeFree(tk){ liveClose(tk); if (tk.elSrc) URL.revokeObjectURL(tk.elSrc); for (const v of [tk.el, tk.orig, tk.proxyEl]) if (v){ URL.revokeObjectURL(v.src); v.remove(); } }
+function removeTake(tk){ stop(); takeFree(tk); S.takes = S.takes.filter(x => x !== tk); S.locks = S.locks.filter(l => baseOf(l.take) !== tk); $('#recDone').hidden = true; recGoUi(); rebuild(false); }
 
 /* ---------- shuffle: phrase-aware cuts + locks + exclusions ---------- */
 const PACES = {
@@ -9075,7 +9086,7 @@ async function exportOne(again){
   S.packN = 1; S.wm = wmOn(); S.wmB = wmMark();
   if (lite){ [W, H] = FORMATS[S.fmt].map(v => Math.round(v * 2 / 3 / 2) * 2); diag('export : en 720p (' + W + '×' + H + ')'); }
   beginExport(!!again); const TX = performance.now(); await fontsReady();
-  if (again){ setT('#expRetry', 'exp.retry'); $('#expRetry').hidden = false; }
+  if (again || S.paidRun){ setT('#expRetry', again ? 'exp.retry' : 'exp.paid'); $('#expRetry').hidden = false; } S.paidRun = false;
   try {
     let vcfg = rtWay ? null : await pickVideoConfig(); const acfg = vcfg && await pickAudioConfig(S.song.buffer.sampleRate);
     if (S.expX){ S.expX.st = null; S.expX.path = vcfg && acfg ? (acfg.rec ? 'wr' : 'wc') : window.MediaRecorder && view.captureStream ? 'rt' : 'none'; }
@@ -9106,7 +9117,7 @@ async function exportOne(again){
     badgeClaim();   // (2/12) the drop of this export: kept or shown on the end screen   // (the end screen reads them)
     lastName = 'stalak-' + (isClip() ? 'clip-' : '') + 'v' + S.version + '-' + S.fmt + '.' + ext;
     const rv = $('#resultVideo'); rv.src = URL.createObjectURL(lastBlob); rv.hidden = false;
-    $('#result').hidden = false; postShow(); setT('#saveNote', ext === 'mp4' ? (isClip() ? 'save.mp4clip' : 'save.mp4reel') : 'save.webm');
+    posterClean(); $('#result').hidden = false; postShow(); setT('#saveNote', ext === 'mp4' ? (isClip() ? 'save.mp4clip' : 'save.mp4reel') : 'save.webm');
     if (S.paidProj && !S.wm && !S.paidProjClean){ S.paidProjClean = true; acctEvent('paid_proj_clean'); }
     say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel', x: expOkX() }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again }); if (lite) acctEvent('export_light_ok', VISIT_ID ? { vid: VISIT_ID } : undefined);
     wmUI();
@@ -9128,6 +9139,7 @@ async function exportOne(again){
   if (lite){ [W, H] = FORMATS[S.fmt]; }
   endExport(made);
   if (lite) setRes(PREV);
+  if (!made && !retry) S.paidAskAt = 0;   // (23/12) paid, but no video: the thank-you comes, with its button
   if (offer) setTimeout(() => { try { SPRINT.light({ why: 'fail' }); } catch(e){} }, 300);
   // the second go is only planned: this export ends now, properly (it never waits for the person to come back)
   if (retry){
@@ -9355,7 +9367,24 @@ $('#dvNoWm').onclick = () => { if (!S.exporting) exportOne(); };
 const projOpen = () => !!(S.song && S.cuts && S.cuts.length && !(S.done && S.lastDemo));
 window.addEventListener('stalak:purchase', () => { if (projOpen() && !S.paidProj){ S.paidProj = true; acctEvent('paid_proj'); }
   // paid from the question before the export: its export comes first, the thank-you after it (proThanksMaybe)
-  if (SPRINT.asking && SPRINT.asking()) S.paidAskAt = Date.now(); });
+  if (SPRINT.asking && SPRINT.asking()) S.paidAskAt = Date.now();
+  paidAutoArm(); });
+/* (23/12, owner, audit mobile n° 13) paid from the end of an export, while the video on screen carries the watermark: the same video
+   is made again without it by itself, as soon as Paddle's window is closed and the account has its plan; the thank-you comes after,
+   with « Enregistrer ma vidéo ». If that export fails, the thank-you comes with its button « Exporter sans filigrane », as before.
+   A page loaded again in between goes on (endBack, the mark « auto »), once only. Counter: paid_proj_auto. */
+let paidAutoT = 0;
+const paidVideo = () => !!(S.done && S.lastWm && lastBlob && !S.endSolo && !/\.zip$/i.test(lastName) && projOpen());
+function paidAutoMark(on){ const m = store.get(END_KEY); if (m && !m.ask && !!m.auto !== on){ m.auto = on ? 1 : 0; store.set(END_KEY, m); } }
+function paidAutoArm(){ if (!paidVideo()) return; S.paidAuto = Date.now(); paidAutoMark(true); paidAutoLook(); }
+function paidAutoLook(){
+  clearTimeout(paidAutoT); if (!S.paidAuto) return;
+  if (!paidVideo() || Date.now() - S.paidAuto > 10 * 60e3){ S.paidAuto = 0; paidAutoMark(false); return; }
+  if (!can('nowm') || ACCT.checkoutOpen || S.exporting || exportGate || askDone || document.visibilityState === 'hidden'){ paidAutoT = setTimeout(paidAutoLook, 400); return; }
+  S.paidAuto = 0; paidAutoMark(false); S.paidAskAt = Date.now(); S.paidRun = true;
+  ptClose(); apHide(); nxClose(); ppClose(); acctEvent('paid_proj_auto'); diag('export : payé, la vidéo est refaite sans filigrane');
+  exportOne();
+}
 function thxMode(){ if (!projOpen()) return ''; return S.paidProjClean && lastBlob && !S.lastWm ? 'done' : 'redo'; }
 function thxExport(){
   ptClose(); apHide();
@@ -9379,7 +9408,14 @@ $('#dvPro').onclick = () => lockOpen('nowm');
 $('#dvCmpGo').onclick = () => { if (offer1On() && of1Prices){ of1Ev('go', 'done'); offer1Go(); } else lockOpen('nowm'); };
 /* the two pictures: the same moment of the edit drawn by the preview, once with the logo (as in the video made) and once
    without; the one with the logo is the poster of the video made, in the left box */
-let cmpFor = null, cmpReady = null;   // cmpReady: the video whose two pictures are drawn
+let cmpFor = null, cmpReady = null, cmpEdit = null;   // cmpReady: the video whose two pictures are drawn; cmpEdit: its edit
+/* (23/12) a video made without the logo after one with it (paid since): the picture shown before it plays was still the one with the
+   logo. The same edit: its picture without the logo, already drawn; another edit: none (the video's own first picture) */
+function posterClean(){
+  const v = $('#resultVideo'), old = v.dataset.poster; if (S.lastWm || !old) return;
+  delete v.dataset.poster; v.removeAttribute('poster'); URL.revokeObjectURL(old);
+  if (cmpEdit && cmpEdit === lpQuick()){ const b0 = lastBlob; $('#cmpB').toBlob(b => { if (b && lastBlob === b0 && !v.dataset.poster){ v.dataset.poster = URL.createObjectURL(b); v.poster = v.dataset.poster; } }, 'image/jpeg', 0.85); }
+}
 function cmpUi(on){
   const box = $('#dvCmp'), v = $('#resultVideo');
   box.hidden = !on; $('#dvCmpGo').hidden = !on; $('#dvCmpP').hidden = !on;
@@ -9402,7 +9438,7 @@ async function cmpShots(){
   showFrame(back);
   const url = await new Promise(r => cA.toBlob(b => r(b ? URL.createObjectURL(b) : null), 'image/jpeg', 0.85));
   if (url){ const v = $('#resultVideo'); if (v.dataset.poster) URL.revokeObjectURL(v.dataset.poster); v.dataset.poster = url; v.poster = url; }
-  cmpReady = lastBlob;
+  cmpReady = lastBlob; cmpEdit = lpQuick();
   diag('fin d’export : images avec / sans logo prêtes (' + fmt(t) + ')');
   proOfferUi();
 }
@@ -9486,6 +9522,9 @@ function demoOnly(){ return !!S.song && !!S.song.demo && S.takes.length > 0 && S
 let ppTimer = 0, ppBack = null;
 function ppEligible(){
   if (!ACCT || can('nowm') || !lastBlob || /\.zip$/i.test(lastName) || S.lastDemo || !S.lastWm || S.exporting) return false;
+  // (23/12, owner, audit mobile n° 12: the 1 € offer in this window was seen 48 times and touched once) who has the right to the
+  // 1 € offer gets it before the export and on the end screen; after the save, the next snippet is offered instead (nxOpen)
+  if (offer1Right() && !plCodeOn()) return false;
   if (S.ppSavedBlob !== lastBlob || cmpReady !== lastBlob) return false;   // this video saved, its two pictures ready
   // (14/12, owner) from the 1st video saved (2nd before); still once a day at most and never after 3 « Plus tard »
   if ((+store.get(PP_SAVES) || 0) < 1 || (+store.get(PP_LATER) || 0) >= PP_MAX_LATER) return false;
@@ -9499,7 +9538,6 @@ function ppSaved(){
 // asked once the video is saved: the window comes 1 s later, if all is still as it was
 function proOfferUi(){
   if (ppTimer || !ppEligible()) return;
-  if (offer1Right()) of1Fetch();   // (14/12) its amounts, for the 1 € offer in the window
   // (the export screen waves goodbye first: the window waits for it to be gone, then 1 s more)
   let tries = 0;
   // the 1 s counts from the moment the video is there to see
@@ -9518,19 +9556,9 @@ function ppOpen(){
   $('#ppMonths').hidden = !(months > 0); if (months > 0) setT('#ppMonths', 'pl.months', { n: months });
   setT('#ppBill', 'pp.bill', { y: plMoney(a.y, a.cur) });
   trialUi();
-  const ppBox = $('#proPop'), o1 = of1Here(), per = ppBox.querySelector('.pp-price [data-i18n="pr.per"]');
-  ppBox.classList.toggle('pp-of1', !!o1); if (per) per.hidden = !!o1;
-  // (14/12, owner) the 1 € offer, phone and computer: the price of today, the two amounts in clear, the button pays the offer;
-  // on a phone Creator Plus is one discreet link at the bottom (it was put forward before)
-  if (o1){ ppBox.classList.remove('pp-gd'); setT('#proPopT', 'pp.t'); setT(ppBox.querySelector('.pp-s'), 'pp.s');
-    $('#ppAmt').textContent = o1.today; $('#ppWas').hidden = true; $('#ppMonths').hidden = true; $('#ppBill').hidden = false;
-    $('#ppBill').textContent = of1Fine(); setT('#proPopGo', 'of1.go', { p: o1.today });
-    const lg = $('#ppLegal'); if (lg) lg.hidden = true; $$('#proPop .tr-terms').forEach(e => { e.hidden = true; });
-    setT(ppBox.querySelector('.pp-also'), guideOn() ? 'of1.cp' : 'pp.also'); ppBox.querySelector('.pp-also').classList.toggle('pp-lnk', guideOn());
-    ppBox.dataset.o1 = '1'; of1Ev('shown', 'pop'); }
   // (3/12, guided journey) on a phone the window puts Creator Plus alone forward: 10 edits of this song for the week, no logo
   // (it has it too); Pro is one discreet link at the bottom
-  else if (guideOn()){ const c = plAmounts('creator'), cm = plMonths(c), box = $('#proPop'); box.classList.add('pp-gd');
+  if (guideOn()){ const c = plAmounts('creator'), cm = plMonths(c), box = $('#proPop'); box.classList.add('pp-gd');
     setT('#proPopT', 'gd.pp.t'); setT(box.querySelector('.pp-s'), 'gd.pp.s'); setT('#proPopGo', 'gd.pp.go'); setT(box.querySelector('.pp-also'), 'gd.pp.pro');
     box.querySelectorAll('.cmp-tag').forEach(e => { e.textContent = 'PLUS'; });
     // (4/12, owner) the monthly price first; the free trial only when the server gives one to Creator Plus (config.trial.plans)
@@ -9543,9 +9571,7 @@ function ppOpen(){
     lg.hidden = !tr; if (tr) setT(lg, 'gd.pp.legal', { n: td, d: trialDay(td), m: plMoney(c.m, c.cur) });
     $('#ppBill').hidden = tr;   // with the trial, the legal line says the price and the end of the trial: no second line under the price
   }
-  else { const lg = $('#ppLegal'); if (lg) lg.hidden = true;
-    // (14/12) back to the usual window after a 1 € offer shown in it before (the offer had, or a partner code)
-    if (ppBox.dataset.o1){ delete ppBox.dataset.o1; setT('#proPopT', 'pp.t'); setT(ppBox.querySelector('.pp-s'), 'pp.s'); setT('#proPopGo', 'pp.go'); setT(ppBox.querySelector('.pp-also'), 'pp.also'); ppBox.querySelector('.pp-also').classList.remove('pp-lnk'); $('#ppBill').hidden = false; trialUi(); } }
+  else { const lg = $('#ppLegal'); if (lg) lg.hidden = true; }
   store.set(PP_KEY, Date.now());
   ppBack = document.activeElement;
   const box = $('#proPop'); box.hidden = false; box.classList.remove('pp-in'); void box.offsetWidth; box.classList.add('pp-in');
@@ -9569,12 +9595,8 @@ $('#proPop').addEventListener('keydown', e => {
   if (e.key === 'Tab'){ const f = [...$('#proPop').querySelectorAll('button')].filter(b => !b.hidden); const i = f.indexOf(document.activeElement);
     if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); } }
 });
-$('#proPopGo').onclick = () => { if ($('#proPop').classList.contains('pp-of1') && of1Here()){ ppClose(); of1Ev('go', 'pop'); offer1Go(); return; }
-  const gd = $('#proPop').classList.contains('pp-gd'); ppClose(); if (gd){ acctOpen('pack10', { plan: 'creator' }); setTimeout(() => { const b = $('#plInt [data-int="month"]'); if (b && plInt !== 'month') b.click(); }, 60); } else acctOpen('nowm', { plan: 'pro' }); };
-{ const al = $('#proPop .pp-also'); if (al) al.onclick = () => { const b = $('#proPop');
-  // (14/12) with the 1 € offer on a phone: the link opens Creator Plus
-  if (b.classList.contains('pp-of1')){ if (!al.classList.contains('pp-lnk')) return; ppClose(); acctOpen('pack10', { plan: 'creator' }); return; }
-  if (!b.classList.contains('pp-gd')) return; ppClose(); acctOpen('nowm', { plan: 'pro' }); }; }
+$('#proPopGo').onclick = () => { const gd = $('#proPop').classList.contains('pp-gd'); ppClose(); if (gd){ acctOpen('pack10', { plan: 'creator' }); setTimeout(() => { const b = $('#plInt [data-int="month"]'); if (b && plInt !== 'month') b.click(); }, 60); } else acctOpen('nowm', { plan: 'pro' }); };
+{ const al = $('#proPop .pp-also'); if (al) al.onclick = () => { if (!$('#proPop').classList.contains('pp-gd')) return; ppClose(); acctOpen('nowm', { plan: 'pro' }); }; }
 $('#homeBtn').onclick = async () => { if (S.exporting || askDone) return; if (!S.song && !S.takes.length){ homeGo(); return; }
   if (await askSure(_t('home.askT'), _t('home.askP'), _t('home.title'))) homeGo(); };
 $('#homeNo').onclick = () => { if (askDone) askDone(false); };
@@ -9587,13 +9609,13 @@ function saveDownload(){
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); endSaved();
   setT('#saveNote', /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'save.dlIos' : 'save.dl');
 }
-$('#saveDl').onclick = e => { e.preventDefault(); if (lastBlob) saveDownload(); };
+$('#saveDl').onclick = e => { e.preventDefault(); if (lastBlob){ saveDownload(); setTimeout(nxUi, 600); } };
 $('#saveBtn').onclick = async () => {
   if (!lastBlob) return;
   // (owner, 23/11) the Pro offer never comes before the video is saved: asked once the saving is over (the share list closed,
   // the download started)
   ppSaved();
-  try { await saveRun(); } finally { setTimeout(proOfferUi, 600); }
+  try { await saveRun(); } finally { setTimeout(() => { proOfferUi(); nxUi(); }, 600); }
 };
 async function saveRun(){
   // (owner, 22/11) a phone or tablet that can share the file: the share list, opened at once (it needs the tap itself)
@@ -9610,9 +9632,133 @@ async function saveRun(){
   // on Stalak's own site (no Claude around it): the browser's own download
   if (!downloads && !window.claude){ saveDownload(); return; }
   if (!downloads){ diag('enregistrement : non proposé par cette vue (' + location.host + ')'); setT('#saveNote', 'save.na'); return; }
-  try { await downloads.save({ filename: lastName, data: lastBlob }); setT('#saveNote', 'save.ok'); }
+  try { await downloads.save({ filename: lastName, data: lastBlob }); endSaved(); setT('#saveNote', 'save.ok'); }
   catch(e){ if (e && e.code === 'declined') setT('#saveNote', 'save.cancel'); else setT('#saveNote', 'save.fail', { code: e && e.code || 'erreur' }); }
 }
+
+/* ---- (23/12, owner, audit mobile n° 12 and 17) the video is saved: a second snippet with the same song, in place of the Pro window
+   with the 1 € offer (seen 48 times, touched once). Two ways: the same takes cut another way, there at once; another part of the
+   song, found by itself, to film (or made at once when the takes already cover it). « Même son, nouvelle version » on the end screen
+   of a phone (src/mobile4.js) opens it too.
+   WHEN: once per video, 1 s after a save that worked, nothing else on screen, never with the Pro window (kept for the people who
+   have already had the 1 € offer, once a day at most); not for a day after « Plus tard », never by itself again after 3 of them.
+   Never for the example, a pack, or a video that came back without its edit. ---- */
+const NX_LATER = 'stalak:nxLater', NX_DAY = 24 * 3600e3, NX_MAX_LATER = 3;
+let nxTimer = 0, nxShown = null, nxPick = null, nxDrawN = 0, nxBack = null;
+/* the strongest other part of the song, as long as the one of this video and (nearly) apart from it and from those already made */
+function nxPart(){
+  const sg = S.song; if (!sg || isClip()) return null;
+  const len = S.segEnd - S.segStart; if (!(len >= 3) || sg.duration < len * 1.5) return null;
+  const over = ([a, b], t) => Math.max(0, Math.min(t + len, b) - Math.max(t, a)), used = [[S.segStart, S.segEnd]].concat(S.nxUsed || []);
+  let best = null, bs = -1;
+  for (let k = 0, tb = totalBars(); k < tb; k++){
+    const t = Math.max(0, barTime(k)); if (t + len > sg.duration) break;
+    if (used.some(u => over(u, t) > len * 0.25)) continue;
+    let s = 0, n = 0; for (let f = Math.floor(t * FPS); f < (t + len) * FPS && f < sg.rms.length; f++){ s += sg.rms[f]; n++; }
+    if (n && s / n > bs){ bs = s / n; best = t; }
+  }
+  return best == null ? null : { a: best, b: best + len };
+}
+const nxReady = p => readyTakes().filter(t => covers(t, p.a, p.b)).length >= MIN_TAKES;   // enough takes already sing this part
+const nxCuts = () => readyTakes().length >= MIN_TAKES && S.cuts.length > 1;               // something to cut another way
+function nxCan(){ return !!ACCT && S.done && !!lastBlob && !!S.song && S.cuts.length > 0 && !S.exporting && !/\.zip$/i.test(lastName) && !S.lastDemo && !S.endSolo && (nxCuts() || !!nxPart()); }
+function nxEligible(){
+  if (!nxCan() || S.nxFor !== lastBlob || nxShown === lastBlob || S.paidAuto || ppTimer || ppEligible()) return false;
+  const l = store.get(NX_LATER) || {}; return !((l.n || 0) >= NX_MAX_LATER) && Date.now() - (l.at || 0) >= NX_DAY;
+}
+// nothing over the end screen: a page of the account, a window, a question, the TikTok window, the page hidden (a share list)
+function nxClear(){
+  return document.visibilityState !== 'hidden' && !window.__stalakCcHold() && !askDone && !['#acctPage', '#proThx', '#expScreen'].some(s => isShown($(s))) && !$('.ttk-layer, .sc, .lobv:not([hidden])');
+}
+function nxUi(){
+  clearTimeout(nxTimer); nxTimer = 0; if (!nxEligible()) return;
+  let tries = 0;
+  const look = () => { nxTimer = setTimeout(() => { nxTimer = 0; if (!nxEligible()) return; if (nxClear()){ nxOpen(); return; } if (++tries < 60) look(); }, tries ? 500 : 1000); };
+  look();
+}
+function nxOpen(byHand){
+  nxPick = nxPart(); const cut = nxCuts();
+  if (!cut && !nxPick) return false;
+  $('#nxCut').hidden = !cut; $('#nxPart').hidden = !nxPick;
+  if (nxPick) setT('#nxPartP', nxReady(nxPick) ? 'nx.partHas' : 'nx.partP', { a: mmss(nxPick.a), b: mmss(nxPick.b) });
+  if (!byHand) nxShown = lastBlob;
+  try { $('#resultVideo').pause(); } catch(e){}
+  nxBack = document.activeElement;
+  const box = $('#nxPop'); box.dataset.by = byHand ? 'hand' : 'save'; box.hidden = false; box.classList.remove('pp-in'); void box.offsetWidth; box.classList.add('pp-in');
+  nxDraw();
+  try { box.firstElementChild.focus({ preventScroll: true }); } catch(e){}
+  acctEvent('nx_shown'); diag('deuxième snippet proposé' + (byHand ? ' (bouton)' : ' après l’enregistrement') + (nxPick ? ', autre passage ' + fmt(nxPick.a) + ' à ' + fmt(nxPick.b) : ''));
+  return true;
+}
+function nxClose(later){
+  const box = $('#nxPop'); if (box.hidden) return;
+  box.hidden = true; box.classList.remove('pp-in'); nxDrawN++;
+  if (later){ acctEvent('nx_later'); if (box.dataset.by === 'save'){ const l = store.get(NX_LATER) || {}; store.set(NX_LATER, { n: (l.n || 0) + 1, at: Date.now() }); }
+    try { if (nxBack && nxBack.isConnected) nxBack.focus({ preventScroll: true }); } catch(e){} }
+  nxBack = null;
+}
+/* the pictures of the two choices: her own takes, and her song with the part already made (blue) and the one proposed (yellow) */
+async function nxDraw(){
+  const tok = ++nxDrawN;
+  if (nxPick){
+    const cv = $('#nxWave'), c = cv.getContext('2d'), w = cv.width, h = cv.height, sg = S.song, n = sg.rms.length, step = 9;
+    c.clearRect(0, 0, w, h);
+    for (let x = 0; x < w; x += step){ const f0 = Math.floor(x / w * n), f1 = Math.max(f0 + 1, Math.floor((x + step) / w * n)); let m = 0; for (let f = f0; f < f1; f++) m = Math.max(m, sg.rms[f] || 0);
+      const t = (x + step / 2) / w * sg.duration, bh = Math.max(8, m * h * 0.9);
+      c.fillStyle = t >= nxPick.a && t <= nxPick.b ? '#ffd23f' : t >= S.segStart && t <= S.segEnd ? '#8fc4ff' : 'rgba(255,255,255,.32)'; c.fillRect(x, (h - bh) / 2, step - 3, bh); }
+  }
+  const list = readyTakes().filter(t => t.kind === 'video' && covers(t, S.segStart, S.segEnd)), all = list.length ? list : readyTakes(), cvs = $$('#nxCut canvas'), at = [0.22, 0.52, 0.8];
+  for (let i = 0; i < cvs.length; i++){
+    const tk = all[i % Math.max(1, all.length)], cv = cvs[i], x = cv.getContext('2d'), k = Math.max(cv.width / W, cv.height / H); if (!tk) continue;
+    const t = S.segStart + (S.segEnd - S.segStart) * at[i], lt = Math.max(0, Math.min(tk.duration - 0.05, t - tk.offset));
+    try {
+      if (tk.live) await liveWait(tk, lt); if (tok !== nxDrawN || $('#nxPop').hidden) return;
+      const ls = tk.live ? liveSrc(tk, lt, 0.4) : null, im = ls || (tk.thumb ? { img: tk.thumb, w: tk.thumb.width, h: tk.thumb.height } : null); if (!im || !im.w) continue;
+      x.setTransform(k, 0, 0, k, (cv.width - W * k) / 2, (cv.height - H * k) / 2); drawCover(x, im.img, im.w, im.h, 0, ls ? isMirror(tk) : false, ls ? faceY(tk, lt) : undefined); x.setTransform(1, 0, 0, 1, 0, 0);
+    } catch(e){ x.setTransform(1, 0, 0, 1, 0, 0); }
+  }
+}
+/* the same takes, another edit: the next numbers are tried until the cuts really change, then it plays at once */
+function nxCutGo(){
+  nxClose(); acctEvent('nx_cut'); if (S.exporting || !S.song) return;
+  nxLeave(); S.locks = [];
+  const sig = l => l.map(c => c.t0.toFixed(2) + ':' + S.takes.indexOf(baseOf(c.take))).join('|'), was = sig(S.cuts);
+  for (let k = 1; k <= 20; k++) if (sig(segClamp(generate(S.seed + k))) !== was){ S.seed += k - 1; break; }
+  rebuild(true); go(4); play(S.segStart); diag('deuxième snippet : mêmes prises, autres coupes');
+}
+/* another part of the song: chosen on the first step, ready to be listened to; with takes that already sing it, its edit at once */
+function nxPartGo(){
+  const p = nxPick; nxClose(); if (!p || S.exporting || !S.song) return;
+  acctEvent('nx_part'); const has = nxReady(p);
+  nxLeave(); (S.nxUsed = S.nxUsed || []).push([S.segStart, S.segEnd]);
+  S.fxUser = []; S.fxSelT = null; segPut(p.a, p.b); S.segUser = true; S.cursor = S.segStart;
+  if (typeof CL !== 'undefined' && CL) CL.cur = null;   // (Creator Plus) a new project: the one saved online stays as it is
+  nxTakes(true); rebuild(true);
+  if (has){ go(4); play(S.segStart); } else go(1);
+  segTell(); diag('deuxième snippet : autre passage, ' + fmt(S.segStart) + ' à ' + fmt(S.segEnd) + (has ? ', déjà filmé' : ''));
+}
+// back from the end screen to the edit; the video just made is forgotten there (it is saved): the next one is another video
+function nxLeave(){ stop(true); doneHide(); $('#result').hidden = true; }
+/* the takes that do not sing the new part are put aside, never lost: the step of the takes would count them as ready, and the edit
+   would show them silent or black. They come back as soon as the part they sing is chosen again. */
+function nxTakes(away){
+  if (!S.song) return; const fits = t => t.broll || covers(t, S.segStart, S.segEnd), back = (S.aside || []).filter(fits);
+  const out = away ? S.takes.filter(t => t.status !== 'pending' && !fits(t)) : [];
+  if (!back.length && !out.length) return;
+  out.forEach(t => { for (const L of [t.live, t.liveNext]) try { if (L && L.src.started) L.src.suspend(); } catch(e){} });
+  S.takes = S.takes.filter(t => !out.includes(t)).concat(back); S.aside = (S.aside || []).filter(t => !back.includes(t)).concat(out);
+  if (!away) rebuild(false); else renderTakes();
+}
+function nxForget(){ (S.aside || []).forEach(takeFree); S.aside = []; S.nxUsed = []; }   // another song
+$('#nxCut').onclick = nxCutGo;
+$('#nxPart').onclick = nxPartGo;
+$('#nxLater').onclick = () => nxClose(true);
+$('#nxPop').addEventListener('click', e => { if (e.target === e.currentTarget) nxClose(true); });
+$('#nxPop').addEventListener('keydown', e => {
+  if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); nxClose(true); return; }
+  if (e.key === 'Tab'){ const f = [...$('#nxPop').querySelectorAll('button')].filter(b => !b.hidden), i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); } }
+});
 
 /* ---------- waveform, timeline, cut actions ---------- */
 function renderWave(){
@@ -9843,7 +9989,7 @@ function go(n){
   // which way the steps glide: forward from the right, back from the left (CSS only)
   if (n !== S.step) $('.wrap').dataset.dir = n < S.step ? 'back' : 'fwd';
   if (n !== S.step) stepAt = performance.now();
-  if (n >= 2 && S.step === 1) stepEv('step_passage');
+  if (n >= 2 && S.step === 1){ stepEv('step_passage'); nxTakes(); }
   if (n === 3) stepEv('step_lyrics');
   if (n === 4 && S.takes.some(t => !t.broll && !t.demoReal && t.kind !== 'demo')) stepEv('step_preview');
   S.step = n; setTimeout(() => expLookNow(), 0); $('#p1').hidden = n !== 1; $('#p2').hidden = n !== 2; $('#work').hidden = n < 3; $('#p3').hidden = n !== 3; $('#p4').hidden = n !== 4;
@@ -11938,6 +12084,11 @@ function acctSync(){
 
 /* ---- the pages and the browser history: each page is an entry (#connexion, #compte, #pro), Back goes back ---- */
 function apHashView(){ let h = ''; try { h = decodeURIComponent(location.hash.slice(1)).toLowerCase(); } catch(e){} return AP_FROM_HASH[h] || null; }
+/* the page was opened from somewhere else (a link, an app, the address bar): not loaded again, not « back », not a page of Stalak */
+function fromOutside(){
+  try { const n = performance.getEntriesByType('navigation')[0]; if (n && n.type !== 'navigate') return false; } catch(e){}
+  try { return !document.referrer || new URL(document.referrer).host !== location.host; } catch(e){ return true; }
+}
 /* signed out, the account and the Pro offer go through the sign-in first; signed in, the sign-in page is skipped */
 function apResolve(v){
   const u = ACCT.state.user;
@@ -12091,7 +12242,7 @@ function proThanksMaybe(){
   // not over an export, a question, or Paddle's own window (it shows its success screen first)
   // (19/12) nor while the question before the export is open or its export is being prepared (paid from it: the video is made first)
   const paidAsk = S.paidAskAt && Date.now() - S.paidAskAt < 120000 && !(S.paidProjClean && S.done);
-  if (S.exporting || exportGate || paidAsk || (SPRINT.asking && SPRINT.asking()) || askDone || ACCT.checkoutOpen){ clearTimeout(ptWait); ptWait = setTimeout(proThanksMaybe, 1500); return; }
+  if (S.exporting || exportGate || paidAsk || S.paidAuto || (SPRINT.asking && SPRINT.asking()) || askDone || ACCT.checkoutOpen){ clearTimeout(ptWait); ptWait = setTimeout(proThanksMaybe, 1500); return; }
   ptSeen.add(id); try { localStorage.setItem(k, String(Date.now())); } catch(e){}
   ptOpen();
 }
@@ -12442,6 +12593,10 @@ if (ACCT){
     if (/^auth-(ok|err)-/.test(h)){ try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} apAuthDone(h); return; }
     const v = apHashView(); if (!v) return;
     try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+    // (23/12, owner, audit mobile n° 3) a shared link that ends with « #pro » (copied from the address bar with the plans open:
+    // most of the visits from Instagram) opened the prices to people who had never seen Stalak: the home first, the offer comes
+    // with the export. The pricing page (?plan=…), a signed-in person, a reload or « back » keep the plans
+    if (v === 'pro' && !ACCT.state.user && fromOutside()){ acctEvent('pro_link_home'); return; }
     apGo(v, v === 'pro' ? { from: 'link' } : {}); };
   ACCT.me().then(() => { acctKnown = true; acctSync(); boot(); clBoot(); }, e => { diag('compte : serveur injoignable (' + (e && (e.code || e.message)) + ')'); boot(); });
 }
@@ -13101,7 +13256,7 @@ function endOn(){
   LOB.kept.then(ok => { if (ok && S.done && lastBlob === b) endPut(m); });
   lpSave(true).catch(() => {});
 }
-function endSaved(){ const m = store.get(END_KEY); if (m && !m.ask && S.done){ m.saved = 1; store.set(END_KEY, m); } }
+function endSaved(){ S.nxFor = lastBlob; const m = store.get(END_KEY); if (m && !m.ask && S.done){ m.saved = 1; store.set(END_KEY, m); } }
 function endMark(){
   const m = store.get(END_KEY); if (!m || !m.at) return null;
   let tab = false; try { tab = sessionStorage.getItem(END_KEY) === String(m.at); } catch(e){}
@@ -13136,10 +13291,11 @@ async function endBack(){
     if (!ok){ LP.offered = null; $('#lpOffer').hidden = true; S.endSolo = true; document.body.classList.add('endsolo'); }
     lastBlob = blob; lastName = m.name; S.lastWm = !!m.wm; S.lastDemo = false; S.wm = !!m.wm; S.wmB = m.wmB || null; LOB.at = m.at; LOB.kept = Promise.resolve(true);
     if (m.paid) S.paidProj = true; if (m.clean) S.paidProjClean = true;
-    S.of1Seen = lastBlob; if (m.saved) S.ppSavedBlob = lastBlob;   // already counted before
+    S.of1Seen = lastBlob; if (m.saved) S.ppSavedBlob = S.nxFor = nxShown = lastBlob;   // already counted before
     const rv = $('#resultVideo'); rv.src = URL.createObjectURL(lastBlob); rv.hidden = false;
     $('#result').hidden = false; postShow(); setT('#saveNote', /\.mp4$/i.test(lastName) ? (isClip() ? 'save.mp4clip' : 'save.mp4reel') : 'save.webm');
     status(''); doneShow(true); endPut(m);
+    if (m.auto) paidAutoArm();   // paid just before the page was loaded again
     diag('fin d’export : retrouvée après un rechargement' + (ok ? '' : ' (vidéo seule)'));
     return true;
   } catch(e){ diag('fin d’export : pas retrouvée (' + (e && e.message || e) + ')'); endOff(); return false; }
@@ -13617,7 +13773,9 @@ function mobInit(){
     ed: Object.freeze({ step: () => S.step, go: n => go(n), done: () => document.body.classList.contains('isdone'), song: () => !!S.song, kind: () => S.kind,
       demoSong: () => !!(S.song && S.song.demo) || S.takes.some(t => t.demoReal),   // (3/12) the example: no goal of takes
       // (7/12, Sprint conversion, screen 11) « Same song, new version »: the song and its passage stay, back to the takes
-      again: () => { if (S.exporting) return; doneHide(); if (S.song) go(2); },
+      // (23/12) it opens the two ways to make it (nxOpen); none possible: back to the takes, as before
+      again: () => { if (S.exporting) return; if (nxCan() && nxOpen(true)) return; doneHide(); if (S.song) go(2); },
+      saved: () => !!lastBlob && S.nxFor === lastBlob,
       // (7/12, owner: « make a pack, trop timide ») the pack offered on the end screen (src/mobile4.js): same takes, same passage
       pack: n => { if (S.exporting) return; const f = packFeat(n); if (!can(f)){ lockOpen(f, 'pack'); return; } doneHide(); const ps = $('#packSel'); if (ps) ps.value = String(n); S.packAuto = true; exportPack(); },
       segLen: () => { const b = $('#segQuick button[aria-pressed="true"]'); const q = b && +b.dataset.q; return q > 0 ? q : 15; },

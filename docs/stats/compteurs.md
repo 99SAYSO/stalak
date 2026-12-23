@@ -33,6 +33,9 @@ seulement le temps de l'onglet (`sessionStorage` « stalak:vsrc »). Un `?ref=` 
 | `ev_checkout_done` | **7/11** : la fenêtre a fini par un achat (vu par la page) |
 | `ev_checkout_close_start` / `_details` / `_payment` | **7/11** : fenêtre fermée **sans acheter** : tout de suite / après l'e-mail (et le pays) / en payant (carte remplie ou paiement essayé) |
 | `fs:<étape>:<source>` | **7/11** : `export_ok`, `plans_open`, `checkout_open`, `checkout_done` par provenance |
+| `ev_pro_link_home` | **23/12** : lien partagé qui contenait `#pro` (la page des formules), ouvert depuis l'extérieur sans être connecté : la personne arrive sur l'accueil. Avant, il comptait dans `ev_plans_open` (6 à 16 par jour depuis Instagram du 20 au 22/12) : cette ligne baisse donc sans que ce soit une perte |
+| `ev_nx_shown`, `ev_nx_cut`, `ev_nx_part`, `ev_nx_later` | **23/12** : fenêtre « On en fait un deuxième ? » après l'enregistrement : vue, « D'autres coupes », « Un autre passage », « Plus tard ». Elle remplace la fenêtre à 1 € (`of1_shown_pop`, `of1_go_pop`, qui restent donc à 0) |
+| `ev_paid_proj_auto` | **23/12** : vidéo refaite toute seule sans le filigrane juste après le paiement |
 | `paid_first` | 1ᵉʳ paiement (vu par le serveur, webhook Paddle) |
 | `ios_<étape>` | la même étape sur iPhone / iPad |
 | `ev_ad_*` | anciens évènements pub (plus affichés depuis le 6/11) |

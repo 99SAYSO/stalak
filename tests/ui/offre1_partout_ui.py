@@ -3,9 +3,9 @@
    Paddle in clear, the button pays the offer); without the right, with Paddle silent, or with a partner code in use: the usual
    Pro card; the free button is still there;
 2. the end of an export with the watermark: the offer at every export (1st, 2nd, 3rd…), never to a subscriber;
-3. the Pro window from the 1st video saved, with the 1 € offer (phone: Creator Plus a discreet link at the bottom; computer too);
-   without the right: the usual window.
-Counters of1_shown_<ask|done|pop> and of1_go_<ask|done|pop>. A real export on a phone gives the picture of the end screen.
+3. (23/12, owner) after a save the offer is no longer shown (a second snippet instead); without the right: the usual Pro window
+   from the 1st video saved.
+Counters of1_shown_<ask|done> and of1_go_<ask|done>. A real export on a phone gives the picture of the end screen.
 
     python3 tests/ui/offre1_partout_ui.py public/ [folder for the pictures]"""
 import datetime, functools, http.server, json, os, shutil, subprocess, sys, tempfile, threading
@@ -31,8 +31,8 @@ CFG = {'paddle': {'environment': 'sandbox', 'clientToken': 'test_x', 'prices': {
 USER = {'id': 'u1', 'email': 'a@example.com', 'createdAt': '2026-01-01T00:00:00Z'}
 def ME(right): return {'user': USER, 'session': {}, 'entitlements': dict(ENT['free'], trialEligible=False, offer1Eligible=right), 'subscription': None}
 PRICES = {'fr': {'today': '1 €', 'then': '7,99 $'}, 'en': {'today': '€1', 'then': '$7.99'}}
-W = {'fr': {'go': 'Retire le filigrane pour 1 €', 'pro': 'Prendre Pro', 'cp': 'Des packs de 10 vidéos — Creator Plus', 'fine': '1 € aujourd’hui, puis 7,99 $/mois dans 7 jours. Annulable à tout moment.'},
-     'en': {'go': 'Remove the watermark for €1', 'pro': 'Get Pro', 'cp': 'Packs of 10 videos — Creator Plus', 'fine': '€1 today, then $7.99/month in 7 days. Cancel anytime.'}}
+W = {'fr': {'go': 'Retire le filigrane pour 1 €', 'pro': 'Prendre Pro', 'fine': '1 € aujourd’hui, puis 7,99 $/mois dans 7 jours. Annulable à tout moment.'},
+     'en': {'go': 'Remove the watermark for €1', 'pro': 'Get Pro', 'fine': '€1 today, then $7.99/month in 7 days. Cancel anytime.'}}
 BEAT = "0.8*sin(2*PI*60*t)*exp(-25*mod(t,0.5))+0.15*sin(2*PI*440*t)"
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -101,24 +101,18 @@ with sync_playwright() as PW:
             # ---- 2. the end of an export: every export with the watermark
             turns = ev(pg, "[0, 1, 2, 3, 10, 11].map(n => (store.set(EXP_KEY, n), offer1On()))")
             check(tag + ' : fin d’export : l’offre à chaque export (1er, 2e, 3e, 10e, 11e), pas avant le 1er', turns == [False, True, True, True, True, True], turns)
-            # ---- 3. the Pro window from the 1st saved video
-            pp_ready(pg); el = ev(pg, 'ppEligible()'); ev(pg, 'ppOpen()'); pg.wait_for_timeout(700); shot(pg, 'fenetre-%s-%s' % (dev.replace(' ', ''), lang))
-            st = pg.evaluate("() => { const b = document.querySelector('#proPop'); return [b.classList.contains('pp-of1'), b.classList.contains('pp-gd'), !b.hidden] }")
-            check(tag + ' : fenêtre Pro dès la 1re vidéo enregistrée, avec l’offre à 1 €', el and st == [True, False, True], (el, st))
-            check(tag + ' : fenêtre : prix du jour, les deux montants, bouton « %s »' % w['go'], ns(tx(pg, '#ppAmt')) == ns(PRICES[lang]['today']) and tx(pg, '#ppBill') == w['fine'] and tx(pg, '#proPopGo') == w['go'], (tx(pg, '#ppAmt'), tx(pg, '#ppBill'), tx(pg, '#proPopGo')))
-            if dev != 'ordinateur':
-                check(tag + ' : fenêtre (téléphone) : Creator Plus en lien discret en bas', tx(pg, '#proPop .pp-also') == w['cp'] and pg.evaluate("() => document.querySelector('#proPop .pp-also').classList.contains('pp-lnk')"), tx(pg, '#proPop .pp-also'))
-            ev(pg, 'window.__co = null'); pg.click('#proPopGo', force=True); pg.wait_for_timeout(1200); co = ev(pg, 'window.__co')
-            check(tag + ' : fenêtre : le bouton paie l’offre, compteurs of1_shown_pop et of1_go_pop', co and (co[2] or {}).get('kind') == 'offer1' and 'of1_shown_pop' in events and 'of1_go_pop' in events, (co, events))
+            # ---- 3. (23/12) after a save: never the 1 € offer any more (a second snippet instead: tests/ui/deuxieme_snippet_ui.py)
+            pp_ready(pg)
+            check(tag + ' : vidéo enregistrée : plus de fenêtre Pro pour qui a droit à l’offre à 1 €', ev(pg, 'ppEligible()') is False and 'of1_shown_pop' not in events, ev(pg, 'ppEligible()'))
             if errs: check(tag + ' : aucune erreur', False, errs)
             ctx.close()
             # ---- without the right (offer already had): screen 8 and the window as before
             ctx, pg, errs, events = page(b, PW, base, lang, dev, right=False)
             ask_open(pg)
             check(tag + ' : sans droit à l’offre : écran 8 avec la carte Pro habituelle (« %s »)' % w['pro'], tx(pg, '.sc-exp .sc-gopro') == w['pro'] and 'of1_shown_ask' not in events, tx(pg, '.sc-exp .sc-gopro'))
-            ask_close(pg); pp_ready(pg); ev(pg, 'ppOpen()'); pg.wait_for_timeout(600)
-            st = pg.evaluate("() => { const b = document.querySelector('#proPop'); return [b.classList.contains('pp-of1'), b.classList.contains('pp-gd')] }")
-            check(tag + ' : sans droit : la fenêtre habituelle (téléphone : Creator Plus en avant)', st == [False, dev != 'ordinateur'], st)
+            ask_close(pg); pp_ready(pg); check(tag + ' : sans droit : la fenêtre Pro reste, dès la 1re vidéo enregistrée', ev(pg, 'ppEligible()')); ev(pg, 'ppOpen()'); pg.wait_for_timeout(600)
+            st = pg.evaluate("() => { const b = document.querySelector('#proPop'); return b.classList.contains('pp-gd') }")
+            check(tag + ' : sans droit : la fenêtre habituelle (téléphone : Creator Plus en avant)', st == (dev != 'ordinateur'), st)
             ctx.close()
             # ---- Paddle silent: no amount, so no offer
             ctx, pg, errs, events = page(b, PW, base, lang, dev, paddle=False)
@@ -137,11 +131,6 @@ with sync_playwright() as PW:
     pg.wait_for_function('() => __ev("!S.exporting && !!lastBlob")', timeout=600000); pg.wait_for_timeout(3500)
     on = pg.evaluate("() => document.documentElement.classList.contains('m4of1')"); shot(pg, 'fin-export-iPhone12-fr')
     check('vrai export sur téléphone : la fin d’export montre l’offre à 1 €, compteur of1_shown_done', on and 'of1_shown_done' in events, (on, events[-8:]))
-    # the same video saved: the Pro window at once (1st video saved), with the offer, over the person's real video
-    store_ok = ev(pg, "(store.set(PP_SAVES, 0), store.set(PP_KEY, 0), store.set(PP_LATER, 0), S.ppSavedBlob = null, ppSaved(), cmpReady === lastBlob)")
-    ev(pg, 'proOfferUi()'); pg.wait_for_timeout(4000)
-    pop = pg.evaluate("() => { const b = document.querySelector('#proPop'); return !b.hidden && b.classList.contains('pp-of1'); }"); shot(pg, 'fenetre-vraie-iPhone12-fr')
-    check('vrai export : la vidéo enregistrée (1re), la fenêtre Pro s’ouvre avec l’offre à 1 €', store_ok and pop, (store_ok, pop))
     if errs: check('vrai export : aucune erreur', False, errs)
     ctx.close()
     n = sum(results); print('%d/%d réussis' % (n, len(results))); sys.exit(0 if n == len(results) else 1)
