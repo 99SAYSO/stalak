@@ -668,7 +668,7 @@ const I18N_EN = /*@EN*/{
   "click.fail": "The click couldn’t be prepared.",
   "best.busy": "Auto best take: your takes are still being analyzed, the edit will adapt by itself.",
   "best.on": "Auto best take on.",
-  "best.why": "(picks your best-looking takes; can mean fewer cuts and less room for your other takes)",
+  "best.why": "(picks the moments where your face is easy to see; up to you to turn it on)",
   "best.off": "Auto best take off: all takes get the same chance.",
   "song.extract": "Getting the sound out of the video…",
   "song.analyse": "Analyzing the sound…",
@@ -1746,7 +1746,7 @@ const I18N_FR = /*@FR*/{
   "click.fail": "Le clic n’a pas pu être préparé.",
   "best.busy": "Meilleure prise auto : les prises sont encore en cours d’analyse, le montage s’adaptera tout seul.",
   "best.on": "Meilleure prise auto activée.",
-  "best.why": "(choisit tes prises les plus réussies ; peut faire moins de coupes et laisser moins de place à tes autres prises)",
+  "best.why": "(choisit les moments où on voit bien ton visage ; à toi de l’activer)",
   "best.off": "Meilleure prise auto désactivée : toutes les prises ont la même chance.",
   "song.extract": "Extraction du son de la vidéo…",
   "song.analyse": "Analyse du son…",
@@ -3749,10 +3749,14 @@ function covers(tk, a, b){
   const la = a - tk.offset, lb = b - tk.offset;
   return !tk.excl.some(([x,y]) => la < y && lb > x);
 }
-function generate(seed){
+/* see: the main edit may be planned with what the pictures show (« voit », below); the packs keep the plain draw, made to differ */
+function generate(seed, see){
   const ready = readyTakes(); if (!ready.length) return [];
   const mode = cutMode(), rnd = rng(seed * 7919 + 13);
   let cuts = mode === 'mots' ? genWords(rnd, ready) : mode === 'mesure' ? genBars(rnd, ready) : genAuto(rnd, ready);
+  // the plan starts from the plain draw (the marks of « best take » would have made fewer cuts)
+  if (see && mode === 'auto' && voitReady(ready)){ let base; qualMute = true; try { base = genAuto(rng(seed * 7919 + 13), ready); } finally { qualMute = false; }
+    const v = voitPlan(base, ready, rng(seed * 6151 + 29)); if (v) cuts = v; }
   if (cuts.length) cuts[cuts.length-1].t1 = S.segEnd;
   // the b-roll has its own random numbers: adding it never changes the rest of the edit
   cuts = insertBroll(cuts, rng(seed * 104729 + 7));
@@ -3985,7 +3989,7 @@ function rebuild(newSeed){
   if (newSeed){ S.seed++; S.version++; }
   updateSegment();
   // a clip also gets its effects (same seed), and the cuts they need; TikTok / Reels: the edit only, as always
-  { let cuts = segClamp(generate(S.seed));
+  { let cuts = segClamp(generate(S.seed, true));
     if (isClip()){ const r = fxBuild(cuts, S.seed); cuts = r.cuts; S.fxAuto = r.auto; } else S.fxAuto = [];
     S.cuts = cuts; S.fxVer++; }
   S.sel = -1; S.genWords = wordsKey();
@@ -7096,7 +7100,7 @@ function fullEl(tk){ return tk.orig || tk.el; }
    otherwise skin-coloured area in the upper middle). Marks are kept per half second.
    The cut generator asks qualW() how much to favour a take on a passage; everything else stays as it was. */
 const QSTEP = 0.1, QBIN = 0.5, QLAP_FLOOR = 0.25;
-const qualQueue = []; let qualBusy = false, faceDet;
+const qualQueue = []; let qualBusy = false, faceDet, qualMute = false;
 const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
 function queueQual(tk){ if (!tk.live || tk.qual || qualQueue.includes(tk)) return; tk.qualPct = 0; qualQueue.push(tk); runQual(); }
 function qualIdle(){ return !S.playing && !S.exporting && !preparing && !tapping && !proxyBusy && !liveRecent() && !recStream; }
@@ -7123,6 +7127,7 @@ function qualApply(){
   // (7/11) the real example's edit stays as it was made (its takes are analysed for the framing only: it never changes under
   // the eyes of someone watching it, and is not saved again)
   if (!S.bestTake || !S.song || !S.cuts.length || S.keepEdit || demoOnly()){ S.qualDirty = false; return; }
+  if (voitWanted()){ S.qualDirty = false; return; }   // the edit is made again once, when the faces are seen too (voitRun)
   if (!qualIdle() || scrubBusy || tlDrag || typing(document.activeElement)) return;
   S.qualDirty = false; rebuild(false);
   if (S.step === 4) say('best.done');
@@ -7240,7 +7245,7 @@ function qualSpan(tk, a, b, ref){
    1 when the switch is off or nothing is known; a take far below the best one on that passage is also not forced in
    just to change shot (the shot then lasts longer on the good take) */
 function qualW(tk, a, b, pool){
-  if (!S.bestTake || pool.length < 2 || !tk.qual) return 1;
+  if (!S.bestTake || qualMute || pool.length < 2 || !tk.qual) return 1;
   const ref = qualRef(), q = qualSpan(tk, a, b, ref); if (q == null) return 1;
   let mx = 0; for (const o of pool){ const v = qualSpan(o, a, b, ref); if (v != null && v > mx) mx = v; }
   return mx > 0 ? Math.max(0.005, Math.pow(Math.min(1, q / mx), 3)) : 1;
@@ -7261,6 +7266,156 @@ function qualTag(tk){
   const s = qualSummary(tk);
   return ` · <span class="qual q${s.stars}" title="${_t('q.title', { label: s.label.toLowerCase(), n: s.stars })}"><span aria-hidden="true">${'★'.repeat(s.stars)}<span class="off">${'★'.repeat(3 - s.stars)}</span></span> ${s.label}</span>`;
 }
+
+/* ---------- « un montage qui voit » (22/12, owner: « oui ça me plait ») ----------
+   Snippet, « Auto » cuts, at least two takes. Each take's passage is looked at five times a second (vendor/voit-1: face, how it
+   is turned, how sharp), on the device, in a worker, while nothing plays. Then voitPlan() chooses which take is seen when: same
+   number of cuts as the usual draw, on the beats, the takes balanced, but away from the moments when the mouth is hidden, no cut
+   landing on one, and a clear face to open on. (23/12, owner: « c'est toujours au mec de l'activer ») It is what « Meilleure
+   prise auto » does once the person has turned it on: off by default, nothing looked at nor downloaded before. Until every take is looked at, or if anything fails: the usual edit. */
+const VSTEP = 0.2, VDIR = '/vendor/voit-1';
+const VOIT_SITE = !window.claude && /^https?:$/.test(location.protocol);   // the claude.ai page has no /vendor/ folder
+const VOIT = { st: '', eng: null, busy: false, dirty: false, pct: 0 };
+const voitTakes = () => readyTakes().filter(t => t.kind === 'video');
+/* the pictures of a take still to look at: those of the passage */
+function voitMissing(tk){
+  const n = Math.max(1, Math.floor(Math.max(0, tk.duration - 0.05) / VSTEP) + 1), out = [];
+  if (!tk.voit) tk.voit = { raw: new Array(n), n };
+  const a = Math.max(0, Math.floor((S.segStart - tk.offset) / VSTEP)), b = Math.min(n - 1, Math.ceil((S.segEnd - tk.offset) / VSTEP));
+  for (let i=a; i<=b; i++) if (tk.voit.raw[i] === undefined) out.push(i);
+  return out;
+}
+function voitWanted(){ return VOIT_SITE && S.bestTake && VOIT.st !== 'no' && !!S.song && !isClip() && S.cuts.length > 0 && !S.keepEdit && voitTakes().length > 1; }
+function voitAsk(){ if (voitWanted() && !VOIT.busy && voitTakes().some(t => voitMissing(t).length)) voitRun(); }
+/* the engine: a worker, else the page itself (older Safari) */
+async function voitEngine(){
+  if (VOIT.eng) return VOIT.eng;
+  const base = location.origin + VDIR;
+  try {
+    const w = new Worker(VDIR + '/worker.mjs', { type: 'module' }), wait = new Map(); let id = 0;
+    const call = (m, tr) => new Promise((ok, no) => { const k = ++id; wait.set(k, { ok, no }); w.postMessage(Object.assign({ id: k }, m), tr || []); });
+    w.onmessage = e => { const p = wait.get(e.data.id); if (!p) return; wait.delete(e.data.id); e.data.ok ? p.ok(e.data.r) : p.no(new Error(e.data.err)); };
+    w.onerror = e => { for (const p of wait.values()) p.no(new Error(e.message || 'worker')); wait.clear(); };
+    try { await call({ base }); } catch(e){ w.terminate(); throw e; }
+    return VOIT.eng = { how: 'à part', look: async (cv, first) => { const img = await createImageBitmap(cv); return call({ img, first }, [img]); } };
+  } catch(e){ diag('montage qui voit : pas à part (' + (e && e.message || e) + '), essai dans la page'); }
+  const m = await import(VDIR + '/look.mjs'); await m.init(base);
+  return VOIT.eng = { how: 'dans la page', look: async (cv, first) => m.look(cv, first) };
+}
+async function voitRun(){
+  if (VOIT.busy) return; VOIT.busy = true; const T0 = performance.now(); let seen = 0;
+  try {
+    while (voitWanted()){
+      const list = voitTakes(), miss = list.map(voitMissing), left = miss.reduce((s, m) => s + m.length, 0);
+      if (!left) break;
+      // a take whose light copy is not ready yet: later (the page decodes that copy, never the big original)
+      const k = list.findIndex((t, i) => miss[i].length && t.live);
+      if (k < 0 || !qualIdle() || qualBusy){ await sleep(300); continue; }
+      if (!VOIT.eng){ VOIT.st = 'load'; await voitEngine(); }
+      VOIT.st = 'run'; seen += await voitTake(list[k], miss[k], done => { VOIT.pct = 1 - (left - done) / Math.max(1, list.reduce((s, t) => s + t.voit.n, 0)); });
+    }
+    VOIT.st = '';
+    if (seen){ VOIT.dirty = true; diag('montage qui voit : ' + seen + ' images regardées ' + (VOIT.eng ? VOIT.eng.how : '') + ' en ' + ((performance.now() - T0) / 1000).toFixed(1) + ' s'); }
+  } catch(e){ VOIT.st = 'no'; diag('montage qui voit : impossible ici (' + (e && e.message || e) + '), montage habituel'); S.qualDirty = S.takes.some(t => t.qual); runQual(); }
+  finally { VOIT.busy = false; }
+  while (VOIT.dirty && S.takes.length){ voitApply(); if (VOIT.dirty) await sleep(400); }
+ 
+}
+/* the edit made again with what was seen, when the page is free (never under the person's fingers) */
+function voitApply(){
+  if (!voitWanted()){ VOIT.dirty = false; return; }
+  if (!qualIdle() || scrubBusy || tlDrag || typing(document.activeElement)) return;
+  VOIT.dirty = false; rebuild(false);
+  if (S.step === 4) say('best.done');
+}
+async function voitTake(tk, idx, tick){
+  const sp = tk.live.spec, rot = sp.rot || 0, spec = Object.assign({}, sp, { samples: sp.file ? sp.samples.map(x => Object.assign({}, x, { data: null })) : sp.samples });
+  const side = rot % 180 !== 0, cw = (side ? sp.vH : sp.vW) || 360, ch = (side ? sp.vW : sp.vH) || 640, k = Math.min(1, 1024 / Math.max(cw, ch)), w = Math.round(cw * k), h = Math.round(ch * k);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d');
+  let fs = null, n = 0, first = true;
+  try {
+    for (const i of idx){
+      while (!qualIdle() || qualBusy){ if (fs){ fs.close(); fs = null; } if (!voitWanted()) return n; await sleep(300); }
+      if (!voitWanted() || !S.takes.includes(tk) || !tk.live) return n;
+      if (!fs) fs = new FrameSource(spec);
+      const f = await fs.frameAt(i * VSTEP);
+      if (!f){ tk.voit.raw[i] = null; continue; }
+      if (rot){ const sw = side ? h : w, sh = side ? w : h; c.save(); c.translate(w/2, h/2); c.rotate(rot * Math.PI / 180); c.drawImage(f, -sw/2, -sh/2, sw, sh); c.restore(); } else c.drawImage(f, 0, 0, w, h);
+      tk.voit.raw[i] = await VOIT.eng.look(cv, first); first = false; tk.voit.q = null; n++;
+      if (n % 5 === 0) tick(n);
+    }
+  } finally { if (fs) fs.close(); }
+  return n;
+}
+/* per picture, 0 (mouth hidden, no face) to 1. The lower face is compared with the usual one of the same take (the median of
+   the pictures that look most alike): a hand over the mouth does not look like it, whatever the skin or the light */
+function voitQ(tk){
+  const V = tk.voit; if (!V) return null; if (V.q) return V.q;
+  const norm = a => { let m = 0; for (const x of a) m += x; m /= a.length; let s = 0; const o = new Float32Array(a.length); for (let j=0; j<a.length; j++){ o[j] = a[j] - m; s += o[j] * o[j]; } s = Math.sqrt(s) + 1e-6; for (let j=0; j<o.length; j++) o[j] /= s; return o; };
+  const dot = (a, b) => { let s = 0; for (let j=0; j<a.length; j++) s += a[j] * b[j]; return s; };
+  const got = []; V.raw.forEach((r, i) => { if (r) got.push({ i, r, v: norm(r.lo) }); });
+  const q = V.q = new Float32Array(V.n).fill(NaN); V.raw.forEach((r, i) => { q[i] = 0; });
+  if (got.length < 4) return q;
+  // 60 pictures are enough to know the usual face
+  const some = got.filter((_, j) => j % Math.ceil(got.length / 60) === 0), med = list => { const o = new Float32Array(1024), col = new Float32Array(list.length); for (let j=0; j<1024; j++){ for (let z=0; z<list.length; z++) col[z] = list[z].v[j]; col.sort(); o[j] = col[list.length >> 1]; } return norm(o); };
+  let T = med(some); for (let z=0; z<5; z++){ const s = some.map(g => ({ g, c: dot(g.v, T) })).sort((a, b) => b.c - a.c); T = med(s.slice(0, Math.max(2, Math.ceil(s.length / 2))).map(x => x.g)); }
+  const sh = got.map(g => g.r.sharp).sort((a, b) => a - b)[got.length >> 1] || 1, vis = new Float32Array(V.n);
+  for (const g of got) vis[g.i] = clamp01((dot(g.v, T) - 0.15) / 0.35);
+  for (const g of got){ const r = g.r;
+    q[g.i] = vis[g.i] * (0.55 + 0.25 * clamp01((32 - r.pitch) / 18) + 0.1 * clamp01((50 - Math.abs(r.yaw)) / 25) + 0.1 * Math.max(0.3, clamp01(r.sharp / (0.7 * sh)))); }
+  // one picture alone against its two neighbours is a mistake more often than a gesture
+  const src = q.slice(); for (let i=1; i+1<V.n; i++) if (src[i-1] === src[i-1] && src[i+1] === src[i+1] && src[i] === src[i]) q[i] = Math.max(Math.min(src[i-1], src[i]), Math.min(Math.max(src[i-1], src[i]), src[i+1]));
+  return q;
+}
+const voitReady = ready => VOIT_SITE && S.bestTake && !isClip() && ready.length > 1 && ready.every(t => t.kind === 'video' && t.voit && !voitMissing(t).length);
+/* the plan: every way of cutting on the beats with the same number of shots as `base` (the usual draw), the best one kept */
+function voitPlan(base, ready, rnd){
+  if (base.length < 2) return null;
+  const sg = S.song, b0 = sg.down + 4*S.startBar, b1 = Math.min(sg.beats.length-1, b0 + 4*barsInSnippet()), nB = b1 - b0, K = ready.length, N = base.length, LEN = 8;
+  if (N > nB) return null;
+  const at = i => Math.min(S.segEnd, Math.max(S.segStart, sg.beats[b0 + i])), Q = ready.map(voitQ);
+  if (Q.some(q => !q) || Q.every(q => !q.some(x => x > 0.3))) return null;   // no face anywhere: nothing to choose on
+  const span = (k, a, e) => { const o = [], t = ready[k], i0 = Math.max(0, Math.round((a - t.offset) / VSTEP)), i1 = Math.min(Q[k].length, Math.max(i0 + 1, Math.round((e - t.offset) / VSTEP))); for (let i=i0; i<i1; i++) if (Q[k][i] === Q[k][i]) o.push(Q[k][i]); return o; };
+  const avg = o => o.length ? o.reduce((s, x) => s + x, 0) / o.length : 0;
+  // the usual draw's own cuts are liked a little: « Régénérer » keeps giving different edits
+  const likes = new Set(base.map(c => { let b = 0; for (let i=0; i<=nB; i++) if (Math.abs(at(i) - c.t0) < Math.abs(at(b) - c.t0)) b = i; return b; }));
+  const SC = [], qual = [], reach = new Float32Array(K), gauss = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.73;
+  for (let k=0; k<K; k++) for (let i=0; i<nB; i++){
+    const noise = gauss() * 1.1, land = avg(span(k, at(i), at(i) + 0.3)); if (covers(ready[k], at(i), at(i + 1))) reach[k]++;
+    for (let l=1; l<=LEN && i+l<=nB; l++){
+      const a = at(i), e = at(i + l), id = (k*nB + i)*(LEN + 1) + l; if (e <= a + 0.02 || !covers(ready[k], a, e)) continue;
+      const o = span(k, a, e), low = o.slice().sort((x, y) => x - y).slice(0, Math.max(1, o.length >> 2)), s = 0.65 * avg(o) + 0.35 * avg(low);
+      const form = (l === 4 && i % 4 === 0 ? 0.9 : l % 2 === 0 && i % 2 === 0 ? 0.5 : l > 1 ? -1 : -2) - (l > 6 ? 1.5 : 0) + (i && likes.has(i) ? 1.2 : 0);
+      SC[id] = 2 * (l * s + (i ? 0.8 : 3) * land) + form + noise; qual[id] = l * avg(o);
+    }
+  }
+  const all = reach.reduce((s, x) => s + x, 0), want = Array.from(reach, x => Math.min(x / nB, x / all)), lam = new Float32Array(K); let best = null;
+  for (let turn=0; turn<8; turn++){
+    // lay[n][j]: the two best edits of n shots ending on beat j, with two different last takes
+    let lay = Array.from({ length: nB + 1 }, () => []); lay[0] = [{ v: 0, k: -1 }];
+    for (let n=0; n<N; n++){
+      const nx = Array.from({ length: nB + 1 }, () => []);
+      for (let i=0; i<nB; i++) if (lay[i].length) for (let k=0; k<K; k++){
+        const from = lay[i].find(x => x.k !== k); if (!from) continue;
+        for (let l=1; l<=LEN && i+l<=nB; l++){
+          const id = (k*nB + i)*(LEN + 1) + l; if (SC[id] === undefined) continue;
+          const c = { v: from.v + SC[id] + lam[k] * l, k, i, l, from }, d = nx[i + l], same = d.findIndex(x => x.k === k);
+          if (same >= 0){ if (d[same].v >= c.v) continue; d.splice(same, 1); }
+          d.push(c); d.sort((x, y) => y.v - x.v); if (d.length > 2) d.pop();
+        }
+      }
+      lay = nx;
+    }
+    let e = lay[nB][0]; if (!e) return null;
+    const cuts = [], use = new Float32Array(K); let got = 0;
+    for (; e.k >= 0; e = e.from){ cuts.unshift({ t0: at(e.i), t1: at(e.i + e.l), take: ready[e.k] }); use[e.k] += e.l / nB; got += qual[(e.k*nB + e.i)*(LEN + 1) + e.l] / nB; }
+    // the picture counts, but no take is forgotten: each one gets at least two thirds of its fair share when it can
+    let short = 0; for (let k=0; k<K; k++){ short += Math.max(0, want[k] * 0.67 - use[k]); lam[k] += 2.5 * (want[k] - use[k]); }
+    const v = got - 2 * short; if (!best || v > best.v) best = { v, cuts };
+  }
+  return best.cuts;
+}
+if (VOIT_SITE) setInterval(voitAsk, 700);
 
 /* ---------- live preview: the song plays through an <audio> element, which is also the clock ---------- */
 let PREV = SMALL >= 1280 ? 2/3 : 0.5, RES = PREV;   // the preview canvas: 720×1280 on a phone (see SMALL)
@@ -10488,9 +10643,10 @@ function tlRelease(e){
 $('#tl').addEventListener('pointerup', tlRelease);
 $('#tl').addEventListener('pointercancel', tlRelease);
 { // best take switch (on unless the user turned it off)
-  const saved = store.get('stalak:best'); S.bestTake = saved === true;   // (26/11, owner) off unless the person turned it on $('#bestChk').checked = S.bestTake;
+  const saved = store.get('stalak:best'); S.bestTake = saved === true;   // (26/11, owner) off unless the person turned it on
+  $('#bestChk').checked = S.bestTake;
   $('#bestChk').onchange = e => { S.bestTake = e.target.checked; store.set('stalak:best', S.bestTake); const was = S.playing; stop(true); rebuild(false);
-    const busy = S.takes.some(t => t.kind === 'video' && !t.qual && (t.qualPct != null || t.proxyState === 'run' || t.proxyState === 'wait'));
+    const busy = S.takes.some(t => t.kind === 'video' && !t.qual && (t.qualPct != null || t.proxyState === 'run' || t.proxyState === 'wait')) || (voitWanted() && voitTakes().some(t => voitMissing(t).length));
     say(S.bestTake ? (busy ? 'best.busy' : 'best.on') : 'best.off');
     if (was) play(startPoint()); };
 }
@@ -13104,7 +13260,8 @@ async function clApply(st, files){
   S.kind = clip ? 'clip' : 'reel'; S.reelSave = null; S.clipFmt = set.clipFmt || null; S.lyrUser = !!set.lyrUser;
   S.pace = set.pace || S.pace; S.mode = set.mode || S.mode; S.brollAmt = set.brollAmt || S.brollAmt; S.fxLevel = set.fxLevel || S.fxLevel;
   S.filter = FILTERS.some(f => f.id === set.filter) ? set.filter : 'none';
-  S.bestTake = set.bestTake !== false; S.seed = set.seed || 1; S.version = set.version || 1;
+  S.bestTake = set.bestTake === true;   // (23/12, owner) never on by itself: a project that does not say stays off
+  S.seed = set.seed || 1; S.version = set.version || 1;
   S.segA = S.segB = null;
   if (clip || !wantClip){ S.startBar = set.startBar || 0; S.nBars = set.nBars || 0; S.clipEnd = set.clipEnd == null ? null : set.clipEnd;
     if (typeof set.segA === 'number' && typeof set.segB === 'number'){ S.segA = set.segA; S.segB = set.segB; } S.reelStart = set.reelStart || 0; }

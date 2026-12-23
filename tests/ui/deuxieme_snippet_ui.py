@@ -185,7 +185,8 @@ with sync_playwright() as PW:
             pg.evaluate('() => { window.__co = false; }'); pg.wait_for_function('() => __ev("!!S.exporting")', timeout=5000); pg.wait_for_timeout(350); shot(pg, 'paye-refait-%s-%s' % (size, lang)); msg = tx(pg, '#expRetry')
             pg.wait_for_function('() => __ev("!S.exporting && S.done && !S.lastWm")', timeout=300000)
             check(tag + ' : fermée : la vidéo est refaite toute seule sans le filigrane, et c’est dit (« %s »)' % msg, not ev(pg, 'S.lastWm') and msg and ('Paiement' if lang == 'fr' else 'Payment') in msg and 'paid_proj_auto' in events and 'paid_proj_clean' in events, (msg, events[-6:]))
-            pg.wait_for_timeout(700)
+            try: pg.wait_for_function("() => document.querySelector('#resultVideo').poster", timeout=10000)   # drawn again just after the export
+            except Exception: pass
             df = pg.evaluate("""async () => { const v = document.querySelector('#resultVideo'), b = document.querySelector('#cmpB'); if (!v.poster) return -1; const im = new Image(); im.src = v.poster; await im.decode();
             const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, c.width, c.height); const p = x.getImageData(0, 0, c.width, c.height).data; x.drawImage(b, 0, 0); const q = x.getImageData(0, 0, c.width, c.height).data;
             let n = 0; for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) + Math.abs(p[i+1] - q[i+1]) + Math.abs(p[i+2] - q[i+2]) > 200) n++; return n / (p.length / 4); }""")
