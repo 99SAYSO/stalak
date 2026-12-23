@@ -2226,9 +2226,11 @@ body.ttk-on{overflow:hidden}
   .mh-hi h2,
   .mh-hi x-h2 {margin:0;font:400 clamp(25px,7.4vw,30px)/1.1 var(--display);color:var(--ink);overflow-wrap:anywhere}
   .mh-hi p{margin:3px 0 0;font:500 15px/1.3 var(--body);color:var(--muted)}
-  .mh-pill{flex:none;margin-left:auto;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:3px solid var(--ink);border-radius:999px;background:#fff;
+  .mh-pill{flex:none;margin-left:auto;box-sizing:border-box;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:3px solid var(--ink);border-radius:999px;background:#fff;
     color:var(--blue);font:400 15px/1 var(--display);letter-spacing:.02em;box-shadow:0 3px 0 var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;
     transition:transform var(--dur-1) var(--ease-press)}
+  :is(.ap-lrow,.ap-err,.ap-sugg,.ap-note,.ap-switch) .linkbtn{min-height:44px}
+  .mh-pill{position:relative;z-index:2}.mh-pill::before{content:"";position:absolute;inset:-5px -4px}   
   .mh-pill:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
   .mh-pill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
   .mh-pill:focus-visible,.mh-new:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -2468,6 +2470,8 @@ html.splash-on #splash{display:block}
   @media (max-height:600px){ html.lob.msigned:not(.medit):has(#lobSub) .lob-h{font-size:21px;-webkit-text-stroke-width:5px} html.lob.msigned:not(.medit) .lob-sub{margin-top:3px;font-size:11.5px}
     html.lob.msigned:not(.medit):has(#lobSub) #mhNew .mh-go{min-height:56px} html.lob.msigned.lob-new:not(.medit) .lob-say{font-size:11px;padding:4px 9px}
     html.lob.msigned:not(.medit):has(#lobSub) .lob-rate:not([hidden]){margin-top:36px;font-size:11.5px} html.lob.lob-out:not(.medit):has(#lobSub) .lob-free{font-size:12px;margin-top:1px} }
+  
+  @media (max-height:600px){ html.lob.msigned:not(.medit):has(#lobSub) .lob-show{--lc:60px !important;margin-top:8px !important} html.lob.msigned:not(.medit):has(#lobSub) .lob-rate:not([hidden]){margin-top:29px} }
   @media (prefers-reduced-motion:reduce){ html.lob.msigned:not(.medit):has(#lobH) #mhNew i{animation:none} }
   
   html.lob.msigned:not(.medit) .lob-h{display:block;margin:8px 2px 0;font:400 clamp(27px,8.4vw,35px)/1.02 var(--display);letter-spacing:.005em;color:#fff;text-align:center;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);transform:rotate(-2deg)}
@@ -2574,7 +2578,71 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
 </style>
 </head>
 <body>
-<script>window.STALAK_M2="/assets/mobile2.cbffddb027.js";window.STALAK_M3="/assets/mobile3.cca6bed0cd.js";window.STALAK_M4="/assets/mobile4.89ca675352.js";window.STALAK_M5="/assets/mobile5.128d3e9866.js";window.STALAK_SC="/assets/sprint.daa607924e.js";(function(){var d=document,W=window,G=W.STALAK_GSAP="/vendor/gsap-3.15.0.min.js";try{if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(navigator.webdriver&&!W.__stalakSplash)return;if(location.hash&&location.hash.length>1)return;if(sessionStorage.getItem('stalak:splash')||sessionStorage.getItem('stalak:openProject'))return;sessionStorage.setItem('stalak:splash','1');}catch(e){return;}var sp=d.createElement('div'),r=d.documentElement;sp.id='splash';sp.setAttribute('aria-hidden','true');sp.innerHTML='<div class="sp-curtain"><div class="sp-bg"></div></div>';r.classList.add('splash-on');d.body.insertBefore(sp,d.body.firstChild);W.__stalakSplashT=Date.now();function bye(){if(W.__stalakSplashGo||!sp.parentNode)return;sp.style.transition='opacity .3s ease-out';sp.style.opacity='0';setTimeout(function(){r.classList.remove('splash-on');if(sp.parentNode)sp.parentNode.removeChild(sp);W.__stalakSplashDone=true;},320);}[G,"/assets/splash.5480163793.js"].forEach(function(u){var s=d.createElement('script');s.src=u;s.async=false;s.onerror=bye;d.head.appendChild(s);});setTimeout(bye,3000);})();</script>
+<script>window.STALAK_M2="/assets/mobile2.e0edf94cac.js";window.STALAK_M3="/assets/mobile3.41c8064e4b.js";window.STALAK_M4="/assets/mobile4.b882c41b63.js";window.STALAK_M5="/assets/mobile5.128d3e9866.js";window.STALAK_SC="/assets/sprint.daa607924e.js";window.STALAK_GSAP="/vendor/gsap-3.15.0.min.js";(function(){var W=window,L;try{if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(navigator.webdriver&&!W.__stalakSplash)return;L=localStorage;if(L.getItem('stalak:splash'))return;L.setItem('stalak:splash','1');if(L.getItem('stalak:snips')||L.getItem('stalak:hadAcct')||(location.hash&&location.hash.length>1)||sessionStorage.getItem('stalak:openProject')||performance.now()>3000)return;}catch(e){return;}
+(function () {
+  var d = document, W = window, root = d.documentElement, T0 = Date.now(), LIFT = 1060, END = 1460, A = [], done = false, lifted = false;
+  var sp = d.createElement('div'); if (!sp.animate) return;
+  sp.id = 'splash'; sp.setAttribute('aria-hidden', 'true');
+  var snow = '', shards = '', seed = 11, R = function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; }, i;
+  for (i = 0; i < 14; i++) { var z = 3 + R() * 7; snow += '<i class="sp-fl" style="left:' + (R() * 100).toFixed(1) + '%;top:' + (R() * 92).toFixed(1) + '%;width:' + z.toFixed(1) + 'px;height:' + z.toFixed(1) + 'px;opacity:' + (0.25 + R() * 0.5).toFixed(2) + '"></i>'; }
+  for (i = 0; i < 12; i++) shards += '<div class="sp-sh"><svg viewBox="0 0 120 120"><path d="M12 ' + (24 + R() * 30).toFixed(0) + 'L' + (84 + R() * 26).toFixed(0) + ' 10L' + (64 + R() * 40).toFixed(0) + ' 110Z" fill="' + (i % 3 ? '#d6ecff' : '#fff') + '" stroke="#0a0d14" stroke-width="11" stroke-linejoin="round"/></svg></div>';
+  sp.innerHTML = '<div class="sp-curtain"><div class="sp-bg"></div><div class="sp-snow">' + snow + '</div>'
+    + '<svg class="sp-edge" viewBox="0 0 1080 120" preserveAspectRatio="none"><path d="M0 0H1080V20H960Q945 80 930 112Q912 76 900 20H640Q622 70 600 96Q578 70 560 20H330Q316 66 300 90Q282 62 270 20H120Q106 76 90 108Q72 70 60 20H0Z" fill="#1657b3"/></svg>'
+    + '<svg class="sp-ice" viewBox="0 0 1080 230"><path d="M-20 -20H1100V112H950Q934 172 916 206Q898 168 884 112H700Q684 164 668 190Q650 160 638 112H420Q404 176 386 214Q366 170 352 112H190Q174 160 160 184Q144 156 132 112H-20Z" fill="#fff" stroke="#0a0d14" stroke-width="16" stroke-linejoin="round"/></svg>'
+    + '<div class="sp-stage"><div class="sp-word"><span>S</span><span>t</span><span>a</span><span>l</span><span>a</span><span>k</span></div></div></div>'
+    + '<div class="sp-stage"><div class="sp-shadow"></div><div class="sp-flash"></div>'
+    + '<div class="sp-cube"><div class="sp-cubeIn"><div class="sp-box"><div class="sp-face"></div><div class="sp-frost"></div><div class="sp-shine"></div><div class="sp-shine2"></div></div>'
+    + '<svg class="sp-cracks" viewBox="0 0 500 500" fill="none" stroke="#0a0d14" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M262 8L224 96L286 168L236 250"/><path d="M236 250L128 282L20 244M236 250L282 352L246 492"/><path d="M286 168L392 196L492 170M282 352L388 384L490 350M128 282L96 380"/></svg></div></div>'
+    + shards + '<div class="sp-masc"><div class="sp-mascIn"></div></div></div>';
+  var vw = W.innerWidth || 390, vh = W.innerHeight || 664, k = vw / 1080;
+  sp.style.setProperty('--sp', String(k)); sp.style.setProperty('--sp-y', Math.round(vh * 0.44 - 890 * k) + 'px');
+  root.classList.add('splash-on'); d.body.insertBefore(sp, d.body.firstChild);
+
+  var IN = 'cubic-bezier(.55,.085,.68,.53)', OUT = 'cubic-bezier(.215,.61,.355,1)', BACK = 'cubic-bezier(.34,1.56,.64,1)', INOUT = 'cubic-bezier(.645,.045,.355,1)';
+  function $(s) { return sp.querySelector(s); }
+  // e, keyframes, start, length (ms), easing: what comes before the start shows the first keyframe
+  function an(e, kf, at, len, ease) { if (!e) return null; var a = e.animate(kf, { delay: at, duration: len, easing: ease || 'linear', fill: 'both' }); A.push(a); return a; }
+  an($('.sp-ice'), [{ transform: 'translateY(-110%)' }, { transform: 'none' }], 0, 280, BACK);
+  // it falls (0.28 s), lands, cracks and shakes
+  an($('.sp-cube'), [{ transform: 'translateY(-1500px) rotate(-22deg)', opacity: 1, easing: IN }, { transform: 'none', opacity: 1, offset: .5 },
+    { transform: 'rotate(5deg)', opacity: 1, offset: .64 }, { transform: 'rotate(-6deg)', opacity: 1, offset: .76 }, { transform: 'rotate(7deg)', opacity: 1, offset: .88 }, { transform: 'none', opacity: 1, offset: .999 }, { transform: 'none', opacity: 0 }], 0, 560);
+  an($('.sp-cubeIn'), [{ transform: 'none' }, { transform: 'scale(1.2,.8)', offset: .25 }, { transform: 'none', offset: .6 }, { transform: 'scale(.96,1.05)', offset: .82 }, { transform: 'scale(1.24)' }], 270, 290, 'ease-out');
+  an($('.sp-shadow'), [{ transform: 'scale(.15)', opacity: 0 }, { transform: 'none', opacity: 1 }], 0, 280, IN);
+  [].forEach.call(sp.querySelectorAll('.sp-cracks path'), function (p, n) { p.style.strokeDasharray = '900'; an(p, [{ strokeDashoffset: 900 }, { strokeDashoffset: 0 }], 300 + n * 75, 90, OUT); });
+  // it bursts, she jumps out
+  an($('.sp-flash'), [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(.6)', opacity: 1, offset: .05 }, { transform: 'scale(3.4)', opacity: 0 }], 550, 320, OUT);
+  [].forEach.call(sp.querySelectorAll('.sp-sh'), function (e, n) { var a = (n / 12) * 6.283 + R() * .3, r = 420 + R() * 380, x = Math.cos(a), y = Math.sin(a), s = .6 + R(), t = (R() - .5) * 700;
+    an(e, [{ transform: 'translate(' + x * 150 + 'px,' + y * 150 + 'px) scale(' + s + ')', opacity: 0 }, { transform: 'translate(' + x * 170 + 'px,' + y * 170 + 'px) scale(' + s + ')', opacity: 1, offset: .02 },
+      { transform: 'translate(' + x * r * .8 + 'px,' + (y * r * .8 - 120) + 'px) rotate(' + t * .5 + 'deg) scale(' + s + ')', opacity: 1, offset: .5 }, { transform: 'translate(' + x * r + 'px,' + (y * r + 420) + 'px) rotate(' + t + 'deg) scale(' + s + ')', opacity: 0 }], 555, 440, OUT); });
+  an($('.sp-masc'), [{ transform: 'translateY(70px) scale(.72) rotate(-9deg)', opacity: 0 }, { transform: 'translateY(60px) scale(.74) rotate(-9deg)', opacity: 1, offset: .02, easing: OUT },
+    { transform: 'translateY(-200px) rotate(5deg)', opacity: 1, offset: .55, easing: IN }, { transform: 'none', opacity: 1 }], 555, 330);
+  an($('.sp-mascIn'), [{ transform: 'none' }, { transform: 'scale(1.14,.86)', offset: .3 }, { transform: 'none' }], 870, 190, OUT);
+  [].forEach.call(sp.querySelectorAll('.sp-word span'), function (l, n) { an(l, [{ transform: 'translateY(110px) scale(.3) rotate(' + (n % 2 ? 14 : -14) + 'deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 640 + n * 28, 240, BACK); });
+  // the curtain lifts by itself, even if the app is loading at that moment
+  var cur = an($('.sp-curtain'), [{ transform: 'none' }, { transform: 'translateY(-112%)' }], LIFT, 360, 'cubic-bezier(.5,0,.75,0)');
+
+  function end() {
+    if (done) return; done = true;
+    root.classList.remove('splash-on'); if (sp.parentNode) sp.parentNode.removeChild(sp);
+    var s = W.__stalakSplashSpot; if (s) s.style.visibility = ''; W.__stalakSplashSpot = null;
+    W.__stalakSplashDone = true; W.__stalakSplashMs = Date.now() - T0;
+  }
+  // she goes to where the home screen has its own mascot (the big button, or the pitch of the older home)
+  function lift() {
+    if (lifted || done) return; lifted = true; sp.style.pointerEvents = 'none'; W.__stalakSplashLift = Date.now() - T0;
+    var m = $('.sp-masc'), spot = [d.querySelector('#mhNew i'), d.querySelector('.hero-m')].filter(function (n) { return n && n.getClientRects().length > 0; })[0];
+    an($('.sp-shadow'), [{ opacity: 1 }, { opacity: 0 }], 0, 120);
+    if (spot) {
+      var a = m.getBoundingClientRect(), b = spot.getBoundingClientRect(), s = b.height / a.height;
+      W.__stalakSplashSpot = spot; spot.style.visibility = 'hidden';
+      an(m, [{ transform: 'none' }, { transform: 'translate(' + ((b.left + b.width / 2) - (a.left + a.width / 2)) / k + 'px,' + (b.bottom - a.bottom) / k + 'px) scale(' + s + ')' }], 0, END - LIFT, INOUT);
+    } else an(m, [{ transform: 'none', opacity: 1 }, { transform: 'scale(.6)', opacity: 0 }], 0, 240, IN);
+    setTimeout(end, END - LIFT);
+  }
+  var tl = setTimeout(lift, LIFT); setTimeout(end, 2600);
+  sp.addEventListener('pointerdown', function () { if (lifted) return; clearTimeout(tl); A.forEach(function (a) { try { a.currentTime = Math.max(LIFT, +a.currentTime || 0); } catch (e) {} }); lift(); });
+})();
+})();</script>
 <div class="frhint" id="frHint" lang="fr" hidden><a href="/fr/" id="frHintGo">Version française <span aria-hidden="true">→</span></a><button type="button" id="frHintX" aria-label="Fermer">×</button></div>
 <script>/* Marketing & croissance: « Version française → » on the English home, for a phone set to French */
 (function(){var b=document.getElementById('frHint');if(!b)return;
@@ -2643,7 +2711,7 @@ document.getElementById('frHintGo').onclick=function(){set('stalak:lang',JSON.st
          button jumped down under the finger. The app takes these over (src/app.js lobUi); hidden unless html.lob (head script). -->
     <x-h2 role="heading" aria-level="2" class="lob-h" id="lobH"><span data-i18n="lob.h1">Your song. Your takes.</span> <b data-i18n="lob.h2">Your music video.</b></x-h2>
     <p class="lob-sub" id="lobSub" data-i18n="lob.sub">Auto lip-sync. Cuts on beat. Ready to post.</p>
-    <div id="lob" class="lob-show lob-ba" data-pre="1" aria-label="Example: two takes and the video Stalak made from them" data-i18n-attr="aria-label:lob.aria"><div class="lob-card lob-s lob-l"><span class="lob-lab" data-i18n="lob.t1">Take 1</span><div class="lob-v"><video src="/demo/example/take2.mp4" poster="/demo/example/take2.jpg" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none"></video></div></div><div class="lob-card lob-s lob-r"><span class="lob-lab" data-i18n="lob.t2">Take 2</span><div class="lob-v"><video src="/demo/example/take3.mp4" poster="/demo/example/take3.jpg" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none"></video></div></div><span class="lob-arw" aria-hidden="true"><svg viewBox="0 0 40 32" focusable="false"><path d="M4 12h17V4l15 12-15 12v-8H4z"/></svg></span><div class="lob-card lob-c"><span class="lob-lab y" data-i18n="lob.made">Made with Stalak</span><div class="lob-v"><video src="/demo/edit.mp4" poster="/demo/edit.jpg" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none"></video></div></div></div>
+    <div id="lob" class="lob-show lob-ba" data-pre="1" aria-label="Example: two takes and the video Stalak made from them" data-i18n-attr="aria-label:lob.aria"><div class="lob-card lob-s lob-l"><span class="lob-lab" data-i18n="lob.t1">Take 1</span><div class="lob-v"><video src="/demo/lob/take2.mp4" poster="/demo/example/take2.jpg" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none"></video></div></div><div class="lob-card lob-s lob-r"><span class="lob-lab" data-i18n="lob.t2">Take 2</span><div class="lob-v"><video src="/demo/lob/take3.mp4" poster="/demo/example/take3.jpg" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none"></video></div></div><span class="lob-arw" aria-hidden="true"><svg viewBox="0 0 40 32" focusable="false"><path d="M4 12h17V4l15 12-15 12v-8H4z"/></svg></span><div class="lob-card lob-c"><span class="lob-lab y" data-i18n="lob.made">Made with Stalak</span><div class="lob-v"><video src="/demo/lob/edit.mp4" poster="/demo/edit.jpg" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none"></video></div></div></div>
     <p class="lob-say" id="lobSay"><span data-i18n="lob.say">Let’s make your first snippet!</span></p>
     <button class="mh-new" id="mhNew" type="button"><b data-i18n="mh.new">New edit</b><span class="mh-newP" data-i18n="mh.newP">Pick your song, we cut on the beat.</span><span class="mh-go"><span data-i18n="lob.go">Make my snippet</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><i aria-hidden="true"></i></button><script>/* (9/12, Clarity: « Make my video » tapped with no effect) the button is there before the app has loaded on a slow phone: a tap is kept (pressed look) and done once the app is ready (app.js, after mobInit) */
 (function(b){ if (b) b.addEventListener('click', function(){ if (window.__stalakHome) return; window.__homeQ = 1; b.setAttribute('aria-busy', 'true'); }); })(document.getElementById('mhNew'));
@@ -3773,6 +3841,6 @@ document.getElementById('frHintGo').onclick=function(){set('stalak:lang',JSON.st
   <button class="hp-human" id="helpHuman" type="button" data-i18n="help.human" hidden>Talk to a human</button>
   <button class="hp-diag" id="helpDiag" type="button" data-i18n="help.diag">Copy info for the team</button>
 </section>
-<script>/* App & montage: the app after the first picture (audit 13/11) */(function(){var L=["/assets/consent.24fab07172.js", "/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/account.7ca60ca357.js", "/assets/app.a13986e9fe.js", "/assets/tiktok.8ef3bc5ace.js"];function go(){L.forEach(function(s){var e=document.createElement("script");e.src=s;e.async=false;document.body.appendChild(e);});}requestAnimationFrame(function(){setTimeout(go,0);});function vid(){var v=document.querySelector("video.hero-v");if(!v||!v.offsetParent)return;var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}if(calm)return;v.preload="auto";var p=v.play();if(p&&p.catch)p.catch(function(){});}if(document.readyState==="complete")setTimeout(vid,0);else addEventListener("load",function(){setTimeout(vid,0);});})();</script>
+<script>/* App & montage: the app after the first picture (audit 13/11) */(function(){var L=["/assets/consent.24fab07172.js", "/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/account.7ca60ca357.js", "/assets/app.3369c5ecfd.js", "/assets/tiktok.8ef3bc5ace.js"];function go(){L.forEach(function(s){var e=document.createElement("script");e.src=s;e.async=false;document.body.appendChild(e);});}requestAnimationFrame(function(){setTimeout(go,0);});function vid(){var v=document.querySelector("video.hero-v");if(!v||!v.offsetParent)return;var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}if(calm)return;v.preload="auto";var p=v.play();if(p&&p.catch)p.catch(function(){});}if(document.readyState==="complete")setTimeout(vid,0);else addEventListener("load",function(){setTimeout(vid,0);});})();</script>
 <div class="rot-ask" role="alert" aria-live="polite" lang="en"><i class="rot-m" aria-hidden="true"></i><div class="rot-t"><span class="rot-p"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="12" y="4" width="16" height="32" rx="3.5"/><path d="M18 31.5h4"/></svg></span><p class="rot-h">Turn your phone upright</p></div></div></body>
 </html>

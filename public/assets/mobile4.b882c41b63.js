@@ -94,7 +94,7 @@ var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-h
 + 'html.m4 #helpLog .hp-msg.me,html.m4 #helpLog .hp-msg.user{align-self:flex-end;background:' + BLUE + ';color:#fff;border-radius:20px 20px 6px 20px}'
 + 'html.m4 #helpLog .hp-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:2px 0 0}html.m4 #helpLog .hp-chips button{min-height:44px;margin:0;padding:0 16px;border:3px solid ' + INK + ';border-radius:999px;background:#fff;box-shadow:0 3px 0 ' + INK + ';color:' + BLUE + ';font:800 15px/1 var(--body);cursor:pointer}'
 + 'html.m4 #helpPanel .hp-form{display:flex;align-items:flex-end;gap:8px;margin:0 16px 8px;padding:6px 6px 6px 16px;border:3px solid ' + INK + ';border-radius:28px;background:#fff;box-shadow:0 4px 0 ' + INK + '}'
-+ 'html.m4 #helpIn{flex:1;min-height:40px;max-height:120px;border:0;outline:0;background:none;box-shadow:none;padding:9px 0;font:500 16px/1.35 var(--body);resize:none}'
++ 'html.m4 #helpIn{flex:1;min-height:44px;max-height:120px;border:0;outline:0;background:none;box-shadow:none;padding:11px 0;font:500 16px/1.35 var(--body);resize:none}'
 + 'html.m4 #helpSend{flex:none;width:46px;height:46px;min-height:0;margin:0;padding:0;border-radius:50%;border:3px solid ' + INK + ';background:' + BLUE + ';box-shadow:none;color:transparent;font-size:0;position:relative}html.m4 #helpSend::after{content:"↑";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:800 22px/1 var(--body)}'
 + 'html.m4 #helpSend::before{display:none}'
 // (26/11, owner: the two buttons under the question looked like a stuck tab and a dashed block) two real Stalak buttons: « Parler

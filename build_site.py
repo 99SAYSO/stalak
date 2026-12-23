@@ -70,6 +70,14 @@ markup = (src / 'markup.html').read_text(encoding='utf-8')
 # 9:16, quelques secondes ; 06/11 : les prises « neva die » du propriétaire, avec son accord) ; même fichier dans les guides
 markup = re.sub(r'<!--HEROVIDEO-->.*?<!--/HEROVIDEO-->', '', markup, flags=re.S) if not (extra / 'demo' / 'edit.mp4').exists() else markup.replace('<!--HEROVIDEO-->', '').replace('<!--/HEROVIDEO-->', '')
 js = (src / 'app.js').read_text(encoding='utf-8')
+# (23/12, audit mobile n° 16) the 12 badges (230 KB written in the app's code) become files of their own, loaded when they are drawn
+# (src/app.js badgeImg); the claude.ai version (build.py) keeps them inside
+BADGE_FILES = {}
+def _badge_file(m):
+    b = _b64.b64decode(m.group(3)); n = 'badge-%s.%s.webp' % (m.group(2), _hl.sha1(b).hexdigest()[:10]); BADGE_FILES[n] = b
+    return m.group(1) + '/assets/' + n + '"'
+js = re.sub(r'("id":"([a-z0-9-]+)"[^{}]*?"src":")data:image/webp;base64,([A-Za-z0-9+/=]+)"', _badge_file, js)
+assert len(BADGE_FILES) == 12 and 'data:image/webp;base64,' not in js.split('/*@BADGES*/', 1)[1].split('/*BADGES@*/', 1)[0], 'badges: not all taken out of the code'
 ACCOUNT_JS = (src / 'account.js').read_text(encoding='utf-8')   # stalak.app only: sign in, Stalak Pro
 TIKTOK_JS = (src / 'tiktok.js').read_text(encoding='utf-8')     # Réseaux sociaux (21/11), stalak.app only: « Publier sur TikTok », « Mes stats »
 
@@ -515,6 +523,7 @@ for _k, _code in (('app', js), ('account', ACCOUNT_JS), ('tiktok', TIKTOK_JS),
                   ('sprint', (src / 'sprint.js').read_text(encoding='utf-8'))):   # App (7/12): Sprint conversion, the new screens (every width)   # « Stats »: the analysis of the artist (phones only)   # refonte mobile, lot 4: tutorial, help, paywall, 1 € offer, thanks (phones only)
     _b = phone_mq.rewrite(_code).encode('utf-8'); _n = _k + '.' + hashlib.sha1(_b).hexdigest()[:10] + '.js'
     (out / 'assets' / _n).write_bytes(_b); ASSETS[_k] = _n
+for _n, _b in BADGE_FILES.items(): (out / 'assets' / _n).write_bytes(_b)
 (out / 'index.html').write_text(page('en', markup_en), encoding='utf-8')
 (out / 'fr').mkdir(exist_ok=True)
 (out / 'fr' / 'index.html').write_text(page('fr', markup), encoding='utf-8')

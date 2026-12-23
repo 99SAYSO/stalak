@@ -373,7 +373,7 @@ function lgBuild(){
   lgScene = scene('<div class="lg-halo"></div><div class="lg-drop"></div><div class="m2-masc"></div><div class="m2-bub"><img class="lg-face" alt="" width="26" height="26" hidden><span role="status"></span></div>', 9);
   lgBub = $('.m2-bub', lgScene); lgBubT = $('span', lgBub); lgFace = $('.lg-face', lgBub);
   var all = M.badges ? M.badges() : [];
-  LG_BADGES.forEach(function(id){ var b = all.filter(function(x){ return x.id === id; })[0]; if (!b) return; var i = el('img', 'lg-bd'); i.alt = ''; i.width = 52; i.src = b.src; lgScene.insertBefore(i, $('.m2-masc', lgScene)); LG.bd.push(i); });
+  LG_BADGES.forEach(function(id){ var b = all.filter(function(x){ return x.id === id; })[0]; if (!b) return; var i = el('img', 'lg-bd'); i.alt = ''; i.width = 52; i.loading = 'lazy'; i.src = b.src; lgScene.insertBefore(i, $('.m2-masc', lgScene)); LG.bd.push(i); });
   lgT = el('h2', 'm2-lt'); lgT.setAttribute('aria-hidden', 'true'); lgS = el('p', 'm2-ls');
   lgWhy = el('ul', 'lg-why', LG_WHY.map(function(d){ return '<li><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + d + '</svg></i><span></span></li>'; }).join(''));
   lgTr = el('p', 'lg-tr'); lgRv = el('p', 'lg-rv'); lgTr.hidden = lgRv.hidden = true;
