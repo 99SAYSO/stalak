@@ -6279,8 +6279,9 @@ async function iceReady(sr){
 function iceSound(sr){ return iceBufs.get(sr) || null; }
 /* ---------- a whole video made in one go ----------
    (23/12, owner's list, n° 8 and 9) redone for phones. Before: every take was opened at once, the whole file grew in the page's
-   memory, and anything that stopped the encoder (screen locked, another app) lost everything. Measured on 4 takes: the memory
-   of the page doubled in the first 2 seconds (+550 MB in 1080p, +1.3 GB in 4K), which is when iPhones close the page. Now:
+   memory, and anything that stopped the encoder (screen locked, another app) lost everything. Measured on 4 takes in
+   4K (simulated iPhone): the memory of the page doubled in the first 2 seconds (830 to 1,700 MB; 1,260 at most now), which is when
+   iPhones close the page. Now:
    - only the take on screen is open, plus the next one a moment before its cut (RenderTakes);
    - the finished pictures leave the page's memory as they are made (Mp4Store);
    - the video is kept piece by piece (2 s, each starting on a key picture): after an interruption it goes on from the last piece.
