@@ -13,3 +13,5 @@ Tests : serveur 176/176 ; `apercu_pret_ui` (nouveau) 84/84 ; refonte_mobile3 95/
 Déjà en échec sur main, pareil ici : son_passage 84/86 (poignée de fin), prises_objectif 20/22 (`take_res` compté en plus). `guide_tous_ui` non lancé (demande WebKit, absent ici).
 Réglage de la détection : 28 sons fabriqués, 135 mauvaises vidéos trouvées sur 140, aucune bonne accusée tant que le bruit ne couvre pas nettement le son.
 Reste : essai sur un vrai iPhone (son bloqué, vidéos de la galerie).
+
+À surveiller à la fusion avec `claude/project-thread-2761i3` (n° 3, 12, 13, 17) : ici `segFit()` déplace le passage dès qu'une partie serait noire, **même s'il a été choisi à la main** (`S.segUser`), et le dit. Là-bas, un passage pris avec « Un autre passage » ne doit jamais être déplacé tout seul (les prises qui ne le couvrent pas passent dans `S.aside`). La deuxième branche fusionnée doit donc faire sortir `segFit()` sans rien déplacer dans ce cas précis ; l'avertissement avant l'export d'une partie noire reste. Contrôle : `tests/ui/deuxieme_snippet_ui.py` et `tests/ui/apercu_pret_ui.py`, les deux verts.
