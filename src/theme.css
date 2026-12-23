@@ -1021,6 +1021,8 @@ header .stepper{margin-left:auto}
 .expstay{margin:4px 0 10px;font:500 13px/1.4 var(--body);opacity:.85}
 .expretry{margin:6px auto 2px;max-width:34ch;padding:8px 12px;border-radius:12px;background:var(--frost);color:var(--ink);font:600 14px/1.35 var(--body)}
 .expretry[hidden]{display:none}
+/* (23/12) one line at a time under the steps: while something is said there, « stay on Stalak » makes room (« Annuler » stays on a small screen) */
+.expretry:not([hidden]) + .expstay{display:none}
 /* « Exporter » within reach at the Montage step (audit 30/10): fixed at the bottom, left of the help ice cube */
 /* (22/11, audit mobile n° 3) a bar across the bottom: the page keeps its height free (body.fabon), the help ice cube sits
    above it */

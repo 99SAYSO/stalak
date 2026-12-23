@@ -70,7 +70,7 @@ def export(pg):
 
 
 def wcbad(pg):
-    return pg.evaluate("localStorage.getItem('stalak:wcBad')")
+    return pg.evaluate("localStorage.getItem('stalak:wcBad2')")
 
 
 def run(b, base, PW):
@@ -99,7 +99,7 @@ def run(b, base, PW):
     check('Android 3 : aucune erreur dans la page', not errs, errs); ctx.close()
     # 4. the way of before closed the tab too
     import time
-    ctx, pg, events, errs = setup(b, PW, A, {'stalak:expRun': RUN('rt'), 'stalak:wcBad': str(int(time.time() * 1000))}); open_demo(pg, base)
+    ctx, pg, events, errs = setup(b, PW, A, {'stalak:expRun': RUN('rt'), 'stalak:wcBad2': str(int(time.time() * 1000))}); open_demo(pg, base)
     sp = export(pg)
     check('Android, la méthode d’avant a planté aussi : WebCodecs revient', not wcbad(pg) and sp['wc'] == 1 and sp['rt'] == 0, (sp, wcbad(pg)))
     ctx.close()

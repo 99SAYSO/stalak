@@ -1326,6 +1326,10 @@ const I18N_EN = /*@EN*/{
   "crash.t": "Your export stopped", "crash.p": "Your edit is kept on this phone. The next export will be lighter.", "crash.go": "Resume my edit", "crash.x": "Close",
   "exp.failMem": "This video is too heavy for this device’s memory. Pick a shorter part of the song, then try again.",
   "exps.stay": "Stay on Stalak until it’s done: the screen stays on.",
+  "_bloc.app.exportlong": "App : exports longs et Android (23/12, n° 8 et 9) : écran allumé, reprise après une coupure",
+  "exp.resumed": "Welcome back. Your export picks up where it left off.",
+  "exps.stayPh": "Don’t lock your phone and stay on Stalak. If you have to leave, the export picks up when you come back.",
+  "exps.stayTap": "Your screen may turn off by itself: tap it from time to time until your video is ready.",
   "exps.eta": "About {s} s left",
   "exps.etaM": "About {m} min {s} left",
   "pack.mem": "Too heavy for this device’s memory: {n} videos of {s} s. Pick a pack of {nmax} videos, or a shorter part (up to {smax} s).",
@@ -2153,6 +2157,10 @@ const I18N_FR = /*@FR*/{
   "crash.t": "Ton export s’est arrêté", "crash.p": "Ton montage est gardé sur ce téléphone. Le prochain export sera plus léger.", "crash.go": "Reprendre mon montage", "crash.x": "Fermer",
   "exp.failMem": "Cette vidéo est trop lourde pour la mémoire de cet appareil. Choisis un passage plus court du son, puis réessaie.",
   "exps.stay": "Reste sur Stalak jusqu’à la fin : l’écran reste allumé.",
+  "_bloc.app.exportlong": "App : exports longs et Android (23/12, n° 8 et 9) : écran allumé, reprise après une coupure",
+  "exp.resumed": "Te revoilà : ton export reprend là où il s’était arrêté.",
+  "exps.stayPh": "Ne verrouille pas ton téléphone et reste sur Stalak. Si tu dois partir, l’export reprend à ton retour.",
+  "exps.stayTap": "Ton écran peut s’éteindre tout seul : touche-le de temps en temps jusqu’à ce que ta vidéo soit prête.",
   "exps.eta": "Encore environ {s} s",
   "exps.keep": "Garde Stalak ouvert",
   "exps.etaM": "Encore environ {m} min {s}",
@@ -6575,7 +6583,7 @@ class FrameSource {
   make(){
     this.dec = new VideoDecoder({
       // keep pictures in time order, whatever order the decoder hands them over
-      output: f => { this.outN++; const q = this.queue; let i = q.length; while (i > 0 && q[i-1].timestamp > f.timestamp) i--; q.splice(i, 0, f); this.wake(); },
+      output: f => { this.outN++; if (this.dropTo != null && f.timestamp < this.dropTo){ f.close(); this.wake(); return; } const q = this.queue; let i = q.length; while (i > 0 && q[i-1].timestamp > f.timestamp) i--; q.splice(i, 0, f); this.wake(); },
       error: e => { this.err = e; this.wake(); } });
     this.dec.configure(this.config); this.flushed = false; this.done = false;
   }
@@ -6585,7 +6593,7 @@ class FrameSource {
   /* index (in this.keys) of the last key picture at or before us */
   keyAt(us){ const K = this.keyTs; let lo = 0, hi = K.length - 1; if (us < K[0]) return 0; while (lo < hi){ const m = (lo + hi + 1) >> 1; if (K[m] <= us) lo = m; else hi = m - 1; } return lo; }
   reset(us){
-    this.queue.forEach(f => f.close()); this.queue.length = 0;
+    this.queue.forEach(f => f.close()); this.queue.length = 0; this.dropTo = null;
     // softReset: the same decoder is emptied and set up again, instead of a new one each time
     if (this.softReset && this.dec && this.dec.state === 'configured'){ try { this.dec.reset(); this.dec.configure(this.config); this.flushed = false; this.done = false; } catch(e){ try { this.dec.close(); } catch(e2){} this.make(); } }
     else { if (this.dec){ try { this.dec.close(); } catch(e){} } this.make(); }
@@ -6593,6 +6601,14 @@ class FrameSource {
     // a file read lazily: only the pictures around the new position stay in memory
     if (this.file) for (let i=0; i<this.samples.length; i++) if (i < k || i > k + 400) this.samples[i].data = null;
     this.next = k; this.feedTs = -Infinity; this.started = true;
+    // (23/12) an iPhone's own videos (HEVC) have pictures written after a key picture but shown before it, made from the pictures
+    // of before: starting from that key picture they cannot be decoded, and one of them stops the decoder. They are left out
+    this.leadTo = this.samples[k].cts;
+  }
+  /* off screen until us: the pictures of before are let go of as they come out of the decoder (the export, see RenderTakes) */
+  skipTo(us){
+    const to = us - 1.5e6 / Math.max(1, this.fps), q = this.queue; this.dropTo = to;
+    while (q.length && q[0].timestamp < to) q.shift().close();
   }
   /* true when the decoder can simply go on to us: no need to start again from a key picture */
   canGo(us){
@@ -6628,7 +6644,7 @@ class FrameSource {
     const us = t * 1e6, half = 0.5e6 / Math.max(1, this.fps), q = this.queue, fd = 1e6 / Math.max(1, this.fps);
     const seq = this.lastUs != null && Math.abs(us - this.lastUs - 1e6 / OUT_FPS) < 2000 && this.fps > OUT_FPS * 0.94 && this.fps < OUT_FPS * 1.06;
     const after = seq ? this.lastTs : -Infinity, lp = seq ? this.lastPick : null;
-    if (!this.canGo(us)) this.reset(us);
+    if (!this.canGo(us) || (this.dropTo != null && us < this.dropTo)) this.reset(us);
     const n0 = this.outN, t0 = performance.now();
     for (let idle = 0, seen = this.outN; ; ){
       if (this.err) throw this.err;
@@ -6640,7 +6656,7 @@ class FrameSource {
       if (q.length && q[q.length-1].timestamp >= us + half) break;
       if (this.done) break;
       // the decoder has nothing left to work on until the file is read
-      if (this.next < this.samples.length && !this.samples[this.next].data && this.dec.decodeQueueSize + q.length < 8){ await (this.pf || this.ensure(this.next)); continue; }
+      if (this.next < this.samples.length && !this.samples[this.next].data && this.dec.decodeQueueSize + q.length < (this.depth || 8)){ await (this.pf || this.ensure(this.next)); continue; }
       if (this.next >= this.samples.length && !this.flushed){ this.flushed = true; this.dec.flush().then(() => { this.done = true; this.wake(); }, () => { this.done = true; this.wake(); }); }
       await this.wait();
     }
@@ -6658,22 +6674,23 @@ class FrameSource {
      out of room), with the pictures already read from the file: playback never waits for a read */
   feed(){
     const n = this.samples.length, q = this.queue;
-    while (this.next < n && this.dec.decodeQueueSize + q.length < 8){
+    while (this.next < n && this.dec.decodeQueueSize + q.length < (this.depth || 8)){
       const x = this.samples[this.next]; if (!x.data) break;
-      this.next++; const tsu = this.ts(x);
+      this.next++; if (x.cts < this.leadTo) continue; const tsu = this.ts(x);
       this.dec.decode(new EncodedVideoChunk({ type: x.is_sync ? 'key' : 'delta', timestamp: tsu, duration: x.duration * 1e6 / x.timescale, data: x.data }));
+      if (this.lean && this.file) x.data = null;   // (the export never goes back: read again if it ever does)
       this.feedTs = Math.max(this.feedTs, tsu);
     }
     // the next pictures are read from the file in the background, about a second before they are needed
     if (this.file && !this.pf && this.next < n){
-      const j = this.samples[this.next].data ? Math.min(n - 1, this.next + 30) : this.next;
+      const j = this.samples[this.next].data ? Math.min(n - 1, this.next + (this.lean ? 15 : 30)) : this.next;
       if (!this.samples[j].data) this.pf = this.ensure(j).catch(() => {}).then(() => { this.pf = null; });
     }
   }
   /* loads the next pictures from the file in one read, and lets go of those far behind */
   async ensure(i){
     if (!this.file) return;
-    const n = this.samples.length, end = Math.min(n, i + 90); let lo = Infinity, hi = 0;
+    const n = this.samples.length, end = Math.min(n, i + (this.lean ? 45 : 90)); let lo = Infinity, hi = 0;
     for (let k=i; k<end; k++){ const x = this.samples[k]; if (x.data) continue; lo = Math.min(lo, x.offset); hi = Math.max(hi, x.offset + x.size); }
     if (hi > lo){
       if (hi - lo > 200e6){ for (let k=i; k<end; k++){ const x = this.samples[k]; if (!x.data) x.data = new Uint8Array(await this.file.slice(x.offset, x.offset + x.size).arrayBuffer()); } }
@@ -6818,7 +6835,9 @@ async function pickProxyEncoder(w, h){
   return null;
 }
 const colorInit = f => { const c = f.colorSpace, o = {}; if (c) for (const k of ['primaries', 'transfer', 'matrix', 'fullRange']) if (c[k] != null) o[k] = c[k]; return o; };
-async function makeProxy(tk){
+let proxyMaking = 0;   // light copies being made right now (the export waits for them to stop)
+async function makeProxy(tk){ proxyMaking++; try { return await makeProxy0(tk); } finally { proxyMaking--; } }
+async function makeProxy0(tk){
   tk.proxyState = 'run'; renderTakes();
   const t0 = performance.now();
   const d = (await indexedSpec(tk.file)) || (await fullSpec(tk.file));
@@ -7863,8 +7882,9 @@ const PHONE_DEV = IOS_DEV || /Android/i.test(navigator.userAgent);
    once WebCodecs has broken an export on this device (the tab closed by the browser, or an encoder / decoder / memory error),
    the next exports take the way of before by themselves: the passage played and recorded off the screen (MediaRecorder,
    light in memory). Kept 14 days on this device (a browser update may mend WebCodecs); if that way breaks too, WebCodecs comes
-   back, with the lighter settings. */
-const ANDROID_DEV = /Android/i.test(navigator.userAgent), WC_BAD = 'stalak:wcBad', WC_BAD_DAYS = 14;
+   back, with the lighter settings. (23/12) « wcBad2 »: the export was redone for phones (renderMp4), the phones noted before
+   get it again; and a page the phone closed while it was hidden no longer counts as broken (see expRunMark). */
+const ANDROID_DEV = /Android/i.test(navigator.userAgent), WC_BAD = 'stalak:wcBad2', WC_BAD_DAYS = 14;
 function wcBadOn(){ if (!ANDROID_DEV) return false; try { const t = +localStorage.getItem(WC_BAD); return t > 0 && Date.now() - t < WC_BAD_DAYS * 864e5; } catch(e){ return false; } }
 function wcBadSet(on){ try { if (on) localStorage.setItem(WC_BAD, String(Date.now())); else localStorage.removeItem(WC_BAD); } catch(e){} }
 function rtCan(){ return !!(window.MediaRecorder && view.captureStream); }
@@ -7879,6 +7899,9 @@ function memBudget(){
 // MB at the busiest moment, for n videos of the passage at this bitrate
 function memNeed(n, bitrate, secs){
   const vid = (secs == null ? S.segEnd - S.segStart : secs) * (bitrate + AUDIO_BR[0]) / 8 / 1048576;
+  // (23/12) one video on a phone: its file is kept outside the page as it is made (Mp4Store); counted once as it is made, once
+  // when it is saved, and what is open at the same time
+  if (n === 1 && PHONE_DEV) return vid * 2 + 60;
   const streams = Math.max(1, new Set(S.cuts.map(c => baseOf(c.take))).size);
   return vid * (Math.min(streams, n) + (n > 1 ? n : 1) + 2);
 }
@@ -8168,111 +8191,266 @@ async function iceReady(sr){
   } catch(e){ iceBufs.set(sr, null); diag('son de fin : illisible ici (' + (e && e.message || e) + '), fin sans bruitage'); }
 }
 function iceSound(sr){ return iceBufs.get(sr) || null; }
-/* renders one edit (S.cuts unless given) frame by frame, encoding it as a whole; returns an ArrayBuffer holding an MP4.
-   Kept as the safe way: renderVideos() is used first, this one only when the pieces cannot be put together on this browser */
+/* ---------- a whole video made in one go ----------
+   (23/12, owner's list, n° 8 and 9) redone for phones. Before: every take was opened at once, the whole file grew in the page's
+   memory, and anything that stopped the encoder (screen locked, another app) lost everything. Measured on 4 takes: the memory
+   of the page doubled in the first 2 seconds (+550 MB in 1080p, +1.3 GB in 4K), which is when iPhones close the page. Now:
+   - only the take on screen is open, plus the next one a moment before its cut (RenderTakes);
+   - the finished pictures leave the page's memory as they are made (Mp4Store);
+   - the video is kept piece by piece (2 s, each starting on a key picture): after an interruption it goes on from the last piece.
+   Neither the size nor the bitrate changes. */
+
+/* how many times the page was left: a decoder or an encoder that fails right after was let go of by the phone, it is not broken */
+let pageLeft = 0;
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pageLeft++; });
+const pageHidden = () => document.visibilityState === 'hidden';
+/* resolves once Stalak is on screen again (or the export cancelled) */
+async function pageBack(){ while (pageHidden() && !S.cancel) await sleep(250); }
+
+/* the MP4 being made: the pieces go straight into the file, kept as Blob parts (the browser holds them outside the page, on
+   an iPhone in another process). The index of the file is written at the front, in room kept for it, as before.
+   The sound may come later than the pictures (recorded on an iPhone before iOS 26): they wait as Blobs too. */
+class Mp4Store {
+  constructor(frames){ this.frames = frames; this.wait = []; this.sound = null; this.dcfg = null; this.clear(); }
+  clear(){ this.mux = null; this.head = null; this.parts = []; this.buf = null; this.n = 0; this.pos = 0; this.ai = 0; this.wait = []; this.dcfg = null; }
+  write(d, p){
+    // the room of the index, then everything in order; the index itself is written over that room at the end
+    if (!this.head || (!this.parts.length && !this.n && p > this.pos)){
+      const h = new Uint8Array(p + d.length); if (this.head) h.set(this.head); h.set(d, p); this.head = h; this.pos = h.length; return; }
+    if (p < this.head.length){ const k = Math.min(d.length, this.head.length - p); this.head.set(d.subarray(0, k), p); if (k === d.length) return; d = d.subarray(k); p += k; }
+    if (p !== this.pos) throw new Error('fichier : écriture hors de place');
+    this.pos += d.length;
+    for (let o=0; o<d.length; ){
+      if (!this.buf) this.buf = new Uint8Array(4194304);
+      const k = Math.min(d.length - o, this.buf.length - this.n); this.buf.set(d.subarray(o, o + k), this.n); this.n += k; o += k;
+      if (this.n === this.buf.length){ this.parts.push(new Blob([this.buf])); this.n = 0; }
+    }
+  }
+  /* a finished piece: pictures [{ data, key, ts, dur }], the first one a key picture */
+  add(piece){ this.wait.push(piece); }
+  async pump(){
+    if (!this.sound){
+      // no sound yet: what waits leaves the page's memory
+      for (const w of this.wait) if (!w.blob){ w.blob = new Blob(w.map(c => c.data)); for (const c of w){ c.size = c.data.length; c.data = null; } }
+      return;
+    }
+    const a = this.sound;
+    if (!this.mux && this.wait.length){
+      this.mux = new Mp4Muxer.Muxer({ target: new Mp4Muxer.StreamTarget({ onData: (d, p) => this.write(d, p) }), video:{ codec:'avc', width:W, height:H, frameRate:OUT_FPS },
+        audio:{ codec: a.aac ? 'aac' : 'opus', numberOfChannels: a.ch || 2, sampleRate: a.sr }, fastStart:{ expectedVideoChunks: this.frames, expectedAudioChunks: a.chunks.length }, firstTimestampBehavior:'offset' });
+      this.first = true;
+    }
+    while (this.wait.length){
+      const w = this.wait[0];
+      if (w.blob){ const all = new Uint8Array(await w.blob.arrayBuffer()); let o = 0; for (const c of w){ c.data = all.subarray(o, o + c.size); o += c.size; } }
+      this.wait.shift();
+      // sound and pictures side by side in the file, as players like them
+      this.addSound(w[w.length-1].ts);
+      for (const c of w){ this.mux.addVideoChunkRaw(c.data, c.key ? 'key' : 'delta', c.ts, c.dur, this.first ? { decoderConfig: this.dcfg } : undefined); this.first = false; }
+    }
+  }
+  addSound(until){ const a = this.sound; for (; this.ai < a.chunks.length && a.chunks[this.ai].ts <= until; this.ai++){ const c = a.chunks[this.ai]; this.mux.addAudioChunkRaw(c.data, c.type, c.ts, c.dur, this.ai === 0 ? a.meta : undefined); } }
+  async finish(){
+    await this.pump(); this.addSound(Infinity); this.mux.finalize();
+    if (this.n) this.parts.push(new Blob([this.buf.subarray(0, this.n)]));
+    const b = new Blob([this.head, ...this.parts], { type: 'video/mp4' }); this.clear(); return b;
+  }
+}
+
+/* the takes read by the export, picture by picture. need[f]: what picture f shows, [{ tk, lt }] (none for a drawn background).
+   A take is opened when its turn comes and let go of when it leaves the screen; phone: fewer pictures decoded ahead. */
+class RenderTakes {
+  constructor(need, opt){
+    this.need = need; this.opt = opt; this.map = new Map(); this.calm = !!opt.gentle; this.left = pageLeft;
+    // where each take comes (back) on screen: [picture, its own time]
+    this.runs = new Map();
+    for (let f=0; f<need.length; f++) for (const { tk, lt } of need[f]) if (!f || !need[f-1].some(x => x.tk === tk)){ if (!this.runs.has(tk)) this.runs.set(tk, []); this.runs.get(tk).push([f, lt]); }
+  }
+  nextRun(tk, f){ return (this.runs.get(tk) || []).find(r => r[0] >= f) || null; }
+  open(tk){
+    let s = this.map.get(tk);
+    if (!s){ s = { fs: null, tries: 0, seq: false, warm: null, dead: !!baseOf(tk).noFrames }; this.map.set(tk, s); }
+    return s;
+  }
+  async source(tk, s){
+    if (s.fs || s.dead) return s.fs;
+    const d = await videoSpec(tk); if (!d){ s.dead = true; return null; }
+    s.fs = new FrameSource(d); s.fs.seqOnly = s.seq; s.fs.lean = true; if (this.opt.depth) s.fs.depth = this.opt.depth;
+    return s.fs;
+  }
+  /* the page was left since this round began: the round is over, it is not the take's fault */
+  gone(){ return pageHidden() || pageLeft !== this.left; }
+  async frame(tk, lt){
+    const s = this.open(tk);
+    for (;;){
+      try {
+        if (s.warm){ await s.warm; s.warm = null; }
+        const fs = await this.source(tk, s); if (!fs) return null;
+        const vf = await fs.frameAt(lt); if (!vf) throw new Error('décodeur : aucune image');
+        if (!tk.framesOk){ tk.framesOk = true; diagT(tk, 'images : décodées une par une (' + fs.codec + ', ' + Math.round(fs.fps) + ' i/s, rotation ' + fs.rot + '°)'); }
+        if (PHONE_DEV) elPark(tk);
+        return { img: vf, w: vf.displayWidth, h: vf.displayHeight, rot: fs.rot };
+      } catch(e){
+        if (s.fs) s.fs.close(); s.fs = null; s.warm = null;
+        if (this.gone() || S.cancel) throw e;
+        const why = e && e.message || e;
+        // tried again with nothing else open; Safari: then straight through from the start of the file (see SEQ_DECODE);
+        // only then the browser's own player, much slower
+        if (++s.tries <= 2){ this.calm = true; for (const [t2, x] of this.map) if (t2 !== tk && x.fs){ if (x.warm) await x.warm; x.warm = null; x.fs.suspend(); }
+          s.seq = SEQ_DECODE || s.tries > 1; diagT(tk, 'images : décodeur en échec (' + why + '), nouvel essai' + (s.seq ? ' depuis le début du fichier' : '')); await sleep(150); continue; }
+        s.dead = true; tk.noFrames = 'décodeur en échec (' + why + ')'; specCache.delete(tk); diagT(tk, 'images : ' + tk.noFrames + ', lecteur vidéo utilisé'); return null;
+      }
+    }
+  }
+  /* once picture f is drawn: the takes that leave the screen are let go of, the next one is opened a little ahead of its cut */
+  turn(f){
+    const now = this.need[f], next = this.need[f+1]; if (!next) return;
+    for (const { tk } of now){
+      if (next.some(x => x.tk === tk)) continue;
+      const s = this.map.get(tk), r = this.nextRun(tk, f + 1); if (!s || !s.fs) continue;
+      if (!r){ s.fs.close(); s.fs = null; continue; }
+      if (r[0] - f > 20) this.park(s, r[1]);
+    }
+    if (this.calm) return;
+    const g = Math.min(this.need.length - 1, f + 15);
+    for (const { tk, lt } of this.need[g]){
+      if (next.some(x => x.tk === tk) || now.some(x => x.tk === tk)) continue;
+      const s = this.open(tk); if (s.warm || s.dead) continue;
+      const r = this.nextRun(tk, f + 1); if (!r || r[0] > g) continue;
+      if (s.warmed === r[0]) continue; s.warmed = r[0];
+      s.warm = this.source(tk, s).then(fs => fs && fs.frameAt(r[1])).catch(() => {});
+    }
+  }
+  /* off screen for a while: its decoder is let go of when it can start again from a key picture nearer to its next time */
+  park(s, lt){
+    const fs = s.fs, us = lt * 1e6;
+    if (!fs.seqOnly && fs.keys[fs.keyAt(us)] >= fs.next) fs.suspend(); else fs.skipTo(us);
+  }
+  close(){ for (const s of this.map.values()){ if (s.fs) s.fs.close(); s.fs = null; s.warm = null; } }
+}
+/* on a phone the browser's own player of a take read by the page is let go of during the export (it holds a decoder and its
+   pictures for nothing), and loaded again at the end */
+const elParked = new Set();
+function elPark(tk){ if (tk.orig || !tk.el || tk.el.dataset.released || elParked.has(tk)) return; elParked.add(tk); releaseEl(tk); }
+async function elUnpark(){ const l = [...elParked]; elParked.clear(); await Promise.all(l.filter(tk => S.takes.includes(tk)).map(reloadEl)); }
+/* before the first picture: the light copies being made in the background stop at their next picture, and the preview lets go of
+   its decoders. The export then has the memory and the graphics chip to itself */
+async function exportQuiet(){
+  const t0 = performance.now();
+  while ((proxyMaking || S.takes.some(t => t.live && t.live.src.started)) && performance.now() - t0 < 2500 && !S.cancel){ liveTidy(); await sleep(40); }
+  await sleep(40); return performance.now() - t0;
+}
+
+/* renders one edit (S.cuts unless given) picture by picture, encoding it as a whole; returns a Blob holding an MP4.
+   A single video on a phone, and the safe way elsewhere (renderVideos() is used first on a computer) */
 async function renderMp4(vcfg, acfg, onProg, cutsIn){
   if (outroOn()) await iceReady(S.song.buffer.sampleRate);
-  const T0 = performance.now(); let slow = 0;
+  const T0 = performance.now(), gentle = PHONE_DEV && S.lightNextWas;   // gentle: after an export the browser closed in the middle
+  const quiet = PHONE_DEV ? await exportQuiet() : 0;
   // a clip with effects: the shots really drawn (P.R), and the frames with effects drawn by drawComposite
   const P = (cutsIn && cutsIn.fxp) || null;
-  const cuts = (P ? P.R : (cutsIn || S.cuts)).slice(), seg0 = S.segStart, seg1 = S.segEnd, cutOf = t => { for (let i=0; i<cuts.length; i++) if (t < cuts[i].t1) return cuts[i]; return cuts[cuts.length-1]; };
-  const sr = S.song.buffer.sampleRate, aac = acfg.codec.startsWith('mp4a'), late = !!acfg.rec;
+  const cuts = (P ? P.R : (cutsIn || S.cuts)).slice(), seg0 = S.segStart, cutOf = t => { for (let i=0; i<cuts.length; i++) if (t < cuts[i].t1) return cuts[i]; return cuts[cuts.length-1]; };
   // the passage, then (free videos) the Stalak ending
-  const total = Math.round((seg1 - seg0) * OUT_FPS), totalV = total + (outroOn() ? OUTRO_N : 0);
-  // (2/12) sound recorded (no audio encoder): recorded while the pictures are made, the file put together at the end
-  const recP = late ? recordAudio(total) : null; if (recP) recP.catch(() => {});
-  const muxer = late ? null : new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video:{ codec:'avc', width:W, height:H, frameRate:OUT_FPS },
-    audio:{ codec: aac ? 'aac' : 'opus', numberOfChannels:2, sampleRate:sr }, fastStart:'in-memory', firstTimestampBehavior:'offset' });
-  let err = null, aFirst = true; const vOut = [];
-  const venc = new VideoEncoder({ output:(ch, meta) => {
-      if (!late){ muxer.addVideoChunk(ch, meta); return; }
-      const data = new Uint8Array(ch.byteLength); ch.copyTo(data); vOut.push({ data, type: ch.type, ts: ch.timestamp, dur: ch.duration || 0, meta }); },
-    error:e => err = e }); venc.configure(vcfg);
-  // AAC settings written by hand: some browsers describe their own AAC output wrongly
-  const aenc = late ? null : new AudioEncoder({ output:(ch, meta) => {
-      if (aFirst){ aFirst = false; if (aac) meta = { decoderConfig: { codec:'mp4a.40.2', sampleRate: sr, numberOfChannels: 2, description: makeAsc(2, AAC_FREQ.indexOf(sr), 2) } }; }
-      muxer.addAudioChunk(ch, meta); }, error:e => err = audErr(e) });
-  if (aenc){
-    try { aenc.configure(acfg); } catch(e){ throw audErr(e); }
-    const sp = exportAudioSpan(total), a0 = sp.a0, a1 = sp.a1;
-    for (let p=a0; p<a1; p+=4096){
-      const len = Math.min(4096, a1-p), data = exportAudioData(sp, p, len);
-      const ad = new AudioData({ format:'f32-planar', sampleRate:sr, numberOfFrames:len, numberOfChannels:2, timestamp:Math.round((p-a0)/sr*1e6), data });
-      aenc.encode(ad); ad.close();
-    }
-  }
-  // one decoder per file: a b-roll clip used several times (through its views) shares it
-  const used = [...new Set(cuts.map(c => baseOf(c.take)))].filter(t => t.kind === 'video');
-  const srcs = new Map();
-  const giveUp = (tk, fs, e) => { if (fs) fs.close(); srcs.set(tk, null); tk.noFrames = 'décodeur en échec (' + (e && e.message || e) + ')'; specCache.delete(tk); diagT(tk, 'images : ' + tk.noFrames + ', lecteur vidéo utilisé'); };
-  for (const tk of used){
-    let fs = null;
+  const total = Math.round((S.segEnd - seg0) * OUT_FPS), totalV = total + (outroOn() ? OUTRO_N : 0), fxOf = f => P ? fxAt(P, seg0 + (f + 0.5)/OUT_FPS, seg0 + f/OUT_FPS) : null;
+  const ltOf = (tk, t) => Math.max(0, Math.min(tk.duration - 0.01, t - tk.offset));
+  const need = Array.from({ length: totalV }, (_, f) => {
+    if (f >= total) return [];
+    const t = seg0 + f/OUT_FPS, fd = fxOf(f), l = fd ? [fd.A, fd.B].filter(Boolean).map(L => ({ tk: L.cut.take, lt: fxLt(L) })) : [cutOf(t + 0.5/OUT_FPS)].map(c => ({ tk: c.take, lt: ltOf(c.take, t) }));
+    return l.filter(x => x.tk.kind === 'video').map(x => ({ tk: baseOf(x.tk), lt: x.lt }));
+  });
+  const store = new Mp4Store(totalV), QMAX = gentle ? 2 : PHONE_DEV ? 4 : 8, FRAME = 1e6 / OUT_FPS;
+  // the sound, made (or recorded) while the pictures are; made again if the page was left in the middle of it
+  let sndErr = null, sndLeft = pageLeft;
+  const sound = () => { sndErr = null; sndLeft = pageLeft; const p = encodeAudio(acfg, total); p.then(a => { store.sound = a; }, e => { sndErr = e; }); return p; };
+  let sndP = sound();
+  let at = 0, slow = 0, made = false, tries = 0, lastAt = 0, again = 0, prep = 0, restarted = false;
+  /* one round: the pictures from at to the end, or until something breaks */
+  const round = async () => {
+    const src = new RenderTakes(need, { gentle, depth: PHONE_DEV ? 5 : 0 }), left = pageLeft; let err = null, piece = null, out = 0, venc = null;
+    // the encoder's silence, counted in short steps (a phone asleep does not count)
+    let hush = 0, seen = 0;
+    const quietStep = ms => { if (out !== seen){ seen = out; hush = 0; } else if (!pageHidden()) hush += Math.min(ms, 100); if (hush > 12000) throw new Error('encodeur : plus de réponse'); };
+    const commit = () => { if (!piece || !piece.length) return; store.add(piece); const l = piece[piece.length-1]; at = Math.round(l.ts / FRAME) + 1; piece = null; if (S.leftDuring && !pageHidden() && !S.realtime) S.leftDuring = false; };
     try {
-      const d = await videoSpec(tk);
-      if (d){
-        fs = new FrameSource(d);
-        const c0 = cuts.find(c => baseOf(c.take) === tk), f0 = await fs.frameAt(Math.max(0, c0.t0 - c0.take.offset));
-        if (!f0) throw new Error('aucune image');
-        if (!tk.framesOk){ tk.framesOk = true; diagT(tk, 'images : décodées une par une (' + d.codec + ', ' + Math.round(d.fps) + ' i/s, rotation ' + d.rot + '°)'); }
+      venc = new VideoEncoder({ output:(ch, meta) => {
+          if (err) return; out++; made = true;
+          const d = meta && meta.decoderConfig;
+          if (d){
+            const same = store.dcfg && store.dcfg.codec === d.codec && descBytes({ decoderConfig: store.dcfg }) === descBytes(meta);
+            if (!store.dcfg) store.dcfg = d; else if (!same){ err = new Error('encodeur : réglages différents à la reprise'); err.fresh = true; return; }
+          }
+          if (ch.type === 'key'){ commit(); piece = []; }
+          const data = new Uint8Array(ch.byteLength); ch.copyTo(data); piece.push({ data, key: ch.type === 'key', ts: ch.timestamp, dur: ch.duration || Math.round(FRAME) }); },
+        error:e => err = err || e }); venc.configure(vcfg);
+      for (let f=at, f0=at; f<totalV; f++){
+        if (err) throw err; if (S.cancel) throw new Error('annulé');
+        if (sndErr && sndLeft === pageLeft) throw audErr(sndErr);
+        // an iPhone stops the page a moment after it is hidden: everything heavy is let go of before
+        if (IOS_DEV && pageHidden()) throw new Error('page quittée');
+        const t = seg0 + f/OUT_FPS;
+        if (f >= total) drawOutro(g, (f - total) / OUT_FPS);
+        else {
+          const fd = fxOf(f);
+          if (fd){
+            const pics = [null, null];
+            for (let k=0; k<2; k++){
+              const L = k ? fd.B : fd.A; if (!L || L.cut.take.kind !== 'video') continue;
+              pics[k] = await src.frame(baseOf(L.cut.take), fxLt(L));
+              if (!pics[k]){ slow++; await reloadEl(L.cut.take); await seekTo(fullEl(L.cut.take), fxLt(L), true); }
+            }
+            drawComposite(g, fd, pics, false, t);
+          } else {
+            const cut = cutOf(t + 0.5/OUT_FPS), tk = cut.take; let pic = null;
+            if (tk.kind === 'video'){ pic = await src.frame(baseOf(tk), ltOf(tk, t)); if (!pic){ slow++; await reloadEl(tk); await seekTo(fullEl(tk), ltOf(tk, t), true); } }
+            drawFrame(g, cut, t, false, pic);
+          }
+        }
+        if (!prep) prep = performance.now() - T0;
+        if (err) throw err;
+        const vf = new VideoFrame(view, { timestamp: Math.round(f*1e6/OUT_FPS), duration: Math.round(1e6/OUT_FPS) });
+        try { venc.encode(vf, { keyFrame: f === f0 || f === total || (f < total ? f : f - total) % 60 === 0 }); } finally { vf.close(); }
+        src.turn(f);
+        while (venc.encodeQueueSize > QMAX && !err){ const w = performance.now(); await drained(venc); quietStep(performance.now() - w); }
+        if (f % 6 === 0){ onProg(f/totalV); if (f < total) movePlayhead(t); await store.pump(); await nextFrame(); }
       }
-      srcs.set(tk, fs);
-    } catch(e){ giveUp(tk, fs, e); }
-  }
-  const T1 = performance.now();
+      // the last pictures; an encoder that never answers is not waited for
+      let over = false; const fl = venc.flush().then(() => { over = true; }, e => { over = true; err = err || e; });
+      while (!over){ const w = performance.now(); await Promise.race([fl, sleep(200)]); quietStep(performance.now() - w); }
+      if (err) throw err;
+      commit();
+    } catch(e){ throw (err && err.fresh ? err : e); }
+    finally { src.close(); try { if (venc) venc.close(); } catch(e){} err = err || new Error('fini'); }
+  };
   setRes(1);
   try {
-    for (let f=0; f<totalV; f++){
-      if (err) throw err; if (S.cancel) throw new Error('annulé');
-      if (f >= total){
-        // the ending: starts on a key frame
-        drawOutro(g, (f - total) / OUT_FPS);
-        const vf = new VideoFrame(view, { timestamp: Math.round(f*1e6/OUT_FPS), duration: Math.round(1e6/OUT_FPS) });
-        venc.encode(vf, { keyFrame: f === total || (f - total) % 60 === 0 }); vf.close();
-        while (venc.encodeQueueSize > 8) await drained(venc);
-        if (f % 6 === 0){ onProg(f/totalV); await nextFrame(); }
-        continue;
+    while (at < totalV){
+      const left = pageLeft;
+      try { await round(); }
+      catch(e){
+        const gone = pageHidden() || pageLeft !== left, m = e && e.message || String(e);
+        if (S.cancel || (e && e.stalakAudio)) throw e;
+        // refused from the start: the caller tries the software encoder
+        if (!made && !gone) throw e;
+        if (e && e.fresh){ if (restarted) throw e; restarted = true; at = 0; store.clear(); }
+        if (at > lastAt || gone) tries = 0; lastAt = at;
+        if (++tries > 3) throw e;
+        again++; S.expResumed = gone ? 'hidden' : /d[ée]cod/i.test(m) ? 'decoder' : /encod|codec|reclaim|VideoFrame|Operation|InvalidState/i.test((e && e.name || '') + ' ' + m) ? 'encoder' : 'other';
+        diag('export : interrompu à ' + Math.round(100 * at / totalV) + ' % (' + (gone ? 'page quittée, ' : '') + m + '), reprise à l’image ' + at);
+        await pageBack(); if (S.cancel) throw new Error('annulé');
+        if (gone){ expResumeSay(); if (sndErr) sndP = sound(); }
+        await sleep(gone ? 400 : 300 * tries);
       }
-      const t = seg0 + f/OUT_FPS, cut = cutOf(t + 0.5/OUT_FPS), tk = cut.take;
-      let pic = null;
-      const fd = P ? fxAt(P, t + 0.5/OUT_FPS, t) : null;
-      if (fd){
-        const pics = [null, null];
-        for (let k=0; k<2; k++){
-          const L = k ? fd.B : fd.A; if (!L || L.cut.take.kind !== 'video') continue;
-          const lk = L.cut.take, lt = fxLt(L), fs = srcs.get(baseOf(lk));
-          if (fs){ try { const vf = await fs.frameAt(lt); if (vf) pics[k] = { img: vf, w: vf.displayWidth, h: vf.displayHeight, rot: fs.rot }; } catch(e){ giveUp(baseOf(lk), fs, e); } }
-          if (!pics[k]){ slow++; await reloadEl(lk); await seekTo(fullEl(lk), lt, true); }
-        }
-        drawComposite(g, fd, pics, false, t);
-      }
-      else {
-      if (tk.kind === 'video'){
-        const lt = Math.max(0, Math.min(tk.duration - 0.01, t - tk.offset)), fs = srcs.get(baseOf(tk));
-        if (fs){ try { const vf = await fs.frameAt(lt); if (vf) pic = { img: vf, w: vf.displayWidth, h: vf.displayHeight, rot: fs.rot }; } catch(e){ giveUp(baseOf(tk), fs, e); } }
-        if (!pic){ slow++; await reloadEl(tk); await seekTo(fullEl(tk), lt, true); }
-      }
-      drawFrame(g, cut, t, false, pic);
-      }
-      const vf = new VideoFrame(view, { timestamp: Math.round(f*1e6/OUT_FPS), duration: Math.round(1e6/OUT_FPS) });
-      venc.encode(vf, { keyFrame: f % 60 === 0 }); vf.close();
-      while (venc.encodeQueueSize > 8) await drained(venc);
-      if (f % 6 === 0){ onProg(f/totalV); movePlayhead(t); await nextFrame(); }
     }
-    await venc.flush(); if (aenc) await aenc.flush(); if (err) throw err;
-  } finally { srcs.forEach(fs => fs && fs.close()); try { venc.close(); } catch(e){} try { if (aenc) aenc.close(); } catch(e){} setRes(PREV); }
-  const T2 = performance.now();
-  diag('rendu : préparation ' + ((T1 - T0) / 1000).toFixed(1) + ' s, ' + totalV + ' images en ' + ((T2 - T1) / 1000).toFixed(1) + ' s (' + Math.round(totalV / Math.max(0.001, (T2 - T1) / 1000)) + ' i/s)' + (totalV > total ? ', fin Stalak comprise' : '') + (slow ? ', ' + slow + ' images par le lecteur vidéo' : ''));
-  if (late){
-    const a = await recWait(recP, p => onProg(0.95 + 0.05 * p));
-    const mx = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video:{ codec:'avc', width:W, height:H, frameRate:OUT_FPS },
-      audio:{ codec: a.aac ? 'aac' : 'opus', numberOfChannels: a.ch || 2, sampleRate: a.sr }, fastStart:'in-memory', firstTimestampBehavior:'offset' });
-    a.chunks.forEach((c, i) => mx.addAudioChunkRaw(c.data, c.type, c.ts, c.dur, i === 0 ? a.meta : undefined));
-    for (const c of vOut) mx.addVideoChunkRaw(c.data, c.type, c.ts, c.dur, c.meta);
-    vOut.length = 0; mx.finalize();
-    return mx.target.buffer;
-  }
-  muxer.finalize();
-  return muxer.target.buffer;
+    const T2 = performance.now();
+    // the sound: waited for, and made again when leaving the page had stopped it
+    for (let k=0; ; k++){
+      try { const a = acfg.rec ? await recWait(sndP, p => onProg(0.95 + 0.05 * p)) : await sndP; store.sound = a; break; }
+      catch(e){ if (S.cancel || k >= 3 || sndLeft === pageLeft) throw audErr(e); await pageBack(); await sleep(400); if (S.cancel) throw new Error('annulé'); diag('export : son refait après être revenu'); sndP = sound(); }
+    }
+    const blob = await store.finish();
+    diag('rendu : préparation ' + (prep / 1000).toFixed(1) + ' s' + (quiet > 200 ? ' (dont ' + (quiet / 1000).toFixed(1) + ' s à laisser finir l’aperçu)' : '') + ', ' + totalV + ' images en ' + ((T2 - T0 - prep) / 1000).toFixed(1) + ' s (' + Math.round(totalV / Math.max(0.001, (T2 - T0 - prep) / 1000)) + ' i/s)' + (totalV > total ? ', fin Stalak comprise' : '') + (slow ? ', ' + slow + ' images par le lecteur vidéo' : '') + (again ? ', ' + again + ' reprise' + (again > 1 ? 's' : '') : ''));
+    return blob;
+  } finally { setRes(PREV); }
 }
 /* ---------- fast export: every take encoded once, the videos put together from the pieces ----------
    All the videos of a pack show the same takes over the same passage, only the order changes. So each take (or b-roll view)
@@ -8612,7 +8790,7 @@ function muxEdit(plan, k, total, audio, last){
   muxer.finalize();
   return muxer.target.buffer;
 }
-/* renders several edits of the passage (one for a single video); onVideo(k, ArrayBuffer) receives each video as soon as it is
+/* renders several edits of the passage (one for a single video); onVideo(k, ArrayBuffer, or a Blob for a single video made whole) receives each video as soon as it is
    ready. onProg(fraction, stage) */
 let MAX_PACK_STREAMS = 24;
 async function renderVideos(list, vcfg, acfg, onProg, onVideo){
@@ -8716,7 +8894,7 @@ async function renderVideos(list, vcfg, acfg, onProg, onVideo){
       diag('encodeur de l’ordinateur refusé (' + m.slice(0, 120) + ') : encodeur logiciel ' + c.codec + ' pour la suite de la visite');
       SW_ENC = c; sw = c; ab = await go(sw);
     }
-    await onVideo(k, ab);
+    await onVideo(k, list.length > 1 ? await ab.arrayBuffer() : ab);
   }
 }
 async function renderRealtime(){
@@ -8783,7 +8961,7 @@ function expQBucket(){ const b = (S.realtime ? 8e6 : S.expQ && S.expQ.br) || 0; 
 function expRes(){
   const used = new Set(); S.cuts.forEach(c => { const t = c && c.take && baseOf(c.take); if (t && t.kind === 'video') used.add(t); });
   if (!used.size) S.takes.forEach(t => { if (t.kind === 'video' && !t.broll) used.add(t); });
-  let m = 0; used.forEach(t => { const e = t.el, w = (e && e.videoWidth) || t.w || 0, h = (e && e.videoHeight) || t.h || 0; if (w && h) m = Math.max(m, Math.min(w, h)); });
+  let m = 0; used.forEach(t => { const e = t.el, m0 = t.meta || {}, w = m0.vW || (e && e.videoWidth) || 0, h = m0.vH || (e && e.videoHeight) || 0;   /* (23/12) the size read in the file: a take whose player was let go of used to count as 720p */ if (w && h) m = Math.max(m, Math.min(w, h)); });
   return m > 1300 ? 'r4k' : m > 800 ? 'r1080' : 'r720';
 }
 /* (5/12, owner: « l'export est ultra long ce soir ») a video made carries the same buckets as a failed one, but where it broke: how
@@ -8805,12 +8983,12 @@ function expTakes(){ const n = S.takes.filter(t => !t.broll && t.kind !== 'demo'
    out of memory), the next visit finds it and counts it (« crash »); a page closed by the person counts as « closed ».
    After such a crash the next export is made with the lighter settings (S.lightNext). */
 const EXP_RUN = 'stalak:expRun';
-function expRunMark(){ if (!S.exporting) return; const x = expX(); if (S.expMarked === x.st) return; S.expMarked = x.st; try { localStorage.setItem(EXP_RUN, JSON.stringify(Object.assign(x, { left: !!S.leftDuring, lite: !!S.exp720 }))); } catch(e){} }
+function expRunMark(){ if (!S.exporting) return; const x = expX(); const out = document.visibilityState === 'hidden', k = x.st + (out ? '|out' : ''); if (S.expMarked === k) return; S.expMarked = k; try { localStorage.setItem(EXP_RUN, JSON.stringify(Object.assign(x, { left: out, lite: !!S.exp720 }))); } catch(e){} }
 function expRunClear(){ S.expMarked = null; try { localStorage.removeItem(EXP_RUN); } catch(e){} }
 addEventListener('pagehide', () => { if (!S.exporting || S.cancel) return; acctEvent('export_fail', { cat: 'closed', x: expX() }); expRunClear(); });
 // an export that failed is made again once by itself: for these reasons (a cancel or a browser that cannot export are not)
 function expRetryable(cat, e){ return ['hidden', 'decoder', 'encoder', 'memory', 'other'].includes(cat) && !String(e && e.message || '').includes(_t('exp.nosupport')); }
-function beginExport(again){ lastPack = null; clearTimeout(ppTimer); ppTimer = 0; ppClose(); crashWas = false; crashBarUi(); S.expP = 0; S.expWhy = null; S.expQ = S.expQ || null; S.expX = { t0: performance.now(), st: 'start', path: null }; if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_start'); } expOpen(); stop(true); S.exporting = true; S.leftDuring = false; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
+function beginExport(again){ lastPack = null; clearTimeout(ppTimer); ppTimer = 0; ppClose(); crashWas = false; crashBarUi(); S.expP = 0; S.expWhy = null; S.expQ = S.expQ || null; S.expX = { t0: performance.now(), st: 'start', path: null }; if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_start'); } expOpen(); stop(true); S.exporting = true; S.leftDuring = false; S.expResumed = null; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
   resultPark();
   S.takes.forEach(t => { if (t.orig && !t.orig.parentNode) $('#vpool').append(t.orig); }); S.cancel = false; setBusy(true); progress(0); $('#cancelBtn').hidden = false; $('#result').hidden = true; }
 /* the video already made, during a new export: stopped and let go of (a video playing behind kept its sound going, and on
@@ -8835,10 +9013,14 @@ function resultDone(){ const p = parked; parked = null; if (p && p.src) URL.revo
    locked) is noted: a video made in real time stops at once (it would come out with frozen pictures), and if the export
    fails afterwards the message says why */
 let wakeLk = null;
+/* (23/12) what the export screen asks on a phone: not to lock it; and to touch the screen when the browser cannot keep it on */
+function expStayUi(lit){ if (PHONE_DEV || phoneNow()) setT('#expScreen .expstay', lit ? 'exps.stayPh' : 'exps.stayTap'); else setT('#expScreen .expstay', 'exps.stay'); }
 async function wakeOn(){
-  if (!navigator.wakeLock || wakeLk) return;
+  if (wakeLk) return;
+  if (!navigator.wakeLock){ expStayUi(false); return; }
+  expStayUi(true);
   try { wakeLk = await navigator.wakeLock.request('screen'); wakeLk.addEventListener('release', () => { wakeLk = null; }); }
-  catch(e){ diag('export : écran allumé refusé (' + (e && e.name || e) + ')'); }
+  catch(e){ diag('export : écran allumé refusé (' + (e && e.name || e) + ')'); if (S.exporting && !pageHidden()) expStayUi(false); }
 }
 function wakeOff(){ try { if (wakeLk) wakeLk.release(); } catch(e){} wakeLk = null; }
 document.addEventListener('visibilitychange', () => {
@@ -8846,7 +9028,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden'){
     S.leftDuring = true; diag('export : page quittée pendant l’export' + (S.realtime ? ', vidéo en temps réel arrêtée' : ''));
     if (S.realtime) S.cancel = true;
-  } else wakeOn();   // the lock goes when the page is hidden: asked again
+    expRunMark();
+  } else { wakeOn(); expRunMark(); }   // the lock goes when the page is hidden: asked again
 });
 // the message of an export that stopped
 function expFailSay(e, cancelKey, failKey){
@@ -8861,7 +9044,9 @@ function expFailSay(e, cancelKey, failKey){
   return cat;
 }
 function expNearAt(){ return S.done ? '#dvSlot' : '#expNear'; }
-function endExport(ok){ wakeOff(); expRunClear(); S.expX = null; S.realtime = false; expClose(ok === undefined ? !$('#result').hidden : !!ok);   /* (7/11) ok: this export made its video (a failed one after a good one must not show the end screen of the old video) */ S.exporting = false; proOfferUi(); if (RES !== PREV) setRes(PREV); if (S.rebuildLater){ S.rebuildLater = false; setTimeout(() => rebuild(false), 0); } specCache.clear(); S.takes.forEach(t => { if (t.orig && t.el !== t.orig) t.orig.remove(); }); S.takes.forEach(t => { if (t.proxyWaiting) applyProxy(t); }); setBusy(false); progress(null); $('#cancelBtn').hidden = true; showFrame(cursorIn()); }
+/* (23/12) back in Stalak in the middle of an export: it goes on from where it was, said on the export screen for a moment */
+function expResumeSay(){ setT('#expRetry', 'exp.resumed'); const e = $('#expRetry'); e.hidden = false; clearTimeout(S.resumeT); S.resumeT = setTimeout(() => { e.hidden = true; }, 7000); }
+function endExport(ok){ clearTimeout(S.resumeT); wakeOff(); expRunClear(); S.expX = null; S.realtime = false; expClose(ok === undefined ? !$('#result').hidden : !!ok);   /* (7/11) ok: this export made its video (a failed one after a good one must not show the end screen of the old video) */ S.exporting = false; proOfferUi(); if (RES !== PREV) setRes(PREV); if (S.rebuildLater){ S.rebuildLater = false; setTimeout(() => rebuild(false), 0); } specCache.clear(); S.takes.forEach(t => { if (t.orig && t.el !== t.orig) t.orig.remove(); }); S.takes.forEach(t => { if (t.proxyWaiting) applyProxy(t); }); setBusy(false); progress(null); $('#cancelBtn').hidden = true; if (elParked.size) elUnpark().then(() => { if (!S.exporting) showFrame(cursorIn()); }); else showFrame(cursorIn()); }
 /* the export screen: the igloo gets one more block as the video advances; done, the mascot waves and the screen goes */
 let expBlocks = null, expShown = -1, expT = 0;
 /* (Clarity 24/11: a visitor tapped everywhere while the export went from 16 to 17 % in 5 s) what is shown moves on smoothly and
@@ -9108,7 +9293,7 @@ async function exportOne(again){
     const rv = $('#resultVideo'); rv.src = URL.createObjectURL(lastBlob); rv.hidden = false;
     $('#result').hidden = false; postShow(); setT('#saveNote', ext === 'mp4' ? (isClip() ? 'save.mp4clip' : 'save.mp4reel') : 'save.webm');
     if (S.paidProj && !S.wm && !S.paidProjClean){ S.paidProjClean = true; acctEvent('paid_proj_clean'); }
-    say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel', x: expOkX() }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again }); if (lite) acctEvent('export_light_ok', VISIT_ID ? { vid: VISIT_ID } : undefined);
+    say('exp.ready', { mb: (lastBlob.size/1048576).toFixed(1) }); acctEvent('export_ok', { cat: isClip() ? 'clip' : 'reel', x: expOkX() }); stepEv('step_export_ok'); if (again) acctEvent('export_saved', { cat: again }); if (S.expResumed) acctEvent('export_resumed', { cat: S.expResumed }); if (lite) acctEvent('export_light_ok', VISIT_ID ? { vid: VISIT_ID } : undefined);
     wmUI();
     // (the example's videos do not count: the offer is for the first video of the person's own)
     if (!S.lastDemo){ try { localStorage.setItem('stalak:snips', '1'); } catch(e){} S.okCount = (S.okCount || 0) + 1; if (S.okCount === 1) S.okFirst = lastBlob; } proOfferUi();
