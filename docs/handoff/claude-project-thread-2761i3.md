@@ -20,7 +20,7 @@ Migration : aucune.
 
 ## Tests
 Sur la version fusionnée avec main : `deuxieme_snippet_ui` (nouveau) 72/72, `offre1_partout_ui` 45/45, `mobile_3_corrections_ui` 17/17, `fin_export_belle_ui` 55/55, `fenetre_pro_ui` 76/76, serveur 174/174. Avant la fusion : `export_retrouve_ui` 50/50, `sprint_conversion_ui` 431/431, `essai_pro_ui` 205/205, `vente_ui` 63/63, `parcours_guide_ui` 64/64, `refonte_mobile4_ui` 77/77.
-`audit_ui` (44/58) et `retours_26_11_ui` (0/3) échouent à l'identique sur la version en ligne : tests plus à jour, pas liés à cette branche.
+`audit_ui` (44/58) et `retours_26_11_ui` (0/3), et la partie « flow » de `audit611_ui` (attente de la fin d'export dépassée), échouent aussi sur la version en ligne : tests plus à jour, pas liés à cette branche.
 Pas testé : un vrai iPhone, un vrai paiement (Paddle est imité).
 
 ## À la fusion
