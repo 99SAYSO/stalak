@@ -26,3 +26,4 @@ Pas testé : un vrai iPhone, un vrai paiement (Paddle est imité).
 ## À la fusion
 - `build_site.py` efface `X-Robots-Tag: noindex` de `/emoji/*` dans `public/_headers` : le garder.
 - D'autres branches du même jour touchent `src/app.js` et `src/mobile4.js` (aperçu, accueil et confort, exports longs) : reconstruire `public/` après chaque fusion, puis relancer `tests/ui/deuxieme_snippet_ui.py`.
+- **Avec `claude/project-thread-y8aipm`** : `segFit()` y déplace le passage quand une partie serait noire. Après « Un autre passage », il ne doit rien déplacer. Repère : `(S.nxUsed || []).length > 0` (rempli par ce choix, vidé quand on change de son). La branche fusionnée en second ajoute cette sortie, puis relance `deuxieme_snippet_ui.py` et `apercu_pret_ui.py`.
