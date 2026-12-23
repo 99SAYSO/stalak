@@ -524,9 +524,11 @@ for _k, _code in (('app', js), ('account', ACCOUNT_JS), ('tiktok', TIKTOK_JS),
     _b = phone_mq.rewrite(_code).encode('utf-8'); _n = _k + '.' + hashlib.sha1(_b).hexdigest()[:10] + '.js'
     (out / 'assets' / _n).write_bytes(_b); ASSETS[_k] = _n
 for _n, _b in BADGE_FILES.items(): (out / 'assets' / _n).write_bytes(_b)
-(out / 'index.html').write_text(page('en', markup_en), encoding='utf-8')
+# (23/12) the notes of src/markup.html (<!-- … -->, 8 KB) stay in the source: the page has a size limit (tests/ui/place_pages_ui.py)
+def no_notes(t): return ''.join(x if i % 2 else re.sub(r'\s*<!--(?!\[if).*?-->', '', x, flags=re.S) for i, x in enumerate(re.split(r'(<(?:script|style)\b[^>]*>.*?</(?:script|style)>)', t, flags=re.S)))
+(out / 'index.html').write_text(no_notes(page('en', markup_en)), encoding='utf-8')
 (out / 'fr').mkdir(exist_ok=True)
-(out / 'fr' / 'index.html').write_text(page('fr', markup), encoding='utf-8')
+(out / 'fr' / 'index.html').write_text(no_notes(page('fr', markup)), encoding='utf-8')
 
 # 4. static pages: legal pages (to complete with the publisher's details: see the [ … ] parts), pricing, guides, comparison page.
 #    English at the root, French in fr/. Marketing & croissance : the example video of the guides only shows if

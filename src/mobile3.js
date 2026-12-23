@@ -101,7 +101,7 @@ fr: { filmN: 'Filmer maintenant', filmS: 'Ton son se lance, tu rappes dessus', g
   kH: 'Ton son est gardé\u00a0!', kP: '« {name} » et ton passage restent sur ce téléphone.', kP2: 'Quand tu es prêt à filmer, reviens sur stalak.app et touche « Créer mon snippet ».', kPi: 'Reviens dans les 7 jours : après, l’iPhone peut l’effacer.',
   kGo: 'Retour à l’accueil', kNo: 'Finalement, je filme', kKo: 'Ton téléphone n’a pas pu le garder', kKoP: 'Il manque de place, ou tu es en navigation privée. Ton son est encore là : tu peux filmer maintenant.',
   kpT: 'Continuer avec « {name} »', kpS: 'Ton passage est déjà choisi', kpW: 'On remet ton son…', kpKo: 'Ton son n’est plus sur ce téléphone. Ajoute-le à nouveau.' },
-en: { filmN: 'Film now', filmS: 'Your song plays, you rap over it', galN: 'Pick my videos', galS: 'Already filmed? Stalak syncs them to your song', later: 'Keep my song for later',
+en: { filmN: 'Film now', filmS: 'Your song plays, you rap over it', galN: 'Pick my videos', galS: 'Already filmed? Stalak syncs them', later: 'Keep my song for later',
   kH: 'Your song is saved!', kP: '“{name}” and your part stay on this phone.', kP2: 'When you’re ready to film, come back to stalak.app and tap “Make my snippet”.', kPi: 'Come back within 7 days: after that, iPhone may delete it.',
   kGo: 'Back to home', kNo: 'Film it now instead', kKo: 'Your phone couldn’t keep it', kKoP: 'It’s low on space, or you’re in private browsing. Your song is still here: you can film now.',
   kpT: 'Continue with “{name}”', kpS: 'Your part is already picked', kpW: 'Getting your song back…', kpKo: 'Your song is no longer on this phone. Add it again.' }
@@ -490,7 +490,7 @@ var CSS_SC = ''
 + 'html.m3.m3zero #recOpen::before,html.m3.m3zero .m3-gal::before{width:32px;height:32px}'
 + 'html.m3 #recOpen .m3-rl small,html.m3 .m3-gal small{display:block;margin-top:5px;font:600 13.5px/1.2 var(--body);color:' + INK + '}'
 + 'html.m3.m3s2.m3zero .wrap{padding-bottom:236px}html.m3.m3s2.m3zero .m3-fade{height:246px}'
-+ 'html.m3.m3zero .m3-ph,html.m3.m3zero .m3-add{max-height:max(96px,calc(100svh - 556px))}'
++ 'html.m3.m3zero .m3-grid :is(.m3-ph,.m3-add){width:100%;box-sizing:border-box;aspect-ratio:auto;height:clamp(96px,calc(100svh - 556px),190px);max-height:none}'
 + '.m3-keep{position:fixed;inset:0;z-index:300;display:none}.m3-keep.on{display:block}.m3-keep .kv{position:absolute;inset:0;background:rgba(10,13,20,.55);animation:m3fade .2s ease-out both}'
 + '.m3-keep .ks{position:absolute;left:0;right:0;bottom:0;max-height:94svh;overflow:auto;box-sizing:border-box;padding:18px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:3.5px solid ' + INK + ';border-radius:28px 28px 0 0;background:#fff;color:' + INK + ';text-align:center;animation:m3up .28s cubic-bezier(.165,.84,.44,1) both}'
 + '.m3-keep i{display:block;width:92px;height:104px;margin:0 auto 8px;background:url(/img/mascot-pouce.webp) center bottom/contain no-repeat}.m3-keep h2{margin:0;font:400 27px/1.1 var(--display);color:' + INK + ';text-shadow:none;text-wrap:balance}'
@@ -505,7 +505,7 @@ var CSS_SC = ''
 /* (23/12, audit mobile n° 14) the smallest iPhones (SE: 375 × 553 in Safari, 320 × 568 full screen): each step on one screen. No « Step
    1 of 3 » (the bar at the top says it), tighter bar and gaps; the song step shows « Listen » and « Change song » above the button;
    the edit gives the room to the preview (1.5 times bigger). */
-+ '@media (max-height:600px){html.m3 .m3-bar{padding-top:max(5px,env(safe-area-inset-top,0px));padding-bottom:6px}html.m3.m3s1 .wrap,html.m3.m3s2 .wrap,html.m3.m3s4 .wrap{padding-top:calc(34px + env(safe-area-inset-top,0px))}'
++ '@media (max-height:600px){html.m3 .m3-bar{padding-top:max(5px,env(safe-area-inset-top,0px));padding-bottom:6px}html.m3.m3s1 .wrap,html.m3.m3s2 .wrap,html.m3.m3s3 .wrap,html.m3.m3s4 .wrap{padding-top:calc(34px + env(safe-area-inset-top,0px))}'
 + 'html.m3 .m3-head .m3-k{display:none}html.m3 .m3-head,html.m3.m3s1.m3song .m3-head{margin:0 2px 8px}html.m3 .m3-head .m3-h{margin:0;font-size:24px}html.m3 .m3-head .m3-s{margin-top:5px;font-size:13.5px;line-height:1.3}'
 + 'html.m3 #next1,html.m3 #next2,html.m3 #next3,html.m3 #expFab .expbar-go{min-height:54px}html.m3 .m3-nav,html.m3 #expFab{bottom:max(12px,env(safe-area-inset-bottom,0px))}'
 + 'html.m3.m3s1 .m3-head:has(~ .m3-tip) .m3-s{display:none}html.m3.m3s1 #p1 > .card{padding-top:0;padding-bottom:0;gap:0}html.m3 #p1 .m3-tip{margin:10px 0 4px;padding-left:4px}html.m3 #p1 .m3-tip i{width:42px;height:50px}html.m3 #p1 .m3-tip p{margin-bottom:8px;padding:7px 28px 7px 12px;border-radius:18px;font-size:14.5px;box-shadow:0 3px 0 ' + INK + '}'
