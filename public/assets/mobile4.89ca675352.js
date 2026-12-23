@@ -33,7 +33,7 @@ fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', t1: 'Choisis ton s
   legalM: 'Puis {a}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
   paidY: '{a} par an. Annulable à tout moment en ligne.', paidM: '{a} par mois. Annulable à tout moment en ligne.', all: 'Voir toutes les formules', allT: 'Toutes les formules', secY: 'À l’année', secM: 'Au mois',
   termsY: 'Rien aujourd’hui. Puis {y} par an dans {n} jours. Annulable à tout moment.', termsM: 'Rien aujourd’hui. Puis {m} par mois dans {n} jours. Annulable à tout moment.',
-  reviews: 'Avis clients', home: 'Retour au menu principal', same: 'Même son, nouvelle version', pkT: 'Filme une fois. Poste tout le mois.', pkS: '30 snippets différents. 30 jours de contenu. Tout ça avec les prises que tu viens de filmer.', pkGo: 'Faire mes 30 vidéos', readyN: 'Tes {n} vidéos sont prêtes', ready: 'Ta vidéo est prête', of1T: 'Poste-la {b}', of1Tb: 'sans filigrane', of1A: 'Avec', of1B: 'Sans', of1P: '7 jours de Pro compris', of1P1: 'Tous les filtres et effets', of1P2: 'Paroles automatiques', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement', saveWmS: 'avec le filigrane', rmWm: 'Retirer le filigrane',
+  reviews: 'Avis clients', home: 'Retour au menu principal', same: 'Même son, nouvelle version', pkT: 'Filme une fois. Poste tout le mois.', pkS: '30 snippets différents. 30 jours de contenu. Tout ça avec les prises que tu viens de filmer.', pkGo: 'Faire mes 30 vidéos', readyN: 'Tes {n} vidéos sont prêtes', ready: 'Ta vidéo est prête', of1T: 'Poste-la {b}', of1Tb: 'sans filigrane', of1A: 'Avec', of1B: 'Sans', of1Pl: 'Lire la vidéo', of1P: '7 jours de Pro compris', of1P1: 'Tous les filtres et effets', of1P2: 'Paroles automatiques', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement', saveWmS: 'avec le filigrane', rmWm: 'Retirer le filigrane',
   thxT: 'Bienvenue dans Stalak {plan} !', thxP: 'Plus de filigrane. Tous les effets et les paroles automatiques sont débloqués.',
   thxPc: 'Plus de filigrane. Les effets, les paroles automatiques, les packs et la sauvegarde en ligne sont débloqués.', thxGo: 'Faire un montage', thxPlan: 'Voir ma formule',
   thxPT: 'Ta vidéo. Sans filigrane.', thxPP: 'Stalak {plan} est activé. Exporte ton montage à nouveau : le logo n’y est plus.', thxPD: 'Ta vidéo vient d’être faite sans le logo.', thxEx: 'Exporter sans filigrane', thxSv: 'Enregistrer ma vidéo', thxBk: 'Retour à mon montage' },
@@ -51,7 +51,7 @@ en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: '
   legalM: 'Then {a}/month from {d} unless you cancel. Cancel anytime.',
   paidY: '{a} a year. Cancel anytime online.', paidM: '{a} a month. Cancel anytime online.', all: 'View all plans', allT: 'All plans', secY: 'Yearly', secM: 'Monthly',
   termsY: 'Nothing today. Then {y} a year in {n} days. Cancel anytime.', termsM: 'Nothing today. Then {m} a month in {n} days. Cancel anytime.',
-  reviews: 'Customer reviews', home: 'Back to home', same: 'Same song, new version', pkT: 'Film once. Post all month.', pkS: '30 different snippets. 30 days of content. All from the takes you just filmed.', pkGo: 'Make my 30 videos', readyN: 'Your {n} videos are ready', ready: 'Your video is ready', of1T: 'Post it with {b}', of1Tb: 'no watermark', of1A: 'With', of1B: 'Without', of1P: '7 days of Pro included', of1P1: 'All filters and effects', of1P2: 'Automatic lyrics', of1Go: 'Remove for {p}', saveWm: 'Save for free', saveWmS: 'with the watermark', rmWm: 'Remove the watermark',
+  reviews: 'Customer reviews', home: 'Back to home', same: 'Same song, new version', pkT: 'Film once. Post all month.', pkS: '30 different snippets. 30 days of content. All from the takes you just filmed.', pkGo: 'Make my 30 videos', readyN: 'Your {n} videos are ready', ready: 'Your video is ready', of1T: 'Post it with {b}', of1Tb: 'no watermark', of1A: 'With', of1B: 'Without', of1Pl: 'Play the video', of1P: '7 days of Pro included', of1P1: 'All filters and effects', of1P2: 'Automatic lyrics', of1Go: 'Remove for {p}', saveWm: 'Save for free', saveWmS: 'with the watermark', rmWm: 'Remove the watermark',
   thxT: 'Welcome to Stalak {plan}!', thxP: 'No more watermark. All the effects and the automatic lyrics are unlocked.',
   thxPc: 'No more watermark. The effects, the automatic lyrics, the packs and online saving are unlocked.', thxGo: 'Make an edit', thxPlan: 'See my plan',
   thxPT: 'Your video. No watermark.', thxPP: 'Stalak {plan} is on. Export your edit again: the logo is gone.', thxPD: 'Your video was just made without the logo.', thxEx: 'Export without watermark', thxSv: 'Save my video', thxBk: 'Back to my edit' }
@@ -194,12 +194,14 @@ var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-h
    without the logo (a line sweeps over it), what the 7 days give, a yellow button; the free save stays a real button on the white */
 + '.m4-of1o{display:none}html.m4of1 .m4-of1o{display:block;position:relative;overflow:hidden;margin:-14px -16px 16px;padding:14px 16px 16px;border-bottom:3px solid ' + INK + ';border-radius:17px 17px 0 0;background:radial-gradient(2.4px 2.4px at 7% 58%,rgba(255,255,255,.8) 98%,transparent),radial-gradient(2px 2px at 94% 55%,#fff 98%,transparent),radial-gradient(3px 3px at 91% 64%,rgba(255,255,255,.8) 98%,transparent),radial-gradient(90% 60% at 50% 0,#3f8ee6,transparent),linear-gradient(180deg,#1a5fc4,#0e3f8f);color:#fff}'
 + 'html.m4of1 .m4-of1o h3{margin:0 0 10px;font:400 27px/1.1 var(--display);color:#fff;-webkit-text-stroke:5px ' + INK + ';paint-order:stroke fill;text-shadow:0 3px 0 ' + INK + ';text-wrap:balance}html.m4of1 .m4-of1o h3 b{color:#ffd23f}'
-+ '.m4-ba{position:relative;overflow:hidden;height:116px;margin:0 0 12px;border:3px solid ' + INK + ';border-radius:16px;background:#0e3f8f;box-shadow:0 0 0 2.5px #fff;isolation:isolate}.m4-ba[hidden]{display:none}'
++ '.m4-ba{position:absolute;inset:3px;z-index:2;overflow:hidden;margin:0;padding:0;border:0;border-radius:21px;background:none;cursor:pointer;isolation:isolate;-webkit-tap-highlight-color:transparent}.m4-ba[hidden]{display:none}'
++ '.m4-ba-p{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:54px;height:54px;margin:-27px 0 0 -27px;box-sizing:border-box;border:3px solid ' + INK + ';border-radius:50%;background:#fff;box-shadow:0 3px 0 ' + INK + '}.m4-ba-p svg{width:24px;height:24px;margin-left:3px;fill:' + INK + '}.m4-ba:active .m4-ba-p{transform:translateY(2px);box-shadow:0 1px 0 ' + INK + '}'
++ 'html.m4of1 .m4-of1o > #dvCmp{max-width:none;margin:4px 0 16px}html.m4of1 .m4-of1o #cmpA{position:relative;width:max-content;max-width:100%;margin:0 auto}html.m4of1 #result > .m4-halo{display:none}'
 + '.m4-ba canvas{position:absolute;left:0;top:0;display:block;width:100%;height:100%}'
 + '.m4-ba-w{position:absolute;inset:0;overflow:hidden;transform:translateX(-50%);animation:m4baA 5.5s cubic-bezier(.645,.045,.355,1) infinite}.m4-ba-w canvas{transform:translateX(50%);animation:m4baB 5.5s cubic-bezier(.645,.045,.355,1) infinite}'
 + '.m4-ba-l{position:absolute;inset:0;transform:translateX(50%);animation:m4baC 5.5s cubic-bezier(.645,.045,.355,1) infinite}.m4-ba-l::before{content:"";position:absolute;left:-2px;top:0;bottom:0;width:4px;background:#ffd23f;box-shadow:0 0 0 1.5px ' + INK + ',0 0 14px 3px rgba(255,210,63,.7)}'
 + '@keyframes m4baA{0%,12%,100%{transform:translateX(-8%)}50%,68%{transform:translateX(-92%)}}@keyframes m4baB{0%,12%,100%{transform:translateX(8%)}50%,68%{transform:translateX(92%)}}@keyframes m4baC{0%,12%,100%{transform:translateX(92%)}50%,68%{transform:translateX(8%)}}'
-+ '.m4-ba i{position:absolute;bottom:7px;padding:4px 9px;border:2px solid ' + INK + ';border-radius:9px;font:800 12px/1.1 var(--body);font-style:normal;color:' + INK + '}.m4-ba-x{left:7px;background:#fff;animation:m4baX 5.5s ease infinite}.m4-ba-y{right:7px;background:#ffd23f;animation:m4baY 5.5s ease infinite}@keyframes m4baX{0%,18%,96%,100%{opacity:1}34%,80%{opacity:0}}@keyframes m4baY{0%,22%,92%,100%{opacity:0}38%,76%{opacity:1}}'
++ '.m4-ba i{position:absolute;bottom:7px;padding:4px 7px;border:2px solid ' + INK + ';border-radius:9px;font:800 11px/1.1 var(--body);font-style:normal;color:' + INK + '}.m4-ba-x{left:7px;background:#fff;animation:m4baX 5.5s ease infinite}.m4-ba-y{right:7px;background:#ffd23f;animation:m4baY 5.5s ease infinite}@keyframes m4baX{0%,18%,95%,100%{opacity:1}26%,87%{opacity:0}}@keyframes m4baY{0%,28%,85%,100%{opacity:0}37%,76%{opacity:1}}'
 + '.m4-pk7{margin:0 0 7px;font:800 14.5px/1.2 var(--body);color:#ffd23f}.m4-of1o ul{display:grid;gap:5px;width:max-content;max-width:100%;margin:0 auto 14px;padding:0;list-style:none;text-align:left}'
 + '.m4-of1o li{display:flex;align-items:center;gap:8px;font:600 15px/1.25 var(--body);color:#fff}.m4-of1o li svg{flex:none;width:19px;height:19px}'
 + 'html.m4of1 #dvCmpGo{position:relative;overflow:hidden;display:block;width:100%;min-height:62px;margin:0;border:3.5px solid ' + INK + ';border-radius:20px;background:#ffd23f;color:' + INK + ';box-shadow:0 6px 0 ' + INK + ';text-shadow:none;font:400 24px/1 var(--display)}html.m4of1 #dvCmpGo:active{transform:translateY(4px);box-shadow:0 2px 0 ' + INK + '}'
@@ -220,9 +222,9 @@ var CSS = '@media (max-width:899px),(hover:none) and (pointer:coarse) and (max-h
 /* (7/12, owner: « make a pack, trop timide, les gens s'en foutent ») the pack as a real card on the end screen: 5 small pictures
    of the person's own takes, fanned out, and a yellow button */
 + '.m4-pk{display:none}html.m4fe .m4-pk:not([hidden]){display:block;box-sizing:border-box;width:100%;margin:16px 0 0;padding:16px 14px 14px;border:3px solid ' + INK + ';border-radius:22px;background:linear-gradient(165deg,#e3efff,#cfe3ff 60%,#bfd8ff);box-shadow:0 5px 0 ' + INK + ';text-align:center;color:' + INK + ';overflow:hidden;position:relative}'
-+ 'html.m4fe #optBox{display:none !important}'
++ 'html.m4fe #optBox{display:none !important}html.m4fe .dropcard{margin:0}'
 + 'html.m4fe #dvCmp .cmp-f:not(.cmp-pro),html.m4fe #dvCmp .cmp-f:not(.cmp-pro) video,html.m4fe #dvCmp .cmp-f:not(.cmp-pro) canvas,html.m4fe #dvCmp .cmp-f:not(.cmp-pro) img{max-height:52svh !important;height:auto;width:auto !important;max-width:100%}'   /* (7/12 evening, owner: the finished video a quarter smaller, the actions come up) */   /* (7/12 evening, owner: « enlève le truc du mail tout en bas ») */
-+ 'html.m4of1 #dvCmp .cmp-f:not(.cmp-pro),html.m4of1 #dvCmp .cmp-f:not(.cmp-pro) video{max-height:32svh !important}'
++ 'html.m4of1 #dvCmp .cmp-f:not(.cmp-pro),html.m4of1 #dvCmp .cmp-f:not(.cmp-pro) video{max-height:40svh !important}'
 + '.m4-pk-f{position:relative;display:block;height:118px;margin:0 0 12px}.m4-pk-f canvas{position:absolute;left:50%;top:8px;width:58px;height:102px;margin-left:-29px;border:3px solid ' + INK + ';border-radius:11px;background:#9fc4f5;box-shadow:0 3px 0 rgba(10,13,20,.35);transform-origin:50% 125%;transform:rotate(var(--r));animation:m4pkFan .7s cubic-bezier(.2,1.3,.4,1) both,m4pkSway 5s ease-in-out .9s infinite}'
 + '.m4-pk-f canvas:nth-child(1){--r:-26deg;animation-delay:.05s,.9s}.m4-pk-f canvas:nth-child(2){--r:-13deg;animation-delay:.12s,1.1s}.m4-pk-f canvas:nth-child(3){--r:0deg;animation-delay:.19s,1.3s}.m4-pk-f canvas:nth-child(4){--r:13deg;animation-delay:.26s,1.5s}.m4-pk-f canvas:nth-child(5){--r:26deg;animation-delay:.33s,1.7s}'
 + '@keyframes m4pkFan{0%{transform:rotate(0deg) scale(.6);opacity:0}100%{transform:rotate(var(--r)) scale(1);opacity:1}}@keyframes m4pkSway{0%,100%{transform:rotate(var(--r))}50%{transform:rotate(calc(var(--r) * 1.12)) translateY(-2px)}}'
@@ -458,11 +460,13 @@ function pwUi(){
 }
 
 /* ---- the end of an export (all cases): the sky, the halo, the mascot, the cards; with the 1 € offer, the offer's card --------- */
-var of1o = null, baFor = null, of1Moved = [], feWas = '', fbg = null, halo = null, fem = null, feHome = null, feAgain = null, fePack = null;
+var of1o = null, of1Moved = [], feWas = '', fbg = null, halo = null, fem = null, feHome = null, feAgain = null, fePack = null;
 (function(){ var sb = $('#saveBtn'); if (sb) sb.addEventListener('click', function(){ if (feHome && feWas) feHome.hidden = false; }); })();
 function feBack(){
   var tk = $('#ttkPub'), tin = !!(tk && of1s && of1s.contains(tk));
   for (var i = of1Moved.length - 1; i >= 0; i--){ var m = of1Moved[i]; try { m[1].insertBefore(m[0], m[2] && m[2].parentNode === m[1] ? m[2] : null); } catch(e){} } of1Moved = [];
+  // « Modifier la vidéo » takes the video out of #dvCmp while it is in the offer's card (app.js cmpUi): it goes back with it
+  var v = $('#resultVideo'), dc = $('#dvCmp'); if (v && of1o && of1o.contains(v) && dc && !of1o.contains(dc)) dc.before(v);
   $$('.m4-o1g, .m4-shn, .m4-svw').forEach(function(n){ n.remove(); });
   var sr = $('#saveRow'); if (tin && sr) sr.after(tk);
 }
@@ -474,40 +478,39 @@ function pkDraw(n){
     var z = 1 + (i % 3) * 0.14, k = Math.max(c.width / sw, c.height / sh) * z, w = sw * k, h = sh * k, g = c.getContext('2d');
     try { g.drawImage(src, (c.width - w) / 2, (c.height - h) * (0.3 + 0.1 * (i % 3)), w, h); } catch(e){} });
 }
-// the offer's block: the title, the picture with / without the logo, what the 7 days give (the button and its terms are moved in)
+// the offer's block: the title, the video (moved in), what the 7 days give (the button and its terms are moved in)
 function o1Card(){
   var ok = '<li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="#2fbf5b" stroke="#0a0d14" stroke-width="2"/><path d="M7.3 12.4l3.2 3.2 6.2-6.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></li>';
-  return el('div', 'm4-of1o', '<h3></h3><div class="m4-ba" aria-hidden="true"><canvas></canvas><div class="m4-ba-w"><canvas></canvas></div><div class="m4-ba-l"></div><i class="m4-ba-x"></i><i class="m4-ba-y"></i></div><p class="m4-pk7"></p><ul>' + ok + ok + '</ul>');
+  return el('div', 'm4-of1o', '<h3></h3><p class="m4-pk7"></p><ul>' + ok + ok + '</ul>');
 }
-/* the two pictures of the edit made by app.js cmpShots (with the logo: the poster of the video; without: #cmpB), cut around the
-   logo, found where they differ. Not there after 8 s, or no difference found: the offer goes without the picture. */
-function baDraw(n){
-  var v = $('#resultVideo'), cB = $('#cmpB'), box = $('.m4-ba', of1o), url = v && v.dataset.poster;
-  if (n === 0){ if (box.dataset.wait || box.dataset.no || (url && url === baFor)) return; box.hidden = false; box.dataset.wait = '1'; }
-  var end = function(ok){ delete box.dataset.wait; if (!ok) box.dataset.no = '1'; box.hidden = !ok; };
-  if (feWas && feWas !== 'of1') return end(false);
-  if (!url || url === baFor || !cB){ if (n > 32) end(false); else setTimeout(function(){ baDraw(n + 1); }, 250); return; }
-  var im = new Image(); im.onerror = function(){ end(false); };
+/* (23/12, owner: « mets vraiment la vidéo entière et la barre elle compare ») over the whole video made, until it is played: the
+   same picture with and without the logo (app.js cmpShots: the poster of the video, and #cmpB), a line sweeping between the two.
+   A tap plays the video, the comparison comes back at its end. */
+var ba = null, baFor = null;
+function baOn(){
+  var v = $('#resultVideo'), cB = $('#cmpB'), box = $('#cmpA'), url = v && v.dataset.poster;
+  if (feWas !== 'of1' || !url || !cB || !box || !box.contains(v)) return;
+  if (!ba){
+    ba = el('button', 'm4-ba', '<canvas></canvas><span class="m4-ba-w"><canvas></canvas></span><span class="m4-ba-l"></span><i class="m4-ba-x"></i><i class="m4-ba-y"></i><span class="m4-ba-p"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3.5v17l14-8.5z"/></svg></span>');
+    ba.type = 'button'; ba.hidden = true;
+    ba.onclick = function(){ var p = v.play(); if (p && p.catch) p.catch(function(){ ba.hidden = true; }); };
+    v.addEventListener('play', function(){ ba.hidden = true; });
+    v.addEventListener('ended', function(){ if (feWas === 'of1' && baFor === v.dataset.poster) ba.hidden = false; });
+  }
+  $('.m4-ba-x', ba).textContent = t('of1A'); $('.m4-ba-y', ba).textContent = t('of1B'); ba.setAttribute('aria-label', t('of1Pl'));
+  if (ba.parentNode !== box) box.appendChild(ba);
+  if (baFor === url) return;
+  ba.hidden = true;   // never the pictures of the video before
+  var im = new Image();
   im.onload = function(){
-    try {
-      var w = 180, h = Math.round(w * cB.height / cB.width), px = function(src){ var c = D.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d'); g.drawImage(src, 0, 0, w, h); return g.getImageData(0, 0, w, h).data; };
-      // the window of the size of the logo where the two differ the most (elsewhere they may differ a little: a moving effect)
-      var a = px(im), b = px(cB), n0 = Math.round(Math.min(w, h) * 0.17), W1 = w + 1, sum = new Float64Array(W1 * (h + 1)), best = -1, bx = 0, by = 0;
-      for (var y = 0; y < h; y++) for (var x = 0, row = 0; x < w; x++){ var i = (y * w + x) * 4; row += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); sum[(y + 1) * W1 + x + 1] = sum[y * W1 + x + 1] + row; }
-      for (y = 0; y + n0 <= h; y++) for (x = 0; x + n0 <= w; x++){ var q0 = sum[(y + n0) * W1 + x + n0] - sum[y * W1 + x + n0] - sum[(y + n0) * W1 + x] + sum[y * W1 + x]; if (q0 > best){ best = q0; bx = x; by = y; } }
-      if (best / (n0 * n0) < 30) return end(false);   // no logo found
-      var k = cB.width / w, bw = box.clientWidth || 300, bh = box.clientHeight || 122, d = Math.min(3, W.devicePixelRatio || 1);
-      // the logo about 2/3 of the height of the picture, never wider than the video
-      var sh = n0 * k / 0.72, sw = sh * bw / bh; if (sw > cB.width){ sw = cB.width; sh = sw * bh / bw; }
-      var sx = Math.min(Math.max(0, (bx + n0 / 2) * k - sw / 2), cB.width - sw), sy = Math.min(Math.max(0, (by + n0 / 2) * k - sh / 2), cB.height - sh), f = im.naturalWidth / cB.width;
-      $$('canvas', box).forEach(function(c, j){ c.width = Math.round(bw * d); c.height = Math.round(bh * d); var g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; var q = j ? f : 1; g.drawImage(j ? im : cB, sx * q, sy * q, sw * q, sh * q, 0, 0, c.width, c.height); });
-      baFor = url; end(true);
-    } catch(e){ end(false); }
+    if (v.dataset.poster !== url) return;
+    $$('canvas', ba).forEach(function(c, j){ c.width = cB.width; c.height = cB.height; c.getContext('2d').drawImage(j ? im : cB, 0, 0, c.width, c.height); });
+    baFor = url; ba.hidden = !v.paused;
   };
   im.src = url;
 }
-// another video made: its pictures take the place of the ones before
-(function(){ var v = $('#resultVideo'); if (v) new MutationObserver(function(){ if (feWas === 'of1' && v.dataset.poster){ delete $('.m4-ba', of1o).dataset.no; baDraw(0); } }).observe(v, { attributes: true, attributeFilter: ['poster'] }); })();
+// the pictures are ready (or those of another video made)
+(function(){ var v = $('#resultVideo'); if (v) new MutationObserver(function(){ baOn(); }).observe(v, { attributes: true, attributeFilter: ['poster'] }); })();
 // mode: 'of1' (the offer), 'wm' (watermark, no offer this time), 'plain' (nothing to sell), '' (not the end of an export)
 function feOn(mode){
   var res = $('#result');
@@ -519,9 +522,8 @@ function feOn(mode){
       res.appendChild(of1s); res.insertBefore(halo, res.firstChild);
       var v = $('#dvCmp') || $('#resultVideo'); if (v && v.parentNode === res) res.insertBefore(of1h, v.nextSibling); else res.appendChild(of1h);
       // the white card: with the offer, its blue button, its terms and the free save; otherwise the save (and the small link)
-      delete $('.m4-ba', of1o).dataset.no;
       if (mode === 'of1') of1s.insertBefore(of1o, of1s.firstChild); else of1o.remove();
-      (mode === 'of1' ? ['#dvCmpGo', '#dvOffer1', '#saveRow'] : mode === 'wm' ? ['#saveRow', '#dvCmpGo'] : ['#saveRow']).forEach(function(s){ var n = $(s); if (n){ of1Moved.push([n, n.parentNode, n.nextSibling]); (mode === 'of1' && s !== '#saveRow' ? of1o : of1s).appendChild(n); } });
+      (mode === 'of1' ? ['#dvCmp', '#dvCmpGo', '#dvOffer1', '#saveRow'] : mode === 'wm' ? ['#saveRow', '#dvCmpGo'] : ['#saveRow']).forEach(function(s){ var n = $(s); if (n){ of1Moved.push([n, n.parentNode, n.nextSibling]); if (s === '#dvCmp') of1o.insertBefore(n, $('.m4-pk7', of1o)); else (mode === 'of1' && s !== '#saveRow' ? of1o : of1s).appendChild(n); } });
     }
     // (25/11, owner: « y'a pas le bouton pour upload sur TikTok direct ? ») « Publier sur TikTok » (src/tiktok.js, shown where
     // TikTok is offered) in the same card, right under « Enregistrer »
@@ -547,9 +549,8 @@ function feOn(mode){
     var pr = mode === 'of1' && P.of1();
     if (pr){
       $('h3', of1o).innerHTML = esc(t('of1T', { b: '\u0001' })).replace('\u0001', '<b>' + esc(t('of1Tb')) + '</b>');
-      $('.m4-ba-x', of1o).textContent = t('of1A'); $('.m4-ba-y', of1o).textContent = t('of1B'); $('.m4-pk7', of1o).textContent = t('of1P');
+      $('.m4-pk7', of1o).textContent = t('of1P');
       $$('li span', of1o).forEach(function(n, i){ n.textContent = t('of1P' + (i + 1)); });
-      baDraw(0);
       var g = $('#dvCmpGo'); if (g){ var s = $('.m4-o1g', g); if (!s){ s = el('span', 'm4-o1g'); g.appendChild(s); g.appendChild(el('span', 'm4-shn')); } s.textContent = t('of1Go', { p: pr.today }); }
       var sv = $('#saveBtn'); if (sv){ var w = $('.m4-svw', sv); if (!w){ w = el('span', 'm4-svw'); sv.appendChild(w); } w.innerHTML = esc(t('saveWm')) + '<small>' + esc(t('saveWmS')) + '</small>'; }
     }
@@ -560,6 +561,7 @@ function feOn(mode){
     if (of1s) of1s.remove(); if (of1h) of1h.remove(); if (halo) halo.remove(); if (feAgain) feAgain.remove(); if (fePack) fePack.remove();
   }
   feWas = mode && res ? mode : '';
+  if (feWas === 'of1') baOn(); else if (ba) ba.remove();
 }
 function ttkIn(){ var tk = $('#ttkPub'), sr = $('#saveRow'); if (tk && sr && of1s && sr.parentNode === of1s && tk.previousElementSibling !== sr) sr.after(tk); }
 (function(){ var r = $('#result'); if (r) new MutationObserver(function(){ if (feWas) ttkIn(); }).observe(r, { childList: true }); })();

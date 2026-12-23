@@ -9,9 +9,9 @@ Migration : aucune.
 
 ## Fait
 - **Bug** (présent aussi sur stalak.app) : le texte du bouton portait la classe `.m4-sw`, reprise le 10/12 par le bouton Mensuel / Annuel du paywall ; son cadre s'affichait autour du texte. Classe à lui : `.m4-svw`. Texte sur deux lignes : « Enregistrer gratuitement » / « avec le filigrane ».
-- **Offre** : haut de la carte en bleu nuit ; titre « Poste-la sans filigrane » ; image de SA vidéo cadrée sur le logo, avec un trait qui passe et l'efface (Avec / Sans) ; « 7 jours de Pro compris », 2 avantages ; bouton jaune « Retirer pour 1 € » (visible sans défiler sur iPhone 13) ; conditions inchangées, mot pour mot. Le bouton gratuit reste un vrai bouton, juste dessous.
-- Images avec / sans logo : celles que `cmpShots` faisait déjà, en 720 px de large au lieu de 360. Le logo est trouvé là où les deux images diffèrent. Pas d'image après 8 s : l'offre s'affiche sans elle.
-- Halo doré de la vidéo : n'est plus coupé en rectangle. Vidéo un peu plus petite quand l'offre est là (32 % de la hauteur).
+- **Offre** : haut de la carte en bleu nuit ; titre « Poste-la sans filigrane » ; sa vidéo ENTIÈRE dans la carte (retour du propriétaire, 23/12 14 h 41 : pas seulement l'endroit du logo), avec une barre qui passe toute seule et compare Avec / Sans ; un appui lance la vidéo, la comparaison revient à la fin ; « 7 jours de Pro compris », 2 avantages ; bouton jaune « Retirer pour 1 € » (visible sans défiler sur iPhone 13) ; conditions inchangées, mot pour mot. Le bouton gratuit reste un vrai bouton, juste dessous.
+- Images avec / sans logo : celles que `cmpShots` faisait déjà, en 720 px de large au lieu de 360. C'est une image fixe de la vidéo, pas la vidéo qui joue. Images pas prêtes : on voit la vidéo normale.
+- Halo doré de la vidéo : n'est plus coupé en rectangle. Une seule vidéo à l'écran avec l'offre (40 % de la hauteur). Carte du badge gagné : même écart que les autres cartes.
 - Pas touché : ordinateur, fin d'export sans offre, abonnés, paiement, compteurs.
 
 ## Fichiers
@@ -19,7 +19,7 @@ Migration : aucune.
 
 ## Tests
 `fin_export_belle_ui` 55/55, `refonte_mobile4_ui` 77/77 (iPhone 13 et 12 FR, iPhone SE EN, « réduire les animations »). `build.py` OK. Pas testé sur un vrai iPhone ni avec un vrai paiement.
-À surveiller : dans `fin_export_belle_ui`, un grand vide de 474 px entre deux blocs apparaît parfois ; vu aussi sur l'ancienne version, cause non cherchée.
+Le test compte maintenant la carte du badge gagné (tirage au hasard), qui le faisait échouer une fois sur trois.
 
 ## À la fusion
 `build_site.py` efface `X-Robots-Tag: noindex` de `/emoji/*` dans `public/_headers` : le garder. `public/` est aussi modifié par `claude/project-thread-vver9d` : reconstruire après fusion.
