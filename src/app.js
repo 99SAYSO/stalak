@@ -9393,7 +9393,7 @@ function cmpUi(on){
 async function cmpShots(){
   const back = S.cursor, d = S.segEnd - S.segStart;
   const t = lyricsOn(lyricShowTime()) ? lyricShowTime() : S.segStart + d * 0.35;
-  const cB = $('#cmpB'), w = 360, h = Math.round(w * H / W); cB.width = w; cB.height = h;
+  const cB = $('#cmpB'), w = 720, h = Math.round(w * H / W); cB.width = w; cB.height = h;
   const cA = document.createElement('canvas'); cA.width = w; cA.height = h;
   try {
     S.snap = true; S.wmHide = false; await showFrame(t); cA.getContext('2d').drawImage(g.canvas, 0, 0, w, h);

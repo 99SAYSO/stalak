@@ -99,7 +99,7 @@ def run(b, PW, dev, lang, calm=False):
     uid = pg.evaluate("() => fetch('/api/me').then(r => r.json()).then(d => d.user && d.user.id)")
     pg.evaluate("id => localStorage.setItem('stalak:proThanks:' + id, '1')", uid)
     pg.goto(BASE + to, wait_until='load'); pg.wait_for_function('() => !!window.StalakM && !!window.__ev', timeout=30000); pg.wait_for_timeout(1500)
-    pg.locator('#mhEx:visible, #heroDemo:visible, #demoBtn:visible').first.click()
+    pg.evaluate("() => document.querySelector('#demoBtn').click()")   # (23/12) the example is no longer on the home of a phone
     pg.wait_for_function('() => __ev("S.step === 4 && S.cuts.length > 0")', timeout=240000); pg.wait_for_timeout(800)
     sfx = '-' + dev.replace(' ', '') + '-' + lang
     cases = [('offre', "offer1On = () => true, of1Prices = { today: '1 €', then: '7,99 €' }"), ('sans-offre', 'offer1On = () => false')] if not calm else [('offre', "offer1On = () => true, of1Prices = { today: '1 €', then: '7,99 €' }")]
@@ -128,6 +128,11 @@ def run(b, PW, dev, lang, calm=False):
         check(tag + ' : %s : « Publier sur TikTok » dans la carte blanche, juste sous « Enregistrer », même largeur' % name, tk == [True, True, True, True], tk)
         bg = pg.evaluate("() => { const f = document.querySelector('.m4-fbg').getBoundingClientRect(); return [f.top <= 0, f.bottom >= innerHeight, getComputedStyle(document.documentElement).backgroundColor]; }")
         check(tag + ' : %s : le ciel couvre tout l’écran, et sous la barre de Safari c’est son bleu clair du bas (jamais un bleu uni)' % name, bg == [True, True, 'rgb(214, 236, 255)'], bg)
+        if name == 'offre':   # (23/12, owner) the free save was framed twice (the class of the Monthly / Yearly switch); the offer's picture with / without the logo
+            sv = pg.evaluate("() => { const w = document.querySelector('#saveBtn > .m4-svw'), b = document.querySelector('#saveBtn'); if (!w) return null; const c = getComputedStyle(w), r = w.getBoundingClientRect(), q = b.getBoundingClientRect(); return [c.borderTopWidth, r.left >= q.left && r.right <= q.right && r.top >= q.top && r.bottom <= q.bottom]; }")
+            check(tag + ' : « Enregistrer gratuitement » : pas de cadre sur le texte, rien ne dépasse du bouton', sv == ['0px', True], sv)
+            ba = pg.evaluate("() => { const b = document.querySelector('.m4-ba'); if (!b || b.hidden) return null; const [x, y] = [...b.querySelectorAll('canvas')].map(c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data); let d = 0; for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]) > 90) d++; return d / (x.length / 4); }")
+            check(tag + ' : l’offre montre sa vidéo avec et sans le logo (le logo est bien dans l’image)', ba is not None and 0.03 < ba < 0.6, ba)
         three(pg, name + sfx)
         d = dark_bands(pg)
         check(tag + ' : %s : du haut jusqu’en bas, aucune bande de plus de 40 px plus sombre que #0e3f8f (pire : %d px)' % (name, d), d <= 40, d)

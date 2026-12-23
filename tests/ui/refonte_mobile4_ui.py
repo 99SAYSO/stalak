@@ -134,13 +134,13 @@ def run(b, PW, dev, lang):
     check(tag + ' : « %s » : la feuille se ferme, le profil s’ouvre' % t['thxPlan'], pg.locator('.m4-thx').count() == 0 and not vis(pg, '#proThx') and ev(pg, 'apView') == 'account')
     # the end of an export with the watermark, and the 1 € offer (the amounts are Paddle's: given here as the app would get them)
     ev(pg, 'apHide()'); pg.wait_for_timeout(300)
-    pg.locator('#mhEx:visible, #heroDemo:visible, #demoBtn:visible').first.click()
+    pg.evaluate("() => document.querySelector('#demoBtn').click()")   # (23/12) the example is no longer on the home of a phone
     pg.wait_for_function('() => __ev("S.step === 4 && S.cuts.length > 0")', timeout=240000); pg.wait_for_timeout(800)
     ev(pg, "offer1On = () => true, of1Prices = { today: '1 €', then: '7,99 €' }, S.song.demo = false, store.set(PP_KEY, 1), " + FAST_EXPORT)
     pg.evaluate('() => { __ev("exportOne()"); }'); pg.wait_for_function('() => __ev("S.done === true && !S.exporting")', timeout=90000); pg.wait_for_timeout(1500)
     ev(pg, 'trialUi()'); pg.wait_for_timeout(800)
     on = ev(pg, "document.documentElement.classList.contains('m4of1')")
-    check(tag + ' : fin d’export avec filigrane : l’offre à 1 € en feuille blanche', on and vis(pg, '.m4-of1s') and '1 €' in pg.locator('.m4-of1s h3').inner_text(), on)
+    check(tag + ' : fin d’export avec filigrane : l’offre à 1 € en feuille blanche', on and vis(pg, '.m4-of1s') and any(x in pg.locator('.m4-of1o h3').inner_text() for x in ('sans filigrane', 'no watermark')), on)
     if on:
         check(tag + ' : « Retirer pour 1 € », les conditions en clair, « Enregistrer avec le filigrane » en petit', '1 €' in pg.locator('#dvCmpGo').inner_text() and vis(pg, '#dvOffer1') and '7,99 €' in pg.locator('#dvOffer1').inner_text() and vis(pg, '#saveBtn'))
         shot(pg, 'm4-offre1-%s-%s' % (dev.replace(' ', ''), lang))
@@ -157,15 +157,15 @@ def run(b, PW, dev, lang):
         pg.locator('#dvCmpGo').click(force=True); pg.wait_for_timeout(600)
         check(tag + ' : « Retirer pour 1 € » ouvre le paiement de l’offre, jamais les formules', pg.evaluate('() => window.__co') == ['pro', 'month', 'offer1'] and ev(pg, 'apView') != 'pro', [pg.evaluate('() => window.__co'), ev(pg, 'apView')])
         ev(pg, 'apHide()'); pg.wait_for_timeout(300)
-        # (25/11, owner's decision) the offer at the 1st export, then the 10th, the 20th… never in between
+        # (14/12, owner's decision) the offer at every export
         turns = ev(pg, "[1,2,5,9,10,11,19,20].map(n => (store.set(EXP_KEY, n), of1Turn()))")
-        check(tag + ' : l’offre au 1er export, au 10e, au 20e, jamais du 2e au 9e', turns == [True, False, False, False, True, False, False, True], turns)
+        check(tag + ' : l’offre à chaque export', turns == [True] * 8, turns)
         paid = ev(pg, "(acctPaid = () => true, offer1Right())")
         check(tag + ' : jamais pour un abonné', paid is False)
         ev(pg, "acctPaid = () => false")
         ev(pg, "offer1On = () => false, trialUi()"); pg.wait_for_timeout(600)
         check(tag + ' : sans l’offre cette fois : « Enregistrer » d’abord, et un petit lien « Retirer le filigrane »', ev(pg, "document.documentElement.classList.contains('m4wm')") and vis(pg, '#saveBtn') and pg.locator('#dvCmpGo .m4-rw').count() == 1 and not vis(pg, '#dvCmp .cmp-pro') and not vis(pg, '#dvCmpP'))
-        check(tag + ' : sans le droit à l’offre : l’écran de fin habituel revient, rien ne manque', not ev(pg, "document.documentElement.classList.contains('m4of1')") and (pg.locator('.m4-of1s').count() == 0 or pg.locator('.m4-of1s h3').inner_text().strip() == '') and pg.evaluate("() => !!document.querySelector('#result #saveRow') && !!document.querySelector('#result #dvCmpGo')"))
+        check(tag + ' : sans le droit à l’offre : l’écran de fin habituel revient, rien ne manque', not ev(pg, "document.documentElement.classList.contains('m4of1')") and pg.locator('.m4-of1o').count() == 0 and pg.evaluate("() => !!document.querySelector('#result #saveRow') && !!document.querySelector('#result #dvCmpGo')"))
     check(tag + ' : aucune erreur dans la page', not errs, errs)
     ctx.close()
 
