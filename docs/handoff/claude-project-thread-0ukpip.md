@@ -1,6 +1,6 @@
 # Fin d'export sur téléphone : bouton gratuit réparé et offre à 1 € refaite (23/12/2026)
 
-Statut : PRÊT. Validé par le propriétaire le 23/12 à 15 h 18 (« Oui, c'est bien comme ça »). Fusionner CE commit : la suite de la branche (export retrouvé après un rechargement) n'est pas encore validée.
+Statut : écran de fin d'export EN LIGNE le 23/12 (39b0f69, accord du propriétaire). Suite ci-dessous (export retrouvé) : EN ATTENTE de son « publie ».
 Maquette : https://claude-project-thread-0ukpip.stalak-site.pages.dev/fr/ (EN : sans `/fr/`)
 Migration : aucune.
 
@@ -23,3 +23,11 @@ Le test compte maintenant la carte du badge gagné (tirage au hasard), qui le fa
 
 ## À la fusion
 `build_site.py` efface `X-Robots-Tag: noindex` de `/emoji/*` dans `public/_headers` : le garder. `public/` est aussi modifié par `claude/project-thread-vver9d` : reconstruire après fusion.
+
+## Suite du 23/12 : l'export retrouvé après un rechargement (EN ATTENTE)
+Demande (23/12, 15 h 18) : « Faut que même s'ils rafraîchissent la page, ils sont encore sur la page d'export avec sa vidéo prête à être exportée. » Le défaut touchait tout le monde : le montage et la dernière vidéo étaient gardés dans le navigateur, mais rien ne rouvrait la page.
+- `src/app.js` (`endBack`, `endOn`, `endOff`, `endMark`) : la page de fin d'export, ou la question « Exporte ton snippet » juste avant, revient seule quand la page est rechargée ou le lien rouvert, avec la vidéo et le montage derrière (offre à 1 €, comparaison, « Modifier la vidéo »). Écran d'attente « Ta vidéo revient… ».
+- Oubliée dès qu'on quitte cet écran (« Modifier », accueil), après 6 h, ou une fois la vidéo enregistrée si l'onglet a été fermé. Un pack ou l'exemple ne revient pas. Un export coupé en plein calcul garde son chemin à lui (« Reprendre mon montage »).
+- Vidéo gardée sur l'appareil seulement, quelle que soit sa taille (avant : 80 Mo au plus) ; copie en octets si l'iPhone refuse le fichier. Montage illisible : la vidéo seule, à enregistrer.
+- Export et offre pas comptés deux fois. La décision du 30/10 (un rechargement pendant le MONTAGE ne rouvre rien tout seul) n'est pas changée.
+- Tests : `tests/ui/export_retrouve_ui.py` (nouveau) iPhone FR 17/17, iPhone EN 17/17, ordinateur 16/16 ; `fin_export_belle_ui` 55/55, `projet_local_ui` (iPhone FR) 19/19, `offre1_partout_ui` 52/52, `mobile_3_corrections_ui` 17/17. Pas testé sur un vrai iPhone.
