@@ -1,6 +1,6 @@
 # Fin d'export sur téléphone : bouton gratuit réparé et offre à 1 € refaite (23/12/2026)
 
-Statut : écran de fin d'export EN LIGNE le 23/12 (39b0f69, accord du propriétaire). Suite ci-dessous (export retrouvé) : EN ATTENTE de son « publie ».
+Statut : écran de fin d'export EN LIGNE le 23/12 (39b0f69, accord du propriétaire). Suite ci-dessous (export retrouvé) : EN LIGNE le 23/12 aussi (c58c9b5, choix « B » du propriétaire, 16 h 04).
 Maquette : https://claude-project-thread-0ukpip.stalak-site.pages.dev/fr/ (EN : sans `/fr/`)
 Migration : aucune.
 
@@ -24,7 +24,7 @@ Le test compte maintenant la carte du badge gagné (tirage au hasard), qui le fa
 ## À la fusion
 `build_site.py` efface `X-Robots-Tag: noindex` de `/emoji/*` dans `public/_headers` : le garder. `public/` est aussi modifié par `claude/project-thread-vver9d` : reconstruire après fusion.
 
-## Suite du 23/12 : l'export retrouvé après un rechargement (EN ATTENTE)
+## Suite du 23/12 : l'export retrouvé après un rechargement (EN LIGNE)
 Demande (23/12, 15 h 18) : « Faut que même s'ils rafraîchissent la page, ils sont encore sur la page d'export avec sa vidéo prête à être exportée. » Le défaut touchait tout le monde : le montage et la dernière vidéo étaient gardés dans le navigateur, mais rien ne rouvrait la page.
 - `src/app.js` (`endBack`, `endOn`, `endOff`, `endMark`) : la page de fin d'export, ou la question « Exporte ton snippet » juste avant, revient seule quand la page est rechargée ou le lien rouvert, avec la vidéo et le montage derrière (offre à 1 €, comparaison, « Modifier la vidéo »). Écran d'attente « Ta vidéo revient… ».
 - Oubliée dès qu'on quitte cet écran (« Modifier », accueil), après 6 h, ou une fois la vidéo enregistrée si l'onglet a été fermé. Un pack ou l'exemple ne revient pas. Un export coupé en plein calcul garde son chemin à lui (« Reprendre mon montage »).
