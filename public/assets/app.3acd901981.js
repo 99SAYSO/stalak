@@ -1675,7 +1675,9 @@ function generate(seed, see){
   const ready = readyTakes(); if (!ready.length) return [];
   const mode = cutMode(), rnd = rng(seed * 7919 + 13);
   let cuts = mode === 'mots' ? genWords(rnd, ready) : mode === 'mesure' ? genBars(rnd, ready) : genAuto(rnd, ready);
-  if (see && mode === 'auto'){ const v = voitPlan(cuts, ready, rng(seed * 6151 + 29)); if (v) cuts = v; }
+  // the plan starts from the plain draw (the marks of « best take » would have made fewer cuts)
+  if (see && mode === 'auto' && voitReady(ready)){ let base; qualMute = true; try { base = genAuto(rng(seed * 7919 + 13), ready); } finally { qualMute = false; }
+    const v = voitPlan(base, ready, rng(seed * 6151 + 29)); if (v) cuts = v; }
   if (cuts.length) cuts[cuts.length-1].t1 = S.segEnd;
   // the b-roll has its own random numbers: adding it never changes the rest of the edit
   cuts = insertBroll(cuts, rng(seed * 104729 + 7));
@@ -5019,7 +5021,7 @@ function fullEl(tk){ return tk.orig || tk.el; }
    otherwise skin-coloured area in the upper middle). Marks are kept per half second.
    The cut generator asks qualW() how much to favour a take on a passage; everything else stays as it was. */
 const QSTEP = 0.1, QBIN = 0.5, QLAP_FLOOR = 0.25;
-const qualQueue = []; let qualBusy = false, faceDet;
+const qualQueue = []; let qualBusy = false, faceDet, qualMute = false;
 const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
 function queueQual(tk){ if (!tk.live || tk.qual || qualQueue.includes(tk)) return; tk.qualPct = 0; qualQueue.push(tk); runQual(); }
 function qualIdle(){ return !S.playing && !S.exporting && !preparing && !tapping && !proxyBusy && !liveRecent() && !recStream; }
@@ -5046,6 +5048,7 @@ function qualApply(){
   // (7/11) the real example's edit stays as it was made (its takes are analysed for the framing only: it never changes under
   // the eyes of someone watching it, and is not saved again)
   if (!S.bestTake || !S.song || !S.cuts.length || S.keepEdit || demoOnly()){ S.qualDirty = false; return; }
+  if (voitWanted()){ S.qualDirty = false; return; }   // the edit is made again once, when the faces are seen too (voitRun)
   if (!qualIdle() || scrubBusy || tlDrag || typing(document.activeElement)) return;
   S.qualDirty = false; rebuild(false);
   if (S.step === 4) say('best.done');
@@ -5163,7 +5166,7 @@ function qualSpan(tk, a, b, ref){
    1 when the switch is off or nothing is known; a take far below the best one on that passage is also not forced in
    just to change shot (the shot then lasts longer on the good take) */
 function qualW(tk, a, b, pool){
-  if (!S.bestTake || pool.length < 2 || !tk.qual) return 1;
+  if (!S.bestTake || qualMute || pool.length < 2 || !tk.qual) return 1;
   const ref = qualRef(), q = qualSpan(tk, a, b, ref); if (q == null) return 1;
   let mx = 0; for (const o of pool){ const v = qualSpan(o, a, b, ref); if (v != null && v > mx) mx = v; }
   return mx > 0 ? Math.max(0.005, Math.pow(Math.min(1, q / mx), 3)) : 1;
@@ -5185,15 +5188,15 @@ function qualTag(tk){
   return ` · <span class="qual q${s.stars}" title="${_t('q.title', { label: s.label.toLowerCase(), n: s.stars })}"><span aria-hidden="true">${'★'.repeat(s.stars)}<span class="off">${'★'.repeat(3 - s.stars)}</span></span> ${s.label}</span>`;
 }
 
-/* ---------- « un montage qui voit » (22/12, owner: « oui ça me plait ») — a test version, never on stalak.app ----------
+/* ---------- « un montage qui voit » (22/12, owner: « oui ça me plait ») ----------
    Snippet, « Auto » cuts, at least two takes. Each take's passage is looked at five times a second (vendor/voit-1: face, how it
    is turned, how sharp), on the device, in a worker, while nothing plays. Then voitPlan() chooses which take is seen when: same
    number of cuts as the usual draw, on the beats, the takes balanced, but away from the moments when the mouth is hidden, no cut
-   landing on one, and a clear face to open on. Until every take is looked at, or if anything fails: the usual edit. */
+   landing on one, and a clear face to open on. (23/12, owner: « c'est toujours au mec de l'activer ») It is what « Meilleure
+   prise auto » does once the person has turned it on: off by default, nothing looked at nor downloaded before. Until every take is looked at, or if anything fails: the usual edit. */
 const VSTEP = 0.2, VDIR = '/vendor/voit-1';
-const VOIT_SITE = (() => { try { return /\.pages\.dev$/.test(location.hostname) || (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /[?&]voit\b/.test(location.search)); } catch(e){ return false; } })();
-const VOIT = { on: true, st: '', eng: null, busy: false, dirty: false, pct: 0 };
-if (VOIT_SITE) VOIT.on = store.get('stalak:voit') !== false;
+const VOIT_SITE = !window.claude && /^https?:$/.test(location.protocol);   // the claude.ai page has no /vendor/ folder
+const VOIT = { st: '', eng: null, busy: false, dirty: false, pct: 0 };
 const voitTakes = () => readyTakes().filter(t => t.kind === 'video');
 /* the pictures of a take still to look at: those of the passage */
 function voitMissing(tk){
@@ -5203,8 +5206,8 @@ function voitMissing(tk){
   for (let i=a; i<=b; i++) if (tk.voit.raw[i] === undefined) out.push(i);
   return out;
 }
-function voitWanted(){ return VOIT_SITE && VOIT.on && VOIT.st !== 'no' && !!S.song && !isClip() && S.cuts.length > 0 && !S.keepEdit && voitTakes().length > 1; }
-function voitAsk(){ if (!VOIT_SITE) return; voitUi(); if (voitWanted() && !VOIT.busy && voitTakes().some(t => voitMissing(t).length)) voitRun(); }
+function voitWanted(){ return VOIT_SITE && S.bestTake && VOIT.st !== 'no' && !!S.song && !isClip() && S.cuts.length > 0 && !S.keepEdit && voitTakes().length > 1; }
+function voitAsk(){ if (voitWanted() && !VOIT.busy && voitTakes().some(t => voitMissing(t).length)) voitRun(); }
 /* the engine: a worker, else the page itself (older Safari) */
 async function voitEngine(){
   if (VOIT.eng) return VOIT.eng;
@@ -5228,22 +5231,23 @@ async function voitRun(){
       if (!left) break;
       // a take whose light copy is not ready yet: later (the page decodes that copy, never the big original)
       const k = list.findIndex((t, i) => miss[i].length && t.live);
-      if (k < 0 || !qualIdle() || qualBusy){ voitUi(); await sleep(300); continue; }
-      if (!VOIT.eng){ VOIT.st = 'load'; voitUi(); await voitEngine(); }
-      VOIT.st = 'run'; seen += await voitTake(list[k], miss[k], done => { VOIT.pct = 1 - (left - done) / Math.max(1, list.reduce((s, t) => s + t.voit.n, 0)); voitUi(); });
+      if (k < 0 || !qualIdle() || qualBusy){ await sleep(300); continue; }
+      if (!VOIT.eng){ VOIT.st = 'load'; await voitEngine(); }
+      VOIT.st = 'run'; seen += await voitTake(list[k], miss[k], done => { VOIT.pct = 1 - (left - done) / Math.max(1, list.reduce((s, t) => s + t.voit.n, 0)); });
     }
     VOIT.st = '';
     if (seen){ VOIT.dirty = true; diag('montage qui voit : ' + seen + ' images regardées ' + (VOIT.eng ? VOIT.eng.how : '') + ' en ' + ((performance.now() - T0) / 1000).toFixed(1) + ' s'); }
-  } catch(e){ VOIT.st = 'no'; diag('montage qui voit : impossible ici (' + (e && e.message || e) + '), montage habituel'); }
+  } catch(e){ VOIT.st = 'no'; diag('montage qui voit : impossible ici (' + (e && e.message || e) + '), montage habituel'); S.qualDirty = S.takes.some(t => t.qual); runQual(); }
   finally { VOIT.busy = false; }
   while (VOIT.dirty && S.takes.length){ voitApply(); if (VOIT.dirty) await sleep(400); }
-  voitUi();
+ 
 }
 /* the edit made again with what was seen, when the page is free (never under the person's fingers) */
 function voitApply(){
   if (!voitWanted()){ VOIT.dirty = false; return; }
   if (!qualIdle() || scrubBusy || tlDrag || typing(document.activeElement)) return;
   VOIT.dirty = false; rebuild(false);
+  if (S.step === 4) say('best.done');
 }
 async function voitTake(tk, idx, tick){
   const sp = tk.live.spec, rot = sp.rot || 0, spec = Object.assign({}, sp, { samples: sp.file ? sp.samples.map(x => Object.assign({}, x, { data: null })) : sp.samples });
@@ -5252,7 +5256,7 @@ async function voitTake(tk, idx, tick){
   let fs = null, n = 0, first = true;
   try {
     for (const i of idx){
-      while (!qualIdle() || qualBusy){ if (fs){ fs.close(); fs = null; } if (!voitWanted()) return n; voitUi(); await sleep(300); }
+      while (!qualIdle() || qualBusy){ if (fs){ fs.close(); fs = null; } if (!voitWanted()) return n; await sleep(300); }
       if (!voitWanted() || !S.takes.includes(tk) || !tk.live) return n;
       if (!fs) fs = new FrameSource(spec);
       const f = await fs.frameAt(i * VSTEP);
@@ -5284,9 +5288,10 @@ function voitQ(tk){
   const src = q.slice(); for (let i=1; i+1<V.n; i++) if (src[i-1] === src[i-1] && src[i+1] === src[i+1] && src[i] === src[i]) q[i] = Math.max(Math.min(src[i-1], src[i]), Math.min(Math.max(src[i-1], src[i]), src[i+1]));
   return q;
 }
+const voitReady = ready => VOIT_SITE && S.bestTake && !isClip() && ready.length > 1 && ready.every(t => t.kind === 'video' && t.voit && !voitMissing(t).length);
 /* the plan: every way of cutting on the beats with the same number of shots as `base` (the usual draw), the best one kept */
 function voitPlan(base, ready, rnd){
-  if (!VOIT_SITE || !VOIT.on || isClip() || ready.length < 2 || base.length < 2 || ready.some(t => t.kind !== 'video' || !t.voit || voitMissing(t).length)) return null;
+  if (base.length < 2) return null;
   const sg = S.song, b0 = sg.down + 4*S.startBar, b1 = Math.min(sg.beats.length-1, b0 + 4*barsInSnippet()), nB = b1 - b0, K = ready.length, N = base.length, LEN = 8;
   if (N > nB) return null;
   const at = i => Math.min(S.segEnd, Math.max(S.segStart, sg.beats[b0 + i])), Q = ready.map(voitQ);
@@ -5331,22 +5336,7 @@ function voitPlan(base, ready, rnd){
   }
   return best.cuts;
 }
-/* the test version's own button: says where it is, and turns it off to compare the two edits (« Avant » is today's app) */
-let voitBtn = null;
-function voitUi(){
-  if (!VOIT_SITE) return;
-  if (!voitBtn){ voitBtn = document.createElement('button'); voitBtn.type = 'button'; voitBtn.id = 'voitBtn'; voitBtn.onclick = () => { const was = S.playing; stop(true); VOIT.on = !VOIT.on; store.set('stalak:voit', VOIT.on); rebuild(false); voitUi(); if (was) play(startPoint()); };
-    voitBtn.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:60;font:600 12px Rubik,sans-serif;padding:6px 12px;border-radius:99px;border:2px solid #0a0d14;background:#fff;color:#0a0d14;white-space:nowrap'; document.body.append(voitBtn); }
-  const fr = LANG === 'fr', ready = voitTakes().length > 1 && voitTakes().every(t => t.voit && !voitMissing(t).length);
-  voitBtn.style.top = 'calc(env(safe-area-inset-top,0px) + ' + (document.documentElement.classList.contains('m3') ? 66 : 4) + 'px)';   // under the phone's top bar
-  voitBtn.hidden = !(S.step === 4 && !isClip() && S.cuts.length && voitTakes().length > 1) || S.exporting;
-  voitBtn.textContent = VOIT.st === 'no' ? (fr ? 'Test : montage qui voit impossible ici' : 'Test: smart edit not available here')
-    : !VOIT.on ? (fr ? 'Test : AVANT (touche pour comparer)' : 'Test: BEFORE (tap to compare)')
-    : ready && !VOIT.dirty ? (fr ? 'Test : APRÈS, il voit (touche pour comparer)' : 'Test: AFTER, it sees (tap to compare)')
-    : S.playing ? (fr ? 'Test : mets en pause pour qu’il regarde' : 'Test: pause so it can look')
-    : (fr ? 'Test : il regarde tes prises… ' : 'Test: looking at your takes… ') + pctT(Math.round(clamp01(VOIT.pct) * 100));
-}
-if (VOIT_SITE) setInterval(() => { voitUi(); voitAsk(); }, 700);
+if (VOIT_SITE) setInterval(voitAsk, 700);
 
 /* ---------- live preview: the song plays through an <audio> element, which is also the clock ---------- */
 let PREV = SMALL >= 1280 ? 2/3 : 0.5, RES = PREV;   // the preview canvas: 720×1280 on a phone (see SMALL)
@@ -8442,7 +8432,7 @@ $('#tl').addEventListener('pointercancel', tlRelease);
   const saved = store.get('stalak:best'); S.bestTake = saved === true;   // (26/11, owner) off unless the person turned it on
   $('#bestChk').checked = S.bestTake;
   $('#bestChk').onchange = e => { S.bestTake = e.target.checked; store.set('stalak:best', S.bestTake); const was = S.playing; stop(true); rebuild(false);
-    const busy = S.takes.some(t => t.kind === 'video' && !t.qual && (t.qualPct != null || t.proxyState === 'run' || t.proxyState === 'wait'));
+    const busy = S.takes.some(t => t.kind === 'video' && !t.qual && (t.qualPct != null || t.proxyState === 'run' || t.proxyState === 'wait')) || (voitWanted() && voitTakes().some(t => voitMissing(t).length));
     say(S.bestTake ? (busy ? 'best.busy' : 'best.on') : 'best.off');
     if (was) play(startPoint()); };
 }
@@ -11047,7 +11037,8 @@ async function clApply(st, files){
   S.kind = clip ? 'clip' : 'reel'; S.reelSave = null; S.clipFmt = set.clipFmt || null; S.lyrUser = !!set.lyrUser;
   S.pace = set.pace || S.pace; S.mode = set.mode || S.mode; S.brollAmt = set.brollAmt || S.brollAmt; S.fxLevel = set.fxLevel || S.fxLevel;
   S.filter = FILTERS.some(f => f.id === set.filter) ? set.filter : 'none';
-  S.bestTake = set.bestTake !== false; S.seed = set.seed || 1; S.version = set.version || 1;
+  S.bestTake = set.bestTake === true;   // (23/12, owner) never on by itself: a project that does not say stays off
+  S.seed = set.seed || 1; S.version = set.version || 1;
   S.segA = S.segB = null;
   if (clip || !wantClip){ S.startBar = set.startBar || 0; S.nBars = set.nBars || 0; S.clipEnd = set.clipEnd == null ? null : set.clipEnd;
     if (typeof set.segA === 'number' && typeof set.segB === 'number'){ S.segA = set.segA; S.segB = set.segB; } S.reelStart = set.reelStart || 0; }
