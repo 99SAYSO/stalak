@@ -67,14 +67,14 @@ def three(pg, name):
 
 def layout(pg):
     return pg.evaluate("""() => {
-      const r = [...document.querySelectorAll('#result > *, #doneView .dv-foot')].filter(e => e.offsetParent && getComputedStyle(e).display !== 'none' && getComputedStyle(e).position !== 'absolute' && e.getBoundingClientRect().height > 4)
+      const r = [...document.querySelectorAll('#result > *, #dropCard, #doneView .dv-foot')].filter(e => e.offsetParent && getComputedStyle(e).display !== 'none' && getComputedStyle(e).position !== 'absolute' && e.getBoundingClientRect().height > 4)
         .map(e => e.getBoundingClientRect()).sort((a, b) => a.top - b.top);
       const gaps = []; for (let i = 1; i < r.length; i++) gaps.push(Math.round(r[i].top - r[i - 1].bottom));
       const last = r[r.length - 1], end = document.documentElement.scrollHeight - (last.bottom + scrollY);
       const m = document.querySelector('.m4-fem'), h = document.querySelector('.m4-of1h'), mr = m && m.getBoundingClientRect(), hr = h && h.getBoundingClientRect();
       const cards = ['#result > .capbox', '#result > .optbox', '#result > .post', '#result > .m4-of1s', '#doneView .dv-foot'].map(q => document.querySelector(q)).filter(e => e && e.offsetParent).every(e => getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)');
       return { gaps, end: Math.round(end), cards, mascot: !!(mr && hr && mr.width > 40 && Math.abs((mr.top + mr.bottom) / 2 - (hr.top + hr.bottom) / 2) < 70),
-               halo: !!document.querySelector('#result > .m4-halo') && getComputedStyle(document.querySelector('#result > .m4-halo')).display !== 'none',
+               halo: document.documentElement.classList.contains('m4of1') ? getComputedStyle(document.querySelector('#resultVideo')).boxShadow.includes('255, 205, 70') : !!document.querySelector('#result > .m4-halo') && getComputedStyle(document.querySelector('#result > .m4-halo')).display !== 'none',
                flakes: getComputedStyle(document.querySelector('.m4-fbg')).backgroundImage.includes('radial-gradient'), hscroll: document.documentElement.scrollWidth > innerWidth + 1 }; }""")
 
 
@@ -99,7 +99,7 @@ def run(b, PW, dev, lang, calm=False):
     uid = pg.evaluate("() => fetch('/api/me').then(r => r.json()).then(d => d.user && d.user.id)")
     pg.evaluate("id => localStorage.setItem('stalak:proThanks:' + id, '1')", uid)
     pg.goto(BASE + to, wait_until='load'); pg.wait_for_function('() => !!window.StalakM && !!window.__ev', timeout=30000); pg.wait_for_timeout(1500)
-    pg.locator('#mhEx:visible, #heroDemo:visible, #demoBtn:visible').first.click()
+    pg.evaluate("() => document.querySelector('#demoBtn').click()")   # (23/12) the example is no longer on the home of a phone
     pg.wait_for_function('() => __ev("S.step === 4 && S.cuts.length > 0")', timeout=240000); pg.wait_for_timeout(800)
     sfx = '-' + dev.replace(' ', '') + '-' + lang
     cases = [('offre', "offer1On = () => true, of1Prices = { today: '1 €', then: '7,99 €' }"), ('sans-offre', 'offer1On = () => false')] if not calm else [('offre', "offer1On = () => true, of1Prices = { today: '1 €', then: '7,99 €' }")]
@@ -128,6 +128,11 @@ def run(b, PW, dev, lang, calm=False):
         check(tag + ' : %s : « Publier sur TikTok » dans la carte blanche, juste sous « Enregistrer », même largeur' % name, tk == [True, True, True, True], tk)
         bg = pg.evaluate("() => { const f = document.querySelector('.m4-fbg').getBoundingClientRect(); return [f.top <= 0, f.bottom >= innerHeight, getComputedStyle(document.documentElement).backgroundColor]; }")
         check(tag + ' : %s : le ciel couvre tout l’écran, et sous la barre de Safari c’est son bleu clair du bas (jamais un bleu uni)' % name, bg == [True, True, 'rgb(214, 236, 255)'], bg)
+        if name == 'offre':   # (23/12, owner) the free save was framed twice (the class of the Monthly / Yearly switch); the offer's picture with / without the logo
+            sv = pg.evaluate("() => { const w = document.querySelector('#saveBtn > .m4-svw'), b = document.querySelector('#saveBtn'); if (!w) return null; const c = getComputedStyle(w), r = w.getBoundingClientRect(), q = b.getBoundingClientRect(); return [c.borderTopWidth, r.left >= q.left && r.right <= q.right && r.top >= q.top && r.bottom <= q.bottom]; }")
+            check(tag + ' : « Enregistrer gratuitement » : pas de cadre sur le texte, rien ne dépasse du bouton', sv == ['0px', True], sv)
+            ba = pg.evaluate("() => { const b = document.querySelector('.m4-ba'), v = document.querySelector('#resultVideo'); if (!b || b.hidden) return null; const [x, y] = [...b.querySelectorAll('canvas')].map(c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data); let d = 0; for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]) > 90) d++; const r = b.getBoundingClientRect(), q = v.getBoundingClientRect(); return [d / (x.length / 4), Math.round(q.width - r.width), Math.round(q.height - r.height)]; }")
+            check(tag + ' : la comparaison avec / sans le logo couvre la vidéo entière', ba is not None and 0.003 < ba[0] < 0.6 and ba[1] == 6 and ba[2] == 6, ba)
         three(pg, name + sfx)
         d = dark_bands(pg)
         check(tag + ' : %s : du haut jusqu’en bas, aucune bande de plus de 40 px plus sombre que #0e3f8f (pire : %d px)' % (name, d), d <= 40, d)

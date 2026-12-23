@@ -668,7 +668,7 @@ const I18N_EN = /*@EN*/{
   "click.fail": "The click couldn’t be prepared.",
   "best.busy": "Auto best take: your takes are still being analyzed, the edit will adapt by itself.",
   "best.on": "Auto best take on.",
-  "best.why": "(picks your best-looking takes; can mean fewer cuts and less room for your other takes)",
+  "best.why": "(picks the moments where your face is easy to see; up to you to turn it on)",
   "best.off": "Auto best take off: all takes get the same chance.",
   "song.extract": "Getting the sound out of the video…",
   "song.analyse": "Analyzing the sound…",
@@ -1316,7 +1316,7 @@ const I18N_EN = /*@EN*/{
   "lp.yes": "Pick it up",
   "lp.no": "No thanks",
   "lp.ok": "OK",
-  "lp.restoring": "Bringing your edit back…",
+  "lp.restoring": "Bringing your edit back…", "end.back": "Bringing your video back…",
   "lp.done": "“{name}” is back, right where you left it.",
   "lp.fail": "This edit can’t come back: one of its files is missing from this phone. Import your song and takes again.",
   "exp.left": "The export stopped because you left Stalak (another app or the screen locked). Try again and stay on this page until the end.",
@@ -1741,7 +1741,7 @@ const I18N_FR = /*@FR*/{
   "click.fail": "Le clic n’a pas pu être préparé.",
   "best.busy": "Meilleure prise auto : les prises sont encore en cours d’analyse, le montage s’adaptera tout seul.",
   "best.on": "Meilleure prise auto activée.",
-  "best.why": "(choisit tes prises les plus réussies ; peut faire moins de coupes et laisser moins de place à tes autres prises)",
+  "best.why": "(choisit les moments où on voit bien ton visage ; à toi de l’activer)",
   "best.off": "Meilleure prise auto désactivée : toutes les prises ont la même chance.",
   "song.extract": "Extraction du son de la vidéo…",
   "song.analyse": "Analyse du son…",
@@ -2143,7 +2143,7 @@ const I18N_FR = /*@FR*/{
   "lp.yes": "Reprendre",
   "lp.no": "Non merci",
   "lp.ok": "OK",
-  "lp.restoring": "Ton montage revient…",
+  "lp.restoring": "Ton montage revient…", "end.back": "Ta vidéo revient…",
   "lp.done": "« {name} » est revenu, là où tu l’avais laissé.",
   "lp.fail": "Ce montage ne peut pas revenir : un de ses fichiers n’est plus dans ce téléphone. Importe à nouveau ton son et tes prises.",
   "exp.left": "L’export s’est arrêté parce que tu as quitté Stalak (autre appli ou écran verrouillé). Réessaie et reste sur cette page jusqu’à la fin.",
@@ -9216,7 +9216,7 @@ async function exportOne(again){
   // (2/12) the badge drop of this export, drawn before the video is made (a free video carries it); its automatic second go keeps it
   // (7/12, Sprint conversion, screen 8) a free export first shows « Export your snippet » (src/sprint.js): the free video, a real
   // button, or Pro. Nothing is exported until the person chooses; « free » goes on exactly as before.
-  if (!again && !skipAsk && wmOn() && SPRINT.exportAsk){ let c = null; exportGate = true; try { c = await SPRINT.exportAsk(); } catch(e){} finally { exportGate = false; }
+  if (!again && !skipAsk && wmOn() && SPRINT.exportAsk){ let c = null; exportGate = true; endAskOn(); try { c = await SPRINT.exportAsk(); } catch(e){} finally { exportGate = false; endOff(); }
     // (19/12) paid while the question was open (src/sprint.js answers 'paid'): the export goes on at once, without the watermark
     if (c === 'paid' && !wmOn()){ S.paidAskAt = Date.now(); diag('export : payé pendant la question, export sans filigrane'); }
     else if (c !== 'free') return;
@@ -9473,14 +9473,14 @@ function postShow(){
    rest of the page are hidden; the result is moved into #doneView: « Enregistrer la vidéo » (big: the share list on a phone, 22/11),
    « Copier la légende », « Sans filigrane → Pro » for free videos; « Modifier la vidéo » (a small link) goes back to the
    edit, with the result kept in the Export card as before. ---- */
-function doneShow(){
+function doneShow(back){   // back: the end screen of before the page was loaded again (endBack): not counted a second time
   const zip = /\.zip$/i.test(lastName);
-  if (S.done) return doneUi();
+  if (S.done){ endOn(); return doneUi(); }
   S.done = true; document.body.classList.add('isdone');
   if (guideOn()) guideEnd();   // (4/12) the journey is done: the guide stops (the buttons keep beating)
-  store.set(EXP_KEY, (+store.get(EXP_KEY) || 0) + 1);
+  if (!back) store.set(EXP_KEY, (+store.get(EXP_KEY) || 0) + 1);
   $('#dvSlot').append($('#result')); $('#doneView').hidden = false;
-  doneUi(); expFabUi();
+  doneUi(); expFabUi(); if (!back) endOn();
   window.scrollTo({ top: 0 });
   try { $('#saveBtn').focus({ preventScroll: true }); } catch(e){}
   diag('fin d’export : écran simplifié' + (zip ? ' (pack)' : ''));
@@ -9491,11 +9491,11 @@ function doneUi(){
   // (audit 6/11, n° 7) the example: « Essaie avec ton son » first; no Pro link for it
   $('#dvTry').hidden = !demo;
   // (n° 4) paid since (or now Pro) while this video carries the watermark: the same video again without it, in big
-  const redo = !zip && !demo && !!S.lastWm && can('nowm');
+  const redo = !zip && !demo && !!S.lastWm && can('nowm') && !S.endSolo;
   $('#dvNoWm').hidden = !redo;
   // (22/11) a free video with the logo: the person's own edit with and without it, side by side, and « Exporter sans le logo »
-  const cmp = !!S.done && !!ACCT && !can('nowm') && !zip && !demo && !!S.lastWm;
-  $('#dvPro').hidden = !ACCT || can('nowm') || zip || demo || cmp;
+  const cmp = !!S.done && !!ACCT && !can('nowm') && !zip && !demo && !!S.lastWm && !S.endSolo;   // (endSolo: the video came back without its edit, nothing can be made again)
+  $('#dvPro').hidden = !ACCT || can('nowm') || zip || demo || cmp || !!S.endSolo;
   cmpUi(cmp); trialUi();
   $('#saveBtn').classList.toggle('primary', !demo && !redo);
   if (S.done){ if (zip && S.saveShares && S.packShares && lastPack){ setT('#saveBtn', 'save.packPhone', { n: lastPack.length }); setT('#saveNote', 'pack.photos', { n: lastPack.length }); } else setT('#saveBtn', zip ? 'save.packBtn' : redo ? 'save.videoWm' : 'save.video'); }
@@ -9522,7 +9522,7 @@ function thxExport(){
 function thxSave(){ ptClose(); apHide(); const b = $('#saveBtn'); if (b && S.done && lastBlob) b.click(); }
 function doneHide(){
   if (!S.done) return;
-  cmpUi(false);
+  endOff(); cmpUi(false);
   S.done = false; document.body.classList.remove('isdone'); dropUi(null);
   const card = $('#expRow').closest('.card'); card.append($('#result'));
   $('#doneView').hidden = true; expFabUi();
@@ -9548,7 +9548,7 @@ function cmpUi(on){
 async function cmpShots(){
   const back = S.cursor, d = S.segEnd - S.segStart;
   const t = lyricsOn(lyricShowTime()) ? lyricShowTime() : S.segStart + d * 0.35;
-  const cB = $('#cmpB'), w = 360, h = Math.round(w * H / W); cB.width = w; cB.height = h;
+  const cB = $('#cmpB'), w = 720, h = Math.round(w * H / W); cB.width = w; cB.height = h;
   const cA = document.createElement('canvas'); cA.width = w; cA.height = h;
   try {
     S.snap = true; S.wmHide = false; await showFrame(t); cA.getContext('2d').drawImage(g.canvas, 0, 0, w, h);
@@ -9562,7 +9562,7 @@ async function cmpShots(){
   proOfferUi();
 }
 /* the logo: a new project, everything cleared (asked first when there is something to lose) */
-function homeGo(){ S.cancel = true; try { LP.home = true; } catch(e){} try { stop(true); } catch(e){} location.reload(); }   // LP.home: going home on purpose, nothing comes back by itself (lpBackMark)
+function homeGo(){ endOff(); S.cancel = true; try { LP.home = true; } catch(e){} try { stop(true); } catch(e){} location.reload(); }   // LP.home: going home on purpose, nothing comes back by itself (lpBackMark)
 /* the confirmation box: one question, « Annuler » or the action; resolves true or false */
 let askDone = null, askBack = null;
 function askSure(title, text, yes){
@@ -9739,7 +9739,7 @@ $('#homeAsk').addEventListener('click', e => { if (e.target === e.currentTarget)
 /* the file downloaded by the browser (Stalak's own site) */
 function saveDownload(){
   const url = URL.createObjectURL(lastBlob), a = document.createElement('a'); a.href = url; a.download = lastName; a.rel = 'noopener';
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); endSaved();
   setT('#saveNote', /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'save.dlIos' : 'save.dl');
 }
 $('#saveDl').onclick = e => { e.preventDefault(); if (lastBlob) saveDownload(); };
@@ -9753,7 +9753,7 @@ $('#saveBtn').onclick = async () => {
 async function saveRun(){
   // (owner, 22/11) a phone or tablet that can share the file: the share list, opened at once (it needs the tap itself)
   if (S.saveShares){
-    try { await navigator.share({ files: S.packShares && lastPack ? lastPack : [new File([lastBlob], lastName, { type: lastBlob.type || 'video/mp4' })], title: 'Stalak' }); setT('#saveNote', 'post.sent'); return; }
+    try { await navigator.share({ files: S.packShares && lastPack ? lastPack : [new File([lastBlob], lastName, { type: lastBlob.type || 'video/mp4' })], title: 'Stalak' }); endSaved(); setT('#saveNote', 'post.sent'); return; }
     catch(e){
       if (e && e.name === 'AbortError') return;   // the list closed by the person
       diag('partage : ' + (e && (e.name + ' ' + e.message) || e) + ', téléchargement à la place'); S.noShare = true; postShow();
@@ -13242,9 +13242,70 @@ async function lpSave(now){
 }
 // something on screen that is not kept yet (asked before leaving the page)
 function lpUnsaved(){ return lpWorth() && !LP.applying && (!LP.ok || LP.full || LP.running || LP.pending != null || LP.saved == null || LP.quick !== lpQuick()); }
+/* (23/12, owner: « même s'ils rafraîchissent la page, ils sont encore sur la page d'export avec sa vidéo prête ») the end of an
+   export, or the question just before it, was on screen when the page went (loaded again, the link opened again, the tab closed
+   by the phone): it comes back by itself, with the video and the edit behind it. Forgotten as soon as the person leaves that
+   screen (« Modifier », home), after 6 h, or once the video is saved and the tab closed. The video is the one the home already
+   keeps (lobKeep), never sent anywhere. A pack or the example does not come back. */
+const END_KEY = 'stalak:end', END_MS = 6 * 3600e3;
+function endOff(){ try { localStorage.removeItem(END_KEY); sessionStorage.removeItem(END_KEY); } catch(e){} }
+function endPut(m){ store.set(END_KEY, m); try { sessionStorage.setItem(END_KEY, String(m.at)); } catch(e){} }
+function endAskOn(){ if (!LP.ok || !lpWorth()) return; endPut({ ask: 1, at: Date.now() }); lpSave(true).catch(() => {}); }
+function endOn(){
+  const b = lastBlob, at = LOB.at; endOff();
+  if (!LP.ok || !b || !at || !LOB.kept || S.lastDemo || /\.zip$/i.test(lastName)) return;
+  const m = { at, name: lastName, wm: !!S.lastWm, wmB: S.wmB || null, paid: !!S.paidProj, clean: !!S.paidProjClean };
+  LOB.kept.then(ok => { if (ok && S.done && lastBlob === b) endPut(m); });
+  lpSave(true).catch(() => {});
+}
+function endSaved(){ const m = store.get(END_KEY); if (m && !m.ask && S.done){ m.saved = 1; store.set(END_KEY, m); } }
+function endMark(){
+  const m = store.get(END_KEY); if (!m || !m.at) return null;
+  let tab = false; try { tab = sessionStorage.getItem(END_KEY) === String(m.at); } catch(e){}
+  if (Date.now() - m.at > END_MS){ endOff(); return null; }
+  return m.saved && !tab ? null : m;   // saved: only in the tab where it was (which keeps its mark)
+}
+function endVeil(on){
+  let v = $('#endVeil');
+  if (!on){ if (v) v.remove(); return; }
+  if (v) return;
+  v = document.createElement('div'); v.id = 'endVeil'; v.className = 'endveil'; v.setAttribute('role', 'status');
+  v.innerHTML = '<img src="/emoji/star.webp" alt="" width="96" height="96"><b></b>'; setT(v.querySelector('b'), 'end.back');
+  document.body.append(v);
+}
+// true: the screen of before is back
+async function endBack(){
+  const m = endMark(); if (!m || crashWas || S.song) return false;   // (a crash has its own way back: crashBarUi, SPRINT.light)
+  if (ACCT && apHashView()) return false;   // an account page was asked for in the address
+  endVeil(true); const late = setTimeout(() => endVeil(false), 30000);
+  try {
+    let blob = null;
+    if (!m.ask){ const o = await lpGet('kv', 'lastOut'); blob = o && o.at === m.at ? lobBlob(o) : null; if (!blob){ endOff(); return false; } }
+    // the plan first: a subscriber does not see the offer go by
+    if (ACCT) await Promise.race([Promise.resolve(ACCT.me()).catch(() => {}), sleep(3000)]);
+    const last = await lpGet('kv', 'last').catch(() => null);
+    if (S.song) return true;   // a song already chosen meanwhile
+    if (last && last.state){ LP.offered = last; await lpResume(); }
+    const ok = !!S.song && S.cuts.length > 0 && !LP.offered;
+    if (m.ask){ endOff(); if (!ok) return false; status('');
+      for (let i = 0; i < 40 && !SPRINT.exportAsk; i++) await sleep(200);   // (src/sprint.js comes after the app) never an export without the question
+      if (SPRINT.exportAsk && wmOn()) setTimeout(() => { exportOne(); }, 0); diag('export : question remise à l’écran'); return true; }
+    if (!ok){ LP.offered = null; $('#lpOffer').hidden = true; S.endSolo = true; document.body.classList.add('endsolo'); }
+    lastBlob = blob; lastName = m.name; S.lastWm = !!m.wm; S.lastDemo = false; S.wm = !!m.wm; S.wmB = m.wmB || null; LOB.at = m.at; LOB.kept = Promise.resolve(true);
+    if (m.paid) S.paidProj = true; if (m.clean) S.paidProjClean = true;
+    S.of1Seen = lastBlob; if (m.saved) S.ppSavedBlob = lastBlob;   // already counted before
+    const rv = $('#resultVideo'); rv.src = URL.createObjectURL(lastBlob); rv.hidden = false;
+    $('#result').hidden = false; postShow(); setT('#saveNote', /\.mp4$/i.test(lastName) ? (isClip() ? 'save.mp4clip' : 'save.mp4reel') : 'save.webm');
+    status(''); doneShow(true); endPut(m);
+    diag('fin d’export : retrouvée après un rechargement' + (ok ? '' : ' (vidéo seule)'));
+    return true;
+  } catch(e){ diag('fin d’export : pas retrouvée (' + (e && e.message || e) + ')'); endOff(); return false; }
+  finally { clearTimeout(late); endVeil(false); }
+}
 /* « Reprendre ton dernier montage ? » at the opening, while nothing is on screen */
 async function lpOffer(){
   if (!LP.ok || S.song) return;
+  if (await endBack()) return;
   try { if (sessionStorage.getItem(CL_OPEN_KEY)) return; } catch(e){}
   let last; try { last = await lpGet('kv', 'last'); } catch(e){ return; }
   if (!last || !last.state || S.song) return;
@@ -13254,7 +13315,7 @@ async function lpOffer(){
   LP.offered = last; lpOfferUi(); if (typeof hb2Ui === 'function') hb2Ui(); crashBarUi();
   // (26/11, Clarity: a visitor left the edit for a page of the site, came back with « back » and started all over again) the
   // browser came back to this page with « back » and had to load it again (the Google app, many in-app browsers): the edit
-  // that was on screen when he left this tab comes back by itself, without asking. A reload still asks (decided 30/10).
+  // that was on screen when he left this tab comes back by itself, without asking. A reload still asks (decided 30/10), except on the export screens (endBack, 23/12).
   if (lpBackNow(last)) lpResume();
 }
 const LP_BACK_KEY = 'stalak:lpBack';
@@ -13495,17 +13556,25 @@ const HB2_LIGHT = true;
    The videos stop and are let go as soon as the editor opens (memory for the edit and the export). ---- */
 const LOB = { key: '', urls: [], busy: false, mine: null };
 const LOB_MAX = 80 * 1024 * 1024;   // a video heavier than this is not played on the home screen (a still frame instead)
+// (23/12) kept whatever its size: the end screen comes back with it (endBack); the home shows a heavy one as a still frame
 function lobKeep(blob){
-  try { if (!LP.ok || !blob || demoOnly() || !/^video\//.test(blob.type || '') || blob.size > LOB_MAX) return;
-    lpPut('kv', 'lastOut', { blob, at: Date.now() }).then(() => { LOB.mine = null; LOB.key = ''; }).catch(() => {}); } catch(e){}
+  LOB.at = 0; LOB.kept = null;
+  try { if (!LP.ok || !blob || demoOnly() || !/^video\//.test(blob.type || '')) return;
+    const at = Date.now(); LOB.at = at;
+    // (as the takes, lpSave) an iPhone can refuse to keep a file as it is: its plain bytes are kept instead
+    LOB.kept = lpPut('kv', 'lastOut', { blob, at }).catch(async e => {
+      if (/quota/i.test(e && (e.name || e.message) || '') || blob.size > 2 * LOB_MAX) throw e;
+      await lpPut('kv', 'lastOut', { buf: await blob.arrayBuffer(), type: blob.type, at }); })
+      .then(() => { LOB.mine = null; LOB.key = ''; return true; }, e => { diag('dernière vidéo : pas gardée (' + (e && (e.name || e.message)) + ')'); return false; }); } catch(e){}
 }
+const lobBlob = o => (o && (o.blob && o.blob.size ? o.blob : o.buf ? new Blob([o.buf], { type: o.type || 'video/mp4' }) : null)) || null;
 function lobFree(){ clearInterval(LOB.tt); LOB.tt = 0; const box = $('#lob'); if (box){ box.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){} }); box.innerHTML = ''; }
   LOB.urls.forEach(u => { try { URL.revokeObjectURL(u); } catch(e){} }); LOB.urls = []; LOB.key = ''; }
 async function lobMine(){
   if (LOB.mine) return LOB.mine;
   const out = { snip: null, takes: [] };
   if (LP.ok) try {
-    const o = await lpGet('kv', 'lastOut'); if (o && o.blob && o.blob.size) out.snip = o.blob;
+    out.snip = lobBlob(await lpGet('kv', 'lastOut'));
     const last = await lpGet('kv', 'last');
     if (last && last.state && last.files){
       const ids = (last.state.takes || []).filter(t => t.kind === 'video' && !t.broll && t.file && t.file.id).map(t => t.file.id);

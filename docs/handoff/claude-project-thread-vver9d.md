@@ -1,4 +1,4 @@
-Statut : PRÊT, en attente du « publie » du propriétaire (ne pas fusionner avant)
+Statut : EN LIGNE le 23/12 (accord du propriétaire, choix « A »)
 Branche : claude/project-thread-vver9d
 Maquette : https://claude-project-thread-vver9d.stalak-site.pages.dev
 
@@ -14,5 +14,5 @@ Chiffres (exemple « neva die », 60 graines, bouche cachée selon mes repères 
 Fichiers touchés : `src/app.js` (bloc `VOIT`, `generate`), `site_src/vendor/voit-1/` (MediaPipe 1.5.0, Apache 2.0), `site_src/_headers`, `public/`, `tools/essais/montage-qui-voit/`.
 Migration SQL : aucune
 Tests : serveur 174/174, refonte_mobile3_ui 95/95, prises_ui 24/24, apercu_prises_ui 17/17, qualite_export_ui 12/12. `retours_26_11_ui` 0/3, pareil sur main (le test ne trouve plus le bouton de l'exemple).
-À décider par le propriétaire : l'explication à côté de l'interrupteur dit encore « peut faire moins de coupes… », ce qui n'est plus vrai en Snippet / Auto. Texte laissé tel quel.
-Reste au propriétaire : dire « publie ».
+Texte de l'interrupteur : « (choisit les moments où on voit bien ton visage ; à toi de l’activer) » / « (picks the moments where your face is easy to see; up to you to turn it on) ».
+Refait après la fusion avec main (c58c9b5) : mêmes tests, plus export_retrouve_ui 50/50.

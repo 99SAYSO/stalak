@@ -1192,6 +1192,10 @@ body.isdone header .stepper,body.isdone header .hdtools{display:none !important}
 @media (max-width:600px){ .doneview .result video{max-height:30vh} .doneview #saveNote{margin-top:10px} }
 .doneview .sharebox[hidden]{display:none}
 body.isdone > .help-cube{display:none}
+/* (23/12) the end of an export coming back after the page was loaded again (src/app.js endBack); without its edit: the video only */
+.endveil{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#d6ecff;color:#0a0d14;font:400 24px/1.2 var(--display)}
+.endveil img{object-fit:contain}
+body.endsolo #dvEdit,body.endsolo .m4-same,body.endsolo .m4-pk{display:none !important}
 
 /* ---- App & montage (audit 6/11): « Essaie avec ton son » after the example, « Enregistrer sans filigrane » once Pro: on top
    of the end card, as big as « Enregistrer »; the song's button picked out when coming back from the example (no animation:
