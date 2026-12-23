@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La mascotte en 3D</title>
+<meta name="claude:search" content="Visionneuse 3D de la mascotte Stalak : on la fait tourner au doigt, on change son visage, sa pose, son style (dessin animé ou figurine) et le décor (fond uni, igloo studio, banquise, montagne). En dessous, la planche des vues, visages et poses, et les trois décors des vidéos explicatives en images fixes. Aussi : model sheet, turnaround, character viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d6ecff,#0b2149);--ink:light-dark(#0a0d14,#f2f8ff);--carte:light-dark(#fff,#123061);--trait:#0a0d14}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,5vw,44px)}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);height:100%;min-height:440px;max-height:1000px;background:#1f6fd6;border-bottom:4px solid var(--trait)}
+#vue{position:relative;background:#8fc4f5;overflow:hidden}
+#toile{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y pinch-zoom;cursor:grab}
+#toile:active{cursor:grabbing}
+#toile:focus-visible{outline:4px solid #ffd23f;outline-offset:-4px}
+.mot{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;background:#fff;color:#0a0d14;border:3px solid #0a0d14;border-radius:14px;padding:6px 14px;font-weight:500;font-size:15px;pointer-events:none;width:max-content;max-width:calc(100% - 32px);text-align:center}
+#attente{bottom:auto;top:45%}
+.mot[hidden]{display:none}
+.panneau{color:#fff;padding:22px max(18px,env(safe-area-inset-right,0px)) 22px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.panneau h1{font-size:34px}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0 0 7px;font-weight:700;font-size:15px}
+.choix{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px/1 Rubik,system-ui,sans-serif;min-height:44px;padding:0 13px;border:3px solid #0a0d14;border-radius:13px;background:#fff;color:#0a0d14;cursor:pointer}
+button[aria-pressed=true]{background:#0a0d14;color:#fff}
+button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.bande{padding:clamp(30px,5vw,64px) max(5vw,16px)}
+.bande>*{max-width:1180px;margin-inline:auto}
+.bande p{max-width:66ch;margin:10px auto 22px;margin-inline:max(0px,calc((100% - 1180px)/2))}
+img{max-width:100%;height:auto;display:block}
+.cadre{border:4px solid var(--trait);border-radius:18px;overflow:hidden;background:#8fc4f5}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+figure{margin:0}
+figcaption{padding-top:10px}
+figcaption b{display:block;font:400 22px/1.1 "Lilita One",Rubik,sans-serif}
+.glace{background:var(--carte)}
+@media(max-width:760px){
+.scene{display:block;height:auto;max-height:none;min-height:0}
+#vue{height:min(50svh,560px);position:sticky;top:0;z-index:2;border-bottom:4px solid var(--trait)}
+.panneau{padding:16px max(16px,env(safe-area-inset-right,0px)) 22px max(16px,env(safe-area-inset-left,0px))}
+.panneau h1{font-size:28px}
+.choix.file{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 6px}
+.choix.file button{flex:none}
+.trois{grid-template-columns:minmax(0,1fr);gap:28px}
+.trois .cadre{max-width:340px}
+}
+</style>
+</head>
+<body>
+<main>
+<section class="scene" aria-label="Visionneuse 3D">
+  <div id="vue">
+    <canvas id="toile" tabindex="0" role="img" aria-label="La mascotte Stalak en 3D. Glisse pour la faire tourner, ou utilise les flèches gauche et droite."></canvas>
+    <p class="mot" id="attente">La mascotte arrive…</p>
+    <p class="mot" id="aide">Glisse ton doigt pour la faire tourner</p>
+  </div>
+  <div class="panneau">
+    <h1>La mascotte en 3D</h1>
+    <fieldset><legend>Style</legend><div class="choix"><button type="button" data-k="style" data-v="dessin">A. Dessin animé</button><button type="button" data-k="style" data-v="figurine">B. Figurine</button></div></fieldset>
+    <fieldset><legend>Décor</legend><div class="choix file"><button type="button" data-k="lieu" data-v="fond">Fond uni</button><button type="button" data-k="lieu" data-v="iglooStudio">Igloo studio</button><button type="button" data-k="lieu" data-v="banquise">Banquise</button><button type="button" data-k="lieu" data-v="montagne">Montagne</button></div></fieldset>
+    <fieldset><legend>Pose</legend><div class="choix file"><button type="button" data-k="pose" data-v="debout">Debout</button><button type="button" data-k="pose" data-v="coucou">Coucou</button><button type="button" data-k="pose" data-v="pointe">Montre</button><button type="button" data-k="pose" data-v="fete">Fête</button><button type="button" data-k="pose" data-v="croise">Bras croisés</button><button type="button" data-k="pose" data-v="explique">Explique</button></div></fieldset>
+    <fieldset><legend>Visage</legend><div class="choix file"><button type="button" data-k="visage" data-v="malicieux">Malicieux</button><button type="button" data-k="visage" data-v="fier">Fier</button><button type="button" data-k="visage" data-v="neutre">Neutre</button><button type="button" data-k="visage" data-v="crie">Crie</button><button type="button" data-k="visage" data-v="rire">Rire</button><button type="button" data-k="visage" data-v="surpris">Surpris</button><button type="button" data-k="visage" data-v="colere">Colère</button><button type="button" data-k="visage" data-v="triste">Triste</button><button type="button" data-k="visage" data-v="clin">Clin d'œil</button></div></fieldset>
+    <div class="choix"><button type="button" id="parler" aria-pressed="false">Faire bouger la bouche</button><button type="button" id="face">Remettre de face</button></div>
+  </div>
+</section>
+
+<section class="bande">
+  <h2>Les 3 décors</h2>
+  <p>Un décor par vidéo. Le haut de l'image reste libre pour les textes, et la mascotte est placée au-dessus de la légende de TikTok.</p>
+  <div class="trois">
+    <figure><div class="cadre"><img src="decor-1-igloo-studio.jpg" width="1080" height="1920" alt="La mascotte sur un tapis bleu dans un igloo ouvert sur les aurores, avec un écran de montage et un micro" loading="lazy"></div><figcaption><b>L'igloo studio</b>Vidéo 1, « Forty minutes » : comment Stalak marche.</figcaption></figure>
+    <figure><div class="cadre"><img src="decor-2-banquise.jpg" width="1080" height="1920" alt="La mascotte sur la banquise, la nuit, entre un téléphone au bord rouge et un téléphone au bord vert" loading="lazy"></div><figcaption><b>La banquise</b>Vidéo 2, « Same song, same rapper » : pourquoi on reste.</figcaption></figure>
+    <figure><div class="cadre"><img src="decor-3-montagne.jpg" width="1080" height="1920" alt="La mascotte rit devant une montagne enneigée, à côté d'une pile de boules de neige" loading="lazy"></div><figcaption><b>La montagne</b>Vidéo 3, « You posted it once? » : le pack de vidéos.</figcaption></figure>
+  </div>
+</section>
+
+<section class="bande glace">
+  <h2>La planche complète</h2>
+  <p>Faite d'après la planche officielle : même capuche, mêmes dreads, même logo. C'est elle qui bougera dans les vidéos.</p>
+  <div class="cadre"><img src="planche-mascotte.jpg" width="2160" height="2790" alt="Planche de la mascotte : 4 vues, 10 visages et 6 poses" loading="lazy"></div>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

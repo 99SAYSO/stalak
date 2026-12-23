@@ -1,0 +1,11 @@
+{
+  "name": "mascotte3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild visionneuse/visionneuse.js --bundle --minify --format=iife --target=safari16 --outfile=visionneuse/app.js && esbuild scene.js --bundle --minify --format=esm --outfile=visionneuse/scene.bundle.js",
+    "images": "node rendu.mjs"
+  },
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
