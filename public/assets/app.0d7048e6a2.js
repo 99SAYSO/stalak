@@ -4497,7 +4497,10 @@ async function videoSpec(tk){
   return spec;
 }
 /* Safari (tested on a Mac, HEVC from an iPhone): decoding straight through works (about 600 pictures a second), starting again
-   from a key picture inside the file fails at once. The export then always decodes straight through there */
+   from a key picture inside the file fails at once. The export then always decodes straight through there.
+   (23/12, found on a Mac, Safari 26.0.1, HEVC made as an iPhone makes it: 3 failures out of 3, « Decoder failure », because of the
+   pictures written after a key picture but shown before it; none in 20 tries once they are left out, see FrameSource.reset. The
+   phones' export starts from any key picture, and goes straight through only if that fails) */
 const IS_WEBKIT = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|FxiOS|Edg/.test(navigator.userAgent);
 const SEQ_DECODE = IS_WEBKIT;
 class FrameSource {
@@ -5978,19 +5981,20 @@ function memBudget(){
   if (dm && dm <= 4 || /Android/.test(navigator.userAgent)) return 550;
   return 1200;
 }
+const MEM_ONE = 60;   // MB open while one video is made on a phone, whatever its length
 // MB at the busiest moment, for n videos of the passage at this bitrate
 function memNeed(n, bitrate, secs){
   const vid = (secs == null ? S.segEnd - S.segStart : secs) * (bitrate + AUDIO_BR[0]) / 8 / 1048576;
   // (23/12) one video on a phone: its file is kept outside the page as it is made (Mp4Store); counted once as it is made, once
   // when it is saved, and what is open at the same time
-  if (n === 1 && PHONE_DEV) return vid * 2 + 60;
+  if (n === 1 && PHONE_DEV) return vid * 2 + MEM_ONE;
   const streams = Math.max(1, new Set(S.cuts.map(c => baseOf(c.take))).size);
   return vid * (Math.min(streams, n) + (n > 1 ? n : 1) + 2);
 }
 function memPlan(n, bitrate){
   const budget = memBudget(), floor = n > 1 ? 5e6 : 3e6, need = memNeed(n, bitrate);
   if (need <= budget) return { ok: true, bitrate, need, budget };
-  const br = Math.floor(bitrate * budget / need / 1e5) * 1e5;
+  const open = n === 1 && PHONE_DEV ? MEM_ONE : 0, br = Math.floor(bitrate * (budget - open) / (need - open) / 1e5) * 1e5;
   if (br >= floor) return { ok: true, bitrate: br, need: memNeed(n, br), budget };
   // what would fit: the biggest pack of this passage, the longest passage for this pack
   const nMax = [30, 10, 5, 2].find(k => k < n && memNeed(k, floor) <= budget) || 0;
@@ -7065,9 +7069,11 @@ function expTakes(){ const n = S.takes.filter(t => !t.broll && t.kind !== 'demo'
    out of memory), the next visit finds it and counts it (« crash »); a page closed by the person counts as « closed ».
    After such a crash the next export is made with the lighter settings (S.lightNext). */
 const EXP_RUN = 'stalak:expRun';
-function expRunMark(){ if (!S.exporting) return; const x = expX(); const out = document.visibilityState === 'hidden', k = x.st + (out ? '|out' : ''); if (S.expMarked === k) return; S.expMarked = k; try { localStorage.setItem(EXP_RUN, JSON.stringify(Object.assign(x, { left: out, lite: !!S.exp720 }))); } catch(e){} }
+let pageOver = false;   // the page is being closed: already counted « closed », nothing more is written down (the browser says « hidden » after it)
+function expRunMark(){ if (!S.exporting || pageOver) return; const x = expX(); const out = document.visibilityState === 'hidden', k = x.st + (out ? '|out' : ''); if (S.expMarked === k) return; S.expMarked = k; try { localStorage.setItem(EXP_RUN, JSON.stringify(Object.assign(x, { left: out, lite: !!S.exp720 }))); } catch(e){} }
 function expRunClear(){ S.expMarked = null; try { localStorage.removeItem(EXP_RUN); } catch(e){} }
-addEventListener('pagehide', () => { if (!S.exporting || S.cancel) return; acctEvent('export_fail', { cat: 'closed', x: expX() }); expRunClear(); });
+addEventListener('pageshow', () => { pageOver = false; });
+addEventListener('pagehide', () => { pageOver = true; if (!S.exporting || S.cancel) return; acctEvent('export_fail', { cat: 'closed', x: expX() }); expRunClear(); });
 // an export that failed is made again once by itself: for these reasons (a cancel or a browser that cannot export are not)
 function expRetryable(cat, e){ return ['hidden', 'decoder', 'encoder', 'memory', 'other'].includes(cat) && !String(e && e.message || '').includes(_t('exp.nosupport')); }
 function beginExport(again){ lastPack = null; clearTimeout(ppTimer); ppTimer = 0; ppClose(); crashWas = false; crashBarUi(); S.expP = 0; S.expWhy = null; S.expQ = S.expQ || null; S.expX = { t0: performance.now(), st: 'start', path: null }; if (!again){ acctEvent('export_start', { cat: isClip() ? 'clip' : 'reel', x: { res: expRes(), takes: expTakes() } }); stepEv('step_export_start'); } expOpen(); stop(true); S.exporting = true; S.leftDuring = false; S.expResumed = null; wakeOn(); liveTidy(); nearClear('#expNear'); nearClear('#dvSlot'); nearClear('#packBox');   /* the preview's decoders let go: the export gets the graphics chip to itself */
