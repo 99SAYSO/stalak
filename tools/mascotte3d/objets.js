@@ -167,7 +167,7 @@ export function bouleNote(r = 1.15) {
 
 /* ---------- petits riens ---------- */
 // Une étoile de brillance à quatre branches, face vers +z.
-export function eclat(r = .5, col = 0xffffff) { const s = new THREE.Shape(); for (let i = 0; i <= 32; i++) { const a = i / 32 * Math.PI * 2, c = Math.cos(a), d = Math.sin(a), q = r * (.16 + .84 * Math.abs(Math.cos(2 * a)) ** 5); i ? s.lineTo(c * q, d * q) : s.moveTo(c * q, d * q); } const g = new THREE.Group(); net(put(g, new THREE.ExtrudeGeometry(s, { depth: .03, bevelEnabled: false }), neon(col, 1.2), [0, 0, 0], { ombre: false, piece: 'eclat' + n++ }), .55); return g; }
+export function eclat(r = .5, col = 0xffffff) { const s = new THREE.Shape(); for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, c = Math.cos(a), d = Math.sin(a), q = r / (Math.abs(c) ** (2 / 3) + Math.abs(d) ** (2 / 3)) ** 1.5; i ? s.lineTo(c * q, d * q) : s.moveTo(c * q, d * q); } const g = new THREE.Group(); net(put(g, new THREE.ExtrudeGeometry(s, { depth: .03, bevelEnabled: false }), neon(col, 1.2), [0, 0, 0], { ombre: false, piece: 'eclat' + n++ }), .55); return g; }
 // Des morceaux de glace qui volent.
 export function glacon(q, seed) { const o = new THREE.IcosahedronGeometry(q, 0), P = o.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i) * (1 + .3 * Math.sin(P.getY(i) * 9 + seed)), P.getY(i) * 1.15, P.getZ(i)); o.computeVertexNormals(); const g = new THREE.Group(); net(put(g, o, toon([0xbfe2ff, 0x8cc6fa, 0xf4f9ff][seed % 3]), [0, 0, 0], { piece: 'gl' + seed + '-' + n++ }), .6); return g; }
 export { lamp, rbox, net, peint, lettreMat };

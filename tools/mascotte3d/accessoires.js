@@ -186,5 +186,5 @@ export function page(font, texte, { w = 4.6, h = 5.4, ecran } = {}) { // une pag
   const g = new THREE.Group(), id = 'page' + n++, e = new THREE.ExtrudeGeometry(rond(w, h, .3), { depth: .1, bevelEnabled: false }); e.translate(0, -h / 2, -.1); net(put(g, e, uni(0xffffff), [0, 0, 0], { piece: id }), 1.2);
   const b = new THREE.ExtrudeGeometry(rond(w, h * .3, .3), { depth: .08, bevelEnabled: false }); net(put(g, b, uni(0xe0202f), [0, -h * .15, .02], { piece: id + 'b' }), .8); const t = mot(font, texte, { corps: h * .17, teinte: 'blanc', prof: .08, fin: .6 }); t.position.set(0, -h * .15 - h * .062, .2); g.add(t);
   for (const x of [-w * .3, w * .3]) net(put(g, new THREE.TorusGeometry(.26, .08, 10, 24), toon(0xc9d6e8), [x, .05, 0], { rot: [0, Math.PI / 2, 0], piece: id + 'a' + x }), .6);
-  if (ecran) { const q = plaque(w * .56, h * .62, .2, ecran); q.position.set(0, -h * .655, .06); q.userData.piece = id + 'e'; net(q, .9); g.add(q); g.ecran = q; } return g;
+  if (ecran) { const q = plaque(w * .8, h * .62, .2, ecran); q.position.set(0, -h * .655, .06); q.userData.piece = id + 'e'; net(q, .9); g.add(q); g.ecran = q; } return g;
 }
