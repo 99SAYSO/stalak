@@ -39,6 +39,9 @@ def shown(pg):
 
 def export(pg):
     pg.evaluate('() => { __ev("exportOne()"); }')
+    # (23/12, audit n° 1) one short take: on a computer a part of the passage has no picture, the export asks first; once said, never again
+    pg.wait_for_function('() => __ev("S.exporting || !!blackDone")', timeout=20000)
+    if ev(pg, '!!blackDone'): pg.locator('#blackGo').click()
     pg.wait_for_function('() => __ev("S.exporting")', timeout=20000)
     pg.wait_for_function('() => __ev("S.done && !S.exporting && cmpReady === lastBlob")', timeout=300000)
 

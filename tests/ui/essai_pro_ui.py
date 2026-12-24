@@ -157,6 +157,9 @@ def run(b, PW, base, site, lang, dev):
         pg.wait_for_function('''() => __ev("S.takes.length === 1 && S.takes.every(t => t.status !== 'pending')")''', timeout=180000)
         ev(pg, 'go(4)'); pg.wait_for_function('() => __ev("S.cuts.length > 0")', timeout=60000); pg.wait_for_timeout(1200)
         pg.evaluate('() => { __ev("exportOne()"); }')
+        # (23/12, audit n° 1) one short take: on a computer a part of the passage has no picture, the export asks first
+        pg.wait_for_function('() => __ev("S.exporting || !!blackDone")', timeout=20000)
+        if ev(pg, '!!blackDone'): pg.locator('#blackGo').click()
         pg.wait_for_function('() => __ev("S.exporting")', timeout=20000)
         pg.wait_for_function('() => __ev("S.done && !S.exporting && cmpReady === lastBlob")', timeout=300000); pg.wait_for_timeout(2600)
         cmp = pg.evaluate('''() => { const q = s => document.querySelector(s), go = q('#dvCmpGo');
