@@ -1,4 +1,4 @@
-Statut : PRÊT, validé par le propriétaire le 24/12 à 12 h 35 (« ok nickel »), à publier
+Statut : PRÊT, validé par le propriétaire le 24/12 à 12 h 35 (« ok nickel »), EN LIGNE le 24/12
 Branche : claude/project-thread-1px9cy
 Maquette : https://claude-project-thread-1px9cy.stalak-site.pages.dev (français : /fr/)
 
