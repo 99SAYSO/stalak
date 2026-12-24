@@ -180,6 +180,7 @@ export function montagne({ nuit } = {}) {
   const H = (x, z) => { const b = Math.max(0, -z - 5); return .16 * Math.sin(x * .5 + 1) * Math.cos(z * .45) * Math.min(1, Math.hypot(x, z) / 5) + b * b * .012 * (1 + .25 * Math.sin(x * .18)) + Math.max(0, Math.abs(x) - 7) ** 1.5 * .1; };
   put(g, relief(110, 80, H, 150), toon(0xf7fbff), [0, 0, -16], { piece: 'pente' }).geometry.translate(0, 0, 0); g.H = (x, z) => H(x, z + 16);
   g.children.at(-1).position.y = -.02;
+  put(g, relief(110, 40, (x, z) => H(x, z + 56), 150), toon(0xf7fbff), [0, -.02, 40], { piece: 'pente' }); // la suite du sol vers nous : le bord ne se voit plus quand la caméra recule
   // Sommets : arêtes marquées et neige en haut, dessinée selon la hauteur
   const L = V(-.62, .5, .6).normalize(), tons = (nuit ? [[0xbcd8fb, 0x6f9fe0], [0x2f5fae, 0x1c3f86]] : [[0xffffff, 0xb5d6fa], [0x5f93d8, 0x3666b0]]).map(c => c.map(x => new THREE.Color(x)));
   const peak = (x, z, w, h, sd) => {

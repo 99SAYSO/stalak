@@ -1,12 +1,12 @@
 # Vidéos « questions rap » et mascotte 3D (point D du 23/12)
 
 Branche : `claude/project-thread-fb2xi5`
-Statut : vidéo A « Are rappers actually rich? » livrée au propriétaire le 24/12 à 16 h 32, puis à 17 h 45 avec la musique qu'il a choisie, en attente de son avis. 5 scripts à valider dans Studio Stalak. Rien n'est publié.
+Statut : deux vidéos livrées au propriétaire le 24/12, en attente de son avis : « Are rappers actually rich? » (16 h 32, puis 17 h 45 avec sa musique) et « How much does a gold record pay? » (le soir). 4 scripts à valider dans Studio Stalak. Rien n'est publié.
 
 ## Résumé
 - La mascotte en 3D, en code, d'après la planche officielle, et 3 décors : validés le 24/12 à 13 h 19 (« ok là c'est parfait on peut passer à la suite »).
 - Direction changée le 24/12 à 13 h 32 : plus de vidéos de promo. Des vidéos en anglais sur le rap, qui aident les rappeurs, avec Stalak glissé dedans comme un outil. La question à l'écran dès le début, des sous-titres tout du long, du dynamisme.
-- Scripts dans Studio Stalak : `rap-01-actually-rich` (fait) ; à valider : `rap-04-gold-record`, `rap-05-manager`, `rap-06-own-label` (nouveaux, façon Tonton du rap), `rap-02-one-song-470-times` et `rap-03-too-old` (réécrits dans la même recette). Source unique : `promo/questions-rap/scripts.py`, avec la source de chaque fait. La recette, ses chiffres et nos personnages : `docs/marketing/formats/QUESTIONS_RAP.md`.
+- Scripts dans Studio Stalak : `rap-01-actually-rich` et `rap-04-gold-record` (faits) ; à valider : `rap-05-manager`, `rap-06-own-label` (façon Tonton du rap), `rap-02-one-song-470-times` et `rap-03-too-old` (réécrits dans la même recette). Source unique : `promo/questions-rap/scripts.py`, avec la source de chaque fait. La recette, ses chiffres et nos personnages : `docs/marketing/formats/QUESTIONS_RAP.md`.
 - Les 3 anciennes promos (`explicative-01` à `03`) sont en pause.
 - Rien dans l'app ni sur le site. Rien à fusionner en urgence : outils et documents seulement.
 
@@ -19,6 +19,13 @@ Statut : vidéo A « Are rappers actually rich? » livrée au propriétaire le 2
 - Stalak : les trois prises de Flexx, le clap, le montage calé sur le rythme, « stalak.app » dit une fois avec le logo, puis une vidéo par jour. Le pseudo de Flexx n'est pas affiché. Il avait dit oui pour une pub Stalak le 9/12.
 - Aucun rappeur cité n'est dessiné, imité ni mis en musique. Aucune promesse de succès.
 
+## La vidéo n° 2, « How much does a gold record pay? »
+- 49,2 s, 1080 × 1920, 30 images par seconde, 17 scènes, entièrement calculée en code. Script et personnages validés par le propriétaire (17 h 53 et 18 h 21).
+- Fichiers : `/mnt/project-files/videos-explicatives/video-disque-d-or/` (`how-much-does-a-gold-record-pay-HD.mp4` à poster, `-legere.mp4` pour la regarder, `miniature.jpg`, `voix-entiere-D.mp3`, `images/` des personnages).
+- Personnages inventés : Lil Puddle (bonhomme de neige rappeur), Mister Twenty (son manager pingouin), le patron du label (morse). `tools/mascotte3d/personnages.js`. À reprendre dans les vidéos suivantes.
+- Chiffres à l'écran, tous sourcés dans la fiche Studio : 75 millions d'écoutes = 500 000 unités (RIAA), environ 0,004 $ par écoute, 77 ¢ / 23 ¢ (moyenne des nouveaux contrats de majors en 2021), manager 15 à 20 %, certification payante et jamais automatique. Montants inventés écrits « $$$ », aucun logo de la RIAA.
+- Programmes : `film-b.js` (les scènes), `outils-film.js` (ce qui sert à toutes les vidéos : caméra, sous-titres, mots en relief, mains qui attrapent, boucle), `temps-b.json` (les mots de la voix), `son-b.py` (même mélange que `son-a.py`, avec son propre plan de musique). Pour une vidéo n° 3 : partir de `film-b.js` et `son-b.py`.
+
 ## Refaire ou corriger la vidéo
 ```
 # images de Flexx (une fois) : voir l'en-tête de promo/questions-rap/rendu-film.mjs
@@ -26,6 +33,7 @@ node promo/questions-rap/rendu-film.mjs <dossier> --t 0,3.2            # des ima
 node promo/questions-rap/rendu-film.mjs <dossier> --de 0 --a 1330      # toutes les images (25 min en 4 morceaux)
 node promo/questions-rap/rendu-film.mjs <dossier> --mini --t 1.25      # la miniature
 python3 promo/questions-rap/son-a.py <voix-entiere-D.mp3> <sous-l-eau.mp3> <dossier>   # voix + musique + bruitages, -14 LUFS (12 s)
+# Vidéo n° 2 : les mêmes commandes avec « --film b » (images 0 à 1476, miniature --t 0) et son-b.py
 bash promo/questions-rap/export.sh <dossier des images> <son-final.wav> <sortie.mp4>   # la vidéo à poster et une version légère (4 min)
 python3 tools/contact_sheet.py <sortie.mp4> --out <dossier>            # planche contact, à relire en entier avant d'envoyer
 ```
@@ -44,13 +52,14 @@ Les temps de la voix sont dans `temps-a.json` ; `film-a.js` et `son-a.py` les li
 - 17 h 04 : s'inspirer du contenu et des scripts de Tonton du rap, surtout ses vidéos qui ont marché ; changer la musique de fond, « un son exprès pour stalak » (plus jamais « neva die »).
 - 17 h 09 : musique faite avec son abonnement ElevenLabs. 17 h 24 : pas de musique façon dessin animé, « un truc plus rap à la swimming pool de kendrick lamar » (l'ambiance, jamais le morceau).
 - 17 h 39 : musique choisie, « Sous l'eau ».
+- 17 h 53 : script n° 2 choisi, « Le disque d'or ». 18 h 21 : « Oui, fais la vidéo » (Lil Puddle, Mister Twenty et le patron du label validés).
 
 ## Fichiers
 `tools/mascotte3d/`, `promo/questions-rap/`, `docs/marque/mascotte/3d/`, ce fichier, `docs/STATUS.md`.
 
 ## Reste à faire
-1. Le propriétaire regarde la vidéo A avec sa nouvelle musique et dit si elle est bonne.
-2. Il choisit le prochain script (carte dans le fil, ou Studio Stalak, onglet « À faire »). Ensuite seulement : Lil Puddle, Mister Twenty et le morse en images fixes, puis la voix en une seule fois, puis la vidéo.
+1. Le propriétaire regarde les deux vidéos et dit si elles sont bonnes. Rien n'est publié sans son accord.
+2. Il choisit le prochain script (carte dans le fil, ou Studio Stalak, onglet « À faire »). Ensuite seulement : les nouveaux personnages en images fixes, puis la voix en une seule fois, puis la vidéo.
 3. Prévenu le 24/12 : TikTok peut afficher « généré par IA » (mention invisible dans le fichier).
 4. Studio Stalak est plein (1 Go) : les vidéos n'y rentrent plus tant qu'il n'a pas accepté d'en supprimer.
 5. 6 voix d'essai « Stalak ado 1 à 6 » restent dans son compte ElevenLabs : à effacer s'il est d'accord.
