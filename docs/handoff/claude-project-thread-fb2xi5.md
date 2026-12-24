@@ -14,6 +14,13 @@ Statut : EN COURS (mascotte et décors validés le 24/12, attend la validation d
 - Décors : « ils sont bien comme ça ». La règle « décors faits avec ChatGPT » est retirée de « Mes goûts » à sa demande.
 - Vidéos en anglais.
 
+## Retouche demandée (24/12, 12 h 38)
+« ok c'est mieux avec ces traits, mais essaie d'être plus fidèle au dessin niveau visage/locks ». Fait, d'après `reference-360-expressions.png` et `reference-pose.png` :
+- Yeux : paupière droite et épaisse, grand noir, bande blanche penchée. Bouche et langue refaites pour les 10 visages.
+- Locks : raie au milieu, 4 mèches courtes sur le front, 7 longues sur les côtés, perles blanches carrées aux mêmes hauteurs.
+- Fourrure et capuche : proportions reprises du dessin.
+- Dessin et 3D face à face : `docs/marque/mascotte/3d/dessin-et-3d.jpg`. Le profil strict reste la vue la moins fidèle.
+
 ## Fichiers
 `tools/mascotte3d/`, `docs/marque/mascotte/3d/`, ce fichier, `docs/STATUS.md`.
 

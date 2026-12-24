@@ -1,4 +1,4 @@
-"""Assemble les images de images/ en deux planches : la mascotte (vues, poses, visages) et le trait avant / après."""
+"""Assemble les images de images/ en deux planches : la mascotte (vues, poses, visages) et la comparaison avec le dessin officiel."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 ICI = Path(__file__).parent; IM = ICI / 'images'; POLICE = ICI.parent.parent / 'site_src/fonts/lilitaone.ttf'
@@ -23,5 +23,11 @@ titre(p, 2100, '6 POSES')
 rang(p, 2190, [('pose-' + a, b) for a, b in [('debout', 'Debout'), ('coucou', 'Coucou'), ('pointe', 'Montre'), ('fete', 'Fête'), ('croise', 'Bras croisés'), ('explique', 'Explique')]], 355, 519, 36)
 p = p.crop((0, 0, 2160, 2790)); p.save(IM / 'planche-mascotte.png')
 
-s = Image.new('RGB', (1560, 1180), FOND); titre(s, 30, 'LE TRAIT NOIR', 72)
-rang(s, 130, [('trait-avant', 'Avant'), ('trait-b', 'Maintenant')], 760, 970, 46); s.save(IM / 'trait-avant-apres.png')
+# Le dessin officiel et la 3D, l'un au-dessus de l'autre.
+M = ICI.parent.parent / 'docs/marque/mascotte'; W = 500; ref = Image.open(M / 'reference-360-expressions.png').convert('RGB')
+s = Image.new('RGB', (W * 4 + 100, 1340), FOND); d = ImageDraw.Draw(s); titre(s, 24, 'LE DESSIN', 64); titre(s, 660, 'LA 3D', 64)
+dessins = [Image.open(M / 'reference-pose.png').convert('RGB').crop((345, 20, 1085, 760))] + [ref.crop((x + 3, y + 3, x + 152, y + 152)) for x, y in [(505, 447), (820, 720), (977, 447)]]
+for i, (im, n, txt) in enumerate(zip(dessins, ['tete-coucou', 'visage-fier', 'visage-colere', 'visage-clin'], ['Malicieux', 'Fier', 'En colère', "Clin d'œil"])):
+    x = 20 + i * (W + 20); s.paste(im.resize((W, round(im.height * W / im.width)), Image.LANCZOS).crop((0, 0, W, 500)), (x, 120))
+    s.paste(Image.open(IM / f'{n}.png').convert('RGB').resize((W, W), Image.LANCZOS), (x, 755)); d.text((x + W // 2, 1268), txt, font=f(44), fill=INK, anchor='mt')
+s.save(IM / 'dessin-et-3d.png')

@@ -18,4 +18,5 @@ npm install && npm run build && npm run images && python3 planche.py
 - three.js reste en 0.187.0. `rendu.mjs` a besoin de Playwright avec Chromium.
 - Référence du dessin : `docs/marque/mascotte/reference-360-expressions.png`. Images montrées au propriétaire : `docs/marque/mascotte/3d/`.
 - Une pièce 3D = un trait autour : `userData.piece` regroupe des morceaux, `userData.sansTrait` enlève le trait, `userData.fin` l'affine (perles, dreads, semelles). Épaisseur générale : `trait` dans `encre.js` (0,108 depuis le 24/12, choix du propriétaire : style `dessin`, trait plus gros).
+- Le visage et les locks suivent la planche officielle (`docs/marque/mascotte/reference-360-expressions.png`) : raie au milieu, 4 mèches courtes sur le front, 7 longues ; yeux à paupière droite, grand noir et bande blanche penchée. `images/dessin-et-3d.png` met les deux face à face : à regarder après chaque retouche.
 - `assets/prise1-3.jpg` : images des prises de 99Sayso déjà sur le site (`public/demo/example`).
