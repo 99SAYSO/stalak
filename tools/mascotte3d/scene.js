@@ -50,15 +50,16 @@ export async function creerScene(canvas, { base = 'assets/', gl = {} } = {}) {
     encre.render(l.S, cam, { traitOn: dessin || nom !== 'fond', trait: trait && +trait, foyer: cam.position.distanceTo(m.root.position) - 1.5 });
   }
   // Un plan de film, sans cadrage tout fait : cam { pos, vise, fov, roulis }, m (place de la mascotte), regle(mascotte) pour la pose et le visage,
+  // avant(mascotte, caméra, lieu) : appelé une fois la pose et la caméra en place, pour poser les objets qui en dépendent ;
   // calque : une texture de la taille de l'image, posée derrière la mascotte et devant le décor.
-  function plan({ lieu: nom, cam: k, m: q = {}, regle, t = 0, trait, calque, vignette = .25, halo = .5 }) {
+  function plan({ lieu: nom, cam: k, m: q = {}, regle, avant, t = 0, trait, calque, vignette = .25, halo = .5 }) {
     const l = lieu(nom), m = mascotte('dessin'); if (m.root.parent !== l.S) l.S.add(m.root);
     m.pose({}); regle(m); m.root.position.set(q.x ?? 0, l.sol + (q.y ?? 0), q.z ?? 0); m.root.rotation.set(q.rx ?? 0, q.ry ?? 0, q.rz ?? 0); m.root.scale.setScalar(q.s ?? 1);
     cam.up.set(Math.sin(k.roulis ?? 0), Math.cos(k.roulis ?? 0), 0); cam.position.set(...k.pos); cam.fov = k.fov; cam.updateProjectionMatrix(); cam.lookAt(new THREE.Vector3(...k.vise)); if (k.decale) cam.setViewOffset(W, H, k.decale[0] * W, k.decale[1] * H, W, H); else cam.clearViewOffset(); cam.updateMatrixWorld();
-    l.anime(t, H); encre.final.uniforms.vig.value = vignette; encre.final.uniforms.halo.value = halo;
-    encre.render(l.S, cam, { trait, foyer: cam.position.distanceTo(m.root.position) - 1.5, calque });
+    m.root.updateMatrixWorld(true); l.anime(t, H); avant?.(m, cam, l); encre.final.uniforms.vig.value = vignette; encre.final.uniforms.halo.value = halo;
+    encre.render(l.S, cam, { trait, foyer: k.foyer ?? cam.position.distanceTo(m.root.position) - 1.5, calque });
   }
-  return { image, plan, taille, canvas, renderer: R, lieu, cam };
+  return { image, plan, taille, canvas, renderer: R, encre, mascotte, lieu, cam };
 }
 export { POSES };
 export { EXPR } from './mascotte.js';

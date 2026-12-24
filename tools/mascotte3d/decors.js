@@ -137,6 +137,7 @@ export function iglooStudio({ prises }) {
   // Trépied et téléphone qui filme
   const tr = new THREE.Group(); tr.position.set(6.3, 0, 2.6); tr.rotation.y = -.75; g.add(tr); for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + .4; put(tr, cyl(.07, .09, 3.7, 10), toon(0x2b2b31), [Math.cos(a) * .6, 1.75, Math.sin(a) * .6], { rot: [Math.sin(a) * .33, 0, -Math.cos(a) * -.33], piece: 'trepied' }); }
   const tl = telephone(ecranTelephone(prises[2]), { w: 1.5, h: 2.9 }); tl.scale.z = .6; tl.position.set(0, 4.9, 0); tl.rotation.set(-.06, 0, 0); tr.add(tl);
+  g.meubles = [d, mic, tr]; // bureau, micro, trépied : à cacher quand un plan a besoin de la place
   // Guirlande d'ampoules
   const cb = new THREE.CatmullRomCurve3([-9, -6, -3, 0, 3, 6, 9].map((x, i) => V(x, 11.6 - (i % 2) * 1.0 - Math.abs(x) * .16, -4.6 + Math.abs(x) * .28))); put(g, new THREE.TubeGeometry(cb, 80, .06, 8), toon(0x14161f), [0, 0, 0], { ombre: false, trait: false });
   for (let i = 0; i < 15; i++) { const p = cb.getPoint((i + .5) / 15); put(g, new THREE.SphereGeometry(.25, 18, 14), neon([0xffd23f, 0xff7eb6, 0x5fd0ff][i % 3], 1.5), [p.x, p.y - .28, p.z], { ombre: false, trait: false }); }

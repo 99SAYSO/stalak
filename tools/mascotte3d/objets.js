@@ -99,8 +99,9 @@ export function chaine({ maillons = 24, gros = .2, long = .43, etire = 1.3, mat 
   const g = new THREE.Group(), geo = new THREE.TorusGeometry(long, gros, 16, 34), id = 'ch' + n++; geo.scale(etire, 1, 1); geo.computeVertexNormals(); g.maillons = [];
   for (let i = 0; i < maillons; i++) { const l = new THREE.Group(), m = net(put(l, geo, mat, [0, 0, 0], { piece: `${id}-${i}` }), .8); m.rotation.x = i % 2 ? .72 : -.72; g.add(l); g.maillons.push(l); }
   const M = new THREE.Matrix4(), X = V(), Y = V(), Z = V();
-  g.suit = (courbe, face = V(0, .12, 1), a = 0, b = 1) => {
-    g.maillons.forEach((l, i) => { const u = a + (b - a) * (i + .5) / g.maillons.length; courbe.getPointAt(u, l.position); courbe.getTangentAt(u, X); Z.copy(typeof face === 'function' ? face(l.position, u) : face); Z.addScaledVector(X, -Z.dot(X)).normalize(); Y.crossVectors(Z, X); l.quaternion.setFromRotationMatrix(M.makeBasis(X, Y, Z)); l.scale.setScalar(1); });
+  // nb : combien de maillons servent (les autres sont cachés), pour garder la même maille quand la courbe change de longueur
+  g.suit = (courbe, face = V(0, .12, 1), a = 0, b = 1, nb = Math.min(g.maillons.length, Math.max(2, Math.round(courbe.getLength() * (b - a) / g.pas)))) => {
+    g.nb = nb; g.maillons.forEach((l, i) => { l.visible = i < nb; if (i >= nb) return; const u = a + (b - a) * (i + .5) / nb; courbe.getPointAt(u, l.position); courbe.getTangentAt(u, X); Z.copy(typeof face === 'function' ? face(l.position, u) : face); Z.addScaledVector(X, -Z.dot(X)).normalize(); Y.crossVectors(Z, X); l.quaternion.setFromRotationMatrix(M.makeBasis(X, Y, Z)); l.scale.setScalar(1); });
   };
   g.pas = (long * etire * 2 - gros * 2) * .93; // longueur prise par un maillon
   return g;
@@ -110,12 +111,13 @@ export function medaillon(font, { r = 1.25, signe = '$', mat = or() } = {}) {
   const g = new THREE.Group(), id = 'med' + n++; net(put(g, new THREE.TorusGeometry(r * .2, r * .085, 12, 26), mat, [0, -r * .1, 0], { rot: [0, Math.PI / 2 - .5, 0], piece: id + 'a' }), .8);
   const d = piece(font, { r, signe, mat }); d.position.y = -r * 1.22; g.add(d); g.disque = d; return g;
 }
-// Une pièce d'or, face vers +z.
-export function piece(font, { r = 1, signe = '$', mat = or(), ep = .3 } = {}) {
+// Une pièce d'or, face vers +z. dos : le dollar est aussi gravé derrière (pièces qui tournent).
+export function piece(font, { r = 1, signe = '$', mat = or(), ep = .3, dos } = {}) {
   const g = new THREE.Group(), id = 'pi' + n++, e = r * ep, pr = [[0, -e / 2], [r * .93, -e / 2], [r, -e * .3], [r, e * .3], [r * .93, e / 2], [r * .8, e / 2], [r * .76, e * .32], [0, e * .32]].map(([a, b]) => new THREE.Vector2(a, b)), geo = new THREE.LatheGeometry(pr, 56).toNonIndexed(); geo.computeVertexNormals(); geo.rotateX(Math.PI / 2);
   net(put(g, geo, mat, [0, 0, 0], { piece: id }), 1.15);
   net(put(g, new THREE.TorusGeometry(r * .765, r * .028, 8, 60), new THREE.MeshBasicMaterial({ color: 0xc96a00 }), [0, 0, e * .36], { piece: id }), 1.15);
-  if (signe) { const s = mot(font, signe, { corps: r * 1.42, teinte: ['#fff6c8', '#ffd84f', '#ffffff', '#f09a10', '#c26400'], prof: .1, fin: .6 }); s.position.set(0, -r * .52, e * .32 + r * .15); g.add(s); g.signe = s; }
+  if (signe) { const s = mot(font, signe, { corps: r * 1.42, teinte: ['#fff6c8', '#ffd84f', '#ffffff', '#f09a10', '#c26400'], prof: .1, fin: .6 }); s.position.set(0, -r * .52, e * .32 + r * .15); g.add(s); g.signe = s;
+    if (dos) { const q = new THREE.Group(); q.rotation.y = Math.PI; g.add(q); q.add(s.clone()); net(put(q, new THREE.TorusGeometry(r * .765, r * .028, 8, 60), new THREE.MeshBasicMaterial({ color: 0xc96a00 }), [0, 0, e * .5], { piece: id }), 1.15); } }
   return g;
 }
 export function couronne({ r = 1.25, h = 1.35 } = {}) {
