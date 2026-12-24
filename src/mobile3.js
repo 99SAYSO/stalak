@@ -1118,7 +1118,7 @@ var SON_CSS = '@media (max-width:899px){'
 + '.m3-son ol li::before{top:50%;margin-top:-17px;width:34px;height:34px;box-sizing:border-box;font:400 18px/1 var(--display)}'
 /* (23/12, audit mobile n° 14) the smallest iPhones: « Open Files » stays in sight at the bottom of the help */
 + '@media (max-height:600px){.m3-son .st-hd{margin:8px 0 10px}.m3-son .st-hd h2{margin-top:5px;font-size:24px}.m3-son .st-s{margin-top:5px;font-size:13.5px}.m3-son .st-hd img{width:56px;height:56px}.m3-son .op{min-height:62px;padding:7px 11px}.m3-son .op b{font-size:17.5px}.m3-son .op small{font-size:12.5px}.m3-son .cd{padding:10px 12px;margin-bottom:10px}'
-+ '.m3-son .tb{gap:5px;margin-bottom:4px;flex-wrap:nowrap}.m3-son .tb button{flex:1 1 auto;min-width:0;padding:4px 6px;font-size:12.5px;line-height:1.1}.m3-son ol li{min-height:48px;padding:7px 0 7px 44px;font-size:14px}.m3-son .go{position:sticky !important;bottom:0;min-height:54px}}'
++ '.m3-son .tb{gap:5px;margin-bottom:4px;flex-wrap:nowrap}.m3-son .tb button{flex:1 1 auto;min-width:0;padding:4px 6px;font-size:12.5px;line-height:1.1}.m3-son ol li{min-height:54px;padding:7px 0 7px 44px;font-size:14px}.m3-son .go{position:sticky !important;bottom:0;min-height:54px}}'
 + '@media (prefers-reduced-motion:reduce){.m3-son .sh,.m3-son .sv{animation:none}.m3-son .pg i{animation:none;width:100%}.m3-son .sh::before,.m3-son .sh::after{animation:none}}'
 + '}';
 function hev(n){ try { if (M.homeEv) M.homeEv(n); } catch(e){} }   // (2/12) the home screen's counters (src/app.js homeEv)
