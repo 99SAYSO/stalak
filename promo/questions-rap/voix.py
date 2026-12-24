@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Règle une voix ElevenLabs sur le débit des vidéos rap qui marchent, sans changer sa hauteur.
+"""Règle une voix ElevenLabs sur le débit des vidéos rap qui marchent, sans changer son timbre.
 
-  python3 -I promo/questions-rap/voix.py entree.mp3 sortie.mp3 [--mots mots.json] [--debit 3.7] [--blanc 90]
+  python3 -I promo/questions-rap/voix.py entree.mp3 sortie.mp3 [--mots mots.json] [--debit 3.7] [--blanc 90] [--ecart 0.07] [--ton 0]
 
 1. raccourcit les silences entre les phrases à `--blanc` millièmes de seconde (le début et la fin aussi) ;
-2. si `--mots` est donné, accélère ou ralentit très légèrement (7 % au plus) pour tomber sur `--debit` mots par seconde ;
-3. met le volume au niveau des réseaux (-14 LUFS) ;
-4. écrit à côté `sortie.json` : chaque mot avec son nouveau début et sa nouvelle fin, pour les sous-titres et les images.
+2. si `--mots` est donné, accélère ou ralentit très légèrement (`--ecart`, 7 % au plus sauf demande) pour tomber sur `--debit` mots par seconde ;
+3. avec `--ton`, monte ou descend la voix de quelques demi-tons (la même voix sort un peu plus grave ou plus aiguë d'une génération à l'autre) ;
+4. met le volume au niveau des réseaux (-14 LUFS) ;
+5. écrit à côté `sortie.json` : chaque mot avec son nouveau début et sa nouvelle fin, pour les sous-titres et les images.
 
 Mesures du 24/12/2026 sur 7 vidéos TikTok rap avec voix off (0,3 à 3,6 millions de vues), même outil des deux côtés :
 débit 2,9 à 4,6 mots par seconde (la plus vue : 3,7) ; trous sans voix de 0,2 à 0,3 s, 4 à 19 % du temps ;
@@ -97,6 +98,8 @@ def main():
     p.add_argument("--mots", help="les minutages rendus par ElevenLabs : [{text, start, end}]")
     p.add_argument("--debit", type=float, default=3.7, help="mots dits par seconde")
     p.add_argument("--blanc", type=float, default=90, help="silence gardé entre deux phrases, en millièmes de seconde")
+    p.add_argument("--ecart", type=float, default=ECART_MAX, help="changement de vitesse permis au plus (0.07 = 7 %%)")
+    p.add_argument("--ton", type=float, default=0, help="demi-tons à ajouter pour retrouver la hauteur moyenne des autres vidéos")
     o = p.parse_args()
 
     x, table = resserre(lire(o.entree), o.blanc / 1000)
@@ -111,9 +114,10 @@ def main():
             elif m["text"].endswith("]"):
                 crochet = False
         naturel = len(dits) / duree
-        tempo = float(np.clip(o.debit / naturel, 1 - ECART_MAX, 1 + ECART_MAX))
+        tempo = float(np.clip(o.debit / naturel, 1 - o.ecart, 1 + o.ecart))
         print(f"{len(dits)} mots, {naturel:.2f} mots par seconde après les silences, vitesse x{tempo:.3f}")
-    etire = f"rubberband=tempo={tempo:.5f}:pitchq=quality:formant=preserved," if abs(tempo - 1) > 0.002 else ""
+    ton = 2 ** (o.ton / 12)
+    etire = f"rubberband=tempo={tempo:.5f}:pitch={ton:.5f}:pitchq=quality:formant=preserved," if abs(tempo - 1) > 0.002 or o.ton else ""
     mesure = ffmpeg(x, etire + "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json")
     m = json.loads(mesure[mesure.rindex("{"):mesure.rindex("}") + 1])
     ffmpeg(x, etire + "loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:"

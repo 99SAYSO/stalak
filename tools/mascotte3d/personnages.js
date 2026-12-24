@@ -143,7 +143,7 @@ export function lilPuddle(font) {
     flaque.visible = E.fonte > .02; mare.scale.set(...[.25 + .75 * Math.min(1, E.fonte * 1.1)].flatMap(k => [k, 1, k])); for (const o of [...yeux.map(q => q.g), nezF, capF, chF, medF, brasF.sh, manche, levre]) o.visible = E.fonte >= .98; return api;
   }
   const api = {
-    root, tout, base, haut, torse, cou, head: tete, arms: bras, chaine: ch, medaillon: med, flaque, yeux, brasFlaque: brasF, etat, E,
+    root, tout, base, haut, torse, cou, head: tete, arms: bras, chaine: ch, medaillon: med, lunettes: lun, casquette: cap, nez, flaque, yeux, brasFlaque: brasF, etat, E,
     visage(nom = 'cool', parle = 0, cligne = 0) {
       const m = typeof nom === 'string' ? MINES_NEIGE[nom] : nom, k = m.grand || 1;
       peau.peint(x => { x.scale(1 / R.tete, 1 / R.tete); if (!E.lunettes) for (const s of [-1, 1]) oeil(x, s * .57, .24, .5, .56, { ...m.oeil, cote: s, cligne, trait: .15 }); bouche(x, m.bouche, parle, { x: .08, y: -.74, w: .82 * k, h: .46 * k, trait: .15 }); });
