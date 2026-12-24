@@ -1,4 +1,4 @@
-Statut : PRÊT, en attente de l'essai et de l'ok du propriétaire (audit mobile, n° 1, 2 et 19)
+Statut : VALIDÉ par le propriétaire le 24/12/2026 (« ok »), à publier par le Chef de projet (audit mobile, n° 1, 2 et 19)
 Branche : claude/project-thread-y8aipm (main 794884b fusionné, donc avec le montage qui voit)
 Maquette : https://claude-project-thread-y8aipm.stalak-site.pages.dev (français : /fr/)
 
