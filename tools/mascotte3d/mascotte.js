@@ -31,7 +31,7 @@ export function ball(c, r, sx = 1, sy = 1, sz = 1, seg = 22) {
 }
 
 // Bourrelet de fourrure : des boules le long d'un anneau. La lumière suit l'anneau entier, pour rester douce.
-function fur({ rx, rz, r, n, y = 0, squash = 1, phase = 0, soft = .55, wobble = .07 }) {
+export function fur({ rx, rz, r, n, y = 0, squash = 1, phase = 0, soft = .55, wobble = .07 }) {
   const parts = [];
   for (let i = 0; i < n; i++) {
     const a = phase + i / n * Math.PI * 2, c = V(Math.cos(a) * rx, y, Math.sin(a) * rz);
@@ -49,7 +49,7 @@ function fur({ rx, rz, r, n, y = 0, squash = 1, phase = 0, soft = .55, wobble = 
 }
 
 // Capuche : une boule gonflée en gros festons.
-function puffy(rx, ry, rz, bumps, amp) {
+export function puffy(rx, ry, rz, bumps, amp) {
   const g = new THREE.SphereGeometry(1, 160, 110), P = g.attributes.position, dirs = [];
   for (let i = 0; i < bumps; i++) {
     const y = 1 - (i + .5) / bumps * 2, q = Math.sqrt(1 - y * y), a = i * 2.39996;
@@ -101,7 +101,7 @@ export function sausage(pts, r0, r1 = r0, seg = 26, rad = 12, flat = 1) {
   return g;
 }
 
-function lathe(profile, sz, seg = 72) {
+export function lathe(profile, sz, seg = 72) {
   const g = new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(p[0], p[1])), seg); g.scale(1, 1, sz); g.computeVertexNormals();
   const N = g.attributes.normal, m = profile.length;
   for (let j = 0; j < m; j++) { const a = j, b = seg * m + j, s = V(N.getX(a) + N.getX(b), N.getY(a) + N.getY(b), N.getZ(a) + N.getZ(b)).normalize(); N.setXYZ(a, s.x, s.y, s.z); N.setXYZ(b, s.x, s.y, s.z); }

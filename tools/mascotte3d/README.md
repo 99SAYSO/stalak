@@ -1,6 +1,6 @@
 # La mascotte et les décors 3D, en code
 
-Pour les vidéos « questions rap » (point D du 23/12/2026). Le premier film qui s'en sert : `promo/questions-rap/film-a.js`. Tout est calculé ici avec three.js : aucun crédit, aucune image générée. Rien ici ne touche au site ni à l'app.
+Pour les vidéos « questions rap » (point D du 23/12/2026). Les films qui s'en servent : `promo/questions-rap/film-a.js` et `film-b.js`. Les planches de présentation des personnages : `promo/questions-rap/casting.js`. Tout est calculé ici avec three.js : aucun crédit, aucune image générée. Rien ici ne touche au site ni à l'app.
 
 | Fichier | Rôle |
 |---|---|
@@ -9,6 +9,8 @@ Pour les vidéos « questions rap » (point D du 23/12/2026). Le premier film qu
 | `jeu.js` | le jeu d'acteur : enchaîne les poses avec élan et rebond, respiration, clignements |
 | `objets.js` | lettres en relief, chaîne, médaillon, couronne, montre, pièces, étiquettes, éclats |
 | `accessoires.js` | trône, table, miroir de glace, mains, chèque, porte du label, mur de disques, foule de bonshommes, téléphone, calendrier |
+| `personnages.js` | les personnages inventés : `lilPuddle` (gonfle, perd ses boules, finit en flaque), `misterTwenty` et sa mallette, `patron` (le morse du label). Même façon de poser que la mascotte : `pose(p)`, `visage(nom, parle, cligne)` |
+| `objets-disque.js` | le disque d'or en chocolat (entier ou croqué), ses miettes, sa plaque au mur |
 | `encre.js` | le trait noir entre les pièces (plus épais sur le contour de la mascotte, plus fin sur ses petits détails et dans le décor), et le halo des lumières |
 | `scene.js` | réunit le tout ; `image({ lieu, pose, visage, parle, t, … })` dessine une image. Même temps, même image |
 | `visionneuse/` | la page où on fait tourner la mascotte ; mise en ligne avec `app.js` (fabriqué), les 4 images d'`assets/` et les JPG de `docs/marque/mascotte/3d/` à côté |

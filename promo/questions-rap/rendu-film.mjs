@@ -1,5 +1,5 @@
-// Fabrique les images de la vidéo A : node promo/questions-rap/rendu-film.mjs <dossier> [--t 0,3.2,…] [--de i --a j] [--liste i,j,…] [--q 1] [--w 1080] [--nu] [--mini]
-//   --t : des images fixes, une par temps (en secondes) ; --de / --a : une suite d'images numérotées (30 par seconde) ; --liste 12,13,40 : seulement ces images-là ; --mini : la miniature.
+// Fabrique les images d'une vidéo : node promo/questions-rap/rendu-film.mjs <dossier> [--film a|b] [--t 0,3.2,…] [--de i --a j] [--liste i,j,…] [--q 1] [--w 1080] [--nu] [--mini]
+//   --film : la vidéo (a par défaut ; film-b.js avec temps-b.json pour b) ; --t : des images fixes, une par temps (en secondes) ; --de / --a : une suite d'images numérotées (30 par seconde) ; --liste 12,13,40 : seulement ces images-là ; --mini : la miniature.
 // Aucun crédit : tout est calculé ici. Il faut les paquets de tools/mascotte3d (npm install), Playwright avec Chromium,
 // et les images du snippet de Flexx dans /tmp/film/flexx (f0000.jpg…), tirées de sa vidéo par ffmpeg.
 import http from 'node:http';
@@ -9,9 +9,9 @@ import { createRequire } from 'node:module';
 const ici = import.meta.dirname, R = path.join(ici, '../..'), M3 = path.join(R, 'tools/mascotte3d'), req = createRequire(path.join(M3, 'package.json'));
 const esbuild = req('esbuild'), { chromium } = createRequire(import.meta.url)('playwright');
 const A = process.argv.slice(2), opt = (n, d) => { const i = A.indexOf(n); return i < 0 ? d : A.splice(i, 2)[1]; }, drap = n => { const i = A.indexOf(n); if (i < 0) return false; A.splice(i, 1); return true; };
-const q = +opt('--q', 1), w = +opt('--w', 1080), ts = opt('--t', ''), liste = opt('--liste', ''), de = +opt('--de', 0), a = +opt('--a', 0), mini = drap('--mini'), nu = drap('--nu') || mini, png = drap('--png'), sortie = path.resolve(A[0] || 'images'); fs.mkdirSync(sortie, { recursive: true });
-const js = (await esbuild.build({ stdin: { contents: `import { creerFilm } from './film-a.js'; window.creer = creerFilm;`, resolveDir: ici }, bundle: true, write: false, format: 'iife', nodePaths: [path.join(M3, 'node_modules')], logLevel: 'error' })).outputFiles[0].text;
-const html = `<!doctype html><meta charset="utf-8"><script>${js.replaceAll('</script', '<\\/script')}</script>`, T = fs.readFileSync(path.join(ici, 'temps-a.json'), 'utf8');
+const q = +opt('--q', 1), w = +opt('--w', 1080), ts = opt('--t', ''), liste = opt('--liste', ''), de = +opt('--de', 0), a = +opt('--a', 0), film = opt('--film', 'a'), mini = drap('--mini'), nu = drap('--nu') || mini, png = drap('--png'), sortie = path.resolve(A[0] || 'images'); fs.mkdirSync(sortie, { recursive: true });
+const js = (await esbuild.build({ stdin: { contents: `import { creerFilm } from './film-${film}.js'; window.creer = creerFilm;`, resolveDir: ici }, bundle: true, write: false, format: 'iife', nodePaths: [path.join(M3, 'node_modules')], logLevel: 'error' })).outputFiles[0].text;
+const html = `<!doctype html><meta charset="utf-8"><script>${js.replaceAll('</script', '<\\/script')}</script>`, T = fs.readFileSync(path.join(ici, `temps-${film}.json`), 'utf8');
 const types = { '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.ttf': 'font/ttf' }, racines = { polices: path.join(R, 'public/fonts'), flexx: '/tmp/film/flexx', marque: path.join(R, 'docs/marque/logo'), assets: path.join(M3, 'assets') };
 const srv = http.createServer((r, s) => { const u = decodeURIComponent(r.url.split('?')[0]); if (u === '/') { s.writeHead(200, { 'content-type': 'text/html' }); return s.end(html); } const [, d, ...f] = u.split('/'), c = racines[d] && path.join(racines[d], path.normalize('/' + f.join('/'))); if (!c || !fs.existsSync(c)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': types[path.extname(c)] || 'application/octet-stream' }); fs.createReadStream(c).pipe(s); }).listen(0, '127.0.0.1');
 await new Promise(ok => srv.once('listening', ok));
