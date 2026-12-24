@@ -1,6 +1,6 @@
 # Offre et après-export : n° 3, 12, 13 et 17 de l'audit mobile (23/12/2026)
 
-Statut : prêt à voir, **en attente de l'accord du propriétaire**. Rien n'est en ligne.
+Statut : **accord du propriétaire le 24/12 à 12 h 34**, à publier par le Chef de projet. Rien n'est encore en ligne.
 Branche : `claude/project-thread-2761i3` (main du 23/12 fusionné : montage qui voit, page d'export qui revient).
 Maquette : https://claude-project-thread-2761i3.stalak-site.pages.dev/fr/ (EN : sans `/fr/`)
 Migration : aucune.
