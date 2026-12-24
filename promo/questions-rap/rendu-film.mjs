@@ -1,5 +1,5 @@
-// Fabrique les images de la vidéo A : node promo/questions-rap/rendu-film.mjs <dossier> [--t 0,3.2,…] [--de i --a j] [--q 1] [--w 1080] [--nu]
-//   --t : des images fixes, une par temps (en secondes) ; --de / --a : une suite d'images numérotées (30 par seconde).
+// Fabrique les images de la vidéo A : node promo/questions-rap/rendu-film.mjs <dossier> [--t 0,3.2,…] [--de i --a j] [--q 1] [--w 1080] [--nu] [--mini]
+//   --t : des images fixes, une par temps (en secondes) ; --de / --a : une suite d'images numérotées (30 par seconde) ; --mini : la miniature.
 // Aucun crédit : tout est calculé ici. Il faut les paquets de tools/mascotte3d (npm install), Playwright avec Chromium,
 // et les images du snippet de Flexx dans /tmp/film/flexx (f0000.jpg…), tirées de sa vidéo par ffmpeg.
 import http from 'node:http';
@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 const ici = import.meta.dirname, R = path.join(ici, '../..'), M3 = path.join(R, 'tools/mascotte3d'), req = createRequire(path.join(M3, 'package.json'));
 const esbuild = req('esbuild'), { chromium } = createRequire(import.meta.url)('playwright');
 const A = process.argv.slice(2), opt = (n, d) => { const i = A.indexOf(n); return i < 0 ? d : A.splice(i, 2)[1]; }, drap = n => { const i = A.indexOf(n); if (i < 0) return false; A.splice(i, 1); return true; };
-const q = +opt('--q', 1), w = +opt('--w', 1080), ts = opt('--t', ''), de = +opt('--de', 0), a = +opt('--a', 0), nu = drap('--nu'), png = drap('--png'), sortie = path.resolve(A[0] || 'images'); fs.mkdirSync(sortie, { recursive: true });
+const q = +opt('--q', 1), w = +opt('--w', 1080), ts = opt('--t', ''), de = +opt('--de', 0), a = +opt('--a', 0), mini = drap('--mini'), nu = drap('--nu') || mini, png = drap('--png'), sortie = path.resolve(A[0] || 'images'); fs.mkdirSync(sortie, { recursive: true });
 const js = (await esbuild.build({ stdin: { contents: `import { creerFilm } from './film-a.js'; window.creer = creerFilm;`, resolveDir: ici }, bundle: true, write: false, format: 'iife', nodePaths: [path.join(M3, 'node_modules')], logLevel: 'error' })).outputFiles[0].text;
 const html = `<!doctype html><meta charset="utf-8"><script>${js.replaceAll('</script', '<\\/script')}</script>`, T = fs.readFileSync(path.join(ici, 'temps-a.json'), 'utf8');
 const types = { '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.ttf': 'font/ttf' }, racines = { polices: path.join(R, 'public/fonts'), flexx: '/tmp/film/flexx', marque: path.join(R, 'docs/marque/logo'), assets: path.join(M3, 'assets') };
@@ -18,7 +18,7 @@ await new Promise(ok => srv.once('listening', ok));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage();
 p.on('pageerror', e => { console.error('ERREUR', e.message); process.exitCode = 1; }); p.on('console', m => { const t = m.text(); if (['error', 'warning', 'log'].includes(m.type()) && !/GPU stall|GL Driver/.test(t)) console.error(t.slice(0, 600)); });
 await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.evaluate(async ([T, q]) => { window.film = await creer({ base: '/', T, q }); }, [JSON.parse(T), q]);
-const une = async (t, nom) => { const u = await p.evaluate(async ([t, w, nu, png]) => { let c = await film.image(t, { nu }); if (film.attend) { while (await film.attend()) c = await film.image(t, { nu }); } if (w !== 1080) { const k = document.createElement('canvas'); k.width = w; k.height = Math.round(w * 16 / 9); const x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, k.width, k.height); c = k; } return png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .94); }, [t, w, nu, png]); fs.writeFileSync(path.join(sortie, nom), Buffer.from(u.split(',')[1], 'base64')); };
+const une = async (t, nom) => { const u = await p.evaluate(async ([t, w, nu, png, mini]) => { let c = await film.image(t, { nu, miniature: mini }); if (film.attend) { while (await film.attend()) c = await film.image(t, { nu, miniature: mini }); } if (w !== 1080) { const k = document.createElement('canvas'); k.width = w; k.height = Math.round(w * 16 / 9); const x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, k.width, k.height); c = k; } return png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .94); }, [t, w, nu, png, mini]); fs.writeFileSync(path.join(sortie, nom), Buffer.from(u.split(',')[1], 'base64')); };
 const t0 = Date.now(), ext = png ? 'png' : 'jpg'; let n = 0;
 if (ts) for (const t of ts.split(',').map(Number)) { await une(t, `t${t.toFixed(2).padStart(5, '0')}.${ext}`); n++; } else for (let i = de; i < a; i++) { await une(i / 30, `${String(i).padStart(4, '0')}.${ext}`); n++; }
 console.log(`${n} images, ${((Date.now() - t0) / n / 1000).toFixed(2)} s par image`); await b.close(); srv.close();
