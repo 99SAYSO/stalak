@@ -1,24 +1,32 @@
-"""Le son de la vidéo A « Are rappers actually rich? » : la voix, la musique « neva die » et les bruitages, calés sur les mots.
+"""Le son de la vidéo A « Are rappers actually rich? » : la voix, la musique de Stalak et les bruitages, calés sur les mots.
 
-    python3 promo/questions-rap/son-a.py <voix-entiere.mp3> <dossier de sortie>
+    python3 promo/questions-rap/son-a.py <voix-entiere.mp3> <musique.mp3> <dossier de sortie>
 
-La musique passe « sous l'eau » (graves seulement) tant que la mascotte parle, s'ouvre à moitié sur le « clac » du montage, puis
-en grand pendant les 2 temps sans voix. Elle part du temps 19 de la boucle de 32 temps : le « clac » tombe alors sur le temps 16,
-là où la basse frappe, et la dernière mesure (sans basse) ramène à la première image. Les bruitages sont calculés ici, sans
-aucun fichier extérieur. Les temps viennent de temps-a.json, comme dans film-a.js : un seul endroit à changer.
+La musique de Stalak s'appelle « Sous l'eau » : un instru de rap fait exprès (ElevenLabs), choisi par le propriétaire le 24/12, et le
+même d'une vidéo à l'autre. Le fichier d'origine est dans /mnt/project-files/videos-explicatives/musique/originaux/sous-l-eau.mp3.
+Tant que la mascotte parle, la mélodie reste sans ses aigus et bien plus bas que la voix ; la grosse basse, elle, reste présente,
+parce qu'elle ne gêne aucun mot. Le « clac » du montage coupe la musique net, et le beat retombe en grand pile sur le mot « beat ». La basse se tait
+aussi avant « a hundred thousand dollars » et sur la dernière phrase, puis revient juste après la première image : la vidéo tourne en
+boucle sans qu'on entende la couture. Les bruitages sont calculés ici, sans aucun fichier extérieur. Les temps viennent de
+temps-a.json, comme dans film-a.js.
 """
 import json, subprocess, sys
 from pathlib import Path
 import numpy as np
+from scipy.ndimage import maximum_filter1d
 from scipy.signal import butter, sosfilt, sosfiltfilt
 
 SR = 48000
 ICI = Path(__file__).resolve().parent
-MUSIQUE = ICI.parent.parent / 'public/demo/example/song.mp3'
+# Le morceau : son tempo et la place de son premier temps fort (en secondes), mesurés sur le fichier, puis quel temps du film joue
+# quel temps du morceau. Un couplet commence tous les 8 temps. Le temps 95 du morceau est le dernier avant un grand départ : il joue à
+# la fois à la toute fin et à la toute première image, et la boucle ne s'entend pas.
+BPM, DEBUT, MORCEAUX = 156., -.0009, [(0, 95), (1, 32), (95, 96), (112, 91)]
 T = json.loads((ICI / 'temps-a.json').read_text())
-FIN, BATTEMENTS, DEPART = 44.333, 116, 19          # mêmes FIN et nombre de temps que film-a.js ; DEPART : temps de la boucle au début
+FIN, BATTEMENTS = 44.333, 116                      # comme dans film-a.js
 TEMPS = FIN / BATTEMENTS
-CLAC = 93 * TEMPS
+CLAC, BEAT = 93 * TEMPS, 95 * TEMPS                # le clap de cinéma, puis le mot « beat »
+SANS_BASSE = [(57, 65), (93, 95), (112, BATTEMENTS + 1)]   # en temps du film ; 65 : « a hundred thousand dollars »
 i_beat = next(i for i, m in enumerate(T['mots']) if m[0] == 'beat,')
 T_PAUSE, PAUSE = T['mots'][i_beat][2] - .02, FIN - T['duree']
 
@@ -33,9 +41,13 @@ PLANS = [film(v) for v in T['plans']] + [FIN]
 w = lambda plan, i: MOTS[plan][i]
 
 
+# La musique par rapport à la voix : la mélodie et la basse sous les phrases, puis les mêmes pendant les 2 temps sans voix.
+MELODIE, BASSE, MELODIE_EN_GRAND, BASSE_EN_GRAND = (10 ** (db / 20) for db in (-17, -7, -2, -3))
+
+
 # ---------- outils ----------
-def lire(f, voies=2):
-    b = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(f), '-ac', str(voies), '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+def lire(f, voies=2, vitesse=1.):
+    b = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(f), '-af', f'aresample={SR},asetrate={round(SR * vitesse)},aresample={SR}', '-ac', str(voies), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
     return np.frombuffer(b, np.float32).reshape(-1, voies).astype(np.float64)
 
 
@@ -294,8 +306,32 @@ def bruitages(n):
     return piste[:n]
 
 
+# ---------- la musique ----------
+def musique(f, n):
+    """Le morceau posé sur les temps du film, à son tempo (moins de 1 % d'écart), couplet après couplet. Rend la mélodie et la basse."""
+    son, piste = lire(f, vitesse=60 / TEMPS / BPM), np.zeros((n, 2))
+    fondu = np.sin(np.linspace(0, np.pi / 2, 1200))[:, None]     # 25 ms, finis 2 ms avant le temps : l'attaque reste entière
+    for (a, m), (b, _) in zip(MORCEAUX, MORCEAUX[1:] + [(BATTEMENTS, None)]):
+        avant, apres = (1296 if a else 0), (96 if b < BATTEMENTS else 0)
+        i, j = round(a * TEMPS * SR) - avant, min(n, round(b * TEMPS * SR) - apres)
+        k = round((m + DEBUT * BPM / 60) * TEMPS * SR) - avant
+        s = son[k:k + j - i].copy()
+        if a:
+            s[:1200] *= fondu
+        if b < BATTEMENTS:
+            s[-1200:] *= fondu[::-1]
+        piste[i:j] += s
+    basse = filtre(piste, 'lowpass', 150, 4)
+    temps = np.arange(n) / SR / TEMPS
+    joue = np.ones(n)
+    for a, b in SANS_BASSE:
+        for tour in (0, BATTEMENTS):                             # la fin du film déborde sur son début
+            joue *= np.interp(temps, [a - tour, a - tour + .1, b - tour - .03, b - tour - .005], [1, 0, 0, 1])
+    return piste - basse, filtre(basse, 'highpass', 35, 2) * joue[:, None]
+
+
 # ---------- le mélange ----------
-def main(voix, sortie):
+def main(voix, morceau, sortie):
     sortie = Path(sortie)
     sortie.mkdir(parents=True, exist_ok=True)
     n = round(FIN * SR)
@@ -309,21 +345,24 @@ def main(voix, sortie):
     v = np.pad(v, ((0, n - len(v)), (0, 0))).repeat(2, 1)
     v *= .72 / np.abs(v).max()
 
-    son, boucle = lire(MUSIQUE), 32 * 60 / 157
-    un = round(boucle * SR)
-    son = np.pad(son, ((0, max(0, un - len(son))), (0, 0)))[:un]
-    d = round(DEPART / 32 * un)
-    piste = np.tile(son, (6, 1))[d:]
-    t = np.arange(n) * (BATTEMENTS / 32 * un / n)             # la même musique, étirée d'un cheveu pour finir pile avec le film
-    piste = np.stack([np.interp(t, np.arange(len(piste)), piste[:, k]) for k in (0, 1)], 1)
-    fond = filtre(piste, 'lowpass', 520, 4)
-    mi = filtre(piste, 'lowpass', 1800, 2)
-    ouvre, ferme = T_PAUSE, T_PAUSE + PAUSE
-    k_mi = courbe([(CLAC - .02, 0), (CLAC, 1), (ouvre - .03, 1), (ouvre + .02, 0)], n)
-    k_ouvert = courbe([(ouvre - .03, 0), (ouvre + .02, 1), (ferme - .09, 1), (ferme + .02, 0)], n)
+    melodie, basse = musique(morceau, n)
     parle = np.sqrt(filtre(v[:, :1] ** 2, 'lowpass', 5, 1).clip(0))
-    creux = 1 - .3 * (parle / parle.max()) ** .5               # la musique se tasse un peu sous chaque mot
-    m = (fond * .2 * (1 - k_ouvert) + mi * .16 * k_mi) * creux + piste * .52 * k_ouvert
+    # La mélodie se tasse sous les phrases, sans remonter entre deux mots : les petits mots passent aussi.
+    tenue = sosfiltfilt(butter(1, 4, 'lowpass', fs=SR, output='sos'), maximum_filter1d(parle[:, 0] / parle.max(), round(.35 * SR)))[:, None].clip(0, 1)
+    creux = 1 - .4 * tenue ** .5
+    ferme = T_PAUSE + PAUSE
+    dit = parle[:, 0] > .3 * parle.max()
+    fort = lambda s, quand, bas, haut: np.sqrt((filtre(s, 'bandpass', [bas, haut], 2)[quand] ** 2).mean())
+    voix_dite = fort(v, dit, 250, 4000)                          # 250 à 4000 Hz : ce qu'un téléphone fait entendre
+    grave = np.sqrt((basse[np.abs(basse).sum(1) > 0] ** 2).mean())
+    regle = lambda s: s * voix_dite / fort(s, dit, 250, 4000)    # au même niveau que la voix
+    fond = regle(filtre(melodie, 'lowpass', 2000, 2))
+    fond = regle(np.tanh(fond / voix_dite / 1.6))                # caisse claire arrondie : elle ne couvre pas les petits mots
+    grand = slice(round(BEAT * SR), round(ferme * SR))
+    k_sous = courbe([(CLAC, 1), (CLAC + .03, 0), (ferme - .09, 0), (ferme + .02, 1)], n)
+    k_grand = courbe([(BEAT - .003, 0), (BEAT - .001, 1), (ferme - .09, 1), (ferme + .02, 0)], n)
+    m = (fond * MELODIE * creux + basse * voix_dite / grave * BASSE) * k_sous
+    m += (melodie * voix_dite / fort(melodie, grand, 250, 4000) * MELODIE_EN_GRAND + basse * voix_dite / grave * BASSE_EN_GRAND) * k_grand
 
     f = bruitages(n) * (1 - .42 * (parle / parle.max()) ** .5)   # et les bruitages aussi : la voix passe toujours devant
     # Une boucle sans clic : la toute fin rejoint le tout début.
@@ -333,13 +372,13 @@ def main(voix, sortie):
     for nom, s in (('voix', v), ('musique', m), ('bruitages', f), ('melange', x)):
         ecrire(sortie / f'{nom}.wav', s)
     # Volume final des réseaux : -14 LUFS, en deux passes, sans écraser.
-    regle = 'loudnorm=I=-14:TP=-1.2:LRA=11'
-    r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(sortie / 'melange.wav'), '-af', regle + ':print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    final = 'loudnorm=I=-14:TP=-1.2:LRA=11'
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(sortie / 'melange.wav'), '-af', final + ':print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
     q = json.loads(r[r.rindex('{'):])
-    suite = f"{regle}:measured_I={q['input_i']}:measured_TP={q['input_tp']}:measured_LRA={q['input_lra']}:measured_thresh={q['input_thresh']}:offset={q['target_offset']}:linear=true"
+    suite = f"{final}:measured_I={q['input_i']}:measured_TP={q['input_tp']}:measured_LRA={q['input_lra']}:measured_thresh={q['input_thresh']}:offset={q['target_offset']}:linear=true"
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(sortie / 'melange.wav'), '-af', suite, '-ar', str(SR), '-c:a', 'pcm_s24le', str(sortie / 'son-final.wav')], check=True)
-    print(f'{n / SR:.3f} s, {q["input_i"]} LUFS avant réglage, pause musicale de {ouvre:.2f} à {ferme:.2f} s, clac à {CLAC:.2f} s')
+    print(f'{n / SR:.3f} s, {q["input_i"]} LUFS avant réglage, clac à {CLAC:.2f} s, beat en grand de {BEAT:.2f} à {ferme:.2f} s')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])
