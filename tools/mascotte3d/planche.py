@@ -1,4 +1,4 @@
-"""Assemble les images de images/ en deux planches : la mascotte (vues, poses, visages) et les 2 styles côte à côte."""
+"""Assemble les images de images/ en deux planches : la mascotte (vues, poses, visages) et le trait avant / après."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 ICI = Path(__file__).parent; IM = ICI / 'images'; POLICE = ICI.parent.parent / 'site_src/fonts/lilitaone.ttf'
@@ -23,5 +23,5 @@ titre(p, 2100, '6 POSES')
 rang(p, 2190, [('pose-' + a, b) for a, b in [('debout', 'Debout'), ('coucou', 'Coucou'), ('pointe', 'Montre'), ('fete', 'Fête'), ('croise', 'Bras croisés'), ('explique', 'Explique')]], 355, 519, 36)
 p = p.crop((0, 0, 2160, 2790)); p.save(IM / 'planche-mascotte.png')
 
-s = Image.new('RGB', (1560, 1180), FOND); titre(s, 30, 'DEUX STYLES AU CHOIX', 72)
-rang(s, 130, [('style-dessin', 'A. Dessin animé (mon conseil)'), ('style-figurine', 'B. Figurine')], 760, 970, 46); s.save(IM / 'deux-styles.png')
+s = Image.new('RGB', (1560, 1180), FOND); titre(s, 30, 'LE TRAIT NOIR', 72)
+rang(s, 130, [('trait-avant', 'Avant'), ('trait-b', 'Maintenant')], 760, 970, 46); s.save(IM / 'trait-avant-apres.png')

@@ -138,7 +138,7 @@ export function drawFace(ctx, S, e, talk = .6, blink = 0) {
   const u = S / 3.3 * 1.1; // pixels par unité
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#d3974f'; ctx.fillRect(0, 0, S, S);
   ctx.setTransform(u, 0, 0, u, S / 2, S / 2); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const ink = '#0a0d14', W = .115;
+  const ink = '#0a0d14', W = .135;
   for (const s of [-1, 1]) {
     ctx.save(); ctx.translate(s * .56, .02);
     ctx.strokeStyle = ink; ctx.fillStyle = ink;
@@ -192,9 +192,9 @@ export function drawFace(ctx, S, e, talk = .6, blink = 0) {
 let count = 0;
 export function createMascot({ style = 'dessin', aa, faceSize = 1024 } = {}) {
   const root = new THREE.Group(), mats = makeMaterials(style), part = `m${++count}-`; let auto = 0;
-  const add = (parent, geo, mat, piece) => { // piece : même nom = pas de trait entre les deux ; 0 = jamais de trait
+  const add = (parent, geo, mat, piece, fin = 1) => { // piece : même nom = pas de trait entre les deux ; 0 = jamais de trait. fin : finesse du trait des petits détails
     const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; parent.add(m);
-    if (piece === 0) m.userData.sansTrait = true; else m.userData.piece = part + (piece ?? auto++);
+    if (piece === 0) m.userData.sansTrait = true; else m.userData.piece = part + (piece ?? auto++); m.userData.perso = true; m.userData.fin = fin;
     return m;
   };
   const joint = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
@@ -212,7 +212,7 @@ export function createMascot({ style = 'dessin', aa, faceSize = 1024 } = {}) {
       (() => { const g = new THREE.SphereGeometry(1, 40, 28), P = g.attributes.position; for (let i = 0; i < P.count; i++) { let y = P.getY(i); P.setXYZ(i, P.getX(i) * 1.42, y > 0 ? y * 1.15 : Math.max(y * 1.1, -.72), P.getZ(i) * 1.62); } g.computeVertexNormals(); g.translate(s * .06, -.98, .42); return g; })(),
     ]);
     add(foot, boot, mats.boot);
-    const sole = lathe([[.001, .2], [1, .2], [1.04, .1], [1.04, -.1], [1, -.18], [.001, -.18]].reverse(), 1, 60); sole.scale(1.44, 1, 1.66); sole.translate(s * .06, -1.5, .42); add(foot, sole, mats.boot);
+    const sole = lathe([[.001, .2], [1, .2], [1.04, .1], [1.04, -.1], [1, -.18], [.001, -.18]].reverse(), 1, 60); sole.scale(1.44, 1, 1.66); sole.translate(s * .06, -1.5, .42); add(foot, sole, mats.boot, undefined, .72);
     // Reflets crème dessinés sur la planche.
     const shine = (pts, r) => add(foot, sausage(pts, r, r, 20, 8), mats.fur, 0);
     const on = (ax, h, k = 1.02) => { const y = h, q = Math.sqrt(Math.max(0, 1 - Math.min(1, Math.abs(y + .98) / 1.15) ** 2)); return V(s * .06 + Math.sin(ax) * 1.42 * q * k, y, .42 + Math.cos(ax) * 1.62 * q * k); };
@@ -228,7 +228,7 @@ export function createMascot({ style = 'dessin', aa, faceSize = 1024 } = {}) {
   const onBody = (x, y, k = 0) => { const r = radius(y) + k; return V(x, y, SZ * Math.sqrt(Math.max(0, r * r - x * x))); };
   add(body, lathe(new THREE.CatmullRomCurve3(prof.map(p => V(p[0], p[1], 0))).getPoints(60).map(p => [Math.max(.001, p.x), p.y]).reverse(), SZ), mats.blue);
   add(body, fur({ rx: 1.9, rz: 1.74, r: .46, n: 21, y: -.05, squash: .95 }), mats.fur);
-  for (const s of [-1, 1]) add(body, sausage([onBody(s * .98, 2.35, .02), onBody(s * 1.12, 1.9, .05), onBody(s * 1.27, 1.45, .05), onBody(s * 1.5, 1.02, .02), V(s * 1.72, .9, .3)], .17, .15, 30, 12), mats.black);
+  for (const s of [-1, 1]) add(body, sausage([onBody(s * .98, 2.35, .02), onBody(s * 1.12, 1.9, .05), onBody(s * 1.27, 1.45, .05), onBody(s * 1.5, 1.02, .02), V(s * 1.72, .9, .3)], .17, .15, 30, 12), mats.black, undefined, .72);
   if (aa) {
     const w = 1.5, h = w * 240 / 245, g = new THREE.PlaneGeometry(w, h, 30, 30), P = g.attributes.position, cy = 1.2;
     for (let i = 0; i < P.count; i++) { const q = onBody(P.getX(i), P.getY(i) + cy, .035); P.setXYZ(i, q.x, q.y, q.z); }
@@ -249,7 +249,7 @@ export function createMascot({ style = 'dessin', aa, faceSize = 1024 } = {}) {
     const hand = joint(wr, 0, -.28, 0);
     add(hand, merge([ball(V(0, -.46, 0), .66, 1, 1.02, .9, 30)]), mats.black);
     const thumb = joint(hand, -s * .34, -.34, .28); // pouce vers l'avant et l'intérieur
-    add(thumb, sausage([V(0, 0, 0), V(-s * .3, -.22, .14)], .25, .27, 8, 16), mats.black);
+    add(thumb, sausage([V(0, 0, 0), V(-s * .3, -.22, .14)], .25, .27, 8, 16), mats.black, undefined, .72);
     const finger = joint(hand, 0, -.8, 0); add(finger, sausage([V(0, 0, 0), V(0, -.62, 0)], .25, .25, 8, 16), mats.black); finger.visible = false;
     arms[s] = { sh, el, wr, hand, thumb, finger };
   }
@@ -287,8 +287,8 @@ export function createMascot({ style = 'dessin', aa, faceSize = 1024 } = {}) {
       const z = Math.max(skinZ(x, y) + .1, .95 + .5 * Math.sin(Math.min(1, t * 1.6) * Math.PI / 2) + f * 1.4);
       pts.push(V(x - x0, y - y0, z - 1.0));
     }
-    const s = sausage(pts, .185, .21, 30, 14); add(g, s, mats.hair);
-    if (bead) { const c = new THREE.CatmullRomCurve3(pts), p = c.getPoint(bead), t = c.getTangent(bead), b = new THREE.CylinderGeometry(.262, .262, .24, 20); const m = add(g, b, mats.white); m.position.copy(p); m.quaternion.setFromUnitVectors(V(0, -1, 0), t); }
+    const s = sausage(pts, .185, .21, 30, 14); add(g, s, mats.hair, undefined, .62);
+    if (bead) { const c = new THREE.CatmullRomCurve3(pts), p = c.getPoint(bead), t = c.getTangent(bead), b = new THREE.CylinderGeometry(.265, .265, .3, 20); const m = add(g, b, mats.white, undefined, .55); m.position.copy(p); m.quaternion.setFromUnitVectors(V(0, -1, 0), t); }
     locks.push({ g, len: y0 - y1, x: x0 });
   }
 

@@ -35,7 +35,7 @@ export async function creerScene(canvas, { base = 'assets/', gl = {} } = {}) {
   function taille(w, h) { if (w === W && h === H) return; W = w; H = h; R.setSize(w, h, false); encre.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 
   // Une image : { lieu, style, pose, visage, parle, cligne, t, tourne (tour de la mascotte), haut (hauteur caméra), zoom, … }
-  function image({ lieu: nom = 'fond', style = 'dessin', pose = 'debout', visage = 'fier', parle = .8, cligne = 0, t = 0, tourne = 0, haut = 0, zoom = 1, fond, vise, saut = 0, meches = 0 } = {}) {
+  function image({ lieu: nom = 'fond', style = 'dessin', pose = 'debout', visage = 'fier', parle = .8, cligne = 0, t = 0, tourne = 0, haut = 0, zoom = 1, fond, vise, saut = 0, meches = 0, trait } = {}) {
     const l = lieu(nom), c = LIEUX[nom], m = mascotte(style), dessin = style === 'dessin';
     for (const s of Object.values(mascottes)) if (s !== m) s.root.removeFromParent();
     if (m.root.parent !== l.S) l.S.add(m.root);
@@ -46,7 +46,7 @@ export async function creerScene(canvas, { base = 'assets/', gl = {} } = {}) {
     cam.position.set(T.x + Math.sin(a) * Math.cos(e) * d, T.y + Math.sin(e) * d, T.z + Math.cos(a) * Math.cos(e) * d);
     cam.fov = c.fov * (cam.aspect > .62 ? 1 : 1 + (.5625 - Math.min(.5625, cam.aspect)) * 1.2); cam.updateProjectionMatrix(); cam.lookAt(T);
     l.anime(t, H); encre.final.uniforms.vig.value = nom === 'fond' ? 0 : .25; encre.final.uniforms.halo.value = nom === 'fond' ? 0 : .5;
-    encre.render(l.S, cam, { traitOn: dessin || nom !== 'fond' });
+    encre.render(l.S, cam, { traitOn: dessin || nom !== 'fond', trait: trait && +trait, foyer: cam.position.distanceTo(m.root.position) - 1.5 });
   }
   return { image, taille, canvas, renderer: R, lieu };
 }

@@ -23,6 +23,8 @@ for (const n in HUMEUR) LISTE['pose-' + n] = { ...P, pose: n, visage: HUMEUR[n],
 LISTE['style-dessin'] = { ...P, w: 760, h: 1000, tourne: .35, visage: 'malicieux', pose: 'coucou', zoom: 1.12 };
 LISTE['style-figurine'] = { ...LISTE['style-dessin'], style: 'figurine' };
 
+for (const [n, trait] of [['avant', .072], ['b', .108]]) { LISTE['trait-' + n] = { ...P, w: 760, h: 1000, tourne: .35, visage: 'malicieux', pose: 'coucou', zoom: 1.12, trait }; LISTE['decortrait-' + n] = { ...D, w: 760, h: 1350, lieu: 'iglooStudio', pose: 'explique', visage: 'crie', trait }; }
+
 const seul = process.argv.slice(2), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage(); p.on('pageerror', e => { console.error(e.message); process.exitCode = 1; });
 await p.goto(`http://127.0.0.1:${srv.address().port}/rendu.html`); await p.waitForFunction('window.pret', null, { timeout: 60000 });

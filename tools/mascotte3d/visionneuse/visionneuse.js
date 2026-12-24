@@ -1,9 +1,9 @@
-// La page interactive : on tourne la mascotte au doigt, on change son visage, sa pose, son style et le lieu.
+// La page interactive : on tourne la mascotte au doigt, on change son visage, sa pose, l'épaisseur du trait et le lieu.
 import { creerScene, POSES } from '../scene.js';
 {
   const $ = s => document.querySelector(s), cadre = $('#vue'), canvas = $('#toile'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const HUMEUR = { debout: 'fier', coucou: 'malicieux', pointe: 'parle', fete: 'rire', croise: 'neutre', explique: 'parle' };
-  const e = { lieu: 'fond', style: 'dessin', pose: 'coucou', visage: 'malicieux', parler: false, tourne: 0, haut: 0, zoom: 1 };
+  const e = { lieu: 'fond', trait: '0.108', pose: 'coucou', visage: 'malicieux', parler: false, tourne: 0, haut: 0, zoom: 1 };
   const ZERO = { y: 0, bend: 0, twist: 0, lean: 0, squash: 0, nod: 0, turn: 0, tilt: 0, right: [.52, .05, .12, 0, .2, 0, 0], left: [.52, .05, .12, 0, .2, 0, 0], legL: [0, 0, 0, 0], legR: [0, 0, 0, 0] };
   const complet = p => Object.fromEntries(Object.entries(ZERO).map(([k, z]) => [k, Array.isArray(z) ? z.map((v, i) => p[k]?.[i] ?? v) : p[k] ?? z]));
   let cour = complet(POSES[e.pose]), vit = 0, saut = 0, vSaut = 0, echelle = 1, dernier = 0, debut = 0, visible = true, lent = 0, n = 0, s;
@@ -38,7 +38,7 @@ import { creerScene, POSES } from '../scene.js';
     vSaut -= 34 * dt; saut += vSaut * dt; if (saut < 0) { saut = 0; vSaut = 0; }
     const p = structuredClone(cour), son = e.parler ? Math.abs(Math.sin(t * 9.5) * Math.sin(t * 3.7 + 1)) : 0;
     if (!calme) { p.squash += .012 * Math.sin(t * 2.4) - Math.min(.05, saut * .05); p.tilt += .03 * Math.sin(t * 1.3); p.nod += .02 * Math.sin(t * 2.4 + 1) - son * .05; if (e.pose === 'coucou') p.right[2] += .28 * Math.sin(t * 7); if (e.pose === 'fete') { p.right[0] += .12 * Math.sin(t * 8); p.left[0] += .12 * Math.sin(t * 8); } if (e.parler) { p.right[1] += .2 * Math.sin(t * 4); p.left[1] += .2 * Math.sin(t * 4 + 1.5); } }
-    const c = t % 3.7; s.image({ lieu: e.lieu, style: e.style, pose: p, visage: e.visage, parle: e.parler ? .15 + son * .95 : .75, cligne: c < .14 ? Math.sin(c / .14 * Math.PI) : 0, t, tourne: e.tourne, haut: e.haut, zoom: e.zoom, saut, meches: calme ? 0 : 1 });
+    const c = t % 3.7; s.image({ lieu: e.lieu, trait: +e.trait, pose: p, visage: e.visage, parle: e.parler ? .15 + son * .95 : .75, cligne: c < .14 ? Math.sin(c / .14 * Math.PI) : 0, t, tourne: e.tourne, haut: e.haut, zoom: e.zoom, saut, meches: calme ? 0 : 1 });
     // Sur un appareil lent, on baisse la finesse pour garder le mouvement fluide.
     if (++n > 20) { lent = lent * .92 + (dt > .028 ? .08 : 0); if (lent > .6 && echelle > .45) { echelle *= .82; lent = 0; n = 0; } }
     if (!calme || doigts.size || Math.abs(vit) > .001) demande();

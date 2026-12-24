@@ -6,7 +6,7 @@ Pour les vidéos explicatives (point D du 23/12/2026). Tout est calculé ici ave
 |---|---|
 | `mascotte.js` | la mascotte : 10 visages, 6 poses, 2 styles (`dessin`, `figurine`), bras, jambes, tête et locks articulés |
 | `decors.js` | les 3 décors : `iglooStudio`, `banquise`, `montagne`, chacun avec ses lumières et son animation (neige, aurores, eau) |
-| `encre.js` | le trait noir d'épaisseur régulière entre les pièces, et le halo des lumières |
+| `encre.js` | le trait noir entre les pièces (plus épais sur le contour de la mascotte, plus fin sur ses petits détails et dans le décor), et le halo des lumières |
 | `scene.js` | réunit le tout ; `image({ lieu, pose, visage, parle, t, … })` dessine une image. Même temps, même image |
 | `visionneuse/` | la page où on fait tourner la mascotte ; mise en ligne avec `app.js` (fabriqué), les 4 images d'`assets/` et les JPG de `docs/marque/mascotte/3d/` à côté |
 | `rendu.mjs`, `planche.py` | les images fixes et les planches, dans `images/` |
@@ -17,5 +17,5 @@ npm install && npm run build && npm run images && python3 planche.py
 
 - three.js reste en 0.187.0. `rendu.mjs` a besoin de Playwright avec Chromium.
 - Référence du dessin : `docs/marque/mascotte/reference-360-expressions.png`. Images montrées au propriétaire : `docs/marque/mascotte/3d/`.
-- Une pièce 3D = un trait autour : `userData.piece` regroupe des morceaux, `userData.sansTrait` enlève le trait.
+- Une pièce 3D = un trait autour : `userData.piece` regroupe des morceaux, `userData.sansTrait` enlève le trait, `userData.fin` l'affine (perles, dreads, semelles). Épaisseur générale : `trait` dans `encre.js` (0,108 depuis le 24/12, choix du propriétaire : style `dessin`, trait plus gros).
 - `assets/prise1-3.jpg` : images des prises de 99Sayso déjà sur le site (`public/demo/example`).
