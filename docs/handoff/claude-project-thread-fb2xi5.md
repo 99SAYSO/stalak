@@ -1,12 +1,12 @@
 # Vidéos « questions rap » et mascotte 3D (point D du 23/12)
 
 Branche : `claude/project-thread-fb2xi5`
-Statut : vidéo A « Are rappers actually rich? » livrée au propriétaire le 24/12 à 16 h 32, en attente de son avis. Rien n'est publié.
+Statut : vidéo A « Are rappers actually rich? » livrée au propriétaire le 24/12 à 16 h 32, puis à 17 h 45 avec la musique qu'il a choisie, en attente de son avis. 5 scripts à valider dans Studio Stalak. Rien n'est publié.
 
 ## Résumé
 - La mascotte en 3D, en code, d'après la planche officielle, et 3 décors : validés le 24/12 à 13 h 19 (« ok là c'est parfait on peut passer à la suite »).
 - Direction changée le 24/12 à 13 h 32 : plus de vidéos de promo. Des vidéos en anglais sur le rap, qui aident les rappeurs, avec Stalak glissé dedans comme un outil. La question à l'écran dès le début, des sous-titres tout du long, du dynamisme.
-- 3 scripts dans Studio Stalak : `rap-01-actually-rich` (validé, « fais la vidéo A », 14 h 03), `rap-02-one-song-470-times` et `rap-03-too-old` (à valider). Source unique : `promo/questions-rap/scripts.py`, avec la source de chaque fait.
+- Scripts dans Studio Stalak : `rap-01-actually-rich` (fait) ; à valider : `rap-04-gold-record`, `rap-05-manager`, `rap-06-own-label` (nouveaux, façon Tonton du rap), `rap-02-one-song-470-times` et `rap-03-too-old` (réécrits dans la même recette). Source unique : `promo/questions-rap/scripts.py`, avec la source de chaque fait. La recette, ses chiffres et nos personnages : `docs/marketing/formats/QUESTIONS_RAP.md`.
 - Les 3 anciennes promos (`explicative-01` à `03`) sont en pause.
 - Rien dans l'app ni sur le site. Rien à fusionner en urgence : outils et documents seulement.
 
@@ -15,7 +15,7 @@ Statut : vidéo A « Are rappers actually rich? » livrée au propriétaire le 2
 - Fichiers : `/mnt/project-files/videos-explicatives/video-A/` (`are-rappers-actually-rich-HD.mp4` à poster, 61 Mo ; `are-rappers-actually-rich-legere.mp4` pour la regarder, 23 Mo ; `miniature.jpg` ; la voix ; les 18 images validées).
 - Étiquette « IA » : le dossier du projet ajoute tout seul au fichier une mention invisible (Content Credentials, « Claude provided this file »). TikTok sait lire ces mentions : il peut afficher « généré par IA » sous la vidéo, et l'étiquette ne s'enlève plus ensuite. D'après TikTok, l'indiquer soi-même ne change pas la diffusion (https://support.tiktok.com/en/using-tiktok/creating-videos/ai-generated-content, lu le 24/12). Ne pas effacer la mention ; le dire au propriétaire avant la première publication.
 - Voix : ElevenLabs « Valf Anime Protagonist », choix D « la plus jeune » (14 h 54), débit de 3,7 mots par seconde mesuré sur 8 vidéos rap qui marchent. Une seule génération pour la voix entière : ne pas la refaire.
-- Musique : « neva die », sous l'eau pendant qu'elle parle, en grand pendant les 2 temps sans voix. Bruitages calculés (`son-a.py`).
+- Musique : « Sous l'eau », un instru de rap original fait avec ElevenLabs (156 BPM, do mineur), à garder pour toutes les vidéos rap. Morceau d'origine : `/mnt/project-files/videos-explicatives/musique/originaux/sous-l-eau.mp3` (à côté, « la menace » et « la nuit », non retenus). Mélodie voilée sous la voix, basse toujours là, silence au clap, beat en grand sur le mot « beat » : tout est dans `son-a.py`, bruitages compris. L'ancienne version avec « neva die » est rangée dans `video-A/ancienne-musique/`, à ne pas poster.
 - Stalak : les trois prises de Flexx, le clap, le montage calé sur le rythme, « stalak.app » dit une fois avec le logo, puis une vidéo par jour. Le pseudo de Flexx n'est pas affiché. Il avait dit oui pour une pub Stalak le 9/12.
 - Aucun rappeur cité n'est dessiné, imité ni mis en musique. Aucune promesse de succès.
 
@@ -25,10 +25,14 @@ Statut : vidéo A « Are rappers actually rich? » livrée au propriétaire le 2
 node promo/questions-rap/rendu-film.mjs <dossier> --t 0,3.2            # des images fixes
 node promo/questions-rap/rendu-film.mjs <dossier> --de 0 --a 1330      # toutes les images (25 min en 4 morceaux)
 node promo/questions-rap/rendu-film.mjs <dossier> --mini --t 1.25      # la miniature
-python3 promo/questions-rap/son-a.py <voix-entiere-D.mp3> <dossier>    # voix + musique + bruitages, -14 LUFS
+python3 promo/questions-rap/son-a.py <voix-entiere-D.mp3> <sous-l-eau.mp3> <dossier>   # voix + musique + bruitages, -14 LUFS (12 s)
 bash promo/questions-rap/export.sh <dossier des images> <son-final.wav> <sortie.mp4>   # la vidéo à poster et une version légère (4 min)
 python3 tools/contact_sheet.py <sortie.mp4> --out <dossier>            # planche contact, à relire en entier avant d'envoyer
 ```
+Changer seulement le son, sans retoucher aux images : `ffmpeg -i <vidéo.mp4> -i <son-final.wav> -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart <sortie.mp4>`.
+
+Pour poser « Sous l'eau » sur une autre vidéo : ralentir ou accélérer le morceau de moins de 1 % pour que ses temps tombent sur ceux du film, faire partir un couplet (tous les 8 temps) sur les coupes importantes, garder le temps 95 du morceau pour la première image, et finir par une mesure sans basse : la boucle ne s'entend pas.
+
 Les temps de la voix sont dans `temps-a.json` ; `film-a.js` et `son-a.py` les lisent tous les deux. Pour corriger un seul passage : `--de a --a b` ou `--liste 12,13,40` dans le même dossier d'images, puis refaire l'export et la planche contact.
 
 ## Décisions du propriétaire (24/12)
@@ -37,12 +41,17 @@ Les temps de la voix sont dans `temps-a.json` ; `film-a.js` et `son-a.py` les li
 - 14 h 05 : la vidéo de Flexx passe sur les téléphones.
 - 14 h 16 : pas de « HEY ! », on part sur la question ; copier le débit et les intonations des vidéos qui marchent. 14 h 38 : débit validé. 14 h 54 : voix D.
 - 15 h 30 : « Oui, anime la vidéo ».
+- 17 h 04 : s'inspirer du contenu et des scripts de Tonton du rap, surtout ses vidéos qui ont marché ; changer la musique de fond, « un son exprès pour stalak » (plus jamais « neva die »).
+- 17 h 09 : musique faite avec son abonnement ElevenLabs. 17 h 24 : pas de musique façon dessin animé, « un truc plus rap à la swimming pool de kendrick lamar » (l'ambiance, jamais le morceau).
+- 17 h 39 : musique choisie, « Sous l'eau ».
 
 ## Fichiers
 `tools/mascotte3d/`, `promo/questions-rap/`, `docs/marque/mascotte/3d/`, ce fichier, `docs/STATUS.md`.
 
 ## Reste à faire
-1. Le propriétaire regarde la vidéo A et dit ce qu'il faut changer.
-2. Il valide les scripts rap-02 et rap-03 (Studio Stalak) avant toute fabrication.
-3. Studio Stalak est plein (1 Go) : les vidéos n'y rentrent plus tant qu'il n'a pas accepté d'en supprimer.
-4. 6 voix d'essai « Stalak ado 1 à 6 » restent dans son compte ElevenLabs : à effacer s'il est d'accord.
+1. Le propriétaire regarde la vidéo A avec sa nouvelle musique et dit si elle est bonne.
+2. Il choisit le prochain script (carte dans le fil, ou Studio Stalak, onglet « À faire »). Ensuite seulement : Lil Puddle, Mister Twenty et le morse en images fixes, puis la voix en une seule fois, puis la vidéo.
+3. Prévenu le 24/12 : TikTok peut afficher « généré par IA » (mention invisible dans le fichier).
+4. Studio Stalak est plein (1 Go) : les vidéos n'y rentrent plus tant qu'il n'a pas accepté d'en supprimer.
+5. 6 voix d'essai « Stalak ado 1 à 6 » restent dans son compte ElevenLabs : à effacer s'il est d'accord.
+6. Musiques ElevenLabs, formule Starter : usage commercial en ligne permis ; pas la télé, la radio, le cinéma ni un jeu vidéo, et pas de sortie du morceau seul sur les plateformes de streaming.

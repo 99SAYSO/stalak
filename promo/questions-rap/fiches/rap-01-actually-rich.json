@@ -1,6 +1,6 @@
 {
  "titre": "Are rappers actually rich? (Drake et ses bijoux empruntés)",
- "serie": "Questions rap · 1/3",
+ "serie": "Questions rap · n° 1",
  "slot": 1,
  "statut": "script",
  "tour": 1,
@@ -50,8 +50,8 @@
   "Instagram Reels",
   "YouTube Shorts"
  ],
- "son": "« neva die » de 99Sayso, étouffée sous la voix. Elle s'ouvre d'un coup quand les prises se collent. Petits bruitages légers.",
- "credits": "Voix ElevenLabs, comprise dans ton abonnement (environ 900 crédits sur 40 000 par mois). Tout le reste est fait en code : 0 €.",
+ "son": "« Sous l'eau », la musique de Stalak, loin derrière la voix. Elle s'ouvre en grand quand les prises se collent. Petits bruitages légers.",
+ "credits": "Voix ElevenLabs, comprise dans ton abonnement (moins de 1 000 crédits sur 40 000 par mois). La musique est déjà faite. Tout le reste est fait en code : 0 €.",
  "enAttente": "Pas encore de date : rien n'est publié sans ton accord.",
  "sources": [
   "Drake, « When Take Care came out, I was $7 million in debt », « I borrowed all this jewelry », et la raison qu'il donne, « because of management, labels at the time », « people taking bread from me » sans le remarquer, dit dans son live du 16/12/2026 : Complex (17/12/2026) https://www.complex.com/music/a/tracewilliamcowen/drake-7-million-debt-take-care ; HotNewHipHop https://www.hotnewhiphop.com/1018490-drake-debt-take-care-adin-ross-jewelry ; Revolt https://www.revolt.tv/article/drake-christmas-livestream-biggest-moments-future-7-million-debt",
@@ -61,5 +61,5 @@
   "Stalak : prises calées et coupées sur le rythme, « Shuffle » donne un nouveau montage à chaque fois (src/app.js et site_src/llms.txt, relus le 24/12)."
  ],
  "majPar": "marketing",
- "majLe": "2026-12-24T13:52:00Z"
+ "majLe": "2026-12-24T17:15:00Z"
 }

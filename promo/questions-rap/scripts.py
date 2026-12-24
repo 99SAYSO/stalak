@@ -6,6 +6,11 @@
 Les textes dits (VOIX) sont ceux que le propriétaire valide dans Studio Stalak : après son accord, on n'y touche plus
 sans lui redemander. La question ouvre la vidéo tout de suite, sans « HEY! » (sa remarque du 24/12, 14 h 16).
 
+Depuis le 24/12, 17 h 04, les scripts suivent la façon d'écrire de Tonton du rap (ses vidéos les plus vues), avec nos sujets, nos
+mots et nos personnages : réponse surprise dans les 4 premières secondes, un personnage qu'on retrouve et à qui il arrive quelque
+chose, un seul fil du début à la fin, une idée fausse qu'on casse vers le milieu, une chute en miroir, puis retour à la question.
+Ce qui le fait flopper, donc à éviter : le ton d'école, l'ouverture administrative, trop de chiffres, plus d'une minute.
+
 Les minutages sont calculés : le nombre de mots divisé par DEBIT, la vitesse mesurée sur la plus vue des 8 vidéos rap
 étudiées le 24/12 (3,6 M de vues ; les 8 vont de 2,8 à 4,6 mots par seconde). La vraie voix (ElevenLabs, voir voix.py)
 les remplace.
@@ -18,7 +23,29 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 MASCOTTE = "https://claude.ai/artifact/Q9PE1Wq2R89YDRPo1Ln8px"
 DEBIT = 3.7  # mots par seconde
 
-TETE = """DURÉE : environ {duree} s, en boucle. EN ANGLAIS, la mascotte parle seule (voix ElevenLabs).
+MAJ = "2026-12-24T17:15:00Z"
+
+LIL_PUDDLE = "Lil Puddle, un bonhomme de neige rappeur, chaîne en or trop grande, qui fond à chaque mauvais coup"
+MISTER_TWENTY = "Mister Twenty, son manager, un pingouin en costume qui prend toujours 20 %"
+LE_MORSE = "le patron du label, un morse en manteau de fourrure"
+
+TETE = """DURÉE : environ {duree} s, en boucle. EN ANGLAIS. La mascotte raconte et fait toutes les voix (la voix D, déjà choisie).
+LA RECETTE DE TONTON : la question tout de suite, la réponse surprise dans les 4 premières secondes, un personnage qu'on retrouve d'une vidéo à l'autre, une idée fausse qu'on casse, une chute en miroir, puis retour à la question.
+PERSONNAGES INVENTÉS : {personnages}.
+LA QUESTION : en très gros dès la toute première image. Ensuite elle reste en petit, tout en haut.
+SOUS-TITRES : du début à la fin, mot par mot, pile quand elle parle. Le mot fort en jaune.
+DYNAMISME : une nouvelle image toutes les 1,5 à 2 secondes. Un seul fil du début à la fin : {forme}.
+CE QUE LE RAPPEUR APPREND : {lecon}
+OÙ EST STALAK : {stalak}
+"""
+
+PIED = """
+POURQUOI CE SUJET : {pourquoi}
+À SAVOIR : {savoir}
+DÉCORS : la mascotte 3D et les 3 décors sont déjà validés, """ + MASCOTTE + """. Nouveau, à te montrer en image avant de fabriquer : {nouveau}."""
+
+# Les textes autour du script de la première vidéo, validée avant la recette : on n'y touche plus.
+TETE_A = """DURÉE : environ {duree} s, en boucle. EN ANGLAIS, la mascotte parle seule (voix ElevenLabs).
 LA QUESTION : en très gros dès la toute première image. Ensuite elle reste en petit, tout en haut, jusqu'à la réponse.
 SOUS-TITRES : du début à la fin, mot par mot, pile quand elle parle. Le mot fort en jaune.
 DYNAMISME : une nouvelle image toutes les 2 à 3 secondes (zoom, décor qui change, objet qui se transforme). Une seule forme du début à la fin : {forme}.
@@ -26,15 +53,15 @@ CE QUE LE RAPPEUR APPREND : {lecon}
 OÙ EST STALAK : {stalak}
 """
 
-PIED = """
+PIED_A = """
 POURQUOI CE SUJET : {pourquoi}
-{savoir}
+À SAVOIR : {savoir}
 PERSONNAGE ET DÉCORS : la mascotte 3D et les 3 décors sont déjà validés, """ + MASCOTTE + """. Nouveau, à te montrer en image avant de fabriquer : {nouveau}."""
 
 VIDEOS = {
     "rap-01-actually-rich": {
         "titre": "Are rappers actually rich? (Drake et ses bijoux empruntés)",
-        "slot": 1,
+        "numero": 1,
         "forme": "la chaîne en or",
         "lecon": "on surveille qui prend dans sa poche, et le gros chèque du label est une avance, pas un cadeau. Ce qui paie vraiment, ce sont de vrais fans.",
         "stalak": "6 secondes, vers la fin, comme l'outil de la mascotte. Aucun « télécharge l'appli ».",
@@ -75,7 +102,7 @@ VIDEOS = {
         "legende": "Drake said it himself: $7M in debt when Take Care dropped. So… big check or real fans? #rapper #hiphop #musicbusiness #drake #nipseyhussle",
         "motsCles": ["are rappers rich", "record deal advance", "Drake Take Care debt", "Nipsey Hussle $100 mixtape", "music business"],
         "pourquoi": "c'est ton exemple, et l'argent des rappeurs marche très fort sur TikTok : « how rappers go broke » 680 954 vues, « Most rappers are rich on camera, but broke in reality » 456 152, et cette histoire de Drake, toute fraîche, 282 820 vues en une semaine (vérifié le 24/12).",
-        "savoir": "À SAVOIR : Drake parle de l'époque de « Take Care » (2011), pas d'aujourd'hui. C'est lui qui accuse ses managers et ses labels de l'époque : la voix reprend ses mots et on ne nomme personne.",
+        "savoir": "Drake parle de l'époque de « Take Care » (2011), pas d'aujourd'hui. C'est lui qui accuse ses managers et ses labels de l'époque : la voix reprend ses mots et on ne nomme personne.",
         "nouveau": "la chaîne et la table en or, le miroir en glace, le public en bonshommes de neige",
         "sources": [
             "Drake, « When Take Care came out, I was $7 million in debt », « I borrowed all this jewelry », et la raison qu'il donne, « because of management, labels at the time », « people taking bread from me » sans le remarquer, dit dans son live du 16/12/2026 : Complex (17/12/2026) https://www.complex.com/music/a/tracewilliamcowen/drake-7-million-debt-take-care ; HotNewHipHop https://www.hotnewhiphop.com/1018490-drake-debt-take-care-adin-ross-jewelry ; Revolt https://www.revolt.tv/article/drake-christmas-livestream-biggest-moments-future-7-million-debt",
@@ -85,26 +112,210 @@ VIDEOS = {
             "Stalak : prises calées et coupées sur le rythme, « Shuffle » donne un nouveau montage à chaque fois (src/app.js et site_src/llms.txt, relus le 24/12).",
         ],
     },
+    "rap-04-gold-record": {
+        "titre": "How much does a gold record pay? (Lil Puddle fond à chaque main)",
+        "numero": 2,
+        "personnages": f"{LIL_PUDDLE} ; {MISTER_TWENTY} ; {LE_MORSE}",
+        "forme": "l'argent qui passe de main en main, et Lil Puddle qui fond avec lui",
+        "lecon": "un disque d'or ne paie pas, il se demande et il se paie. Et sur l'argent des streams, le rappeur d'un gros label touche 23 %, dont on retire encore l'avance, le manager et les impôts.",
+        "stalak": "5 secondes, vers la fin, juste après « personne n'appuie sur play pour un son dont il ne sait pas qu'il existe ». Aucun « télécharge l'appli ».",
+        "plans": [
+            ("Igloo. La question remplit l'écran. La mascotte plonge vers toi et croque un énorme disque d'or, comme une médaille.",
+             "How much does a gold record pay?", "Ça rapporte combien, un disque d'or ?"),
+            ("Crac : c'est une pièce en chocolat, vide. Un « $0 » géant claque, puis une étiquette de prix tombe sur le disque.",
+             "Zero. It actually COSTS money.", "Zéro. En fait, ça COÛTE de l'argent."),
+            ("Arrêt sur image, présentation façon film : Lil Puddle et sa chaîne trop grande. Trois zooms secs, un par mot.",
+             "This is Lil Puddle. Rapper. Snowman. Big dreams.", "Voici Lil Puddle. Rappeur. Bonhomme de neige. Grands rêves."),
+            ("Montagne. Un compteur géant en glace s'affole jusqu'à 75,000,000. Petit texte : « RIAA: 150 streams = 1 sale, gold = 500,000 ».",
+             "To go gold in America, one song needs seventy-five million streams.", "Pour être disque d'or aux États-Unis, une chanson doit faire soixante-quinze millions de streams."),
+            ("Le compteur crache une montagne de billets. Lil Puddle gonfle de fierté, énorme, lunettes de soleil. Petit texte : « about $0.004 a stream ».",
+             "That pays about three hundred thousand dollars. He goes, “I'm RICH!”", "Ça rapporte à peu près trois cent mille dollars. Il fait : « Je suis RICHE ! »"),
+            ("La musique se coupe. Une ombre immense le recouvre.",
+             "…For about four seconds.", "…Pendant quatre secondes à peu près."),
+            ("Le morse en manteau de fourrure casse un dollar de glace en deux : « 77¢ » pour lui, « 23¢ » pour Lil Puddle, qui perd d'un coup sa plus grosse boule. Petit texte : « average new major deal, 2021 ».",
+             "The label shows up first. Out of every dollar, it keeps seventy-seven cents.", "Le label arrive en premier. Sur chaque dollar, il garde soixante-dix-sept centimes."),
+            ("Le morse tire sur une corde accrochée aux billets qui restent. Deuxième boule en moins : il ne reste que la tête.",
+             "Then it takes back the advance it gave him.", "Ensuite il reprend l'avance qu'il lui avait donnée."),
+            ("Mister Twenty découpe sa part comme un gâteau. Puis un sèche-cheveux géant marqué « TAXES » finit le travail. Petit texte : « usually 15 to 20% ».",
+             "Then his manager, Mister Twenty, wants… twenty percent. Then taxes.", "Puis son manager, Mister Twenty, veut… vingt pour cent. Puis les impôts."),
+            ("Il ne reste qu'une flaque, avec une carotte, une chaîne en or et deux yeux qui clignent.",
+             "And now you know why they call him Lil Puddle.", "Et maintenant tu sais pourquoi on l'appelle Lil Puddle (petite flaque)."),
+            ("La flaque tend une main vers le disque d'or accroché au mur. Un tiroir-caisse en jaillit : cling.",
+             "But the shiny plaque is free, right? Nope!", "Mais la belle plaque qui brille est gratuite, non ? Eh non !"),
+            ("Trois coups de tampon, trois images : « ASK », « CHECK », « FRAME ». À chaque fois, une pièce quitte la flaque. Petit texte : « RIAA: certifications are not automatic ».",
+             "Somebody has to ask for it, pay to get the streams checked, then pay for the frame.", "Il faut que quelqu'un la demande, paie pour faire vérifier les streams, puis paie le cadre."),
+            ("Une foule de bonshommes de neige se colle devant le disque, qui se transforme en gros bouton « play ».",
+             "So why does everybody want one? Because it proves people pressed play.", "Alors pourquoi tout le monde en veut un ? Parce que ça prouve que des gens ont appuyé sur play."),
+            ("La neige recouvre le bouton. Plus personne.",
+             "And nobody presses play on a song they don't know exists.", "Et personne n'appuie sur play pour un son dont il ne sait pas qu'il existe."),
+            ("La mascotte essuie la neige : derrière, trois téléphones avec trois vraies prises. Clac : un vrai montage Stalak, qui change d'image sur chaque temps. Le logo et « stalak.app » arrivent.",
+             "So I film mine three times, stalak.app cuts it on the beat, and I post it.", "Alors je filme la mienne trois fois, stalak.app la monte sur le rythme, et je la poste."),
+            ("Elle tient le disque d'une main, la facture de l'autre. La facture se déroule jusqu'au sol.",
+             "So gold doesn't pay you. YOU pay for gold.", "Donc l'or ne te paie pas. C'est TOI qui paies l'or."),
+            ("Lil Puddle, regelé, passe tout fier avec son disque autour du cou. La mascotte plonge et croque dedans : la question revient, c'est exactement la première image, la vidéo boucle.",
+             "And next time a rapper shows you his plaque, ask him…", "Et la prochaine fois qu'un rappeur te montre sa plaque, demande-lui…"),
+        ],
+        "hooks": [
+            ("HOW MUCH DOES A GOLD RECORD PAY?", True, "GOLD RECORD", "How much does a gold record pay?",
+             "Tout le monde croit connaître la réponse, et elle est fausse : zéro. « Ça rapporte combien, un disque d'or ? »"),
+            ("75 MILLION STREAMS AND YOU STILL OWE MONEY?!", False, "STILL OWE", "Seventy-five million streams… and you still OWE money?!",
+             "Le plus choc : un chiffre énorme, et l'inverse de ce qu'on attend. « Soixante-quinze millions de streams… et tu DOIS encore de l'argent ?! »"),
+            ("WHO GETS THE MONEY FROM A HIT SONG?", False, "THE MONEY", "Who really gets the money from a hit song?",
+             "Plus large : marche même pour ceux qui ne savent pas ce qu'est un disque d'or. « Qui touche vraiment l'argent d'un tube ? »"),
+        ],
+        "legende": "Gold doesn't pay you. You pay for gold. Would you still hang it on your wall? #goldrecord #musicbusiness #rapper #hiphop #independentartist",
+        "motsCles": ["how much does a gold record pay", "gold record worth", "75 million streams money", "record label percentage", "music business"],
+        "pourquoi": "chez Tonton du rap, la vidéo sur le disque d'or est la plus vue de toutes : 154 300 vues sur TikTok et 283 000 sur Instagram (vérifié le 24/12). On prend le sujet, pas son texte : les chiffres sont ceux des États-Unis et la chute est à nous.",
+        "savoir": "les montants sont arrondis. 300 000 $, c'est ce que rapportent 75 millions de streams au tarif moyen de Spotify, pour tous ceux qui ont des droits sur le son. 23 % est la part moyenne d'un artiste dans un nouveau contrat de gros label en 2021 (enquête officielle au Royaume-Uni) : un rappeur sans label garde bien plus. C'est écrit en petit à l'écran.",
+        "nouveau": "Lil Puddle (énorme, normal, puis flaque), Mister Twenty, le morse, le disque d'or en chocolat",
+        "sources": [
+            "Disque d'or aux États-Unis : 500 000 unités, 150 streams = 1 unité, donc 75 millions de streams : règlement de la RIAA https://www.riaa.com/wp-content/uploads/2023/09/DIGITAL-SINGLE-AWARD-RIAA-AND-GRF-CERTIFICATION-AUDIT-REQUIREMENTS96.pdf",
+            "« Certifications are not automatic » : le label demande, un cabinet indépendant vérifie, il y a des frais par titre et la plaque s'achète chez un encadreur agréé : RIAA https://www.riaa.com/?p=495",
+            "Environ 0,003 à 0,005 $ par stream sur Spotify, 4 370 $ le million, versés à ceux qui ont les droits : TuneCore https://tunecore.com/guides/how-much-does-spotify-pay",
+            "Part moyenne de l'artiste dans les nouveaux contrats des majors : 19,7 % en 2012, 23,3 % en 2021 : autorité de la concurrence britannique (CMA) https://www.gov.uk/government/publications/music-and-streaming-market-study-final-report/executive-summary",
+            "Une avance se rembourse sur les royalties de l'artiste : DJBooth https://djbooth.net/features/2020-07-30-kreayshawn-contracts-recoupments-record-labels",
+            "Un manager prend en général 15 à 20 % : Sonicbids https://blog.sonicbids.com/understanding-artist-management-agreements-part-3-how-are-managers-paid-and-how-much",
+        ],
+    },
+    "rap-05-manager": {
+        "titre": "What does a rap manager actually do? (Mister Twenty dit non)",
+        "numero": 3,
+        "personnages": f"{LIL_PUDDLE} ; {MISTER_TWENTY}",
+        "forme": "une petite boule de neige qui finit par tout emporter",
+        "lecon": "un manager refuse les petits plans et va chercher les gros, contre 15 à 20 % de ce que tu gagnes. Tant que ça ne bouge pas encore, le manager, c'est toi.",
+        "stalak": "5 secondes, dans la deuxième moitié : c'est ce qui fait rouler la boule. Aucun « télécharge l'appli ».",
+        "plans": [
+            ("Igloo. La question remplit l'écran. La mascotte sort la tête d'une montagne de téléphones qui sonnent tous en même temps.",
+             "What does a rap manager actually do?", "Il fait quoi en vrai, un manager de rap ?"),
+            ("Mister Twenty tombe du plafond et tamponne « NO » en plein sur l'écran. Puis il se coupe une part de gâteau : « 20% ». Petit texte : « usually 15 to 20% ».",
+             "Mostly? He says NO. And he takes twenty percent for it.", "Surtout ? Il dit NON. Et il prend vingt pour cent pour ça."),
+            ("Un téléphone se détache du tas : c'est la première offre de Lil Puddle. Un chapeau d'anniversaire lui tombe sur la tête, étiquette « $200 ». Petit texte : « example ».",
+             "Lil Puddle just got his first offer. Two hundred bucks to rap at a kid's birthday.", "Lil Puddle vient de recevoir sa première offre. Deux cents dollars pour rapper à l'anniversaire d'un gamin."),
+            ("Confettis, « YES! ». Le pingouin lui remonte l'écharpe sur la bouche. « NO ».",
+             "Lil Puddle says YES! His manager, Mister Twenty, says… no.", "Lil Puddle dit OUI ! Son manager, Mister Twenty, dit… non."),
+            ("Un seul coup de fil. Les ballons s'envolent comme un rideau : derrière, une scène de festival immense. L'étiquette tourne : « $5,000 ».",
+             "He makes one call. Same song… but now it's a festival. Five thousand.", "Il passe un coup de fil. Même chanson… mais maintenant c'est un festival. Cinq mille."),
+            ("Cinq liasses sur la table : une glisse vers le pingouin, quatre vers Lil Puddle, qui gonfle de fierté.",
+             "Puddle pays him a thousand, and still goes home with four.", "Puddle lui en donne mille, et il rentre quand même avec quatre mille."),
+            ("Le bureau du pingouin : les petites enveloppes partent à la poubelle, clac, clac, clac. Il n'en garde qu'une, en or.",
+             "That's the job. Kill the small stuff, chase the big stuff.", "C'est ça, le métier. Jeter les petits plans, courir après les gros."),
+            ("Dehors, vingt bonshommes de neige font la queue devant sa porte. La porte claque, la neige du toit leur tombe dessus.",
+             "So everybody needs a manager, right? Wrong!", "Donc tout le monde a besoin d'un manager, non ? Faux !"),
+            ("Une calculatrice en glace : « 20% × 0 = 0 ». Puis un téléphone : dix messages envoyés, dix fois « seen ».",
+             "Twenty percent of zero… is zero. That's why they don't answer your DMs.", "Vingt pour cent de zéro… ça fait zéro. C'est pour ça qu'ils ne répondent pas à tes messages."),
+            ("Montagne. Une petite boule de neige attend tout en haut. Le pingouin passe devant sans la voir. Plus loin, il pousse une boule énorme qui roule déjà.",
+             "A manager doesn't make the snowball. He pushes it down the hill.", "Un manager ne fabrique pas la boule de neige. Il la pousse dans la pente."),
+            ("La mascotte enfile la cravate du pingouin, beaucoup trop grande, et s'appuie contre la petite boule.",
+             "So until it's rolling, the manager is YOU.", "Alors tant qu'elle ne roule pas, le manager, c'est TOI."),
+            ("La boule démarre. Dessus, trois vraies prises se collent, clac, en un vrai montage Stalak. Le logo et « stalak.app » arrivent. À chaque tour elle grossit : DAY 1, DAY 2, DAY 3.",
+             "Film your song three times, let stalak.app cut it on the beat, and post a new one every day.", "Filme ta chanson trois fois, laisse stalak.app la monter sur le rythme, et postes-en une nouvelle chaque jour."),
+            ("La boule est géante. Un téléphone sonne, puis dix, puis toute la montagne.",
+             "Then one day, the phone rings. And THAT'S when you need somebody to say no.", "Et un jour, le téléphone sonne. Et c'est LÀ que tu as besoin de quelqu'un qui dit non."),
+            ("La boule avale le pingouin qui passait par là. Il ressort la tête et tend sa carte de visite.",
+             "So don't go find a manager. Get so busy one finds YOU.", "Alors ne cherche pas un manager. Sois tellement occupé que c'est lui qui TE trouve."),
+            ("Les téléphones s'entassent sur la mascotte : la question revient, c'est exactement la première image, la vidéo boucle.",
+             "And when he does, ask him…", "Et quand il arrive, demande-lui…"),
+        ],
+        "hooks": [
+            ("WHAT DOES A RAP MANAGER ACTUALLY DO?", True, "ACTUALLY DO", "What does a rap manager actually do?",
+             "Un mot que tout le monde emploie sans savoir. Et la réponse surprend : il dit non. « Il fait quoi en vrai, un manager de rap ? »"),
+            ("WHY WON'T MANAGERS ANSWER YOUR DMS?!", False, "YOUR DMS", "Why won't managers answer your DMs?!",
+             "Une galère que beaucoup ont vécue, avec la réponse en une phrase : vingt pour cent de zéro, c'est zéro. « Pourquoi les managers ne répondent pas à tes messages ?! »"),
+            ("DO YOU NEED A MANAGER TO BLOW UP?", False, "NEED", "Do you even NEED a manager to blow up?",
+             "Parle direct au rappeur qui en cherche un, et fait débattre en commentaire. « Il te FAUT un manager pour percer ? »"),
+        ],
+        "legende": "20% of zero is zero. Do you have a manager, or is it still you? #musicmanager #rapper #musicbusiness #independentartist #hiphop",
+        "motsCles": ["what does a music manager do", "rap manager percentage", "how to get a manager as a rapper", "independent artist", "music business"],
+        "pourquoi": "chez Tonton du rap, « à quoi sert un manager » est la vidéo la plus vue sur TikTok : 190 000 vues, plus 83 500 sur Instagram (vérifié le 24/12). On prend le sujet, pas son texte : l'histoire, les chiffres et la boule de neige sont à nous.",
+        "savoir": "les 200 $ et les 5 000 $ sont un exemple, et c'est écrit à l'écran. Un manager prend en général 15 à 20 %. Il fait aussi le planning, l'équipe et les contrats : la vidéo garde le plus parlant.",
+        "nouveau": "Lil Puddle, Mister Twenty, la montagne de téléphones, la boule de neige géante",
+        "sources": [
+            "Un manager prend en général 15 à 20 % : Sonicbids https://blog.sonicbids.com/understanding-artist-management-agreements-part-3-how-are-managers-paid-and-how-much ; 10 à 20 %, et la liste de ce qu'il fait : Splice https://splice.com/blog/?p=7727",
+            "Stalak : prises calées et coupées sur le rythme, « Shuffle » donne un nouveau montage à chaque fois (src/app.js et site_src/llms.txt, relus le 24/12).",
+        ],
+    },
+    "rap-06-own-label": {
+        "titre": "How do you start your own rap label? (Lil Puddle et Master P)",
+        "numero": 4,
+        "personnages": f"{LIL_PUDDLE} ; {LE_MORSE}",
+        "forme": "les quatre blocs de glace d'un label, dont un qui fond tous les jours",
+        "lecon": "monter son label coûte quelques centaines de dollars : un nom libre, une société, un distributeur. Le vrai travail, c'est de faire voir ses sons tous les jours.",
+        "stalak": "5 secondes, dans la deuxième moitié : c'est l'équipe vidéo du label. Aucun « télécharge l'appli ».",
+        "plans": [
+            ("Igloo transformé en bureau de patron. La question remplit l'écran. La mascotte tourne dans un fauteuil géant en glace, les pieds sur le bureau.",
+             "How do you start your own rap label?", "Comment tu montes ton propre label de rap ?"),
+            ("Elle colle une pancarte « MY LABEL » sur la porte et pose deux billets dessus.",
+             "With a name… and a couple hundred bucks.", "Avec un nom… et dans les deux cents dollars."),
+            ("Banquise. Le morse pousse Lil Puddle dehors, son carton dans les bras. Il glisse sur les fesses, se relève, remet sa chaîne.",
+             "Lil Puddle's label just kicked him out. So he goes, “Fine. I'll be the boss.”", "Le label de Lil Puddle vient de le virer. Alors il fait : « OK. C'est moi le patron. »"),
+            ("Trois pancartes tamponnées « TAKEN », puis « PUDDLE RECORDS » s'allume.",
+             "Step one, a name nobody took.", "Étape un, un nom que personne n'a pris."),
+            ("Une carte des États-Unis en glace, une étiquette de prix par État, de « $35 » (Montana) à « $500 » (Massachusetts). Petit texte : « LLC filing fee · some states also charge every year ».",
+             "Step two, make it a company. Thirty-five to five hundred dollars, depends on your state.", "Étape deux, en faire une société. De trente-cinq à cinq cents dollars, ça dépend de ton État."),
+            ("Une chanson, boule de neige avec une note dedans, file dans un toboggan et ressort sur cent téléphones. Dessous : « PUDDLE RECORDS ». Petit texte : « 2026 price ».",
+             "Step three, a distributor. That puts your songs on Spotify, under YOUR label's name. About forty-five bucks a year.", "Étape trois, un distributeur. C'est lui qui met tes sons sur Spotify, au nom de TON label. À peu près quarante-cinq dollars par an."),
+            ("Une plaque « CEO » en or tombe sur son bureau. Il gonfle de fierté.",
+             "Boom. CEO.", "Boum. PDG."),
+            ("Il appelle. Ça sonne… dans sa propre poche. La caméra recule : tous les bureaux sont vides, avec une caméra, une calculatrice et un balai qui l'attendent.",
+             "Day one, he calls his team. Nobody picks up… 'cause he IS the team.", "Premier jour, il appelle son équipe. Personne ne décroche… parce que l'équipe, c'est LUI."),
+            ("La pancarte tombe. Derrière, quatre gros blocs de glace s'allument un par un : un billet, un cadenas, une fusée, un œil.",
+             "See, a label isn't a logo. It's four jobs. Pay for the song. Protect it. Put it out. And make people see it.", "Tu vois, un label, ce n'est pas un logo. C'est quatre métiers. Payer le son. Le protéger. Le sortir. Et le faire voir."),
+            ("Trois blocs restent gelés. Le quatrième, l'œil, fond au soleil : il faut le refaire chaque matin.",
+             "The first three, you do once per song. The last one? Every single day.", "Les trois premiers, tu les fais une fois par son. Le dernier ? Tous les jours."),
+            ("La mascotte plante trois téléphones à la place du bloc : trois vraies prises, clac, un vrai montage Stalak. Le logo et « stalak.app » arrivent, le bloc regèle.",
+             "So I film my song three times, stalak.app cuts it on the beat… and that's my video team.", "Alors je filme ma chanson trois fois, stalak.app la monte sur le rythme… et voilà mon équipe vidéo."),
+            ("Montagne, grand soleil. Une toute petite boutique de disques, dix mille dollars en pièces sur le comptoir. Petit texte : « Richmond, California ». On ne montre pas Master P.",
+             "Master P started with ten thousand dollars and a little record store.", "Master P a commencé avec dix mille dollars et une petite boutique de disques."),
+            ("La boutique pousse et devient une tour. Au mur, un classement : « 9. THE ROLLING STONES », « 10. MASTER P ». Petit texte : « Forbes Top 40, 1998 ».",
+             "In ninety-eight, Forbes had him tenth on its list of top-paid entertainers. One spot behind the Rolling Stones.", "En quatre-vingt-dix-huit, Forbes le classe dixième artiste le mieux payé. Juste derrière les Rolling Stones."),
+            ("Lil Puddle, une couronne sur la tête, s'apporte un café à lui-même.",
+             "So congrats, now you're your own boss. And your own intern.", "Alors bravo, maintenant tu es ton propre patron. Et ton propre stagiaire."),
+            ("La mascotte lui pique le fauteuil et tourne : la question revient, c'est exactement la première image, la vidéo boucle.",
+             "And when they ask you…", "Et quand on te demande…"),
+        ],
+        "hooks": [
+            ("HOW DO YOU START YOUR OWN RAP LABEL?", True, "YOUR OWN RAP LABEL", "How do you start your own rap label?",
+             "Une question pratique : c'est ce que les gens enregistrent pour plus tard. « Comment tu montes ton propre label de rap ? »"),
+            ("CAN YOU START A RAP LABEL WITH $200?!", False, "$200", "Can you start a rap label… with two hundred bucks?!",
+             "Un tout petit chiffre pour une chose qui a l'air énorme. « Tu peux monter un label de rap… avec deux cents dollars ?! »"),
+            ("WHAT CAN A LABEL DO THAT YOU CAN'T?", False, "YOU CAN'T", "What can a label do… that YOU can't?",
+             "Fait débattre ceux qui veulent signer et ceux qui ne veulent pas. « Qu'est-ce qu'un label sait faire… que TOI tu ne sais pas faire ? »"),
+        ],
+        "legende": "What would you call your label? Tell me before somebody takes it. #independentartist #recordlabel #musicbusiness #rapper #masterp",
+        "motsCles": ["how to start a record label", "start a rap label", "independent label cost", "Master P No Limit", "music distributor"],
+        "pourquoi": "chez Tonton du rap, « monter son propre label » est la vidéo que les gens enregistrent le plus : 5,6 % des vues, sur 44 500 (vérifié le 24/12). On prend le sujet, pas son texte : les étapes et les prix sont ceux des États-Unis, et l'histoire vraie de Master P est à nous.",
+        "savoir": "les prix changent selon l'État, et certains demandent aussi une taxe chaque année (800 $ en Californie) : c'est écrit à l'écran. La vidéo donne les grandes étapes, pas un conseil juridique.",
+        "nouveau": "Lil Puddle, le morse, le bureau de patron, les quatre blocs de glace, la boutique de disques",
+        "sources": [
+            "Créer une société (LLC) : de 35 $ (Montana) à 500 $ (Massachusetts), le plus souvent 50 à 200 $ ; au moins 800 $ de taxe par an en Californie : Nolo https://www.nolo.com/legal-encyclopedia/how-much-does-it-cost-to-form-an-llc.html",
+            "Distributeur avec le nom de ton label : formule Musician Plus de DistroKid, 44,99 $ par an (la moins chère, 24,99 $, ne permet pas de choisir le nom du label) : https://distrokid.com/es/pricing/",
+            "Master P : 10 000 $ touchés après la mort de son grand-père, puis une boutique de disques, No Limit, à Richmond en Californie : https://en.wikipedia.org/wiki/Master_P",
+            "Forbes Top 40 de 1998 : les Rolling Stones neuvièmes, Master P dixième : https://en.wikipedia.org/wiki/Forbes_Top_40 ; dixième aussi d'après https://www.encyclopedia.com/education/news-wires-white-papers-and-books/master-p-1970",
+        ],
+    },
     "rap-02-one-song-470-times": {
         "titre": "Why did he post one song 470 times? (SAINT KID et Lil Nas X)",
-        "slot": 2,
+        "numero": 5,
+        "personnages": f"{LIL_PUDDLE}. SAINT KID et Lil Nas X sont vrais : on dit leur nom, on ne les dessine pas",
         "forme": "la boule de neige, qui est la chanson",
         "lecon": "vingt posts sans vues ne veulent pas dire que la chanson est mauvaise. On garde la chanson, on change la vidéo.",
         "stalak": "6 secondes, vers la fin, juste après la question « mais qui a le temps de faire toutes ces vidéos ? ». Aucun « télécharge l'appli ».",
         "plans": [
             ("Montagne. La question remplit l'écran. La mascotte surgit tout près, une seule boule de neige à la main, avec une note de musique dedans.",
              "Why did this kid post ONE song… four hundred and seventy times?!", "Pourquoi ce gars a posté UNE chanson… quatre cent soixante-dix fois ?!"),
-            ("Elle lance la boule en rafale sur un téléphone géant en glace. Compteur « POSTS 26 », et sous chaque impact un minuscule « 204 views ».",
-             "SAINT KID. First week, twenty-six posts. Two hundred views each.", "SAINT KID. Première semaine, vingt-six posts. Deux cents vues chacun."),
-            ("La musique se coupe. Très gros plan : elle te regarde dans les yeux. Un flocon tombe.",
-             "You'd quit, right? Be honest.", "Toi, tu arrêterais, non ? Sois honnête."),
+            ("Elle s'écarte : derrière elle, des milliers de sièges en glace, tous vides.",
+             "Easy. Nobody was watching.", "Facile. Personne ne regardait."),
+            ("Lil Puddle lance sa boule sur un téléphone géant en glace : « 200 views ». Une courbe rouge s'écroule, il fond de tristesse et éteint la lumière.",
+             "Lil Puddle posts his song once. Two hundred views. He quits. Obviously.", "Lil Puddle poste sa chanson une fois. Deux cents vues. Il arrête. Évidemment."),
+            ("La lumière revient sur la mascotte, qui lance la même boule en rafale. Compteur « POSTS 26 », et sous chaque impact un minuscule « 204 views ».",
+             "SAINT KID posts his TWENTY-SIX times in one week. Same two hundred views each… and he keeps going.", "SAINT KID poste la sienne VINGT-SIX fois en une semaine. Les mêmes deux cents vues à chaque fois… et il continue."),
             ("La boule reste au milieu, et tout le décor change d'un coup derrière elle : igloo, banquise, montagne la nuit. « THIS WEEK: 109 ».",
-             "He didn't. Same song, new video. Same song, new video. One week, he posted a hundred and nine.", "Pas lui. Même chanson, nouvelle vidéo. Même chanson, nouvelle vidéo. Une semaine, il en a posté cent neuf."),
+             "Same song, new video. Same song, new video. One week, he does a hundred and nine.", "Même chanson, nouvelle vidéo. Même chanson, nouvelle vidéo. Une semaine, il en fait cent neuf."),
             ("Les pages du calendrier s'arrachent dans le vent : JULY, AUGUST, SEPTEMBER. Le compteur claque sur 470.",
              "Three months. Tiny views. Four hundred and seventy posts.", "Trois mois. Des vues minuscules. Quatre cent soixante-dix posts."),
             ("Silence. Une seule boule roule… et toute la montagne descend. Le compteur de vues s'affole jusqu'à 7,000,000. Petit texte : « posts counted by Channing Mitzell ».",
              "Then, November. One video… seven million views.", "Et là, novembre. Une vidéo… sept millions de vues."),
-            ("Elle ouvre la boule : dedans, la même note qu'au début. Le public de bonshommes de neige apparaît, un par un, téléphones allumés.",
+            ("Elle ouvre la boule : dedans, la même note qu'au début. Les sièges vides se remplissent de bonshommes de neige, téléphones allumés.",
              "So was the song bad for three months? Nope. Same song! It just hadn't met its people yet.", "Alors la chanson était nulle pendant trois mois ? Non. C'est la même ! Elle n'avait juste pas encore trouvé son public."),
             ("Banquise, la nuit. Un chapeau de cow-boy tombe sur la boule, qui rebondit de cadre en cadre jusqu'à une marche « #1 ». Dix-neuf traits se gravent dans la glace.",
              "Lil Nas X did it too. Old Town Road, in meme after meme, for months. Nineteen weeks at number one.", "Lil Nas X l'a fait aussi. Old Town Road, mème après mème, pendant des mois. Dix-neuf semaines numéro un."),
@@ -112,8 +323,10 @@ VIDEOS = {
              "But who's got time to make all those videos?", "Mais qui a le temps de faire toutes ces vidéos ?"),
             ("La boule se casse en trois téléphones : trois vraies prises. Clac, elles se collent : un vrai montage Stalak sort, puis un autre, puis un autre, sur chaque temps. Le logo et « stalak.app » arrivent.",
              "I film my song three times, and stalak.app cuts a new one every time. Right on the beat.", "Moi, je filme ma chanson trois fois, et stalak.app en monte une nouvelle à chaque fois. Pile sur le rythme."),
-            ("Montagne. Elle ramasse la boule, la question revient en énorme : c'est exactement la première image, la vidéo boucle.",
-             "So before you give up on your song, ask yourself…", "Alors avant de lâcher ta chanson, demande-toi…"),
+            ("Lil Puddle rallume la lumière et ramasse sa boule.",
+             "The song was never the problem. Quitting was.", "Le problème, ce n'était pas la chanson. C'était d'arrêter."),
+            ("Montagne. La mascotte lui prend la boule des mains, la question revient en énorme : c'est exactement la première image, la vidéo boucle.",
+             "So before you quit, ask yourself…", "Alors avant d'arrêter, demande-toi…"),
         ],
         "hooks": [
             ("WHY DID HE POST ONE SONG 470 TIMES?", True, "470 TIMES", "Why did this kid post ONE song… four hundred and seventy times?!",
@@ -126,8 +339,8 @@ VIDEOS = {
         "legende": "470 posts. One song. Would you have quit? #musicmarketing #rapper #independentartist #lilnasx",
         "motsCles": ["how many times to post a song", "promote a song on TikTok", "song promotion", "Old Town Road memes", "independent artist"],
         "pourquoi": "deux vidéos TikTok viennent de cartonner sur cette histoire exacte : « Would you post your song 470 times? » 771 347 vues et 10 251 partages en 17 jours, et « Should you post your song 689 times? » 503 472 vues (vérifié le 24/12). C'est aussi le sujet le plus proche de Stalak : une chanson, plein de vidéos.",
-        "savoir": "À SAVOIR : SAINT KID chante, il ne rappe pas. La voix dit donc « this kid », et Lil Nas X arrive derrière pour le côté rap. Sa vidéo à 7 millions était un simple diaporama de 2 images, pas un montage Stalak : on ne laisse jamais croire l'inverse.",
-        "nouveau": "le téléphone géant en glace, le public en bonshommes de neige, le chapeau de cow-boy",
+        "savoir": "SAINT KID chante, il ne rappe pas. La voix dit donc « this kid », et Lil Nas X arrive derrière pour le côté rap. Sa vidéo à 7 millions était un simple diaporama de 2 images, pas un montage Stalak : on ne laisse jamais croire l'inverse.",
+        "nouveau": "Lil Puddle, le téléphone géant en glace, la salle aux sièges vides, le chapeau de cow-boy",
         "sources": [
             "SAINT KID, « Best Side » : 26 posts à 204 vues de moyenne la 1re semaine, 109 posts la semaine du 28/09, 470 posts avant la semaine de sortie (12/10/2026), une vidéo à 7,2 millions de vues le 5/11. Comptage semaine par semaine de Channing Mitzell (TikTok, 19/11/2026) https://www.tiktok.com/@channing.mitzell/video/7710024296353074446 ; étude de cas Redlist https://www.redlist.com/viral-tiktok-song-case-study-saint-kid ; Kato On The Track (TikTok, 7/12/2026) https://www.tiktok.com/@katoproducer/video/7716594839218867487",
             "Lil Nas X : « I promoted the song as a meme for months until it caught on to TikTok », TIME https://time.com/5561466/lil-nas-x-old-town-road-billboard ; 19 semaines n° 1, Billboard https://www.billboard.com/pro/2019-lil-nas-x-old-town-road/",
@@ -136,34 +349,37 @@ VIDEOS = {
     },
     "rap-03-too-old": {
         "titre": "Is 25 too old to blow up? (Jay-Z, Rick Ross, 2 Chainz)",
-        "slot": 3,
+        "numero": 6,
+        "personnages": f"{LIL_PUDDLE}. Jay-Z, Rick Ross et 2 Chainz sont vrais : on dit leur nom, on ne les dessine pas",
         "forme": "un gros chiffre en glace (25, 26, 30, 34, 365, puis 25)",
         "lecon": "ce n'est pas l'âge qui bloque, c'est le temps. On fait petit, mais tous les jours.",
         "stalak": "4 secondes, dans la deuxième moitié, pendant la pause au travail. Aucun « télécharge l'appli ».",
         "plans": [
-            ("Igloo. La question remplit l'écran. La mascotte jaillit d'un gâteau d'anniversaire en glace, bougies « 25 » allumées.",
+            ("Igloo. La question remplit l'écran. La mascotte jaillit d'un gâteau d'anniversaire couvert de bougies allumées, un gros « 25 » en glace planté dessus.",
              "Is twenty-five too old to blow up?", "Vingt-cinq ans, c'est trop vieux pour percer ?"),
-            ("L'igloo devient un plateau de jeu télé : trois panneaux avec un « ? ». Gros texte : « GUESS THE AGE ».",
-             "Quick game. How old were they when their first album came out?", "Petit jeu. Ils avaient quel âge à la sortie de leur premier album ?"),
-            ("Panneau « JAY-Z ». Tic, tac, le temps de deviner, et le « 25 » devient « 26 ». Petit texte : « Reasonable Doubt, 1996 ».",
-             "Jay-Z? … Twenty-six.", "Jay-Z ? … Vingt-six."),
-            ("La caméra file d'un coup vers la banquise. « RICK ROSS », tic, tac, « 30 ». Petit texte : « Port of Miami, 2006 ».",
-             "Rick Ross? … Thirty.", "Rick Ross ? … Trente."),
-            ("Montagne. « 2 CHAINZ », tic, tac, « 34 », énorme, planté en haut d'une marche « #1 ». Petit texte : « Based on a T.R.U. Story, 2012 ».",
-             "And 2 Chainz, first solo album? … Thirty-FOUR. Straight to number one.", "Et 2 Chainz, premier album solo ? … Trente-QUATRE. Direct numéro un."),
+            ("Le gros « 25 » tourne d'un coup et devient « 26 ». Petit texte : « JAY-Z, Reasonable Doubt, 1996 ».",
+             "Nope. Jay-Z was twenty-six when his first album came out.", "Non. Jay-Z avait vingt-six ans à la sortie de son premier album."),
+            ("La caméra recule : c'est le gâteau de Lil Puddle. Vingt-cinq bougies allumées, et il fond un peu plus à chaque flamme.",
+             "But tell that to Lil Puddle. He just turned twenty-five… and every candle melts him a little more.", "Mais va dire ça à Lil Puddle. Il vient d'avoir vingt-cinq ans… et chaque bougie le fait fondre un peu plus."),
+            ("L'igloo devient un plateau de jeu télé. Panneau « RICK ROSS », tic, tac, « 30 ». Petit texte : « Port of Miami, 2006 ».",
+             "Quick game. Rick Ross, first album? … Thirty.", "Petit jeu. Rick Ross, premier album ? … Trente ans."),
+            ("Panneau « 2 CHAINZ », tic, tac, « 34 », énorme, planté en haut d'une marche « #1 ». Petit texte : « Based on a T.R.U. Story, 2012 ».",
+             "2 Chainz, first solo album? … Thirty-FOUR. Straight to number one.", "2 Chainz, premier album solo ? … Trente-QUATRE ans. Direct numéro un."),
             ("Silence. La neige efface les trois noms, un par un.",
-             "If they quit at twenty-five, you'd never know their names.", "S'ils avaient arrêté à vingt-cinq ans, tu ne connaîtrais même pas leurs noms."),
-            ("Elle souffle la neige d'un coup. « TOO OLD » se barre, « TOO BUSY » apparaît.",
-             "So no. You're not too old. You're too busy.", "Donc non. Tu n'es pas trop vieux. Tu es trop occupé."),
-            ("Igloo, tard le soir. Le chiffre devient une horloge qui tourne. Elle lutte contre le sommeil devant son écran de montage, et sa chanson gèle dans un bloc de glace.",
-             "You got a job. Maybe kids. And after work, who wants to spend forty minutes editing one video? That's where it dies.", "Tu as un boulot. Peut-être des enfants. Et après le travail, qui a envie de passer quarante minutes à monter une vidéo ? C'est là que ça meurt."),
-            ("L'horloge rétrécit : c'est l'heure de la pause. Elle sort son téléphone, trois poses, trois décors.",
+             "If they'd quit at twenty-five, you'd never know their names.", "S'ils avaient arrêté à vingt-cinq ans, tu ne connaîtrais même pas leurs noms."),
+            ("La mascotte souffle la neige d'un coup. « TOO OLD » se barre, « TOO BUSY » apparaît.",
+             "So no, you're not too old. You're too BUSY.", "Donc non, tu n'es pas trop vieux. Tu es trop OCCUPÉ."),
+            ("Tard le soir. Le chiffre devient une horloge qui tourne. Lil Puddle s'endort devant son écran de montage, et sa chanson gèle dans un bloc de glace.",
+             "You got a job. Maybe kids. After work, who wants to spend forty minutes editing one video? That's where it dies.", "Tu as un boulot. Peut-être des enfants. Après le travail, qui a envie de passer quarante minutes à monter une vidéo ? C'est là que ça meurt."),
+            ("L'horloge rétrécit : c'est l'heure de la pause. La mascotte sort son téléphone, trois poses, trois décors.",
              "So make it small. On your break, film your song three times.", "Alors fais petit. Pendant ta pause, filme ta chanson trois fois."),
             ("Trois vraies prises se collent, clac, en un vrai montage Stalak qui change d'image sur chaque temps. Le logo et « stalak.app » arrivent. Elle appuie sur « POST », remet sa capuche et repart.",
              "stalak.app cuts it on the beat. Post it. Go back to work.", "stalak.app la monte sur le rythme. Poste-la. Retourne bosser."),
             ("Un mur de calendrier : une case s'allume par jour, de plus en plus vite. Le chiffre grossit : 365.",
              "Do that every day. That's three hundred and sixty-five shots a year.", "Fais ça tous les jours. Ça fait trois cent soixante-cinq tentatives par an."),
-            ("Un avion en papier part vers toi, revient et se plante dans le gâteau, bougies « 25 ». La question revient en énorme : c'est exactement la première image, la vidéo boucle.",
+            ("Retour au gâteau : Lil Puddle souffle toutes ses bougies d'un coup et regèle, tout neuf.",
+             "Lil Puddle didn't blow up today. But at least he blew out the candles.", "Lil Puddle n'a pas percé aujourd'hui. Mais au moins, il a soufflé ses bougies. (En anglais, « percer » et « souffler » sont presque le même mot.)"),
+            ("Un avion en papier part vers toi, revient et rallume les bougies. La mascotte jaillit du gâteau, la question revient en énorme : c'est exactement la première image, la vidéo boucle.",
              "Now send this to your friend who keeps asking…", "Maintenant envoie ça à ton pote qui n'arrête pas de demander…"),
         ],
         "hooks": [
@@ -177,8 +393,8 @@ VIDEOS = {
         "legende": "Send this to the friend who says it's too late. #rapper #hiphop #jayz #rickross #2chainz",
         "motsCles": ["too old to rap", "how old were rappers when they blew up", "start rapping at 25", "rap career", "independent artist"],
         "pourquoi": "l'âge des rappeurs marche très fort sur TikTok : « How old rappers were when they blew up » 1 663 816 vues, « Rappers who blew up later » 184 643. Et la question « Is 30 too old to start a rap career? » fait parler : 155 commentaires pour 17 156 vues (vérifié le 24/12).",
-        "savoir": "À SAVOIR : la dernière phrase demande d'envoyer la vidéo à un pote. D'après ta méthode, c'est le partage qui compte le plus.",
-        "nouveau": "le gâteau en glace, les panneaux du jeu, le gros chiffre qui se transforme",
+        "savoir": "la dernière phrase demande d'envoyer la vidéo à un pote. D'après ta méthode, c'est le partage qui compte le plus.",
+        "nouveau": "Lil Puddle, le gâteau en glace, les panneaux du jeu, le gros chiffre qui se transforme",
         "sources": [
             "Jay-Z : 26 ans à la sortie de « Reasonable Doubt » (juin 1996), son premier album : Complex https://www.complex.com/music/a/julian-kimble/jay-z-reasonable-doubt-quarter-life-crisis-20th-anniversary",
             "Rick Ross : né le 28/01/1976, « Port of Miami » en août 2006, n° 1 au Billboard 200 dès la 1re semaine, donc 30 ans : https://en.wikipedia.org/wiki/Rick_Ross",
@@ -206,15 +422,16 @@ def minutages(plans):
 
 def fiche(cle, v):
     codes, duree = minutages(v["plans"])
-    lignes = [TETE.format(duree=duree, forme=v["forme"], lecon=v["lecon"], stalak=v["stalak"])]
+    tete, pied = (TETE, PIED) if "personnages" in v else (TETE_A, PIED_A)
+    lignes = [tete.format(duree=duree, **{c: v.get(c) for c in ("personnages", "forme", "lecon", "stalak")})]
     for tc, (image, voix, fr) in zip(codes, v["plans"]):
         lignes.append(f"{tc} · {image}\nVOIX : « {voix} »\n({fr})\n")
-    lignes.append(PIED.format(pourquoi=v["pourquoi"], savoir=v["savoir"], nouveau=v["nouveau"]).strip())
+    lignes.append(pied.format(**{c: v[c] for c in ("pourquoi", "savoir", "nouveau")}).strip())
     total = sum(mots(p[1]) for p in v["plans"])
     return {
         "titre": v["titre"],
-        "serie": f"Questions rap · {v['slot']}/3",
-        "slot": v["slot"],
+        "serie": f"Questions rap · n° {v['numero']}",
+        "slot": max(1, v["numero"] - 1),  # l'ordre dans la liste « À valider » ; la n° 1 est déjà faite
         "statut": "script",
         "tour": 1,
         "compte": "principal",
@@ -228,12 +445,12 @@ def fiche(cle, v):
         "legende": v["legende"],
         "motsCles": v["motsCles"],
         "reseaux": ["TikTok", "Instagram Reels", "YouTube Shorts"],
-        "son": "« neva die » de 99Sayso, étouffée sous la voix. Elle s'ouvre d'un coup quand les prises se collent. Petits bruitages légers.",
-        "credits": "Voix ElevenLabs, comprise dans ton abonnement (environ 900 crédits sur 40 000 par mois). Tout le reste est fait en code : 0 €.",
+        "son": "« Sous l'eau », la musique de Stalak, loin derrière la voix. Elle s'ouvre en grand quand les prises se collent. Petits bruitages légers.",
+        "credits": "Voix ElevenLabs, comprise dans ton abonnement (moins de 1 000 crédits sur 40 000 par mois). La musique est déjà faite. Tout le reste est fait en code : 0 €.",
         "enAttente": "Pas encore de date : rien n'est publié sans ton accord.",
         "sources": v["sources"],
         "majPar": "marketing",
-        "majLe": "2026-12-24T13:52:00Z",
+        "majLe": MAJ,
     }
 
 
