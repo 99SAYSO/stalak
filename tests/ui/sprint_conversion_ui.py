@@ -272,7 +272,7 @@ def run_lot2(b, PW, base, lang, dev):
     pg.locator('.sc-sy .sc-bk').click(); pg.wait_for_timeout(400); ev(pg, FREE); pg.wait_for_timeout(1500)
     check(tag + ' · 6 : la flèche retour : on reste aux prises, rien ne s’ouvre tout seul', pg.locator('.sc-sy').count() == 0 and ev(pg, 'S.step') == 2 and sent.count('preview_auto') == 1)
     n2.click(force=True); pg.wait_for_timeout(1000)
-    check(tag + ' · 5 → 7 : prises déjà calées : « %s » ouvre le montage tout de suite, sans écran d’attente' % t['make'], ev(pg, 'S.step') == 4 and pg.locator('.sc-sy').count() == 0 and sent.count('preview_auto') == 1)
+    check(tag + ' · 5 → 7 : prises déjà calées : « %s » ouvre le montage tout de suite et le lance, sans écran d’attente' % t['make'], ev(pg, 'S.step') == 4 and pg.locator('.sc-sy').count() == 0 and sent.count('preview_auto') == 2)   # 23/12: the preview starts by itself here too
     check(tag + ' : aucune erreur', not errs, errs)
     ctx.close()
 
@@ -457,7 +457,10 @@ def run_lot4(b, PW, base, lang, dev, song):
     pg.locator('#next1').click(force=True); pg.wait_for_function('() => __ev("S.step === 2")', timeout=10000); pg.wait_for_timeout(700)
     # ---- on to the end of an export
     takes = [os.path.join(PUBLIC, 'demo', 'example', 'take%d.mp4' % i) for i in (1, 2)]
-    pg.set_input_files('#takeFiles', takes); pg.wait_for_function("() => __ev('readyTakes().length === 2')", timeout=90000); pg.wait_for_timeout(600)
+    pg.set_input_files('#takeFiles', takes); pg.wait_for_function("() => __ev('readyTakes().length === 2')", timeout=90000)
+    # (23/12, mobile audit n° 1) these videos are not this song: said once with another video offered, « Make my snippet » still goes on
+    pg.wait_for_function("() => { const b = document.querySelector('.m3-sw'); return !!b && !b.hidden && b.getClientRects().length > 0; }", timeout=30000); pg.wait_for_timeout(1300)
+    check(tag + ' · 5 : des vidéos d’un autre son : c’est dit, « Choisir une autre vidéo » proposé, rien n’est annoncé prêt', not pg.evaluate("document.querySelector('.m3-goal').classList.contains('ok')"))
     pg.locator('#next2').click(force=True); pg.wait_for_function("() => __ev('S.step === 4 && S.cuts.length > 0')", timeout=60000); pg.wait_for_timeout(700); ev(pg, 'stop(true)')
     # ---- (7/12 15 h, the owner: « l'ajout de lyrics ouvre une fenêtre différente ») the lyrics in the edit's own panel
     q = LQ[lang]

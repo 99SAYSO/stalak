@@ -45,6 +45,9 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h1g: 'Choisis tes 15 
   lqPlay: 'Écouter cette phrase', lqLine: 'Phrase {n}', fxNo: 'Les effets se posent dans un clip 16:9 (mode Clip).', back: 'Retour', help: 'Aide', close: 'Fermer',
   // (7/12, Sprint conversion, screens 4 and 5) the banner of the takes (green only once they are synced), the two ways to add one
   bn0: 'Rappe le même passage dans 2 vidéos différentes.', bn1: 'Bien\u00a0! Encore une prise et je fais ma magie.', bnS: 'Je cale tes prises sur le rythme…', bnOk: 'T’es prêt\u00a0! On fait ton snippet.', bn3: 'Parfait\u00a0! Plus d’angles, de meilleures coupes.', rdy: 'Ton snippet est prêt\u00a0!', drag: 'Fais glisser le cadre bleu pour choisir ton passage préféré.', film: 'Filmer', gal: 'Ma galerie', opt: 'Facultatif', rm: 'Retirer la prise {n}', addA: 'Ajouter une prise',
+  // (23/12, audit n° 1 and 2) a video that does not fit, the passage moved to the videos, the sound kept back by the phone
+  odSound: 'Je n’entends pas ton son dans la prise {n}.', odNone: 'La prise {n} n’a pas de son : je ne peux pas la caler.', odPic: 'Je n’arrive pas à lire l’image de la prise {n}.', odFar: 'La prise {n} montre un autre moment de ta chanson.', odGo: 'Choisir une autre vidéo',
+  mvS: 'J’ai pris le moment que tes vidéos montrent.', rdyB: 'Il manque une image', rdyBs: 'Ajoute une prise qui montre tout ton passage.', hear: 'Écouter',
   g0: '3 prises conseillées', g1: '1 prise · encore 1 pour continuer', g2: '2 prises · tu peux continuer', gN: '{n} prises ✓',
   b1: 'Belle prise ! Encore 1 et je coupe entre elles.', b1s: 'Pour la prochaine : un autre endroit ou un plan plus serré.',
   b2: 'Tu peux continuer ! Une 3e prise, c’est encore mieux.', b2s: 'Plus elles sont différentes, plus les coupes sont belles.',
@@ -72,6 +75,8 @@ en: { kick: 'Step {n} of 4', h1: 'Pick your part', h1g: 'Pick your best 15 secon
   lqStop: 'Stop', lqTapNo: 'No line was placed. Try again.', lqList: 'Touch a line to fix it.', lqEarly: 'Earlier', lqLate: 'Later', lqDel: 'Delete', lqChk: 'Check this one: listen to it', lqOut: 'Outside your part', lqNoT: 'Not placed yet',
   lqPlay: 'Listen to this line', lqLine: 'Line {n}', fxNo: 'Effects are added in a 16:9 clip (Music video mode).', back: 'Back', help: 'Help', close: 'Close',
   bn0: 'Rap the same part in 2 different videos.', bn1: 'Nice! One more take and I’ll do my magic.', bnS: 'Syncing your takes to the beat…', bnOk: 'You’re ready! Let’s make your snippet.', bn3: 'Perfect! More angles, better cuts.', rdy: 'Your snippet is ready!', drag: 'Drag the blue box to select your favorite part.', film: 'Film now', gal: 'My gallery', opt: 'Optional', rm: 'Remove take {n}', addA: 'Add a take',
+  odSound: 'I can’t hear your song in take {n}.', odNone: 'Take {n} has no sound, so I can’t sync it.', odPic: 'I can’t read the picture of take {n}.', odFar: 'Take {n} shows another part of your song.', odGo: 'Pick another video',
+  mvS: 'I picked the part your videos show.', rdyB: 'A picture is missing', rdyBs: 'Add a take that shows your whole part.', hear: 'Tap to hear it',
   g0: '3 takes recommended', g1: '1 take · 1 more to continue', g2: '2 takes · you can continue', gN: '{n} takes ✓',
   b1: 'Nice take! 1 more and I cut between them.', b1s: 'For the next one: another spot or a closer angle.',
   b2: 'You can continue! A 3rd take is even better.', b2s: 'The more different they are, the better the cuts.',
@@ -386,6 +391,7 @@ var CSS = '@media (max-width:899px){'
 var SVG_BACK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>';
 var SVG_X = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var SVG_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>';
+var SVG_SND = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.6l4.9 4v-13l-4.9 4z"/><path class="w" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.7a7.5 7.5 0 0 1 0 10.6"/></svg>';
 var SVG_FS = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 var SVG_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 var CSS_SC = ''
@@ -437,7 +443,9 @@ var CSS_SC = ''
 /* the guide's bubble before the first take: shorter places, so the whole screen stays in sight */
 + 'html.m3 #p2 > .card:has(.m3-tip) .m3-ph,html.m3 #p2 > .card:has(.m3-tip) .m3-add{aspect-ratio:1/1.2}'
 /* a small phone: the takes never go under the two buttons */
-+ 'html.m3 .m3-grid li.take,html.m3 .m3-ph,html.m3 .m3-add{max-height:max(112px,calc(100svh - 436px))}'
++ 'html.m3 .m3-grid li.take,html.m3 .m3-ph,html.m3 .m3-add{max-height:max(112px,calc(100svh - 436px - var(--bnx,0px)))}'
+  // (23/12) the bubble with a second line or its button is taller: the cards give the room back, never under the two buttons
++ 'html.m3 #p2:has(.m3-bn small){--bnx:58px}html.m3 #p2:has(.m3-bn[data-st="warn"]){--bnx:74px}'
 /* (lot 3, screen 9) the export: one line under the bar (« About 12 s left · Keep Stalak open »), the 4 short steps */
 + 'html.m3 #expScreen .expstay{display:none}html.m3 #expScreen .expeta{margin:10px 0 0;font:700 15px/1.3 var(--body)}html.m3 #expScreen .xsteps li{font-size:15.5px}'
 /* (lot 4, screens 2 and 3) the song step of the guided journey: « Pick your best 15 seconds », 15 / 30 / 60 s (no « Chorus » button:
@@ -454,6 +462,15 @@ var CSS_SC = ''
 + 'html.m3 .m3-tools button[data-tool="cuts"] i{background:#ffc9dc}html.m3 .m3-tools button[data-tool="fx"] i{background:#ffd9a8}html.m3 .m3-tools button[data-tool="filt"] i{background:#ffe27a}'
 + 'html.m3 .m3-tools button[data-tool="ly"] i{background:#b9f0cb}html.m3 .m3-tools button[data-tool="mix"] i{background:#a9d6ff}html.m3 .m3-tools button[data-tool="fmt"] i{background:#d9c4ff}'
 + 'html.m3 .m3-tools button[aria-expanded="true"] i{background:' + BLUE + '}'
+/* (23/12, audit n° 1 and 2) the bubble that names a doubtful video, the line under « ready », the big « Listen » over the preview */
++ 'html.m3 .m3-goal .m3-bn[data-st="warn"]{flex-wrap:wrap;row-gap:9px;background:#fff}html.m3 .m3-bn[data-st="warn"] > span{flex:1 1 0;min-width:0}html.m3 .m3-bn[data-st="warn"] i{display:grid;place-items:center;background:#ffd23f}html.m3 .m3-bn[data-st="warn"] i::before{content:"!";font:800 14px/1 var(--body);font-style:normal;color:' + INK + '}'
++ 'html.m3 .m3-sw{flex:1 0 100%;min-height:44px;margin:0;padding:6px 12px;border:2.5px solid ' + INK + ';border-radius:13px;background:' + BLUE + ';color:#fff;box-shadow:0 3px 0 ' + INK + ';font:700 15px/1.15 var(--body);cursor:pointer}html.m3 .m3-sw[hidden]{display:none}html.m3 .m3-sw:active{transform:translateY(2px);box-shadow:0 1px 0 ' + INK + '}'
++ '.m3-rdy small{display:block;margin-top:2px;font:700 13.5px/1.25 var(--body);color:#fff;-webkit-text-stroke:3px ' + INK + ';paint-order:stroke fill}'
+// (n° 2) the preview as big as the screen allows, the timeline, the 5 tools with their names and « Export my video » all in sight.
+// Screens of 600 px and less have their own rules (n° 14)
++ '@media (min-height:601px){html.m3.m3s4 .m3-rdy{margin:-18px 0 7px}html.m3.m3s4 #tl{height:66px}html.m3.m3s4 .m3-tools{margin-top:5px;padding-bottom:0}html.m3.m3s4 .m3-tools button{gap:3px}html.m3.m3s4 .m3-tools i{width:46px;height:46px;border-radius:15px}html.m3.m3s4 #work{row-gap:6px}'
++   'html.m3.m3s4 #view{max-height:clamp(24svh,calc(100svh - var(--pvrest,360px)),66svh)}html.m3.m3s4 .stage:has(.m3-rdy.two){--pvrest:380px}html.m3.m3s4:has(#status:not(:empty)) #view{max-height:clamp(24svh,calc(100svh - 470px),58svh)}}'
++ 'html.m3.m3s4 .m3-play.hear,html.m3.m3s4.m3playing .m3-play.hear{display:flex;align-items:center;gap:10px;width:auto;height:64px;padding:0 24px 0 18px;border-radius:22px;background:#ffd23f;color:' + INK + ';opacity:1;white-space:nowrap;font:400 21px/1 var(--display)}.m3-play.hear svg{width:30px;height:30px}.m3-play.hear .w{fill:none;stroke:' + INK + ';stroke-width:2.4;stroke-linecap:round}'
 + '@media (prefers-reduced-motion:reduce){html.m3 .m3-bn[data-st="sync"] i,html.m3 .m3-grid li.take[data-pend="1"]::before{animation:none}}';
 var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, rdy = null, lq = null, lqView = 'a', lqSel = -1, lqPoll = 0, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more, phs = [], galL;
 /* a control moved somewhere else on a phone; put back where it was when the page becomes a computer's */
@@ -501,7 +518,7 @@ function build(){
   var lm = $('#lyrMode'); if (lm) lm.parentNode.insertBefore(lyBox, lm);
   $$('button', lyBox).forEach(function(b){ b.onclick = function(){ var o = $('#lyrMode button[data-mode="' + b.dataset.m + '"]'); if (o) o.click(); lyUi(); }; });
   // 4. the play button over the preview, the 6 tools and their sheets
-  var stage = $('#work .stage'); if (stage){ playB = el('button', 'm3-play'); playB.type = 'button'; stage.appendChild(playB); playB.onclick = function(){ var p = $('#playBtn'); if (p) p.click(); };
+  var stage = $('#work .stage'); if (stage){ playB = el('button', 'm3-play'); playB.type = 'button'; stage.appendChild(playB); playB.onclick = function(){ if (E.muted && E.muted()){ E.hear(); return; } var p = $('#playBtn'); if (p) p.click(); };
     fsB = el('button', 'm3-fsb', SVG_FS); fsB.type = 'button'; stage.appendChild(fsB); fsB.onclick = function(){ fsOpen(); };
     var vw = $('#view'); if (vw && W.ResizeObserver) new ResizeObserver(pvPos).observe(vw); W.addEventListener('resize', pvPos); }
   fsBuild();
@@ -803,7 +820,7 @@ function camUi(){
 function camLoop(){ cancelAnimationFrame(camRaf); var go = function(){ if (!root.classList.contains('m3cam')) return; cprog.style.transform = 'scaleX(' + E.recPos() + ')'; camRaf = requestAnimationFrame(go); }; go(); }
 
 // (3/12) the rounds: 3 recommended, one more each time a take is filmed past 3 (no limit); filled ones are green with a tick
-var cdots, goal, gPrev = -1;
+var cdots, goal, gPrev = -1, swB, mvSaid = false;
 function dots(box, n){ var k = Math.max(3, n), h = ''; for (var i = 0; i < k; i++) h += '<i' + (i < n ? ' class="on">✓' : '>') + '</i>'; if (box.dataset.k !== k + ':' + n){ box.dataset.k = k + ':' + n; box.innerHTML = h; } }
 function goalUi(){
   // (7/12, Sprint conversion, screens 4 and 5) one banner instead of the rounds and the bubble: nothing at 0 take, « 1 take
@@ -823,14 +840,23 @@ function goalUi(){
   phs.forEach(function(l, i){ l.hidden = n + i + 1 >= 3; l.dataset.opt = t('tk', { n: n + i + 1 }); l.setAttribute('aria-label', t('addA')); });
   goal.hidden = demo || !E.song();
   if (goal.hidden){ gPrev = n; return; }
-  var st = n === 0 ? 'zero' : n === 1 ? 'one' : pend ? 'sync' : 'ok', bn = $('.m3-bn', goal), w = st === 'zero' ? t('bn0') : st === 'one' ? t('bn1') : st === 'sync' ? t('bnS') : t(n >= 3 ? 'bn3' : 'bnOk');
+  // (23/12, audit n° 1) never « ready » over a video that does not fit: the first doubtful take is named, with another video offered
+  var od = pend ? -1 : tk.findIndex(function(x){ return !!x.odd; }), H = W.StalakSprint;
+  var st = od >= 0 ? 'warn' : n === 0 ? 'zero' : n === 1 ? 'one' : pend ? 'sync' : 'ok', bn = $('.m3-bn', goal), w = st === 'warn' ? t({ sound: 'odSound', none: 'odNone', pic: 'odPic', far: 'odFar' }[tk[od].odd], { n: od + 1 }) : st === 'zero' ? t('bn0') : st === 'one' ? t('bn1') : st === 'sync' ? t('bnS') : t(n >= 3 ? 'bn3' : 'bnOk');
   goal.dataset.st = st;
-  if (bn.dataset.st !== st) bn.dataset.st = st; var sp = $('span', bn), w2 = st === 'zero' ? t('bn0s') : ''; if (sp.dataset.w !== w + w2){ sp.dataset.w = w + w2; sp.textContent = w; if (w2){ var sm = D.createElement('small'); sm.textContent = w2; sp.appendChild(sm); } }
-  var key = st + n;
+  if (bn.dataset.st !== st) bn.dataset.st = st; var sp = $('span', bn), w2 = st === 'zero' ? t('bn0s') : (st === 'ok' || st === 'one') && E.moved && E.moved() ? t('mvS') : ''; if (sp.dataset.w !== w + w2){ sp.dataset.w = w + w2; sp.textContent = w; if (w2){ var sm = D.createElement('small'); sm.textContent = w2; sp.appendChild(sm); } }
+  if (w2 && w2 === t('mvS') && E.step() === 2 && !$('.sc')) mvSaid = true;   // said here: not repeated over the preview
+  if (!swB){ swB = el('button', 'm3-sw'); swB.type = 'button'; swB.onclick = function(){ E.swap(+swB.dataset.i); }; bn.appendChild(swB); }
+  swB.hidden = st !== 'warn'; swB.dataset.i = String(od); var sw = st === 'warn' ? t('odGo') : ''; if (swB.textContent !== sw) swB.textContent = sw;
+  if (H){ var ok = st === 'warn' ? tk[od].odd + od + n : ''; if (ok !== H.oddK || !ok){ H.oddK = ok; H.oddAt = 0; } if (ok && !H.oddAt && E.step() === 2 && !$('.sc')) H.oddAt = Date.now(); }
+  var key = st + n + (st === 'warn' ? tk[od].odd + od : '');
   if (key !== gPrev){ var was = gPrev; gPrev = key;
     if (was !== -1 && st !== 'sync' && !M.calm()) M.gsap().then(function(g){ if (g) M.play(function(g){
       return g.timeline().fromTo(bn, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power3.out', clearProps: 'opacity,transform' }, 0); }); }); }
 }
+// « Make my snippet » touched while no take can be used, or before the bubble was read: the bubble jumps once
+D.addEventListener('stalak:odd', function(){ setTimeout(function(){ if (!goal || goal.hidden) return; goalUi(); try { goal.scrollIntoView({ block: 'nearest' }); } catch(e){}
+  if (!M.calm()) M.gsap().then(function(g){ if (g) M.play(function(g){ return g.fromTo($('.m3-bn', goal), { scale: 0.94 }, { scale: 1, duration: 0.4, ease: 'back.out(3)', clearProps: 'transform' }); }); }); }, 60); });
 /* ---- (3/12) the full-screen preview ----------------------------------------------------------------------------------------
    The preview's own canvas goes into a layer over the whole screen (the app keeps drawing in it, nothing is drawn twice) and
    comes back to its place on ✕, Échap, or when the step changes. A tap on the video plays / pauses; the bar moves in the
@@ -887,6 +913,12 @@ function fsUi(){
   var lab = p.plan > 0 ? t('plan', { n: p.plan }) + (p.take ? ' · ' + t('take', { n: p.take }) : '') : '', l = $('.m3-fsl', fs); if (l.textContent !== lab) l.textContent = lab;
 }
 
+// (23/12, audit n° 1) the title over the preview: « ready » only when no part of it is black; under it, the passage moved to the videos
+function rdyUi(){
+  if (!rdy) return; var bl = E.black && E.black() > 0, a = t(bl ? 'rdyB' : 'rdy'), b = bl ? t('rdyBs') : !mvSaid && E.moved && E.moved() ? t('mvS') : '', k = a + '|' + b;
+  if (rdy.dataset.k === k) return; rdy.dataset.k = k; rdy.textContent = a; rdy.classList.toggle('two', !!b);
+  if (b){ var s = D.createElement('small'); s.textContent = b; rdy.appendChild(s); }
+}
 function refresh(){
   // (26/11, owner) « Effets » only in Clip mode: a snippet has no effects button at all
   var fxb = tools && $('button[data-tool="fx"]', tools), clip = E.kind() === 'clip'; if (fxb && fxb.hidden === clip){ fxb.hidden = !clip; if (!clip && cur === 'fx') sheet(0); }
@@ -899,8 +931,9 @@ function refresh(){
   $('.m3-segs', bar).setAttribute('aria-label', t('steps') + ' : ' + t(kk, { n: sn }));
   $('.m3-back', bar).setAttribute('aria-label', t('back')); $('.m3-cube', bar).setAttribute('aria-label', t('help'));
   var into = s === 1 ? $('#p1 > .card:not(.lpoffer)') : s === 2 ? $('#p2 > .card') : s === 3 ? $('#p3') : $('#p4');
+  if (s === 4) rdyUi();
   if (s === 4){ if (head.parentNode) head.remove(); }
-  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = s === 1 && gd ? h1Len() : t('h' + s); $('.m3-s', head).textContent = s === 1 && gd && E.song() ? t('drag') : ''; if (rdy) rdy.textContent = t('rdy');   // (7/12) the takes step: its banner says it
+  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = s === 1 && gd ? h1Len() : t('h' + s); $('.m3-s', head).textContent = s === 1 && gd && E.song() ? t('drag') : '';   // (7/12) the takes step: its banner says it
     if (head.parentNode !== into) into.insertBefore(head, into.firstChild); }
   var sd = $('#songDrop'); if (sd && sd.parentNode) sd.parentNode.appendChild(sd);
   more.hidden = !E.song(); $('summary', more).textContent = t('more');
@@ -926,7 +959,8 @@ function refresh(){
   if (s === 3) lyUi(); else { root.classList.remove('m3lyw', 'm3tap'); lyUi.key = undefined; }
   // Montage: the tools, the play button, the export button's words
   $$('button[data-tool]', tools).forEach(function(b){ $('span', b).textContent = t(b.dataset.tool); });
-  if (playB){ var pl = E.playing(); playB.innerHTML = pl ? SVG_PAUSE : SVG_PLAY; playB.setAttribute('aria-label', $('#playBtn') ? $('#playBtn').textContent.trim() : t('play')); root.classList.toggle('m3playing', pl); }
+  if (playB){ var pl = E.playing(), mu = !!(E.muted && E.muted()); playB.innerHTML = mu ? SVG_SND + '<span>' + esc(t('hear')) + '</span>' : pl ? SVG_PAUSE : SVG_PLAY; playB.classList.toggle('hear', mu);
+    if (mu) playB.removeAttribute('aria-label'); else playB.setAttribute('aria-label', $('#playBtn') ? $('#playBtn').textContent.trim() : t('play')); root.classList.toggle('m3playing', pl); }
   if (fsB){ fsB.setAttribute('aria-label', t('fs')); fsB.hidden = E.exporting(); pvPos(); }
   if (fsAt){ if (s !== 4 || E.exporting()) fsClose(); else fsUi(); }
   var el2 = $('#expFab .m3-el'); if (el2) el2.textContent = t('exp');

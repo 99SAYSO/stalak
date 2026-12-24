@@ -57,7 +57,17 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   // 23/12 (App, audit mobile n° 3, 12, 13, 17): a shared « #pro » link of someone new opened on the home instead of the plans;
   // the second snippet with the same song: offered, new cuts, another part, « later »; paid from the end screen, the video made
   // again without the watermark by itself. Nothing about the person, the song or the video.
-  'pro_link_home', 'nx_shown', 'nx_cut', 'nx_part', 'nx_later', 'paid_proj_auto'];
+  'pro_link_home', 'nx_shown', 'nx_cut', 'nx_part', 'nx_later', 'paid_proj_auto',
+  // 23/12 (audit of the phone, n° 19): the preview really watched, the imported videos that do not fit (PREVIEW_STEPS below)
+  'preview_play', 'preview_full', 'preview_blocked', 'preview_black', 'take_doubt', 'take_doubt_swap', 'take_doubt_keep', 'seg_moved', 'export_black_ask', 'export_black_go'];
+// 23/12: each once per visit and per device (st:<name>:<device>), its category in ev_<name>_<cat> (closed list). preview_play: 2 s of
+// the edit played with the sound (auto: started by itself, tap); preview_full: played to the end; preview_blocked: the phone kept
+// the sound back; preview_black: a black picture for 1 s (hole: no take there, pic: pictures that cannot be read, dark: a dark
+// video); take_doubt: an imported video that does not fit (sound: another sound, none: no sound, pic: cannot be read, far:
+// another moment of the song), _swap: « Pick another video » touched, _keep: kept; seg_moved: the passage moved to the videos;
+// export_black_ask / _go: the export asked about a black part / made anyway. Nothing about the person, the song or the video.
+export const PREVIEW_STEPS = { preview_play: ['auto', 'tap'], preview_full: [], preview_blocked: [], preview_black: ['hole', 'pic', 'dark'],
+  take_doubt: ['sound', 'none', 'pic', 'far'], take_doubt_swap: [], take_doubt_keep: [], seg_moved: [], export_black_ask: [], export_black_go: [] };
 export const TAKE_STEPS = ['take_cam_open', 'take_cam_denied', 'take_cam_none', 'take_import'];
 // the A/B test of the phone's home screen (App draws a version per device and sends it as body.ab with home_* and step_*):
 // one counter per step and version, once per visit: ab:<step>:<a|b>. Nothing else is kept.
@@ -162,6 +172,18 @@ export function deviceOf(request) {
   if (/Android/i.test(ua)) return 'android';
   return ua ? 'desktop' : null;
 }
+// 23/12 (audit of the phone, n° 19): robots are left out of the visits and of every step, and counted apart (vs_bot, vs_bot:<why>).
+// ua: the browser says it is one (search engines, previews of links, automated browsers); wd: the page is driven by a program
+// (navigator.webdriver); net: the visit comes from a hosting centre, not from a phone or a home. Only the big hosting networks
+// that hardly any VPN goes out by: never iCloud Private Relay (Cloudflare, Akamai, Fastly) nor Google's VPN (AS15169).
+const BOT_UA = /(?:^|[^u])bot\b|bots?[\/;)]|crawl|spider|slurp|headless|lighthouse|page ?speed|phantomjs|puppeteer|playwright|selenium|facebookexternalhit|python-|curl\/|wget\/|go-http-client|okhttp|axios|node-fetch/i;
+const HOSTING_ASN = new Set([16509, 14618, 396982, 8075, 14061, 24940, 45102, 132203]);   // Amazon ×2, Google Cloud, Azure, DigitalOcean, Hetzner, Alibaba, Tencent
+export function botOf(request, body) {
+  const ua = request.headers.get('User-Agent') || '';
+  if (BOT_UA.test(ua) && !/cubot/i.test(ua)) return 'ua';
+  if (body && body.wd === 1) return 'wd';
+  return HOSTING_ASN.has(Number(request.cf && request.cf.asn)) ? 'net' : null;
+}
 // where the visit comes from (?ref=…, or the site that sent it, read by the page: src/app.js VISIT_REF)
 export const SOURCE = /^[a-z0-9._-]{1,40}$/;   // 25/11: dots allowed (« chatgpt.com »)
 
@@ -204,6 +226,8 @@ export async function event(request, env, excluded = null, who = null) {
   if (!name) throw new HttpError(400, 'invalid_event', 'Unknown event name.');
   const ipKey = (await sha256Hex('ip:' + clientIp(request))).slice(0, 32);
   await limit(env, `event:ip:${ipKey}`, EVENTS_PER_IP_HOUR, 3600e3);
+  // 23/12: a robot counts nowhere (its visit is in vs_bot); a signed-in account behind a hosting network is a person
+  { const bot = botOf(request, body); if (bot && !(bot === 'net' && who && await who().catch(() => null))) return json({ ok: true, bot: true }); }
   await bump(env, 'ev_' + name);
   if (name === 'export_ok') await bumpHour(env, 'export_ok');
   // 3/12 (tableau de bord v2): the steps that tell a version from another, counted per version of the page (`av`)
@@ -240,6 +264,15 @@ export async function event(request, env, excluded = null, who = null) {
     if (!first) return json({ ok: true, again: true });
     await bump(env, 'st:' + name + ':' + (deviceOf(request) || 'desktop'));
     if (AB.includes(body.ab)) await bump(env, 'ab:' + name + ':' + body.ab);
+  }
+  // 23/12: the preview and the imported videos, once per visit; the category only from its closed list
+  if (PREVIEW_STEPS[name]) {
+    if (typeof body.vid === 'string' && VID.test(body.vid)) {
+      const w = await env.DB.prepare('INSERT OR IGNORE INTO step_visits (day, vid, step) VALUES (?1, ?2, ?3)').bind(today(), body.vid, name).run().catch(() => null);
+      if (!(w && w.meta && w.meta.changes === 1)) return json({ ok: true, again: true });
+    }
+    await bump(env, 'st:' + name + ':' + (deviceOf(request) || 'desktop'));
+    if (PREVIEW_STEPS[name].includes(body.cat)) await bump(env, 'ev_' + name + '_' + body.cat);
   }
   // 26/11 (« Essais Pro »): a finished video of a signed-in account (the session goes with it, account.js), per account and day.
   // Without the watermark: what the page says (wm: false), else what the account may do (no watermark for Pro and the trial).
@@ -308,6 +341,13 @@ export async function presence(request, env) {
   const source = typeof body.ref === 'string' && SOURCE.test(body.ref) ? body.ref : null;
   const back = body.back === true ? 1 : body.back === false ? 0 : null;
   const now = Date.now(), day = today(now);
+  // 23/12: a robot is not a visit: counted once per page load in vs_bot, with why
+  const bot = botOf(request, body);
+  if (bot) {
+    const w = await env.DB.prepare("INSERT OR IGNORE INTO step_visits (day, vid, step) VALUES (?1, ?2, 'bot')").bind(day, vid).run().catch(() => null);
+    if (w && w.meta && w.meta.changes === 1) { await bump(env, 'vs_bot'); await bump(env, 'vs_bot:' + bot); }
+    return json({ ok: true, every: VISIT_EVERY_S });
+  }
   // 3/12 (tableau de bord v2): the version of Stalak this page runs (`av`, from the VERSION file); else the version of the day
   const av = cleanAv(body.av) || versionOf(day);
   const ins = (withAv) => env.DB.prepare(withAv

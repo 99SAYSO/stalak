@@ -7,7 +7,7 @@
 //    beforehand, users.email_tips = 1, or a confirmed address of the end-of-video form), and once per account (users.nudged_at).
 //    Off until NUDGE_EMAIL = "1" (wrangler.toml), after Juridique's check. One-click unsubscribe in every e-mail.
 import { HttpError, appOrigin, isDev } from './http.js';
-import { STEPS, DEVICES, today } from './metrics.js';
+import { STEPS, PREVIEW_STEPS, DEVICES, today } from './metrics.js';
 import { mail, homeOf } from './mail-layout.js';
 import { hmacSha256Hex } from './crypto.js';
 
@@ -26,11 +26,14 @@ export async function stepsStats(env, days = 7, device = 'all', now = Date.now()
   days = [7, 30].includes(days) ? days : 7;
   const devs = DEVICES.includes(device) ? [device] : DEVICES;
   const from = today(now - (days - 1) * DAY);
-  const names = STEPS.flatMap((s) => devs.map((d) => `st:${s}:${d}`));
-  const [c, v, w] = await env.DB.batch([
+  const names = STEPS.concat(Object.keys(PREVIEW_STEPS)).flatMap((s) => devs.map((d) => `st:${s}:${d}`));
+  // 23/12: the details, all devices together (robots, why a preview was black, why a video did not fit)
+  const cats = ['vs_bot'].concat(...['preview_play', 'preview_black', 'take_doubt'].map((s) => PREVIEW_STEPS[s].map((k) => `ev_${s}_${k}`)));
+  const [c, v, w, x] = await env.DB.batch([
     env.DB.prepare(`SELECT name, SUM(n) AS n FROM daily_counts WHERE day >= ?1 AND name IN (${names.map((_, i) => '?' + (i + 2)).join(',')}) GROUP BY name`).bind(from, ...names),
     env.DB.prepare(`SELECT COUNT(*) AS n FROM visits WHERE day >= ?1 ${devs.length === 1 ? 'AND device = ?2' : ''}`).bind(from, ...(devs.length === 1 ? devs : [])),
     env.DB.prepare(`SELECT secs FROM wow_times WHERE day >= ?1 AND device IN (${devs.map((_, i) => '?' + (i + 2)).join(',')}) ORDER BY secs`).bind(from, ...devs),
+    env.DB.prepare(`SELECT name, SUM(n) AS n FROM daily_counts WHERE day >= ?1 AND name IN (${cats.map((_, i) => '?' + (i + 2)).join(',')}) GROUP BY name`).bind(from, ...cats),
   ]);
   const by = {};
   for (const r of c.results || []) { const step = r.name.split(':')[1]; by[step] = (by[step] || 0) + r.n; }
@@ -47,7 +50,9 @@ export async function stepsStats(env, days = 7, device = 'all', now = Date.now()
   if (worst !== null) steps[worst].worst = true;
   const secs = (w.results || []).map((r) => r.secs);
   const q = (p) => (secs.length ? secs[Math.min(secs.length - 1, Math.floor(p * (secs.length - 1) + 0.5))] : null);
-  return { days, device: devs.length === 1 ? devs[0] : 'all', steps,
+  const cat = Object.fromEntries((x.results || []).map((r) => [r.name.replace(/^ev_/, ''), r.n]));
+  const preview = Object.fromEntries(Object.keys(PREVIEW_STEPS).map((s) => [s, by[s] || 0]));
+  return { days, device: devs.length === 1 ? devs[0] : 'all', steps, preview, cats: cat, bots: cat.vs_bot || 0,
     wow: { count: secs.length, median: q(0.5), p25: q(0.25), p75: q(0.75), under60: secs.filter((x) => x <= 60).length } };
 }
 

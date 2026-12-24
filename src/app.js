@@ -558,6 +558,7 @@ const I18N_EN = /*@EN*/{
   "q.busy": " · analyzing the picture {pct}%",
   "q.title": "Picture: {label} ({n} out of 3)",
   "play.stuck": "The preview was freezing in this browser, so Stalak stopped it and switched to simple playback. Press Play again.",
+  "blk.t": "{n} s of your video will be black", "blk.p": "None of your takes shows that moment.", "blk.cut": "Keep the {n} s with a picture", "blk.go": "Export anyway",
   "play.blocked": "The browser blocked the sound. Click Play again.",
   "cam.dead": "The camera stopped responding. Close it and open it again.",
   "cam.na": "This camera isn’t available.",
@@ -1637,6 +1638,7 @@ const I18N_FR = /*@FR*/{
   "q.busy": " · analyse de l’image {pct} %",
   "q.title": "Image : {label} (note {n} sur 3)",
   "play.stuck": "L’aperçu bloquait sur ce navigateur : j’ai arrêté la lecture et activé la lecture simplifiée. Relance Lecture.",
+  "blk.t": "{n} s de ta vidéo resteront noires", "blk.p": "Aucune de tes prises ne montre ce moment.", "blk.cut": "Garder les {n} s avec une image", "blk.go": "Exporter quand même",
   "play.blocked": "Le navigateur a bloqué le son. Clique à nouveau sur Lecture.",
   "cam.dead": "La caméra ne répond plus. Ferme-la et rouvre-la.",
   "cam.na": "Cette caméra n’est pas disponible.",
@@ -2410,7 +2412,9 @@ function align(song, take){
   const top = ranked[0], second = ranked[1];
   const ambiguous = !!second && top.s > 0 && second.s >= 0.9 * top.s;
   const cands = [top].concat(ambiguous ? ranked.slice(1).filter(c => c.s >= 0.9 * top.s).slice(0, 5) : []).map(c => refine(c.i));
-  return { offset: refine(top.i), conf: (scores[top.i]-m)/sd, cands };
+  // band, cs: how alike the sounds are in the 8 bands, for the place kept and for each candidate (see alignTake, ambPick)
+  const kept = [top].concat(ambiguous ? ranked.slice(1).filter(c => c.s >= 0.9 * top.s).slice(0, 5) : []);
+  return { offset: refine(top.i), conf: (scores[top.i]-m)/sd, cands, band: song.bands && take.bands ? top.s : null, cs: kept.map(c => c.s) };
 }
 
 /* ---------- automatic timing of pasted lyrics (AUTO-SYNC START) ----------
@@ -3467,7 +3471,7 @@ async function setSong(buffer, name, demo){
   if (isClip()){ S.startBar = 0; S.clipEnd = null; }
   setSongAudio(buffer);
   songMeta();
-  S.segUser = false; S.segPick = null; nxForget();
+  S.segUser = false; S.segPick = null; S.segMoved = null; nxForget();
   const sg0 = S.song;
   // musical analysis for the Clip mode effects, in the background (S.song.music); on a phone the chorus it finds is the part
   musicStart(S.song, mono).then(() => { if (S.song === sg0) segAutoRef(); });
@@ -3491,8 +3495,14 @@ function segAuto(){
 function segAutoRef(){
   if (!segGuided() || S.segUser || S.exporting || !S.segPick){ segTell(); return; }
   const c = segChorus();
-  if (c){ if (sprintSync()) segPut(c.t0, Math.min(S.song.duration, c.t0 + 15)); else segPut(c.t0, Math.min(c.t1, c.t0 + 30)); S.segPick = 'ref'; try { renderWave(); rebuild(false); } catch(e){} }   // (7/12, Sprint conversion, screen 3) on a phone: 15 s chosen from the start, at the chorus when there is one
+  if (c){ if (sprintSync()) segPut(c.t0, Math.min(S.song.duration, c.t0 + 15)); else segPut(c.t0, Math.min(c.t1, c.t0 + 30)); S.segPick = 'ref'; try { segFit(); renderWave(); rebuild(false); } catch(e){} }   // (7/12, Sprint conversion, screen 3) on a phone: 15 s chosen from the start, at the chorus when there is one
   segTell();
+}
+/* pictures that turn out unreadable once the edit is open: the edit is made without them, or back to the takes when none is left */
+function oddPic(){
+  if (S.step !== 4 || S.exporting) return;
+  const left = S.takes.some(t => !t.broll && t.status !== 'pending' && !t.unreadable);
+  if (left){ stop(true); segFit(); rebuild(false); } else if (segGuided()) go(2);
 }
 function segTell(){ try { document.dispatchEvent(new CustomEvent('stalak:seg')); } catch(e){} }
 /* the first bar always begins at (or just before) 0:00, so the very start of the song can be chosen */
@@ -3561,7 +3571,7 @@ async function addVideo(file, hint){
   try { res = await takeAudio(tk); } catch(e){ diagT(tk, 'son : erreur ' + (e && e.message || e)); }
   if (!S.takes.includes(tk)) return;   // removed while its sound was being read
   if (!tk.duration && tk.meta && tk.meta.dur) tk.duration = tk.meta.dur;
-  const an = res ? analyse(res.mono, res.sr) : null; tk.on = an ? an.on : null; tk.bands = an ? an.bands : null;
+  const an = res ? analyse(res.mono, res.sr) : null; tk.on = an ? an.on : null; tk.bands = an ? an.bands : null; tk.mute = !!res && quietAll(res.mono);
   if (res && !tk.duration) tk.duration = res.mono.length / res.sr;
   tk.sp = 0.92; alignTake(tk); tk.sp = 1;
   diagT(tk, tk.status === 'manual' ? 'non calée automatiquement' : 'calée à ' + tk.offset.toFixed(3) + ' s du son' + (tk.conf ? ' (fiabilité ' + tk.conf.toFixed(1) + ')' : ''));
@@ -3581,7 +3591,7 @@ async function addVideo(file, hint){
   } else {
     if (!v.videoWidth){
       // neither the page nor the browser can show these pictures: say so plainly instead of leaving a black preview
-      tk.unreadable = true; renderTakes();
+      tk.unreadable = true; pvEv('take_doubt', 'pic'); renderTakes(); oddPic();
       const c = tk.meta && tk.meta.vcodec ? ' (' + tk.meta.vcodec + ')' : '';
       diagT(tk, 'images illisibles sur ce navigateur' + c);
       sayNear('#takesNear', 'st.unreadable', { name: tk.name, c });
@@ -3589,6 +3599,8 @@ async function addVideo(file, hint){
     queueProxy(tk);
   }
 }
+/* a sound track with nothing in it (a video whose sound was cut): the same as no sound at all */
+function quietAll(m){ for (let i = 0; i < m.length; i += 7) if (Math.abs(m[i]) > 0.003) return false; return true; }
 /* a b-roll clip: no sound analysis, no lip sync, its own sound is never used; it only needs its light copy */
 async function addBroll(file){
   const tk = { id:++takeId, name:file.name, kind:'video', broll:true, duration:0, offset:0, status:'broll', color:BROLL_COLOR, excl:[] };
@@ -3624,14 +3636,147 @@ function watchSeeks(tk, v){ v.addEventListener('seeked', () => { if (tk.seekT){ 
 function alignTake(tk){
   if (tk.kind !== 'video' || tk.broll || !S.song) return;
   const est = tk.hint && tk.hint.offset;
-  if (!tk.on){ tk.offset = est != null ? est : S.segStart; tk.status = est != null ? 'rec' : 'manual'; return; }
-  const r = align(S.song, { on: tk.on, bands: tk.bands }); tk.conf = r.conf; tk.cands = r.cands; tk.ci = 0;
+  tk.odd = '';
+  if (!tk.on || tk.mute){ tk.offset = est != null ? est : S.segStart; tk.status = est != null ? 'rec' : 'manual'; if (est == null){ tk.odd = 'none'; tk.free = true; } return; }
+  const r = align(S.song, { on: tk.on, bands: tk.bands }); tk.conf = r.conf; tk.cands = r.cands; tk.cs = r.cs; tk.ci = 0;
   if (est != null){
     // filmed here: we know roughly when the song started; keep the audio match only if it agrees
     const near = r.cands.find(o => Math.abs(o - est) < 0.4);
     tk.offset = (near != null && r.conf > 6) ? near : est; tk.cands = null; tk.status = 'rec'; return;
   }
-  tk.offset = r.offset; tk.status = r.cands.length > 1 ? 'ambig' : r.conf > 6 ? 'ok' : 'check';
+  const same = r.band == null ? r.conf > 6 : r.band >= BAND_SAME || r.conf > 6 && r.cands.length < 2;
+  tk.offset = r.offset; tk.status = r.cands.length > 1 ? 'ambig' : same ? 'ok' : 'check';
+  if (!same) tk.odd = 'sound'; else ambPick(tk);
+}
+/* ---------- (23/12, mobile audit n° 1: « prêt » said over a black preview) the imported videos, told as they are ----------
+   A take is doubtful (oddOf) when its sound is not the song ('sound'), when it has none ('none'), when its pictures cannot be
+   read here ('pic'), or when it shows another moment of the song than the passage ('far'). The takes step says it and offers
+   another video (src/mobile3.js goalUi); going on anyway keeps the take: it then follows the start of the passage (tk.free).
+   On a phone the passage goes by itself where the videos are (segFit). A take filmed here is never doubtful: its place is known.
+   BAND_SAME: measured on 28 made-up songs (takes of 5 to 15 s): the right song on a phone's speaker, with a voice over it or as
+   much noise as song, scores 0.16 to 0.5; another song at the same tempo 0.11 to 0.21. A low score alone accuses nobody: the
+   rhythm must disagree too (conf 6 or less), or several places look as good. That way 135 wrong videos out of 140 were found,
+   and no good one was accused until the noise was well above the song (1 in 28 at 1.6 times, 6 in 28 at 2.5 times). */
+const BAND_SAME = 0.21, BLACK_MIN = 0.3;
+function oddOf(tk){
+  if (!tk || tk.kind !== 'video' || tk.broll || tk.status === 'pending' || tk.demoReal || !S.song || S.song.demo) return '';
+  if (tk.unreadable) return 'pic';
+  if (tk.kept || tk.filmed || tk.hint && tk.hint.filmed) return '';
+  if (tk.odd) return tk.odd;
+  if (segGuided() && S.takes.some(t => t !== tk && !t.broll && !t.odd && showsIn(t, S.segStart, S.segEnd) >= 1) && showsIn(tk, S.segStart, S.segEnd) < 1) return 'far';
+  return '';
+}
+/* seconds of [a, b] where this take has a picture */
+function showsIn(tk, a, b){ return tk.status === 'pending' || tk.unreadable ? 0 : Math.max(0, Math.min(b, tk.offset + tk.duration) - Math.max(a, tk.offset)); }
+/* several places look as good (a loop, a chorus sung twice): the one inside the passage, unless it was chosen by hand (⇄) */
+function ambPick(tk){
+  if (!tk.cands || tk.cands.length < 2 || !tk.cs || tk.ciUser) return;
+  const at = i => Math.max(0, Math.min(S.segEnd, tk.cands[i] + tk.duration) - Math.max(S.segStart, tk.cands[i]));
+  let k = 0; tk.cands.forEach((c, i) => { if (tk.cs[i] >= 0.97 * tk.cs[0] && at(i) > at(k) + 0.5) k = i; });
+  tk.ci = k; tk.offset = tk.cands[k];
+}
+/* the takes that count for the passage: read here, set on the song (a doubtful one only once the person keeps it) */
+const fitTakes = () => S.takes.filter(t => !t.broll && t.kind === 'video' && t.status !== 'pending' && t.duration > 0 && !t.unreadable && !(t.odd === 'sound' && !t.kept));
+function blackIn(list, a, b){ let n = 0; for (let t = a + 0.05; t < b; t += 0.1) if (!list.some(k => t >= k.offset - 0.05 && t <= k.offset + k.duration + 0.05)) n++; return n * 0.1; }
+/* on a phone: the passage goes where the takes are, when a part of it would be black (or when only one of them is seen in it and
+   nobody chose this passage). Same length if possible, at least two takes if possible, the nearest one. True when it moved. */
+function segFit(){
+  if (!segGuided() || S.exporting || S.keepEdit || S.takes.some(t => t.status === 'pending' && !t.broll)) return false;
+  S.takes.forEach(t => { if (!t.broll && t.status !== 'pending') ambPick(t); });
+  const list = fitTakes(), put = () => list.forEach(t => { if (t.free) t.offset = S.segStart; }); put();
+  if (!list.length) return false;
+  if ((S.nxUsed || []).length) return false;   // « Un autre passage » (branch 2761i3): that part was chosen for the next snippet, it never moves
+  const a0 = S.segStart, b0 = S.segEnd, L = b0 - a0, fixed = list.filter(t => !t.free), sg = S.song;
+  const many = (a, b) => fixed.filter(t => showsIn(t, a, b) >= 0.3 * (b - a)).length;
+  const hole = blackIn(list, a0, b0) > BLACK_MIN;
+  if (!hole && (S.segUser || fixed.length < 2 || many(a0, b0) > 1)) return false;
+  let best = null;
+  if (fixed.length){
+    const starts = new Set([a0]); for (let b = 0; b < totalBars(); b++) starts.add(Math.max(0, barTime(b)));
+    for (const t of fixed) starts.add(Math.max(0, sg.beats.find(x => x >= t.offset - 0.05) || t.offset));
+    for (const a of starts){
+      let e = a, go = true; while (go && e < a + L){ go = false; for (const t of fixed) if (t.offset <= e + 0.05 && t.offset + t.duration > e + 0.05){ e = t.offset + t.duration; go = true; } }
+      e = Math.min(e, a + L, sg.duration);
+      if (e < a + L - 0.05 && e < sg.duration - 0.05){ let x = 0; for (const b of sg.beats) if (b > a && b <= e + 0.02) x = b; e = x; }
+      if (e - a < 3) continue;
+      const n = many(a, e), v = (n > 1 && e - a >= 5 ? 1000 : 0) + (e - a) * 10 + Math.min(n, 3) * 8 - Math.abs(a - a0) * 0.15;
+      if (!best || v > best.v + 1e-6) best = { a, b: e, v, n };
+    }
+    if (best && !hole && best.n < 2) best = null;
+  } else {   // only videos without the song's sound: they start with the passage, which lasts as long as they do
+    let x = 0; const end = a0 + Math.max(...list.map(t => t.duration)); for (const b of sg.beats) if (b > a0 && b <= end + 0.02) x = b;
+    if (x - a0 >= 3) best = { a: a0, b: x };
+  }
+  if (!best || Math.abs(best.a - a0) < 0.05 && Math.abs(best.b - b0) < 0.05) return false;
+  segPut(best.a, best.b); S.segPick = null; S.segMoved = S.segStart; put(); segTell();
+  diag('passage : déplacé là où sont les vidéos (' + fmt(a0) + ' → ' + fmt(S.segStart) + ', ' + (S.segEnd - S.segStart).toFixed(1) + ' s)');
+  try { pvEv('seg_moved'); renderWave(); } catch(e){}
+  return true;
+}
+/* before the edit (« Make my snippet »): the doubtful takes nobody replaced are kept, then the passage goes where the takes are */
+function oddKeep(){ let n = 0; for (const t of S.takes){ const o = oddOf(t); if (o !== 'sound' && o !== 'none') continue; t.kept = true; t.free = true; t.offset = S.segStart; t.cands = null; pvEv('take_doubt_keep'); n++; } return n; }
+/* an edit without black: a shot that goes on where its take has no picture is given, beat by beat, to another take that has one */
+function fillHoles(cuts, ready){
+  if (isClip() || ready.length < 2) return cuts;
+  const out = [], has = (tk, a, b) => tk.offset <= a + 0.05 && tk.offset + tk.duration >= b - 0.05;
+  for (const c of cuts){
+    if (c.take.kind !== 'video' || has(c.take, c.t0, c.t1)){ out.push(c); continue; }
+    const pts = [c.t0].concat(S.song.beats.filter(b => b > c.t0 + 0.05 && b < c.t1 - 0.05), [c.t1]); let last = null;
+    for (let i = 0; i + 1 < pts.length; i++){
+      const a = pts[i], b = pts[i + 1], prev = last ? last.take : out.length ? out[out.length - 1].take : null;
+      const pick = has(c.take, a, b) ? c.take : last && has(last.take, a, b) ? last.take
+        : ready.filter(t => t.kind !== 'video' || has(t, a, b)).sort((x, y) => (x === prev) - (y === prev))[0]
+        || [c.take].concat(ready).sort((x, y) => showsIn(y, a, b) - showsIn(x, a, b))[0];
+      if (last && last.take === pick) last.t1 = b; else out.push(last = { ...c, t0: a, t1: b, take: pick });
+    }
+  }
+  return out;
+}
+/* the black parts of the edit as it stands (TikTok / Reels): a shot outside its take, or pictures that cannot be read */
+function blackParts(){
+  if (isClip()) return [];
+  const out = [], add = (a, b) => { if (b - a <= 0.1) return; const l = out[out.length - 1]; if (l && a - l[1] < 0.1) l[1] = b; else out.push([a, b]); };
+  for (const c of S.cuts){ const tk = c.take; if (tk.kind !== 'video') continue;
+    if (baseOf(tk).unreadable){ add(c.t0, c.t1); continue; }
+    const x = Math.min(c.t1, tk.offset - 0.05), y = Math.max(c.t0, tk.offset + tk.duration + 0.05);
+    add(c.t0, x); add(Math.max(y, c.t0), c.t1); }
+  return out;
+}
+function blackSecs(){ const n = blackParts().reduce((s, p) => s + p[1] - p[0], 0); return n > BLACK_MIN ? n : 0; }
+/* the longest part of the edit with a picture all along, 3 s or more */
+function clearPart(){
+  let a = S.segStart, best = null; for (const p of blackParts().concat([[S.segEnd, S.segEnd]])){ if (p[0] - a >= 3 && (!best || p[0] - a > best[1] - best[0])) best = [a, p[0]]; a = p[1]; }
+  return best;
+}
+/* the passage cut to [a, b], the edit kept as it is in there (like qShorten, both ends) */
+function trimTo(a, b){
+  S.segA = a; S.segB = b; segBars(a, b); updateSegment(); S.locks = S.locks.filter(l => l.t0 >= a - 0.05 && l.t1 <= b + 0.05);
+  S.cuts = S.cuts.filter(c => c.t1 > a + 0.05 && c.t0 < b - 0.05).map(c => Object.assign({}, c, { t0: Math.max(a, c.t0), t1: Math.min(b, c.t1) }));
+  S.sel = -1; S.fxVer++; S.cursor = S.segStart;
+  renderTakes(); renderWave(); renderTimeline(); renderCutBar(); renderFxBar(); songMeta(); renderLines();
+  $('#startLbl').textContent = fmt(S.segStart); $('#lenLbl').textContent = '≈ ' + (S.segEnd - S.segStart).toFixed(1) + ' s';
+  showFrame(S.cursor); updateNav();
+}
+/* before an export: a part that would come out black is said first; true to go on */
+let blackDone = null, blackOk = '';
+const blackSig = () => S.cuts.map(c => c.t0.toFixed(2) + ':' + c.take.id).join();
+async function blackGate(){
+  const n = blackSecs(); if (!n) return true;
+  const sig = blackSig(); if (sig === blackOk) return true;
+  const part = clearPart(), nb = x => (LANG === 'fr' ? x.toFixed(1).replace('.', ',') : x.toFixed(1)).replace(/[.,]0$/, ''), box = $('#blackAsk'), back = document.activeElement;
+  $('#blackT').textContent = _t('blk.t', { n: nb(n) }); $('#blackCut').hidden = !part; if (part) $('#blackCut').textContent = _t('blk.cut', { n: nb(part[1] - part[0]) });
+  stop(true); pvEv('export_black_ask');
+  const v = await new Promise(res => { blackDone = res; box.hidden = false; modalOn(true); (part ? $('#blackCut') : $('#blackNo')).focus(); });
+  blackDone = null; box.hidden = true; modalOn(false); try { back && back.focus(); } catch(e){}
+  if (v === 'cut' && part){ trimTo(part[0], part[1]); diag('export : partie noire coupée, ' + (S.segEnd - S.segStart).toFixed(1) + ' s gardées'); return true; }
+  if (v === 'go'){ blackOk = sig; pvEv('export_black_go'); return true; }
+  return false;
+}
+/* the counters of these screens and of the preview, each once per page, with the visit number; never with the example alone */
+const PV_SENT = new Set();
+function pvEv(name, cat){
+  if (PV_SENT.has(name) || !S.song || S.song.demo) return; PV_SENT.add(name);
+  const x = {}; if (cat) x.cat = cat; if (VISIT_ID) x.vid = VISIT_ID; acctEvent(name, x);
 }
 /* (22/11, audit vente n° 4) « Stalak monte ta vidéo »: what Stalak is doing with the takes, the real steps (the song's beats,
    each take set on the song, the pictures looked at for the best take, the cuts), at the Takes step under the list and at the
@@ -3688,7 +3833,7 @@ function renderTakes(){
       <div class="ctl"></div>`;
     const ctl = li.querySelector('.ctl');
     if (tk.kind === 'video' && tk.status !== 'pending'){
-      if (tk.cands && tk.cands.length > 1) ctl.append(mkBtn('⇄', _t('tk.alt'), () => { tk.ci = (tk.ci + 1) % tk.cands.length; tk.offset = tk.cands[tk.ci]; S.locks = []; rebuild(false); }));
+      if (tk.cands && tk.cands.length > 1) ctl.append(mkBtn('⇄', _t('tk.alt'), () => { tk.ciUser = true; tk.ci = (tk.ci + 1) % tk.cands.length; tk.offset = tk.cands[tk.ci]; S.locks = []; rebuild(false); }));
       // (7/12, owner: « tout doit être simple », and « oui » for the computer too) no more − and + on a take
     }
     ctl.append(mkBtn('×', _t('tk.remove'), () => removeTake(tk)));
@@ -3751,13 +3896,15 @@ function covers(tk, a, b){
 }
 /* see: the main edit may be planned with what the pictures show (« voit », below); the packs keep the plain draw, made to differ */
 function generate(seed, see){
-  const ready = readyTakes(); if (!ready.length) return [];
+  let ready = readyTakes(); if (!ready.length) return [];
+  if (ready.some(t => !t.unreadable)) ready = ready.filter(t => !t.unreadable);   // pictures that cannot be read here are not put in the edit
   const mode = cutMode(), rnd = rng(seed * 7919 + 13);
   let cuts = mode === 'mots' ? genWords(rnd, ready) : mode === 'mesure' ? genBars(rnd, ready) : genAuto(rnd, ready);
   // the plan starts from the plain draw (the marks of « best take » would have made fewer cuts)
   if (see && mode === 'auto' && voitReady(ready)){ let base; qualMute = true; try { base = genAuto(rng(seed * 7919 + 13), ready); } finally { qualMute = false; }
     const v = voitPlan(base, ready, rng(seed * 6151 + 29)); if (v) cuts = v; }
   if (cuts.length) cuts[cuts.length-1].t1 = S.segEnd;
+  cuts = fillHoles(cuts, ready);
   // the b-roll has its own random numbers: adding it never changes the rest of the edit
   cuts = insertBroll(cuts, rng(seed * 104729 + 7));
   return applyLocks(cuts);
@@ -6978,7 +7125,7 @@ function colorFit(tk, ref, L){
 }
 /* a take changes source only when it cannot be seen: not while its picture is on screen or about to be */
 function liveSet(tk, L){
-  if (tk.unreadable){ tk.unreadable = false; renderTakes(); }
+  if (tk.unreadable){ tk.unreadable = false; renderTakes(); if (S.step === 4 && !S.playing && !S.exporting && !S.keepEdit) rebuild(false); }
   if (!tk.live){ tk.live = L; liveAdopted(tk, L); return; }
   if (tk.liveNext && tk.liveNext !== L) tk.liveNext.src.close();
   tk.liveNext = L; liveTidy();
@@ -7551,6 +7698,7 @@ function loop(){
     if (pre){ g.setTransform(RES, 0, 0, RES, 0, 0); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, W, H); }
     }
   }
+  if (started && !pre) pvWatch(tt, CU.length ? CU[P ? cutIdx(CU, tt) : cutAt(tt)] : null);
   trace('i' + frameN + ' tête de lecture'); S.cursor = tt; movePlayhead(tt); trace('i' + frameN + ' fin'); frameStat(performance.now() - f0, lyrMs); raf = requestAnimationFrame(loop);
 }
 /* the click unlocks the sound at once; the song then starts when every take is in place, so the first seconds never stutter */
@@ -7565,7 +7713,7 @@ function play(from, opts){
   if (!WA && player.src !== url) player.src = url;
   const target = Math.max(0, playFrom - playBase);
   if (!WA) try { player.currentTime = target; } catch(e){}
-  clockPerf = false; wa.ended = false; S.playing = true; cur = -1; endHook = opts && opts.onEnd;
+  clockPerf = false; S.mute = false; wa.ended = false; S.playing = true; cur = -1; endHook = opts && opts.onEnd;
   $('#playBtn').textContent = '■ Stop'; $('#songPlay').textContent = '■ Stop';
   const sess = ++playSession; preparing = true; lastLoop = 0; frameN = 0;
   bb.trace = []; traceLeft = 110;
@@ -7616,8 +7764,8 @@ function play(from, opts){
       node.onended = () => { if (wa.node === node) wa.ended = true; };
       setTimeout(() => {
         if (sess !== playSession || !S.playing || ctx.state === 'running') return;
-        clockPerf = true; perfT0 = performance.now(); wa.started = false;
-        diag('son Web Audio bloqué par le navigateur (' + ctx.state + ')'); say('play.blocked');
+        clockPerf = true; S.mute = true; perfT0 = performance.now(); wa.started = false;
+        diag('son Web Audio bloqué par le navigateur (' + ctx.state + ')'); playMute();
       }, 700);
     }
     else {
@@ -7626,9 +7774,9 @@ function play(from, opts){
     trace('son : départ'); const pr = player.play(); trace('son : départ rendu');
     if (pr && pr.catch) pr.catch(err => {
       if (sess !== playSession || !S.playing) return;
-      clockPerf = true; perfT0 = performance.now();
+      clockPerf = true; S.mute = true; perfT0 = performance.now();
       diag('son bloqué par le navigateur (' + (err && err.name) + ')');
-      say('play.blocked');
+      playMute();
     });
     setTimeout(() => {
       if (sess !== playSession || !S.playing || clockPerf) return;
@@ -7654,7 +7802,25 @@ function stop(silent){
   liveTidy(); // a light copy that came during the playback takes over now
   if (was && !silent) showFrame(S.cursor);
 }
-function finish(){ const hook = !!endHook; stop(true); if (!hook) showFrame(S.segStart); }
+/* the browser kept the sound back: the pictures play without it. On a phone the preview itself shows « Listen » (src/mobile3.js) */
+function playMute(){ pvEv('preview_blocked'); if (!(S.step === 4 && window.StalakM3 && StalakM3.on())) say('play.blocked'); mobUi(); }
+/* the preview really watched (n° 19): 2 s played with the sound, played to the end, and pictures that come out black (looked at on
+   the preview itself, 8 × 8 points, twice a second during the first plays) */
+const pvW = { cv: null, at: 0, n: 0, black: 0, auto: false };
+function pvWatch(t, cut){
+  if (S.step !== 4 || tapping || !S.song || S.song.demo) return;
+  if (!clockPerf && t - playFrom >= 2) pvEv('preview_play', pvW.auto ? 'auto' : 'tap');
+  if (PV_SENT.has('preview_black') || pvW.n > 60 || performance.now() - pvW.at < 500) return; pvW.at = performance.now(); pvW.n++;
+  try {
+    if (!pvW.cv){ pvW.cv = document.createElement('canvas'); pvW.cv.width = pvW.cv.height = 8; }
+    const c = pvW.cv.getContext('2d', { willReadFrequently: true }); c.drawImage(view, 0, 0, 8, 8);
+    const d = c.getImageData(0, 0, 8, 8).data; let mx = 0; for (let i = 0; i < d.length; i += 4) mx = Math.max(mx, d[i], d[i+1], d[i+2]);
+    pvW.black = mx < 12 ? pvW.black + 1 : 0; if (pvW.black < 2) return;
+    const tk = cut && cut.take, lt = tk ? t - tk.offset : 0;
+    pvEv('preview_black', tk && baseOf(tk).unreadable ? 'pic' : tk && tk.kind === 'video' && (lt < -0.05 || lt > tk.duration + 0.05) ? 'hole' : 'dark');
+  } catch(e){ pvW.n = 99; }
+}
+function finish(){ if (S.step === 4 && S.playing && !clockPerf && !tapping && playFrom < S.segStart + 1) pvEv('preview_full'); const hook = !!endHook; stop(true); if (!hook) showFrame(S.segStart); }
 
 /* ---------- recording on the site ---------- */
 let recStream = null, recRec = null, recTimer = 0, recStopReq = false;
@@ -9192,6 +9358,7 @@ async function exportOne(again){
     if (!S.cuts.length || S.exporting || exportGate) return;
     if (!(await clipGate())) return;
     if (filtLocked()){ const c = await filtAsk(); if (c === 'pro'){ lockOpen('filters', 'filters'); return; } if (c !== 'without') return; setFilter('none', true); diag('filtre Pro : export sans ce filtre'); }
+    if (!(await blackGate())) return;
   }
   if (!S.cuts.length || S.exporting || exportGate) return;
   // (audit 13/11, n° 4: 2 iPhones closed the tab ~10 s into the pictures of a 9:16 video of more than 60 s) on a phone, a long
@@ -9327,6 +9494,7 @@ async function exportPack(){
   { const f = packFeat($('#packSel').value); if (!can(f)){ lockOpen(f, 'pack'); return; } }
   if (!(await clipGate())) return;
   if (filtLocked()){ lockOpen('filters'); return; }
+  if (!(await blackGate())) return;
   logLyrics('pack');
   if (!S.cuts.length || S.exporting || exportGate) return;
   nearClear('#packBox');
@@ -9538,6 +9706,7 @@ function paidAutoLook(){
   if (!can('nowm') || ACCT.checkoutOpen || S.exporting || exportGate || askDone || document.visibilityState === 'hidden'){ paidAutoT = setTimeout(paidAutoLook, 400); return; }
   S.paidAuto = 0; paidAutoMark(false); S.paidAskAt = Date.now(); S.paidRun = true;
   ptClose(); apHide(); nxClose(); ppClose(); acctEvent('paid_proj_auto'); diag('export : payé, la vidéo est refaite sans filigrane');
+  blackOk = blackSig();   // the same video, already accepted as it is: no question about a black part
   exportOne();
 }
 function thxMode(){ if (!projOpen()) return ''; return S.paidProjClean && lastBlob && !S.lastWm ? 'done' : 'redo'; }
@@ -9754,6 +9923,9 @@ $('#proPopGo').onclick = () => { const gd = $('#proPop').classList.contains('pp-
 { const al = $('#proPop .pp-also'); if (al) al.onclick = () => { if (!$('#proPop').classList.contains('pp-gd')) return; ppClose(); acctOpen('nowm', { plan: 'pro' }); }; }
 $('#homeBtn').onclick = async () => { if (S.exporting || askDone) return; if (!S.song && !S.takes.length){ homeGo(); return; }
   if (await askSure(_t('home.askT'), _t('home.askP'), _t('home.title'))) homeGo(); };
+$('#blackCut').onclick = () => { if (blackDone) blackDone('cut'); }; $('#blackGo').onclick = () => { if (blackDone) blackDone('go'); }; $('#blackNo').onclick = () => { if (blackDone) blackDone(null); };
+$('#blackAsk').addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); $('#blackNo').click(); } });
+$('#blackAsk').addEventListener('click', e => { if (e.target === e.currentTarget) $('#blackNo').click(); });
 $('#homeNo').onclick = () => { if (askDone) askDone(false); };
 $('#homeYes').onclick = () => { if (askDone) askDone(true); };
 $('#homeAsk').addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); $('#homeNo').click(); } });
@@ -10480,7 +10652,7 @@ $('#lyAsk').addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPr
 $('#lyAsk').addEventListener('click', e => { if (e.target === e.currentTarget && lqDone) lqDone(null); });
 // (skill motion-design: « Régénérer » is pressed again and again, its flakes were removed; « Continuer » keeps them, a few times per video)
 ['#next1', '#next2', '#next3'].forEach(s => $(s).addEventListener('pointerdown', e => { if (e.button === 0) flurry(e.currentTarget); }));
-function togglePlay(){ if (S.exporting) return; if (S.playing) stop(); else play(S.step === 4 ? startPoint() : null); }
+function togglePlay(auto){ if (S.exporting) return; pvW.auto = auto === 'auto'; if (S.playing) stop(); else play(S.step === 4 ? startPoint() : null); }
 $('#playBtn').onclick = togglePlay;
 $('#songPlay').onclick = listenToggle;
 // (24/11, owner's decision, replaces the free try of 6/11 and 7/11) the Clip mode is for subscribers (Pro, Creator Plus, or a Pro
@@ -10785,7 +10957,9 @@ async function loadSongFile(f){
   window.addEventListener('dragover', e => { if (hasFile(e) && !e.defaultPrevented) e.preventDefault(); });
   window.addEventListener('drop', e => { if (hasFile(e) && !e.defaultPrevented){ e.preventDefault(); off(); } });
 }
+let swapTake = null;
 $('#takeFiles').onchange = async e => {
+  const swap = swapTake; swapTake = null;   // « Pick another video »: the doubtful take goes once the new one is there
   const files = [...e.target.files]; if (!files.length) return;
   if (demoLoading){ e.target.value = ''; say('demo.wait'); return; }
   if (S.song && S.song.demo){ e.target.value = ''; go(1); say('demo.songFirst'); return; }
@@ -10795,9 +10969,13 @@ $('#takeFiles').onchange = async e => {
   const before = ownTakes();
   for (const f of files){ await addVideo(f); renderTakes(); await nextFrame(); }
   if (ownTakes() > before) takeEv('take_import');
+  if (swap && S.takes.includes(swap) && ownTakes() > before) removeTake(swap);
+  segFit();
+  { const o = S.takes.map(oddOf).find(x => x === 'sound' || x === 'none' || x === 'far'); if (o) pvEv('take_doubt', o); }
   rebuild(false);
   const bad = S.takes.filter(t => ['check','manual','ambig'].includes(t.status)).length;
-  if (bad) say(() => tn('takes.bad', bad)); else say('takes.ok');
+  if (segGuided() && window.StalakM3 && StalakM3.on()) status('');   // the mascot's bubble says it (oddOf)
+  else if (bad) say(() => tn('takes.bad', bad)); else say('takes.ok');
   e.target.value = '';
 };
 $('#brollFiles').onchange = async e => {
@@ -11429,7 +11607,7 @@ if (HELP_SITE){
   let every = 300e3, last = 0, timer = 0;
   const ping = () => { if (document.hidden) return; last = Date.now();
     fetch('/api/presence', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.assign({ vid, lang: LANG === 'fr' ? 'fr' : 'en', back: VISIT_BACK, src: VISIT_SRC }, VISIT_REF ? { ref: VISIT_REF } : {}, VISIT_AV ? { av: VISIT_AV } : {})) })
+      body: JSON.stringify(Object.assign({ vid, lang: LANG === 'fr' ? 'fr' : 'en', back: VISIT_BACK, src: VISIT_SRC }, VISIT_REF ? { ref: VISIT_REF } : {}, VISIT_AV ? { av: VISIT_AV } : {}, navigator.webdriver ? { wd: 1 } : {})) })
       .then(r => r.json()).then(d => { const e = +(d && d.every) * 1e3; if (e >= 60e3 && e <= 3600e3 && e !== every){ every = e; clearInterval(timer); timer = setInterval(ping, every); } })
       .catch(() => {}); };
   ping(); timer = setInterval(ping, every);
@@ -13291,6 +13469,7 @@ async function clApply(st, files){
     if (!t.broll){
       if (typeof t.offset === 'number') tk.offset = t.offset;
       if (t.status && t.status !== 'pending') tk.status = t.status;
+      tk.kept = true;   // a project opened again: its takes were kept, no question asked twice
       tk.conf = t.conf == null ? tk.conf : t.conf; tk.cands = t.cands || null; tk.ci = t.ci || 0;
       if (!tk.duration && t.duration) tk.duration = t.duration;
     }
@@ -13964,7 +14143,11 @@ function mobInit(){
         const was = S.lyrics.lines; await transcribeLyrics();
         const ok = S.lyrics.lines !== was && S.lyrics.lines.some(l => l.t != null); showFrame(S.cursor); return ok ? 'ok' : 'fail'; },
       lyOff: () => { const b = $('#lyrMode button[data-mode="none"]'); if (b) b.click(); },
-      takes: () => S.takes.filter(t => !t.broll).map(t => ({ el: t.kind === 'video' ? t.el || null : null, thumb: t.thumb || (t.live && t.live.ts != null ? t.live.cv : null) || null, demo: t.kind === 'demo', look: t.look || null, stars: t.qual ? qualSummary(t).stars : 0, pend: t.status === 'pending', dur: t.duration || 0 })),
+      takes: () => S.takes.filter(t => !t.broll).map(t => ({ el: t.kind === 'video' ? t.el || null : null, thumb: t.thumb || (t.live && t.live.ts != null ? t.live.cv : null) || null, demo: t.kind === 'demo', look: t.look || null, stars: t.qual ? qualSummary(t).stars : 0, pend: t.status === 'pending', dur: t.duration || 0, odd: oddOf(t) })),
+      // (23/12, audit n° 1 and 2) the honest preview: the passage moved to the videos, seconds still black, the sound kept back
+      moved: () => S.segMoved != null && Math.abs(S.segMoved - S.segStart) < 0.01, black: () => blackSecs(), muted: () => !!S.mute,
+      hear: () => { if (S.exporting) return; if (waOn()) waCtx(); pvW.auto = false; play(S.segStart); },
+      swap: i => { swapTake = S.takes.filter(t => !t.broll)[i] || null; pvEv('take_doubt_swap'); $('#takeFiles').click(); },
       filtThumbs: () => filtThumbs(),
       // (3/12) the full-screen preview (src/mobile3.js): where the playhead is, in which shot and take, and moving it
       pv: () => { if (!S.song) return null; const t = S.cursor, i = S.cuts.length ? cutAt(t) : -1, c = i >= 0 ? S.cuts[i] : null;
@@ -14012,8 +14195,11 @@ const SPRINT = window.StalakSprint = { exportAsk: null, recap: null, sync: null,
   homeUi: () => { try { mobUi(); hb2Ui(); homeAbLive.did = false; mobUi(); } catch(e){} },
   // (lot 2, screen 6) the takes being synced (the real stage of each), the edit once they are, the preview opened and played
   takes: () => S.takes.filter(t => !t.broll).map((t, i) => ({ n: i + 1, pend: t.status === 'pending', p: t.status === 'pending' ? Math.min(0.97, t.sp || 0) : 1 })),
-  step: () => S.step, cuts: () => S.cuts.length, edit: () => { if (S.step !== 4) go(4); return S.step === 4; },
-  play: () => { try { if (S.step === 4 && !S.playing && !S.exporting && S.cuts.length) $('#playBtn').click(); } catch(e){} }, nav: () => updateNav(), quiet: () => status(''),
+  step: () => S.step, cuts: () => S.cuts.length, edit: () => { if (S.step !== 4){ const k = oddKeep(), m = segFit(); if (k || m) rebuild(false); go(4); } return S.step === 4; },
+  // (23/12, audit n° 1 and 2) a take to look at again (its number, 0 when none), nothing to show at all; the sound unlocked by the tap
+  odd: () => S.takes.filter(t => !t.broll).findIndex(t => { const o = oddOf(t); return o === 'sound' || o === 'none' || o === 'pic'; }) + 1, noPic: () => { const l = S.takes.filter(t => !t.broll); return l.length > 0 && l.every(t => t.unreadable); },
+  prime: () => { try { if (waOn()) waCtx(); } catch(e){} },
+  play: () => { try { if (S.step === 4 && !S.playing && !S.exporting && S.cuts.length) togglePlay('auto'); } catch(e){} }, nav: () => updateNav(), quiet: () => status(''),
   // (lot 3, screen 10) after an export stopped by the memory: is there something to offer (the tab was closed by the browser and
   // the project is in the phone, or still open), and the two ways on: the takes come back if needed, then the export, 720p or not
   light: null, dev: () => (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ipad' : /iPhone|iPod/.test(navigator.userAgent) ? 'iphone' : PHONE_DEV || phoneNow() ? 'phone' : 'computer'),

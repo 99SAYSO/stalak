@@ -6116,6 +6116,38 @@ test('camera counters 3/12 (App, P3): take_cam_open, take_cam_denied, take_cam_n
   assert.ok(!names.some((x) => x.includes('take_cam_unknown')));
 });
 
+// ---- 23/12: audit of the phone, n° 19 — the preview really watched, the videos that do not fit, robots left out ----
+test('preview counters 23/12: once per visit and per device, categories from a closed list, on the dashboard', async () => {
+  const env = makeEnv(ADMIN_ENV), vid = 'v_pv_' + 'a'.repeat(18), d = new Date().toISOString().slice(0, 10);
+  const ev = (body, dev = 'ios') => call(env, 'POST', '/api/event', { body, headers: { 'User-Agent': UA[dev] } });
+  const n = (name) => (env.DB.raw.prepare('SELECT n FROM daily_counts WHERE day = ? AND name = ?').get(d, name) || {}).n || 0;
+  assert.equal((await ev({ name: 'preview_play', cat: 'auto', vid })).status, 200);
+  assert.equal((await ev({ name: 'preview_play', cat: 'tap', vid })).data.again, true);
+  await ev({ name: 'preview_black', cat: 'hole', vid }); await ev({ name: 'take_doubt', cat: 'sound', vid }); await ev({ name: 'take_doubt', cat: 'x; DROP', vid: vid + 'b' }, 'android');
+  for (const name of ['preview_full', 'preview_blocked', 'take_doubt_swap', 'take_doubt_keep', 'seg_moved', 'export_black_ask', 'export_black_go']) assert.equal((await ev({ name, vid })).status, 200, name);
+  assert.equal((await ev({ name: 'preview_other', vid })).status, 400);
+  assert.deepEqual([n('st:preview_play:ios'), n('ev_preview_play_auto'), n('ev_preview_play_tap'), n('ev_preview_black_hole'), n('st:take_doubt:ios'), n('st:take_doubt:android'), n('ev_take_doubt_sound')], [1, 1, 0, 1, 1, 1, 1]);
+  assert.ok(!env.DB.raw.prepare("SELECT name FROM daily_counts WHERE name LIKE '%DROP%'").get());
+  const r = await adminCall(env, 'GET', '/api/admin/steps?days=7', { token: await accessToken() });
+  assert.equal(r.data.preview.preview_play, 1); assert.equal(r.data.preview.take_doubt, 2); assert.equal(r.data.cats.take_doubt_sound, 1); assert.equal(r.data.bots, 0); assert.equal(r.data.steps.length, 9);
+});
+test('robots 23/12: left out of the visits and of the steps, counted apart; phones, VPN and iCloud Private Relay stay', async () => {
+  const env = makeEnv(ADMIN_ENV), db = env.DB.raw, n = (name) => (db.prepare('SELECT SUM(n) AS n FROM daily_counts WHERE name = ?').get(name) || {}).n || 0;
+  const { onRequest } = await import('../../functions/api/[[path]].js');
+  const at = async (path, body, ua, asn) => { const req = new Request('https://stalak.app' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: ORIGIN, 'CF-Connecting-IP': '10.88.0.' + (1 + Math.floor(Math.random() * 200)), 'User-Agent': ua }, body: JSON.stringify(body) });
+    if (asn) Object.defineProperty(req, 'cf', { value: { asn, country: 'US' } }); return onRequest({ request: req, env, params: {}, waitUntil() {} }); };
+  const v = (i) => 'v_bot_' + String(i).padStart(18, '0'), bots = [['Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'], ['Mozilla/5.0 (Linux; Android 5.0) AppleWebKit/537.36 (compatible; Bytespider; spider-feedback@bytedance.com)'],
+    ['Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/120.0 Safari/537.36'], ['facebookexternalhit/1.1'], [UA.desktop, 14618], [UA.ios, 396982]];
+  let i = 0; for (const [ua, asn] of bots) { for (let k = 0; k < 2; k++) assert.equal((await at('/api/presence', { vid: v(i), lang: 'en' }, ua, asn)).status, 200); await at('/api/event', { name: 'home_view', vid: v(i) }, ua, asn); i++; }
+  await at('/api/presence', { vid: v(i++), lang: 'en', wd: 1 }, UA.desktop);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM visits').get().n, 0); assert.equal(n('vs_bot'), 7, 'once per page load'); assert.deepEqual([n('vs_bot:ua'), n('vs_bot:net'), n('vs_bot:wd')], [4, 2, 1]);
+  assert.equal(n('ev_home_view'), 0); assert.equal(n('st:home_view:ios'), 0);
+  // people: an ordinary phone, a « CUBOT » phone, iCloud Private Relay (Cloudflare, Akamai), Google's VPN, a home connection
+  const people = [[UA.ios, 13335], [UA.ios, 36183], [UA.android, 15169], ['Mozilla/5.0 (Linux; Android 11; CUBOT X30) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36', 3215], [UA.desktop, 7922], [UA.ios]];
+  for (const [ua, asn] of people) { await at('/api/presence', { vid: v(i), lang: 'en' }, ua, asn); await at('/api/event', { name: 'home_view', vid: v(i) }, ua, asn); i++; }
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM visits').get().n, people.length); assert.equal(n('ev_home_view'), people.length); assert.equal(n('vs_bot'), 7);
+});
+
 test('écran de montage 3/12: edit_fullscreen and cut_take_pick accepted, counted per day, on the dashboard v2 (not filtrable)', async () => {
   const env = makeEnv(ADMIN_ENV), token = await accessToken();
   for (const name of ['edit_fullscreen', 'edit_fullscreen', 'cut_take_pick']) {
