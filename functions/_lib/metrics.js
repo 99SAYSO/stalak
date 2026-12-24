@@ -14,8 +14,10 @@ export const METRICS = ['help_q', 'help_fail', 'cloud_save', 'ticket', 'ticket_m
 // pro_offer: the Pro offer shown after the first video; ad_offer: a rewarded ad asked; ad_shown: the ad really on screen.
 // export_retry: an export that failed and that the page made again by itself (safer settings, or once back in Stalak);
 // export_saved: that second go worked (the person got the video); export_refused: a pack not started (too big for the device).
+// export_resumed (23/12): a video made although something stopped its export in the middle (page left, encoder, decoder): it
+// went on from where it was (cat: why).
 // clip_ask (7/11, Clip mode): a 16:9 clip exported without Pro, the answer to the question (pro / reel / none)
-export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry', 'export_saved', 'export_refused', 'clip_ask', 'pro_offer', 'ad_offer', 'ad_shown', 'ad_ok', 'plans_open', 'checkout_open',
+export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry', 'export_saved', 'export_refused', 'export_resumed', 'clip_ask', 'pro_offer', 'ad_offer', 'ad_shown', 'ad_ok', 'plans_open', 'checkout_open',
   'checkout_close', 'checkout_done',   // 7/11: the payment window closed without buying ({stage}), or paid
   'clip_open',    // audit of 13/11: the Clip mode opened (App sends it once per page, when the person chooses Clip)
   'consent_yes', 'consent_no',   // 23/11: the cookie banner answered (consent.js): « Accepter » / « Refuser », nothing else
@@ -294,7 +296,7 @@ export async function event(request, env, excluded = null, who = null) {
     ).bind(today(), body.vid, name, body.ios === true || deviceOf(request) === 'ios' ? 1 : 0).run()
       .catch((e) => console.error('[stalak] video count', e && e.message ? String(e.message).slice(0, 120) : 'error'));
   }
-  if (name === 'export_fail' || name === 'export_retry' || name === 'export_saved' || name === 'export_refused') {
+  if (name === 'export_fail' || name === 'export_retry' || name === 'export_saved' || name === 'export_refused' || name === 'export_resumed') {
     const cat = EXPORT_FAIL.includes(body.cat) ? body.cat : 'other';
     if (name === 'export_fail') await bump(env, 'ev_export_fail_' + cat);
     else await bump(env, 'ev_' + name + '_' + cat);

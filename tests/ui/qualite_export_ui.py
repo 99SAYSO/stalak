@@ -90,7 +90,7 @@ with sync_playwright() as PW:
     if errs: check('ordinateur : aucune erreur', False, errs)
     ctx.close()
     # ---- 2. an iPhone whose memory is short for full quality: the choice, then « Cut » (full quality)
-    ctx, pg, errs, events = open_edit(b, PW, base, site, 'iPhone 15 Pro', mem=60)
+    ctx, pg, errs, events = open_edit(b, PW, base, site, 'iPhone 15 Pro', mem=95)
     d = passage(pg, 12); ev(pg, 'lastBlob = null'); pg.evaluate('() => { __ev("S.skipAsk = true, exportOne()"); }'); pg.wait_for_timeout(2500)
     scr = pg.evaluate("() => { const s = document.querySelector('.sc-li'); return s ? [s.querySelector('h2').textContent, [...s.querySelectorAll('button.sc-btn')].map(b => b.textContent)] : null; }")
     if not scr: print('DEBUG', ev(pg, '[S.memMB, memBudget(), Math.round(memNeed(1, 16e6)), S.exporting, DIAG.slice(-6)]'))
@@ -104,7 +104,7 @@ with sync_playwright() as PW:
     if errs: check('iPhone (couper) : aucune erreur', False, errs)
     ctx.close()
     # ---- 3. the same, « Export lighter »: the bitrate said on the button, and measured
-    ctx, pg, errs, events = open_edit(b, PW, base, site, 'iPhone 15 Pro', mem=60)
+    ctx, pg, errs, events = open_edit(b, PW, base, site, 'iPhone 15 Pro', mem=95)
     passage(pg, 12); ev(pg, 'lastBlob = null'); pg.evaluate('() => { __ev("S.skipAsk = true, exportOne()"); }'); pg.wait_for_timeout(2500)
     lab = pg.evaluate("() => { const b = document.querySelector('.sc-li .sc-lifull'); return b && b.textContent; }")
     pg.click('.sc-li .sc-lifull'); pg.wait_for_timeout(1500)
