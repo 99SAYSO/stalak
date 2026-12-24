@@ -273,6 +273,7 @@ assert (extra / 'vendor' / 'gsap-3.15.0.min.js').exists()
 # (23/12, audit mobile n° 4) written inside the page, first thing in <body>, with its own test: nothing to wait for (it used to load
 # GSAP and its own file first, and lasted 4 to 5 s, at every new tab). Someone who already made a snippet or has an account here never sees it.
 SPLASH_JS = re.sub(r'^/\*.*?\*/\s*', '', (src / 'splash.js').read_text(encoding='utf-8'), count=1, flags=re.S)
+SPLASH_JS = re.sub(r'(?m)^\s*//.*\n|^[ \t]+', '', SPLASH_JS)   # its comments and margins stay in src/
 SPLASH_BOOT = ("window.STALAK_GSAP=" + json.dumps(GSAP_URL) + ";(function(){var W=window,L;try{"
                "if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
                "if(navigator.webdriver&&!W.__stalakSplash)return;"   # automated checks: only the one that asks for it
@@ -363,6 +364,8 @@ css = _css_x_h2(css)
 # kept as they are (one of them contains « /* »). src/*.css keep their comments.
 _CSS_TOK = re.compile(r'("(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\')|/\*.*?\*/', re.S)
 css = _CSS_TOK.sub(lambda m: m.group(1) or '', css)
+# (24/12) nor the ends of lines after { } ; and , (outside strings): the French page, the longest, stays under 380 KB (place_pages_ui)
+css = re.sub(_CSS_TOK.pattern.split('|/')[0] + r'|(?<=[{};,])\s*\n\s*', lambda m: m.group(1) or '', css, flags=re.S)
 markup_en, n_en = localize(markup, EN)
 markup_en = markup_en.replace('data-lang="fr" lang="fr" aria-pressed="true"', 'data-lang="fr" lang="fr" aria-pressed="false"').replace('data-lang="en" lang="en" aria-pressed="false"', 'data-lang="en" lang="en" aria-pressed="true"')
 assert n_en == len(TAG.findall(markup)), 'some texts of the English page were not replaced'

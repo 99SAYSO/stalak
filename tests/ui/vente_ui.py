@@ -113,6 +113,9 @@ def work_and_export(b, base, site, lang, dev, PW):
     ev(pg, 'go(4)'); pg.wait_for_function('() => __ev("S.cuts.length > 1")', timeout=60000); pg.wait_for_timeout(1500)
     pg.evaluate("() => { window.__xs = []; window.__xsT = setInterval(() => { const s = document.querySelector('#expScreen'); if (s.hidden) return; window.__xs.push([...document.querySelectorAll('#xSteps li')].map(l => (l.dataset.st || '?')[0]).join('')); }, 40); }")
     pg.evaluate('() => { __ev("exportOne()"); }')
+    # (23/12, audit n° 1) one short take: on a computer a part of the passage has no picture, the export asks first
+    pg.wait_for_function("() => !document.querySelector('#expScreen').hidden || !document.querySelector('#blackAsk').hidden", timeout=20000)
+    if pg.locator('#blackAsk').is_visible(): pg.locator('#blackGo').click()
     pg.wait_for_function("() => !document.querySelector('#expScreen').hidden", timeout=20000)
     pg.wait_for_timeout(300)
     if SHOTS: pg.screenshot(path=os.path.join(SHOTS, 'export-%s-%s.png' % (dev.replace(' ', '').lower(), lang)))
