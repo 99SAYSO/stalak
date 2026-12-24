@@ -1,41 +1,45 @@
-# Vidéos explicatives et mascotte 3D (point D du 23/12)
+# Vidéos « questions rap » et mascotte 3D (point D du 23/12)
 
 Branche : `claude/project-thread-fb2xi5`
-Statut : EN COURS (mascotte et décors validés le 24/12, dernière retouche du visage faite, attend la validation des 3 scripts)
+Statut : vidéo A « Are rappers actually rich? » finie le 24/12, en attente de l'avis du propriétaire. Rien n'est publié.
 
 ## Résumé
-- 3 scripts en anglais US dans Studio Stalak, « À valider » : `explicative-01-forty-minutes`, `explicative-02-same-song`, `explicative-03-posted-once`. Sans date : promo en pause depuis le 17/12.
-- La mascotte en 3D, en code, d'après la planche officielle, et 3 décors en images fixes.
-- Page privée pour la faire tourner : https://claude.ai/artifact/Q9PE1Wq2R89YDRPo1Ln8px
-- Rien dans l'app ni sur le site. 0 crédit dépensé. Rien à publier.
+- La mascotte en 3D, en code, d'après la planche officielle, et 3 décors : validés le 24/12 à 13 h 19 (« ok là c'est parfait on peut passer à la suite »).
+- Direction changée le 24/12 à 13 h 32 : plus de vidéos de promo. Des vidéos en anglais sur le rap, qui aident les rappeurs, avec Stalak glissé dedans comme un outil. La question à l'écran dès le début, des sous-titres tout du long, du dynamisme.
+- 3 scripts dans Studio Stalak : `rap-01-actually-rich` (validé, « fais la vidéo A », 14 h 03), `rap-02-one-song-470-times` et `rap-03-too-old` (à valider). Source unique : `promo/questions-rap/scripts.py`, avec la source de chaque fait.
+- Les 3 anciennes promos (`explicative-01` à `03`) sont en pause.
+- Rien dans l'app ni sur le site. Rien à fusionner en urgence : outils et documents seulement.
 
-## Décisions du propriétaire (24/12, 12 h 32)
-- Mascotte : style A « dessin animé », avec des traits noirs un peu plus gros. Fait : contour nettement plus épais, trait affiné sur les perles, les dreads et les semelles pour qu'elles restent lisibles (`trait` = 0,108 dans `encre.js`, `userData.fin` par pièce). Avant / après : `docs/marque/mascotte/3d/trait-avant-apres.jpg`.
-- Décors : « ils sont bien comme ça ». La règle « décors faits avec ChatGPT » est retirée de « Mes goûts » à sa demande.
-- Vidéos en anglais.
+## La vidéo A
+- 44,3 s, 1080 × 1920, 30 images par seconde, 12 plans, entièrement calculée en code (three.js) : aucun crédit d'image ni de vidéo.
+- Fichiers : `/mnt/project-files/videos-explicatives/video-A/` (vidéo HD, miniature, voix, 18 images validées).
+- Voix : ElevenLabs « Valf Anime Protagonist », choix D « la plus jeune » (14 h 54), débit de 3,7 mots par seconde mesuré sur 8 vidéos rap qui marchent. Une seule génération pour la voix entière : ne pas la refaire.
+- Musique : « neva die », sous l'eau pendant qu'elle parle, en grand pendant les 2 temps sans voix. Bruitages calculés (`son-a.py`).
+- Stalak : les trois prises de Flexx, le clap, le montage calé sur le rythme, « stalak.app » dit une fois avec le logo, puis une vidéo par jour. Le pseudo de Flexx n'est pas affiché. Il avait dit oui pour une pub Stalak le 9/12.
+- Aucun rappeur cité n'est dessiné, imité ni mis en musique. Aucune promesse de succès.
 
-## Retouche demandée (24/12, 12 h 38)
-« ok c'est mieux avec ces traits, mais essaie d'être plus fidèle au dessin niveau visage/locks ». Fait, d'après `reference-360-expressions.png` et `reference-pose.png` :
-- Yeux : paupière droite et épaisse, grand noir, bande blanche penchée. Bouche et langue refaites pour les 10 visages.
-- Locks : raie au milieu, 4 mèches courtes sur le front, 7 longues sur les côtés, perles blanches carrées aux mêmes hauteurs.
-- Fourrure et capuche : proportions reprises du dessin.
-- Dessin et 3D face à face : `docs/marque/mascotte/3d/dessin-et-3d.jpg`. Le profil strict reste la vue la moins fidèle.
+## Refaire ou corriger la vidéo
+```
+# images de Flexx (une fois) : voir l'en-tête de promo/questions-rap/rendu-film.mjs
+node promo/questions-rap/rendu-film.mjs <dossier> --t 0,3.2            # des images fixes
+node promo/questions-rap/rendu-film.mjs <dossier> --de 0 --a 1330      # toutes les images (25 min en 4 morceaux)
+node promo/questions-rap/rendu-film.mjs <dossier> --mini --t 1.25      # la miniature
+python3 promo/questions-rap/son-a.py <voix-entiere-D.mp3> <dossier>    # voix + musique + bruitages, -14 LUFS
+```
+Les temps de la voix sont dans `temps-a.json` ; `film-a.js` et `son-a.py` les lisent tous les deux.
 
-## Retouche demandée (24/12, 13 h 04)
-« c'est franchement bien mais la zone entre la bouche et le bas du menton est trop grande […] Grossis les traits noirs du visage, genre bouche, contours yeux, contour langue. Sinon c'est nickel ». Fait :
-- Menton raccourci et plus large (`MENTON` dans `mascotte.js`), col remonté pour toucher le menton comme sur le dessin.
-- Traits du visage grossis d'environ 40 à 50 % (`W` et `FIN` dans `drawFace`). Avant / après : `docs/marque/mascotte/3d/menton-avant-apres.jpg`.
+## Décisions du propriétaire (24/12)
+- 12 h 32 : style A « dessin animé », traits noirs plus gros ; décors « bien comme ça », règle « décors ChatGPT » retirée ; vidéos en anglais.
+- 12 h 38 et 13 h 04 : visage et locks plus fidèles au dessin, menton raccourci, traits du visage grossis. Validé à 13 h 19. Avant / après : `docs/marque/mascotte/3d/`.
+- 14 h 05 : la vidéo de Flexx passe sur les téléphones.
+- 14 h 16 : pas de « HEY ! », on part sur la question ; copier le débit et les intonations des vidéos qui marchent. 14 h 38 : débit validé. 14 h 54 : voix D.
+- 15 h 30 : « Oui, anime la vidéo ».
 
 ## Fichiers
-`tools/mascotte3d/`, `docs/marque/mascotte/3d/`, ce fichier, `docs/STATUS.md`.
-
-## Vérifié
-- Images regardées une par une : 4 vues, 10 visages, 6 poses, 2 styles, 3 décors.
-- Page interactive essayée en 1280 × 800 et 390 × 844 : aucune erreur, rien ne déborde. Pas essayée sur un vrai iPhone.
-- Calage des prises par le son : relu dans `src/app.js` (`alignTake`, `align`).
-- Tests du dépôt non lancés : aucun fichier de l'app ou du site modifié.
+`tools/mascotte3d/`, `promo/questions-rap/`, `docs/marque/mascotte/3d/`, ce fichier, `docs/STATUS.md`.
 
 ## Reste à faire
-1. Le propriétaire valide les 3 scripts (Studio Stalak).
-2. Ensuite seulement, avec son feu vert : une voix Flora « Gamin 3 » par vidéo (environ 0,013 $ chacune), animation en code, musique « neva die », planche contact.
-3. Studio Stalak est plein (1 Go) : les images et les vidéos n'y rentrent plus tant qu'il n'a pas accepté d'en supprimer.
+1. Le propriétaire regarde la vidéo A et dit ce qu'il faut changer.
+2. Il valide les scripts rap-02 et rap-03 (Studio Stalak) avant toute fabrication.
+3. Studio Stalak est plein (1 Go) : les vidéos n'y rentrent plus tant qu'il n'a pas accepté d'en supprimer.
+4. 6 voix d'essai « Stalak ado 1 à 6 » restent dans son compte ElevenLabs : à effacer s'il est d'accord.

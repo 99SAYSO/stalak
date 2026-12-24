@@ -1,11 +1,14 @@
 # La mascotte et les décors 3D, en code
 
-Pour les vidéos explicatives (point D du 23/12/2026). Tout est calculé ici avec three.js : aucun crédit, aucune image générée. Rien ici ne touche au site ni à l'app.
+Pour les vidéos « questions rap » (point D du 23/12/2026). Le premier film qui s'en sert : `promo/questions-rap/film-a.js`. Tout est calculé ici avec three.js : aucun crédit, aucune image générée. Rien ici ne touche au site ni à l'app.
 
 | Fichier | Rôle |
 |---|---|
 | `mascotte.js` | la mascotte : 10 visages, 6 poses, 2 styles (`dessin`, `figurine`), bras, jambes, tête et locks articulés |
 | `decors.js` | les 3 décors : `iglooStudio`, `banquise`, `montagne`, chacun avec ses lumières et son animation (neige, aurores, eau) |
+| `jeu.js` | le jeu d'acteur : enchaîne les poses avec élan et rebond, respiration, clignements |
+| `objets.js` | lettres en relief, chaîne, médaillon, couronne, montre, pièces, étiquettes, éclats |
+| `accessoires.js` | trône, table, miroir de glace, mains, chèque, porte du label, mur de disques, foule de bonshommes, téléphone, calendrier |
 | `encre.js` | le trait noir entre les pièces (plus épais sur le contour de la mascotte, plus fin sur ses petits détails et dans le décor), et le halo des lumières |
 | `scene.js` | réunit le tout ; `image({ lieu, pose, visage, parle, t, … })` dessine une image. Même temps, même image |
 | `visionneuse/` | la page où on fait tourner la mascotte ; mise en ligne avec `app.js` (fabriqué), les 4 images d'`assets/` et les JPG de `docs/marque/mascotte/3d/` à côté |
