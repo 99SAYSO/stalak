@@ -1,4 +1,4 @@
-Statut : EN COURS (version de test en ligne, attend l'essai puis l'accord du propriétaire)
+Statut : PRÊT À PUBLIER (ok du propriétaire le 24/12 à 12 h 40, sur la version de test)
 Branche : claude/project-thread-w6jflh
 Maquette : https://claude-project-thread-w6jflh.stalak-site.pages.dev/fr/
 
