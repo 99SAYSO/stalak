@@ -1,7 +1,7 @@
 # Vidéos « questions rap » et mascotte 3D (point D du 23/12)
 
 Branche : `claude/project-thread-fb2xi5`
-Statut : vidéo A « Are rappers actually rich? » finie le 24/12, en attente de l'avis du propriétaire. Rien n'est publié.
+Statut : vidéo A « Are rappers actually rich? » livrée au propriétaire le 24/12 à 16 h 32, en attente de son avis. Rien n'est publié.
 
 ## Résumé
 - La mascotte en 3D, en code, d'après la planche officielle, et 3 décors : validés le 24/12 à 13 h 19 (« ok là c'est parfait on peut passer à la suite »).
@@ -12,7 +12,8 @@ Statut : vidéo A « Are rappers actually rich? » finie le 24/12, en attente de
 
 ## La vidéo A
 - 44,3 s, 1080 × 1920, 30 images par seconde, 12 plans, entièrement calculée en code (three.js) : aucun crédit d'image ni de vidéo.
-- Fichiers : `/mnt/project-files/videos-explicatives/video-A/` (vidéo HD, miniature, voix, 18 images validées).
+- Fichiers : `/mnt/project-files/videos-explicatives/video-A/` (`are-rappers-actually-rich-HD.mp4` à poster, 61 Mo ; `are-rappers-actually-rich-legere.mp4` pour la regarder, 23 Mo ; `miniature.jpg` ; la voix ; les 18 images validées).
+- Étiquette « IA » : le dossier du projet ajoute tout seul au fichier une mention invisible (Content Credentials, « Claude provided this file »). TikTok sait lire ces mentions et peut afficher « généré par IA » sous la vidéo. Ne pas l'enlever ; le dire au propriétaire avant la première publication.
 - Voix : ElevenLabs « Valf Anime Protagonist », choix D « la plus jeune » (14 h 54), débit de 3,7 mots par seconde mesuré sur 8 vidéos rap qui marchent. Une seule génération pour la voix entière : ne pas la refaire.
 - Musique : « neva die », sous l'eau pendant qu'elle parle, en grand pendant les 2 temps sans voix. Bruitages calculés (`son-a.py`).
 - Stalak : les trois prises de Flexx, le clap, le montage calé sur le rythme, « stalak.app » dit une fois avec le logo, puis une vidéo par jour. Le pseudo de Flexx n'est pas affiché. Il avait dit oui pour une pub Stalak le 9/12.
@@ -25,8 +26,10 @@ node promo/questions-rap/rendu-film.mjs <dossier> --t 0,3.2            # des ima
 node promo/questions-rap/rendu-film.mjs <dossier> --de 0 --a 1330      # toutes les images (25 min en 4 morceaux)
 node promo/questions-rap/rendu-film.mjs <dossier> --mini --t 1.25      # la miniature
 python3 promo/questions-rap/son-a.py <voix-entiere-D.mp3> <dossier>    # voix + musique + bruitages, -14 LUFS
+bash promo/questions-rap/export.sh <dossier des images> <son-final.wav> <sortie.mp4>   # la vidéo à poster et une version légère (4 min)
+python3 tools/contact_sheet.py <sortie.mp4> --out <dossier>            # planche contact, à relire en entier avant d'envoyer
 ```
-Les temps de la voix sont dans `temps-a.json` ; `film-a.js` et `son-a.py` les lisent tous les deux.
+Les temps de la voix sont dans `temps-a.json` ; `film-a.js` et `son-a.py` les lisent tous les deux. Pour corriger un seul passage : `--de a --a b` ou `--liste 12,13,40` dans le même dossier d'images, puis refaire l'export et la planche contact.
 
 ## Décisions du propriétaire (24/12)
 - 12 h 32 : style A « dessin animé », traits noirs plus gros ; décors « bien comme ça », règle « décors ChatGPT » retirée ; vidéos en anglais.
