@@ -62,7 +62,7 @@ def ME(kind):
     return {'user': USER, 'session': {}, 'entitlements': ENT[plan], 'subscription': None if plan == 'free' else {'status': 'active', 'plan': plan, 'interval': 'year', 'currentPeriodEnd': '2027-11-01T00:00:00Z', 'cancelAt': None}}
 
 
-def page(b, PW, base, lang, dev, me, splash=False, calm=False):
+def page(b, PW, base, lang, dev, me, splash=False, calm=False, wait='load'):
     opts = dict(PW.devices[dev]) if dev != 'ordinateur' else {'viewport': {'width': 1280, 'height': 860}}
     ctx = b.new_context(**opts, locale='en-US' if lang == 'en' else 'fr-FR', reduced_motion='reduce' if calm else 'no-preference')
     out = []
@@ -77,7 +77,9 @@ def page(b, PW, base, lang, dev, me, splash=False, calm=False):
     if splash: ctx.add_init_script('window.__stalakSplash = 1')
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto(base + ('' if lang == 'en' else 'fr/'), wait_until='load'); pg.wait_for_function('window.__ev && window.MP4Box', timeout=60000)
+    pg.goto(base + ('' if lang == 'en' else 'fr/'), wait_until=wait)
+    if wait != 'load': return ctx, pg, errs, out
+    pg.wait_for_function('window.__ev && window.MP4Box', timeout=60000)
     if me != 'out': pg.wait_for_function('() => __ev("!!ACCT.state.user")', timeout=20000)
     if not splash: pg.wait_for_timeout(900)
     if me == 'creator': pg.wait_for_timeout(1400); ev(pg, "typeof ptClose === 'function' && ptClose()"); pg.wait_for_timeout(500)   # « Merci ! » (shown once to a new subscriber)
@@ -172,7 +174,7 @@ def phone(b, PW, base, site, lang, dev):
     go = box(pg, '#mhNew .mh-go'); pg.wait_for_function("() => document.querySelectorAll('#lob video').length === 3", timeout=15000); pg.wait_for_timeout(1500)
     check(tag + ' : le gros bouton jaune « ' + t['go'] + ' », contour noir, en entier au-dessus de la barre', go['shown'] and go['text'] == t['go'] and go['bg'] == 'rgb(255, 210, 63)' and go['border'].startswith('4px rgb(10, 13, 20)') and go['h'] >= 88 and go['bottom'] <= bar['top'] and go['left'] >= 0 and go['right'] <= pg.evaluate('innerWidth'), go)
     lb = pg.evaluate('''() => [...document.querySelectorAll('#lob .lob-v')].map(c => { const r = c.getBoundingClientRect(), v = c.querySelector('video'); return [r.left >= 0 && r.right <= innerWidth, getComputedStyle(v).objectFit, v.currentSrc.replace(location.origin, ''), v.muted]; })''')
-    check(tag + ' : rien fait encore : l’exemple (le snippet au milieu, 2 prises), vidéos entières, jamais rognées, sans le son', lb == [[True, 'contain', '/demo/example/take2.mp4', True], [True, 'contain', '/demo/edit.mp4', True], [True, 'contain', '/demo/example/take3.mp4', True]], lb)
+    check(tag + ' : rien fait encore : l’exemple (le snippet au milieu, 2 prises), vidéos entières, jamais rognées, sans le son', lb == [[True, 'contain', '/demo/lob/take2.mp4', True], [True, 'contain', '/demo/lob/edit.mp4', True], [True, 'contain', '/demo/lob/take3.mp4', True]], lb)
     ov = pg.evaluate('''() => { const r = [...document.querySelectorAll('#lob .lob-v')].map(c => c.getBoundingClientRect()); return r[0].right <= r[1].left + 1 && r[1].right <= r[2].left + 1; }''')
     check(tag + ' : les 3 vidéos ne se recouvrent pas', ov)
     app = pg.evaluate('''() => { scrollTo(0, 5000); return [scrollY, document.documentElement.scrollHeight <= innerHeight, [...document.querySelectorAll('.bands, .proof, .ft')].some(e => e.getClientRects().length)]; }''')
@@ -221,33 +223,33 @@ def phone(b, PW, base, site, lang, dev):
 def opening(b, PW, base, lang, dev):
     tag = dev + ' ' + lang + ' (ouverture)'
     ctx, pg, errs, out = page(b, PW, base, lang, dev, 'out', splash=True)
-    st = pg.evaluate('''() => ({ on: document.documentElement.classList.contains('splash-on'), el: !!document.querySelector('#splash'), gsap: !!window.gsap, src: [...document.scripts].map(s => s.src).filter(s => /gsap/.test(s)) })''')
-    check(tag + ' : le rideau bleu est là, GSAP vient du site', st['el'] and st['on'] and len(st['src']) == 1 and '/vendor/gsap-' in st['src'][0], st)
-    if SHOTS:
-        for i, ms in enumerate((700, 900, 800, 700, 500)):
-            pg.wait_for_timeout(ms); pg.screenshot(path=os.path.join(SHOTS, 'rm1-ouverture-%s-%d.png' % (lang, i + 1)))
+    # (23/12, audit n° 4) 1.5 s, written in the page: nothing to download first; only at the first visit
+    seen = pg.evaluate('''() => localStorage.getItem('stalak:splash') === '1' && (!!document.querySelector('#splash') || window.__stalakSplashDone === true)''')
+    check(tag + ' : le rideau bleu s’est montré tout de suite, sans rien attendre', seen)
     pg.wait_for_function('window.__stalakSplashDone === true', timeout=12000)
     st = pg.evaluate('''() => ({ on: document.documentElement.classList.contains('splash-on'), el: !!document.querySelector('#splash'), m: getComputedStyle(document.querySelector('.hero-m')).visibility,
         left: [...document.querySelectorAll('.hero-h1, #heroSong, #tabBar, #mhPill')].map(e => [e.style.opacity, e.style.transform, e.style.filter].join('|')), bar: getComputedStyle(document.querySelector('#tabBar')).display })''')
     check(tag + ' : à la fin, l’accueil est là, rien ne reste du rideau ni de l’animation', not st['on'] and not st['el'] and st['m'] == 'visible' and all(x in ('||', '|none|', '|none|none', '||none') for x in st['left']) and st['bar'] == 'flex', st)
     shot(pg, 'rm1-ouverture-%s-fin' % lang)
     pg.reload(wait_until='load'); pg.wait_for_timeout(600)
-    check(tag + ' : une seule fois par session (pas rejouée en rechargeant)', not pg.evaluate('''() => !!document.querySelector('#splash')'''))
+    check(tag + ' : une seule fois (pas rejouée en rechargeant)', not pg.evaluate('''() => !!document.querySelector('#splash') || !!window.__stalakSplashMs'''))
+    p2 = ctx.new_page(); p2.goto(pg.url, wait_until='load'); p2.wait_for_timeout(400)
+    check(tag + ' : ni dans un nouvel onglet', not p2.evaluate('''() => !!document.querySelector('#splash') || !!window.__stalakSplashMs''')); p2.close()
     check(tag + ' : aucune erreur dans la page', not errs, errs[:3])
     ctx.close()
     # a touch passes it
-    ctx, pg, errs, out = page(b, PW, base, lang, dev, 'out', splash=True)
-    pg.wait_for_function('!!window.gsap', timeout=8000); pg.wait_for_timeout(700)
-    t0 = pg.evaluate('performance.now()'); pg.touchscreen.tap(190, 300)
+    ctx, pg, errs, out = page(b, PW, base, lang, dev, 'out', splash=True, wait='commit')
+    pg.wait_for_function('!!document.querySelector("#splash") || window.__stalakSplashDone', timeout=8000)
+    pg.evaluate("() => { const e = document.querySelector('#splash'); if (e) e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }")
     pg.wait_for_function('window.__stalakSplashDone === true', timeout=8000)
-    took = pg.evaluate('performance.now()') - t0
-    check(tag + ' : un toucher la passe (l’accueil en moins de 2,5 s)', took < 2500, took)
+    took = pg.evaluate('window.__stalakSplashMs')
+    check(tag + ' : un toucher la passe', took < 1400, took)
     ctx.close()
     # how long it lasts, left alone (no screenshot meanwhile: they hold the page back)
     ctx, pg, errs, out = page(b, PW, base, lang, dev, 'out', splash=True)
     pg.wait_for_function('window.__stalakSplashDone === true', timeout=12000)
     dur = pg.evaluate('window.__stalakSplashMs')
-    check(tag + ' : elle dure entre 4,5 et 7,5 s, chargement compris (5,4 s sur une machine au repos)', 4500 <= dur <= 7500, dur)
+    check(tag + ' : elle dure 1,5 s (2 s au plus sur une machine chargée)', 1300 <= dur <= 2000, dur)
     ctx.close()
     # never with « reduce motion »
     ctx, pg, errs, out = page(b, PW, base, lang, dev, 'out', splash=True, calm=True)

@@ -2253,9 +2253,11 @@ body.ttk-on{overflow:hidden}
   .mh-hi h2,
   .mh-hi x-h2 {margin:0;font:400 clamp(25px,7.4vw,30px)/1.1 var(--display);color:var(--ink);overflow-wrap:anywhere}
   .mh-hi p{margin:3px 0 0;font:500 15px/1.3 var(--body);color:var(--muted)}
-  .mh-pill{flex:none;margin-left:auto;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:3px solid var(--ink);border-radius:999px;background:#fff;
+  .mh-pill{flex:none;margin-left:auto;box-sizing:border-box;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:3px solid var(--ink);border-radius:999px;background:#fff;
     color:var(--blue);font:400 15px/1 var(--display);letter-spacing:.02em;box-shadow:0 3px 0 var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;
     transition:transform var(--dur-1) var(--ease-press)}
+  :is(.ap-lrow,.ap-err,.ap-sugg,.ap-note,.ap-switch) .linkbtn{min-height:44px}
+  .mh-pill{position:relative;z-index:2}.mh-pill::before{content:"";position:absolute;inset:-5px -4px}   
   .mh-pill:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
   .mh-pill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
   .mh-pill:focus-visible,.mh-new:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -2495,6 +2497,8 @@ html.splash-on #splash{display:block}
   @media (max-height:600px){ html.lob.msigned:not(.medit):has(#lobSub) .lob-h{font-size:21px;-webkit-text-stroke-width:5px} html.lob.msigned:not(.medit) .lob-sub{margin-top:3px;font-size:11.5px}
     html.lob.msigned:not(.medit):has(#lobSub) #mhNew .mh-go{min-height:56px} html.lob.msigned.lob-new:not(.medit) .lob-say{font-size:11px;padding:4px 9px}
     html.lob.msigned:not(.medit):has(#lobSub) .lob-rate:not([hidden]){margin-top:36px;font-size:11.5px} html.lob.lob-out:not(.medit):has(#lobSub) .lob-free{font-size:12px;margin-top:1px} }
+  
+  @media (max-height:600px){ html.lob.msigned:not(.medit):has(#lobSub) .lob-show{--lc:60px !important;margin-top:8px !important} html.lob.msigned:not(.medit):has(#lobSub) .lob-rate:not([hidden]){margin-top:29px} }
   @media (prefers-reduced-motion:reduce){ html.lob.msigned:not(.medit):has(#lobH) #mhNew i{animation:none} }
   
   html.lob.msigned:not(.medit) .lob-h{display:block;margin:8px 2px 0;font:400 clamp(27px,8.4vw,35px)/1.02 var(--display);letter-spacing:.005em;color:#fff;text-align:center;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);transform:rotate(-2deg)}
@@ -2601,7 +2605,71 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
 </style>
 </head>
 <body>
-<script>window.STALAK_M2="/assets/mobile2.cbffddb027.js";window.STALAK_M3="/assets/mobile3.e2cb5d4de4.js";window.STALAK_M4="/assets/mobile4.615776b6eb.js";window.STALAK_M5="/assets/mobile5.128d3e9866.js";window.STALAK_SC="/assets/sprint.16624d2263.js";(function(){var d=document,W=window,G=W.STALAK_GSAP="/vendor/gsap-3.15.0.min.js";try{if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(navigator.webdriver&&!W.__stalakSplash)return;if(location.hash&&location.hash.length>1)return;if(sessionStorage.getItem('stalak:splash')||sessionStorage.getItem('stalak:openProject'))return;sessionStorage.setItem('stalak:splash','1');}catch(e){return;}var sp=d.createElement('div'),r=d.documentElement;sp.id='splash';sp.setAttribute('aria-hidden','true');sp.innerHTML='<div class="sp-curtain"><div class="sp-bg"></div></div>';r.classList.add('splash-on');d.body.insertBefore(sp,d.body.firstChild);W.__stalakSplashT=Date.now();function bye(){if(W.__stalakSplashGo||!sp.parentNode)return;sp.style.transition='opacity .3s ease-out';sp.style.opacity='0';setTimeout(function(){r.classList.remove('splash-on');if(sp.parentNode)sp.parentNode.removeChild(sp);W.__stalakSplashDone=true;},320);}[G,"/assets/splash.5480163793.js"].forEach(function(u){var s=d.createElement('script');s.src=u;s.async=false;s.onerror=bye;d.head.appendChild(s);});setTimeout(bye,3000);})();</script>
+<script>window.STALAK_M2="/assets/mobile2.e0edf94cac.js";window.STALAK_M3="/assets/mobile3.6f63fc0237.js";window.STALAK_M4="/assets/mobile4.ba24bc8c5f.js";window.STALAK_M5="/assets/mobile5.128d3e9866.js";window.STALAK_SC="/assets/sprint.16624d2263.js";window.STALAK_GSAP="/vendor/gsap-3.15.0.min.js";(function(){var W=window,L;try{if(!W.matchMedia||!matchMedia('(max-width:899px),(hover:none) and (pointer:coarse) and (max-height:500px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(navigator.webdriver&&!W.__stalakSplash)return;L=localStorage;if(L.getItem('stalak:splash'))return;L.setItem('stalak:splash','1');if(L.getItem('stalak:snips')||L.getItem('stalak:hadAcct')||(location.hash&&location.hash.length>1)||sessionStorage.getItem('stalak:openProject')||performance.now()>3000)return;}catch(e){return;}
+(function () {
+  var d = document, W = window, root = d.documentElement, T0 = Date.now(), LIFT = 1060, END = 1460, A = [], done = false, lifted = false;
+  var sp = d.createElement('div'); if (!sp.animate) return;
+  sp.id = 'splash'; sp.setAttribute('aria-hidden', 'true');
+  var snow = '', shards = '', seed = 11, R = function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; }, i;
+  for (i = 0; i < 14; i++) { var z = 3 + R() * 7; snow += '<i class="sp-fl" style="left:' + (R() * 100).toFixed(1) + '%;top:' + (R() * 92).toFixed(1) + '%;width:' + z.toFixed(1) + 'px;height:' + z.toFixed(1) + 'px;opacity:' + (0.25 + R() * 0.5).toFixed(2) + '"></i>'; }
+  for (i = 0; i < 12; i++) shards += '<div class="sp-sh"><svg viewBox="0 0 120 120"><path d="M12 ' + (24 + R() * 30).toFixed(0) + 'L' + (84 + R() * 26).toFixed(0) + ' 10L' + (64 + R() * 40).toFixed(0) + ' 110Z" fill="' + (i % 3 ? '#d6ecff' : '#fff') + '" stroke="#0a0d14" stroke-width="11" stroke-linejoin="round"/></svg></div>';
+  sp.innerHTML = '<div class="sp-curtain"><div class="sp-bg"></div><div class="sp-snow">' + snow + '</div>'
+    + '<svg class="sp-edge" viewBox="0 0 1080 120" preserveAspectRatio="none"><path d="M0 0H1080V20H960Q945 80 930 112Q912 76 900 20H640Q622 70 600 96Q578 70 560 20H330Q316 66 300 90Q282 62 270 20H120Q106 76 90 108Q72 70 60 20H0Z" fill="#1657b3"/></svg>'
+    + '<svg class="sp-ice" viewBox="0 0 1080 230"><path d="M-20 -20H1100V112H950Q934 172 916 206Q898 168 884 112H700Q684 164 668 190Q650 160 638 112H420Q404 176 386 214Q366 170 352 112H190Q174 160 160 184Q144 156 132 112H-20Z" fill="#fff" stroke="#0a0d14" stroke-width="16" stroke-linejoin="round"/></svg>'
+    + '<div class="sp-stage"><div class="sp-word"><span>S</span><span>t</span><span>a</span><span>l</span><span>a</span><span>k</span></div></div></div>'
+    + '<div class="sp-stage"><div class="sp-shadow"></div><div class="sp-flash"></div>'
+    + '<div class="sp-cube"><div class="sp-cubeIn"><div class="sp-box"><div class="sp-face"></div><div class="sp-frost"></div><div class="sp-shine"></div><div class="sp-shine2"></div></div>'
+    + '<svg class="sp-cracks" viewBox="0 0 500 500" fill="none" stroke="#0a0d14" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M262 8L224 96L286 168L236 250"/><path d="M236 250L128 282L20 244M236 250L282 352L246 492"/><path d="M286 168L392 196L492 170M282 352L388 384L490 350M128 282L96 380"/></svg></div></div>'
+    + shards + '<div class="sp-masc"><div class="sp-mascIn"></div></div></div>';
+  var vw = W.innerWidth || 390, vh = W.innerHeight || 664, k = vw / 1080;
+  sp.style.setProperty('--sp', String(k)); sp.style.setProperty('--sp-y', Math.round(vh * 0.44 - 890 * k) + 'px');
+  root.classList.add('splash-on'); d.body.insertBefore(sp, d.body.firstChild);
+
+  var IN = 'cubic-bezier(.55,.085,.68,.53)', OUT = 'cubic-bezier(.215,.61,.355,1)', BACK = 'cubic-bezier(.34,1.56,.64,1)', INOUT = 'cubic-bezier(.645,.045,.355,1)';
+  function $(s) { return sp.querySelector(s); }
+  // e, keyframes, start, length (ms), easing: what comes before the start shows the first keyframe
+  function an(e, kf, at, len, ease) { if (!e) return null; var a = e.animate(kf, { delay: at, duration: len, easing: ease || 'linear', fill: 'both' }); A.push(a); return a; }
+  an($('.sp-ice'), [{ transform: 'translateY(-110%)' }, { transform: 'none' }], 0, 280, BACK);
+  // it falls (0.28 s), lands, cracks and shakes
+  an($('.sp-cube'), [{ transform: 'translateY(-1500px) rotate(-22deg)', opacity: 1, easing: IN }, { transform: 'none', opacity: 1, offset: .5 },
+    { transform: 'rotate(5deg)', opacity: 1, offset: .64 }, { transform: 'rotate(-6deg)', opacity: 1, offset: .76 }, { transform: 'rotate(7deg)', opacity: 1, offset: .88 }, { transform: 'none', opacity: 1, offset: .999 }, { transform: 'none', opacity: 0 }], 0, 560);
+  an($('.sp-cubeIn'), [{ transform: 'none' }, { transform: 'scale(1.2,.8)', offset: .25 }, { transform: 'none', offset: .6 }, { transform: 'scale(.96,1.05)', offset: .82 }, { transform: 'scale(1.24)' }], 270, 290, 'ease-out');
+  an($('.sp-shadow'), [{ transform: 'scale(.15)', opacity: 0 }, { transform: 'none', opacity: 1 }], 0, 280, IN);
+  [].forEach.call(sp.querySelectorAll('.sp-cracks path'), function (p, n) { p.style.strokeDasharray = '900'; an(p, [{ strokeDashoffset: 900 }, { strokeDashoffset: 0 }], 300 + n * 75, 90, OUT); });
+  // it bursts, she jumps out
+  an($('.sp-flash'), [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(.6)', opacity: 1, offset: .05 }, { transform: 'scale(3.4)', opacity: 0 }], 550, 320, OUT);
+  [].forEach.call(sp.querySelectorAll('.sp-sh'), function (e, n) { var a = (n / 12) * 6.283 + R() * .3, r = 420 + R() * 380, x = Math.cos(a), y = Math.sin(a), s = .6 + R(), t = (R() - .5) * 700;
+    an(e, [{ transform: 'translate(' + x * 150 + 'px,' + y * 150 + 'px) scale(' + s + ')', opacity: 0 }, { transform: 'translate(' + x * 170 + 'px,' + y * 170 + 'px) scale(' + s + ')', opacity: 1, offset: .02 },
+      { transform: 'translate(' + x * r * .8 + 'px,' + (y * r * .8 - 120) + 'px) rotate(' + t * .5 + 'deg) scale(' + s + ')', opacity: 1, offset: .5 }, { transform: 'translate(' + x * r + 'px,' + (y * r + 420) + 'px) rotate(' + t + 'deg) scale(' + s + ')', opacity: 0 }], 555, 440, OUT); });
+  an($('.sp-masc'), [{ transform: 'translateY(70px) scale(.72) rotate(-9deg)', opacity: 0 }, { transform: 'translateY(60px) scale(.74) rotate(-9deg)', opacity: 1, offset: .02, easing: OUT },
+    { transform: 'translateY(-200px) rotate(5deg)', opacity: 1, offset: .55, easing: IN }, { transform: 'none', opacity: 1 }], 555, 330);
+  an($('.sp-mascIn'), [{ transform: 'none' }, { transform: 'scale(1.14,.86)', offset: .3 }, { transform: 'none' }], 870, 190, OUT);
+  [].forEach.call(sp.querySelectorAll('.sp-word span'), function (l, n) { an(l, [{ transform: 'translateY(110px) scale(.3) rotate(' + (n % 2 ? 14 : -14) + 'deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 640 + n * 28, 240, BACK); });
+  // the curtain lifts by itself, even if the app is loading at that moment
+  var cur = an($('.sp-curtain'), [{ transform: 'none' }, { transform: 'translateY(-112%)' }], LIFT, 360, 'cubic-bezier(.5,0,.75,0)');
+
+  function end() {
+    if (done) return; done = true;
+    root.classList.remove('splash-on'); if (sp.parentNode) sp.parentNode.removeChild(sp);
+    var s = W.__stalakSplashSpot; if (s) s.style.visibility = ''; W.__stalakSplashSpot = null;
+    W.__stalakSplashDone = true; W.__stalakSplashMs = Date.now() - T0;
+  }
+  // she goes to where the home screen has its own mascot (the big button, or the pitch of the older home)
+  function lift() {
+    if (lifted || done) return; lifted = true; sp.style.pointerEvents = 'none'; W.__stalakSplashLift = Date.now() - T0;
+    var m = $('.sp-masc'), spot = [d.querySelector('#mhNew i'), d.querySelector('.hero-m')].filter(function (n) { return n && n.getClientRects().length > 0; })[0];
+    an($('.sp-shadow'), [{ opacity: 1 }, { opacity: 0 }], 0, 120);
+    if (spot) {
+      var a = m.getBoundingClientRect(), b = spot.getBoundingClientRect(), s = b.height / a.height;
+      W.__stalakSplashSpot = spot; spot.style.visibility = 'hidden';
+      an(m, [{ transform: 'none' }, { transform: 'translate(' + ((b.left + b.width / 2) - (a.left + a.width / 2)) / k + 'px,' + (b.bottom - a.bottom) / k + 'px) scale(' + s + ')' }], 0, END - LIFT, INOUT);
+    } else an(m, [{ transform: 'none', opacity: 1 }, { transform: 'scale(.6)', opacity: 0 }], 0, 240, IN);
+    setTimeout(end, END - LIFT);
+  }
+  var tl = setTimeout(lift, LIFT); setTimeout(end, 2600);
+  sp.addEventListener('pointerdown', function () { if (lifted) return; clearTimeout(tl); A.forEach(function (a) { try { a.currentTime = Math.max(LIFT, +a.currentTime || 0); } catch (e) {} }); lift(); });
+})();
+})();</script>
 
 
 <div class="wrap">
@@ -2613,9 +2681,8 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
       <li><button type="button" data-go="3" data-i18n="step.3"><b>3</b>Paroles</button></li>
       <li><button type="button" data-go="4" data-i18n="step.4"><b>4</b>Montage</button></li>
     </ol>
-    <div class="hdtools"><!-- automatic online saving (Creator Plus; domaine Comptes): « Enregistré ✓ », discreet -->
+    <div class="hdtools">
       <span class="cl-auto" id="clAuto" role="status" aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 18.5h10.2a4.3 4.3 0 0 0 .5-8.6A6 6 0 0 0 6.2 9.4 4.6 4.6 0 0 0 7 18.5z"/><path class="cl-auto-ok" d="M9.3 13.6l2 2 3.6-3.8"/></svg><span id="clAutoT"></span></span><button class="pricebtn" id="priceBtn" type="button" hidden aria-controls="acctPage"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/></svg><span data-i18n="hd.price">Stalak Pro</span></button><button class="acctbtn" id="acctBtn" type="button" hidden aria-haspopup="dialog" aria-controls="acctPage"><span class="acctav" id="acctAv" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span class="acctlbl" id="acctLbl">Se connecter</span><span class="acctpro" id="acctProTag" hidden>PRO</span></button>
-    <!-- account menu (signed in; domaine Comptes, paiements & serveur): opened by the account button, closed by a tap outside or Escape -->
     <div class="acctmenu" id="acctMenu" role="menu" aria-labelledby="acctBtn" hidden>
       <button type="button" role="menuitem" tabindex="-1" data-am="gallery"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span data-i18n="am.gallery">Galerie</span></button>
       <button type="button" role="menuitem" tabindex="-1" data-am="account"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span data-i18n="am.account">Mon compte</span></button>
@@ -2625,15 +2692,10 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
       <button type="button" role="menuitem" tabindex="-1" data-am="out" class="am-out"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9.5 16.5 5 12l4.5-4.5M5 12h10"/></svg><span data-i18n="acct.out">Se déconnecter</span></button>
     </div></div>
   </header>
-
-  <!-- App & montage (06/11): the end of the export — only what matters, plainly (the edit and the steps hidden); the result
-       (#result) is moved in here by app.js (doneShow), and back into the Export card by « Modifier la vidéo » -->
   <section class="doneview" id="doneView" hidden aria-labelledby="dvT">
     <div class="card dv-card">
       <x-h2 role="heading" aria-level="2" id="dvT" data-i18n="dv.t">Ta vidéo est prête ✓</x-h2>
-      <!-- (audit 6/11, n° 7) after the example: the next step is the person's own song -->
       <button class="btn primary big dv-try" id="dvTry" type="button" hidden data-i18n="dv.try">Essaie avec ton son</button>
-      <!-- (audit 6/11, n° 4) paid while this video has the watermark: the same video again, without it -->
       <button class="btn primary big dv-nowm" id="dvNoWm" type="button" hidden data-i18n="dv.nowm">Enregistrer sans filigrane</button>
       <div class="dv-slot" id="dvSlot"></div>
       <div class="dv-foot">
@@ -2643,46 +2705,29 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
     </div>
   </section>
   <div class="status" id="status" role="status" aria-live="polite"></div>
-
-  <!-- STEP 1 -->
   <section class="narrow" id="p1">
-    <!-- Marketing & croissance (06/11, audit point 6, « version compacte » choisie par le propriétaire) : le vrai titre de la
-         page, une phrase et une petite vidéo (un vrai montage Stalak de ses prises) ; seulement tant qu'aucun son n'est importé -->
-    <!-- App & montage (refonte mobile, lot 1, 23/11; src/mobile.css, app.js mob*): the home screen of a phone. The top line:
-         the greeting once signed in, and the formula; signed in, the card « Nouveau montage » replaces the pitch below -->
     <div class="mh-top" id="mhTop">
       <div class="mh-hi" id="mhHi" hidden><x-h2 role="heading" aria-level="2" id="mhHiT"></x-h2><p data-i18n="mh.sub">Prêt pour ton prochain snippet ?</p></div>
       <button class="mh-pill" id="mhPill" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.500v19M3.800 7.250l16.400 9.500M3.800 16.750l16.400-9.500"/></svg><span id="mhPillT">Stalak Pro</span></button>
     </div>
-    <!-- App & montage (9/12, Clarity: CLS 0.91 on phones, « Make my video » tapped with no effect) the home of a phone as it ends up,
-         written in the page: it used to be built by the app seconds after the first picture, the old screen first, so the big
-         button jumped down under the finger. The app takes these over (src/app.js lobUi); hidden unless html.lob (head script). -->
     <x-h2 role="heading" aria-level="2" class="lob-h" id="lobH"><span data-i18n="lob.h1">Ton son. Tes prises.</span> <b data-i18n="lob.h2">Ton clip.</b></x-h2>
     <p class="lob-sub" id="lobSub" data-i18n="lob.sub">Lèvres synchro. Coupes sur le rythme. Prêt à poster.</p>
-    <div id="lob" class="lob-show lob-ba" data-pre="1" aria-label="Exemple : deux prises et la vidéo que Stalak en a faite" data-i18n-attr="aria-label:lob.aria"><div class="lob-card lob-s lob-l"><span class="lob-lab" data-i18n="lob.t1">Prise 1</span><div class="lob-v"><video src="/demo/example/take2.mp4" poster="/demo/example/take2.jpg" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none"></video></div></div><div class="lob-card lob-s lob-r"><span class="lob-lab" data-i18n="lob.t2">Prise 2</span><div class="lob-v"><video src="/demo/example/take3.mp4" poster="/demo/example/take3.jpg" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none"></video></div></div><span class="lob-arw" aria-hidden="true"><svg viewBox="0 0 40 32" focusable="false"><path d="M4 12h17V4l15 12-15 12v-8H4z"/></svg></span><div class="lob-card lob-c"><span class="lob-lab y" data-i18n="lob.made">Fait avec Stalak</span><div class="lob-v"><video src="/demo/edit.mp4" poster="/demo/edit.jpg" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none"></video></div></div></div>
+    <div id="lob" class="lob-show lob-ba" data-pre="1" aria-label="Exemple : deux prises et la vidéo que Stalak en a faite" data-i18n-attr="aria-label:lob.aria"><div class="lob-card lob-s lob-l"><span class="lob-lab" data-i18n="lob.t1">Prise 1</span><div class="lob-v"><video src="/demo/lob/take2.mp4" poster="/demo/example/take2.jpg" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none"></video></div></div><div class="lob-card lob-s lob-r"><span class="lob-lab" data-i18n="lob.t2">Prise 2</span><div class="lob-v"><video src="/demo/lob/take3.mp4" poster="/demo/example/take3.jpg" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none"></video></div></div><span class="lob-arw" aria-hidden="true"><svg viewBox="0 0 40 32" focusable="false"><path d="M4 12h17V4l15 12-15 12v-8H4z"/></svg></span><div class="lob-card lob-c"><span class="lob-lab y" data-i18n="lob.made">Fait avec Stalak</span><div class="lob-v"><video src="/demo/lob/edit.mp4" poster="/demo/edit.jpg" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none"></video></div></div></div>
     <p class="lob-say" id="lobSay"><span data-i18n="lob.say">On fait ton premier snippet !</span></p>
     <button class="mh-new" id="mhNew" type="button"><b data-i18n="mh.new">Nouveau montage</b><span class="mh-newP" data-i18n="mh.newP">Choisis ton son, on coupe sur le rythme.</span><span class="mh-go"><span data-i18n="lob.go">Créer mon snippet</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><i aria-hidden="true"></i></button><script>/* (9/12, Clarity: « Make my video » tapped with no effect) the button is there before the app has loaded on a slow phone: a tap is kept (pressed look) and done once the app is ready (app.js, after mobInit) */
 (function(b){ if (b) b.addEventListener('click', function(){ if (window.__stalakHome) return; window.__homeQ = 1; b.setAttribute('aria-busy', 'true'); }); })(document.getElementById('mhNew'));
 (function(l){ if (l) l.addEventListener('click', function(e){ var c = !window.__stalakLob && e.target.closest && e.target.closest('.lob-card'); if (c){ window.__lobQ = [].indexOf.call(l.querySelectorAll('.lob-card'), c); c.setAttribute('aria-busy', 'true'); } }); })(document.getElementById('lob'));</script>
     <button class="hero-demo mh-ex" id="mhEx" type="button"><i aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5l12 7-12 7z"/></svg></i><span data-i18n="hero.demo">Voir un exemple</span></button>
-    <!-- 3/12 (owner's « ok » on docs/audit/maquettes/compte-accueil-2026-12-03/accueil.png): the home of an artist who already made
-         something: the last edit, the week's figures, the badges, the idea of the day (src/app.js hb2Ui; real data only) -->
     <section class="hb2" id="hb2" hidden aria-label="Ton espace" data-i18n-attr="aria-label:hb2.res"></section>
     <div class="hero" id="heroPitch">
-      <!-- (audit 13/11, n° 1) its picture first; it plays once the page has loaded (build_site.py app_loader; still for less motion) -->
       <video class="hero-v" src="/demo/edit.mp4" poster="/demo/edit.jpg" width="432" height="768" muted loop playsinline preload="none" aria-label="Exemple : une vidéo montée par Stalak à partir de trois prises" data-i18n-attr="aria-label:hero.v"></video>
       <script>(function (v) { if (!v) return;   // plays only while it can be seen; « reduce motion »: still, with the controls to play it
         if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){ v.removeAttribute('autoplay'); v.pause(); v.controls = true; return; }
         if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { if (e[0].isIntersecting){ var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }).observe(v);
       })(document.currentScript.previousElementSibling);</script>
-      <!-- App & montage (23/11, the owner's pick: « maquette A », docs/audit/maquettes/2026-11-23-accueil-telephone-A.png): under
-           900 px everything is centred: the mascot waving, the title on 2 lines, a short sentence, one big button, « Voir un
-           exemple » as a link, the note and the number of videos. No small video, no « mode Clip » pill there. -->
       <div class="hero-m" aria-hidden="true"></div>
       <div class="hero-txt">
         <h1 class="hero-h1" data-i18n="hero.h1">Ton son est prêt. <br class="hero-br">Ton snippet, pas encore ?</h1>
-        <!-- Marketing & croissance (23/11, the owner's pick, idea 1): on a computer the title comes in one word per beat, once, when
-             the page opens; then the plain text is put back (the FR / EN switch writes it as before). Not with « reduce motion » -->
         <script>(function (h) { if (!h || !window.matchMedia || !matchMedia('(min-width:900px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           var txt = h.textContent, w = txt.split(' '), i, s; h.textContent = ''; h.setAttribute('aria-label', txt);
           for (i = 0; i < w.length; i++){ s = document.createElement('span'); s.className = 'hw'; s.setAttribute('aria-hidden', 'true'); s.style.animationDelay = (i * 190) + 'ms'; s.textContent = w[i]; h.appendChild(s); if (i < w.length - 1) h.appendChild(document.createTextNode(' ')); }
@@ -2691,17 +2736,11 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
         })(document.currentScript.previousElementSibling);</script>
         <p class="hero-s" data-i18n="hero.s">Filme quelques prises sur ton son. Stalak les coupe sur le rythme, lèvres synchro&nbsp;: ton snippet est prêt à poster ce soir.</p>
         <p class="hero-s hero-s2" data-i18n="hero.s2">Filme quelques prises. Stalak les coupe sur le rythme, lèvres synchro.</p>
-        <!-- App & montage (22/11, audit mobile n° 1): what starts it, in the first screen of a phone: the song (opens the file
-             choice of #songFile) and the example (#demoBtn) -->
         <div class="hero-go">
           <button class="btn primary big hero-song" id="heroSong" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span data-i18n="hero.song">Choisir mon son</span></button>
           <button class="hero-demo" id="heroDemo" type="button"><i aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5l12 7-12 7z"/></svg></i><span data-i18n="hero.demo">Voir un exemple</span></button>
-          <!-- the note: the average of site_src/avis.json, written by build_site.py (data-mean); the number: /api/stats/exports
-               (app.js heroProof). No note and no number: nothing shown. -->
           <p class="hero-proof" id="heroProof" data-mean="4.74" hidden><span class="hp-stars" id="hpStars" aria-hidden="true"></span><span id="hpTxt"></span></p>
         </div>
-        <!-- Marketing & croissance (07/11, rapport chiffres : le mode Clip, 1re raison d'ouvrir Pro) : choisit « Clip » à l'étape 1
-             (#kindSeg, le choix qui existe déjà) et l'amène sous les yeux ; rien d'autre ne change -->
         <button type="button" class="hero-clip" id="heroClip" data-i18n="hero.clip">Le <b>mode Clip</b>&nbsp;: tout ton morceau en 16:9, pour les abonnés</button>
         <script>(function (b) { if (!b) return;
           b.addEventListener('click', function () {
@@ -2738,8 +2777,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
         <strong data-i18n="p1.import">Importer mon son</strong>
         <span data-i18n="p1.import.sub">MP3, WAV, M4A, ou une vidéo : on prend son son</span>
       </label>
-      <!-- Marketing & croissance (23/11, idea 3): on a computer with a mouse, the « Importer mon son » zone is alive: its dashes
-           walk slowly and a small equalizer plays behind the words, faster under the mouse. Not with « reduce motion » -->
       <script>(function () { var d = document.getElementById('songDrop'); if (!d || !window.matchMedia || !matchMedia('(min-width:900px) and (hover:hover)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), r = document.createElementNS(NS, 'rect'), q = document.createElement('i'), k, b;
         s.setAttribute('class', 'drop-dash'); s.setAttribute('aria-hidden', 'true'); r.setAttribute('x', '1.5'); r.setAttribute('y', '1.5'); r.setAttribute('rx', '18'); s.appendChild(r);
@@ -2763,7 +2800,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
           <div class="wframe" id="wFrame" hidden aria-hidden="true"><i></i></div>
         </div>
         <p class="wpart" id="wPart" hidden></p>
-        <!-- (Clarity 24/11) quick choices of the passage: 15 s, 30 s, the chorus -->
         <div class="seg segquick" role="group" id="segQuick" aria-label="Choix rapides du passage" data-i18n-attr="aria-label:seg.quick" hidden>
           <button type="button" data-q="15" aria-pressed="false">15 s</button>
           <button type="button" data-q="30" aria-pressed="false">30 s</button>
@@ -2815,8 +2851,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
       <button class="btn primary big" id="next1" type="button" disabled data-i18n="nav.next">Continuer</button>
     </div>
   </section>
-
-  <!-- STEP 2 -->
   <section class="narrow" id="p2" hidden>
     <div class="card">
       <x-h2 role="heading" aria-level="2" data-i18n="p2.title">Ajoute tes prises</x-h2>
@@ -2854,8 +2888,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
         <p class="hint" style="text-align:center;margin:8px auto 0" data-i18n="rec.hint">Le son démarre une mesure avant ton passage, pour que tu sois dans le rythme.</p>
       </div>
       <ul class="takes" id="takeList"></ul>
-      <!-- (22/11, audit vente n° 4) what Stalak is doing with the takes, step by step (app.js wsUi); moved to the top of the
-           Montage step when the person is there -->
       <div class="wsteps" id="wSteps" role="status" aria-live="polite" hidden>
         <p class="ws-t" data-i18n="ws.t">Stalak monte ta vidéo</p>
         <ol class="ws-list">
@@ -2866,8 +2898,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
         </ol>
         <p class="ws-p" data-i18n="ws.p">Tu peux déjà écouter et changer les réglages : le montage se met à jour tout seul.</p>
       </div>
-      <!-- (23/11, the owner: « plans d'ambiance, enlève ») no longer offered; an older edit that has some still plays them, and its
-           « Ambiance » setting (step 4) stays for it -->
       <div class="brollbox" hidden>
         <div class="brollhead">
           <label class="btn tip" for="brollFiles" data-tip="Des vidéos où tu ne chantes pas : la rue, le studio, la voiture, tes potes… Pas besoin de les caler, leur son n'est jamais utilisé." data-i18n="broll.add" data-i18n-attr="data-tip:broll.add.tip">+ Plans d'ambiance</label>
@@ -2882,8 +2912,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
       <button class="btn primary big" id="next2" type="button" disabled data-i18n="nav.next">Continuer</button>
     </div>
   </section>
-
-  <!-- STEPS 3 & 4 -->
   <div class="work" id="work" hidden>
     <div class="stage">
       <canvas id="view" width="1080" height="1920" aria-label="Aperçu de la vidéo" data-i18n-attr="aria-label:view.aria"></canvas>
@@ -2897,7 +2925,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
     </div>
 
     <div class="panel">
-      <!-- STEP 3 -->
       <section id="p3" class="panel" hidden>
         <div class="card">
           <x-h2 role="heading" aria-level="2" data-i18n="p3.title">Les paroles à l'écran</x-h2>
@@ -2934,7 +2961,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
               <div class="row" style="margin-top:10px">
                 <button class="btn primary" id="lyTrGo" type="button">Écrire mes paroles</button>
               </div>
-              <!-- (23/11, the owner: « l'option voix seule, enlève-la ») no longer offered -->
               <div class="voxpick" id="lyVox" hidden>
                 <label class="btn link" for="lyVoxFile" id="lyVoxPick" data-i18n="lyr.vox.pick">Tu as la voix seule (a cappella) ? Importe-la pour une transcription encore plus précise</label>
                 <input type="file" id="lyVoxFile" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.mp4,.mov,.m4v">
@@ -3011,15 +3037,11 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
           <button class="btn primary big" id="next3" type="button" data-i18n="nav.next">Continuer</button>
         </div>
       </section>
-
-      <!-- STEP 4 -->
       <section id="p4" class="panel" hidden>
         <div class="ws-slot" id="wsSlot4"></div>
         <div class="card">
           <x-h2 role="heading" aria-level="2" data-i18n="p4.title">Ton montage</x-h2>
           <div class="grid2">
-            <!-- (7/11, Clip mode n° 6) the kind of video was changed here too; (25/11, owner's rule) snippet or clip is chosen at
-                 step 1 only: this one stays hidden and does nothing -->
             <span class="label" data-i18n="p4.kind" hidden style="display:none">Vidéo</span>
             <div class="seg kindseg" role="group" aria-label="Ce que tu fais" data-i18n-attr="aria-label:p1.kind.aria" id="kindSeg4" hidden style="display:none">
               <button type="button" data-v="reel" aria-pressed="true">TikTok / Reels</button>
@@ -3056,7 +3078,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
               <button type="button" data-v="45" aria-pressed="false" title="Fil Instagram" data-i18n-attr="title:fmt.45">4:5</button>
               <button type="button" data-v="11" aria-pressed="false" title="Carré" data-i18n-attr="title:fmt.11">1:1</button>
             </div>
-            <!-- (7/11, Clip mode n° 4) how an upright take fills a 16:9 clip -->
             <span class="label" id="frameLbl" hidden data-i18n="p4.frame">Cadrage</span>
             <div class="seg" role="group" aria-label="Cadrage des prises verticales" data-i18n-attr="aria-label:p4.frame.aria" id="frameSeg" hidden>
               <button type="button" data-v="fit" aria-pressed="true" title="Toute l’image, sur une copie floutée qui remplit les côtés" data-i18n="frame.fit" data-i18n-attr="title:frame.fit.tip">Entière + flou</button>
@@ -3130,15 +3151,11 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
           <p class="note cover-note" id="coverNote" hidden></p>
           <div class="result" id="result" hidden>
             <video id="resultVideo" controls playsinline hidden></video>
-            <!-- (22/11, audit vente n° 4) free plan, end of the export: the person's own edit with and without the logo, side by
-                 side (the same moment, drawn by the preview: app.js cmpShots); the video made goes in the left box -->
             <div class="dvcmp" id="dvCmp" hidden>
               <figure class="cmp-f"><div class="cmp-box" id="cmpA"></div><figcaption data-i18n="cmp.a">Avec le logo · Gratuit</figcaption></figure>
               <figure class="cmp-f cmp-pro"><div class="cmp-box"><canvas id="cmpB" width="360" height="640" role="img" aria-label="Ta vidéo sans le logo" data-i18n-attr="aria-label:cmp.b.aria"></canvas></div><figcaption><span data-i18n="cmp.b">Sans le logo</span> <b class="cmp-tag">PRO</b></figcaption></figure>
               <p class="cmp-note" id="cmpNote" data-i18n="cmp.note">Ton montage, à gauche tel que tu l’as exporté, à droite sans le logo.</p>
             </div>
-            <!-- (06/11) « Enregistrer la vidéo » first and big, the only button (22/11: on a phone it opens the share list;
-                 app.js postShow moves the hint into #shareBox); then the caption to copy -->
             <div class="row" id="saveRow">
               <button class="btn primary big" id="saveBtn" type="button" data-i18n="save.video">Enregistrer la vidéo</button>
               <span class="note" id="saveNote"></span>
@@ -3147,7 +3164,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
             <button class="btn big dv-cmpgo" id="dvCmpGo" type="button" hidden><span data-i18n="cmp.go">Exporter sans le logo</span> <b class="cmp-tag">PRO</b></button>
             <p class="cmp-price" id="dvCmpP" hidden></p>
             <p class="tr-terms" id="dvTrial" data-trial-int="year" hidden></p>
-            <!-- Comptes (23/11): the 1 € offer's terms, next to its button, always readable (app.js offer1Ui) -->
             <p class="of1-terms" id="dvOffer1" hidden></p>
             <div class="sharebox" id="shareBox" hidden></div>
             <div class="capbox" id="capBox">
@@ -3158,7 +3174,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
                 <span class="note" id="capNote" role="status" aria-live="polite"></span>
               </div>
             </div>
-            <!-- report of 7/11: a free user may leave an e-mail for tips (optional, box not ticked, confirmed by a link) -->
             <div class="optbox" id="optBox" hidden>
               <p class="label" id="optT" data-i18n="opt.t">📩 Reçois des conseils pour tes prochaines vidéos par e-mail</p>
               <form id="optForm" novalidate>
@@ -3230,7 +3245,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
 </script>
   
 </div>
-<!-- the footer: src/footer.py (the same on every page), written here by build.py and build_site.py -->
 <div class="bands" id="bands"><section class="band band-night rv-band" aria-labelledby="rvT"><div class="band-in"><h2 id="rvT" data-i18n="rv.t">Avis clients</h2><p class="rv-avg" id="rvAvg" data-v="4.74"><span class="rv-fill" aria-hidden="true" style="--w:94.8%">★★★★★<em>★★★★★</em></span> <b id="rvNum">4,7</b> <span data-i18n="rv.avg">sur 5 · 30 avis clients</span></p><script>(function (p) { var b = p && p.querySelector("#rvNum"); if (!b) return; var n = parseFloat(p.getAttribute("data-v")), root = document.documentElement; function show(v){ b.textContent = v.toFixed(1).replace(".", root.lang === "en" ? "." : ","); } show(n); if (window.MutationObserver) new MutationObserver(function () { show(n); }).observe(root, { attributes: true, attributeFilter: ["lang"] }); if (!("IntersectionObserver" in window) || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return; var io = new IntersectionObserver(function (e) { if (!e[0].isIntersecting) return; io.disconnect(); p.classList.add("is-in"); var t0 = 0;   requestAnimationFrame(function step(t){ if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 900); show(n * (1 - Math.pow(1 - k, 4))); if (k < 1) requestAnimationFrame(step); }); }, { threshold: .8 }); io.observe(p); })(document.currentScript.previousElementSibling);</script></div><div class="rv-edge"><div class="rv-view"><ul class="rv-list"><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>5/5</b></span><blockquote lang="fr" data-i18n="rv.q.0">Franchement pour moi qui commence dans le rap, ça me facilite trop la tâche. J&#x27;ai pris Creator Plus et les packs de vidéos c&#x27;est une dinguerie. Je peux sortir 10 ou 30 contenus différents avec seulement quelques prises. Plus besoin de passer ma journée au montage.</blockquote><p class="rv-who">bloody · Creator Plus</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,8/5</b></span><blockquote lang="fr" data-i18n="rv.q.1">J&#x27;utilise Pro principalement pour enlever le logo Stalak et faire mes clips YouTube en 16:9. Les effets premium sont vraiment sympas et le rendu est beaucoup plus propre. Très bon outil.</blockquote><p class="rv-who">Nasko · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,9/5</b></span><blockquote lang="fr" data-i18n="rv.q.2">Creator Plus vaut vraiment le coup quand tu sors régulièrement des morceaux. Les packs de 5 à 30 vidéos permettent de préparer du contenu pour plusieurs jours. C&#x27;est exactement ce qu&#x27;il me fallait.</blockquote><p class="rv-who">K-Melo · Creator Plus</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,6/5</b></span><blockquote lang="fr" data-i18n="rv.q.3">J&#x27;ai pris Pro pour la transcription automatique des paroles. Ça me fait gagner un temps fou et je peux ensuite avoir mes lyrics en mode karaoké. Le rendu est vraiment propre.</blockquote><p class="rv-who">Yanis.wav · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,7/5</b></span><blockquote lang="fr" data-i18n="rv.q.4">Le gros avantage de Creator Plus pour moi c&#x27;est les 100 Go de stockage en ligne. Je peux retrouver mes projets sur mes différents appareils. En plus le support humain est un vrai plus.</blockquote><p class="rv-who">Djo93 · Creator Plus</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>5/5</b></span><blockquote lang="fr" data-i18n="rv.q.5">Le mode karaoké de Pro est incroyable. Les mots s&#x27;affichent au rythme de la voix et ça donne un rendu beaucoup plus professionnel. Je trouve que ça change vraiment les vidéos.</blockquote><p class="rv-who">Rimshot · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,5/5</b></span><blockquote lang="fr" data-i18n="rv.q.6">J&#x27;ai commencé avec Pro et je suis vraiment satisfait. Les filtres premium et l&#x27;absence de watermark font toute la différence. Mes vidéos sont beaucoup plus propres pour les réseaux.</blockquote><p class="rv-who">Mavrik · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,8/5</b></span><blockquote lang="fr" data-i18n="rv.q.7">Creator Plus est super intéressant pour ceux qui veulent être actifs sur TikTok. Faire plusieurs versions d&#x27;un même morceau sans tout remonter à la main, c&#x27;est un énorme gain de temps.</blockquote><p class="rv-who">Sly · Creator Plus</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,9/5</b></span><blockquote lang="fr" data-i18n="rv.q.8">J&#x27;utilise beaucoup le mode Music Video avec Pro. Pouvoir faire un clip complet en 16:9 directement à partir de mes prises, c&#x27;est vraiment pratique. Les effets sur les moments forts sont stylés.</blockquote><p class="rv-who">Kenzo · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>5/5</b></span><blockquote lang="fr" data-i18n="rv.q.9">Je suis passé sur Creator Plus après avoir testé Pro. La possibilité de générer jusqu&#x27;à 30 vidéos différentes et les sauvegardes en ligne m&#x27;ont convaincu. Très bonne formule.</blockquote><p class="rv-who">Nirox · Creator Plus</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,6/5</b></span><blockquote lang="fr" data-i18n="rv.q.10">Ce que j&#x27;aime avec Pro c&#x27;est que tout est assez simple. Tu peux avoir tes paroles synchronisées automatiquement, modifier leur apparence et choisir les filtres. Pas besoin d&#x27;être monteur.</blockquote><p class="rv-who">Lasko · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,7/5</b></span><blockquote lang="fr" data-i18n="rv.q.11">J&#x27;ai choisi Creator Plus surtout pour les packs. Quand tu as plusieurs morceaux à promouvoir, ça permet de préparer beaucoup de contenus sans y passer des heures. Franchement pratique.</blockquote><p class="rv-who">Mister Vibe · Creator Plus</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★☆</span> <b>4,4/5</b></span><blockquote lang="fr" data-i18n="rv.q.12">Les effets premium de Pro sont vraiment cool. J&#x27;aime pouvoir modifier le rendu de mes vidéos et surtout ne plus avoir le logo à la fin. Ça fait plus professionnel.</blockquote><p class="rv-who">Tayz · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>5/5</b></span><blockquote lang="fr" data-i18n="rv.q.13">Creator Plus est clairement intéressant pour les indépendants. Les 60 transcriptions automatiques par jour, les packs de vidéos et le stockage en ligne, ça fait pas mal d&#x27;avantages.</blockquote><p class="rv-who">Binks · Creator Plus</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,8/5</b></span><blockquote lang="fr" data-i18n="rv.q.14">J&#x27;ai pris Pro pour les vidéos YouTube et je ne regrette pas. Le format 16:9 avec les effets automatiques permet de faire un vrai clip à partir de plusieurs prises. Très bonne fonctionnalité.</blockquote><p class="rv-who">Aksel · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,9/5</b></span><blockquote lang="fr" data-i18n="rv.q.15">Le pack generator de Creator Plus est vraiment ce qui m&#x27;a fait choisir cet abonnement. Tu peux faire 5, 10 ou 30 vidéos avec des montages différents. Pour la promo musicale c&#x27;est lourd.</blockquote><p class="rv-who">Zedoff · Creator Plus</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,5/5</b></span><blockquote lang="fr" data-i18n="rv.q.16">J&#x27;utilise les paroles animées avec Pro et franchement le résultat est propre. Le mode mot par mot et le karaoké donnent beaucoup plus de dynamisme aux extraits.</blockquote><p class="rv-who">Lil Senn · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,8/5</b></span><blockquote lang="fr" data-i18n="rv.q.17">J&#x27;étais sur Pro au début puis je suis passé sur Creator Plus. Les sauvegardes en ligne sont pratiques et les packs me permettent de préparer mes publications à l&#x27;avance. Je recommande.</blockquote><p class="rv-who">M2K · Creator Plus</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★☆</span> <b>4,2/5</b></span><blockquote lang="fr" data-i18n="rv.q.18">Très bonne expérience avec Pro. La suppression du watermark et l&#x27;accès à tous les filtres sont les deux choses que j&#x27;utilise le plus. Le rapport fonctionnalités/prix me semble intéressant.</blockquote><p class="rv-who">Raflow · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,9/5</b></span><blockquote lang="fr" data-i18n="rv.q.19">Creator Plus est parfait pour ceux qui veulent vraiment produire beaucoup de contenu. Les 30 vidéos différentes à partir de seulement 2 prises, c&#x27;est un concept vraiment bien pensé.</blockquote><p class="rv-who">Kryz · Creator Plus</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,7/5</b></span><blockquote lang="fr" data-i18n="rv.q.20">J&#x27;utilise Pro principalement pour les paroles automatiques. Ça écrit et synchronise les lyrics à partir de la voix, ensuite je peux corriger si besoin. Ça évite beaucoup de travail manuel.</blockquote><p class="rv-who">Samo · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,6/5</b></span><blockquote lang="fr" data-i18n="rv.q.21">Le fait de pouvoir faire des clips complets pour YouTube avec Pro m&#x27;a convaincu. Avant je pensais qu&#x27;il fallait forcément passer par un logiciel compliqué. Là c&#x27;est beaucoup plus accessible.</blockquote><p class="rv-who">Dams · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,8/5</b></span><blockquote lang="fr" data-i18n="rv.q.22">J&#x27;ai choisi Creator Plus pour pouvoir retrouver mes projets sur plusieurs appareils. Les 100 Go de stockage sont vraiment intéressants quand tu travailles sur plusieurs morceaux en même temps.</blockquote><p class="rv-who">Oxyde · Creator Plus</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>5/5</b></span><blockquote lang="fr" data-i18n="rv.q.23">Franchement Creator Plus est une bonne formule. Entre les packs, les 60 transcriptions quotidiennes et l&#x27;assistance humaine, tu as vraiment de quoi travailler ta communication musicale.</blockquote><p class="rv-who">Nayro · Creator Plus</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★☆</span> <b>4,3/5</b></span><blockquote lang="fr" data-i18n="rv.q.24">Je suis sur Pro depuis quelque temps et j&#x27;aime bien les possibilités de personnalisation des paroles. Les différentes tailles, les effets et le mode karaoké permettent de varier les rendus.</blockquote><p class="rv-who">T-Mac · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,9/5</b></span><blockquote lang="fr" data-i18n="rv.q.25">J&#x27;ai pris Creator Plus pour les packs de vidéos et je trouve ça vraiment pratique. Tu peux sortir plusieurs montages différents sans devoir refaire toute la synchronisation à chaque fois.</blockquote><p class="rv-who">Waz · Creator Plus</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,5/5</b></span><blockquote lang="fr" data-i18n="rv.q.26">Pro m&#x27;a surtout intéressé pour enlever le watermark et faire des clips en format YouTube. Le montage automatique sur le rythme fonctionne bien et le résultat est propre.</blockquote><p class="rv-who">Lenny Beats · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,8/5</b></span><blockquote lang="fr" data-i18n="rv.q.27">Creator Plus permet vraiment de gagner du temps. Je peux préparer mes vidéos, sauvegarder mes projets en ligne et retrouver tout ça quand j&#x27;en ai besoin. Très satisfait des fonctionnalités.</blockquote><p class="rv-who">Skay · Creator Plus</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,7/5</b></span><blockquote lang="fr" data-i18n="rv.q.28">J&#x27;ai commencé par Pro pour découvrir les options premium et je trouve que les fonctionnalités sont intéressantes. Les effets, les filtres et la transcription automatique sont de vrais avantages.</blockquote><p class="rv-who">Milo K · Stalak Pro</p></li><li><span class="rv-note"><span class="rv-stars" aria-hidden="true">★★★★★</span> <b>4,9/5</b></span><blockquote lang="fr" data-i18n="rv.q.29">Pour moi Creator Plus est le meilleur choix si tu veux alimenter régulièrement tes réseaux. Les packs de 5 à 30 vidéos sont vraiment pratiques et l&#x27;assistance humaine est rassurante.</blockquote><p class="rv-who">Vexx · Creator Plus</p></li></ul></div><script>(function (v) { var l = v && v.firstElementChild; if (!l || !window.requestAnimationFrame) return; if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return; var n = l.children.length, i, c; for (i = 0; i < n; i++){ c = l.children[i].cloneNode(true); c.setAttribute("aria-hidden", "true"); l.appendChild(c); } v.classList.add("is-auto"); v.scrollLeft = 0; var SPEED = 34, x = 0, vel = SPEED, half = 0, last = 0, raf = 0, over = false, drag = null, seen = false; function size(){ half = l.offsetWidth / 2; } function tick(t){ var dt = last ? Math.min(t - last, 64) / 1000 : 0; last = t;   var to = over || drag ? 0 : SPEED; vel += (to - vel) * Math.min(1, dt * 7); if (Math.abs(to - vel) < .5) vel = to; if (!drag) x += vel * dt;   if (half > 0){ x %= half; if (x < 0) x += half; }   l.style.transform = "translate3d(" + (-x).toFixed(2) + "px,0,0)"; raf = requestAnimationFrame(tick); } function run(){ var on = seen && !document.hidden; if (on && !raf){ last = 0; raf = requestAnimationFrame(tick); } else if (!on && raf){ cancelAnimationFrame(raf); raf = 0; } } v.addEventListener("mouseenter", function () { over = true; }); v.addEventListener("mouseleave", function () { over = false; }); v.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse" && e.button !== 0) return; drag = { id: e.pointerId, px: e.clientX, x0: x, cap: false }; if (e.pointerType !== "mouse") over = true; }); v.addEventListener("pointermove", function (e) { if (!drag || e.pointerId !== drag.id) return; var d = e.clientX - drag.px;   if (!drag.cap && Math.abs(d) > 5){ drag.cap = true; v.classList.add("is-drag"); try { v.setPointerCapture(e.pointerId); } catch (_) {} }   if (drag.cap) x = drag.x0 - d; }); function end(e){ if (!drag || (e && e.pointerId !== drag.id)) return; drag = null; v.classList.remove("is-drag"); if (!e || e.pointerType !== "mouse") over = false; } v.addEventListener("pointerup", end); v.addEventListener("pointercancel", end); window.addEventListener("resize", size); if (document.fonts && document.fonts.ready) document.fonts.ready.then(size); size(); if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; run(); }, { rootMargin: "120px" }).observe(v); else seen = true; document.addEventListener("visibilitychange", run); run(); })(document.currentScript.previousElementSibling);</script></div></section><div class="band band-frost"><div class="band-in"><section class="about" aria-labelledby="aboutT" data-i18n="site.about">
     <h2 id="aboutT">Stalak, c’est quoi ?</h2>
     <p><strong>Stalak</strong> est un site de <strong>montage de playback</strong> (lip sync) : tu importes ton son et quelques prises où tu rappes dessus,
@@ -3239,9 +3253,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
     <p>Gratuit, dans ton navigateur, sans compte ni téléchargement. <a href="/fr/comment-faire-un-playback">Comment faire un playback, pas à pas</a></p>
   </section><div class="byalaska" id="byAlaska">by Alaska</div></div></div></div>
 <footer class="ft" id="siteFoot"><section class="ft-in" data-i18n="site.footer"><div class="ft-cols"><div class="ft-col ft-brand"><a class="ft-home" href="/fr/"><svg class="ft-logo" aria-hidden="true" focusable="false" fill="currentColor" xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 128 128'><image width='128' height='128' href='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAABIFBMVEVcluMKX9hubGivy+kLY97az8mTr9bgoWjYybYVTqQNY9ukoZpjSTIGNYmZYC/iij4OLmZNLyDNuKumMGAPaOQA//+Hg3wAf38xFiDgaWEAP789jvVIbqsAdLnmZ5dwJkOGdmTt6+EAAH92j7idvN+hwOLANm799eUXFxgLYtslhP0ICQrXhD0AAAALZ+bkjEEMYtkZevf7TJECWdfZh0D78N716topKCbr6uVvRyc0JRrKezg4ODaMWS3L2eesazSqx+gFW9YAVf9IR0YlGxfb1csAStYAXeNVOiNtqPEAAP8LYdsAfv0dgP4tdtlWVVNQNB2rqaXZ4+wKYttqaGa4tazskkVOl/SYlpL8U5QLZNgke+6LiYWOuOy6czj88+H9PabxAAAAYHRSTlP+G//+m//+///+1P///////////18B/wL//wT+/gP///9uAv9wav/+/v3+//8A/v9s/v/9//////7///////7//mwD////bv///gFQAv/9/////o3///////8V///+/2y1ycEvAAALIUlEQVR42p1aB1/i2BYPIAg27OPstC3vvQCBZDBAQg0KKAgiIvay3/9bvHN7SXDHPb8pCUnO/55+bjFKMn36hv59io1/RtIJoeiHP8exJ/T1t08KS0O6vjgtlWL7K2v5vL2EypiWPc3n11b2AeT0IhoA2D+trJE3I8guFziVl7wCtLYSw6zCAKel2Moy5ir7dyAwyMqThMAALg5K47VlH+XzGnsMsfRl2x6XDi5UADDMiv0h/u8jrPxZmsgAn5B6QkrBbMGm0fwRgl1+Zu8QcjHBx2CJiQC4+DTR+dvPhQ8RhnDzxuh1dP+MENZiBwcM4OL0QOdfXsbo8nIpRN415iamVxvJMMHuigB+K92o/O0lLMqFL/f3+P/Ix4ZJqeMiJjfAGAOclsa/wr9cMBK+b5r+vDsqREFczhlAatNFMoyRtxqli8lTXgWIHv+rb3Kaj8IIl18I81THzGxiEfKxyQEAnOoKihxdoWMq1A2/co9+9ze3NzObGcwRlHRaMsBD80sVVC5fXpaxyudVFcBMXKLH+Dl7m+jfcDMZlw75qTQxJroAEvsvRrfT6SRA5R2dP8hQLowSiU6HW4TZoFNw2VhvAAAEkAFcWxi1y1WeMCOoy4ziJzCE8CKDIoAVwAbjaAuUR775yzS/R59djtgtV/cYAGQNCX2WR+aHCCGUy9MUufvqch0ZJZFDbd0lPkA+fNQdldcyBIC4ESSMC0OYQHHPzgcBqt0yjClhEMG/btrMCAZ30ufIqP91KryK60yGjTpmMBsr2bPc/TiAIQBS2/kCs7Lx09b0A8FTuOx8HKBbYLkoubn5TMuR/ZMCCO8p3EPw/Av+EA2dFGRDv/PX5naGFTwOIJT/b3hz1WQ2gSAZYV4yABcg8Z6jRFzpUqTW//rqPouazQB+gX9tYFarjP9g8M5AeCoXAPSXy+X8a+Zh7pbf7Xpx+GWppAzB1gDKr+/wT+dyufgt4lq7jcP19TsI5hdSuMsuA3hemh2qhL058ICplfM2ej3PsuA6twu/w9NqFE7ikhlBBngvuB76OUqEO6KHf0h9IYBCRHrejV+n07eHLc5VIqt1eAsP4y9RQRcBEJF+quYhGrAVxZ5JY1mtqPqgqai8rAC0lrAeyjfpcFz4mpGjAWrm+pKxt5uyHFdhh/JxDbWlQCvfJ/wQf+w6YtTc0O27N0VT62GEDuoE5FTxGh6+xn+jzq+cYrOhSHRrRkDc2xJAlIeue7KC2nzQQ6dYLKoAuZfIAuEyAFdNETWg9ENP0f/WHbNrv1mUALw+ddmHZI1EnoqAAVzNQXc9z8up5t26CyQFATHt1RkuRHmr1VMV5U9dBHA+1URLh3xny3HqigACIFBCT483AtDVoutWB6g7Qid1RwEYOrI1WrqpjfOfxsmzHr4PGsBOsZgNhDBF2QbDu7r0ppfURQCAs1CAXWkAgVN02uyGaEgIdBeoEaGa2bdPjDPdRQd6WoAxcxM0ihqAI3ssBLWWNYwz4yShaSiuCfCGADbkICiKQNvIZmUdWXodutcBQvnHwlblElATNFnaaGeF9qgVahqArCKQ71ZLyEPM0HlTNcQBgmJWzUvgSDVVRaqRX1T117coRzrOwFFt0CjqacPydmV+zyeKm16r+aFRBJ9xgIBL9q0+rL85HA+/aLWRfbY0r1iInqaDAy3F71X+uSGwaczq7aAJMHd3DmOPCBulTq63Gv1ctLOiQPtpr82ZBVQDW+0di5CA4RjZt3Y7INI4d07xrREVzwkX4gCSHS8Gu1qEBbOGJQjDcBGITJViM2jXd2ZyMPREr4oBzkUy3VUk6DcdVFoshWZUhkoz2GrXZ6Acii5JoOaiM0M46bpmY+SQOcbaa6FLkuycrX5OBZY/TCpuuj8XAAsrnCMYA+vW9JPrGyQXOTPBevHyoHqf9SBCYb5v/CGFsRfK0kWuISK4w92U4WKNK9XV2pAC4Q/jb11DHmu1AMAJOKNr9M5qs0JDmWsI9dwvllIB4V2e8/4WAKa5gd5K+oPk9RXOM46kCg9nX+5CW4pgnmoEWQQBQARgPuYRgDcuAG51d5kAzDREsGtLay+lTkmSwEd9ovUiakLb4SYmApiVIgOYyb+3dICcVwtJgBpdBECmMbgsbzjAJ0cG+qIIwGxPBLumL8ki/M6sICSghYwmVQsbmToLWBCLWBGpqE8F8JkAGEDCGYRURAtZ/Drp07Jcz0Kxn5Gvrhbx+GpRIDSEYNfIdDsNuPN6i/iCirCgInA3TYqe3+tdkUDLgrLvmu0ZidotiT8xDpSXq6seyGc1skPLevHlliHJJPivZAGuQsxxJwsZp96EXNkMgreKI2moWGzLOWqniRCJVmjTA9bBIvwHlUw/VApaSCVxSGkNXFPkPF0hOODCkOt2Go3GznALdQUWCUUzSQHiGKALRd/2qatJXkbmChU0rkAqM4h5hQlSgYRdqTcIOLQdwJKHEAsov4zqwbSjScCi7Q4lhEbzTkbg/AGg2O5bR5+pUdhXfku0SP4USuaJ7U7h+sVS+ieTZJ5cv2/1A6VW8nrTBPbWj+PHz8j4Duqyrx8WvRZNmOBgVRN31wCAinKtJZwYfIwAQNEPQIhZ4KgWhttgBx709x6Pjx8hviu4j2HRQNsXNEHAAHm8glOLt1rxFgOAdR8f504nQDG10wYv4tQM6siHjn7sHSMCEZTOYgFcrgZkFR6XTGl+wAqChwkXF6dJ8g4qyIjqwwZxYuC+xxAcaV4L2SZNg8DHMxxWk8Gr0qG2Ghsz0OoyYv8ds977jAGydUvJQ5yQkcd8BlXFUS+XNOo/oPG6gpGzfjxigP9hER7bSpRKSz3T87ERc6cc4EUFaDR5J4fjqj6czYZ16JDectYxIQJwZEVPpGCSFjOe3HxnWecOUSRCQBgZBeDe47GgI2g5PF4TRDHowAI/LC2z3lHvKmAwfSRDpSLHF6FcXwJ4PEKBM0iyPMd709Q5LC2jxXF/CQAgBMgOTRHEFWp3a0+SgKYhZkLWX/tkcXyfTZRDNsCxU19FdEeyUIVmo6bze4+L8LinJlIOAHGGlvdjbp450iDE3yPrdBCH6VUqBUCspmFOnwTWx/jvETXrg6oitJQAGxQT2MTMu1Myz1lHMeQtxBqELy2TpiGyEcJqmky2klSG7zBxGvgcgHrRHC0k3OA9nCe8BznFPfbgcBEf8Km+J82HqqTvAv5VBlnb/f74+D0JyzJoIaEXR8Uth1qxqtk18i7dJMLbXHCD1UQ+TEtRX1VmcKCmVWXht1bjLSeInl54Xu8Wm9fl21ywUYe3EKgdarBOmZTaWG3eu7oaWlgWE9MeAaziACAbdRfyViNf8hIAC5Vb1UxHLNCxOi/liJSbF1uNaLMUbcaCCL7WZbPK8z4lj+jbhxx8ireU2WYpbPeS7eQOQ2AFWmnEl646M+8UTXUK8z/l272woR+DvSiWlHze20jTrXfoSnRzvuC/9nRxoG+5u3k6HWRNEu09/kEET52b+XitDk4mTNRDA3/e2DZEg5FKpEaZdxYsQ8SdettIdbspHAD2zTf10AA59gDHEsimv73NFx70FdfwAjf3ucw5PTKAjj0Q/egHN27y7OgDRmih0jpPyTyNqXT3mhITIxCA7Sfm0cGNi+ijJ7GVPDkcYsOmcGY6MgyQeMoXfDpT111jqzOQbNwvr91E9ysVwMbHQvJLj57QwzPjG3F45hwI/W+8dubzTuKe/Pg8eu12X+9t9Ogc/XG3gVx8eObmvcMzQBN8/CeGj/9Ix3zOzuD65OyMHgI6wyQe7++jvyfjWAx9/dtEYfl/DD0W4D9HIBEAAAAASUVORK5CYII='/></svg><span class="ft-name">Stalak</span></a><p class="ft-tag">Ton playback monté sur le rythme, directement dans ton navigateur.</p><div class="ft-social"><a href="https://www.instagram.com/stalak_app/" rel="me noopener" target="_blank" aria-label="Stalak sur Instagram (@stalak_app)" title="Stalak sur Instagram (@stalak_app)"><svg class="ft-ico" aria-hidden="true" focusable="false" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a><a href="https://www.tiktok.com/@stalak_app" rel="me noopener" target="_blank" aria-label="Stalak sur TikTok (@stalak_app)" title="Stalak sur TikTok (@stalak_app)"><svg class="ft-ico" aria-hidden="true" focusable="false" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a><a href="https://www.youtube.com/@stalak_app" rel="me noopener" target="_blank" aria-label="Stalak sur YouTube (@stalak_app)" title="Stalak sur YouTube (@stalak_app)"><svg class="ft-ico" aria-hidden="true" focusable="false" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></div></div><div class="ft-col"><h2 class="ft-h">Produit</h2><ul class="ft-list"><li><a href="/fr/tarifs">Tarifs</a></li><li><a href="/fr/clip">Le mode Clip</a></li><li><a href="/fr/editeur-video-playback">Éditeur vidéo de playback</a></li><li><a href="/fr/faire-un-clip-de-rap">Faire un clip de rap</a></li><li><a href="/fr/snippet-rap">Snippet de rap</a></li><li><a href="/fr/videos-pour-chanteurs">Vidéos pour chanteurs</a></li><li><a href="/fr/comment-faire-une-video-playback">Faire une vidéo playback</a></li><li><a href="/fr/monter-une-video-sur-le-rythme">Monter sur le rythme</a></li><li><a href="/fr/alternative-triller">Alternative à Triller</a></li></ul></div><div class="ft-col"><details class="ft-fold"><summary><h2 class="ft-h">Percer (3)</h2></summary><ul class="ft-list"><li><a href="/fr/comment-percer-dans-le-rap">Percer dans le rap</a></li><li><a href="/fr/faire-decoller-un-son-sur-tiktok">Faire décoller un son sur TikTok</a></li><li><a href="/fr/combien-de-snippets-avant-une-sortie">Combien de snippets avant une sortie</a></li></ul></details></div><div class="ft-col"><details class="ft-fold"><summary><h2 class="ft-h">Tutos (10)</h2></summary><ul class="ft-list"><li><a href="/fr/faire-un-clip-avec-son-telephone">Faire un clip avec son téléphone</a></li><li><a href="/fr/idees-de-clip">Idées de clip sans budget</a></li><li><a href="/fr/comment-faire-un-playback">Faire un playback parfait</a></li><li><a href="/fr/se-filmer-en-train-de-rapper">Se filmer en train de rapper</a></li><li><a href="/fr/synchroniser-video-et-musique">Synchroniser vidéo et son</a></li><li><a href="/fr/mettre-les-paroles-sur-une-video">Mettre les paroles sur une vidéo</a></li><li><a href="/fr/promouvoir-sa-musique-sur-tiktok">Promouvoir sa musique sur TikTok</a></li><li><a href="/fr/promouvoir-sa-musique-sur-instagram">Promouvoir sa musique sur Instagram</a></li><li><a href="/fr/teaser-un-son">Teaser un son avant sa sortie</a></li><li><a href="/fr/format-video-clip">Format et durée d’un clip</a></li></ul></details></div><div class="ft-col"><h2 class="ft-h">Légal</h2><ul class="ft-list"><li><a href="/fr/conditions">Conditions</a></li><li><a href="/fr/remboursement">Remboursement</a></li><li><a href="/fr/confidentialite">Confidentialité</a></li><li><a href="/fr/mentions-legales">Mentions légales</a></li></ul></div><div class="ft-col"><h2 class="ft-h">Tes choix</h2><ul class="ft-list"><li><a href="/fr/confidentialite#cookies" data-ck>Gérer les cookies</a></li><li><a href="/fr/confidentialite#cookies" data-pc lang="en">Your Privacy Choices</a></li></ul><div class="langsw" role="group" aria-label="Langue · Language"><button type="button" data-lang="fr" lang="fr" aria-pressed="true" title="Français"><svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill="#002654" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ce1126" d="M2 0h1v2H2z"/></svg><span>Français</span></button><button type="button" data-lang="en" lang="en" aria-pressed="false" title="English"><svg class="flag" viewBox="0 0 19 10" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path fill="#fff" d="M0 0h19v10H0z"/><path fill="#b22234" d="M0 0.000h19v0.769H0zM0 1.538h19v0.769H0zM0 3.077h19v0.769H0zM0 4.615h19v0.769H0zM0 6.154h19v0.769H0zM0 7.692h19v0.769H0zM0 9.231h19v0.769H0z"/><path fill="#3c3b6e" d="M0 0h7.6v5.385H0z"/><g fill="#fff"><circle cx="0.63" cy="0.54" r=".27"/><circle cx="1.90" cy="0.54" r=".27"/><circle cx="3.17" cy="0.54" r=".27"/><circle cx="4.44" cy="0.54" r=".27"/><circle cx="5.71" cy="0.54" r=".27"/><circle cx="6.98" cy="0.54" r=".27"/><circle cx="0.63" cy="1.61" r=".27"/><circle cx="1.90" cy="1.61" r=".27"/><circle cx="3.17" cy="1.61" r=".27"/><circle cx="4.44" cy="1.61" r=".27"/><circle cx="5.71" cy="1.61" r=".27"/><circle cx="6.98" cy="1.61" r=".27"/><circle cx="0.63" cy="2.68" r=".27"/><circle cx="1.90" cy="2.68" r=".27"/><circle cx="3.17" cy="2.68" r=".27"/><circle cx="4.44" cy="2.68" r=".27"/><circle cx="5.71" cy="2.68" r=".27"/><circle cx="6.98" cy="2.68" r=".27"/><circle cx="0.63" cy="3.75" r=".27"/><circle cx="1.90" cy="3.75" r=".27"/><circle cx="3.17" cy="3.75" r=".27"/><circle cx="4.44" cy="3.75" r=".27"/><circle cx="5.71" cy="3.75" r=".27"/><circle cx="6.98" cy="3.75" r=".27"/><circle cx="0.63" cy="4.82" r=".27"/><circle cx="1.90" cy="4.82" r=".27"/><circle cx="3.17" cy="4.82" r=".27"/><circle cx="4.44" cy="4.82" r=".27"/><circle cx="5.71" cy="4.82" r=".27"/><circle cx="6.98" cy="4.82" r=".27"/></g></svg><span>English</span></button></div></div></div><p class="ft-bottom">© 2026 Stalak · Made by 99Sayso</p></section></footer>
-
-
-<!-- export: a screen of its own, the mascot builds an igloo block by block as the video gets made -->
 <div class="expscreen" id="expScreen" role="dialog" aria-modal="true" aria-labelledby="expTitle" tabindex="-1" hidden>
   <div class="expbox">
     <x-h2 role="heading" aria-level="2" id="expTitle" data-i18n="exps.one">Stalak construit ta vidéo</x-h2>
@@ -3260,25 +3271,18 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
     <p class="expmsg" id="expMsg" hidden></p>
     <div class="progress"><i id="expBar"></i></div>
     <p class="expeta" id="expEta" aria-live="off" hidden></p>
-    <!-- (22/11, audit vente n° 4) what Stalak is doing, the real steps of the export, ticked as they are done -->
     <ol class="ws-list xsteps" id="xSteps">
       <li data-x="0"><i aria-hidden="true"></i><span data-i18n="xs.0"><b>Je prépare tes prises</b></span></li>
       <li data-x="1"><i aria-hidden="true"></i><span data-i18n="xs.1"><b>Je fais les coupes et les effets</b></span></li>
       <li data-x="2"><i aria-hidden="true"></i><span data-i18n="xs.2"><b>J’assemble le tout</b></span></li>
       <li data-x="3"><i aria-hidden="true"></i><span data-i18n="xs.3"><b>Je finalise ta vidéo (MP4)</b></span></li>
     </ol>
-    <!-- (7/11) an export made again by itself after a failure: said here, on the export screen -->
     <p class="expretry" id="expRetry" role="status" hidden></p>
     <p class="expstay" data-i18n="exps.stay">Reste sur Stalak jusqu’à la fin : l’écran reste allumé.</p>
     <button class="btn" id="expCancel" type="button" data-i18n="cancel">Annuler</button>
   </div>
 </div>
-
-<!-- start over: asked before everything is cleared -->
-<!-- the Pro offer after the first video made (free plan, once per device): a frosted window in the middle of the screen -->
 <div class="propop" id="proPop" role="dialog" aria-modal="true" aria-labelledby="proPopT" hidden>
-  <!-- (owner, 23/11) redone: the person's own video with and without the logo is the main thing (the same two pictures as the
-       end screen), one message, the price as on the plans page, « Plus tard » a real button -->
   <div class="card pp-card" id="proPopCard" tabindex="-1">
     <button class="pp-x" id="proPopX" type="button" aria-label="Fermer" data-i18n-attr="aria-label:close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <div class="pp-show">
@@ -3300,8 +3304,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
     </div>
   </div>
 </div>
-
-<!-- (23/12, owner) after a save: a second snippet with the same song (src/app.js nxOpen), in place of the window with the 1 € offer -->
 <div class="propop nxpop" id="nxPop" role="dialog" aria-modal="true" aria-labelledby="nxT" aria-describedby="nxP" hidden>
   <div class="card pp-card nx-card" tabindex="-1">
     <img class="nx-masc" data-emo="hype" alt="" width="96" height="96">
@@ -3319,8 +3321,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
   </div>
 </div>
 
-<!-- « Your Privacy Choices » (United States: do not sell or share, kept on this device; GPC counts as a refusal) -->
-
 <div class="askbox" id="filtAsk" role="alertdialog" aria-modal="true" aria-labelledby="filtAskT" hidden>
   <div class="card">
     <x-h2 role="heading" aria-level="2" id="filtAskT"></x-h2>
@@ -3333,8 +3333,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
     </div>
   </div>
 </div>
-
-<!-- App & montage (audit 6/11, n° 18): the Clip mode can be tried in the preview; at the export, Pro or the video in 9:16 -->
 <div class="askbox" id="clipAsk" role="alertdialog" aria-modal="true" aria-labelledby="clipAskT" aria-describedby="clipAskP" hidden>
   <div class="card">
     <x-h2 role="heading" aria-level="2" id="clipAskT" data-i18n="ca.t">Le mode Clip est réservé à Pro</x-h2>
@@ -3347,8 +3345,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
     </div>
   </div>
 </div>
-
-<!-- App & montage (06/11): when the takes are there, « Continuer » asks whether the lyrics go on the video -->
 <div class="askbox" id="lyAsk" role="alertdialog" aria-modal="true" aria-labelledby="lyAskT" aria-describedby="lyAskP" hidden>
   <div class="card">
     <x-h2 role="heading" aria-level="2" id="lyAskT" data-i18n="lq.t">Tu veux ajouter les paroles à la vidéo ?</x-h2>
@@ -3382,8 +3378,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
     </div>
   </div>
 </div>
-
-<!-- online saving (stalak.app, Stalak Pro): the name of the project, then the upload or download with its progress -->
 <div class="askbox cl-dlg" id="cloudDlg" role="dialog" aria-modal="true" aria-labelledby="clDlgT" hidden>
   <div class="card">
     <x-h2 role="heading" aria-level="2" id="clDlgT"></x-h2>
@@ -3396,8 +3390,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
     </div>
   </div>
 </div>
-
-<!-- account (stalak.app only): a full page over the app (#connexion, #compte, #pro); the work under it stays as it is -->
 <div class="acctpage" id="acctPage" role="dialog" aria-modal="true" aria-labelledby="apLoginT" hidden>
   <div class="ap-in">
     <div class="ap-top">
@@ -3409,7 +3401,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
       <p class="ap-noacct" data-i18n="ap.noacct">Pas besoin de compte pour faire tes vidéos : il sert seulement à t’abonner et à retrouver tes projets.</p>
       <p class="ap-why" id="apWhy" hidden></p>
       <div class="card ap-card ap-auth">
-        <!-- sign in / create an account: two tabs, then Google / Apple / Microsoft (only those configured), then e-mail -->
         <div class="ap-step" id="apStepForm">
           <div class="ap-tabs" role="tablist" aria-label="Connexion ou inscription" data-i18n-attr="aria-label:ap.tabs.aria">
             <button type="button" role="tab" id="apTabIn" aria-selected="true" aria-controls="apInF" data-i18n="ap.tabIn">Se connecter</button>
@@ -3463,8 +3454,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
           <p class="ap-switch" id="apToUp"><span data-i18n="ap.toUp">Pas encore de compte ?</span> <button class="linkbtn" type="button" data-to="up" data-i18n="ap.tabUp">Créer un compte</button></p>
           <p class="ap-switch" id="apToIn" hidden><span data-i18n="ap.toIn">Déjà un compte ?</span> <button class="linkbtn" type="button" data-to="in" data-i18n="ap.tabIn">Se connecter</button></p>
         </div>
-
-        <!-- the 6-digit code: confirms the address (sign up), a new browser (sign in) or a forgotten password -->
         <form class="ap-step" id="apCodeF" novalidate hidden>
           <p class="ap-lead" id="apCodeP"></p>
           <div class="ap-field">
@@ -3476,8 +3465,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
           <div class="ap-links"><button class="linkbtn" type="button" id="apResend"></button><button class="linkbtn" type="button" id="apOtherMail" data-i18n="acct.otherMail">Changer d’e-mail</button></div>
           <p class="hint" data-i18n="acct.codeHint">Pense à regarder dans les spams. Le code marche 10 minutes.</p>
         </form>
-
-        <!-- forgotten password (or no password yet): the e-mail first -->
         <form class="ap-step" id="apForgotF" novalidate hidden>
           <p class="ap-lead" id="apFgP" data-i18n="ap.forgot.p">Indique ton e-mail : on t’envoie un code pour choisir un nouveau mot de passe.</p>
           <div class="ap-field">
@@ -3489,8 +3476,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
           <button class="btn primary ap-go" type="submit" data-i18n="ap.forgotGo">Recevoir un code</button>
           <p class="ap-switch"><button class="linkbtn" type="button" data-to="in" data-i18n="ap.backIn">Retour à la connexion</button></p>
         </form>
-
-        <!-- then the new password -->
         <form class="ap-step" id="apNewPwF" novalidate hidden>
           <p class="ap-lead" id="apNewPwP"></p>
           <input type="email" id="apNewPwUser" autocomplete="username" tabindex="-1" aria-hidden="true" class="vh" readonly>
@@ -3565,8 +3550,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
       </div>
       <div class="ap-danger"><button class="linkbtn" type="button" id="apDel" data-i18n="acct.del">Supprimer mon compte</button></div>
     </section>
-
-    <!-- Galerie (#galerie; domaine Comptes, paiements & serveur): the projects saved online in a grid, like the iPhone's Photos -->
     <section class="ap-view ap-galview" id="apGallery" hidden>
       <x-h2 role="heading" aria-level="2" id="apGalT" tabindex="-1"><span data-i18n="gal.t">Galerie</span><span class="soon" id="clSoon" hidden data-i18n="pr.soon">bientôt</span></x-h2>
       <p class="hint" id="clSoonP" hidden data-i18n="cl.soonP">Bientôt, tes projets (son, prises, paroles et montage) seront sauvegardés ici, pour les rouvrir sur n’importe quel appareil.</p>
@@ -3600,14 +3583,10 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
         <p class="ap-legal"><a href="/fr/tarifs" data-i18n="ap.pricing" data-i18n-attr="href:ap.pricingHref">Tarifs</a></p>
       </div>
       <div class="pr" id="apBuy">
-        <!-- offer of 30/10/2026: Gratuit + Basic / Pro / Max, billed monthly or yearly (domaine Comptes); 22/11 (owner): Creator Plus,
-             Pro, Gratuit in this order, the full button on Creator Plus, the monthly price struck next to the yearly one,
-             « N mois offerts », what it changes for you before the lists (folded) -->
         <div class="pl-int" role="radiogroup" aria-label="Facturation" data-i18n-attr="aria-label:pl.int.aria" id="plInt">
           <button type="button" role="radio" aria-checked="false" data-int="month" data-i18n="pl.int.month">Mensuel</button>
           <button type="button" role="radio" aria-checked="true" data-int="year"><span data-i18n="pl.int.year">Annuel</span> <b class="pl-int-save" id="plIntSave">5 mois offerts</b></button>
         </div>
-        <!-- 3/12 (Comptes, partner servers): a partner code, typed here; the person picks the trial or −35 % on the 1st month -->
         <div class="pl-code" id="plCode">
           <button class="pl-code-open" id="plCodeOpen" type="button" data-i18n="pl.code.open">J’ai un code partenaire</button>
           <form class="pl-code-f" id="plCodeF" hidden><input id="plCodeIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="Code partenaire" aria-label="Code partenaire" data-i18n-attr="placeholder:pl.code.ph;aria-label:pl.code.ph"><button class="btn sm" id="plCodeGo" type="submit" data-i18n="pl.code.ok">Valider</button></form>
@@ -3660,8 +3639,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
             <p class="pr-bill" data-pl="bill" data-i18n="pr.month.bill">Facturé chaque mois</p>
             <p class="pr-pill pl-pill" data-pl="pill" hidden></p>
             <button class="btn pr-cta" type="button" data-buy="pro" data-i18n="pl.cta.pro">Choisir Pro</button>
-            <!-- (owner, 23/11) the 7-day free trial of Pro: then what it costs, cancel before the end, and the first payment written
-                 before paying (app.js trialUi) -->
             <p class="tr-terms" id="plTrialTerms" data-trial-int="plan" hidden></p>
             <p class="pl-note" data-pl="note" hidden></p>
             <div class="pl-res">
@@ -3759,8 +3736,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
     <p class="ap-msg" id="apMsg" role="status" aria-live="polite"><img class="ap-msgemo" id="apMsgEmo" alt="" width="40" height="40" hidden><span id="apMsgT"></span></p>
   </div>
 </div>
-
-<!-- Stalak Pro just bought: « Merci ! » then what is unlocked, once per account -->
 <div class="prothx" id="proThx" role="dialog" aria-modal="true" aria-labelledby="ptT" tabindex="-1" hidden>
   <div class="pt-burst" id="ptBurst" aria-hidden="true"></div>
   <div class="pt-hello" id="ptHello"><img data-emo="love" alt="" width="150" height="150"><p class="pt-merci" id="ptT" data-i18n="pt.merci">Merci !</p></div>
@@ -3777,12 +3752,6 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
     <div class="pt-nav"><button class="linkbtn" type="button" id="ptSkip" data-i18n="pt.skip">Passer</button><button class="btn primary" type="button" id="ptNext" data-i18n="pt.next">Suivant</button></div>
   </div>
 </div>
-
-<!-- help: the ice cube in the corner opens a little chat with an assistant -->
-<!-- (22/11, audit mobile n° 3) « Exporter » in a bar across the bottom of the screen: the page keeps room for it (body.fabon),
-     so it never sits on a setting; what will be exported is written next to the button -->
-<!-- App & montage (refonte mobile, lot 1): the bar at the bottom of a phone, on the home screen and the pages opened from it;
-     never during the edit, the camera or an export (html.medit, app.js mobUi) -->
 <nav class="tabbar" id="tabBar" aria-label="Navigation" data-i18n-attr="aria-label:tab.aria">
   <button type="button" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="tab.home">Accueil</span></button>
   <button type="button" data-tab="gallery"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.500v5l4.500-2.500z"/></svg><span data-i18n="tab.gallery">Montages</span></button>
@@ -3815,10 +3784,9 @@ html.lob.msigned:not(.medit) #lob .lob-card[aria-busy="true"] .lob-v{transform:s
     <textarea id="helpIn" rows="1" placeholder="Pose ta question…" aria-label="Ta question" data-i18n-attr="placeholder:help.ph;aria-label:help.q"></textarea>
     <button class="btn primary sm" id="helpSend" type="submit" data-i18n="help.send">Envoyer</button>
   </form>
-  <!-- « Parler à un humain » (stalak.app only; shown by app.js) -->
   <button class="hp-human" id="helpHuman" type="button" data-i18n="help.human" hidden>Parler à un humain</button>
   <button class="hp-diag" id="helpDiag" type="button" data-i18n="help.diag">Copier les infos pour l’équipe</button>
 </section>
-<script>/* App & montage: the app after the first picture (audit 13/11) */(function(){var L=["/assets/consent.24fab07172.js", "/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/account.e762032df9.js", "/assets/app.981d8307a8.js", "/assets/tiktok.8ef3bc5ace.js"];function go(){L.forEach(function(s){var e=document.createElement("script");e.src=s;e.async=false;document.body.appendChild(e);});}requestAnimationFrame(function(){setTimeout(go,0);});function vid(){var v=document.querySelector("video.hero-v");if(!v||!v.offsetParent)return;var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}if(calm)return;v.preload="auto";var p=v.play();if(p&&p.catch)p.catch(function(){});}if(document.readyState==="complete")setTimeout(vid,0);else addEventListener("load",function(){setTimeout(vid,0);});})();</script>
+<script>/* App & montage: the app after the first picture (audit 13/11) */(function(){var L=["/assets/consent.24fab07172.js", "/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/account.e762032df9.js", "/assets/app.b4408b540c.js", "/assets/tiktok.8ef3bc5ace.js"];function go(){L.forEach(function(s){var e=document.createElement("script");e.src=s;e.async=false;document.body.appendChild(e);});}requestAnimationFrame(function(){setTimeout(go,0);});function vid(){var v=document.querySelector("video.hero-v");if(!v||!v.offsetParent)return;var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}if(calm)return;v.preload="auto";var p=v.play();if(p&&p.catch)p.catch(function(){});}if(document.readyState==="complete")setTimeout(vid,0);else addEventListener("load",function(){setTimeout(vid,0);});})();</script>
 <div class="rot-ask" role="alert" aria-live="polite" lang="fr"><i class="rot-m" aria-hidden="true"></i><div class="rot-t"><span class="rot-p"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="12" y="4" width="16" height="32" rx="3.5"/><path d="M18 31.5h4"/></svg></span><p class="rot-h">Tourne ton téléphone</p></div></div></body>
 </html>

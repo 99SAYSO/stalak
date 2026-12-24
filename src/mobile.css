@@ -88,9 +88,11 @@
   html:not(.medit) .mh-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0 2px}
   .mh-hi h2{margin:0;font:400 clamp(25px,7.4vw,30px)/1.1 var(--display);color:var(--ink);overflow-wrap:anywhere}
   .mh-hi p{margin:3px 0 0;font:500 15px/1.3 var(--body);color:var(--muted)}
-  .mh-pill{flex:none;margin-left:auto;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:3px solid var(--ink);border-radius:999px;background:#fff;
+  .mh-pill{flex:none;margin-left:auto;box-sizing:border-box;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:3px solid var(--ink);border-radius:999px;background:#fff;
     color:var(--blue);font:400 15px/1 var(--display);letter-spacing:.02em;box-shadow:0 3px 0 var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;
     transition:transform var(--dur-1) var(--ease-press)}
+  :is(.ap-lrow,.ap-err,.ap-sugg,.ap-note,.ap-switch) .linkbtn{min-height:44px}
+  .mh-pill{position:relative;z-index:2}.mh-pill::before{content:"";position:absolute;inset:-5px -4px}   /* (23/12, audit n° 15) 44 points and a little more to touch */
   .mh-pill:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
   .mh-pill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
   .mh-pill:focus-visible,.mh-new:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -340,6 +342,8 @@ html.splash-on #splash{display:block}
   @media (max-height:600px){ html.lob.msigned:not(.medit):has(#lobSub) .lob-h{font-size:21px;-webkit-text-stroke-width:5px} html.lob.msigned:not(.medit) .lob-sub{margin-top:3px;font-size:11.5px}
     html.lob.msigned:not(.medit):has(#lobSub) #mhNew .mh-go{min-height:56px} html.lob.msigned.lob-new:not(.medit) .lob-say{font-size:11px;padding:4px 9px}
     html.lob.msigned:not(.medit):has(#lobSub) .lob-rate:not([hidden]){margin-top:36px;font-size:11.5px} html.lob.lob-out:not(.medit):has(#lobSub) .lob-free{font-size:12px;margin-top:1px} }
+  /* (23/12, audit mobile n° 14) the smallest iPhones: « Free forever · No signup needed » no longer under the bar */
+  @media (max-height:600px){ html.lob.msigned:not(.medit):has(#lobSub) .lob-show{--lc:60px !important;margin-top:8px !important} html.lob.msigned:not(.medit):has(#lobSub) .lob-rate:not([hidden]){margin-top:29px} }
   @media (prefers-reduced-motion:reduce){ html.lob.msigned:not(.medit):has(#lobH) #mhNew i{animation:none} }
   /* the headline: bigger, leaning a little, its last words in yellow */
   html.lob.msigned:not(.medit) .lob-h{display:block;margin:8px 2px 0;font:400 clamp(27px,8.4vw,35px)/1.02 var(--display);letter-spacing:.005em;color:#fff;text-align:center;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);transform:rotate(-2deg)}

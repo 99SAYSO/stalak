@@ -90,9 +90,10 @@ def phone(b, base, PW, lang):
     tag = 'iPhone 12 ' + lang; T = TX[lang]
     ctx, pg, events, errs = setup(b, base, PW, 'iPhone 12', lang); song(pg)
     n2 = pg.locator('#next2')
-    side = pg.evaluate("() => { const a = document.querySelector('#recOpen').getBoundingClientRect(), b = document.querySelector('.m3-gal').getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 && a.right <= b.left && a.height >= 44 && b.height >= 44; }")
-    check(tag + ' : 0 prise : « %s » et « %s » côte à côte, 3 places vides, la mascotte explique quoi filmer (7/12 au soir), « Continuer » attend (« %s »)' % (T['rec'], T['gal'], T['w0']),
-          txt(pg, '#recOpen .m3-rl') == T['rec'] and txt(pg, '.m3-gal') == T['gal'] and side and places(pg) == 3 and txt(pg, '.m3-bn').startswith(T['b0']) and n2.is_disabled() and txt(pg, '#next2') == T['w0'], (txt(pg, '#recOpen .m3-rl'), txt(pg, '.m3-gal'), side, places(pg)))
+    # (23/12, audit mobile n° 6) no take yet: the two buttons written in full, one under the other, « Keep my song for later » in the place of « Continue »
+    under = pg.evaluate("() => { const a = document.querySelector('#recOpen').getBoundingClientRect(), b = document.querySelector('.m3-gal').getBoundingClientRect(); return a.bottom <= b.top && a.height >= 44 && b.height >= 44; }")
+    check(tag + ' : 0 prise : filmer et choisir ses vidéos, l’un sous l’autre, 3 places vides, la mascotte explique quoi filmer (7/12 au soir), « garder pour plus tard » à la place de « Continuer »',
+          under and places(pg) == 3 and txt(pg, '.m3-bn').startswith(T['b0']) and n2.is_disabled() and not vis(pg, '#next2') and vis(pg, '.m3-later'), (txt(pg, '#recOpen .m3-rl'), txt(pg, '.m3-gal'), under, places(pg)))
     film(pg, 1)
     check(tag + ' : dans la caméra, 1 rond vert sur 3', pg.locator('.m3-cdots i.on').count() == 1 and pg.locator('.m3-cdots i').count() == 3 and vis(pg, '.m3-cdots'))
     if SHOTS: pg.screenshot(path=os.path.join(SHOTS, 'prises-%s-cam1.png' % lang))

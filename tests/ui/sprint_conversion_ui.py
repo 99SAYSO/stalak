@@ -219,14 +219,17 @@ def run_lot2(b, PW, base, lang, dev):
     n2 = pg.locator('#next2')
     head = pg.evaluate("() => [document.querySelector('.m3-k').textContent, document.querySelector('.m3-h').textContent]")
     check(tag + ' · 4 : « %s », « %s »' % (t['k'], t['h']), [norm(x) for x in head] == [t['k'], t['h']], head)
-    side = pg.evaluate("() => { const a = document.querySelector('#recOpen').getBoundingClientRect(), b = document.querySelector('.m3-gal').getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 && a.right <= b.left && a.height >= 44 && b.height >= 44; }")
-    check(tag + ' · 4 : « %s » et « %s », deux boutons séparés côte à côte' % (t['film'], t['gal']), txt(pg, '#recOpen .m3-rl') == t['film'] and txt(pg, '.m3-gal') == t['gal'] and side, [txt(pg, '#recOpen .m3-rl'), txt(pg, '.m3-gal'), side])
+    # (23/12, audit mobile n° 6) no take yet: the two buttons written in full, one under the other (tests/ui/accueil_confort_ui.py)
+    z = ('Film now', 'Pick my videos') if lang == 'en' else ('Filmer maintenant', 'Choisir mes vidéos'); under = pg.evaluate("() => document.querySelector('#recOpen').getBoundingClientRect().bottom <= document.querySelector('.m3-gal').getBoundingClientRect().top")
+    check(tag + ' · 4 : sans prise : « %s » et « %s », l’un sous l’autre' % z, txt(pg, '#recOpen .m3-rl').startswith(z[0]) and txt(pg, '.m3-gal').startswith(z[1]) and under, [txt(pg, '#recOpen .m3-rl'), txt(pg, '.m3-gal'), under])
     b0 = 'Rap the same part in 2 different videos.' if lang == 'en' else 'Rappe le même passage dans 2 vidéos différentes.'
     check(tag + ' · 4 : sans prise, la mascotte explique : « %s » (+ une 2e ligne), les places « Take 1 », « Take 2 », « Optional »' % b0, txt(pg, '.m3-bn').startswith(b0) and pg.evaluate(VISIBLE, '.m3-bn small') and pg.evaluate("() => [...document.querySelectorAll('.m3-ph:not([hidden]), .m3-add')].map(e => e.dataset.opt)") == (['Take 1', 'Take 2', 'Optional'] if lang == 'en' else ['Prise 1', 'Prise 2', 'Facultatif']) and pg.evaluate(VISIBLE, '.m3-gm') and pg.evaluate(VISIBLE, '.m3-bn') and not pg.evaluate(VISIBLE, '#p2 .m3-tip'), txt(pg, '.m3-bn'))
     check(tag + ' · 4 : 3 places, « %s » grisé tant qu’il n’y a pas 2 prises' % t['make'], pg.evaluate(PLACES) == 3 and n2.is_disabled() and txt(pg, '#next2') == t['make'], [pg.evaluate(PLACES), txt(pg, '#next2')])
     shot(pg, 'ecran4-%s-%s' % (dev.replace(' ', ''), lang))
     pg.set_input_files('#takeFiles', takes[0]); pg.wait_for_function("() => __ev('readyTakes().length === 1')", timeout=90000); pg.wait_for_timeout(800)
     check(tag + ' · 4 : 1 prise : « %s », le bouton attend toujours' % t['b1'], txt(pg, '.m3-bn') == t['b1'] and n2.is_disabled() and pg.evaluate(PLACES) == 3, txt(pg, '.m3-bn'))
+    side = pg.evaluate("() => { const a = document.querySelector('#recOpen').getBoundingClientRect(), b = document.querySelector('.m3-gal').getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 && a.right <= b.left && a.height >= 44 && b.height >= 44; }")
+    check(tag + ' · 4 : « %s » et « %s », deux boutons séparés côte à côte' % (t['film'], t['gal']), txt(pg, '#recOpen .m3-rl') == t['film'] and txt(pg, '.m3-gal') == t['gal'] and side, [txt(pg, '#recOpen .m3-rl'), txt(pg, '.m3-gal'), side])
     pg.set_input_files('#takeFiles', takes[1]); pg.wait_for_function("() => __ev('readyTakes().length === 2')", timeout=90000); pg.wait_for_timeout(800)
     ev(pg, HOLD); pg.wait_for_timeout(500)
     check(tag + ' · 5 : 2 prises importées mais pas encore calées : « %s », pas de bandeau vert, le bouton se touche' % t['bs'],
@@ -359,15 +362,15 @@ def run_lot3(b, PW, base, lang):
 # ---------------------------------------------------------------------------------------------------------------------------
 # Lot 4 (screens 1 to 3 and 11): one home screen for everyone on a phone (the lobby, its headline, « Free forever · No signup
 # needed » signed out, a bar without « Stats », no A/B draw any more), « Add your song » (3 ways in, no example song), « Pick your
-# best 15 seconds » (15 / 30 / 60 s, 15 s from the start, no tempo line, « Listen to this part », « Use this part »), and the end
+# best part » (15 / 30 / 60 s, 15 s from the start, no tempo line, « Listen to this part », « Use this part »), and the end
 # of an export (a yellow « Save video », « Same song, new version »).
 L4 = {'en': {'h': 'Your song. Your takes. Your music video.', 'go': 'Make my snippet', 'free': 'Free forever · No signup needed', 'bub': 'Let’s make your first snippet!', 'sub': 'Auto lip-sync. Cuts on beat. Ready to post.', 'tabs': ['Home', 'Edits', 'Account'], 'hi': 'Hey sayso',
              'k': 'Step 1 of 3', 'son': 'Add your song', 'ops': ['Upload my song', 'Use audio from a video', 'Can’t find your song?'], 'help': ['WhatsApp', 'AirDrop', 'Voice Memos'], 'open': 'Open Files',
-             'pass': 'Pick your best 15 seconds', 'q': ['15 s', '30 s', '60 s'], 'lis': 'Listen to this part', 'stop': 'Stop', 'use': 'Use this part', 'chg': 'Change song',
+             'pass': 'Pick your best part', 'q': ['15 s', '30 s', '60 s'], 'lis': 'Listen to this part', 'stop': 'Stop', 'use': 'Use this part', 'chg': 'Change song',
              'ready': 'Your video is ready', 'save': 'Save video', 'again': 'Same song, new version'},
       'fr': {'h': 'Ton son. Tes prises. Ton clip.', 'go': 'Créer mon snippet', 'free': 'Gratuit pour toujours · Sans inscription', 'bub': 'On fait ton premier snippet !', 'sub': 'Lèvres synchro. Coupes sur le rythme. Prêt à poster.', 'tabs': ['Accueil', 'Montages', 'Compte'], 'hi': 'Salut sayso',
              'k': 'Étape 1 sur 3', 'son': 'Ajoute ton son', 'ops': ['Importer mon son', 'Prendre le son d’une vidéo', 'Tu ne trouves pas ton son ?'], 'help': ['WhatsApp', 'AirDrop', 'Dictaphone'], 'open': 'Ouvrir Fichiers',
-             'pass': 'Choisis tes 15 meilleures secondes', 'q': ['15 s', '30 s', '60 s'], 'lis': 'Écouter ce passage', 'stop': 'Arrêter', 'use': 'Utiliser ce passage', 'chg': 'Changer de son',
+             'pass': 'Choisis ton meilleur passage', 'q': ['15 s', '30 s', '60 s'], 'lis': 'Écouter ce passage', 'stop': 'Arrêter', 'use': 'Utiliser ce passage', 'chg': 'Changer de son',
              'ready': 'Ta vidéo est prête', 'save': 'Enregistrer la vidéo', 'again': 'Même son, nouvelle version'}}
 SHOWN = "s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')"
 
@@ -392,7 +395,7 @@ def run_lot4(b, PW, base, lang, dev, song):
     shot(pg, 'ecran1-%s-%s' % (dev.replace(' ', ''), lang))
     # ---- screen 1, signed out
     vids = pg.evaluate("() => [...document.querySelectorAll('#lob video')].map(v => new URL(v.src).pathname)")
-    check(tag + ' · 1 : pas connecté : le même accueil (« %s », l’exemple du propriétaire : son snippet et 2 prises)' % t['h'], txt(pg, '#lobH') == t['h'] and '/demo/edit.mp4' in vids and all(v.startswith('/demo/') for v in vids) and not pg.evaluate(VISIBLE, '#heroPitch'), vids)
+    check(tag + ' · 1 : pas connecté : le même accueil (« %s », l’exemple du propriétaire : son snippet et 2 prises)' % t['h'], txt(pg, '#lobH') == t['h'] and '/demo/lob/edit.mp4' in vids and all(v.startswith('/demo/') for v in vids) and not pg.evaluate(VISIBLE, '#heroPitch'), vids)
     check(tag + ' · 1 : un seul bouton principal « %s », « %s », la bulle « %s »' % (t['go'], t['free'], t['bub']), txt(pg, '#mhNew .mh-go span') == t['go'] and txt(pg, '#lobFree') == t['free'] and pg.evaluate(VISIBLE, '#lobFree') and norm(pg.locator('#lobSay').inner_text()) == t['bub'] and pg.evaluate(VISIBLE, '#lobSay') and not pg.evaluate(VISIBLE, '#gdBubS'), [txt(pg, '#lobFree'), norm(pg.locator('#lobSay').inner_text())])
     tabs = [norm(x) for x in pg.evaluate("() => [...document.querySelectorAll('#tabBar button')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map(b => b.querySelector('span') ? b.querySelector('span').textContent : '+')")]
     check(tag + ' · 1 : la barre du bas sans Stats (%s, +, %s)' % (', '.join(t['tabs'][:2]), t['tabs'][2]), tabs == [t['tabs'][0], t['tabs'][1], '+', t['tabs'][2]], tabs)

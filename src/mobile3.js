@@ -24,7 +24,7 @@ var store = { get: function(k){ try { return localStorage.getItem(k); } catch(e)
 
 /* ---- words (the demo's own, word for word in French) ------------------------------------------------------------------ */
 var TX = {
-fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h1g: 'Choisis tes 15 meilleures secondes', h1gN: 'Choisis tes {n} meilleures secondes', bn0s: 'Essaie d’autres angles ou d’autres endroits\u00a0!', tk: 'Prise {n}', lis: 'Écouter ce passage', lisStop: 'Arrêter',
+fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h1g: 'Choisis ton meilleur passage', bn0s: 'Essaie d’autres angles ou d’autres endroits\u00a0!', tk: 'Prise {n}', lis: 'Écouter ce passage', lisStop: 'Arrêter',
   sonT2: 'Ajoute ton son', sonUp: 'Importer mon son', sonVid: 'Prendre le son d’une vidéo', sonVidP: 'Choisis une vidéo de ta galerie, on garde le son', sonLost: 'Tu ne trouves pas ton son ?', sonLostP: 'On te montre où chercher', sonLostH: 'Ton son doit d’abord aller dans Fichiers.', tabVo: 'Dictaphone', h2: 'Ajoute tes prises', s2: 'Au moins 2 prises : Stalak coupe entre elles sur le rythme.', h3: 'Des paroles à l’écran ?',
   kick3: 'Étape {n} sur 3', tipT: 'Appuie, rappe ton passage, appuie encore.', nudge: 'Ça rend bien. Exporte-la !', gdX: 'Fermer le guide', tipR: 'J’ai choisi ton refrain. Écoute-le\u00a0!', tipP: 'J’ai choisi un passage pour toi. Écoute-le\u00a0!', tip2: 'Filme le même passage sous plusieurs angles.',
   lyA: 'Automatiques', lyAs: 'Stalak écoute ton son et écrit tout.', lyP: 'Je colle mon texte', lyPs: 'Puis tu tapes le rythme avec ton pouce.',
@@ -55,7 +55,7 @@ fr: { kick: 'Étape {n} sur 4', h1: 'Choisis ton passage', h1g: 'Choisis tes 15 
   done: 'Terminer', steps: 'Étapes', take: 'Prise {n}', timer: 'Minuteur', timerOff: 'Sans', takes: 'Tes prises', play: 'Lecture',
   fs: 'Plein écran', fsx: 'Quitter le plein écran', plan: 'Plan {n}', pause: 'Pause', seek: 'Position dans la vidéo',
   tkH: 'Plan {n} · {a} – {b} s', tkP: 'Choisis la prise de ce passage : l’aperçu change tout de suite.', tkUsedW: 'utilisée', tkOff: 'Pas à ce moment', tkMore: 'Plus de réglages' },
-en: { kick: 'Step {n} of 4', h1: 'Pick your part', h1g: 'Pick your best 15 seconds', h1gN: 'Pick your best {n} seconds', bn0s: 'Try different angles or locations!', tk: 'Take {n}', lis: 'Listen to this part', lisStop: 'Stop',
+en: { kick: 'Step {n} of 4', h1: 'Pick your part', h1g: 'Pick your best part', bn0s: 'Try different angles or locations!', tk: 'Take {n}', lis: 'Listen to this part', lisStop: 'Stop',
   sonT2: 'Add your song', sonUp: 'Upload my song', sonVid: 'Use audio from a video', sonVidP: 'Pick a video from your gallery, we’ll keep the sound', sonLost: 'Can’t find your song?', sonLostP: 'We’ll show you where to look', sonLostH: 'Your song first has to go to Files.', tabVo: 'Voice Memos', h2: 'Add your takes', s2: 'At least 2 takes: Stalak cuts between them on the beat.', h3: 'Lyrics on screen?',
   kick3: 'Step {n} of 3', tipT: 'Tap, rap your part, tap again.', nudge: 'Looks fire. Export it!', gdX: 'Close the guide', tipR: 'I picked your chorus. Give it a listen!', tipP: 'I picked a part for you. Give it a listen!', tip2: 'Film the same part from several angles.',
   lyA: 'Automatic', lyAs: 'Stalak listens to your song and writes it all.', lyP: 'I paste my lyrics', lyPs: 'Then you tap the rhythm with your thumb.',
@@ -85,8 +85,35 @@ en: { kick: 'Step {n} of 4', h1: 'Pick your part', h1g: 'Pick your best 15 secon
   fs: 'Full screen', fsx: 'Exit full screen', plan: 'Shot {n}', pause: 'Pause', seek: 'Position in the video',
   tkH: 'Shot {n} · {a} – {b} s', tkP: 'Pick the take for this part: the preview changes right away.', tkUsedW: 'in use', tkOff: 'Not at this moment', tkMore: 'More settings' }
 };
+/* (23/12, audit mobile, owner's « 7 ») the words of an Android phone, where they are not the iPhone's: no iCloud, no AirDrop, no Voice
+   Memos. A song received on WhatsApp is on the phone once touched; Quick Share puts it in « Downloads »; the recorder in « Recordings »
+   (Samsung: My Files > Recordings > Voice Recorder; Pixel: the Recorder app keeps them there too, or shares them). */
+var DROID = /Android/i.test(navigator.userAgent || '');
+var TXA = {
+fr: { sonFiP: 'MP3, WAV, M4A… sur ton téléphone ou Google Drive', sonLostH: 'Il est souvent déjà dans les fichiers de ton téléphone.', sonOpen: 'Ouvrir mes fichiers', tabAd: 'Quick Share', tabVo: 'Enregistreur vocal',
+  sonWa1: 'Dans la conversation, touche ton son une fois pour le télécharger.', sonWa2: 'Reviens ici et touche « Ouvrir mes fichiers ».', sonWa3: 'Ton son est dans « Récents » ou « Audio ». Tu peux aussi chercher son nom.',
+  sonAd1: 'Accepte le son reçu : il va dans « Téléchargements ».', sonAd2: 'Reviens ici, touche « Ouvrir mes fichiers », puis « Téléchargements ».',
+  sonVo1: 'Touche « Ouvrir mes fichiers », puis le dossier « Recordings » (« Enregistrements »).', sonVo2: 'Il n’y est pas ? Dans ton enregistreur, touche ton audio, puis « Partager ».', sonVo3: 'Enregistre-le dans tes fichiers ou dans Drive, puis reviens ici.' },
+en: { sonFiP: 'MP3, WAV, M4A… on your phone or Google Drive', sonLostH: 'It’s often already in your phone’s files.', sonOpen: 'Open my files', tabAd: 'Quick Share', tabVo: 'Voice recorder',
+  sonWa1: 'In the chat, tap your song once to download it.', sonWa2: 'Come back here and tap “Open my files”.', sonWa3: 'Your song is in “Recent” or “Audio”. You can also search its name.',
+  sonAd1: 'Accept the song you’re sent: it goes to “Downloads”.', sonAd2: 'Come back here, tap “Open my files”, then “Downloads”.',
+  sonVo1: 'Tap “Open my files”, then the “Recordings” folder.', sonVo2: 'Not there? In your recorder app, tap your audio, then “Share”.', sonVo3: 'Save it to your files or to Drive, then come back here.' }
+};
+/* (23/12, audit mobile, owner's « 6 ») a song but no video yet: film now, pick videos, or keep the song for later. An iPhone's
+   browser forgets a site not opened for 7 days: said there. */
+var TXL = {
+fr: { filmN: 'Filmer maintenant', filmS: 'Ton son se lance, tu rappes dessus', galN: 'Choisir mes vidéos', galS: 'Déjà filmées ? Stalak les cale sur ton son', later: 'Garder mon son pour plus tard',
+  kH: 'Ton son est gardé\u00a0!', kP: '« {name} » et ton passage restent sur ce téléphone.', kP2: 'Quand tu es prêt à filmer, reviens sur stalak.app et touche « Créer mon snippet ».', kPi: 'Reviens dans les 7 jours : après, l’iPhone peut l’effacer.',
+  kGo: 'Retour à l’accueil', kNo: 'Finalement, je filme', kKo: 'Ton téléphone n’a pas pu le garder', kKoP: 'Il manque de place, ou tu es en navigation privée. Ton son est encore là : tu peux filmer maintenant.',
+  kpT: 'Continuer avec « {name} »', kpS: 'Ton passage est déjà choisi', kpW: 'On remet ton son…', kpKo: 'Ton son n’est plus sur ce téléphone. Ajoute-le à nouveau.' },
+en: { filmN: 'Film now', filmS: 'Your song plays, you rap over it', galN: 'Pick my videos', galS: 'Already filmed? Stalak syncs them', later: 'Keep my song for later',
+  kH: 'Your song is saved!', kP: '“{name}” and your part stay on this phone.', kP2: 'When you’re ready to film, come back to stalak.app and tap “Make my snippet”.', kPi: 'Come back within 7 days: after that, iPhone may delete it.',
+  kGo: 'Back to home', kNo: 'Film it now instead', kKo: 'Your phone couldn’t keep it', kKoP: 'It’s low on space, or you’re in private browsing. Your song is still here: you can film now.',
+  kpT: 'Continue with “{name}”', kpS: 'Your part is already picked', kpW: 'Getting your song back…', kpKo: 'Your song is no longer on this phone. Add it again.' }
+};
+function nb(x){ return M.lang() === 'fr' ? x.replace(/« /g, '«\u00a0').replace(/ ([»:?!])/g, '\u00a0$1') : x; }   // no « » » alone at the start of a line
 function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function t(k, v){ var s = (TX[M.lang()] || TX.en)[k] || TX.en[k] || k; if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
+function t(k, v){ var l = M.lang() === 'fr' ? 'fr' : 'en', s = (DROID && TXA[l][k]) || TXL[l][k] || TX[l][k] || TX.en[k] || k; if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
 
 /* ---- style: phones only, and only while this editor is on (html.m3) ---------------------------------------------------- */
 var INK = '#0a0d14', BLUE = '#1f6fd6';
@@ -448,7 +475,7 @@ var CSS_SC = ''
 + 'html.m3 #p2:has(.m3-bn small){--bnx:58px}html.m3 #p2:has(.m3-bn[data-st="warn"]){--bnx:74px}'
 /* (lot 3, screen 9) the export: one line under the bar (« About 12 s left · Keep Stalak open »), the 4 short steps */
 + 'html.m3 #expScreen .expstay{display:none}html.m3 #expScreen .expeta{margin:10px 0 0;font:700 15px/1.3 var(--body)}html.m3 #expScreen .xsteps li{font-size:15.5px}'
-/* (lot 4, screens 2 and 3) the song step of the guided journey: « Pick your best 15 seconds », 15 / 30 / 60 s (no « Chorus » button:
+/* (lot 4, screens 2 and 3) the song step of the guided journey: « Pick your best part » (23/12: the length is on the buttons), 15 / 30 / 60 s (no « Chorus » button:
    the chorus is where the 15 s start by themselves), the play button and the place of the passage, « Change song », a yellow
    « Use this part » */
 + 'html.gd.m3 #segQuick button[data-q="ref"]{display:none}html.gd.m3.m3s1 #status{display:none !important}'
@@ -471,8 +498,43 @@ var CSS_SC = ''
 + '@media (min-height:601px){html.m3.m3s4 .m3-rdy{margin:-18px 0 7px}html.m3.m3s4 #tl{height:66px}html.m3.m3s4 .m3-tools{margin-top:5px;padding-bottom:0}html.m3.m3s4 .m3-tools button{gap:3px}html.m3.m3s4 .m3-tools i{width:46px;height:46px;border-radius:15px}html.m3.m3s4 #work{row-gap:6px}'
 +   'html.m3.m3s4 #view{max-height:clamp(24svh,calc(100svh - var(--pvrest,360px)),66svh)}html.m3.m3s4 .stage:has(.m3-rdy.two){--pvrest:380px}html.m3.m3s4:has(#status:not(:empty)) #view{max-height:clamp(24svh,calc(100svh - 470px),58svh)}}'
 + 'html.m3.m3s4 .m3-play.hear,html.m3.m3s4.m3playing .m3-play.hear{display:flex;align-items:center;gap:10px;width:auto;height:64px;padding:0 24px 0 18px;border-radius:22px;background:#ffd23f;color:' + INK + ';opacity:1;white-space:nowrap;font:400 21px/1 var(--display)}.m3-play.hear svg{width:30px;height:30px}.m3-play.hear .w{fill:none;stroke:' + INK + ';stroke-width:2.4;stroke-linecap:round}'
-+ '@media (prefers-reduced-motion:reduce){html.m3 .m3-bn[data-st="sync"] i,html.m3 .m3-grid li.take[data-pend="1"]::before{animation:none}}';
-var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, rdy = null, lq = null, lqView = 'a', lqSel = -1, lqPoll = 0, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more, phs = [], galL;
++ '@media (prefers-reduced-motion:reduce){html.m3 .m3-bn[data-st="sync"] i,html.m3 .m3-grid li.take[data-pend="1"]::before{animation:none}}'
+/* (23/12, audit mobile n° 6) a song, no video yet (html.m3zero): the two ways one under the other, each with its line, then « Keep my song for later » */
++ '.m3-later{display:none}html.m3.m3s2.m3zero #next2{display:none !important}'
++ 'html.m3.m3s2.m3zero .m3-later{display:block;width:100%;min-height:48px;margin:0;padding:0 12px;border:0;background:none;box-shadow:none;color:' + INK + ';cursor:pointer}html.m3 .m3-later b{font:800 15.5px/1.2 var(--body);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}html.m3 .m3-later:active{opacity:.6}'
++ 'html.m3.m3s2.m3zero:not(.m3cam) body > #takeChoices:not([hidden]){flex-direction:column;gap:12px;bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 58px)}'
++ 'html.m3.m3zero #recOpen,html.m3.m3zero .m3-gal{flex:none;justify-content:flex-start;gap:14px;min-height:66px;padding:7px 16px;text-align:left;font-size:19px}html.m3.m3zero #recOpen{background:#ffd23f !important}'
++ 'html.m3.m3zero #recOpen::before,html.m3.m3zero .m3-gal::before{width:32px;height:32px}'
++ 'html.m3 #recOpen .m3-rl small,html.m3 .m3-gal small{display:block;margin-top:5px;font:600 13.5px/1.2 var(--body);color:' + INK + '}'
++ 'html.m3.m3s2.m3zero .wrap{padding-bottom:236px}html.m3.m3s2.m3zero .m3-fade{height:246px}'
++ 'html.m3.m3zero .m3-grid :is(.m3-ph,.m3-add){width:100%;box-sizing:border-box;aspect-ratio:auto;height:clamp(96px,calc(100svh - 556px),190px);max-height:none}'
++ '.m3-keep{position:fixed;inset:0;z-index:300;display:none}.m3-keep.on{display:block}.m3-keep .kv{position:absolute;inset:0;background:rgba(10,13,20,.55);animation:m3fade .2s ease-out both}'
++ '.m3-keep .ks{position:absolute;left:0;right:0;bottom:0;max-height:94svh;overflow:auto;box-sizing:border-box;padding:18px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:3.5px solid ' + INK + ';border-radius:28px 28px 0 0;background:#fff;color:' + INK + ';text-align:center;animation:m3up .28s cubic-bezier(.165,.84,.44,1) both}'
++ '.m3-keep i{display:block;width:92px;height:104px;margin:0 auto 8px;background:url(/img/mascot-pouce.webp) center bottom/contain no-repeat}.m3-keep h2{margin:0;font:400 27px/1.1 var(--display);color:' + INK + ';text-shadow:none;text-wrap:balance}'
++ '.m3-keep p{margin:10px 0 0;font:600 15.5px/1.4 var(--body);color:' + INK + ';text-wrap:pretty;overflow-wrap:anywhere}.m3-keep p:empty{display:none}.m3-keep .k3{padding:9px 12px;border-radius:14px;background:#fff5cf;font-size:14px}'
++ '.m3-keep .kg{display:block;width:100%;min-height:60px;margin:18px 0 0;border:3.5px solid ' + INK + ';border-radius:20px;background:#ffd23f;color:' + INK + ';font:400 22px/1 var(--display);box-shadow:0 6px 0 ' + INK + ';cursor:pointer}.m3-keep .kg:active{transform:translateY(4px);box-shadow:0 2px 0 ' + INK + '}'
++ '.m3-keep .kn{display:block;width:100%;min-height:48px;margin:12px 0 0;border:0;background:none;color:' + INK + ';font:800 15.5px/1.2 var(--body);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer}.m3-keep .kn[hidden]{display:none}'
++ '@media (prefers-reduced-motion:reduce){.m3-keep .kv,.m3-keep .ks{animation:none}}'
+/* (23/12, audit mobile n° 15) nothing smaller than 44 points to touch: « Change song », the box « Auto best take », the ✕ of a sheet */
++ 'html.m3 .m3-tip.m3-gx:not(.m3-nudge){padding-right:16px}html.m3.m3song #songDrop{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;padding:10px 0 4px}'
++ 'html.m3 .m3-sheet .chk.best{display:flex;align-items:center;gap:0 12px;min-height:48px;padding:4px 0;font:700 15.5px/1.25 var(--body)}html.m3 .m3-sheet .chk.best input{flex:none;width:28px;height:28px;margin:0}html.m3 .m3-sheet .chk.best .best-why{margin:0 0 0 40px}'
++ 'html.m3.m3s4 #cutBar .m3-shx,html.m3.m3s4 #fxBar .m3-shx{width:44px !important;height:44px !important}'
+/* (23/12, audit mobile n° 14) the smallest iPhones (SE: 375 × 553 in Safari, 320 × 568 full screen): each step on one screen. No « Step
+   1 of 3 » (the bar at the top says it), tighter bar and gaps; the song step shows « Listen » and « Change song » above the button;
+   the edit gives the room to the preview (1.5 times bigger). */
++ '@media (max-height:600px){html.m3 .m3-bar{padding-top:max(5px,env(safe-area-inset-top,0px));padding-bottom:6px}html.m3.m3s1 .wrap,html.m3.m3s2 .wrap,html.m3.m3s3 .wrap,html.m3.m3s4 .wrap{padding-top:calc(34px + env(safe-area-inset-top,0px))}'
++ 'html.m3 .m3-head .m3-k{display:none}html.m3 .m3-head,html.m3.m3s1.m3song .m3-head{margin:0 2px 8px}html.m3 .m3-head .m3-h{margin:0;font-size:24px}html.m3 .m3-head .m3-s{margin-top:5px;font-size:13.5px;line-height:1.3}'
++ 'html.m3 #next1,html.m3 #next2,html.m3 #next3,html.m3 #expFab .expbar-go{min-height:54px}html.m3 .m3-nav,html.m3 #expFab{bottom:max(12px,env(safe-area-inset-bottom,0px))}'
++ 'html.m3.m3s1 .m3-head:has(~ .m3-tip) .m3-s{display:none}html.m3.m3s1 #p1 > .card{padding-top:0;padding-bottom:0;gap:0}html.m3 #p1 .m3-tip{margin:10px 0 4px;padding-left:4px}html.m3 #p1 .m3-tip i{width:42px;height:50px}html.m3 #p1 .m3-tip p{margin-bottom:8px;padding:7px 28px 7px 12px;border-radius:18px;font-size:14.5px;box-shadow:0 3px 0 ' + INK + '}'
++ 'html.m3 #songBox:not([hidden]){margin-top:8px;padding-top:0;padding-bottom:8px}html.m3 #segQuick{margin-top:10px}html.m3 #segQuick button{min-height:44px}html.m3 #songBox .wavebox{margin-top:14px}html.m3 canvas#wave{height:74px}html.m3 .m3-lis{margin:14px 0 0;gap:6px}html.m3 .m3-lis button{font-size:14.5px;gap:8px}html.m3 .m3-lis button i{width:44px;height:44px}html.m3 .m3-lis #wPart{font-size:13px;letter-spacing:-.01em}html.m3.m3song #songDrop{margin:0;padding:4px 0 0;min-height:44px}'
++ 'html.m3 .m3-grid :is(li.take,.m3-ph,.m3-add){width:100%;box-sizing:border-box;aspect-ratio:auto;height:max(112px,calc(100svh - 390px));max-height:none !important}html.m3.m3s2 #p2 > .card{padding-top:0}html.m3 #p2 > .card{gap:0}html.m3 .m3-goal{margin:0 0 8px !important}html.m3 .m3-grid{margin-top:0;gap:8px}'
++ 'html.m3 .m3-grid:has(li.take ~ li.take ~ li.take) :is(li.take,.m3-ph,.m3-add){height:max(96px,calc((100svh - 348px)/2))}'
++ 'html.m3.m3s2:not(.m3cam):not(.m3zero) body > #takeChoices:not([hidden]){bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 70px)}html.m3.m3s2:not(.m3zero) #recOpen,html.m3.m3s2:not(.m3zero) .m3-gal{min-height:50px}'
++ 'html.m3.m3s2.m3zero:not(.m3cam) body > #takeChoices:not([hidden]){gap:10px;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 50px)}html.m3.m3zero #recOpen,html.m3.m3zero .m3-gal{min-height:60px;padding:5px 14px;font-size:18px}html.m3 #recOpen .m3-rl small,html.m3 .m3-gal small{margin-top:3px;font-size:12.5px}html.m3.m3zero .m3-later{min-height:44px}'
++ 'html.m3.m3zero .m3-grid :is(.m3-ph,.m3-add){height:max(96px,calc(100svh - 432px))}'
++ 'html.m3.m3s4 #view,html.m3.m3s4:has(#status:not(:empty)) #view{max-height:clamp(24svh,calc(100svh - 318px),56svh) !important}html.m3.m3s4 #work{row-gap:8px !important}html.m3.m3s4 .tl{height:64px}html.m3 .m3-tools{margin-top:6px;padding-top:0}.m3-tools i{width:44px;height:44px;border-radius:14px}html.m3 .m3-tools button{gap:3px;font-size:12px}html.m3 #expFab{gap:4px}'
++ '.m3-keep i{width:74px;height:84px}}';
+var built = false, on = false, moved = [], bar, head, fade, tip, lyBox, tools, scrim, sheets = {}, rdy = null, lq = null, lqView = 'a', lqSel = -1, lqPoll = 0, cur = 0, playB, fsB, fs, fsAt = null, fsRaf = 0, fsDrag = null, fsHide = 0, cam, stack, pill, cprog, ctimer, grid, addL, more, phs = [], galL, laterB, keepB;
 /* a control moved somewhere else on a phone; put back where it was when the page becomes a computer's */
 function move(node, into, before){ if (!node) return; moved.push([node, node.parentNode, node.nextSibling]); if (before) into.insertBefore(node, before); else into.appendChild(node); }
 function moveBack(){ for (var i = moved.length - 1; i >= 0; i--){ var m = moved[i]; try { m[1].insertBefore(m[0], m[2] && m[2].parentNode === m[1] ? m[2] : null); } catch(e){} } moved = []; }
@@ -503,6 +565,7 @@ function build(){
   // (7/12, Sprint conversion) 3 places in sight (the 3rd, and any after, « Optional »), and « My gallery » beside « Film now »
   phs = [0, 1].map(function(){ var l = el('label', 'm3-ph'); l.htmlFor = 'takeFiles'; grid.appendChild(l); return l; });
   galL = el('label', 'm3-gal', '<span></span>'); galL.htmlFor = 'takeFiles'; var tc = $('#takeChoices'); if (tc) tc.appendChild(galL);
+  if (E.keep && $('#next2')){ laterB = el('button', 'm3-later', '<b></b>'); laterB.type = 'button'; laterB.onclick = keepOpen; $('#next2').parentNode.appendChild(laterB); }
   // the camera's own screen: progress of the song, close, take number, timer, the stack of takes
   cam = el('div', 'm3-cam', '<div class="m3-cp"><i></i></div><button type="button" class="m3-cb m3-cx">' + SVG_X + '</button><div class="m3-pill" aria-live="polite"></div>'
     + '<button type="button" class="m3-cb m3-ct"></button><button type="button" class="m3-stack"><b></b></button>');
@@ -558,7 +621,6 @@ function build(){
     D.body.appendChild(s); sheets[k] = s;
   });
   $('.m3-rows', sheets.fx).appendChild(el('p', 'm3-note m3-fxno'));
-  { var sq = $('#segQuick'); if (sq) sq.addEventListener('click', function(){ setTimeout(function(){ if (head && head.isConnected && E.step() === 1) $('.m3-h', head).textContent = h1Len(); }, 60); }); }
   lq = el('div', 'm3-lq', '<div class="m3-lq-a"><p class="m3-lq-h"></p><p class="m3-lq-p"></p><textarea class="m3-lq-t" rows="4" autocapitalize="sentences" spellcheck="false"></textarea><button type="button" class="m3-go m3-lq-ok"></button>'
     + '<button type="button" class="m3-lq-au"><span></span><em>PRO</em></button><button type="button" class="m3-lq-lk m3-lq-tp"></button></div>'
     + '<div class="m3-lq-b"><p class="m3-lq-on"><i aria-hidden="true">✓</i><span></span><button type="button" class="m3-lq-see"></button></p><p class="m3-lq-n"></p><ul class="m3-lq-l"></ul>'
@@ -752,8 +814,6 @@ function seenSet(n){ if (gdTip(n)){ if (M.gdDone) M.gdDone(n); } else store.set(
 // the ✕ of a bubble: the guide stops (the buttons keep beating)
 function gdX(box){ var x = $('.gd-x', box); x.setAttribute('aria-label', t('gdX')); x.onclick = function(e){ e.stopPropagation(); if (M.gdEnd) M.gdEnd(); }; }
 D.addEventListener('stalak:guide', function(){ if (!M.gdBub || M.gdBub()) { if (on) refresh(); return; } if (tip && gdTip(tip.dataset.n) && tip.parentNode){ tip.remove(); tip.dataset.at = ''; } if (ndB) ndB.remove(); });
-/* (7/12 night, owner) the title says the length chosen: 15, 30 or 60 seconds */
-function h1Len(){ var n = E.segLen ? E.segLen() : 15; return n > 0 && n !== 15 ? t('h1gN', { n: n }) : t('h1g'); }
 function tipAt(n, into, before){
   if (!into) return; if (before && before.parentNode !== into) before = null;
   if (seen(n)){ if (tip.parentNode) tip.remove(); return; }
@@ -822,6 +882,7 @@ function camLoop(){ cancelAnimationFrame(camRaf); var go = function(){ if (!root
 // (3/12) the rounds: 3 recommended, one more each time a take is filmed past 3 (no limit); filled ones are green with a tick
 var cdots, goal, gPrev = -1, swB, mvSaid = false;
 function dots(box, n){ var k = Math.max(3, n), h = ''; for (var i = 0; i < k; i++) h += '<i' + (i < n ? ' class="on">✓' : '>') + '</i>'; if (box.dataset.k !== k + ':' + n){ box.dataset.k = k + ':' + n; box.innerHTML = h; } }
+function lab(e, k, sub){ var a = t(k), b = sub ? t(sub) : '', w = a + '|' + b; if (e.dataset.w === w && e.firstChild) return; e.dataset.w = w; e.textContent = a; if (b) e.appendChild(el('small', '', esc(b))); }
 function goalUi(){
   // (7/12, Sprint conversion, screens 4 and 5) one banner instead of the rounds and the bubble: nothing at 0 take, « 1 take
   // added », « syncing » while 2 takes or more are not all synced, green « ready » only once they all are
@@ -833,8 +894,11 @@ function goalUi(){
   var tk = E.takes(), demo = (E.demoSong && E.demoSong()) || tk.some(function(x){ return x.demo; }), n = tk.length, pend = tk.filter(function(x){ return x.pend; }).length;
   var ro = $('#recOpen'), rl = ro && $('.m3-rl', ro);
   if (ro) ro.classList.remove('m3-main');
-  if (rl) rl.textContent = t('film');
-  if (galL){ $('span', galL).textContent = t('gal'); }
+  // (23/12, audit mobile n° 6) no take yet: the two ways written in full, and « Keep my song for later » in the place of a button that did nothing
+  var zero = !n && !demo && E.song() && !!E.keep; root.classList.toggle('m3zero', zero);
+  if (rl) lab(rl, zero ? 'filmN' : 'film', zero && 'filmS');
+  if (galL) lab($('span', galL), zero ? 'galN' : 'gal', zero && 'galS');
+  if (laterB) $('b', laterB).textContent = t('later');
   // (7/12 night, owner) from the start: « Take 1 », « Take 2 », and the third one says it is optional (greyer)
   if (addL){ addL.dataset.opt = t('opt'); addL.setAttribute('aria-label', t('addA')); }
   phs.forEach(function(l, i){ l.hidden = n + i + 1 >= 3; l.dataset.opt = t('tk', { n: n + i + 1 }); l.setAttribute('aria-label', t('addA')); });
@@ -857,6 +921,27 @@ function goalUi(){
 // « Make my snippet » touched while no take can be used, or before the bubble was read: the bubble jumps once
 D.addEventListener('stalak:odd', function(){ setTimeout(function(){ if (!goal || goal.hidden) return; goalUi(); try { goal.scrollIntoView({ block: 'nearest' }); } catch(e){}
   if (!M.calm()) M.gsap().then(function(g){ if (g) M.play(function(g){ return g.fromTo($('.m3-bn', goal), { scale: 0.94 }, { scale: 1, duration: 0.4, ease: 'back.out(3)', clearProps: 'transform' }); }); }); }, 60); });
+/* (23/12, audit mobile n° 6) « Keep my song for later »: the song and its passage are kept on this phone (src/app.js lpSave, as every
+   project), and the mascot says so, with how to come back. The song sheet then offers « Continue with … » first (sonHome). */
+var LATER = 'stalak:songLater';
+function keepOpen(){
+  if (laterB.disabled) return; laterB.disabled = true;
+  E.keep().then(function(k){ keepSheet(k); }, function(){ keepSheet(null); }).then(function(){ laterB.disabled = false; });
+}
+function keepSheet(k){
+  if (!keepB){ keepB = el('div', 'm3-keep', '<div class="kv"></div><div class="ks"><i aria-hidden="true"></i><h2></h2><p class="k1"></p><p class="k2"></p><p class="k3"></p><button type="button" class="kg"></button><button type="button" class="kn"></button></div>');
+    keepB.setAttribute('role', 'dialog'); keepB.setAttribute('aria-modal', 'true'); D.body.appendChild(keepB);
+    $('.kv', keepB).onclick = $('.kn', keepB).onclick = keepShut; $('.kg', keepB).onclick = function(){ if (keepB.dataset.ok === '1') E.goHome(); else keepShut(); };
+    D.addEventListener('keydown', function(e){ if (e.key === 'Escape' && keepB.classList.contains('on')){ e.stopPropagation(); keepShut(); } }, true); }
+  var ok = !!k, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
+  if (ok) store.set(LATER, JSON.stringify(k.name)); keepB.dataset.ok = ok ? '1' : '0'; keepB.setAttribute('aria-label', t(ok ? 'kH' : 'kKo'));
+  $('h2', keepB).textContent = t(ok ? 'kH' : 'kKo'); $('.k1', keepB).textContent = nb(ok ? t('kP', { name: k.name }) : t('kKoP'));
+  $('.k2', keepB).textContent = ok ? nb(t('kP2')) : ''; $('.k3', keepB).textContent = ok && ios ? nb(t('kPi')) : '';
+  $('.kg', keepB).textContent = t(ok ? 'kGo' : 'filmN'); $('.kn', keepB).textContent = ok ? t('kNo') : ''; $('.kn', keepB).hidden = !ok;
+  keepB.classList.add('on'); try { $('.kg', keepB).focus({ preventScroll: true }); } catch(e){}
+  if (ok && E.ev) E.ev('song_later');
+}
+function keepShut(){ if (keepB) keepB.classList.remove('on'); }
 /* ---- (3/12) the full-screen preview ----------------------------------------------------------------------------------------
    The preview's own canvas goes into a layer over the whole screen (the app keeps drawing in it, nothing is drawn twice) and
    comes back to its place on ✕, Échap, or when the step changes. A tap on the video plays / pauses; the bar moves in the
@@ -933,7 +1018,7 @@ function refresh(){
   var into = s === 1 ? $('#p1 > .card:not(.lpoffer)') : s === 2 ? $('#p2 > .card') : s === 3 ? $('#p3') : $('#p4');
   if (s === 4) rdyUi();
   if (s === 4){ if (head.parentNode) head.remove(); }
-  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = s === 1 && gd ? h1Len() : t('h' + s); $('.m3-s', head).textContent = s === 1 && gd && E.song() ? t('drag') : '';   // (7/12) the takes step: its banner says it
+  else if (into){ $('.m3-k', head).textContent = t(kk, { n: sn }); $('.m3-h', head).textContent = t(s === 1 && gd ? 'h1g' : 'h' + s); $('.m3-s', head).textContent = s === 1 && gd && E.song() ? t('drag') : '';   // (7/12) the takes step: its banner says it
     if (head.parentNode !== into) into.insertBefore(head, into.firstChild); }
   var sd = $('#songDrop'); if (sd && sd.parentNode) sd.parentNode.appendChild(sd);
   more.hidden = !E.song(); $('summary', more).textContent = t('more');
@@ -949,7 +1034,8 @@ function refresh(){
   var pu = !gd ? null : s === 1 ? (E.song() ? n1 : null) : s === 2 ? (ok2 ? n2 : ro) : null;
   [n1, n2, ro].forEach(function(b){ if (b) b.classList.toggle('gd-pulse', b === pu); });
   nudgeSync();
-  var rl = $('#recOpen .m3-rl'); if (rl) rl.textContent = t('film'); if (addL) addL.setAttribute('aria-label', t('addA'));
+  if (s !== 2) root.classList.remove('m3zero');
+  if (addL) addL.setAttribute('aria-label', t('addA'));
   if (s === 2){ thumbs(); goalUi(); }
   if (s === 1) lisUi();
   // the camera
@@ -1050,7 +1136,7 @@ var SON_CSS = '@media (max-width:899px){'
 + '.m3-son .ic{width:50px;height:50px;border-radius:14px}.m3-son .ic svg{width:28px;height:28px;fill:none;stroke:' + INK + ';stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}'
 + '.m3-son .op b{font:400 19px/1.15 var(--display)}.m3-son .op small{margin-top:3px;font:600 13.5px/1.3 var(--body)}.m3-son .op .ch{font:800 24px var(--body)}'
 + '.m3-son .cd{margin:0 0 14px;padding:14px 16px;border:3.5px solid ' + INK + ';border-radius:22px;background:#fff;box-shadow:0 5px 0 ' + INK + '}.m3-son .cd h3{margin:0;font:400 21px/1.1 var(--display)}.m3-son .cd .tp{margin:0}.m3-son .cd .wt{margin:6px 0 0;font:600 14px var(--body);color:#3d4a63}'
-+ '.m3-son .tb{flex-wrap:wrap;margin:0 0 8px}.m3-son .tb button{min-height:40px}'
++ '.m3-son .tb{flex-wrap:wrap;margin:0 0 8px}.m3-son .tb button{min-height:44px}'
 + '.m3-son .go{min-height:60px;margin:0;border-width:3.5px;border-radius:20px;background:#ffd23f;color:' + INK + ';font-size:22px;box-shadow:0 6px 0 ' + INK + '}.m3-son .go:active{transform:translateY(4px);box-shadow:0 2px 0 ' + INK + '}'
 + '.m3-son .op:focus-visible,.m3-son .go:focus-visible,.m3-son .st-bk:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}'
 + '@media (max-height:700px){.m3-son .tp p,.m3-son .op small{display:block}.m3-son .op{min-height:66px;margin-bottom:10px}.m3-son .ic{width:44px;height:44px}.m3-son .st-hd img{width:68px;height:68px}}'
@@ -1064,6 +1150,9 @@ var SON_CSS = '@media (max-width:899px){'
 + '.m3-son .op[data-k="help"]{background:#fff5cf}.m3-son .op[data-k="help"] .ic{background:#ffd23f !important}'
 + '.m3-son ol{margin:4px 0 0}.m3-son ol li{display:flex;align-items:center;box-sizing:border-box;min-height:58px;padding:11px 0 11px 50px;font:600 15.5px/1.35 var(--body)}'
 + '.m3-son ol li::before{top:50%;margin-top:-17px;width:34px;height:34px;box-sizing:border-box;font:400 18px/1 var(--display)}'
+/* (23/12, audit mobile n° 14) the smallest iPhones: « Open Files » stays in sight at the bottom of the help */
++ '@media (max-height:600px){.m3-son .st-hd{margin:8px 0 10px}.m3-son .st-hd h2{margin-top:5px;font-size:24px}.m3-son .st-s{margin-top:5px;font-size:13.5px}.m3-son .st-hd img{width:56px;height:56px}.m3-son .op{min-height:62px;padding:7px 11px}.m3-son .op b{font-size:17.5px}.m3-son .op small{font-size:12.5px}.m3-son .cd{padding:10px 12px;margin-bottom:10px}'
++ '.m3-son .tb{gap:5px;margin-bottom:4px;flex-wrap:nowrap}.m3-son .tb button{flex:1 1 auto;min-width:0;padding:4px 6px;font-size:12.5px;line-height:1.1}.m3-son ol li{min-height:48px;padding:7px 0 7px 44px;font-size:14px}.m3-son .go{position:sticky !important;bottom:0;min-height:54px}}'
 + '@media (prefers-reduced-motion:reduce){.m3-son .sh,.m3-son .sv{animation:none}.m3-son .pg i{animation:none;width:100%}.m3-son .sh::before,.m3-son .sh::after{animation:none}}'
 + '}';
 function hev(n){ try { if (M.homeEv) M.homeEv(n); } catch(e){} }   // (2/12) the home screen's counters (src/app.js homeEv)
@@ -1084,6 +1173,7 @@ function sonPick(accept){
    AirDrop, WhatsApp and Voice Memos are explained) and no example song any more (owner, 7/12: no « Try a demo »). */
 var SON_I = { fi: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
   vi: '<rect x="3" y="9" width="18" height="11" rx="2.5"/><path d="M3.5 9l1.200-4.200 16 1.700L20 9M8 5.200l1.500 3.800M13 5.700l1.500 3.300"/>',
+  kp: '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.800 2.800 0 1 1 4.200 2.400c-.9.5-1.500 1.100-1.500 2.100M12 17.200h.01"/>' };
 function sonIc(k, bg){ return '<span class="ic" style="background:' + bg + '"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + SON_I[k].replace(/(\d)\.(\d)00/g, '$1.$2') + '</svg></span>'; }
 function sonVideo(f){
@@ -1098,20 +1188,28 @@ function sonPage(html, back, title, sub){
   $('.st-k', sh).textContent = t('kick3', { n: 1 }); $('h2', sh).textContent = t(title || 'sonT2'); $('.st-s', sh).textContent = sub ? t(sub) : ''; $('.st-s', sh).hidden = !sub;
   $('.st-bk', sh).setAttribute('aria-label', t('back')); $('.st-bk', sh).onclick = back || sonClose; sh.scrollTop = 0;
 }
-function sonHome(){
+function sonHome(msg){
   function op(k, ic, bg){ return '<button type="button" class="op" data-k="' + k + '">' + sonIc(ic, bg) + '<span><b></b><small></small></span><span class="ch" aria-hidden="true">›</span></button>'; }
-  sonPage(op('fi', 'fi', '#d6ecff') + op('vi', 'vi', '#efe3ff') + op('help', 'help', '#d6ecff'), sonClose, 'sonT2', 'sonP');
+  // (23/12) the song kept for later, while its project has no take yet
+  var kp = E.kept && store.get(LATER) ? E.kept() : null;
+  sonPage((kp ? op('kp', 'kp', '#8ef0a4') : '') + op('fi', 'fi', '#d6ecff') + op('vi', 'vi', '#efe3ff') + op('help', 'help', '#d6ecff'), sonClose, 'sonT2', msg === 'kpKo' ? 'kpKo' : 'sonP');
+  if (kp){ var kb = $('.op[data-k="kp"]', son); $('b', kb).textContent = t('kpT', { name: kp.name }); $('small', kb).textContent = t('kpS'); kb.onclick = function(){ sonKept(kp.name); }; }
   [['fi', 'sonUp', 'sonFiP'], ['vi', 'sonVid', 'sonVidP'], ['help', 'sonLost', 'sonLostP']].forEach(function(x){ var b = $('.op[data-k="' + x[0] + '"]', son); $('b', b).textContent = t(x[1]); $('small', b).textContent = t(x[2]); });
   $('.op[data-k="fi"]', son).onclick = function(){ hev('home_src_files'); sonPick(SON_AUDIO); };
   $('.op[data-k="vi"]', son).onclick = function(){ hev('home_src_gallery'); sonPick('video/*'); };
   $('.op[data-k="help"]', son).onclick = function(){ hev('home_src_msg'); sonHelp('wa'); };
   var f = $('.op', son); if (f) try { f.focus({ preventScroll: true }); } catch(e){}
 }
+function sonKept(name){
+  sonPage('<div class="cd"><div class="tp">' + sonIc('kp', '#8ef0a4') + '<div><h3></h3></div></div><div class="pg"><i></i></div><p class="wt"></p></div>', sonClose, 'sonT2');
+  $('h3', son).textContent = name; $('.wt', son).textContent = t('kpW');
+  E.keptGo().then(function(ok){ try { localStorage.removeItem(LATER); } catch(e){} if (ok){ if (E.ev) E.ev('song_later_back'); sonClose(); } else sonHome('kpKo'); });
+}
 function sonHelp(tab){
   tab = tab === 'ad' || tab === 'vo' ? tab : 'wa';
   var steps = tab === 'vo' ? ['sonVo1', 'sonVo2', 'sonVo3'] : tab === 'ad' ? ['sonAd1', 'sonAd2'] : ['sonWa1', 'sonWa2', 'sonWa3'];
   sonPage('<div class="cd"><div class="tb" role="group"><button type="button" data-t="wa"></button><button type="button" data-t="ad"></button><button type="button" data-t="vo"></button></div>'
-    + '<ol>' + steps.map(function(x){ return '<li>' + esc(t(x)) + '</li>'; }).join('') + '</ol></div><button type="button" class="go"></button>', sonHome, 'sonLost', 'sonLostH');
+    + '<ol>' + steps.map(function(x){ return '<li>' + esc(nb(t(x))) + '</li>'; }).join('') + '</ol></div><button type="button" class="go"></button>', sonHome, 'sonLost', 'sonLostH');
   $$('.tb button', son).forEach(function(b){ b.textContent = t(b.dataset.t === 'wa' ? 'tabWa' : b.dataset.t === 'ad' ? 'tabAd' : 'tabVo'); b.setAttribute('aria-pressed', String(b.dataset.t === tab));
     b.onclick = function(){ if (b.dataset.t === 'vo') hev('home_src_voice'); sonHelp(b.dataset.t); }; });
   $('.go', son).textContent = t('sonOpen'); $('.go', son).onclick = function(){ sonClose(); E.pickFile(); };
