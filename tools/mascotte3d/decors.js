@@ -3,19 +3,19 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+export const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const RAMP = (() => { const a = [150, 150, 158, 188, 226, 250, 255, 255].flatMap(v => [v, v, v, 255]), t = new THREE.DataTexture(new Uint8Array(a), 8, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 const cache = {};
-const toon = (color, emissive = 0, k = 1) => cache[color + '-' + emissive + '-' + k] ??= new THREE.MeshToonMaterial({ color, gradientMap: RAMP, emissive, emissiveIntensity: k });
-const neon = (color, k = 2.2) => { const m = new THREE.MeshBasicMaterial({ color }); m.color.multiplyScalar(k); return m; };
+export const toon = (color, emissive = 0, k = 1) => cache[color + '-' + emissive + '-' + k] ??= new THREE.MeshToonMaterial({ color, gradientMap: RAMP, emissive, emissiveIntensity: k });
+export const neon = (color, k = 2.2) => { const m = new THREE.MeshBasicMaterial({ color }); m.color.multiplyScalar(k); return m; };
 
-function put(parent, geo, mat, pos = [0, 0, 0], { rot, piece, trait = true, ombre = true } = {}) {
+export function put(parent, geo, mat, pos = [0, 0, 0], { rot, piece, trait = true, ombre = true } = {}) {
   const m = new THREE.Mesh(geo, mat); m.position.set(...pos); if (rot) m.rotation.set(...rot);
   m.castShadow = m.receiveShadow = ombre; if (piece) m.userData.piece = piece; if (!trait) m.userData.sansTrait = true; parent.add(m); return m;
 }
-const rbox = (w, h, d, r = .12) => new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
-const cyl = (a, b, h, n = 28) => new THREE.CylinderGeometry(a, b, h, n);
+export const rbox = (w, h, d, r = .12) => new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
+export const cyl = (a, b, h, n = 28) => new THREE.CylinderGeometry(a, b, h, n);
 
 // Ciel : dégradé, étoiles et aurores dessinées dans la couleur (pas de texture).
 function sky(top, mid, low, { stars = 0, aurora = 0, clouds = 0, sun } = {}) {
@@ -38,7 +38,7 @@ function sky(top, mid, low, { stars = 0, aurora = 0, clouds = 0, sun } = {}) {
 }
 
 // Tas de neige : une demi-boule aplatie et bosselée.
-function pile(rx, ry, rz, seed = 1, amp = .16) {
+export function pile(rx, ry, rz, seed = 1, amp = .16) {
   const g = new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), P = g.attributes.position;
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(z, x), k = 1 + amp * (Math.sin(a * 3 + seed) * .5 + Math.sin(a * 5 + seed * 2.3) * .35 + Math.sin(y * 6 + a * 2 + seed) * .25); P.setXYZ(i, x * rx * k, y * ry * (1 + amp * .6 * Math.sin(x * 3 + seed) * Math.cos(z * 3)), z * rz * k); }
   g.computeVertexNormals(); return g;
@@ -67,7 +67,7 @@ function light(group, { key = 0xffffff, ki = 1.75, pos = [-7, 16, 13], hs = 0xff
   const k = new THREE.DirectionalLight(key, ki); k.position.set(...pos); k.target.position.set(0, 4, 0); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); Object.assign(k.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 1, far: 60 }); k.shadow.normalBias = .1; k.shadow.bias = -.0005; k.shadow.radius = 3;
   group.add(k, k.target, new THREE.HemisphereLight(hs, hg, hi)); return k;
 }
-const lamp = (group, color, i, p, dist = 14) => { const l = new THREE.PointLight(color, i, dist, 1.6); l.position.set(...p); group.add(l); return l; };
+export const lamp = (group, color, i, p, dist = 14) => { const l = new THREE.PointLight(color, i, dist, 1.6); l.position.set(...p); group.add(l); return l; };
 
 /* ---------- écrans dessinés ---------- */
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.redraw = (...a) => { draw(x, w, h, ...a); t.needsUpdate = true; }; t.redraw(); return t; }
@@ -149,7 +149,8 @@ export function iglooStudio({ prises }) {
 }
 
 /* ---------- 2. La banquise aux deux téléphones, la nuit ---------- */
-export function banquise({ prises }) {
+// libre : sans les deux téléphones (la banquise seule)
+export function banquise({ prises, libre }) {
   const g = new THREE.Group(), an = [], r = rng(11);
   g.fond = new THREE.Color(0x0d2f6e); light(g, { key: 0xd9eaff, ki: 1.35, pos: [-8, 15, 14], hs: 0x9ccaff, hg: 0x2c5fb4, hi: 1.35, span: 16 });
   const s = sky(0x061643, 0x123f95, 0x4ea2ee, { stars: 1.1, aurora: 1.5 }); g.add(s); an.push(s.anime);
@@ -162,23 +163,24 @@ export function banquise({ prises }) {
   const berg = (x, z, w, h, sd) => { const o = new THREE.IcosahedronGeometry(1, 1), P = o.attributes.position; for (let i = 0; i < P.count; i++) { const X = P.getX(i), Y = P.getY(i), Z = P.getZ(i), k = 1 + .3 * Math.sin(X * 5 + sd) * Math.cos(Z * 4 + sd * 2); P.setXYZ(i, X * w * k * (1 - .35 * Math.max(0, Y)), Y * h * (1 + .25 * Math.sin(X * 3 + sd)), Z * w * .7 * k); } o.computeVertexNormals(); const m = new THREE.MeshToonMaterial({ color: 0x8fc8f8, gradientMap: RAMP }); put(g, o, m, [x, -1.6, z], { piece: 'berg' + sd, ombre: false }); };
   berg(-27, -56, 13, 15, 1); berg(-9, -72, 11, 11, 4); berg(25, -58, 15, 19, 2); berg(8, -84, 13, 9, 7);
   // Les deux téléphones plantés dans la neige
-  g.tels = [-1, 1].map((sd, i) => { const p = telephone(ecranTelephone(prises[i ? 2 : 1]), { w: 5.2, h: 10.3 }); p.position.set(sd * 4.35, g.sol + 6.2, -4.6); p.rotation.set(-.05, -sd * .2, sd * -.035); g.add(p); put(g, pile(3.7, 2.0, 2.0, i + 3, .1), toon(0xf6fbff), [sd * 4.35, g.sol - .12, -4.0], { piece: 'socle' + i }); lamp(g, i ? 0x35e0a0 : 0xff6a7d, 24, [sd * 6.6, 6, -1.6], 11); return p; });
-  const halo = (x, c) => put(g, rbox(5.75, 10.85, .2, .6), neon(c, 1.5), [x, g.sol + 6.2, -4.98], { trait: false, ombre: false }); [[-1, 0xff4a61], [1, 0x2fe39b]].forEach(([sd, c]) => { const h = halo(sd * 4.35, c); h.rotation.set(-.05, -sd * .2, sd * -.035); });
+  if (!libre) g.tels = [-1, 1].map((sd, i) => { const p = telephone(ecranTelephone(prises[i ? 2 : 1]), { w: 5.2, h: 10.3 }); p.position.set(sd * 4.35, g.sol + 6.2, -4.6); p.rotation.set(-.05, -sd * .2, sd * -.035); g.add(p); put(g, pile(3.7, 2.0, 2.0, i + 3, .1), toon(0xf6fbff), [sd * 4.35, g.sol - .12, -4.0], { piece: 'socle' + i }); lamp(g, i ? 0x35e0a0 : 0xff6a7d, 24, [sd * 6.6, 6, -1.6], 11); return p; });
+  if (!libre) { const halo = (x, c) => put(g, rbox(5.75, 10.85, .2, .6), neon(c, 1.5), [x, g.sol + 6.2, -4.98], { trait: false, ombre: false }); [[-1, 0xff4a61], [1, 0x2fe39b]].forEach(([sd, c]) => { const h = halo(sd * 4.35, c); h.rotation.set(-.05, -sd * .2, sd * -.035); }); }
   [[-9, 1.2, 1.0, 2.2], [9.2, 1.1, .4, 2]].forEach(([x, h, z, q], i) => put(g, pile(q, h, q * .8, i + 7), toon(0xf6fbff), [x, g.sol - .15, z], { piece: 'tasb' + i }));
   const f = flakes(260, [34, 24, 26], 9, .11); f.position.set(0, -1, -6); g.add(f); an.push(f.anime);
   g.anime = (t, px) => an.forEach(k => k(t, px)); return g;
 }
 
-/* ---------- 3. La montagne, le jour ---------- */
-export function montagne() {
+/* ---------- 3. La montagne, le jour (ou la nuit, sans les boules de neige) ---------- */
+export function montagne({ nuit } = {}) {
   const g = new THREE.Group(), an = [];
-  g.fond = new THREE.Color(0xbfe2ff); g.brume = new THREE.Fog(0xa9d3fa, 60, 210); light(g, { key: 0xfff3dc, ki: 1.95, pos: [-9, 15, 11], hs: 0xeaf5ff, hg: 0x86b8f4, hi: 1.5, span: 16 });
-  const s = sky(0x1f77e0, 0x5cb0f7, 0xcfeaff, { clouds: 1, sun: [-.42, .52, -1] }); g.add(s); an.push(s.anime);
+  g.fond = new THREE.Color(0xbfe2ff); g.brume = new THREE.Fog(0xa9d3fa, 60, 210); light(g, nuit ? { key: 0xd3e4ff, ki: 1.3, pos: [-9, 15, 11], hs: 0x9ec8ff, hg: 0x2a5cb0, hi: 1.3, span: 16 } : { key: 0xfff3dc, ki: 1.95, pos: [-9, 15, 11], hs: 0xeaf5ff, hg: 0x86b8f4, hi: 1.5, span: 16 });
+  if (nuit) { g.fond.set(0x0d2f6e); g.brume.color.set(0x2c63b4); }
+  const s = nuit ? sky(0x061643, 0x123f95, 0x4ea2ee, { stars: 1.1, aurora: 1.4 }) : sky(0x1f77e0, 0x5cb0f7, 0xcfeaff, { clouds: 1, sun: [-.42, .52, -1] }); g.add(s); an.push(s.anime);
   const H = (x, z) => { const b = Math.max(0, -z - 5); return .16 * Math.sin(x * .5 + 1) * Math.cos(z * .45) * Math.min(1, Math.hypot(x, z) / 5) + b * b * .012 * (1 + .25 * Math.sin(x * .18)) + Math.max(0, Math.abs(x) - 7) ** 1.5 * .1; };
   put(g, relief(110, 80, H, 150), toon(0xf7fbff), [0, 0, -16], { piece: 'pente' }).geometry.translate(0, 0, 0); g.H = (x, z) => H(x, z + 16);
   g.children.at(-1).position.y = -.02;
   // Sommets : arêtes marquées et neige en haut, dessinée selon la hauteur
-  const L = V(-.62, .5, .6).normalize(), tons = [[0xffffff, 0xb5d6fa], [0x5f93d8, 0x3666b0]].map(c => c.map(x => new THREE.Color(x)));
+  const L = V(-.62, .5, .6).normalize(), tons = (nuit ? [[0xbcd8fb, 0x6f9fe0], [0x2f5fae, 0x1c3f86]] : [[0xffffff, 0xb5d6fa], [0x5f93d8, 0x3666b0]]).map(c => c.map(x => new THREE.Color(x)));
   const peak = (x, z, w, h, sd) => {
     const c = new THREE.ConeGeometry(w, h, 170, 70), P = c.attributes.position, tri = v => Math.abs(((v % 1) + 1) % 1 - .5) * 2;
     for (let i = 0; i < P.count; i++) { const X = P.getX(i), Y = P.getY(i), Z = P.getZ(i), a = Math.atan2(Z, X) / 6.2832, q = (h / 2 - Y) / h; const k = 1 + Math.min(1, q * 3) * (.34 * tri(a * 5 + sd * .37 + .05 * Math.sin(q * 9 + sd)) + .13 * tri(a * 13 + q * .8 + sd) - .2); P.setXYZ(i, X * k + h * .03 * Math.sin(q * 5 + sd), Y, Z * k); }
@@ -189,7 +191,7 @@ export function montagne() {
   peak(-28, -74, 25, 44, 1); peak(7, -88, 29, 47, 2); peak(34, -76, 26, 40, 3); peak(-54, -88, 27, 38, 5); peak(60, -92, 28, 46, 6);
   [[-9.6, -7, 1.35], [-13, -11, 1.75], [-8, -16, 1.5], [10.4, -8, 1.5], [14, -13, 1.9], [8.4, -18, 1.45], [-17, -20, 2], [18, -23, 2.1], [-3.4, -25, 1.5], [3.6, -27, 1.7]].forEach(([x, z, k], i) => pine(g, x, g.H(x, z) - .2, z, k, i + 1));
   // Le tas de boules de neige : une boule = une vidéo postée
-  g.boules = new THREE.Group(); g.boules.position.set(4.5, g.H(4.5, .6), .6); g.add(g.boules);
+  g.boules = new THREE.Group(); g.boules.visible = !nuit; g.boules.position.set(4.5, g.H(4.5, .6), .6); g.add(g.boules);
   const q = .74; let k = 0; for (let l = 0; l < 4; l++) { const m = 4 - l; for (let i = 0; i < m; i++) for (let j = 0; j < Math.min(m, 3 - (l > 1 ? 1 : 0)); j++) put(g.boules, new THREE.SphereGeometry(q, 30, 22), toon(0xffffff), [(i - (m - 1) / 2) * q * 1.94, q * .92 + l * q * 1.58, (j - 1) * q * 1.9 + l * .12], { piece: 'boule' + k++ }); }
   // Muret de blocs à gauche, panneau de bois
   const mur = new THREE.Group(); mur.position.set(-5.9, g.H(-5.9, .4), .4); mur.rotation.y = .35; g.add(mur); for (let l = 0; l < 3; l++) for (let i = 0; i < 3 - (l === 2 ? 1 : 0); i++) put(mur, rbox(1.55, .95, 1.05, .2), toon([0xd3e9fc, 0xe4f2fe, 0xc6e2fb][(i + l) % 3]), [(i - 1) * 1.57 + (l % 2) * .5, .5 + l * .96, 0], { piece: `mur${l}${i}` });

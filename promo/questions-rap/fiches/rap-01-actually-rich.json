@@ -1,0 +1,65 @@
+{
+ "titre": "Are rappers actually rich? (Drake et ses bijoux empruntés)",
+ "serie": "Questions rap · 1/3",
+ "slot": 1,
+ "statut": "script",
+ "tour": 1,
+ "compte": "principal",
+ "date": "",
+ "heure": "",
+ "format": "Question rap, mascotte 3D",
+ "duree": "environ 43 s (158 mots)",
+ "accroche": "Are rappers actually rich?",
+ "hooks": [
+  {
+   "ecran": "ARE RAPPERS ACTUALLY RICH?",
+   "garde": true,
+   "motChoc": "ACTUALLY RICH",
+   "qui": "MASCOTTE",
+   "texte": "Are rappers actually rich?",
+   "pourquoi": "Ton exemple, mot pour mot. Tout le monde a un avis, donc tout le monde veut la réponse. « Les rappeurs sont-ils vraiment riches ? »"
+  },
+  {
+   "ecran": "HOW WAS DRAKE $7 MILLION IN DEBT?!",
+   "garde": false,
+   "motChoc": "$7 MILLION",
+   "qui": "MASCOTTE",
+   "texte": "How was Drake… seven million dollars in DEBT?!",
+   "pourquoi": "Le plus surprenant : un nom énorme et un chiffre qu'on n'attend pas. Inspiré de ton image « Contre-intuitif », n° 3 (avoir l'air d'avancer, ce n'est pas avancer). « Comment Drake a pu avoir sept millions de dollars de DETTE ?! »"
+  },
+  {
+   "ecran": "CAN A BIG CHECK KEEP YOU BROKE?!",
+   "garde": false,
+   "motChoc": "BROKE",
+   "qui": "MASCOTTE",
+   "texte": "Can a big check… keep you BROKE?!",
+   "pourquoi": "Inspiré de ton image « Warning », n° 4 (ton avantage d'aujourd'hui peut te ralentir demain). « Un gros chèque peut te garder PAUVRE ?! »"
+  }
+ ],
+ "script": "DURÉE : environ 43 s, en boucle. EN ANGLAIS, la mascotte parle seule (voix ElevenLabs).\nLA QUESTION : en très gros dès la toute première image. Ensuite elle reste en petit, tout en haut, jusqu'à la réponse.\nSOUS-TITRES : du début à la fin, mot par mot, pile quand elle parle. Le mot fort en jaune.\nDYNAMISME : une nouvelle image toutes les 2 à 3 secondes (zoom, décor qui change, objet qui se transforme). Une seule forme du début à la fin : la chaîne en or.\nCE QUE LE RAPPEUR APPREND : on surveille qui prend dans sa poche, et le gros chèque du label est une avance, pas un cadeau. Ce qui paie vraiment, ce sont de vrais fans.\nOÙ EST STALAK : 6 secondes, vers la fin, comme l'outil de la mascotte. Aucun « télécharge l'appli ».\n\n0:00-0:02 · Igloo, la nuit. La question remplit l'écran. La mascotte surgit tout près, une énorme chaîne en or autour du cou.\nVOIX : « Are rappers actually rich? »\n(Les rappeurs sont-ils vraiment riches ?)\n\n0:02-0:06 · Elle est assise comme un roi à une table pleine d'or : un clin d'œil à la pochette de « Take Care » (on ne montre ni la pochette ni le visage de Drake). Trois zooms secs : la chaîne, la montre, la table.\nVOIX : « Look at Drake on the Take Care cover. Gold chain. Rolex. Looks like a king. »\n(Regarde Drake sur la pochette de Take Care. Chaîne en or. Rolex. On dirait un roi.)\n\n0:06-0:08 · Une étiquette géante « BORROWED » tombe sur la chaîne. La table se vide d'un coup. Un compteur rouge descend jusqu'à −$7,000,000. Petit texte : « Drake, livestream, Dec. 16, 2026 ».\nVOIX : « The jewelry? Borrowed. He was seven million dollars in debt. »\n(Les bijoux ? Empruntés. Il avait sept millions de dollars de dette.)\n\n0:08-0:13 · Banquise. La mascotte s'admire dans un miroir en glace. Derrière elle, des mains « MANAGEMENT » et « LABELS » décrochent la chaîne, maillon par maillon. Elle ne voit rien.\nVOIX : « How? Management, labels, people taking his bread… and he didn't even notice. He said it himself. »\n(Comment ? Ses managers, ses labels, des gens qui prenaient son argent… et il n'a rien vu. C'est lui qui le dit.)\n\n0:13-0:18 · Le dernier maillon tombe et devient un gros chèque. Un nœud de cadeau se pose dessus, puis éclate : « GIFT » devient « ADVANCE ». À chaque note de musique qui passe, une corde tire le chèque vers la porte du label.\nVOIX : « And that big label check? Not a gift. It's an advance. They take it back from your songs first. »\n(Et le gros chèque du label ? Pas un cadeau. C'est une avance. Ils se remboursent d'abord sur tes sons.)\n\n0:18-0:20 · Montagne, grand soleil. Le chèque se froisse en boule, la boule s'ouvre : c'est un CD.\nVOIX : « So who really gets paid? Nipsey Hussle. »\n(Alors qui est vraiment payé ? Nipsey Hussle.)\n\n0:20-0:26 · Le CD devient un mur de mille CD, étiquette « $100 ». Le soleil traverse le ciel d'un coup et le compteur monte à $100,000. Petit texte : « Crenshaw, 2013 · Jay-Z's label bought 100 of them ».\nVOIX : « His mixtape was free online. But he sold a thousand copies at a hundred bucks each. A hundred thousand dollars… in about a day. »\n(Sa mixtape était gratuite en ligne. Mais il en a vendu mille exemplaires à cent dollars. Cent mille dollars… en une journée à peu près.)\n\n0:26-0:29 · Un mur de boutons « play » fond. À sa place, une petite foule de bonshommes de neige saute, téléphones allumés.\nVOIX : « He didn't need millions of streams. He needed real fans. »\n(Il n'avait pas besoin de millions de streams. Il avait besoin de vrais fans.)\n\n0:29-0:31 · La caméra vole au-dessus de la foule, la mascotte court devant.\nVOIX : « And fans come from seeing you. Again and again. »\n(Et les fans, ça vient à force de te voir. Encore et encore.)\n\n0:31-0:37 · Igloo. Trois téléphones de la foule montrent trois vraies prises. Clac : elles deviennent un vrai montage Stalak, qui change d'image sur chaque temps. Le logo et « stalak.app » arrivent, puis le calendrier tourne : DAY 1, DAY 2, DAY 3.\nVOIX : « So I film my song three times, stalak.app cuts it on the beat, and I post a new one every day. »\n(Alors je filme ma chanson trois fois, stalak.app la monte sur le rythme, et j'en poste une nouvelle chaque jour.)\n\n0:37-0:42 · La foule porte la mascotte. La chaîne revient à son cou, avec l'étiquette « BORROWED » : elle la voit et la cache derrière son dos.\nVOIX : « So who's rich? The ones with real fans. The rest are just borrowing the chain. »\n(Alors qui est riche ? Ceux qui ont de vrais fans. Les autres empruntent juste la chaîne.)\n\n0:42-0:43 · Elle plonge vers la caméra, la question revient en énorme : c'est exactement la première image, la vidéo boucle.\nVOIX : « So next time somebody asks you… »\n(Alors la prochaine fois qu'on te demande…)\n\nPOURQUOI CE SUJET : c'est ton exemple, et l'argent des rappeurs marche très fort sur TikTok : « how rappers go broke » 680 954 vues, « Most rappers are rich on camera, but broke in reality » 456 152, et cette histoire de Drake, toute fraîche, 282 820 vues en une semaine (vérifié le 24/12).\nÀ SAVOIR : Drake parle de l'époque de « Take Care » (2011), pas d'aujourd'hui. C'est lui qui accuse ses managers et ses labels de l'époque : la voix reprend ses mots et on ne nomme personne.\nPERSONNAGE ET DÉCORS : la mascotte 3D et les 3 décors sont déjà validés, https://claude.ai/artifact/Q9PE1Wq2R89YDRPo1Ln8px. Nouveau, à te montrer en image avant de fabriquer : la chaîne et la table en or, le miroir en glace, le public en bonshommes de neige.",
+ "legende": "Drake said it himself: $7M in debt when Take Care dropped. So… big check or real fans? #rapper #hiphop #musicbusiness #drake #nipseyhussle",
+ "motsCles": [
+  "are rappers rich",
+  "record deal advance",
+  "Drake Take Care debt",
+  "Nipsey Hussle $100 mixtape",
+  "music business"
+ ],
+ "reseaux": [
+  "TikTok",
+  "Instagram Reels",
+  "YouTube Shorts"
+ ],
+ "son": "« neva die » de 99Sayso, étouffée sous la voix. Elle s'ouvre d'un coup quand les prises se collent. Petits bruitages légers.",
+ "credits": "Voix ElevenLabs, comprise dans ton abonnement (environ 900 crédits sur 40 000 par mois). Tout le reste est fait en code : 0 €.",
+ "enAttente": "Pas encore de date : rien n'est publié sans ton accord.",
+ "sources": [
+  "Drake, « When Take Care came out, I was $7 million in debt », « I borrowed all this jewelry », et la raison qu'il donne, « because of management, labels at the time », « people taking bread from me » sans le remarquer, dit dans son live du 16/12/2026 : Complex (17/12/2026) https://www.complex.com/music/a/tracewilliamcowen/drake-7-million-debt-take-care ; HotNewHipHop https://www.hotnewhiphop.com/1018490-drake-debt-take-care-adin-ross-jewelry ; Revolt https://www.revolt.tv/article/drake-christmas-livestream-biggest-moments-future-7-million-debt",
+  "Pendentif en or et Rolex portés sur la pochette : Complex https://www.complex.com/style/a/backwoodsaltar/drake-take-care-jewelry-auction",
+  "Une avance se rembourse sur les royalties, pas de la poche de l'artiste : DJBooth (30/07/2020) https://djbooth.net/features/2020-07-30-kreayshawn-contracts-recoupments-record-labels",
+  "Nipsey Hussle, « Crenshaw » (8/10/2013) : gratuit en ligne, 1 000 exemplaires à 100 $, vendus en moins de 24 h, soit 100 000 $, dont 100 achetés par Roc Nation, le label de Jay-Z : https://en.wikipedia.org/wiki/Crenshaw_(mixtape) (cite MTV, XXL et The Fader)",
+  "Stalak : prises calées et coupées sur le rythme, « Shuffle » donne un nouveau montage à chaque fois (src/app.js et site_src/llms.txt, relus le 24/12)."
+ ],
+ "majPar": "marketing",
+ "majLe": "2026-12-24T13:52:00Z"
+}

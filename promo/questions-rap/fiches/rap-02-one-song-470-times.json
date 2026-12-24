@@ -1,0 +1,63 @@
+{
+ "titre": "Why did he post one song 470 times? (SAINT KID et Lil Nas X)",
+ "serie": "Questions rap · 2/3",
+ "slot": 2,
+ "statut": "script",
+ "tour": 1,
+ "compte": "principal",
+ "date": "",
+ "heure": "",
+ "format": "Question rap, mascotte 3D",
+ "duree": "environ 37 s (138 mots)",
+ "accroche": "Why did this kid post ONE song… four hundred and seventy times?!",
+ "hooks": [
+  {
+   "ecran": "WHY DID HE POST ONE SONG 470 TIMES?",
+   "garde": true,
+   "motChoc": "470 TIMES",
+   "qui": "MASCOTTE",
+   "texte": "Why did this kid post ONE song… four hundred and seventy times?!",
+   "pourquoi": "Un chiffre absurde et vrai : on veut savoir pourquoi, et si ça a marché. « Pourquoi ce gars a posté UNE chanson quatre cent soixante-dix fois ?! »"
+  },
+  {
+   "ecran": "WHAT IF YOUR SONG WAS NEVER THE PROBLEM?",
+   "garde": false,
+   "motChoc": "NEVER",
+   "qui": "MASCOTTE",
+   "texte": "What if your song… was NEVER the problem?!",
+   "pourquoi": "Parle directement à celui qui vient de sortir un son. Inspiré de ton image « Contre-intuitif », n° 9 (la solution n'a rien à voir avec ce que tu essaies de changer). « Et si ta chanson n'avait JAMAIS été le problème ?! »"
+  },
+  {
+   "ecran": "SAME MISTAKE ON EVERY SONG?!",
+   "garde": false,
+   "motChoc": "EVERY SONG",
+   "qui": "MASCOTTE",
+   "texte": "Are you making the same mistake… on EVERY song?!",
+   "pourquoi": "Inspiré de ton image « Warning », n° 1 (répéter la même erreur pendant des années sans le voir). « Tu fais la même erreur sur CHAQUE son ?! »"
+  }
+ ],
+ "script": "DURÉE : environ 37 s, en boucle. EN ANGLAIS, la mascotte parle seule (voix ElevenLabs).\nLA QUESTION : en très gros dès la toute première image. Ensuite elle reste en petit, tout en haut, jusqu'à la réponse.\nSOUS-TITRES : du début à la fin, mot par mot, pile quand elle parle. Le mot fort en jaune.\nDYNAMISME : une nouvelle image toutes les 2 à 3 secondes (zoom, décor qui change, objet qui se transforme). Une seule forme du début à la fin : la boule de neige, qui est la chanson.\nCE QUE LE RAPPEUR APPREND : vingt posts sans vues ne veulent pas dire que la chanson est mauvaise. On garde la chanson, on change la vidéo.\nOÙ EST STALAK : 6 secondes, vers la fin, juste après la question « mais qui a le temps de faire toutes ces vidéos ? ». Aucun « télécharge l'appli ».\n\n0:00-0:03 · Montagne. La question remplit l'écran. La mascotte surgit tout près, une seule boule de neige à la main, avec une note de musique dedans.\nVOIX : « Why did this kid post ONE song… four hundred and seventy times?! »\n(Pourquoi ce gars a posté UNE chanson… quatre cent soixante-dix fois ?!)\n\n0:03-0:06 · Elle lance la boule en rafale sur un téléphone géant en glace. Compteur « POSTS 26 », et sous chaque impact un minuscule « 204 views ».\nVOIX : « SAINT KID. First week, twenty-six posts. Two hundred views each. »\n(SAINT KID. Première semaine, vingt-six posts. Deux cents vues chacun.)\n\n0:06-0:07 · La musique se coupe. Très gros plan : elle te regarde dans les yeux. Un flocon tombe.\nVOIX : « You'd quit, right? Be honest. »\n(Toi, tu arrêterais, non ? Sois honnête.)\n\n0:07-0:12 · La boule reste au milieu, et tout le décor change d'un coup derrière elle : igloo, banquise, montagne la nuit. « THIS WEEK: 109 ».\nVOIX : « He didn't. Same song, new video. Same song, new video. One week, he posted a hundred and nine. »\n(Pas lui. Même chanson, nouvelle vidéo. Même chanson, nouvelle vidéo. Une semaine, il en a posté cent neuf.)\n\n0:12-0:15 · Les pages du calendrier s'arrachent dans le vent : JULY, AUGUST, SEPTEMBER. Le compteur claque sur 470.\nVOIX : « Three months. Tiny views. Four hundred and seventy posts. »\n(Trois mois. Des vues minuscules. Quatre cent soixante-dix posts.)\n\n0:15-0:17 · Silence. Une seule boule roule… et toute la montagne descend. Le compteur de vues s'affole jusqu'à 7,000,000. Petit texte : « posts counted by Channing Mitzell ».\nVOIX : « Then, November. One video… seven million views. »\n(Et là, novembre. Une vidéo… sept millions de vues.)\n\n0:17-0:22 · Elle ouvre la boule : dedans, la même note qu'au début. Le public de bonshommes de neige apparaît, un par un, téléphones allumés.\nVOIX : « So was the song bad for three months? Nope. Same song! It just hadn't met its people yet. »\n(Alors la chanson était nulle pendant trois mois ? Non. C'est la même ! Elle n'avait juste pas encore trouvé son public.)\n\n0:22-0:27 · Banquise, la nuit. Un chapeau de cow-boy tombe sur la boule, qui rebondit de cadre en cadre jusqu'à une marche « #1 ». Dix-neuf traits se gravent dans la glace.\nVOIX : « Lil Nas X did it too. Old Town Road, in meme after meme, for months. Nineteen weeks at number one. »\n(Lil Nas X l'a fait aussi. Old Town Road, mème après mème, pendant des mois. Dix-neuf semaines numéro un.)\n\n0:27-0:29 · Igloo. Des écrans de montage s'empilent jusqu'au plafond, la mascotte disparaît derrière.\nVOIX : « But who's got time to make all those videos? »\n(Mais qui a le temps de faire toutes ces vidéos ?)\n\n0:29-0:35 · La boule se casse en trois téléphones : trois vraies prises. Clac, elles se collent : un vrai montage Stalak sort, puis un autre, puis un autre, sur chaque temps. Le logo et « stalak.app » arrivent.\nVOIX : « I film my song three times, and stalak.app cuts a new one every time. Right on the beat. »\n(Moi, je filme ma chanson trois fois, et stalak.app en monte une nouvelle à chaque fois. Pile sur le rythme.)\n\n0:35-0:37 · Montagne. Elle ramasse la boule, la question revient en énorme : c'est exactement la première image, la vidéo boucle.\nVOIX : « So before you give up on your song, ask yourself… »\n(Alors avant de lâcher ta chanson, demande-toi…)\n\nPOURQUOI CE SUJET : deux vidéos TikTok viennent de cartonner sur cette histoire exacte : « Would you post your song 470 times? » 771 347 vues et 10 251 partages en 17 jours, et « Should you post your song 689 times? » 503 472 vues (vérifié le 24/12). C'est aussi le sujet le plus proche de Stalak : une chanson, plein de vidéos.\nÀ SAVOIR : SAINT KID chante, il ne rappe pas. La voix dit donc « this kid », et Lil Nas X arrive derrière pour le côté rap. Sa vidéo à 7 millions était un simple diaporama de 2 images, pas un montage Stalak : on ne laisse jamais croire l'inverse.\nPERSONNAGE ET DÉCORS : la mascotte 3D et les 3 décors sont déjà validés, https://claude.ai/artifact/Q9PE1Wq2R89YDRPo1Ln8px. Nouveau, à te montrer en image avant de fabriquer : le téléphone géant en glace, le public en bonshommes de neige, le chapeau de cow-boy.",
+ "legende": "470 posts. One song. Would you have quit? #musicmarketing #rapper #independentartist #lilnasx",
+ "motsCles": [
+  "how many times to post a song",
+  "promote a song on TikTok",
+  "song promotion",
+  "Old Town Road memes",
+  "independent artist"
+ ],
+ "reseaux": [
+  "TikTok",
+  "Instagram Reels",
+  "YouTube Shorts"
+ ],
+ "son": "« neva die » de 99Sayso, étouffée sous la voix. Elle s'ouvre d'un coup quand les prises se collent. Petits bruitages légers.",
+ "credits": "Voix ElevenLabs, comprise dans ton abonnement (environ 900 crédits sur 40 000 par mois). Tout le reste est fait en code : 0 €.",
+ "enAttente": "Pas encore de date : rien n'est publié sans ton accord.",
+ "sources": [
+  "SAINT KID, « Best Side » : 26 posts à 204 vues de moyenne la 1re semaine, 109 posts la semaine du 28/09, 470 posts avant la semaine de sortie (12/10/2026), une vidéo à 7,2 millions de vues le 5/11. Comptage semaine par semaine de Channing Mitzell (TikTok, 19/11/2026) https://www.tiktok.com/@channing.mitzell/video/7710024296353074446 ; étude de cas Redlist https://www.redlist.com/viral-tiktok-song-case-study-saint-kid ; Kato On The Track (TikTok, 7/12/2026) https://www.tiktok.com/@katoproducer/video/7716594839218867487",
+  "Lil Nas X : « I promoted the song as a meme for months until it caught on to TikTok », TIME https://time.com/5561466/lil-nas-x-old-town-road-billboard ; 19 semaines n° 1, Billboard https://www.billboard.com/pro/2019-lil-nas-x-old-town-road/",
+  "Stalak : « Shuffle » donne un nouveau montage à chaque fois avec les mêmes prises (src/app.js et site_src/llms.txt, relus le 24/12)."
+ ],
+ "majPar": "marketing",
+ "majLe": "2026-12-24T13:52:00Z"
+}

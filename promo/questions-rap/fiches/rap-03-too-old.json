@@ -1,0 +1,64 @@
+{
+ "titre": "Is 25 too old to blow up? (Jay-Z, Rick Ross, 2 Chainz)",
+ "serie": "Questions rap · 3/3",
+ "slot": 3,
+ "statut": "script",
+ "tour": 1,
+ "compte": "principal",
+ "date": "",
+ "heure": "",
+ "format": "Question rap, mascotte 3D",
+ "duree": "environ 35 s (123 mots)",
+ "accroche": "Is twenty-five too old to blow up?",
+ "hooks": [
+  {
+   "ecran": "IS 25 TOO OLD TO BLOW UP?",
+   "garde": true,
+   "motChoc": "TOO OLD",
+   "qui": "MASCOTTE",
+   "texte": "Is twenty-five too old to blow up?",
+   "pourquoi": "La question que beaucoup se posent sans la dire. Ceux qui ont plus de 25 ans vont répondre en commentaire. « Vingt-cinq ans, c'est trop vieux pour percer ? »"
+  },
+  {
+   "ecran": "HOW OLD WAS JAY-Z ON HIS FIRST ALBUM?",
+   "garde": false,
+   "motChoc": "JAY-Z",
+   "qui": "MASCOTTE",
+   "texte": "How old was JAY-Z… on his first album?!",
+   "pourquoi": "Un jeu : on reste pour savoir si on a bon. Le même principe a fait 1,66 million de vues sur TikTok. « Jay-Z avait quel âge à son premier album ?! »"
+  },
+  {
+   "ecran": "WILL YOU REGRET QUITTING RAP?",
+   "garde": false,
+   "motChoc": "REGRET",
+   "qui": "MASCOTTE",
+   "texte": "In five years… are you gonna REGRET quitting rap?!",
+   "pourquoi": "Plus grave, plus personnel. Inspiré de ton image « Prédiction », n° 1 (ce que tu comprendras dans cinq ans et que tu aurais aimé comprendre aujourd'hui). « Dans cinq ans, tu vas REGRETTER d'avoir arrêté le rap ?! »"
+  }
+ ],
+ "script": "DURÉE : environ 35 s, en boucle. EN ANGLAIS, la mascotte parle seule (voix ElevenLabs).\nLA QUESTION : en très gros dès la toute première image. Ensuite elle reste en petit, tout en haut, jusqu'à la réponse.\nSOUS-TITRES : du début à la fin, mot par mot, pile quand elle parle. Le mot fort en jaune.\nDYNAMISME : une nouvelle image toutes les 2 à 3 secondes (zoom, décor qui change, objet qui se transforme). Une seule forme du début à la fin : un gros chiffre en glace (25, 26, 30, 34, 365, puis 25).\nCE QUE LE RAPPEUR APPREND : ce n'est pas l'âge qui bloque, c'est le temps. On fait petit, mais tous les jours.\nOÙ EST STALAK : 4 secondes, dans la deuxième moitié, pendant la pause au travail. Aucun « télécharge l'appli ».\n\n0:00-0:02 · Igloo. La question remplit l'écran. La mascotte jaillit d'un gâteau d'anniversaire en glace, bougies « 25 » allumées.\nVOIX : « Is twenty-five too old to blow up? »\n(Vingt-cinq ans, c'est trop vieux pour percer ?)\n\n0:02-0:05 · L'igloo devient un plateau de jeu télé : trois panneaux avec un « ? ». Gros texte : « GUESS THE AGE ».\nVOIX : « Quick game. How old were they when their first album came out? »\n(Petit jeu. Ils avaient quel âge à la sortie de leur premier album ?)\n\n0:05-0:07 · Panneau « JAY-Z ». Tic, tac, le temps de deviner, et le « 25 » devient « 26 ». Petit texte : « Reasonable Doubt, 1996 ».\nVOIX : « Jay-Z? … Twenty-six. »\n(Jay-Z ? … Vingt-six.)\n\n0:07-0:08 · La caméra file d'un coup vers la banquise. « RICK ROSS », tic, tac, « 30 ». Petit texte : « Port of Miami, 2006 ».\nVOIX : « Rick Ross? … Thirty. »\n(Rick Ross ? … Trente.)\n\n0:08-0:11 · Montagne. « 2 CHAINZ », tic, tac, « 34 », énorme, planté en haut d'une marche « #1 ». Petit texte : « Based on a T.R.U. Story, 2012 ».\nVOIX : « And 2 Chainz, first solo album? … Thirty-FOUR. Straight to number one. »\n(Et 2 Chainz, premier album solo ? … Trente-QUATRE. Direct numéro un.)\n\n0:11-0:14 · Silence. La neige efface les trois noms, un par un.\nVOIX : « If they quit at twenty-five, you'd never know their names. »\n(S'ils avaient arrêté à vingt-cinq ans, tu ne connaîtrais même pas leurs noms.)\n\n0:14-0:16 · Elle souffle la neige d'un coup. « TOO OLD » se barre, « TOO BUSY » apparaît.\nVOIX : « So no. You're not too old. You're too busy. »\n(Donc non. Tu n'es pas trop vieux. Tu es trop occupé.)\n\n0:16-0:22 · Igloo, tard le soir. Le chiffre devient une horloge qui tourne. Elle lutte contre le sommeil devant son écran de montage, et sa chanson gèle dans un bloc de glace.\nVOIX : « You got a job. Maybe kids. And after work, who wants to spend forty minutes editing one video? That's where it dies. »\n(Tu as un boulot. Peut-être des enfants. Et après le travail, qui a envie de passer quarante minutes à monter une vidéo ? C'est là que ça meurt.)\n\n0:22-0:25 · L'horloge rétrécit : c'est l'heure de la pause. Elle sort son téléphone, trois poses, trois décors.\nVOIX : « So make it small. On your break, film your song three times. »\n(Alors fais petit. Pendant ta pause, filme ta chanson trois fois.)\n\n0:25-0:29 · Trois vraies prises se collent, clac, en un vrai montage Stalak qui change d'image sur chaque temps. Le logo et « stalak.app » arrivent. Elle appuie sur « POST », remet sa capuche et repart.\nVOIX : « stalak.app cuts it on the beat. Post it. Go back to work. »\n(stalak.app la monte sur le rythme. Poste-la. Retourne bosser.)\n\n0:29-0:32 · Un mur de calendrier : une case s'allume par jour, de plus en plus vite. Le chiffre grossit : 365.\nVOIX : « Do that every day. That's three hundred and sixty-five shots a year. »\n(Fais ça tous les jours. Ça fait trois cent soixante-cinq tentatives par an.)\n\n0:32-0:35 · Un avion en papier part vers toi, revient et se plante dans le gâteau, bougies « 25 ». La question revient en énorme : c'est exactement la première image, la vidéo boucle.\nVOIX : « Now send this to your friend who keeps asking… »\n(Maintenant envoie ça à ton pote qui n'arrête pas de demander…)\n\nPOURQUOI CE SUJET : l'âge des rappeurs marche très fort sur TikTok : « How old rappers were when they blew up » 1 663 816 vues, « Rappers who blew up later » 184 643. Et la question « Is 30 too old to start a rap career? » fait parler : 155 commentaires pour 17 156 vues (vérifié le 24/12).\nÀ SAVOIR : la dernière phrase demande d'envoyer la vidéo à un pote. D'après ta méthode, c'est le partage qui compte le plus.\nPERSONNAGE ET DÉCORS : la mascotte 3D et les 3 décors sont déjà validés, https://claude.ai/artifact/Q9PE1Wq2R89YDRPo1Ln8px. Nouveau, à te montrer en image avant de fabriquer : le gâteau en glace, les panneaux du jeu, le gros chiffre qui se transforme.",
+ "legende": "Send this to the friend who says it's too late. #rapper #hiphop #jayz #rickross #2chainz",
+ "motsCles": [
+  "too old to rap",
+  "how old were rappers when they blew up",
+  "start rapping at 25",
+  "rap career",
+  "independent artist"
+ ],
+ "reseaux": [
+  "TikTok",
+  "Instagram Reels",
+  "YouTube Shorts"
+ ],
+ "son": "« neva die » de 99Sayso, étouffée sous la voix. Elle s'ouvre d'un coup quand les prises se collent. Petits bruitages légers.",
+ "credits": "Voix ElevenLabs, comprise dans ton abonnement (environ 900 crédits sur 40 000 par mois). Tout le reste est fait en code : 0 €.",
+ "enAttente": "Pas encore de date : rien n'est publié sans ton accord.",
+ "sources": [
+  "Jay-Z : 26 ans à la sortie de « Reasonable Doubt » (juin 1996), son premier album : Complex https://www.complex.com/music/a/julian-kimble/jay-z-reasonable-doubt-quarter-life-crisis-20th-anniversary",
+  "Rick Ross : né le 28/01/1976, « Port of Miami » en août 2006, n° 1 au Billboard 200 dès la 1re semaine, donc 30 ans : https://en.wikipedia.org/wiki/Rick_Ross",
+  "2 Chainz : né le 12/09/1977, « Based on a T.R.U. Story » le 14/08/2012, n° 1 dès la 1re semaine, donc 34 ans. On dit « premier album solo » parce qu'il avait déjà sorti des albums en groupe : https://en.wikipedia.org/wiki/2_Chainz",
+  "40 minutes de montage : le temps que tu passais toi-même sur CapCut (30 à 40 min par snippet)."
+ ],
+ "majPar": "marketing",
+ "majLe": "2026-12-24T13:52:00Z"
+}

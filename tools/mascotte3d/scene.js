@@ -29,7 +29,8 @@ export async function creerScene(canvas, { base = 'assets/', gl = {} } = {}) {
       const o = document.createElement('canvas'); o.width = o.height = 256; const x = o.getContext('2d'), q = x.createRadialGradient(128, 128, 20, 128, 128, 126); q.addColorStop(0, 'rgba(14,63,143,.62)'); q.addColorStop(1, 'rgba(14,63,143,0)'); x.fillStyle = q; x.fillRect(0, 0, 256, 256);
       const map = new THREE.CanvasTexture(o); map.colorSpace = THREE.SRGBColorSpace; const sol = new THREE.Mesh(new THREE.PlaneGeometry(9.5, 6.4), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false })); sol.rotation.x = -Math.PI / 2; sol.position.set(0, .01, .5); sol.userData.sansTrait = true;
       S.background = new THREE.Color(0x8fc4f5); S.add(k, k.target, l.h, sol);
-    } else { const g = D[nom]({ prises }); S.background = g.fond; S.fog = g.brume || null; S.add(g); l.sol = g.sol ?? .2; l.anime = g.anime; l.g = g; }
+    } else { const [n, o] = nom.split(':'), g = D[n]({ prises, [o || 'jour']: true }); // « montagne:nuit », « banquise:libre »
+      S.background = g.fond; S.fog = g.brume || null; S.add(g); l.sol = g.sol ?? .2; l.anime = g.anime; l.g = g; }
     return lieux[nom] = l;
   }
   function taille(w, h) { if (w === W && h === H) return; W = w; H = h; R.setSize(w, h, false); encre.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -44,11 +45,20 @@ export async function creerScene(canvas, { base = 'assets/', gl = {} } = {}) {
     if (l.k) { l.k.intensity = dessin ? 1.75 : 2; l.h.intensity = dessin ? 1.7 : .4; if (!dessin) env ??= new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; l.S.environment = dessin ? null : env; l.S.environmentIntensity = .6; if (fond != null) l.S.background.set(fond); }
     const T = new THREE.Vector3(...(vise || c.vise)), P = new THREE.Vector3(...c.cam).sub(T); const d = P.length() / zoom, e = Math.max(-.08, Math.min(1.1, Math.asin(P.y / P.length()) + haut)), a = Math.atan2(P.x, P.z);
     cam.position.set(T.x + Math.sin(a) * Math.cos(e) * d, T.y + Math.sin(e) * d, T.z + Math.cos(a) * Math.cos(e) * d);
-    cam.fov = c.fov * (cam.aspect > .62 ? 1 : 1 + (.5625 - Math.min(.5625, cam.aspect)) * 1.2); cam.updateProjectionMatrix(); cam.lookAt(T);
+    cam.up.set(0, 1, 0); cam.clearViewOffset(); cam.fov = c.fov * (cam.aspect > .62 ? 1 : 1 + (.5625 - Math.min(.5625, cam.aspect)) * 1.2); cam.updateProjectionMatrix(); cam.lookAt(T);
     l.anime(t, H); encre.final.uniforms.vig.value = nom === 'fond' ? 0 : .25; encre.final.uniforms.halo.value = nom === 'fond' ? 0 : .5;
     encre.render(l.S, cam, { traitOn: dessin || nom !== 'fond', trait: trait && +trait, foyer: cam.position.distanceTo(m.root.position) - 1.5 });
   }
-  return { image, taille, canvas, renderer: R, lieu };
+  // Un plan de film, sans cadrage tout fait : cam { pos, vise, fov, roulis }, m (place de la mascotte), regle(mascotte) pour la pose et le visage,
+  // calque : une texture de la taille de l'image, posée derrière la mascotte et devant le décor.
+  function plan({ lieu: nom, cam: k, m: q = {}, regle, t = 0, trait, calque, vignette = .25, halo = .5 }) {
+    const l = lieu(nom), m = mascotte('dessin'); if (m.root.parent !== l.S) l.S.add(m.root);
+    m.pose({}); regle(m); m.root.position.set(q.x ?? 0, l.sol + (q.y ?? 0), q.z ?? 0); m.root.rotation.set(q.rx ?? 0, q.ry ?? 0, q.rz ?? 0); m.root.scale.setScalar(q.s ?? 1);
+    cam.up.set(Math.sin(k.roulis ?? 0), Math.cos(k.roulis ?? 0), 0); cam.position.set(...k.pos); cam.fov = k.fov; cam.updateProjectionMatrix(); cam.lookAt(new THREE.Vector3(...k.vise)); if (k.decale) cam.setViewOffset(W, H, k.decale[0] * W, k.decale[1] * H, W, H); else cam.clearViewOffset(); cam.updateMatrixWorld();
+    l.anime(t, H); encre.final.uniforms.vig.value = vignette; encre.final.uniforms.halo.value = halo;
+    encre.render(l.S, cam, { trait, foyer: cam.position.distanceTo(m.root.position) - 1.5, calque });
+  }
+  return { image, plan, taille, canvas, renderer: R, lieu, cam };
 }
 export { POSES };
 export { EXPR } from './mascotte.js';

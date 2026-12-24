@@ -7,7 +7,7 @@ export const COL = { blue: 0x3b86ea, fur: 0xfbf5e8, skin: 0xd3974f, ink: 0x0a0d1
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- petites géométries ---------- */
-function merge(list) {
+export function merge(list) {
   let n = 0, m = 0;
   for (const g of list) { n += g.attributes.position.count; m += g.index.count; }
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), idx = new Uint32Array(m);
@@ -24,7 +24,7 @@ function merge(list) {
   return r;
 }
 
-function ball(c, r, sx = 1, sy = 1, sz = 1, seg = 22) {
+export function ball(c, r, sx = 1, sy = 1, sz = 1, seg = 22) {
   const g = new THREE.SphereGeometry(r, seg, Math.round(seg * .7));
   g.scale(sx, sy, sz); g.translate(c.x, c.y, c.z);
   return g;
@@ -75,7 +75,7 @@ function puffy(rx, ry, rz, bumps, amp) {
 }
 
 // Boudin à bouts ronds le long d'une courbe (dreadlocks, manches, bretelles).
-function sausage(pts, r0, r1 = r0, seg = 26, rad = 12, flat = 1) {
+export function sausage(pts, r0, r1 = r0, seg = 26, rad = 12, flat = 1) {
   const curve = new THREE.CatmullRomCurve3(pts), L = curve.getLength(), fr = curve.computeFrenetFrames(seg, false);
   const pos = [], nor = [], idx = [], rows = [];
   const cap = 5;
@@ -310,7 +310,7 @@ export function createMascot({ style = 'dessin', aa, faceSize = 1024 } = {}) {
   });
 
   const api = {
-    root, body, head, neck, arms, legs, locks, mats, faceMat,
+    root, body, head, neck, arms, legs, locks, mats, faceMat, onBody, // onBody(x, y, dessus) : un point sur la parka, pour y poser une chaîne
     face(name, talk, blink) { drawFace(ctx, faceSize, typeof name === 'string' ? EXPR[name] : name, talk, blink); tex.needsUpdate = true; },
     // Pose : angles en radians. bras : [écart, avant, coude, torsion]
     pose(p = {}) {
