@@ -197,6 +197,7 @@ export function montagne({ nuit } = {}) {
   // Muret de blocs à gauche, panneau de bois
   const mur = new THREE.Group(); mur.position.set(-5.9, g.H(-5.9, .4), .4); mur.rotation.y = .35; g.add(mur); for (let l = 0; l < 3; l++) for (let i = 0; i < 3 - (l === 2 ? 1 : 0); i++) put(mur, rbox(1.55, .95, 1.05, .2), toon([0xd3e9fc, 0xe4f2fe, 0xc6e2fb][(i + l) % 3]), [(i - 1) * 1.57 + (l % 2) * .5, .5 + l * .96, 0], { piece: `mur${l}${i}` });
   [[7.6, .7, 3.2, 1.9], [-8.8, .9, 2.4, 2]].forEach(([x, h, z, r], i) => put(g, pile(r, h, r * .75, i + 2), toon(0xffffff), [x, g.H(x, z) - .1, z], { piece: 'tasm' + i }));
+  g.meubles = [g.boules, mur];
   const f = flakes(170, [34, 24, 26], 6, .11); f.position.set(0, 0, -5); g.add(f); an.push(f.anime);
   g.anime = (t, px) => an.forEach(a => a(t, px)); return g;
 }
