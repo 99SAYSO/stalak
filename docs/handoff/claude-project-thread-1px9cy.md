@@ -1,4 +1,4 @@
-Statut : MAQUETTE, attend l'ok du propriétaire (rien sur stalak.app)
+Statut : PRÊT, validé par le propriétaire le 24/12 à 12 h 35 (« ok nickel »), à publier
 Branche : claude/project-thread-1px9cy
 Maquette : https://claude-project-thread-1px9cy.stalak-site.pages.dev (français : /fr/)
 
@@ -17,4 +17,4 @@ Migration SQL : aucune
 
 Tests : serveur 174/174 ; accueil_confort_ui (nouveau : iPhone SE, 320 px, iPhone 13, Pixel 7), refonte_mobile_ui 108/108, refonte_mobile3_ui 95/95, refonte_mobile4_ui 77/77, sprint_conversion_ui (lot 2 adapté), parcours_guide_ui 64/64, badges_ui 27/27, badges_drops_ui 32/32, projet_local_ui 76/76, place_pages_ui 27/27, fin_export_belle_ui 55/55, export_retrouve_ui 17/17 (iPhone fr), export_android_ui 12/12. Ordinateur 1280 et téléphone 390, FR et EN : pas de débordement ni d'erreur.
 Connu : prises_objectif_ui 20/22, les 2 mêmes échecs que sur main (`take_res` ajouté depuis). guide_tous_ui non lancé (il lui faut WebKit).
-Reste : essai sur un vrai iPhone et un vrai Android ; ok du propriétaire. À l'intégration, `src/mobile3.js` et `src/app.js` sont aussi touchés par le fil « aperçu ».
+Reste : mise en ligne (faite avec les branches 2761i3 et y8aipm par le fil « offre et après-export »). À l'intégration, `src/mobile3.js` et `src/app.js` sont aussi touchés par le fil « aperçu ».
