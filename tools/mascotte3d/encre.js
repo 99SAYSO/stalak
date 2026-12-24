@@ -37,10 +37,12 @@ export class Encre {
       uniform sampler2D tId, tZ, tBord; uniform float near, far, k, rmax;
       float dist(ivec2 p){ float z = texelFetch(tZ, p, 0).r * 2. - 1.; return 2. * near * far / (far + near - z * (far - near)); }
       float poids(vec3 a, vec3 b){ if (a.y + b.y > .5) return max(a.y * a.z, b.y * b.z); if (a.x != b.x) return ${CONTOUR.toFixed(2)} * min(1., (a.x > .5 ? a.z : b.z) / .55); return min(a.z, b.z); }
+      // Une pièce qui ne laisse voir que quelques pixels (une fente entre deux pièces) ne fait pas de trait : elle laisserait un rond noir.
+      bool assez(ivec2 p, vec3 c, ivec2 m){ float n = 0.; for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) n += step(distance(texelFetch(tId, clamp(p + ivec2(i, j), ivec2(0), m), 0).rgb, c), .002); return n > 4.5; }
       void main(){
         ivec2 p = ivec2(gl_FragCoord.xy), m = textureSize(tId, 0) - 1; gl_FragColor = vec4(0., 0., -1., 0.); if (texelFetch(tBord, p / 8, 0).r < .5) return;
         vec4 a = texelFetch(tId, p, 0); vec3 A = lire(a.a); float w = 0., q = 0., z = dist(p);
-        for (int i = 0; i < 4; i++) { ivec2 o = clamp(p + ivec2(i == 0 ? 1 : i == 1 ? -1 : 0, i == 2 ? 1 : i == 3 ? -1 : 0), ivec2(0), m); vec4 b = texelFetch(tId, o, 0); if (distance(a.rgb, b.rgb) > .002) { vec3 B = lire(b.a); w = max(w, k * poids(A, B) / min(z, dist(o))); q = max(q, max(A.x, B.x)); } }
+        for (int i = 0; i < 4; i++) { ivec2 o = clamp(p + ivec2(i == 0 ? 1 : i == 1 ? -1 : 0, i == 2 ? 1 : i == 3 ? -1 : 0), ivec2(0), m); vec4 b = texelFetch(tId, o, 0); if (distance(a.rgb, b.rgb) > .002 && assez(p, a.rgb, m) && assez(o, b.rgb, m)) { vec3 B = lire(b.a); w = max(w, k * poids(A, B) / min(z, dist(o))); q = max(q, max(A.x, B.x)); } }
         if (w > 0.) gl_FragColor = vec4(0., 0., min(w, rmax), q);
       }`);
     // … puis les graines se propagent de proche en proche : chaque pixel garde celle dont le trait le couvre le mieux.
