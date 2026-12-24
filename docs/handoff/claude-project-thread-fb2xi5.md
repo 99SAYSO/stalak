@@ -7,7 +7,7 @@ Statut : deux vidéos livrées au propriétaire le 24/12, en attente de son avis
 - La mascotte en 3D, en code, d'après la planche officielle, et 3 décors : validés le 24/12 à 13 h 19 (« ok là c'est parfait on peut passer à la suite »).
 - Direction changée le 24/12 à 13 h 32 : plus de vidéos de promo. Des vidéos en anglais sur le rap, qui aident les rappeurs, avec Stalak glissé dedans comme un outil. La question à l'écran dès le début, des sous-titres tout du long, du dynamisme.
 - Scripts dans Studio Stalak : `rap-01-actually-rich` et `rap-04-gold-record` (faits) ; à valider : `rap-05-manager`, `rap-06-own-label` (façon Tonton du rap), `rap-02-one-song-470-times` et `rap-03-too-old` (réécrits dans la même recette). Source unique : `promo/questions-rap/scripts.py`, avec la source de chaque fait. La recette, ses chiffres et nos personnages : `docs/marketing/formats/QUESTIONS_RAP.md`.
-- Les 3 anciennes promos (`explicative-01` à `03`) sont en pause.
+- Les 3 anciennes promos (`explicative-01` à `03`) sont en pause. Le début de la première est gardé tel quel, inachevé, dans `promo/explicative-01-forty-minutes/`.
 - Rien dans l'app ni sur le site. Rien à fusionner en urgence : outils et documents seulement.
 
 ## La vidéo A
