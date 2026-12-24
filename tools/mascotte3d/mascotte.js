@@ -133,20 +133,20 @@ export const EXPR = {
   rire: { laugh: 1, mouth: 'big' },
   clin: { slant: [.36, 0], open: 1, look: 'nez', wink: 1, mouth: 'tongue' },
   parle: { slant: [.24, .12], open: 1, look: 'cote', mouth: 'talk' },
-  crie: { slant: [.4, .4], open: 1.1, look: 'nez', mouth: 'shout' },
+  crie: { slant: [.4, .4], open: .98, look: 'nez', mouth: 'shout' },
 };
 export function drawFace(ctx, S, e, talk = .6, blink = 0) {
   const u = S / 3.3 * 1.1; // pixels par unité
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#d3974f'; ctx.fillRect(0, 0, S, S);
   ctx.setTransform(u, 0, 0, u, S / 2, S / 2); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const ink = '#0a0d14', W = .108, line = (w, ...p) => { ctx.lineWidth = w; ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); };
+  const ink = '#0a0d14', W = .15, FIN = .13, line = (w, ...p) => { ctx.lineWidth = w; ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); };
   ctx.strokeStyle = ink;
   [-1, 1].forEach((s, n) => {
     ctx.save(); ctx.translate(s * .57, .05); ctx.scale(.95, .95);
-    if (e.laugh || (e.wink && s === 1)) { line(.15, [s * .4, -.24], [-s * .32, .02]); line(.11, [-s * .32, .02], [s * .4, .2]); ctx.restore(); return; } // > <
+    if (e.laugh || (e.wink && s === 1)) { line(.19, [s * .4, -.24], [-s * .32, .02]); line(.155, [-s * .32, .02], [s * .4, .22]); ctx.restore(); return; } // > <
     if (e.round) { // grands yeux ronds, tournés vers le nez
-      if (blink > .85) { line(.13, [-.38, .02], [.38, .02]); ctx.restore(); return; }
-      const k = Math.max(.06, 1 - blink); ctx.beginPath(); ctx.ellipse(0, .0, .4, .43 * k, 0, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(-s * .15, .03, .23, .29, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.lineWidth = .1;
+      if (blink > .85) { line(.17, [-.38, .02], [.38, .02]); ctx.restore(); return; }
+      const k = Math.max(.06, 1 - blink); ctx.beginPath(); ctx.ellipse(0, .0, .4, .43 * k, 0, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(-s * .15, .03, .23, .29, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.lineWidth = .15;
       ctx.beginPath(); ctx.ellipse(0, .0, .4, .43 * k, 0, 0, 7); ctx.stroke(); ctx.restore(); return;
     }
     // L'œil de la planche : une paupière droite et épaisse, un grand noir, une bande blanche penchée.
@@ -156,35 +156,35 @@ export function drawFace(ctx, S, e, talk = .6, blink = 0) {
     const forme = () => { ctx.beginPath(); ctx.moveTo(-.4, lid(-.4)); ctx.lineTo(.4, lid(.4)); if (cote) ctx.lineTo(.27, bas - .05); else ctx.lineTo(.37, bas - .16); ctx.quadraticCurveTo(cote ? .24 : .33, bas, .12, bas); ctx.lineTo(-.18, bas); ctx.quadraticCurveTo(-.35, bas, -.38, bas - .16); ctx.closePath(); };
     if (op > .12) {
       forme(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.save(); forme(); ctx.clip(); ctx.fillStyle = ink; ctx.beginPath();
-      ctx.moveTo(d * .6, -.8); const m = cote ? 0 : .07; ctx.lineTo(-d * (.16 + m), -.8); ctx.lineTo(-d * (.13 + m), top); ctx.quadraticCurveTo(-d * (.1 + m), top + h * .5, d * (.07 - m), bas + .02); ctx.lineTo(d * .6, bas + .02); ctx.fill(); ctx.restore();
-      ctx.lineWidth = .085; forme(); ctx.stroke(); if (cote && s > 0) line(.13, [.4, lid(.4)], [.29, bas - .05]);
-      if (s < 0) line(.085, [-.36, bas - .06], [-.45, bas - .11]); // petit cil, en bas à gauche
+      ctx.moveTo(d * .6, -.8); const m = cote ? -.08 : .03; ctx.lineTo(-d * (.16 + m), -.8); ctx.lineTo(-d * (.13 + m), top); ctx.quadraticCurveTo(-d * (.1 + m), top + h * .5, d * (.07 - m), bas + .02); ctx.lineTo(d * .6, bas + .02); ctx.fill(); ctx.restore();
+      ctx.lineWidth = FIN; forme(); ctx.stroke(); if (cote && s > 0) line(.16, [.4, lid(.4)], [.29, bas - .05]);
+      if (s < 0) line(FIN, [-.36, bas - .05], [-.47, bas - .11]); // petit cil, en bas à gauche
     }
-    line(.165, [-.43, lid(-.43)], [.43, lid(.43)]);
+    line(.205, [-.43, lid(-.43)], [.43, lid(.43)]);
     ctx.restore();
   });
   // Bouche
   const my = .58; ctx.lineWidth = W;
-  const cavity = (w, h, tongue = 1) => { // grande bouche ouverte : coins pointus, noir dedans, langue rose
-    const y = my - .16, p = () => { ctx.beginPath(); ctx.moveTo(-w, y - .02); ctx.quadraticCurveTo(0, y + .07, w, y - .02); ctx.bezierCurveTo(w * .95, y + h * .7, w * .55, y + h, 0, y + h); ctx.bezierCurveTo(-w * .55, y + h, -w * .95, y + h * .7, -w, y - .02); ctx.closePath(); };
+  const cavity = (w, h, tongue = 1, y = my - .13) => { // grande bouche ouverte : coins pointus, noir dedans, langue rose
+    const p = () => { ctx.beginPath(); ctx.moveTo(-w, y - .02); ctx.quadraticCurveTo(0, y + .07, w, y - .02); ctx.bezierCurveTo(w * .95, y + h * .7, w * .55, y + h, 0, y + h); ctx.bezierCurveTo(-w * .55, y + h, -w * .95, y + h * .7, -w, y - .02); ctx.closePath(); };
     p(); ctx.fillStyle = '#15121a'; ctx.fill(); ctx.save(); p(); ctx.clip();
     if (tongue) { ctx.fillStyle = COL.tongue; ctx.beginPath(); ctx.ellipse(0, y + h * 1.02, w * .6, h * .52, 0, 0, 7); ctx.fill(); }
-    ctx.restore(); ctx.lineWidth = .09; p(); ctx.stroke();
+    ctx.restore(); ctx.lineWidth = FIN; p(); ctx.stroke();
   };
   switch (e.mouth) {
     case 'tongue': {
-      const clin = e.wink, x0 = clin ? -.5 : -.84, y0 = clin ? .46 : .36;
-      ctx.save(); ctx.translate(.56, .44); ctx.rotate(-.3); ctx.scale(1.1, 1.12); ctx.beginPath(); ctx.moveTo(-.27, .0); ctx.lineTo(-.25, .22); ctx.bezierCurveTo(-.2, .58, .27, .56, .28, .2); ctx.lineTo(.26, -.04); ctx.closePath(); ctx.fillStyle = COL.tongue; ctx.fill(); ctx.lineWidth = .095; ctx.stroke(); line(.095, [.01, .02], [.03, .24]); ctx.restore();
-      ctx.lineWidth = W; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0 + .3, .68, .35, .68, .84, .27); ctx.stroke();
+      const clin = e.wink, x0 = clin ? -.5 : -.84, y0 = clin ? .5 : .44;
+      ctx.save(); ctx.translate(.55, .42); ctx.rotate(-.3); ctx.scale(1.2, 1.02); ctx.beginPath(); ctx.moveTo(-.27, .0); ctx.lineTo(-.25, .22); ctx.bezierCurveTo(-.2, .58, .27, .56, .28, .2); ctx.lineTo(.26, -.04); ctx.closePath(); ctx.fillStyle = COL.tongue; ctx.fill(); ctx.lineWidth = FIN; ctx.stroke(); line(.115, [.01, .02], [.03, .22]); ctx.restore();
+      ctx.lineWidth = W; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0 + .3, .74, .35, .72, .84, .3); ctx.stroke();
       line(W, [x0 - .08, y0 + .07], [x0 + .06, y0 - .1]); break;
     }
     case 'smile': ctx.beginPath(); ctx.moveTo(-.48, .5); ctx.bezierCurveTo(-.2, .66, .2, .64, .44, .46); ctx.stroke(); line(W, [.4, .4], [.5, .5]); break;
     case 'flat': ctx.beginPath(); ctx.moveTo(-.36, .55); ctx.quadraticCurveTo(0, .64, .36, .54); ctx.stroke(); break;
     case 'sad': ctx.beginPath(); ctx.moveTo(-.2, .66); ctx.quadraticCurveTo(-.02, .5, .2, .6); ctx.stroke(); break;
-    case 'o': ctx.beginPath(); ctx.ellipse(0, .66, .19, .27, 0, 0, 7); ctx.fillStyle = '#15121a'; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = COL.tongue; ctx.beginPath(); ctx.ellipse(0, .8, .15, .24, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.beginPath(); ctx.ellipse(0, .66, .19, .27, 0, 0, 7); ctx.lineWidth = .09; ctx.stroke(); break;
-    case 'big': cavity(.52, .56); break;
-    case 'shout': cavity(.46, .3 + .28 * talk); break;
-    case 'talk': if (talk < .12) { ctx.beginPath(); ctx.moveTo(-.4, .48); ctx.quadraticCurveTo(0, .66, .42, .46); ctx.stroke(); } else cavity(.32 + .1 * talk, .1 + .42 * talk, talk > .3); break;
+    case 'o': ctx.beginPath(); ctx.ellipse(0, .62, .2, .22, 0, 0, 7); ctx.fillStyle = '#15121a'; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = COL.tongue; ctx.beginPath(); ctx.ellipse(0, .74, .15, .19, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.beginPath(); ctx.ellipse(0, .62, .2, .22, 0, 0, 7); ctx.lineWidth = FIN; ctx.stroke(); break;
+    case 'big': cavity(.52, .48); break;
+    case 'shout': cavity(.44, .26 + .18 * talk, 1, .5); break;
+    case 'talk': if (talk < .12) { ctx.beginPath(); ctx.moveTo(-.4, .48); ctx.quadraticCurveTo(0, .66, .42, .46); ctx.stroke(); } else cavity(.32 + .1 * talk, .12 + .32 * talk, talk > .3, .5); break;
   }
 }
 
@@ -256,8 +256,8 @@ export function createMascot({ style = 'dessin', aa, faceSize = 1024 } = {}) {
 
   /* tête */
   const neck = joint(body, 0, 2.62, 0), head = joint(neck, 0, 0, 0), O = V(0, 6.02, 0), H = (x, y, z) => V(x, y, z).sub(O);
-  add(neck, (() => { const g = fur({ rx: 1.38, rz: 1.22, r: .47, n: 16, y: .12, phase: Math.PI / 16 }); g.translate(0, 0, .16); return g; })(), mats.fur);
-  add(neck, sausage([V(0, .5, 1.72), V(0, .12, 1.9), V(0, -.3, 1.76)], .045, .045, 10, 8), new THREE.MeshBasicMaterial({ color: COL.ink }), 0);
+  add(neck, (() => { const g = fur({ rx: 1.38, rz: 1.22, r: .47, n: 16, y: .4, phase: Math.PI / 16 }); g.translate(0, 0, .16); return g; })(), mats.fur);
+  add(neck, sausage([V(0, .78, 1.72), V(0, .4, 1.9), V(0, -.02, 1.76)], .045, .045, 10, 8), new THREE.MeshBasicMaterial({ color: COL.ink }), 0);
   const hood = puffy(2.88, 2.78, 2.35, 40, .11); hood.translate(...H(0, 8.98, -.72).toArray());
   { const P = hood.attributes.position; for (let i = 0; i < P.count; i++) { const z = .5 + .12 * Math.max(0, P.getY(i)); if (P.getZ(i) > z) P.setZ(i, z); } }
   add(head, hood, mats.blue).receiveShadow = false;
@@ -268,9 +268,13 @@ export function createMascot({ style = 'dessin', aa, faceSize = 1024 } = {}) {
   add(head, ringG, mats.fur);
   add(head, ball(H(0, 8.5, .15), 1, 2.3, 2.15, 1.2, 40), mats.hair);
   // Peau, avec le visage projeté de face
-  const FC = H(0, 8.02, .72), faceG = ball(V(0, 0, 0), 1, 1.57, 1.5, 1.34, 64), uv = faceG.attributes.uv, FP = faceG.attributes.position;
-  for (let i = 0; i < FP.count; i++) uv.setXY(i, FP.getX(i) / 3.3 + .5, FP.getY(i) / 3.3 + .5);
-  for (let i = 0; i < FP.count; i++) FP.setY(i, FP.getY(i) * (FP.getY(i) > 0 ? 1.12 : .92)); // front haut, menton court
+  const MENTON = 1.2, FC = H(0, 8.02, .72), faceG = ball(V(0, 0, 0), 1, 1.57, 1.5, 1.34, 64), uv = faceG.attributes.uv, FP = faceG.attributes.position;
+  for (let i = 0; i < FP.count; i++) {
+    const y = FP.getY(i);
+    if (y < 0) FP.setY(i, -MENTON * (1 - (1 - Math.min(1, -y / 1.5)) ** 1.5)); // menton court et large, comme sur la planche
+    uv.setXY(i, FP.getX(i) / 3.3 + .5, FP.getY(i) / 3.3 + .5);
+    if (y > 0) FP.setY(i, y * 1.12); // front haut
+  }
   faceG.computeVertexNormals(); faceG.translate(...FC.toArray());
   const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(faceSize, faceSize) : Object.assign(document.createElement('canvas'), { width: faceSize, height: faceSize });
   const ctx = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
@@ -293,7 +297,7 @@ export function createMascot({ style = 'dessin', aa, faceSize = 1024 } = {}) {
   ];
   const locks = [], bosse = (x, y, cx, cy, rx, ry, z, rz) => { const a = 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2; return a > 0 ? z + rz * Math.sqrt(a) : -9; };
   // Ce qu'il y a devant, à cet endroit : la peau, les cheveux, la fourrure de la capuche ou le col.
-  const devant = (x, y, max) => Math.max(.9, Math.min(max, bosse(x, y, 0, 8.02, 1.57, y > 8.02 ? 1.68 : 1.38, .72, 1.34)), bosse(x, y, 0, 8.5, 2.3, 2.15, .15, 1.2), Math.hypot(x / 1.92, (y - 8.36) / 1.5) > 1 && y < 8.6 ? 1.1 + (y - 8.42) * .17 : 0, y < 6.95 ? bosse(x, 0, 0, 0, 1.95, 1, .16, 1.7) : 0);
+  const devant = (x, y, max) => Math.max(.9, Math.min(max, bosse(x, y, 0, 8.02, 1.57, y > 8.02 ? 1.68 : MENTON, .72, 1.34)), bosse(x, y, 0, 8.5, 2.3, 2.15, .15, 1.2), Math.hypot(x / 1.92, (y - 8.36) / 1.5) > 1 && y < 8.6 ? 1.1 + (y - 8.42) * .17 : 0, y < 6.95 ? bosse(x, 0, 0, 0, 1.95, 1, .16, 1.7) : 0);
   strands.forEach(({ p, b = [], r = .205 }, k) => {
     const plan = new THREE.CatmullRomCurve3(p.map(([x, y]) => V(x, y, 0))), n = 12, brut = [];
     for (let i = 0; i <= n; i++) { const q = plan.getPoint(i / n); q.z = devant(q.x, q.y, k > 6 ? 9 : k > 4 ? 1.42 : 1.15) + r * (k > 6 ? .55 : .7) - (i ? 0 : .3); brut.push(q); } // la racine rentre sous la fourrure

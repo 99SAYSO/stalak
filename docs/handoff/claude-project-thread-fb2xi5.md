@@ -1,7 +1,7 @@
 # Vidéos explicatives et mascotte 3D (point D du 23/12)
 
 Branche : `claude/project-thread-fb2xi5`
-Statut : EN COURS (mascotte et décors validés le 24/12, attend la validation des 3 scripts)
+Statut : EN COURS (mascotte et décors validés le 24/12, dernière retouche du visage faite, attend la validation des 3 scripts)
 
 ## Résumé
 - 3 scripts en anglais US dans Studio Stalak, « À valider » : `explicative-01-forty-minutes`, `explicative-02-same-song`, `explicative-03-posted-once`. Sans date : promo en pause depuis le 17/12.
@@ -20,6 +20,11 @@ Statut : EN COURS (mascotte et décors validés le 24/12, attend la validation d
 - Locks : raie au milieu, 4 mèches courtes sur le front, 7 longues sur les côtés, perles blanches carrées aux mêmes hauteurs.
 - Fourrure et capuche : proportions reprises du dessin.
 - Dessin et 3D face à face : `docs/marque/mascotte/3d/dessin-et-3d.jpg`. Le profil strict reste la vue la moins fidèle.
+
+## Retouche demandée (24/12, 13 h 04)
+« c'est franchement bien mais la zone entre la bouche et le bas du menton est trop grande […] Grossis les traits noirs du visage, genre bouche, contours yeux, contour langue. Sinon c'est nickel ». Fait :
+- Menton raccourci et plus large (`MENTON` dans `mascotte.js`), col remonté pour toucher le menton comme sur le dessin.
+- Traits du visage grossis d'environ 40 à 50 % (`W` et `FIN` dans `drawFace`). Avant / après : `docs/marque/mascotte/3d/menton-avant-apres.jpg`.
 
 ## Fichiers
 `tools/mascotte3d/`, `docs/marque/mascotte/3d/`, ce fichier, `docs/STATUS.md`.
