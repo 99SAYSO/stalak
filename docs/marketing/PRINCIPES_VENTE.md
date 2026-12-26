@@ -61,4 +61,6 @@ Source envoyée par le propriétaire : https://www.youtube.com/watch?v=viZmRx6B_
 
 Réserves : il vise les applis à plus de 15 000 € par mois (en dessous, il dit de travailler d'abord l'offre et l'arrivée de visiteurs) ; il vend son accompagnement et ses chiffres sont sans preuve. À ne pas copier : l'inscription dès le premier bouton (Stalak laisse monter sans compte).
 
-`[PROPOSITION]`, rien n'est décidé, à revoir sur Stalak dans cet ordre : 1. accueil du téléphone (montrer un vrai snippet, titre avec le bénéfice) ; 2. écran avant l'export (sa vidéo avec et sans logo) ; 3. page des formules (titre et bouton selon la raison d'ouverture) ; 4. écran de compte ouvert par « Get Pro » (il dit « Sign up, it's free ») ; 5. perte entre montage vu et export (382 → 175 du 12 au 25/12), cause à trouver ; 6. offre après le paiement.
+`[PROPOSITION]`, rien n'est décidé, à revoir sur Stalak dans cet ordre : 1. écran avant l'export (sa vidéo avec et sans logo) ; 2. page des formules (titre et bouton selon la raison d'ouverture) ; 3. écran de compte ouvert par « Get Pro » (il dit « Sign up, it's free ») ; 4. perte entre montage vu et export (382 → 175 du 12 au 25/12), cause à trouver ; 5. offre après le paiement.
+
+L'accueil du téléphone n'est pas à revoir : il montre déjà deux prises et le snippet fait avec Stalak, un titre clair et un seul gros bouton (remarque du propriétaire le 27/12, vérifiée sur stalak.app).
