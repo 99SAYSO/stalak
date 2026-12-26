@@ -1,0 +1,68 @@
+{
+ "titre": "What happened to Triller? (K.O. en trois rounds)",
+ "serie": "Questions rap · n° 7",
+ "slot": 6,
+ "statut": "script",
+ "tour": 1,
+ "compte": "principal",
+ "date": "",
+ "heure": "",
+ "format": "Question rap, mascotte 3D",
+ "duree": "environ 49 s (174 mots)",
+ "accroche": "What happened to Triller?",
+ "hooks": [
+  {
+   "ecran": "WHAT HAPPENED TO TRILLER?",
+   "garde": true,
+   "motChoc": "TRILLER",
+   "qui": "MASCOTTE",
+   "texte": "What happened to Triller?",
+   "pourquoi": "Mot pour mot ce que les gens cherchent : quand on tape « what happened to tri » sur Google, « what happened to triller app » sort en premier. « Qu'est-ce qui est arrivé à Triller ? »"
+  },
+  {
+   "ecran": "TRILLER PAID $50 MILLION FOR A MIKE TYSON FIGHT?!",
+   "garde": false,
+   "motChoc": "$50 MILLION",
+   "qui": "MASCOTTE",
+   "texte": "Triller paid fifty million dollars… for a Mike Tyson FIGHT?!",
+   "pourquoi": "Le plus surprenant : marche même pour ceux qui n'ont jamais eu l'appli. « Triller a payé cinquante millions de dollars… pour un COMBAT de Mike Tyson ?! »"
+  },
+  {
+   "ecran": "NEW PHONE, NO TRILLER?",
+   "garde": false,
+   "motChoc": "NO TRILLER",
+   "qui": "MASCOTTE",
+   "texte": "New phone… and NO Triller?!",
+   "pourquoi": "Parle droit à ceux qui viennent de le perdre en changeant de téléphone. « Nouveau téléphone… et plus de Triller ?! »"
+  }
+ ],
+ "script": "DURÉE : environ 49 s, en boucle. EN ANGLAIS. La mascotte raconte et fait toutes les voix (la voix D, déjà choisie).\nLA RECETTE DE TONTON : la question tout de suite, la réponse surprise dans les 4 premières secondes, un personnage qu'on retrouve d'une vidéo à l'autre, une idée fausse qu'on casse, une chute en miroir, puis retour à la question.\nPERSONNAGES INVENTÉS : Lil Puddle, un bonhomme de neige rappeur, chaîne en or trop grande, qui fond à chaque mauvais coup ; l'ancien Triller, un glaçon en gants de boxe (juste son nom dessus, jamais leur logo). Snoop Dogg, Lil Wayne, Kendrick Lamar et Mike Tyson sont vrais : on dit leur nom, on ne les dessine pas.\nLA QUESTION : en très gros dès la toute première image. Ensuite elle reste en petit, tout en haut.\nSOUS-TITRES : du début à la fin, mot par mot, pile quand elle parle. Le mot fort en jaune.\nDYNAMISME : une nouvelle image toutes les 1,5 à 2 secondes. Un seul fil du début à la fin : un match de boxe en trois rounds, du premier K.O. au K.O. suivant.\nCE QUE LE RAPPEUR APPREND : l'ancien Triller ne revient pas. Mais ce qui rendait ces vidéos folles se refait partout : la même chanson, filmée à trois endroits, coupée sur le rythme. À la main, ou avec un outil.\nOÙ EST STALAK : 6 secondes, dans la deuxième moitié : c'est l'outil de la mascotte, juste après « tu peux le faire à la main ». Aucun « télécharge l'appli ».\n\n0:00-0:02 · Igloo transformé en ring. La question remplit l'écran. Un gros glaçon en gants de boxe, « TRILLER » écrit dessus, tombe sur le tapis : BOUM. La mascotte, en arbitre, se jette à côté et compte sur ses doigts.\nVOIX : « What happened to Triller? »\n(Qu'est-ce qui est arrivé à Triller ?)\n\n0:02-0:03 · Cloche. « K.O. » en énorme, des étoiles tournent au-dessus du glaçon.\nVOIX : « It got knocked out. »\n(Il s'est fait mettre K.O.)\n\n0:03-0:05 · Deux bonshommes de neige l'emportent sur une civière, la porte claque derrière eux. Petit texte : « Triller Group, June 2026: “Legacy app shut down” ».\nVOIX : « And the old one's not coming back. »\n(Et l'ancien ne reviendra pas.)\n\n0:05-0:08 · Au premier rang, Lil Puddle sort un téléphone tout neuf de sa boîte. Ses applis tombent à leur place, toc, toc, toc… sauf une : un trou. Il fond d'un étage.\nVOIX : « Lil Puddle just got a new phone. He goes to get Triller… gone. »\n(Lil Puddle vient d'avoir un nouveau téléphone. Il va chercher Triller… disparu.)\n\n0:08-0:10 · Tout se rembobine : il regèle, la civière repart en arrière, le glaçon est debout. Une pancarte traverse l'écran : « ROUND 1 · 2015 ».\nVOIX : « Let's rewind. Round one! »\n(On rembobine. Round un !)\n\n0:10-0:14 · Banquise, grand ciel. Lil Puddle rappe à trois endroits. Un gros bouton s'enfonce et, clac, clac, clac, les trois images n'en font plus qu'une.\nVOIX : « You film your song a few times, push one button, and it cuts the video for you. »\n(Tu filmes ta chanson plusieurs fois, tu appuies sur un bouton, et il te monte la vidéo.)\n\n0:14-0:17 · Trois ceintures de champion tombent du ciel, avec juste un nom dessus : « SNOOP DOGG », « LIL WAYNE », « KENDRICK LAMAR ». Le glaçon les enfile toutes les trois. Petit texte : « announced by Triller, Dec. 2019 ».\nVOIX : « Rappers loved it. Snoop, Lil Wayne and Kendrick even invested. »\n(Les rappeurs adoraient. Snoop, Lil Wayne et Kendrick ont même investi dedans.)\n\n0:17-0:21 · « ROUND 2 · 2020 ». Montagne, un stade immense sous les projecteurs. Le glaçon arrive en peignoir doré et vide une valise de billets : « $50,000,000 ». Petit texte : « reported by CNBC, July 2020 ».\nVOIX : « Round two! They say it paid fifty million dollars… to show a Mike Tyson fight. »\n(Round deux ! On dit qu'il a payé cinquante millions de dollars… pour montrer un combat de Mike Tyson.)\n\n0:21-0:26 · Un micro tout seul sur la table des commentateurs, avec un petit carton « SNOOP DOGG » : il tremble de rire. Sur le ring, deux vieux bonshommes de neige ventrus, en tablier et en tongs, se battent autour d'un barbecue. Plus ils tapent, plus ils fondent.\nVOIX : « Snoop's on the mic. He says it's like two of his uncles fighting at the barbecue. »\n(Snoop est au micro. Il dit qu'on dirait deux de ses oncles qui se battent au barbecue.)\n\n0:26-0:29 · « ROUND 3 · 2026 ». Retour à l'igloo. Le glaçon retourne ses poches : une seule pièce en tombe et roule. Il la regarde partir, tout essoufflé. Petit texte, leurs vrais mots : « “too much burn and not enough revenue”, Triller Group, June 2026 ».\nVOIX : « Round three! The company says the app never made enough money. »\n(Round trois ! L'entreprise dit que l'appli n'a jamais rapporté assez d'argent.)\n\n0:29-0:30 · Les projecteurs s'éteignent un par un : clac, clac, noir.\nVOIX : « Lights out. »\n(Extinction des feux.)\n\n0:30-0:32 · Une petite lampe se rallume : Lil Puddle, tout seul au premier rang, avec une pancarte « BRING IT BACK ».\nVOIX : « OK, so they'll just bring it back, right? »\n(OK, donc ils vont le ramener, non ?)\n\n0:32-0:34 · La pancarte lui retombe sur la tête. Dessus, leur vraie phrase : « The strategy is not to recreate old Triller. »\nVOIX : « Nope. They already said no. »\n(Non. Ils ont déjà dit non.)\n\n0:34-0:39 · La mascotte ramasse les gants du glaçon et les retourne : il en tombe trois téléphones. La même chanson, trois endroits, et ils sautent ensemble sur le rythme.\nVOIX : « But the app was never the magic. The trick was: same song, three different spots, cut on the beat. »\n(Mais la magie, ce n'était pas l'appli. Le truc, c'était : la même chanson, trois endroits différents, coupée sur le rythme.)\n\n0:39-0:45 · Elle pose une paire de ciseaux. À la place, trois vraies prises, clac : un vrai montage Stalak, qui change d'image sur chaque temps. Le logo et « stalak.app » arrivent. Lil Puddle regèle d'un coup, gants aux poings.\nVOIX : « You can cut it by hand. Me? I let stalak.app do it… and Lil Puddle's back in the ring. »\n(Tu peux le monter à la main. Moi ? Je laisse stalak.app le faire… et Lil Puddle remonte sur le ring.)\n\n0:45-0:47 · À gauche, le glaçon sur sa civière. À droite, la mascotte lève le téléphone avec le montage, une ceinture de champion autour.\nVOIX : « So the app got knocked out. The trick? Still undefeated. »\n(Donc l'appli est K.O. Le truc ? Toujours invaincu.)\n\n0:47-0:49 · Une pluie de commentaires tombe sur le ring comme des confettis. Le glaçon se relève, gonfle le torse… et retombe : BOUM. C'est exactement la première image, la vidéo boucle.\nVOIX : « And in the comments, there's always somebody asking… »\n(Et dans les commentaires, il y a toujours quelqu'un qui demande…)\n\nPOURQUOI CE SUJET : c'est la vidéo de fond du plan pour ramener les anciens de Triller. Depuis août, au moins 34 vidéos TikTok parlent de la fin de l'appli : environ 450 000 vues, dont 233 000 pour une seule (compté le 26/12). Sur YouTube, « what happened to triller » est la 2e proposition quand on commence à taper la question, et je n'y ai trouvé aucune vidéo récente qui répond (vérifié les 26 et 27/12). Sur YouTube, garde donc ce titre mot pour mot.\nÀ SAVOIR : on ne dit jamais que la boxe a tué Triller : on n'en sait rien, et ce combat s'est très bien vendu. La raison donnée est celle de l'entreprise, avec ses mots à l'écran. Les 50 millions viennent de CNBC, qui cite une source anonyme : la voix dit « they say » et l'écran cite CNBC. La phrase de Snoop est vraie, sans son gros mot. En juin, l'entreprise parlait aussi d'un autre projet pour ramener ses anciens utilisateurs. Je n'ai trouvé aucune annonce depuis (vérifié le 27/12), et la voix dit « the old one ». On revérifie la veille de la publication.\nDÉCORS : la mascotte 3D et les 3 décors sont déjà validés, https://claude.ai/artifact/Q9PE1Wq2R89YDRPo1Ln8px. Nouveau, à te montrer en image avant de fabriquer : le glaçon boxeur (neuf, champion, K.O.), le ring dans l'igloo, les deux vieux tontons au barbecue.",
+ "legende": "The app got knocked out. The trick didn't. Did you still have Triller on your phone? #triller #trilleralternative #rapper #rapsnippet #hiphop",
+ "motsCles": [
+  "what happened to triller",
+  "what happened to triller app",
+  "why did triller shut down",
+  "triller alternative",
+  "triller app 2026"
+ ],
+ "reseaux": [
+  "TikTok",
+  "Instagram Reels",
+  "YouTube Shorts"
+ ],
+ "son": "« Sous l'eau », la musique de Stalak, loin derrière la voix. Elle s'ouvre en grand quand les prises se collent. Petits bruitages légers.",
+ "credits": "Voix ElevenLabs, comprise dans ton abonnement (moins de 1 000 crédits sur 40 000 par mois). La musique est déjà faite. Tout le reste est fait en code : 0 €.",
+ "enAttente": "Pas encore de date : rien n'est publié sans ton accord.",
+ "sources": [
+  "L'appli arrêtée parce qu'elle ne rapportait pas assez (« too much burn and not enough revenue »), et « The strategy is not to recreate old Triller » : Triller Group, réponses aux actionnaires, 29/06/2026 https://www.globenewswire.com/news-release/2026/06/29/3319212/0/en/triller-group-inc-responses-to-shareholder-questions-following-the-annual-meeting-held-on-june-10-2026.html ; « Legacy app shut down » : présentation déposée à la SEC, juin 2026 https://www.sec.gov/Archives/edgar/data/1769624/000121390026067678/ea029444502ex99-2.htm",
+  "Appli arrêtée en 2026 : Digital Music News (15/07/2026) https://www.digitalmusicnews.com/2026/07/15/merlin-triller-lawsuit-default-judgment/",
+  "2015, une chanson, plusieurs prises, un bouton, et l'appli monte la vidéo : communiqué de lancement (23/07/2015) https://prnewswire.com/news-releases/introducing-triller-a-mobile-music-video-app-that-enables-anyone-to-make-celebrity-quality-videos-300117491.html ; The Source (20/09/2015) https://thesource.com/?p=298154",
+  "Snoop Dogg, Lil Wayne et Kendrick Lamar annoncés comme investisseurs : TheWrap (19/12/2019) https://www.thewrap.com/triller-lands-more-than-10-million-in-investments-from-snoop-dogg-the-weeknd-kendrick-lamar-and-more-exclusive/ ; Music Business Worldwide (20/12/2019) https://musicbusinessworldwide.com/tiktok-rival-triller-breaks-26-5m-monthly-average-users-names-mega-roster-of-investors-partners",
+  "« Triller paid north of $50 million for exclusive streaming rights for the exhibition » : CNBC (23/07/2020) https://www.cnbc.com/2020/07/23/mike-tyson-to-fight-again-on-sept-12.html ; le patron de Triller n'a pas voulu commenter le montant : Good Morning America (17/08/2020) https://www.goodmorningamerica.com/news/story/app-fueling-mike-tysons-long-awaited-return-ring-72412664",
+  "Le combat Mike Tyson contre Roy Jones Jr. (28/11/2020) et ses 1,6 million d'achats : https://en.wikipedia.org/wiki/Mike_Tyson_vs._Roy_Jones_Jr. ; Snoop Dogg au micro, « like two of my uncles fighting at the barbecue » : Rolling Stone https://www.rollingstone.com/music/music-news/snoop-dogg-commentary-tyson-jones-fight-1096043/",
+  "Ce que les gens tapent : propositions de recherche de Google et de YouTube, en anglais, réglées sur les États-Unis, relevées le 27/12/2026.",
+  "Stalak : prises calées et coupées sur le rythme (src/app.js et site_src/llms.txt)."
+ ],
+ "majPar": "marketing",
+ "majLe": "2026-12-26T23:52:49Z"
+}

@@ -12,6 +12,9 @@ Ce qui change :
 
 Tests : `refonte_mobile3_ui` 95/95, `sprint_conversion_ui` 438/438, `pied_de_page_ui` 1076/1076, `liens_cmp_ui` 58/58, serveur 176/176. Page Triller EN et FR à 390 et 1280 px : aucun débordement, aucune erreur, étiquette bien passée aux boutons (et refusée si elle contient autre chose que des lettres, chiffres, tirets).
 
+Contrôlé sur la maquette en ligne le 27/12 : `/triller` et `/triller/` mènent à la page Triller avec l'étiquette `anciens`, tous les boutons la portent, les 2 questions sont là en anglais et en français, et l'éditeur du téléphone dit « Shuffle ». Les boutons vers l'appli n'ont pas été touchés, pour ne pas fausser le compteur.
+
 Fichiers touchés : `site_drafts/make_triller.py`, `site_src/_redirects`, `site_src/triller-alternative.html`, `site_src/fr/alternative-triller.html`, `src/mobile3.js`, `tests/ui/refonte_mobile3_ui.py`, `tests/ui/sprint_conversion_ui.py`, `public/`.
+Documents seulement : `docs/marketing/ANCIENS_TRILLER.md`, `docs/marketing/questions-rap-07-triller.json` (copie du script « What happened to Triller? », qui attend son « ok » dans Studio Stalak).
 Migration SQL : aucune
 À la fusion : reconstruire `public/`.
