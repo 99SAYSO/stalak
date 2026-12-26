@@ -7908,8 +7908,11 @@ function askShots(){
     const w = 540, h = Math.round(w * H / W), mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, no = mk(), wm = mk();
     try {
       await badgeWait((wmMark() || {}).id, 3000);
-      S.wmHide = true; S.snap = true; await showFrame(t);
-      if (S.exporting || S.playing || S.cursor !== t) return null;
+      S.wmHide = true; S.snap = true;
+      // (another picture asked at the same time, the phone turned for instance, takes its place: asked again, never the wrong picture)
+      let mine = false;
+      for (let i = 0; i < 4 && !mine; i++){ const k = showTok + 1; await showFrame(t); mine = showTok === k; }
+      if (!mine || S.exporting || S.playing || S.cursor !== t) return null;
       no.getContext('2d').drawImage(g.canvas, 0, 0, w, h);
       S.wmHide = false;
       const x = wm.getContext('2d'); x.drawImage(no, 0, 0); x.setTransform(w / W, 0, 0, h / H, 0, 0); wmDraw(x, t, W, H);

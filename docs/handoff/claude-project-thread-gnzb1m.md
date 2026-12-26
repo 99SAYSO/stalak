@@ -15,9 +15,9 @@ L'écran « Exporte ton snippet » (avant chaque export gratuit) montre une imag
 - Documents du 26/12 : `docs/marketing/PRINCIPES_VENTE.md` (lot 4). Les autres points sont des propositions : ne rien coder avant son choix.
 
 ## Tests (Chromium)
-- `ecran_avant_export_ui` 75/75 : FR et EN, iPhone 13, iPhone SE (320 px), ordinateur 1280 px, 4 formats, mouvement réduit, image impossible, export réel lancé avant que l'image soit prête.
+- `ecran_avant_export_ui` 83/83 : FR et EN, 7 tailles de téléphone de 360 à 430 px, iPhone 13, iPhone SE (320 px), ordinateur 1280 px, 4 formats, mouvement réduit, image impossible, export réel lancé avant que l'image soit prête.
 - `sprint_conversion_ui` lots 1 et 3 : 201/201 (lots 2 et 4 non relancés) ; `offre1_partout_ui` 45/45, `export_retrouve_ui` 50/50, `apercu_pret_ui` 84/84, `fin_essai_ui` 53/53, `mobile_3_corrections_ui` 17/17 ; serveur 176/176.
-- Pas testé : vrai iPhone ou Android, vrai paiement. Sur un très petit écran (320 px), le bouton jaune demande encore de défiler un peu.
+- Pas testé : vrai iPhone ou Android, vrai paiement. Sur un très petit écran (320 × 568), le bouton jaune demande encore de défiler un peu.
 
 ## Reste
 L'ok du propriétaire. Ensuite, comparer `export_ask_pro` / `export_ask` avant et après (15 sur 242 du 12 au 25/12).

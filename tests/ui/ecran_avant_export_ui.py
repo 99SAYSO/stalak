@@ -3,7 +3,7 @@ The whole video with and without the Stalak watermark, the free button and the p
 computer), the 1 € offer or the usual Pro card unchanged, the pictures kept when the card is written again, the other shapes
 (4:5, 1:1, 16:9), « reduce motion », no picture possible (the screen of before), and a real free export touched at once.
 
-    python3 tests/ui/ecran_avant_export_ui.py public/ [folder for the pictures] [fr|en|formes|export]   (no part: everything)"""
+    python3 tests/ui/ecran_avant_export_ui.py public/ [folder for the pictures] [fr|en|formes|tailles|export]   (no part: everything)"""
 import functools, http.server, json, os, shutil, sys, tempfile, threading
 os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH', '/opt/pw-browsers')
 from playwright.sync_api import sync_playwright
@@ -87,6 +87,23 @@ def run(b, PW, base, lang, dev):
     check(tag + ' : aucune erreur', not errs, errs); ctx.close()
 
 
+def run_sizes(b, PW, base):
+    # (27/12, seen on the test site at 375 x 812) the tall and narrow phones: the title, the mascot and the free card keep their room
+    ctx, pg, errs, sent = page(b, PW, base, 'fr', 'iPhone 13')
+    for w, h in ((360, 640), (360, 740), (375, 667), (375, 812), (393, 852), (412, 915), (430, 932)):
+        pg.set_viewport_size({'width': w, 'height': h}); ask(pg); o = pg.evaluate(LOOK); shot(pg, 'taille-%dx%d' % (w, h))
+        room = pg.evaluate("""() => { const g = document.createRange(), q = s => document.querySelector('.sc-exp ' + s), rs = s => { g.selectNodeContents(q(s)); return [...g.getClientRects()]; }, m = q('.sc-m').getBoundingClientRect(), c = q('.sc-free').getBoundingClientRect(), p = q('.sc-free .sc-ch strong').getBoundingClientRect();
+          const last = rs('.sc-h').sort((a, b) => b.bottom - a.bottom)[0]; return [Math.round(m.left - Math.max(...rs('.sc-h').filter(r => r.bottom > m.top + 6).map(r => r.right))), Math.round(c.right - p.right), Math.round(c.top - last.bottom)]; }""")
+        check('taille %d × %d : titre, mascotte et prix ne se touchent pas, la carte gratuite à côté de la vidéo, les deux boutons visibles' % (w, h), room[0] >= 0 and room[1] >= 8 and room[2] >= 2 and not o['cut'] and max(o['free']['b'], o['pro']['b']) <= h and abs(o['fc']['b'] - o['vid']['b']) <= 14, (o['fc'], o['vid'], room, o['cut'], o['pro']))
+        pg.locator('.sc-exp .sc-bk').click(); pg.wait_for_timeout(300)
+    # another picture asked while this one is being made (the phone turned): still the right moment, without the name of the take
+    PIX = "() => { const c = document.querySelector('.sc-ba-in > canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; if (!window.__px){ window.__px = d; return 0; } let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - window.__px[i]) > 24) n++; return n / (d.length / 4); }"
+    ask(pg); pg.evaluate(PIX); pg.locator('.sc-exp .sc-bk').click(); pg.wait_for_timeout(500); ev(pg, 'showFrame(S.segStart + 0.2), 0'); pg.wait_for_timeout(600)
+    ev(pg, "window.__o = showFrame, window.__n = 0, showFrame = t => { const p = window.__o(t); if (S.snap && window.__n++ < 2) window.__o(t); return p; }, 0"); ask(pg); d = pg.evaluate(PIX)
+    check('une autre image demandée en même temps : la bonne image quand même', ev(pg, 'window.__n') >= 3 and d < 0.02, (d, ev(pg, 'window.__n')))
+    ctx.close()
+
+
 def run_shapes(b, PW, base):
     ctx, pg, errs, sent = page(b, PW, base, 'fr', 'iPhone 13', right=False)
     for f in json.loads(ev(pg, 'JSON.stringify(Object.keys(FORMATS))')):
@@ -122,6 +139,7 @@ def main():
             if PART in (None, lang):
                 for dev in ('iPhone 13', 'iPhone SE', 'ordinateur'): run(b, PW, base, lang, dev)
         if PART in (None, 'formes'): run_shapes(b, PW, base)
+        if PART in (None, 'tailles'): run_sizes(b, PW, base)
         if PART in (None, 'export'): run_export(b, PW, base)
         b.close()
     srv.shutdown(); print('%d/%d' % (sum(results), len(results))); sys.exit(0 if results and all(results) else 1)

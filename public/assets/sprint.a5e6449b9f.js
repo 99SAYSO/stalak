@@ -136,9 +136,9 @@ var CSS = ''
    (src/mobile4.js .m4-ba). It takes the height the cards leave: the two buttons stay in sight without scrolling */
 + '.sc-ba{position:relative;box-sizing:border-box;width:min(calc(var(--bh)*var(--ar)),54%);aspect-ratio:var(--ar);overflow:hidden;border:3.5px solid ' + INK + ';border-radius:16px;background:#d6ecff;box-shadow:0 5px 0 ' + INK + ';isolation:isolate}'
 /* an upright video: on the left, the title and the free card beside it, Pro under them over the whole width */
-+ '.sc-vt .sc-in{--bh:clamp(236px,calc(100svh - 392px),330px);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto;column-gap:12px;align-content:start}.sc-vt .sc-in > .sc-top,.sc-vt .sc-in > .sc-pro,.sc-vt .sc-in > .sc-lnk{grid-column:1/-1}'
++ '.sc-vt .sc-in{--bh:min(clamp(236px,calc(100svh - 392px),330px),calc(41vw/var(--ar)));display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-content:start}.sc-vt .sc-in > .sc-top,.sc-vt .sc-in > .sc-pro,.sc-vt .sc-in > .sc-lnk{grid-column:1/-1}'
 + '.sc-vt .sc-ba{grid-column:1;grid-row:2/4;width:calc(var(--bh)*var(--ar));align-self:start;margin:10px 0 17px}.sc-vt .sc-hd{grid-column:2;grid-row:2;min-height:0;margin:8px 0 0;padding:0}.sc-vt .sc-h{margin:0 0 8px;font-size:clamp(21px,6.3vw,26px)}'
-+ '.sc-vt .sc-m{right:-4px;bottom:-9px;width:clamp(48px,15.5vw,64px);height:auto}.sc-vt .sc-free{grid-column:2;grid-row:3;align-self:end;margin-bottom:17px;padding:9px 10px 11px}'
++ '.sc-vt .sc-m{right:-4px;bottom:-9px;width:clamp(44px,calc(30vw - 61px),64px);height:auto}.sc-vt .sc-free{grid-column:2;grid-row:3;align-self:end;margin-bottom:17px;padding:9px 10px 11px}'
 + '.sc-vt .sc-free .sc-ch{flex-wrap:nowrap;gap:5px}.sc-vt .sc-free .sc-ch b{font-size:clamp(18px,5.2vw,21px)}.sc-vt .sc-free .sc-ch strong{font-size:clamp(16px,4.6vw,19px)}.sc-vt .sc-free .sc-ic{width:42px;height:42px}.sc-vt .sc-free .sc-btn{padding:5px 6px;font-size:clamp(15px,4.2vw,17px)}'
 + '.sc-vt .sc-ck{margin-top:6px;gap:4px}.sc-vt .sc-ck li{font-size:14px}.sc-vt .sc-free .sc-ck li{gap:6px;font-size:13px}.sc-vt .sc-free .sc-ck svg{width:18px;height:18px}.sc-vt .sc-pro{padding:9px 14px 12px}'
 + '@media (max-width:350px){.sc-vt .sc-m{display:none}.sc-vt .sc-in{--bh:236px;column-gap:10px}.sc-vt .sc-free{padding:9px 8px 11px}.sc-vt .sc-free .sc-ic{width:36px;height:36px}}'
