@@ -46,3 +46,19 @@ Le propriétaire a envoyé le 22/11/2026 des fiches de conseils marketing à ret
 ## Décision liée (22/11)
 
 Sur la page Tarifs et l'écran des formules : **la formule la plus chère en premier**, puis on descend (Creator Plus, Pro, Gratuit). Le prix le plus haut sert de repère et fait paraître Pro raisonnable.
+
+## Lot 4 (26/12) — vidéo de Leo Grindarss sur la conversion
+
+Source envoyée par le propriétaire : https://www.youtube.com/watch?v=viZmRx6B_Ak (22/12/2026, 21 min). Résumé avec nos mots, d'après la transcription automatique complète.
+
+33. **Test des 3 secondes sur l'accueil :** le titre dit ce qu'on y gagne (pas ce que fait l'outil), l'image montre le résultat, peu de texte, un seul bouton qui dit l'envie de la personne.
+34. **Une bonne raison avant chaque effort.** Les deux efforts sont l'inscription et le paiement : ne jamais les coller l'un à l'autre.
+35. **Montrer un bout de SON résultat avant le prix.** Un parcours long ne gêne pas s'il fait participer et donne envie. « Comment tu nous as connus ? » se demande après le paiement.
+36. **La page des prix reprend ce que la personne vient de faire.** Le bouton dit ce qu'elle débloque, pas « abonnement ». Pas d'essai gratuit pour une appli grand public.
+37. **Paiement :** Apple Pay et Google Pay, économie affichée, petit supplément à ajouter en un geste.
+38. **Après le paiement :** proposer tout de suite une offre au-dessus, puis continuer à montrer la valeur.
+39. **Les étapes se multiplient :** gagner un peu à chacune change beaucoup le total.
+
+Réserves : il vise les applis à plus de 15 000 € par mois (en dessous, il dit de travailler d'abord l'offre et l'arrivée de visiteurs) ; il vend son accompagnement et ses chiffres sont sans preuve. À ne pas copier : l'inscription dès le premier bouton (Stalak laisse monter sans compte).
+
+`[PROPOSITION]`, rien n'est décidé, à revoir sur Stalak dans cet ordre : 1. accueil du téléphone (montrer un vrai snippet, titre avec le bénéfice) ; 2. écran avant l'export (sa vidéo avec et sans logo) ; 3. page des formules (titre et bouton selon la raison d'ouverture) ; 4. écran de compte ouvert par « Get Pro » (il dit « Sign up, it's free ») ; 5. perte entre montage vu et export (382 → 175 du 12 au 25/12), cause à trouver ; 6. offre après le paiement.
