@@ -30,7 +30,7 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
 /* ---- words (the target picture's, word for word; « MOST POPULAR »: the owner's decision of 7/12. « Higher quality » taken away on 7/12, 10 h, by the owner: a Pro export has the same quality as a free one today) ---- */
 var TX = {
 en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most: 'Most popular', perM: '{m}/mo',
-  unl: 'Unlimited exports', wm: 'With Stalak watermark', nowm: 'No watermark', goFree: 'Export for free',
+  unl: 'Unlimited exports', wm: 'With Stalak watermark', nowm: 'No watermark', goFree: 'Export for free', baA: 'With', baB: 'Without', baL: 'Your video with and without the Stalak watermark',
   week: 'Start my free week', tryN: 'Try {n} days free', getPro: 'Get Pro', o1Go: 'Remove the watermark for {p}',
   fine: '{n} days free then {m}/month. Auto-renews until canceled.', fine1: '{n} days free, then {m}/month from {d}. Auto-renews until canceled.', filt: 'Unlock all filters', clipm: 'Make a real music video (Clip mode)',
   legalY: 'Then {a}/year from {d} unless you cancel. Cancel anytime.', legalM: 'Then {a}/month from {d} unless you cancel. Cancel anytime.',
@@ -44,7 +44,7 @@ en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most:
   liMT: 'Full quality is too heavy for your {d}', liM1: 'Full quality: 1080p, {q} Mbit/s', liM2: 'Cut to {s} s, it stays at full quality', liM3: 'Lighter: {b} Mbit/s, a little less sharp', liMShort: 'Cut to {s} s (full quality)', liMLight: 'Export lighter ({b} Mbit/s)',
   liLT: 'Long video: let’s go easy on your {d}', liL2: '720p: made in one go, even when it’s long', liL3: 'Full quality can stop past 45 seconds', liLFull: 'Export in full quality' },
 fr: { back: 'Retour', expT: 'Exporte ton snippet', free: 'Gratuit', pro: 'Pro', most: 'Le plus choisi', perM: '{m}/mois',
-  unl: 'Exports illimités', wm: 'Avec le filigrane Stalak', nowm: 'Sans filigrane', goFree: 'Exporter gratuitement',
+  unl: 'Exports illimités', wm: 'Avec le filigrane Stalak', nowm: 'Sans filigrane', goFree: 'Exporter gratuitement', baA: 'Avec', baB: 'Sans', baL: 'Ta vidéo avec et sans le filigrane Stalak',
   week: 'Commencer ma semaine gratuite', tryN: 'Essayer {n} jours gratuits', getPro: 'Prendre Pro', o1Go: 'Retire le filigrane pour {p}',
   fine: '{n} jours gratuits puis {m}/mois. Renouvelé automatiquement jusqu’à l’annulation.', fine1: '{n} jours gratuits, puis {m}/mois à partir du {d}. Renouvelé automatiquement jusqu’à l’annulation.', filt: 'Tous les filtres débloqués', clipm: 'Fais un vrai clip (mode Clip)',
   legalY: 'Puis {a}/an dès le {d}, sauf si tu annules. Annulable à tout moment.', legalM: 'Puis {a}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
@@ -121,7 +121,7 @@ var CSS = ''
 + '.sc-ck li{display:flex;align-items:center;gap:9px;font:500 15px/1.25 var(--body)}'
 + '.sc-ck svg{flex:none;width:20px;height:20px;fill:#2fbf5b;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.sc-ck svg circle{stroke:' + INK + ';stroke-width:1.6}'
 + '.sc-btn{display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:100%;min-height:46px;margin:10px 0 0;padding:6px 14px;border:3.5px solid ' + INK + ';border-radius:16px;'
-+   'background:#fff;color:' + INK + ';box-shadow:0 4px 0 ' + INK + ';font:400 18px/1.1 var(--display);cursor:pointer;text-align:center}'
++   'background:#fff;color:' + INK + ';box-shadow:0 4px 0 ' + INK + ';font:400 18px/1.1 var(--display);cursor:pointer;text-align:center;text-wrap:balance}'
 + '.sc-btn svg{flex:none;width:22px;height:22px;fill:none;stroke:' + INK + ';stroke-width:3;stroke-linecap:round;stroke-linejoin:round}'
 + '.sc-btn.sc-y{min-height:54px;background:#ffd23f;box-shadow:0 5px 0 ' + INK + ';font-size:clamp(17px,5.4vw,22px)}'
 + '.sc-btn:focus-visible,.sc-bk:focus-visible,.sc-lnk:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}'
@@ -132,6 +132,26 @@ var CSS = ''
 + '.sc-rows .sc-ic{width:28px;height:28px}.sc-rows .sc-ic.y svg path:first-child{fill:#ffd23f}'
 + '.sc-rc .sc-card{margin-top:4px;padding:6px 16px}.sc-rc .sc-btn.sc-y{margin-top:6px;min-height:58px}.sc-rc .sc-fine{color:#0a2350;margin:14px 6px 2px;font-size:12.5px}.sc-rc .sc-lnk{margin-top:4px}'
 + '.sc-rc .sc-hd{min-height:88px;margin-top:14px}'
+/* screen 8 (27/12, owner): the person's own video, whole, the line going from « with » to « without » by itself, as on the end screen
+   (src/mobile4.js .m4-ba). It takes the height the cards leave: the two buttons stay in sight without scrolling */
++ '.sc-ba{position:relative;box-sizing:border-box;width:min(calc(var(--bh)*var(--ar)),54%);aspect-ratio:var(--ar);overflow:hidden;border:3.5px solid ' + INK + ';border-radius:16px;background:#d6ecff;box-shadow:0 5px 0 ' + INK + ';isolation:isolate}'
+/* an upright video: on the left, the title and the free card beside it, Pro under them over the whole width */
++ '.sc-vt .sc-in{--bh:clamp(236px,calc(100svh - 392px),330px);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto;column-gap:12px;align-content:start}.sc-vt .sc-in > .sc-top,.sc-vt .sc-in > .sc-pro,.sc-vt .sc-in > .sc-lnk{grid-column:1/-1}'
++ '.sc-vt .sc-ba{grid-column:1;grid-row:2/4;width:calc(var(--bh)*var(--ar));align-self:start;margin:10px 0 17px}.sc-vt .sc-hd{grid-column:2;grid-row:2;min-height:0;margin:8px 0 0;padding:0}.sc-vt .sc-h{margin:0 0 8px;font-size:clamp(21px,6.3vw,26px)}'
++ '.sc-vt .sc-m{right:-4px;bottom:-9px;width:clamp(48px,15.5vw,64px);height:auto}.sc-vt .sc-free{grid-column:2;grid-row:3;align-self:end;margin-bottom:17px;padding:9px 10px 11px}'
++ '.sc-vt .sc-free .sc-ch{flex-wrap:nowrap;gap:5px}.sc-vt .sc-free .sc-ch b{font-size:clamp(18px,5.2vw,21px)}.sc-vt .sc-free .sc-ch strong{font-size:clamp(16px,4.6vw,19px)}.sc-vt .sc-free .sc-ic{width:42px;height:42px}.sc-vt .sc-free .sc-btn{padding:5px 6px;font-size:clamp(15px,4.2vw,17px)}'
++ '.sc-vt .sc-ck{margin-top:6px;gap:4px}.sc-vt .sc-ck li{font-size:14px}.sc-vt .sc-free .sc-ck li{gap:6px;font-size:13px}.sc-vt .sc-free .sc-ck svg{width:18px;height:18px}.sc-vt .sc-pro{padding:9px 14px 12px}'
++ '@media (max-width:350px){.sc-vt .sc-m{display:none}.sc-vt .sc-in{--bh:236px;column-gap:10px}.sc-vt .sc-free{padding:9px 8px 11px}.sc-vt .sc-free .sc-ic{width:36px;height:36px}}'
+/* another shape (4:5, square, 16:9): at the top, the title beside it */
++ '.sc-vw .sc-hd{--bh:clamp(148px,calc(100svh - 500px),260px);align-items:center;gap:14px;min-height:0;margin:8px 0 16px;padding-right:0}.sc-vw .sc-ba{flex:none}'
++ '.sc-vw .sc-ht{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}.sc-vw .sc-h{margin:0;font-size:clamp(20px,6.2vw,28px)}.sc-vw .sc-m{position:static;align-self:flex-end;width:62px;height:auto;margin:-4px 0 -8px}'
++ '.sc-ba canvas{position:absolute;left:0;top:0;display:block;width:100%;height:100%}.sc-ba-in{position:absolute;inset:0;opacity:0;transition:opacity .24s cubic-bezier(.165,.84,.44,1)}.sc-ba.on .sc-ba-in{opacity:1}'
++ '.sc-ba-w{position:absolute;inset:0;overflow:hidden;transform:translateX(-50%)}.sc-ba-w canvas{transform:translateX(50%)}.sc-ba-l{position:absolute;inset:0;transform:translateX(50%)}'
++ '.sc-ba-l::before{content:"";position:absolute;left:-2px;top:0;bottom:0;width:4px;background:#ffd23f;box-shadow:0 0 0 1.5px ' + INK + '}'
++ '.sc-ba i{position:absolute;bottom:6px;padding:3px 6px;border:2px solid ' + INK + ';border-radius:8px;font:800 11px/1.1 var(--body);font-style:normal;color:' + INK + '}.sc-ba-x{left:6px;background:#fff}.sc-ba-y{right:6px;background:#ffd23f}'
++ '.sc-ba.on .sc-ba-w{animation:scbaA 5.5s cubic-bezier(.645,.045,.355,1) infinite}.sc-ba.on .sc-ba-w canvas{animation:scbaB 5.5s cubic-bezier(.645,.045,.355,1) infinite}.sc-ba.on .sc-ba-l{animation:scbaC 5.5s cubic-bezier(.645,.045,.355,1) infinite}.sc-ba.on .sc-ba-x{animation:scbaX 5.5s ease infinite}.sc-ba.on .sc-ba-y{animation:scbaY 5.5s ease infinite}'
++ '@keyframes scbaA{0%,12%,100%{transform:translateX(0)}50%,68%{transform:translateX(-100%)}}@keyframes scbaB{0%,12%,100%{transform:translateX(0)}50%,68%{transform:translateX(100%)}}@keyframes scbaC{0%,12%,100%{transform:translateX(101%)}50%,68%{transform:translateX(-1%)}}'
++ '@keyframes scbaX{0%,18%,95%,100%{opacity:1}26%,87%{opacity:0}}@keyframes scbaY{0%,28%,85%,100%{opacity:0}37%,76%{opacity:1}}'
 /* screen 6: the mascot and her bubble, one row per take (a tick or the turning arrows, « Take 2 · 62% », its bar) */
 + '.sc-sy .sc-h{margin:22px 0 0;font-size:clamp(26px,8vw,32px)}'
 + '.sc-say{display:flex;align-items:center;gap:6px;margin:18px 0 16px}.sc-say img{flex:none;width:104px;height:104px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(10,13,20,.25))}'
@@ -150,9 +170,9 @@ var CSS = ''
 + '.sc-li .sc-card{margin-top:6px;padding:6px 16px}.sc-li .sc-rows svg{fill:#2fbf5b;stroke:#fff;stroke-width:2.6}.sc-li .sc-rows svg circle{stroke:' + INK + ';stroke-width:1.6}'
 + '.sc-li .sc-btn{min-height:56px;margin-top:8px}.sc-li .sc-btn.sc-y{min-height:60px;margin-top:6px}.sc-li .sc-btn + .sc-btn{margin-top:14px}'
 + '.sc-li .sc-btn:disabled{opacity:1;background:#d6ecff;color:#5b6884;border-color:#5b6884;box-shadow:0 4px 0 #5b6884;cursor:default}'
-+ '@media (min-width:900px) and (hover:hover),(min-width:900px) and (pointer:fine),(min-width:900px) and (pointer:none),(min-width:900px) and (min-height:500.02px){.sc-in{justify-content:center;padding-top:28px}.sc-top{margin-bottom:6px}}'
++ '@media (min-width:900px) and (hover:hover),(min-width:900px) and (pointer:fine),(min-width:900px) and (pointer:none),(min-width:900px) and (min-height:500.02px){.sc-vt .sc-in{align-content:center}.sc-in{justify-content:center;padding-top:28px}.sc-top{margin-bottom:6px}}'
 + '@media (max-height:600px){.sc-rows li{min-height:44px}}'
-+ '@media (prefers-reduced-motion: reduce){.sc::before,.sc::after{animation:none}.sc-tks li:not(.ok) .sc-st svg{animation:none}.sc-pb i,.sc-sy.out{transition:none}}';
++ '@media (prefers-reduced-motion: reduce){.sc::before,.sc::after{animation:none}.sc-tks li:not(.ok) .sc-st svg{animation:none}.sc-pb i,.sc-sy.out,.sc-ba-in{transition:none}.sc-ba.on .sc-ba-w,.sc-ba.on .sc-ba-w canvas,.sc-ba.on .sc-ba-l,.sc-ba.on i{animation:none}.sc-ba-r .sc-ba-w{transform:translateX(50%)}.sc-ba-r .sc-ba-w canvas{transform:translateX(-50%)}.sc-ba-r .sc-ba-x{left:auto;right:6px}.sc-ba-r .sc-ba-y{right:auto;left:6px}}';
 D.head.appendChild(el('style', null, CSS)).id = 'scStyle';
 
 /* ---- a screen: opened over the app, closed by its own buttons; the focus goes in and comes back; Escape = its back button ---- */
@@ -186,7 +206,7 @@ function checks(list){ return '<ul class="sc-ck">' + list.map(function(k){ retur
 var ask = null;   // { s, close, done }
 function askFill(){
   if (!ask) return;
-  var a = P.amountsOf('pro'), n = P.trialFor('pro', 'month'), m = P.money(a.m, a.cur), box = $('.sc-in', ask.s);
+  var a = P.amountsOf('pro'), n = P.trialFor('pro', 'month'), m = P.money(a.m, a.cur), box = $('.sc-in', ask.s), up = ask.s.classList.contains('sc-vt');
   // (14/12, owner) the Pro card becomes the 1 € offer for whoever has the right to it, the two amounts given by Paddle in clear;
   // without the right, with a partner code in use, or until Paddle has given the amounts: the usual Pro card (never a guessed
   // amount next to a payment button). The free card does not change.
@@ -197,7 +217,7 @@ function askFill(){
   var fine = n > 0 ? '<p class="sc-fine">' + esc(t('fine1', { n: n, m: m, d: dayAfter(n) })) + '</p>'
     : '<p class="sc-fine">' + esc(t('paidM', { a: m })) + '</p>';
   box.innerHTML = top(3)
-    + '<div class="sc-hd"><h2 class="sc-h" id="scExpT">' + esc(t('expT')) + '</h2><img class="sc-m" src="/emoji/cool.webp" alt="" width="96" height="96"></div>'
+    + (ask.ba && !up ? '<div class="sc-hd"><div class="sc-ht">' : '<div class="sc-hd">') + '<h2 class="sc-h" id="scExpT">' + esc(t('expT')) + '</h2><img class="sc-m" src="/emoji/cool.webp" alt="" width="96" height="96">' + (ask.ba && !up ? '</div>' : '') + '</div>'
     + '<section class="sc-card sc-free"><div class="sc-ch"><span class="sc-ic">' + I.cube + '</span><b>' + esc(t('free')) + '</b><strong>' + esc(P.money(0, a.cur)) + '</strong></div>'
     +   checks(['unl', 'wm']) + '<button type="button" class="sc-btn sc-gofree">' + esc(t('goFree')) + '</button></section>'
     + (o1
@@ -207,10 +227,24 @@ function askFill(){
       : '<section class="sc-card sc-pro"><div class="sc-ch"><span class="sc-ic">' + I.crown + '</span><b>' + esc(t('pro')) + '</b><em class="sc-tag">' + esc(t('most')) + '</em><strong>' + esc(t('perM', { m: m })) + '</strong></div>'
         + checks(['nowm', 'unl', 'filt', 'clipm']) + '<button type="button" class="sc-btn sc-y sc-gopro"><span>' + esc(n === 7 ? t('week') : n > 0 ? t('tryN', { n: n }) : t('getPro')) + '</span>' + I.go + '</button>' + fine + '</section>')
     + '<button type="button" class="sc-lnk sc-all">' + esc(t('all')) + '</button>';
+  if (ask.ba){ var hd = $('.sc-hd', box); if (up) box.insertBefore(ask.ba, hd); else hd.insertBefore(ask.ba, hd.firstChild); }   // (the same element at each writing: its pictures stay)
   $('.sc-bk', box).onclick = function(){ askDone(null); };
   $('.sc-gofree', box).onclick = function(){ H.ev('export_ask_free'); askDone('free'); };
   $('.sc-gopro', box).onclick = o1 ? function(){ H.ev('export_ask_pro'); P.of1Ev('go', 'ask'); P.of1Go(); } : function(){ H.ev('export_ask_pro'); P.buyOf('pro', 'month', this); };
   $('.sc-all', box).onclick = function(){ H.plans(); };
+}
+// (27/12) the person's own video at the top: its place is kept at once, the two pictures come in when they are drawn; no picture
+// possible: the screen of before
+function askVideo(){
+  var a = ask, p = H.shots ? H.shots() : null; if (!p) return;
+  var ar = H.shape(), ba = a.ba = el('div', 'sc-ba', '<div class="sc-ba-in"><span class="sc-ba-w"></span><span class="sc-ba-l"></span><i class="sc-ba-x"></i><i class="sc-ba-y"></i></div>');
+  ba.setAttribute('role', 'img'); ba.setAttribute('aria-label', t('baL')); $('.sc-ba-x', ba).textContent = t('baA'); $('.sc-ba-y', ba).textContent = t('baB');
+  a.s.style.setProperty('--ar', ar.toFixed(4)); a.s.classList.add(ar < 0.7 ? 'sc-vt' : 'sc-vw');
+  p.then(function(r){
+    if (ask !== a) return;
+    if (!r){ a.ba = null; a.s.classList.remove('sc-vt', 'sc-vw'); askFill(); return; }
+    var i = $('.sc-ba-in', ba); i.insertBefore(r.no, i.firstChild); $('.sc-ba-w', ba).appendChild(r.wm); ba.classList.toggle('sc-ba-r', !!r.right); ba.classList.add('on'); H.ev('export_ask_video');
+  });
 }
 function askDone(v){ if (!ask) return; var a = ask; ask = null; a.close(); a.done(v); }
 H.asking = function(){ return !!ask; };   // (19/12) the question is on screen (the Pro thank-you waits for its export)
@@ -218,7 +252,7 @@ H.exportAsk = function(){
   if (ask) return Promise.resolve(null);
   return new Promise(function(res){
     var s = screen('sc-exp', 'scExpT'); ask = { s: s, done: res, close: null };
-    askFill(); ask.close = show(s); H.ev('export_ask');
+    askVideo(); askFill(); ask.close = show(s); H.ev('export_ask');
   });
 };
 // the plan paid while the screen is open (Paddle, the thank-you comes over it): the screen goes, the next export has no watermark;

@@ -39,7 +39,7 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   // shown before a free export, export_ask_free / export_ask_pro: the button chosen; recap_*: « How your free week works » before
   // Paddle (opened, « Continue to payment », back); sync_done / preview_auto: the takes synced and the preview opened by itself;
   // export_light_*: the lighter export offered after a memory failure, and made. Nothing about the person or the video.
-  'export_ask', 'export_ask_free', 'export_ask_pro', 'recap_open', 'recap_continue', 'recap_back',
+  'export_ask', 'export_ask_video', 'export_ask_free', 'export_ask_pro', 'recap_open', 'recap_continue', 'recap_back',
   'sync_done', 'preview_auto', 'export_light_offer', 'export_light_ok',
   // 9/12 (App, Clarity): « Make my snippet » tapped before the app was ready, done once it was; an example of the phone's home
   // opened big (tapped). Nothing about the person.
