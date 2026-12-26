@@ -68,7 +68,7 @@ en: { kick: 'Step {n} of 4', h1: 'Pick your part', h1g: 'Pick your best part', b
   sonAd1: 'Accept the song sent by AirDrop: it goes to “Downloads”, in Files.', sonAd2: 'Come back here and tap “Open Files”.',
   sonVoT: 'A voice memo', sonVoH: 'Your memo first has to go to Files.', sonVo1: 'In Voice Memos, tap your memo, then “…”.', sonVo2: 'Tap “Save to Files”.', sonVo3: 'Come back here and tap “Open Files”.',
   sonViT: 'We keep the sound', sonViH: 'From your video, only the sound is used.', sonViW: 'Getting the sound…', tabWa: 'WhatsApp', tabAd: 'AirDrop', igT: 'Stalak is building your igloo', igD: 'Igloo finished! Your video is ready',
-  cuts: 'Cuts', fx: 'Effects', filt: 'Filters', ly: 'Lyrics', mix: 'Remix', fmt: 'Format', exp: 'Export my video', wmi: 'with watermark',
+  cuts: 'Cuts', fx: 'Effects', filt: 'Filters', ly: 'Lyrics', mix: 'Shuffle', fmt: 'Format', exp: 'Export my video', wmi: 'with watermark',
   lqH: 'Paste the lyrics of your part, then tap at the start of each line to put them on your voice.', lqTapGo: 'Place them by tapping', lqP: 'Only what you rap in your part ({p}).', lqPh: 'One line of the song per line…', lqOk: 'Done', lqAu: 'Write them for me',
   lqBusy: 'Placing your lyrics on your voice…', lqBusyA: 'Listening to your song…', lqOn: 'Your lyrics are on the video', lqSee: 'Watch', lqCh: 'Change', lqRm: 'Remove', lqRetap: 'Place by tapping', lqEmpty: 'Paste your lyrics first.',
   lqFail: 'That didn’t work. Try again.', lqSt: 'The style', lqTp: 'Or place them yourself by tapping', lqTapH: 'The song starts. Hit TAP right when each line begins.', lqTap: 'TAP', lqTapNx: 'Then: {x}', lqTapEnd: 'That’s all!',

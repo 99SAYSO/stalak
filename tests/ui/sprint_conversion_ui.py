@@ -200,7 +200,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SONG = os.path.join(HERE, '..', '..', 'site_src', 'demo', 'example', 'song.mp3')
 L2 = {'en': {'k': 'Step 2 of 3', 'h': 'Add your takes', 'film': 'Film now', 'gal': 'My gallery', 'make': 'Make my snippet', 'opt': 'Optional', 'b1': 'Nice! One more take and I’ll do my magic.',
              'bs': 'Syncing your takes to the beat…', 'ok': 'You’re ready! Let’s make your snippet.', 'syT': 'Syncing your takes to the beat', 'syB': 'Nothing to do. Your preview opens by itself in a few seconds.',
-             'rows': ['Take 1 · Ready', 'Take 2 · 62%'], 'tools': ['Cuts', 'Filters', 'Lyrics', 'Remix', 'Format'], 'exp': 'Export my video'},
+             'rows': ['Take 1 · Ready', 'Take 2 · 62%'], 'tools': ['Cuts', 'Filters', 'Lyrics', 'Shuffle', 'Format'], 'exp': 'Export my video'},
       'fr': {'k': 'Étape 2 sur 3', 'h': 'Ajoute tes prises', 'film': 'Filmer', 'gal': 'Ma galerie', 'make': 'Créer mon snippet', 'opt': 'Facultatif', 'b1': 'Bien ! Encore une prise et je fais ma magie.',
              'bs': 'Je cale tes prises sur le rythme…', 'ok': 'T’es prêt ! On fait ton snippet.', 'syT': 'On cale tes prises sur le rythme', 'syB': 'Rien à faire. Ton aperçu s’ouvre tout seul dans quelques secondes.',
              'rows': ['Prise 1 · Prête', 'Prise 2 · 62 %'], 'tools': ['Coupes', 'Filtres', 'Paroles', 'Remixer', 'Format'], 'exp': 'Exporter ma vidéo'}}

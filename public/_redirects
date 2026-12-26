@@ -22,6 +22,11 @@
 /complete                      /                         301
 /start                         /                         301
 
+# 27/12/2026 : adresse courte de la page Triller, pour une bio, une légende ou un commentaire. ?ref=anciens la compte à part
+# dans le tableau de bord (« lien anciens »). 302 : elle peut changer de page plus tard.
+/triller                       /triller-alternative?ref=anciens   302
+/triller/                      /triller-alternative?ref=anciens   302
+
 # relevé AEO du 2/12/2026 : ChatGPT donne stalak.app//feed/ (404) -> l'accueil français
 /feed                          /fr/                      301
 /feed/                         /fr/                      301

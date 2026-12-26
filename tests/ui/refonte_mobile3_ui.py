@@ -23,7 +23,7 @@ T = {'fr': {'k': 'Étape {n} sur 4', 'h1': 'Choisis ton passage', 'h2': 'Ajoute 
             'ly': ['Automatiques', 'Je colle mon texte', 'Sans paroles'], 'tools': ['Coupes', 'Effets', 'Filtres', 'Paroles', 'Remixer', 'Format']},
      'en': {'k': 'Step {n} of 4', 'h1': 'Pick your part', 'h2': 'Add your takes', 's2': '', 'h3': 'Lyrics on screen?',
             'tip2': 'Film the same part from several angles.', 'exp': 'Export my video', 'rec': 'Film now', 'done': 'Done',
-            'ly': ['Automatic', 'I paste my lyrics', 'No lyrics'], 'tools': ['Cuts', 'Effects', 'Filters', 'Lyrics', 'Remix', 'Format']}}
+            'ly': ['Automatic', 'I paste my lyrics', 'No lyrics'], 'tools': ['Cuts', 'Effects', 'Filters', 'Lyrics', 'Shuffle', 'Format']}}
 # every control of the editor (inventory of docs/handoff/app-refonte-mobile.md, lot 3)
 CONTROLS = ['#kindSeg', '#songPlay', '#segPlay', '#wave', '#barPrev', '#barNext', '#endPrev', '#endNext', '#barsSel', '#bpmTap', '#bpmTapOk', '#beatTest', '#songFile',
             '#takeFiles', '#recOpen', '#recFlip', '#recFlash', '#recTimerSeg', '#recGo', '#recStop', '#recCancel', '#recClose',

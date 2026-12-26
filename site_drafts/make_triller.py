@@ -8,7 +8,7 @@ import make_aide as A   # 15/12: the shared « quick answers » (price, devices,
 import hero as HE      # 20/12: the top of the page and the blocks taken from ChatGPT's mock-up (site_drafts/hero.py)
 REPO = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent
 DATE = '2026-11-01'       # first published
-MODIFIED = '2026-12-20'   # 06/11: no more ads, new watermark; 02/12 (relevé AEO): short answer on top, questions as titles, longer FAQ, app schema;
+MODIFIED = '2026-12-27'   # 27/12: two questions asked under Triller's posts (get it back, new phone); 06/11: no more ads, new watermark; 02/12 (relevé AEO): short answer on top, questions as titles, longer FAQ, app schema;
                           # 15/12 (plan SEO du Chef, point 1): « What is the new Triller app? », « Triller replacement / apps like Triller » with a sourced table (owner, 05/12: competitors may be named)
 
 SOURCES = {
@@ -113,6 +113,8 @@ T = {
        ('Can I use a song I already recorded?', 'Yes. Import an MP3, WAV or M4A, or the audio from a video. Bring your own track.'),
        ('Can I use old takes?', 'Yes, if you still have the files. Use takes in which the same version of the song can be heard.'),
        ('Is Triller still working?', 'Triller Group, Triller’s parent company, said in June 2026 that the legacy Triller app had been shut down, and that it doesn’t plan to recreate it as it was. For the latest, check the app store on your phone.'),
+       ('How do I get Triller back?', 'You can’t get the original app back: Triller Group says it shut it down and won’t recreate it as it was, and the App Store no longer has it. If it still opens on your phone, save your videos to your camera roll. For new edits, Stalak cuts several takes of your song on the beat, in your browser.'),
+       ('New phone, no Triller: what can I use instead?', 'Triller can no longer be downloaded from the App Store, so changing phones can leave you without it. Stalak needs no download: open stalak.app in Safari or Chrome, on iPhone or Android, add your song and a few takes, and it cuts them on the beat. One limit: Stalak can’t recover videos or drafts that stayed in Triller.'),
        ('What app does what Triller did?', 'Triller’s signature feature was turning several takes of one song into one video cut to the music. Stalak does that in your browser: upload the song, add your takes, and it cuts between them on the beat, on your lines or every bar, with your lyrics on screen if you want.'),
        ('Is Stalak free?', 'Yes, with no account and no ads: unlimited videos, lyrics one line at a time, 3 filters and 9:16 export. Free videos carry a small watermark (a random badge of our mascot, with stalak.app). Stalak Pro ($7.99/mo or $49.99/yr) removes it, and adds 16:9 music videos, karaoke lyrics, every filter and auto lyrics. Creator Plus ($14.99/mo or $99.99/yr) adds video packs, automatic cloud saving (100 GB) and “Talk to a human”.'),
        ('Do I need to download an app?', 'No. Stalak runs in the browser on iPhone, Android or computer, at stalak.app. Editing and export happen on your device.'),
@@ -200,6 +202,8 @@ T = {
        ('Puis-je utiliser un son déjà enregistré ?', 'Oui. Importe un MP3, un WAV, un M4A ou le son d’une vidéo. Tu apportes ton propre morceau.'),
        ('Puis-je utiliser d’anciennes prises ?', 'Oui, si tu as encore les fichiers. Prends des prises où l’on entend la même version du morceau.'),
        ('Triller marche-t-elle encore ?', 'Triller Group, la société mère de Triller, a indiqué en juin 2026 avoir arrêté l’ancienne appli Triller, et ne pas vouloir la recréer telle qu’elle était. Pour l’état le plus récent, regarde le magasin d’applis de ton téléphone.'),
+       ('Comment récupérer Triller ?', 'Tu ne peux pas récupérer l’appli d’origine : Triller Group dit l’avoir arrêtée et ne pas vouloir la recréer telle qu’elle était, et l’App Store ne l’a plus. Si elle s’ouvre encore sur ton téléphone, enregistre tes vidéos dans ta galerie. Pour tes prochains montages, Stalak coupe plusieurs prises de ton son sur le rythme, dans ton navigateur.'),
+       ('Nouveau téléphone, plus de Triller : que prendre à la place ?', 'Triller n’est plus téléchargeable sur l’App Store, donc tu peux te retrouver sans en changeant de téléphone. Stalak ne se télécharge pas : ouvre stalak.app dans Safari ou Chrome, sur iPhone ou Android, ajoute ton son et quelques prises, et il les coupe sur le rythme. Une limite : Stalak ne récupère pas les vidéos ou les brouillons restés dans Triller.'),
        ('Quelle appli fait ce que faisait Triller ?', 'La fonction phare de Triller, c’était de transformer plusieurs prises d’un même son en une seule vidéo montée sur la musique. Stalak le fait dans ton navigateur : tu importes ton son, tu ajoutes tes prises, et il coupe de l’une à l’autre sur les temps, sur les mots ou par mesure, avec tes paroles à l’écran si tu veux.'),
        ('Stalak est-il gratuit ?', 'Oui, sans compte et sans pub : montage illimité, paroles en phrase entière, 3 filtres et export 9:16. Les vidéos gratuites ont un petit filigrane (un badge de la mascotte au hasard, avec stalak.app). Stalak Pro (7,99 $/mois ou 49,99 $/an) l’enlève, et ajoute le clip 16:9, le karaoké, tous les filtres et les paroles automatiques. Creator Plus (14,99 $/mois ou 99,99 $/an) ajoute les packs de vidéos, la sauvegarde en ligne automatique (100 Go) et « Parler à un humain ».'),
        ('Faut-il télécharger une appli ?', 'Non. Stalak marche dans le navigateur sur iPhone, Android ou ordinateur, sur stalak.app. Le montage et l’export se font sur ton appareil.'),
@@ -328,6 +332,14 @@ def page(L):
 '''
 
 import skin_gpt as SK   # 20/12, partie 3: look of ChatGPT's mock-ups
-(REPO / 'site_src' / 'triller-alternative.html').write_text(SK.apply(page('en'), 'en', 'rap videos', 'Play the edit'), encoding='utf-8')
-(REPO / 'site_src' / 'fr' / 'alternative-triller.html').write_text(SK.apply(page('fr'), 'fr', 'vidéos de rap', 'Voir le montage'), encoding='utf-8')
+# 27/12: a link to this page that has its own label (?ref=anciens of the short address stalak.app/triller, a partner's code) hands it to
+# the buttons, in place of the page's own seo-triller: the dashboard and the partners' page then count that link, up to the export.
+CARRY = """<script>(function(){var m=/[?&]ref=([a-z0-9_-]{1,24})(?:&|$)/i.exec(location.search);if(!m)return;
+document.querySelectorAll('a[href*="ref=seo-triller"]').forEach(function(a){a.setAttribute('href',a.getAttribute('href').replace('ref=seo-triller','ref='+m[1].toLowerCase()))})})();</script>"""
+def skinned(*args):
+    out = SK.apply(*args)
+    assert out.count('</body>') == 1
+    return out.replace('</body>', CARRY + '</body>')
+(REPO / 'site_src' / 'triller-alternative.html').write_text(skinned(page('en'), 'en', 'rap videos', 'Play the edit'), encoding='utf-8')
+(REPO / 'site_src' / 'fr' / 'alternative-triller.html').write_text(skinned(page('fr'), 'fr', 'vidéos de rap', 'Voir le montage'), encoding='utf-8')
 print('ok')
