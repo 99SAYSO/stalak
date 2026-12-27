@@ -40,6 +40,7 @@ export async function creer({ base }) {
       met(flex({}, 'cool'), -2.2, 6.9, 0, 3.14, .55); met(flex({ right: [1.15, .75, .5, 0, .6, 1, .5], tilt: .08 }, 'chante', .5), 2.2, 6.9, 0, -.3, .55);
     } }),
     '0-personnage': () => vue({ lieu: 'fond', vise: [0, 5.7, 0], haut: 16.4, pose(met) { met(flex({ right: [1.75, .35, .55, 0, .25, 1, .5], left: [.34, .1, .1, 0, .3], tilt: .06, turn: -.08 }, 'cool'), .75, 0, 0, .1, .95); } }),
+    '0-visages': () => { const c = Object.assign(document.createElement('canvas'), { width: W, height: 1080 }), k = c.getContext('2d'); [['cool', 0, .12], ['rire', 0, -.12], ['parle', .7, .3], ['surpris', 0, -.2]].forEach(([m, v, ry], i) => { const q = vue({ lieu: 'fond', vise: [0, 8.5, 0], haut: 13.4, pose(met) { met(flex({}, m, v), 0, 0, 0, ry); } }); k.drawImage(q, 0, 420, W, W, (i % 2) * 540, i > 1 ? 540 : 0, 540, 540); }); return c; },
     '1-deux-F': () => vue({ lieu: 'montagne:nuit', cache: [0, 1], vise: [0, 8.6, 0], haut: 28, el: -.02, pose(met) {
       const f = (x, r, t) => met(O.mot(font, 'F', { corps: 13, teinte: t, prof: 1.6, fin: 1.5 }), x, .4, -2.6).rotation.set(0, 0, r); f(-4.1, .05, 'jaune'); f(3.7, -.05, 'rouge');
       met(flex({ right: [.3, .9, -.5, 0, 1.5, 1, .4], left: [.34, .1, .1, 0, .3], nod: .02, tilt: .07 }, 'sur'), 0, 0, 5, 0, .98); met(lampe(0xffe2c0, 60, 30), 2, 9, 13);

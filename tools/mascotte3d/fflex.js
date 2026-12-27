@@ -1,25 +1,39 @@
-// Le personnage inspiré de fflex (rappeur, @fflexk), pour son reel : bonnet noir, longues locks blond miel aux racines brunes, petite moustache, veste noire zippée.
+// Le personnage inspiré de fflex (rappeur, @fflexk), pour son reel : bonnet noir, longues locks blond miel aux racines brunes, grands yeux bruns, visage sans barbe ni moustache (demande du 27/12), veste noire zippée.
 // Aucun logo de marque : son bonnet et sa veste portent « FF », les deux F de son nom.
 // Il se pose comme la mascotte (pose(p), visage(nom, parle, cligne), sway(t)). Pieds à y = 0, regard vers +z, environ 11,4 de haut.
 import * as THREE from 'three';
 import { V, toon, rbox } from './decors.js';
 import { merge, ball, sausage, lathe } from './mascotte.js';
-import { atelier, noeud, tetePeinte, trace, oeil, plieBras, interpole, adoucit, veste } from './personnages.js';
+import { atelier, noeud, tetePeinte, trace, plieBras, interpole, adoucit, veste } from './personnages.js';
 import { mot } from './objets.js';
 
 const TAU = Math.PI * 2, ENCRE = '#0a0d14';
 export const TEINTE_FFLEX = { peau: 0xd69a6c, noir: 0x2a2c36, noirF: 0x1d1f28, gris: 0x8d93a3, miel: 0xd99a45, mielC: 0xeab565, racine: 0x7a4a26, blanc: 0xffffff };
 const T = TEINTE_FFLEX;
-// oeil : voir oeil() de personnages.js. sourcils : pente (positif = fâché), leve : hauteur en plus.
+// oeil : haut / bas = part fermée, px py = regard, ferme = 1. sourcils : pente (positif = fâché), leve : hauteur en plus.
 const MINES = {
-  cool: { oeil: { haut: .27, pente: .06, px: .1, py: -.08 }, sourcils: [.1, .02], leve: [0, .07], bouche: 'sourire' },
-  parle: { oeil: { haut: .26, pente: .04, px: .06, py: -.04 }, sourcils: [.04, .02], leve: [.03, .07], bouche: 'parle' },
-  chante: { oeil: { haut: .95 }, sourcils: [-.22, -.22], leve: [.09, .09], bouche: 'chante' },
-  sur: { oeil: { haut: .42, pente: .2, px: 0, py: -.06 }, sourcils: [.24, .24], leve: [-.03, -.03], bouche: 'sourire' },
-  surpris: { oeil: { haut: 0, px: 0, py: 0, rp: .42 }, sourcils: [-.12, -.12], leve: [.16, .16], bouche: 'o' },
-  fatigue: { oeil: { haut: .6, pente: -.12, px: 0, py: -.25 }, sourcils: [-.2, -.2], leve: [0, 0], bouche: 'plat' },
-  rire: { oeil: { haut: .3, bas: .34, px: 0, py: 0 }, sourcils: [-.12, -.12], leve: [.1, .1], bouche: 'rire' },
+  cool: { oeil: { haut: .17, pente: .07, px: .06, py: -.04 }, sourcils: [.16, .02], leve: [0, .06], bouche: 'sourire' },
+  parle: { oeil: { haut: .13, pente: .04, px: .04, py: -.03 }, sourcils: [0, 0], leve: [.03, .06], bouche: 'parle' },
+  chante: { oeil: { ferme: 1 }, sourcils: [-.22, -.22], leve: [.05, .05], bouche: 'chante' },
+  sur: { oeil: { haut: .2, pente: .2, py: -.05 }, sourcils: [.24, .24], leve: [0, 0], bouche: 'sourire' },
+  surpris: { oeil: { rp: .52 }, sourcils: [-.12, -.12], leve: [.1, .1], bouche: 'o' },
+  fatigue: { oeil: { haut: .45, pente: -.1, py: -.15 }, sourcils: [-.2, -.2], leve: [0, 0], bouche: 'plat' },
+  rire: { oeil: { haut: .1, bas: .12 }, sourcils: [-.12, -.12], leve: [.06, .06], bouche: 'rire' },
 };
+// Un grand œil : blanc, iris brun, pupille, deux reflets, paupière du haut épaisse avec sa pointe.
+function grandOeil(x, cx, cy, s, { haut = 0, bas = 0, pente = 0, px = 0, py = 0, rp = .6, ferme = 0 } = {}, cligne = 0, peau) {
+  const rx = .235, ry = .25, f = Math.max(ferme, cligne);
+  if (f > .85) { x.lineWidth = .085; x.strokeStyle = ENCRE; x.beginPath(); x.moveTo(cx - .25, cy + .02); x.quadraticCurveTo(cx, cy - .2, cx + .25, cy + .02); x.stroke(); return; }
+  const forme = () => { x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); }, h = haut + (1 - haut) * f, yH = cy + ry - 2 * ry * h, d = Math.tan(pente) * rx * s;
+  x.save(); forme(); x.fillStyle = '#fff'; x.fill(); x.clip();
+  const ix = cx + px * rx, iy = cy + py * ry - .01, R = rx * rp * 1.16, rond = (a, b, r, c, k = 1.1) => { x.fillStyle = c; x.beginPath(); x.ellipse(a, b, r, r * k, 0, 0, TAU); x.fill(); };
+  rond(ix, iy, R, ENCRE); rond(ix, iy, R * .84, '#4a2814'); rond(ix, iy - R * .3, R * .58, '#7a4422', .8); rond(ix, iy, R * .5, ENCRE); rond(ix + R * .34, iy + R * .42, R * .27, '#fff', 1); rond(ix - R * .36, iy - R * .42, R * .13, '#fff', 1);
+  if (h > 0) { x.fillStyle = peau; x.beginPath(); x.moveTo(cx - rx * 1.2, yH + d * 1.2); x.lineTo(cx + rx * 1.2, yH - d * 1.2); x.lineTo(cx + rx * 1.2, cy + ry * 1.3); x.lineTo(cx - rx * 1.2, cy + ry * 1.3); x.fill(); }
+  if (bas > 0) { x.fillStyle = peau; x.beginPath(); x.ellipse(cx, cy - ry * (2.0 - bas * 2), rx * 1.5, ry, 0, 0, TAU); x.fill(); x.lineWidth = .05; x.strokeStyle = ENCRE; x.stroke(); }
+  x.restore(); x.strokeStyle = ENCRE; x.save(); if (h > 0) { x.beginPath(); x.moveTo(cx - rx * 1.5, yH + d * 1.5); x.lineTo(cx + rx * 1.5, yH - d * 1.5); x.lineTo(cx + rx * 1.5, cy - ry * 1.5); x.lineTo(cx - rx * 1.5, cy - ry * 1.5); x.clip(); } x.lineWidth = .045; forme(); x.stroke(); x.restore(); // sous la paupière seulement
+  if (h > 0) { const w = rx * Math.sqrt(Math.max(.1, 1 - ((yH - cy) / ry) ** 2)) + .03; x.lineWidth = .09; x.beginPath(); x.moveTo(cx - w, yH + d * w / rx - .01); x.quadraticCurveTo(cx, yH + .07, cx + w, yH - d * w / rx - .01); x.stroke(); }
+  else { x.lineWidth = .085; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, Math.PI * .1, Math.PI * .9); x.stroke(); }
+}
 // Une lock : un boudin avec de petits bourrelets, comme des cheveux roulés.
 function lock(pts, r0, r1, seg = 44) {
   const g = sausage(pts, r0, r1, seg, 12), P = g.attributes.position, N = g.attributes.normal, rangs = P.count / 13;
@@ -73,10 +87,10 @@ export function fflex(font, { ouverte = true } = {}) {
   /* tête : visage peint, nez et oreilles en volume */
   const cou = noeud(corps, 0, 3.55, .05), tete = noeud(cou), RT = 2.12, FT = [.98, 1.0, .94], crane = noeud(tete, 0, 1.78, .05), peau = tetePeinte(pose, crane, FT, peauM, 'tete'); crane.scale.setScalar(RT);
   for (const m of peau.m) { const P = m.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y < 0) P.setX(i, P.getX(i) * (1 - .2 * y * y)); } m.geometry.computeVertexNormals(); } // menton un peu plus fin
-  pose(crane, ball(V(0, -.2, .9), .14, 1.2, .8, .8, 20), peauM, 'tete'); // sans trait autour : le dessous du nez est peint
+  pose(crane, ball(V(0, -.26, .89), .12, 1.2, .8, .8, 20), peauM, 'tete'); // sans trait autour : le dessous du nez est peint
 
   /* bonnet noir, lisse, avec ses deux F */
-  const bonnet = noeud(crane, 0, .47, -.03); bonnet.rotation.x = -.13; const RB = 1.045;
+  const bonnet = noeud(crane, 0, .52, -.03); bonnet.rotation.x = -.13; const RB = 1.045;
   { const g = new THREE.SphereGeometry(1, 60, 26, 0, TAU, 0, Math.PI / 2), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i) * RB, P.getY(i) ** .92 * .92, P.getZ(i) * RB * .97); g.computeVertexNormals(); pose(bonnet, g, noir, 'bonnet'); const b = new THREE.CylinderGeometry(RB, RB * .995, .2, 60, 1, true); b.scale(1, 1, .97); b.translate(0, -.09, 0); const bm = pose(bonnet, b, double, 'bonnet'); bm.material.side = THREE.DoubleSide; const o = new THREE.TorusGeometry(RB, .032, 8, 60); o.rotateX(Math.PI / 2); o.scale(1, 1, .97); o.translate(0, -.19, 0); pose(bonnet, o, noirF, 'ourlet', .5); }
   { const m = mot(font, 'FF', { corps: .36, teinte: 'blanc', prof: .03, fin: .5 }); m.position.set(0, .1, 1.0); m.rotation.x = -.2; bonnet.add(m); }
 
@@ -98,20 +112,16 @@ export function fflex(font, { ouverte = true } = {}) {
       const m = typeof nom === 'string' ? MINES[nom] : nom;
       peau.peint(x => {
         for (const s of [-1, 1]) {
-          const i = s > 0 ? 1 : 0, ex = s * .36, ey = -.01;
-          if ((m.oeil.haut ?? 0) > .9 || cligne > .85) { x.lineWidth = .075; x.strokeStyle = ENCRE; x.beginPath(); x.moveTo(ex - .2, ey); x.quadraticCurveTo(ex, ey - .17, ex + .2, ey); x.stroke(); } else oeil(x, ex, ey, .2, .215, { rp: .6, ...m.oeil, cote: s, cligne, trait: .06, paupiere: '#bd8055' });
-          const y = .3 + m.leve[i], p = Math.tan(m.sourcils[i]); trace(x, .1, '#3a2215', [ex - s * .22, y - p * .22 - .01], [ex + s * .02, y + .05], [ex + s * .24, y + p * .2 - .01]);
+          const i = s > 0 ? 1 : 0, ex = s * .36, ey = -.06; grandOeil(x, ex, ey, s, m.oeil, cligne, '#c08457');
+          const y = .32 + m.leve[i], p = Math.tan(m.sourcils[i]); trace(x, .125, '#2e1a10', [ex - s * .22, y - p * .22 - .01], [ex + s * .02, y + .05], [ex + s * .24, y + p * .2 - .01]);
         }
-        // moustache fine, en deux moitiés
-        x.lineCap = 'round'; for (const s of [-1, 1]) { x.lineWidth = .055; x.strokeStyle = '#4a2c1a'; x.beginPath(); x.moveTo(s * .04, -.4); x.quadraticCurveTo(s * .17, -.38, s * .3, -.48); x.stroke(); }
-        trace(x, .05, ENCRE, [-.15, -.25], [-.1, -.31], [-.03, -.29], [.03, -.29], [.1, -.31], [.15, -.25]);
-        trace(x, .05, '#8a5232', [-.05, -.87], [.05, -.87]);
-        const cy = -.6, W = .3, levre = '#a85a4e', cavite = (w, h, dents) => { const f = () => { x.beginPath(); x.moveTo(-w, cy + .02); x.quadraticCurveTo(0, cy + .07, w, cy + .04); x.bezierCurveTo(w * .9, cy - h * .8, w * .5, cy - h, 0, cy - h); x.bezierCurveTo(-w * .5, cy - h, -w * .9, cy - h * .8, -w, cy + .02); x.closePath(); }; f(); x.lineWidth = .15; x.strokeStyle = levre; x.stroke(); x.fillStyle = '#1b1220'; x.fill(); x.save(); f(); x.clip(); x.fillStyle = '#f0609f'; x.beginPath(); x.ellipse(0, cy - h, w * .6, h * .42, 0, 0, TAU); x.fill(); if (dents) { x.fillStyle = '#fff'; x.fillRect(-w, cy - .05, w * 2, .2); } x.restore(); x.lineWidth = .05; x.strokeStyle = ENCRE; f(); x.stroke(); };
+        trace(x, .05, ENCRE, [-.1, -.33], [-.04, -.36], [.04, -.36], [.1, -.33]);
+        const cy = -.58, W = .3, levre = '#c9786a', cavite = (w, h, dents) => { const f = () => { x.beginPath(); x.moveTo(-w, cy + .02); x.quadraticCurveTo(0, cy + .07, w, cy + .04); x.bezierCurveTo(w * .9, cy - h * .8, w * .5, cy - h, 0, cy - h); x.bezierCurveTo(-w * .5, cy - h, -w * .9, cy - h * .8, -w, cy + .02); x.closePath(); }; f(); x.lineWidth = .1; x.strokeStyle = levre; x.stroke(); x.fillStyle = '#1b1220'; x.fill(); x.save(); f(); x.clip(); x.fillStyle = '#f0609f'; x.beginPath(); x.ellipse(0, cy - h, w * .6, h * .42, 0, 0, TAU); x.fill(); if (dents) { x.fillStyle = '#fff'; x.fillRect(-w, cy - .05, w * 2, .2); } x.restore(); x.lineWidth = .05; x.strokeStyle = ENCRE; f(); x.stroke(); };
         x.strokeStyle = ENCRE; x.lineWidth = .065;
         switch (m.bouche) {
           case 'parle': if (parle > .1) { cavite(.19 + .06 * parle, .07 + .2 * parle, true); break; } // sinon bouche fermée
           // eslint-disable-next-line no-fallthrough
-          case 'sourire': x.beginPath(); x.moveTo(-W * .8, cy); x.quadraticCurveTo(.02, cy - .14, W, cy + .07); x.stroke(); trace(x, .055, ENCRE, [W - .03, cy + .12], [W + .05, cy + .03]); x.lineWidth = .045; x.strokeStyle = levre; x.beginPath(); x.moveTo(-.1, cy - .14); x.quadraticCurveTo(.02, cy - .17, .13, cy - .13); x.stroke(); break;
+          case 'sourire': x.beginPath(); x.moveTo(-W * .8, cy); x.quadraticCurveTo(.02, cy - .14, W, cy + .07); x.stroke(); trace(x, .055, ENCRE, [W - .03, cy + .12], [W + .05, cy + .03]); break;
           case 'chante': cavite(.17 + .03 * parle, .17 + .12 * parle); break;
           case 'o': cavite(.12, .19); break;
           case 'rire': cavite(.33, .27, true); break;
