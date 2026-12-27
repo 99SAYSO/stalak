@@ -1,5 +1,5 @@
-// Le personnage inspiré de fflex (rappeur, @fflexk), pour son reel : bonnet noir, longues locks blond miel aux racines brunes, grands yeux bruns, visage sans barbe ni moustache (demande du 27/12), veste noire zippée.
-// Aucun logo de marque : son bonnet et sa veste portent « FF », les deux F de son nom.
+// Le personnage inspiré de fflex (rappeur, @fflexk), pour son reel : longues locks blond miel aux racines brunes, yeux bruns en amande, plissés, visage sans barbe ni moustache ni bonnet (demandes du 27/12), veste noire zippée.
+// Aucun logo de marque : sa veste porte « FF », les deux F de son nom.
 // Il se pose comme la mascotte (pose(p), visage(nom, parle, cligne), sway(t)). Pieds à y = 0, regard vers +z, environ 11,4 de haut.
 import * as THREE from 'three';
 import { V, toon, rbox } from './decors.js';
@@ -8,37 +8,38 @@ import { atelier, noeud, tetePeinte, trace, plieBras, interpole, adoucit, veste 
 import { mot } from './objets.js';
 
 const TAU = Math.PI * 2, ENCRE = '#0a0d14';
-export const TEINTE_FFLEX = { peau: 0xd69a6c, noir: 0x2a2c36, noirF: 0x1d1f28, gris: 0x8d93a3, miel: 0xd99a45, mielC: 0xeab565, racine: 0x7a4a26, blanc: 0xffffff };
+export const TEINTE_FFLEX = { peau: 0xd69a6c, noir: 0x2a2c36, noirF: 0x1d1f28, gris: 0x8d93a3, miel: 0xd99a45, mielC: 0xeab565, racine: 0x4a2a16, blanc: 0xffffff };
 const T = TEINTE_FFLEX;
-// oeil : haut / bas = part fermée, px py = regard, ferme = 1. sourcils : pente (positif = fâché), leve : hauteur en plus.
+// oeil : voir oeilAmande(). sourcils : pente (positif = fâché), leve : hauteur en plus.
 const MINES = {
-  cool: { oeil: { haut: .17, pente: .07, px: .06, py: -.04 }, sourcils: [.16, .02], leve: [0, .06], bouche: 'sourire' },
-  parle: { oeil: { haut: .13, pente: .04, px: .04, py: -.03 }, sourcils: [0, 0], leve: [.03, .06], bouche: 'parle' },
-  chante: { oeil: { ferme: 1 }, sourcils: [-.22, -.22], leve: [.05, .05], bouche: 'chante' },
-  sur: { oeil: { haut: .2, pente: .2, py: -.05 }, sourcils: [.24, .24], leve: [0, 0], bouche: 'sourire' },
-  surpris: { oeil: { rp: .52 }, sourcils: [-.12, -.12], leve: [.1, .1], bouche: 'o' },
-  fatigue: { oeil: { haut: .45, pente: -.1, py: -.15 }, sourcils: [-.2, -.2], leve: [0, 0], bouche: 'plat' },
-  rire: { oeil: { haut: .1, bas: .12 }, sourcils: [-.12, -.12], leve: [.06, .06], bouche: 'rire' },
+  cool: { oeil: { ouvre: .68, px: .08 }, sourcils: [.14, .02], leve: [0, .05], bouche: 'sourire' },
+  parle: { oeil: { ouvre: .78, px: .05 }, sourcils: [.05, .02], leve: [.02, .05], bouche: 'parle' },
+  chante: { oeil: { ouvre: 0 }, sourcils: [-.22, -.22], leve: [.03, .03], bouche: 'chante' },
+  sur: { oeil: { ouvre: .6 }, sourcils: [.22, .22], leve: [-.02, -.02], bouche: 'sourire' },
+  surpris: { oeil: { ouvre: 1.2, rp: .86 }, sourcils: [-.12, -.12], leve: [.1, .1], bouche: 'o' },
+  fatigue: { oeil: { ouvre: .5, py: -.2 }, sourcils: [-.2, -.2], leve: [0, 0], bouche: 'plat' },
+  rire: { oeil: { ouvre: .62, bas: .4 }, sourcils: [-.1, -.1], leve: [.05, .05], bouche: 'rire' },
 };
-// Un grand œil : blanc, iris brun, pupille, deux reflets, paupière du haut épaisse avec sa pointe.
-function grandOeil(x, cx, cy, s, { haut = 0, bas = 0, pente = 0, px = 0, py = 0, rp = .6, ferme = 0 } = {}, cligne = 0, peau) {
-  const rx = .235, ry = .25, f = Math.max(ferme, cligne);
-  if (f > .85) { x.lineWidth = .085; x.strokeStyle = ENCRE; x.beginPath(); x.moveTo(cx - .25, cy + .02); x.quadraticCurveTo(cx, cy - .2, cx + .25, cy + .02); x.stroke(); return; }
-  const forme = () => { x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); }, h = haut + (1 - haut) * f, yH = cy + ry - 2 * ry * h, d = Math.tan(pente) * rx * s;
+// Un œil en amande, étiré et plissé : coin de dehors relevé, paupière du haut épaisse, iris brun coupé par les paupières.
+// ouvre : hauteur (1 = normal, 0 = fermé). bas : la joue remonte (sourire des yeux). px, py : regard.
+function oeilAmande(x, cx, cy, s, { ouvre = 1, bas = 0, px = 0, py = 0, rp = 1 } = {}, cligne = 0) {
+  const L = .245, o = ouvre * (1 - cligne), P = (u, v) => [cx + s * u * L, cy + v];
+  if (o < .15) { x.lineWidth = .085; x.strokeStyle = ENCRE; x.beginPath(); x.moveTo(...P(-.95, .02)); x.quadraticCurveTo(...P(0, -.17), ...P(1, .05)); x.stroke(); return; }
+  const H = .185 * o, B = .13 * o * (1 - bas * 1.3), dedans = P(-1, -.035), dehors = P(1, .015); // u = -1 : côté du nez
+  const haut = () => x.bezierCurveTo(...P(-.6, H * 1.25), ...P(.6, H * 1.2), ...dehors), sous = () => x.bezierCurveTo(...P(.55, -B * 1.15), ...P(-.45, -B * 1.25), ...dedans);
+  const forme = () => { x.beginPath(); x.moveTo(...dedans); haut(); sous(); x.closePath(); };
   x.save(); forme(); x.fillStyle = '#fff'; x.fill(); x.clip();
-  const ix = cx + px * rx, iy = cy + py * ry - .01, R = rx * rp * 1.16, rond = (a, b, r, c, k = 1.1) => { x.fillStyle = c; x.beginPath(); x.ellipse(a, b, r, r * k, 0, 0, TAU); x.fill(); };
-  rond(ix, iy, R, ENCRE); rond(ix, iy, R * .84, '#4a2814'); rond(ix, iy - R * .3, R * .58, '#7a4422', .8); rond(ix, iy, R * .5, ENCRE); rond(ix + R * .34, iy + R * .42, R * .27, '#fff', 1); rond(ix - R * .36, iy - R * .42, R * .13, '#fff', 1);
-  if (h > 0) { x.fillStyle = peau; x.beginPath(); x.moveTo(cx - rx * 1.2, yH + d * 1.2); x.lineTo(cx + rx * 1.2, yH - d * 1.2); x.lineTo(cx + rx * 1.2, cy + ry * 1.3); x.lineTo(cx - rx * 1.2, cy + ry * 1.3); x.fill(); }
-  if (bas > 0) { x.fillStyle = peau; x.beginPath(); x.ellipse(cx, cy - ry * (2.0 - bas * 2), rx * 1.5, ry, 0, 0, TAU); x.fill(); x.lineWidth = .05; x.strokeStyle = ENCRE; x.stroke(); }
-  x.restore(); x.strokeStyle = ENCRE; x.save(); if (h > 0) { x.beginPath(); x.moveTo(cx - rx * 1.5, yH + d * 1.5); x.lineTo(cx + rx * 1.5, yH - d * 1.5); x.lineTo(cx + rx * 1.5, cy - ry * 1.5); x.lineTo(cx - rx * 1.5, cy - ry * 1.5); x.clip(); } x.lineWidth = .045; forme(); x.stroke(); x.restore(); // sous la paupière seulement
-  if (h > 0) { const w = rx * Math.sqrt(Math.max(.1, 1 - ((yH - cy) / ry) ** 2)) + .03; x.lineWidth = .09; x.beginPath(); x.moveTo(cx - w, yH + d * w / rx - .01); x.quadraticCurveTo(cx, yH + .07, cx + w, yH - d * w / rx - .01); x.stroke(); }
-  else { x.lineWidth = .085; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, Math.PI * .1, Math.PI * .9); x.stroke(); }
+  const ix = cx + px * L, iy = cy + .02 + py * .2, R = .155 * rp, rond = (a, b, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); };
+  rond(ix, iy, R, ENCRE); rond(ix, iy, R * .83, '#4a2814'); rond(ix, iy - R * .32, R * .5, '#7a4422'); rond(ix, iy, R * .48, ENCRE); rond(ix + R * .36, iy + R * .3, R * .24, '#fff');
+  x.restore(); x.strokeStyle = ENCRE; x.lineWidth = .034; forme(); x.stroke();
+  x.lineWidth = .088; x.beginPath(); x.moveTo(...dedans); haut(); x.stroke();
 }
-// Une lock : un boudin avec de petits bourrelets, comme des cheveux roulés.
-function lock(pts, r0, r1, seg = 44) {
-  const g = sausage(pts, r0, r1, seg, 12), P = g.attributes.position, N = g.attributes.normal, rangs = P.count / 13;
-  for (let j = 0; j < rangs; j++) { const k = .13 * Math.sin(j * 1.25) * r0; for (let i = 0; i <= 12; i++) { const q = j * 13 + i; P.setXYZ(q, P.getX(q) + N.getX(q) * k, P.getY(q) + N.getY(q) * k, P.getZ(q) + N.getZ(q) * k); } }
-  return g;
+// Une lock : un boudin avec de petits bourrelets, comme des cheveux roulés. de, a : où elle commence et finit sur la mèche entière (0 = racine brune, 1 = pointe claire).
+const RACINE = new THREE.Color(T.racine), MIEL = new THREE.Color(T.miel), CLAIR = new THREE.Color(T.mielC);
+function lock(pts, r0, r1, seg, de, a, clair) {
+  const g = sausage(pts, r0, r1, seg, 12), P = g.attributes.position, N = g.attributes.normal, rangs = P.count / 13, C = new Float32Array(P.count * 3), c = new THREE.Color();
+  for (let j = 0; j < rangs; j++) { const k = .13 * Math.sin(j * 1.25) * r0, u = de + (a - de) * j / (rangs - 1); c.copy(RACINE).lerp(clair ? CLAIR : MIEL, THREE.MathUtils.smoothstep(u, .1, .5)); if (!clair) c.lerp(CLAIR, .5 * THREE.MathUtils.smoothstep(u, .7, 1)); for (let i = 0; i <= 12; i++) { const q = j * 13 + i; P.setXYZ(q, P.getX(q) + N.getX(q) * k, P.getY(q) + N.getY(q) * k, P.getZ(q) + N.getZ(q) * k); c.toArray(C, q * 3); } }
+  g.setAttribute('color', new THREE.BufferAttribute(C, 3)); return g;
 }
 
 export function fflex(font, { ouverte = true } = {}) {
@@ -86,34 +87,35 @@ export function fflex(font, { ouverte = true } = {}) {
 
   /* tête : visage peint, nez et oreilles en volume */
   const cou = noeud(corps, 0, 3.55, .05), tete = noeud(cou), RT = 2.12, FT = [.98, 1.0, .94], crane = noeud(tete, 0, 1.78, .05), peau = tetePeinte(pose, crane, FT, peauM, 'tete'); crane.scale.setScalar(RT);
-  for (const m of peau.m) { const P = m.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y < 0) P.setX(i, P.getX(i) * (1 - .2 * y * y)); } m.geometry.computeVertexNormals(); } // menton un peu plus fin
+  for (const m of peau.m) { const P = m.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y < 0) P.setX(i, P.getX(i) * (1 - .1 * y * y)); } m.geometry.computeVertexNormals(); } // menton un peu plus fin
   pose(crane, ball(V(0, -.26, .89), .12, 1.2, .8, .8, 20), peauM, 'tete'); // sans trait autour : le dessous du nez est peint
 
-  /* bonnet noir, lisse, avec ses deux F */
-  const bonnet = noeud(crane, 0, .52, -.03); bonnet.rotation.x = -.13; const RB = 1.045;
-  { const g = new THREE.SphereGeometry(1, 60, 26, 0, TAU, 0, Math.PI / 2), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i) * RB, P.getY(i) ** .92 * .92, P.getZ(i) * RB * .97); g.computeVertexNormals(); pose(bonnet, g, noir, 'bonnet'); const b = new THREE.CylinderGeometry(RB, RB * .995, .2, 60, 1, true); b.scale(1, 1, .97); b.translate(0, -.09, 0); const bm = pose(bonnet, b, double, 'bonnet'); bm.material.side = THREE.DoubleSide; const o = new THREE.TorusGeometry(RB, .032, 8, 60); o.rotateX(Math.PI / 2); o.scale(1, 1, .97); o.translate(0, -.19, 0); pose(bonnet, o, noirF, 'ourlet', .5); }
-  { const m = mot(font, 'FF', { corps: .36, teinte: 'blanc', prof: .03, fin: .5 }); m.position.set(0, .1, 1.0); m.rotation.x = -.2; bonnet.add(m); }
-
-  /* locks : une rangée sous le bonnet, de tempe à tempe par l'arrière ; deux mèches fines devant */
-  const locks = [], miel = toon(T.miel), mielC = toon(T.mielC), rac = toon(T.racine);
-  const mechant = (a, L, r, ec, clair, y0 = 2.18) => { // a : angle autour de la tête, 0 = devant
-    const dos = Math.max(0, -Math.cos(a)) * .5, Q = RT * .99, o = V(Math.sin(a) * Q, y0, Math.cos(a) * Q * .94), g = noeud(tete, o.x, o.y, o.z), d = V(Math.sin(a), 0, Math.cos(a)), av = Math.max(0, Math.cos(a));
-    const pts = [V(0, 0, 0), d.clone().multiplyScalar(.14 + ec * .25).setY(-L * .28), d.clone().multiplyScalar(.2 + ec * .7 + dos).setY(-L * .62), d.clone().multiplyScalar(.12 + ec + av * .2 + dos).setY(-L)];
-    const c = new THREE.CatmullRomCurve3(pts), n = 'lock' + locks.length, bas = Array.from({ length: 9 }, (_, i) => c.getPoint(i / 8));
-    pose(g, lock(bas, r, r * .86), clair ? mielC : miel, n, .55); pose(g, lock(bas.slice(0, 3).map(p => p.clone()), r * 1.05, r * 1.0, 14), rac, n, .55);
-    locks.push({ g, a, L });
+  /* coiffure : une raie au milieu ; chaque lock suit le crâne, puis tombe. La partie qui tombe pivote pour bouger. */
+  pose(crane, ball(V(0, .13, -.13), 1.0, 1.0, .98, .96, 48), toon(T.racine), 'cuir', .6);
+  const locks = [], cheveu = toon(0xffffff).clone(); cheveu.vertexColors = true;
+  // a : angle où elle tombe (0 = devant), a0 : angle de sa racine, th0 : distance de la racine au sommet, L : longueur qui tombe, dehors : épaisseur au-dessus du crâne
+  const meche = ({ a, a0 = a, th0 = .2, th1 = 1.5, L, r = .24, dehors = 0, ecart = .15, clair }) => {
+    const n = 'lock' + locks.length, RX = RT * 1.03 + dehors, RY = RT * 1.06 + dehors, sur = u => { const th = th0 + (th1 - th0) * u, b = a0 + (a - a0) * Math.min(1, u * 1.15); return V(Math.sin(th) * Math.sin(b) * RX, 1.98 + Math.cos(th) * RY, Math.sin(th) * Math.cos(b) * RX * .97 - .1); };
+    const arc = Array.from({ length: 8 }, (_, i) => sur(i / 7)), o = arc[7], d = V(Math.sin(a), 0, Math.cos(a)), dos = Math.max(0, -Math.cos(a)) * .4, part = RT * (th1 - th0) / (RT * (th1 - th0) + L), g = noeud(tete, o.x, o.y, o.z), q = k => d.clone().multiplyScalar(k);
+    pose(tete, lock(arc, r * .92, r, 26, 0, part, clair), cheveu, n, .55);
+    pose(g, lock([V(0, 0, 0), q(.06 + ecart * .4).setY(-L * .25), q(.1 + ecart * .8 + dos).setY(-L * .6), q(ecart * .7 + dos).setY(-L)], r, r * .84, 40, part, 1, clair), cheveu, n, .55); locks.push({ g, a, L });
   };
-  const N = 21; for (let i = 0; i < N; i++) { const u = i / (N - 1), a = .98 + u * (TAU - 1.96), q = Math.sin(i * 7.3) * .5 + .5; mechant(a, 3.5 + q * .75, .235, .1 + .1 * q, i % 3 === 1); }
-  for (const s of [-1, 1]) { mechant(s * .86, 3.05 + (s > 0 ? .3 : 0), .2, .12, s > 0, 2.2); mechant(s * 1.16, 3.9, .22, .34, s < 0); }
+  const N = 15; for (let i = 0; i < N; i++) { const u = i / (N - 1), a = 1.0 + u * (TAU - 2.0), h = Math.sin(i * 7.3) * .5 + .5; meche({ a, th0: .3, L: 3.3 + h * .7, ecart: .12 + .1 * h, r: .29, clair: i % 3 === 1 }); } // dessous
+  for (let i = 0; i < 12; i++) { const u = i / 11, a = 1.12 + u * (TAU - 2.24), h = Math.sin(i * 4.1 + 1) * .5 + .5; meche({ a, th0: .1, L: 2.7 + h * .8, dehors: .24, ecart: .26, r: .3, clair: i % 3 === 0 }); } // dessus
+  for (const s of [-1, 1]) { // devant : elles partent de la raie et encadrent le visage
+    meche({ a: s * .98, a0: s * .12, th0: .5, th1: 1.42, L: 2.9 + (s > 0 ? .4 : 0), dehors: .1, ecart: .2, r: .27, clair: s > 0 });
+    meche({ a: s * 1.14, a0: s * .2, th0: .3, th1: 1.45, L: 3.4, dehors: .3, ecart: .4, r: .3, clair: s < 0 });
+  }
+  for (const [a, a0, th1, L, r] of [[-.62, -.05, 1.12, .75, .24], [-.3, .04, .98, .5, .22], [.42, .1, 1.0, .62, .23], [.78, .14, 1.2, 1.25, .25]]) meche({ a, a0, th0: .25, th1, L, r, dehors: .3, ecart: .12, clair: a > 0 }); // courtes, en désordre sur le front
 
   const api = {
-    root, corps, cou, head: tete, arms: bras, jambes, bonnet, locks,
+    root, corps, cou, head: tete, arms: bras, jambes, locks,
     visage(nom = 'cool', parle = 0, cligne = 0) {
       const m = typeof nom === 'string' ? MINES[nom] : nom;
       peau.peint(x => {
         for (const s of [-1, 1]) {
-          const i = s > 0 ? 1 : 0, ex = s * .36, ey = -.06; grandOeil(x, ex, ey, s, m.oeil, cligne, '#c08457');
-          const y = .32 + m.leve[i], p = Math.tan(m.sourcils[i]); trace(x, .125, '#2e1a10', [ex - s * .22, y - p * .22 - .01], [ex + s * .02, y + .05], [ex + s * .24, y + p * .2 - .01]);
+          const i = s > 0 ? 1 : 0, ex = s * .36, ey = -.06; oeilAmande(x, ex, ey, s, m.oeil, cligne);
+          const y = .2 + m.leve[i], p = Math.tan(m.sourcils[i]); trace(x, .135, '#2e1a10', [ex - s * .21, y - p * .22], [ex + s * .06, y + .02], [ex + s * .26, y + p * .16 - .02]);
         }
         trace(x, .05, ENCRE, [-.1, -.33], [-.04, -.36], [.04, -.36], [.1, -.33]);
         const cy = -.58, W = .3, levre = '#c9786a', cavite = (w, h, dents) => { const f = () => { x.beginPath(); x.moveTo(-w, cy + .02); x.quadraticCurveTo(0, cy + .07, w, cy + .04); x.bezierCurveTo(w * .9, cy - h * .8, w * .5, cy - h, 0, cy - h); x.bezierCurveTo(-w * .5, cy - h, -w * .9, cy - h * .8, -w, cy + .02); x.closePath(); }; f(); x.lineWidth = .1; x.strokeStyle = levre; x.stroke(); x.fillStyle = '#1b1220'; x.fill(); x.save(); f(); x.clip(); x.fillStyle = '#f0609f'; x.beginPath(); x.ellipse(0, cy - h, w * .6, h * .42, 0, 0, TAU); x.fill(); if (dents) { x.fillStyle = '#fff'; x.fillRect(-w, cy - .05, w * 2, .2); } x.restore(); x.lineWidth = .05; x.strokeStyle = ENCRE; f(); x.stroke(); };
