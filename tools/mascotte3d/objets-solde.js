@@ -1,4 +1,5 @@
-// Les objets de la liquidation (vidéo n° 8) : la banderole, le cadenas, les pochettes de sons et leur pile.
+// Les objets de la liquidation (vidéo n° 8) : la banderole, le cadenas, les pochettes de sons et leur pile, le micro sur pied,
+// la penderie, le casque audio, le lit et sa lampe de chevet, la case à cocher.
 import * as THREE from 'three';
 import { put, rbox, toon, cyl, rng, V } from './decors.js';
 import { toile } from './accessoires.js';
@@ -40,3 +41,37 @@ export function pileSons(font, N, { colonnes = 1, graine = 1, h = .62 } = {}) {
   for (let i = 0; i < N; i++) { const c = i % colonnes, p = pochette(i, { h }), pli = haut[c] / 12; p.position.set((c - (colonnes - 1) / 2) * 4.0 + (a() - .5) * .3 + .3 * Math.sin(pli * 3 + c), haut[c] + h / 2, (c % 2 ? -.5 : 0) + (a() - .5) * .35); p.rotation.set(0, (a() - .5) * .3, (a() - .5) * .03); haut[c] += h + .03; g.add(p); g.sons.push(p); }
   return g;
 }
+
+// Le micro sur pied, sa capsule en haut à gauche du pied. accroche : le point où pend une étiquette.
+export function micro({ h = 7.6 } = {}) {
+  const g = new THREE.Group(), id = 'mic' + n++, noir = toon(0x14161f), gris = toon(0x3b3f4d);
+  put(g, cyl(1.1, 1.3, .3, 36), noir, [0, .15, 0], { piece: id }); put(g, cyl(.14, .14, h, 16), gris, [0, h / 2, 0], { piece: id + 'p' }); const b = new THREE.Group(); b.position.set(0, h, 0); b.rotation.z = .5; g.add(b);
+  put(b, new THREE.CapsuleGeometry(.78, .5, 12, 32), toon(0xb9d9f7, 0x8fb3e0, .15), [0, 1.35, 0], { piece: id + 'c' }); put(b, cyl(.82, .82, .3, 32), toon(0xffb81c), [0, .75, 0], { piece: id + 'b' }); put(b, cyl(.6, .34, 1.5, 28), noir, [0, -.05, 0], { piece: id + 'm' });
+  g.accroche = V(-.1, h - .5, .5); return g;
+}
+
+// Une penderie : la barre, des manteaux serrés, une étagère de neige. Il enregistre dedans, pour étouffer le bruit.
+export function penderie({ w = 13, h = 11 } = {}) {
+  const g = new THREE.Group(), id = 'pen' + n++, bois = toon(0x8a5a3a), a = rng(9), C = [0x1f6fd6, 0x8a4dff, 0xe0202f, 0x24b85a, 0xffb81c, 0xff7eb6, 0x35a7ff, 0x3b3f4d];
+  put(g, rbox(w, h, .4, .1), toon(0x4a3024), [0, h / 2, -1.7], { piece: id + 'd' }); for (const s of [-1, 1]) put(g, rbox(.7, h, 3.6, .15), bois, [s * w / 2, h / 2, 0], { piece: id }); put(g, rbox(w + 1.4, .8, 4, .2), bois, [0, h, 0], { piece: id });
+  const r = put(g, cyl(.14, .14, w, 14), toon(0xb9d9f7), [0, h - 1.3, 0], { piece: id + 'b' }); r.rotation.z = Math.PI / 2;
+  g.manteaux = Array.from({ length: 11 }, (_, i) => { const m = new THREE.Group(), L = 5 + 2 * a(), c = toon(C[i % C.length]); m.position.set(((i + .5) / 11 - .5) * (w - 1), h - 1.4, -.2 + .5 * a()); put(m, rbox(1.15, L, 1.7, .45), c, [0, -L / 2 - .3, 0], { piece: id + 'm' + i }); put(m, rbox(.5, L * .66, .7, .24), c, [i % 2 ? .45 : -.45, -L * .36 - .5, .85], { rot: [0, 0, i % 2 ? .08 : -.08], piece: id + 'n' + i }); g.add(m); return m; });
+  return g;
+}
+
+// Un casque audio pour une tête de rayon r : l'arceau et deux coussins. Milieu de la tête en (0, 0, 0).
+export function casque(r = 1.8) {
+  const g = new THREE.Group(), id = 'csq' + n++; net(put(g, new THREE.TorusGeometry(r * 1.12, .17, 12, 48, Math.PI), toon(0x14161f), [0, 0, 0], { piece: id }), .9);
+  for (const s of [-1, 1]) { put(g, cyl(.72, .72, .5, 32), toon(0xffd23f), [s * r * 1.1, -.1, 0], { rot: [0, 0, Math.PI / 2], piece: id + s }); put(g, cyl(.5, .5, .2, 32), toon(0x14161f), [s * (r * 1.1 + .3), -.1, 0], { rot: [0, 0, Math.PI / 2], piece: id + 'n' + s }); } return g;
+}
+
+// Un lit vu de face, un peu de côté, et une lampe de chevet. allume(k) règle l'ampoule.
+export function lit({ w = 9, d = 6 } = {}) {
+  const g = new THREE.Group(), id = 'lit' + n++, bois = toon(0x8a5a3a); put(g, rbox(w + .8, 5.2, .7, .3), bois, [0, 2.6, -d / 2], { piece: id }); put(g, rbox(w, 1.1, d, .2), bois, [0, .9, 0], { piece: id + 'b' }); put(g, rbox(w - .3, 1.2, d - .3, .5), toon(0xffffff, 0xcfe6ff, .1), [0, 1.9, 0], { piece: id + 'm' });
+  put(g, rbox(w + .1, 1.35, d * .62, .55), toon(0x1f6fd6), [0, 2.0, d * .2], { piece: id + 'c' }); put(g, rbox(w + .2, 1.4, .9, .4), toon(0xd6ecff), [0, 2.05, -d * .1], { piece: id + 'r' }); put(g, rbox(w * .74, 1.1, 1.9, .5), toon(0xffffff, 0xcfe6ff, .12), [0, 3.1, -d * .33], { rot: [-.5, 0, 0], piece: id + 'o' }); return g;
+}
+export function chevet() {
+  const g = new THREE.Group(), id = 'che' + n++; put(g, rbox(2.4, 2.6, 2.4, .2), toon(0x8a5a3a), [0, 1.3, 0], { piece: id }); put(g, cyl(.5, .6, .25, 24), toon(0xffb81c), [0, 2.7, 0], { piece: id + 'p' }); put(g, cyl(.1, .1, 1.5, 12), toon(0xffb81c), [0, 3.4, 0], { piece: id + 'p' });
+  const m = toon(0xffe7a0, 0xffc040, .1).clone(); put(g, cyl(.7, 1.25, 1.5, 32), m, [0, 4.7, 0], { piece: id + 'a' }); g.allume = k => { m.emissiveIntensity = .1 + .9 * k; m.color.setHex(k > .5 ? 0xffe7a0 : 0x8d8aa0); }; g.allume(0); return g;
+}
+export function caseACocher(k = 1.4) { const g = new THREE.Group(), id = 'cas' + n++; net(put(g, rbox(k, k, .24, .18), toon(0xffffff), [0, 0, 0], { piece: id }), 1); return g; }
