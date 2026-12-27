@@ -458,6 +458,33 @@ VIDEOS = {
             "310babii : LA Weekly https://www.laweekly.com/?p=593826 ; https://en.wikipedia.org/wiki/Soak_City_(Do_It)",
         ],
     },
+    "reel-fflex-two-fs": {
+        "titre": "Why two F's? (reel dédié à fflex)",
+        "numero": 9,
+        "personnages": "fflex en 3D (validé par le propriétaire le 27/12), la mascotte raconte",
+        "forme": "deux F géants, et un trône à côté de Drake (cité, jamais dessiné)",
+        "lecon": "qui est fflex, et pourquoi deux F.",
+        "stalak": "l'outil qui a monté son vrai snippet, montré 8 secondes avec son futur son.",
+        "plans": [
+            ("fflex devant deux F géants, titre « WHY TWO F's? ».", "Why does this rapper spell flex with two F's?", "Pourquoi ce rappeur écrit flex avec deux F ?"),
+            ("Le F jaune bâille. Le F rouge tombe du ciel, tout tremble.", "One was too boring. The second one's for pressure.", "Un seul, c'était trop ennuyeux. Le deuxième, c'est pour la pression."),
+            ("Son nom, le drapeau du Canada, puis le projecteur et les flashs.", "This is fflex. He's from Canada, and he wants to be the next superstar.", "Voici fflex. Il vient du Canada, et il veut être la prochaine superstar."),
+            ("Deux trônes en haut d'une montagne : une plaque « DRAKE » sur le premier, vide ; il s'assoit sur le deuxième.", "In his head? There's Drake… and then there's him. That's it.", "Dans sa tête ? Il y a Drake… et puis il y a lui. C'est tout."),
+            ("Son téléphone, 2024, puis 12 téléphones jaillissent.", "Big talk? Look at the work. He started on BandLab in 2024. Up to twelve TikToks… in one day!", "Grande gueule ? Regarde le travail. Il a commencé sur BandLab en 2024. Jusqu'à douze TikToks… en un jour !"),
+            ("Une foule hurle. Il chante, yeux fermés. Une vieille radio.", "And while the whole underground is screaming… he sings. 'Cause he grew up on his mom's music.", "Et pendant que tout l'underground hurle… lui, il chante. Parce qu'il a grandi avec la musique de sa mère."),
+            ("Le compteur monte à 493,127, puis une scène, la salle saute.", "99 Problems? Almost five hundred thousand streams. October? He opened for Vax in Toronto.", "99 Problems ? Presque cinq cent mille écoutes. Octobre ? Il a fait la première partie de Vax à Toronto."),
+            ("Le titre « CANADIAN » claque, les feuilles d'érable tombent.", "His new one's called Canadian. Of course it is.", "Son nouveau s'appelle Canadian. Évidemment."),
+            ("Un disque sous cadenas, trois prises, clac, un seul montage. Puis son vrai snippet.", "But this one? Not out yet. Three takes, one tree. stalak.app cut it on the beat. Listen.", "Mais celui-là ? Pas encore sorti. Trois prises, un arbre. stalak.app l'a monté sur le rythme. Écoute."),
+            ("Les deux trônes, puis un seul F ; le deuxième retombe : c'est la première image.", "So… next superstar, or too early? Comment one F… or two.", "Alors… prochaine superstar, ou trop tôt ? Commente un F… ou deux."),
+        ],
+        "hooks": [("WHY TWO F's?", True, "TWO F's", "Why does this rapper spell flex with two F's?", "Une question toute simple sur son nom.")],
+        "legende": "next superstar outta Canada, or too early? F or FF 👇 unreleased fflex at the end 👀 #fflex #canadianrap #undergroundrap #newmusic #rapper",
+        "motsCles": ["fflex", "fflex canadian", "99 problems fflex", "underground rap"],
+        "pourquoi": "demande du propriétaire (27/12) : fflex est en train de percer.",
+        "savoir": "faire confirmer par fflex la phrase sur Drake et l'extrait de son futur son avant de poster ; relever les écoutes de « 99 problems » la veille.",
+        "nouveau": "fflex, les deux F, les deux trônes",
+        "sources": ["Voir docs/marketing/formats/REEL_FFLEX.md"],
+    },
 }
 
 

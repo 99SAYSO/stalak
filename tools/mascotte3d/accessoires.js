@@ -153,15 +153,15 @@ export function mur({ col = 25, lig = 40, pas = 1, r = .44 } = {}) {
 }
 
 /* ---------- les bonshommes de neige ---------- */
-// Une foule : bonnet, écharpe, moufles, sourire et téléphone allumé (dos : l'écran est tourné vers le bonhomme). regle(i) rend { x, y, z, ry, ech, saut, bras (0 à 1), penche, ecrase }.
+// Une foule : bonnet, écharpe, moufles, sourire et téléphone allumé (dos : l'écran est tourné vers le bonhomme ; cri : sourcils froncés et bouche grande ouverte). regle(i) rend { x, y, z, ry, ech, saut, bras (0 à 1), penche, ecrase }.
 const BONNETS = [0x1f6fd6, 0xffd23f, 0xff7eb6, 0xf0304a, 0x22b573, 0x8a5bff, 0xff8a1f, 0xffffff], ECHARPES = [0xf0304a, 0x1f6fd6, 0xffd23f, 0x8a5bff, 0xff8a1f, 0x22b573, 0xff7eb6, 0x0e3f8f];
-export function foule(N, ecranTex, { dos } = {}) {
+export function foule(N, ecranTex, { dos, cri } = {}) {
   const g = new THREE.Group(), L = [], corps = [], teteY = 3.0, neige = toon(0xffffff, 0xbfdcff, .12), noir = uni(0x0a0d14);
   const ajoute = (geo, mat, { piece, fin = .75, couleurs, bras = 0, sansTrait, noirNet, ombre = true } = {}) => { const m = new THREE.InstancedMesh(geo, mat, N); m.castShadow = ombre; m.receiveShadow = ombre; m.frustumCulled = false; m.userData.piece = 'bn' + piece; m.userData.fin = fin; if (sansTrait) m.userData.sansTrait = true; if (noirNet) { m.userData.perso = true; m.userData.fin = 0; } if (couleurs) { for (let i = 0; i < N; i++) m.setColorAt(i, new THREE.Color(couleurs[(i * 5 + (i >> 2)) % couleurs.length])); } m.bras = bras; g.add(m); L.push(m); return m; };
   const blanc = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: neige.gradientMap });
   ajoute(merge([ball(V(0, 1.02, 0), 1.2, 1.06, .92, 1, 28), ball(V(0, .2, 0), 1.02, 1.15, .4, 1.1, 24)]), neige, { piece: 'corps' }); ajoute(ball(V(0, teteY - .22, .04), .98, 1.04, .94, .98, 28), neige, { piece: 'tete' });
   const face = (x, y, r = .98) => { const q = Math.sqrt(Math.max(0, 1 - (x / 1.02) ** 2 - ((y - teteY + .22) / .92) ** 2)); return V(x, y, .04 + q * .96 + r * 0); };
-  ajoute(merge([...[-1, 1].map(s => { const p = face(s * .36, teteY - .06); return ball(p, .15, .82, 1.25, .5, 14); }), sausage([-.44, -.24, 0, .24, .44].map((x, i) => { const p = face(x, teteY - .5 - [.0, .15, .2, .15, .0][i]); p.z += .015; return p; }), .055, .055, 18, 8)]), noir, { piece: 'yeux', noirNet: true, ombre: false });
+  ajoute(merge([...[-1, 1].map(s => { const p = face(s * .36, teteY - .06); return ball(p, .15, .82, 1.25, .5, 14); }), ...(cri ? [ball(face(0, teteY - .66), .3, 1, 1.05, .4, 18), ...[-1, 1].map(s => sausage([.64, .4, .16].map((x, i) => { const p = face(s * x, teteY + [.3, .22, .1][i]); p.z += .03; return p; }), .07, .07, 10, 8))] : [sausage([-.44, -.24, 0, .24, .44].map((x, i) => { const p = face(x, teteY - .5 - [.0, .15, .2, .15, .0][i]); p.z += .015; return p; }), .055, .055, 18, 8)])]), noir, { piece: 'yeux', noirNet: true, ombre: false });
   ajoute(merge([...[-1, 1].map(s => { const p = face(s * .36 + .05, teteY + .01); p.z += .06; return ball(p, .05, 1, 1, .5, 8); })]), uni(0xffffff), { piece: 'eclat', noirNet: true, ombre: false });
   ajoute(merge([...[-1, 1].map(s => { const p = face(s * .62, teteY - .34); return ball(p, .15, 1, .7, .25, 12); })]), uni(0xff9fc0), { piece: 'joues', noirNet: true, ombre: false });
   ajoute((() => { const c = new THREE.ConeGeometry(.15, .72, 16); c.rotateX(Math.PI / 2 - .06); const p = face(0, teteY - .26); c.translate(0, p.y, p.z + .3); return c; })(), toon(0xff8a1f), { piece: 'nez', fin: .5 });

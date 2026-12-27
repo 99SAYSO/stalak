@@ -42,3 +42,11 @@ next superstar outta Canada, or too early? F or FF 👇 unreleased fflex at the 
 
 ## À vérifier avec fflex avant de poster
 Qu'il est d'accord pour qu'on fasse entendre 8 à 10 s de son futur son, pas encore sorti. La phrase sur Drake et la superstar (on parle en son nom). Les 12 posts par jour, la musique de sa mère, et qu'il est d'accord avec son personnage.
+
+## Fabrication (27/12)
+
+- Script validé le 27/12 à 16 h. Voix faite une seule fois, ne pas la refaire.
+- Images : `node promo/questions-rap/rendu-film.mjs <dossier> --film d --de 0 --a 1389` (décors et objets : `tools/mascotte3d/objets-fflex.js`).
+- Son : `python3 promo/questions-rap/son-d.py <voix> <canadian-sans-paroles.flac> <dossier> <video-du-snippet.mp4>`, puis `export.sh`.
+- 46,3 s. Le son d'origine du snippet passe en grand de 34,4 à 42,5 s.
+- La veille du post : relever les écoutes Spotify de « 99 Problems » (493 127 le 27/12). Si le nombre a changé, corriger `film-d.js`.

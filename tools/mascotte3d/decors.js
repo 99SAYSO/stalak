@@ -53,7 +53,7 @@ function flakes(n, box, seed, size) {
   o.anime = (t, px) => { if (px) m.uniforms.h.value = px; const P = g.attributes.position; for (let i = 0; i < n; i++) { const y = p0[i * 3 + 1] - t * sp[i * 2]; P.setXYZ(i, p0[i * 3] + Math.sin(t * .8 + sp[i * 2 + 1]) * .5, ((y % box[1]) + box[1]) % box[1], p0[i * 3 + 2]); } P.needsUpdate = true; };
   return o;
 }
-function pine(parent, x, y, z, s, seed) {
+export function pine(parent, x, y, z, s, seed) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); g.rotation.y = seed; parent.add(g); const id = 'sapin' + seed;
   put(g, cyl(.22, .3, 1.2, 12), toon(0x5b3b2a), [0, .5, 0], { piece: id + 't' });
   [[1.7, 2.0, 1.5], [1.35, 1.8, 2.65], [.95, 1.6, 3.75]].forEach(([r, h, yy], i) => {
