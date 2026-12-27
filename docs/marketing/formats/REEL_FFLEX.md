@@ -18,7 +18,13 @@ Le fil : les deux F de son nom, et le trône à côté de Drake. Drake est cité
 | 0:43 | Les deux trônes, puis un seul F derrière lui, le deuxième tremble au-dessus : retour à la première image | So… next superstar, or too early? Comment one F… or two. | Alors… prochaine superstar, ou trop tôt ? Commente un F… ou deux. |
 
 ## Musique
-« Canadian » de fflex du début à la fin (demande de sayso, 27/12) : loin derrière la voix, puis en grand pendant son snippet. À obtenir de fflex : le fichier du son en bonne qualité, et si possible la version sans paroles.
+« Canadian » de fflex du début à la fin (demande de sayso, 27/12). Le mp3 est fourni par sayso le 27/12 à 15 h 28 (89 s, 140 battements par minute, le rythme part à 6,63 s).
+- Sous la voix : le son sans ses paroles (séparation faite en local, gratuite), 34,3 s = 20 mesures, sans boucle ni couture.
+- Pendant le snippet : le son d'origine du snippet, en grand.
+- À éclaircir : le son du snippet (148 battements par minute) n'est pas retrouvé dans ce mp3, alors qu'un extrait témoin du mp3, accéléré et compressé pareil, l'est (0,72 contre 0,06). Autre son ou autre version : à demander à sayso.
+- Fichiers : /mnt/project-files/reel-fflex/musique/.
+
+Pas de publication commune avec fflex (décision du 27/12).
 
 ## Légende proposée
 next superstar outta Canada, or too early? F or FF 👇 fflex, "Canadian" #fflex #canadianrap #undergroundrap #newmusic #rapper
