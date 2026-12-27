@@ -4,6 +4,8 @@ Maquette : https://claude-project-thread-bcefyg.stalak-site.pages.dev/triller
 
 Résumé : la partie « site » de la méthode pour ramener les anciens de Triller (demande du propriétaire du 26/12 à 23 h 25). Méthode complète, chiffres et textes en anglais prêts à copier : https://claude.ai/artifact/Ug2DWxdJurgNrhmTfmbFnz. Résumé pour les autres conversations : `docs/marketing/ANCIENS_TRILLER.md`.
 
+Le 27/12 à 1 h 09, le propriétaire a choisi la méthode : « Tout, sans vidéo de promo ». **Ce choix ne vaut pas « ok » pour cette maquette** : il la regarde avant. Le statut passera à PRÊT dans ce fichier après son « ok ».
+
 Ce qui change :
 - **Adresse courte `stalak.app/triller`** (`site_src/_redirects`) : elle mène à `/triller-alternative?ref=anciens`. Elle sert dans une bio, une légende ou une réponse. 302, pour pouvoir changer de page plus tard.
 - **Son propre compteur.** Un lien vers la page Triller qui porte son étiquette (`?ref=…`) la donne maintenant aux boutons de la page, à la place de `seo-triller`. Le tableau de bord compte donc `ref:anciens` (« lien anciens ») des visites jusqu'à l'export. Même effet pour un lien partenaire qui mène à la page Triller : `/triller-alternative?ref=<partenaire>` est compté pour le partenaire (avant, son étiquette se perdait au clic). Sans étiquette dans l'adresse (Google, liens du site), rien ne change.
