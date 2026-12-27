@@ -17,7 +17,7 @@ spec.loader.exec_module(A)
 SR, choc, ting, eclats, souffle, plop, tic, papier, froisse, caisse, glisse, bruit = (getattr(A, n) for n in 'SR choc ting eclats souffle plop tic papier froisse caisse glisse bruit'.split())
 
 T = json.loads((ICI / 'temps-d.json').read_text())
-FIN, BATTEMENTS = 1389 / 30, 108                   # comme dans film-d.js
+FIN, BATTEMENTS = 1415 / 30, 110                   # comme dans film-d.js
 TEMPS = FIN / BATTEMENTS
 A.T, A.FIN, A.BATTEMENTS, A.TEMPS = T, FIN, BATTEMENTS, TEMPS
 A.BPM, A.DEBUT = 140., 6.626                       # « Canadian » : son tempo, et le départ de son beat dans le fichier
@@ -26,7 +26,7 @@ A.T_PAUSE, A.PAUSE = T['mots'][i_listen][2] - .02, FIN - T['duree']
 # film-d.js coupe la voix au même endroit et lance le snippet un dixième de seconde plus tard.
 T_SNIPPET, SNIPPET = T['mots'][i_listen][2] + .1 - .02, 5 * 4 * 60 / 148
 A.CLAC, A.BEAT = T['mots'][i_listen][1] - .03, T_SNIPPET
-A.MORCEAUX = [(0, 0), (99, 23)]                    # (temps du film, temps du morceau) : 0 = le départ du beat
+A.MORCEAUX = [(0, 0), (101, 23)]                    # (temps du film, temps du morceau) : 0 = le départ du beat
 A.SANS_BASSE = []
 A.MELODIE, A.BASSE, A.MELODIE_EN_GRAND = (10 ** (db / 20) for db in (-15, -8, -2))
 
@@ -119,16 +119,16 @@ def bruitages(n):
     pose(w(7, 7) + .04, papier(.24), -19)
     pose(w(7, 7) + .04, choc(150, 48, .24, .4), -14)
     pose(w(7, 8), A.foule(PLANS[7] - w(7, 8)), -22)
-    boum(w(7, 13), -13)
+    boum(w(7, 10), -13)
+    pose(w(7, 13), choc(150, 46, .26, .4), -14)
     # 8. « Canadian ».
     S(PLANS[7], -23, d=.28, de=500, vers=2200)
     boum(w(8, 4), -10)
     pose(w(8, 6), plop(520), -19)
-    # 9. Pas encore sorti : le cadenas ; trois prises, un sapin, stalak.app.
+    # 9. « MVP » : la coupe en or ; trois prises, un sapin, stalak.app.
     pose(w(9, 0), plop(360), -20)
-    pose(w(9, 3), choc(150, 46, .3, .5), -11)
-    pose(w(9, 3), ting(1450, .22), -19)
-    pose(w(9, 5), choc(130, 40, .24, .6), -15)
+    pose(w(9, 5), choc(150, 46, .3, .5), -11)
+    pose(w(9, 5) + .02, eclats(7, .3, f=[2637, 3322, 3951, 5274]), -23)
     for i, k in enumerate((6, 6, 7)):
         pose(w(9, k) + (.14 if i == 1 else 0), plop([523, 659, 784][i], .16), -16, [-.5, 0, .5][i])
     pose(w(9, 9), choc(140, 42, .26, .4), -14)
