@@ -1,0 +1,66 @@
+{
+ "titre": "How much does a gold record pay? (Lil Puddle fond à chaque main)",
+ "serie": "Questions rap · n° 2",
+ "slot": 1,
+ "statut": "script",
+ "tour": 1,
+ "compte": "principal",
+ "date": "",
+ "heure": "",
+ "format": "Question rap, mascotte 3D",
+ "duree": "environ 48 s (174 mots)",
+ "accroche": "How much does a gold record pay?",
+ "hooks": [
+  {
+   "ecran": "HOW MUCH DOES A GOLD RECORD PAY?",
+   "garde": true,
+   "motChoc": "GOLD RECORD",
+   "qui": "MASCOTTE",
+   "texte": "How much does a gold record pay?",
+   "pourquoi": "Tout le monde croit connaître la réponse, et elle est fausse : zéro. « Ça rapporte combien, un disque d'or ? »"
+  },
+  {
+   "ecran": "75 MILLION STREAMS AND YOU STILL OWE MONEY?!",
+   "garde": false,
+   "motChoc": "STILL OWE",
+   "qui": "MASCOTTE",
+   "texte": "Seventy-five million streams… and you still OWE money?!",
+   "pourquoi": "Le plus choc : un chiffre énorme, et l'inverse de ce qu'on attend. « Soixante-quinze millions de streams… et tu DOIS encore de l'argent ?! »"
+  },
+  {
+   "ecran": "WHO GETS THE MONEY FROM A HIT SONG?",
+   "garde": false,
+   "motChoc": "THE MONEY",
+   "qui": "MASCOTTE",
+   "texte": "Who really gets the money from a hit song?",
+   "pourquoi": "Plus large : marche même pour ceux qui ne savent pas ce qu'est un disque d'or. « Qui touche vraiment l'argent d'un tube ? »"
+  }
+ ],
+ "script": "DURÉE : environ 48 s, en boucle. EN ANGLAIS. La mascotte raconte et fait toutes les voix (la voix D, déjà choisie).\nLA RECETTE DE TONTON : la question tout de suite, la réponse surprise dans les 4 premières secondes, un personnage qu'on retrouve d'une vidéo à l'autre, une idée fausse qu'on casse, une chute en miroir, puis retour à la question.\nPERSONNAGES INVENTÉS : Lil Puddle, un bonhomme de neige rappeur, chaîne en or trop grande, qui fond à chaque mauvais coup ; Mister Twenty, son manager, un pingouin en costume qui prend toujours 20 % ; le patron du label, un morse en manteau de fourrure.\nLA QUESTION : en très gros dès la toute première image. Ensuite elle reste en petit, tout en haut.\nSOUS-TITRES : du début à la fin, mot par mot, pile quand elle parle. Le mot fort en jaune.\nDYNAMISME : une nouvelle image toutes les 1,5 à 2 secondes. Un seul fil du début à la fin : l'argent qui passe de main en main, et Lil Puddle qui fond avec lui.\nCE QUE LE RAPPEUR APPREND : un disque d'or ne paie pas, il se demande et il se paie. Et sur l'argent des streams, le rappeur d'un gros label touche 23 %, dont on retire encore l'avance, le manager et les impôts.\nOÙ EST STALAK : 5 secondes, vers la fin, juste après « personne n'appuie sur play pour un son dont il ne sait pas qu'il existe ». Aucun « télécharge l'appli ».\n\n0:00-0:02 · Igloo. La question remplit l'écran. La mascotte plonge vers toi et croque un énorme disque d'or, comme une médaille.\nVOIX : « How much does a gold record pay? »\n(Ça rapporte combien, un disque d'or ?)\n\n0:02-0:03 · Crac : c'est une pièce en chocolat, vide. Un « $0 » géant claque, puis une étiquette de prix tombe sur le disque.\nVOIX : « Zero. It actually COSTS money. »\n(Zéro. En fait, ça COÛTE de l'argent.)\n\n0:03-0:06 · Arrêt sur image, présentation façon film : Lil Puddle et sa chaîne trop grande. Trois zooms secs, un par mot.\nVOIX : « This is Lil Puddle. Rapper. Snowman. Big dreams. »\n(Voici Lil Puddle. Rappeur. Bonhomme de neige. Grands rêves.)\n\n0:06-0:09 · Montagne. Un compteur géant en glace s'affole jusqu'à 75,000,000. Petit texte : « RIAA: 150 streams = 1 sale, gold = 500,000 ».\nVOIX : « To go gold in America, one song needs seventy-five million streams. »\n(Pour être disque d'or aux États-Unis, une chanson doit faire soixante-quinze millions de streams.)\n\n0:09-0:12 · Le compteur crache une montagne de billets. Lil Puddle gonfle de fierté, énorme, lunettes de soleil. Petit texte : « about $0.004 a stream ».\nVOIX : « That pays about three hundred thousand dollars. He goes, “I'm RICH!” »\n(Ça rapporte à peu près trois cent mille dollars. Il fait : « Je suis RICHE ! »)\n\n0:12-0:13 · La musique se coupe. Une ombre immense le recouvre.\nVOIX : « …For about four seconds. »\n(…Pendant quatre secondes à peu près.)\n\n0:13-0:17 · Le morse en manteau de fourrure casse un dollar de glace en deux : « 77¢ » pour lui, « 23¢ » pour Lil Puddle, qui perd d'un coup sa plus grosse boule. Petit texte : « average new major deal, 2021 ».\nVOIX : « The label shows up first. Out of every dollar, it keeps seventy-seven cents. »\n(Le label arrive en premier. Sur chaque dollar, il garde soixante-dix-sept centimes.)\n\n0:17-0:19 · Le morse tire sur une corde accrochée aux billets qui restent. Deuxième boule en moins : il ne reste que la tête.\nVOIX : « Then it takes back the advance it gave him. »\n(Ensuite il reprend l'avance qu'il lui avait donnée.)\n\n0:19-0:22 · Mister Twenty découpe sa part comme un gâteau. Puis un sèche-cheveux géant marqué « TAXES » finit le travail. Petit texte : « usually 15 to 20% ».\nVOIX : « Then his manager, Mister Twenty, wants… twenty percent. Then taxes. »\n(Puis son manager, Mister Twenty, veut… vingt pour cent. Puis les impôts.)\n\n0:22-0:24 · Il ne reste qu'une flaque, avec une carotte, une chaîne en or et deux yeux qui clignent.\nVOIX : « And now you know why they call him Lil Puddle. »\n(Et maintenant tu sais pourquoi on l'appelle Lil Puddle (petite flaque).)\n\n0:24-0:27 · La flaque tend une main vers le disque d'or accroché au mur. Un tiroir-caisse en jaillit : cling.\nVOIX : « But the shiny plaque is free, right? Nope! »\n(Mais la belle plaque qui brille est gratuite, non ? Eh non !)\n\n0:27-0:31 · Trois coups de tampon, trois images : « ASK », « CHECK », « FRAME ». À chaque fois, une pièce quitte la flaque. Petit texte : « RIAA: certifications are not automatic ».\nVOIX : « Somebody has to ask for it, pay to get the streams checked, then pay for the frame. »\n(Il faut que quelqu'un la demande, paie pour faire vérifier les streams, puis paie le cadre.)\n\n0:31-0:34 · Une foule de bonshommes de neige se colle devant le disque, qui se transforme en gros bouton « play ».\nVOIX : « So why does everybody want one? Because it proves people pressed play. »\n(Alors pourquoi tout le monde en veut un ? Parce que ça prouve que des gens ont appuyé sur play.)\n\n0:34-0:37 · La neige recouvre le bouton. Plus personne.\nVOIX : « And nobody presses play on a song they don't know exists. »\n(Et personne n'appuie sur play pour un son dont il ne sait pas qu'il existe.)\n\n0:37-0:42 · La mascotte essuie la neige : derrière, trois téléphones avec trois vraies prises. Clac : un vrai montage Stalak, qui change d'image sur chaque temps. Le logo et « stalak.app » arrivent.\nVOIX : « So I film mine three times, stalak.app cuts it on the beat, and I post it. »\n(Alors je filme la mienne trois fois, stalak.app la monte sur le rythme, et je la poste.)\n\n0:42-0:45 · Elle tient le disque d'une main, la facture de l'autre. La facture se déroule jusqu'au sol.\nVOIX : « So gold doesn't pay you. YOU pay for gold. »\n(Donc l'or ne te paie pas. C'est TOI qui paies l'or.)\n\n0:45-0:48 · Lil Puddle, regelé, passe tout fier avec son disque autour du cou. La mascotte plonge et croque dedans : la question revient, c'est exactement la première image, la vidéo boucle.\nVOIX : « And next time a rapper shows you his plaque, ask him… »\n(Et la prochaine fois qu'un rappeur te montre sa plaque, demande-lui…)\n\nPOURQUOI CE SUJET : chez Tonton du rap, la vidéo sur le disque d'or est la plus vue de toutes : 154 300 vues sur TikTok et 283 000 sur Instagram (vérifié le 24/12). On prend le sujet, pas son texte : les chiffres sont ceux des États-Unis et la chute est à nous.\nÀ SAVOIR : les montants sont arrondis. 300 000 $, c'est ce que rapportent 75 millions de streams au tarif moyen de Spotify, pour tous ceux qui ont des droits sur le son. 23 % est la part moyenne d'un artiste dans un nouveau contrat de gros label en 2021 (enquête officielle au Royaume-Uni) : un rappeur sans label garde bien plus. C'est écrit en petit à l'écran.\nDÉCORS : la mascotte 3D et les 3 décors sont déjà validés, https://claude.ai/artifact/Q9PE1Wq2R89YDRPo1Ln8px. Nouveau, à te montrer en image avant de fabriquer : Lil Puddle (énorme, normal, puis flaque), Mister Twenty, le morse, le disque d'or en chocolat.",
+ "legende": "Gold doesn't pay you. You pay for gold. Would you still hang it on your wall? #goldrecord #musicbusiness #rapper #hiphop #independentartist",
+ "motsCles": [
+  "how much does a gold record pay",
+  "gold record worth",
+  "75 million streams money",
+  "record label percentage",
+  "music business"
+ ],
+ "reseaux": [
+  "TikTok",
+  "Instagram Reels",
+  "YouTube Shorts"
+ ],
+ "son": "« Sous l'eau », la musique de Stalak, loin derrière la voix. Elle s'ouvre en grand quand les prises se collent. Petits bruitages légers.",
+ "credits": "Voix ElevenLabs, comprise dans ton abonnement (moins de 1 000 crédits sur 40 000 par mois). La musique est déjà faite. Tout le reste est fait en code : 0 €.",
+ "enAttente": "Pas encore de date : rien n'est publié sans ton accord.",
+ "sources": [
+  "Disque d'or aux États-Unis : 500 000 unités, 150 streams = 1 unité, donc 75 millions de streams : règlement de la RIAA https://www.riaa.com/wp-content/uploads/2023/09/DIGITAL-SINGLE-AWARD-RIAA-AND-GRF-CERTIFICATION-AUDIT-REQUIREMENTS96.pdf",
+  "« Certifications are not automatic » : le label demande, un cabinet indépendant vérifie, il y a des frais par titre et la plaque s'achète chez un encadreur agréé : RIAA https://www.riaa.com/?p=495",
+  "Environ 0,003 à 0,005 $ par stream sur Spotify, 4 370 $ le million, versés à ceux qui ont les droits : TuneCore https://tunecore.com/guides/how-much-does-spotify-pay",
+  "Part moyenne de l'artiste dans les nouveaux contrats des majors : 19,7 % en 2012, 23,3 % en 2021 : autorité de la concurrence britannique (CMA) https://www.gov.uk/government/publications/music-and-streaming-market-study-final-report/executive-summary",
+  "Une avance se rembourse sur les royalties de l'artiste : DJBooth https://djbooth.net/features/2020-07-30-kreayshawn-contracts-recoupments-record-labels",
+  "Un manager prend en général 15 à 20 % : Sonicbids https://blog.sonicbids.com/understanding-artist-management-agreements-part-3-how-are-managers-paid-and-how-much"
+ ],
+ "majPar": "marketing",
+ "majLe": "2026-12-24T17:15:00Z"
+}

@@ -1,0 +1,62 @@
+{
+ "titre": "What does a rap manager actually do? (Mister Twenty dit non)",
+ "serie": "Questions rap · n° 3",
+ "slot": 2,
+ "statut": "script",
+ "tour": 1,
+ "compte": "principal",
+ "date": "",
+ "heure": "",
+ "format": "Question rap, mascotte 3D",
+ "duree": "environ 47 s (173 mots)",
+ "accroche": "What does a rap manager actually do?",
+ "hooks": [
+  {
+   "ecran": "WHAT DOES A RAP MANAGER ACTUALLY DO?",
+   "garde": true,
+   "motChoc": "ACTUALLY DO",
+   "qui": "MASCOTTE",
+   "texte": "What does a rap manager actually do?",
+   "pourquoi": "Un mot que tout le monde emploie sans savoir. Et la réponse surprend : il dit non. « Il fait quoi en vrai, un manager de rap ? »"
+  },
+  {
+   "ecran": "WHY WON'T MANAGERS ANSWER YOUR DMS?!",
+   "garde": false,
+   "motChoc": "YOUR DMS",
+   "qui": "MASCOTTE",
+   "texte": "Why won't managers answer your DMs?!",
+   "pourquoi": "Une galère que beaucoup ont vécue, avec la réponse en une phrase : vingt pour cent de zéro, c'est zéro. « Pourquoi les managers ne répondent pas à tes messages ?! »"
+  },
+  {
+   "ecran": "DO YOU NEED A MANAGER TO BLOW UP?",
+   "garde": false,
+   "motChoc": "NEED",
+   "qui": "MASCOTTE",
+   "texte": "Do you even NEED a manager to blow up?",
+   "pourquoi": "Parle direct au rappeur qui en cherche un, et fait débattre en commentaire. « Il te FAUT un manager pour percer ? »"
+  }
+ ],
+ "script": "DURÉE : environ 47 s, en boucle. EN ANGLAIS. La mascotte raconte et fait toutes les voix (la voix D, déjà choisie).\nLA RECETTE DE TONTON : la question tout de suite, la réponse surprise dans les 4 premières secondes, un personnage qu'on retrouve d'une vidéo à l'autre, une idée fausse qu'on casse, une chute en miroir, puis retour à la question.\nPERSONNAGES INVENTÉS : Lil Puddle, un bonhomme de neige rappeur, chaîne en or trop grande, qui fond à chaque mauvais coup ; Mister Twenty, son manager, un pingouin en costume qui prend toujours 20 %.\nLA QUESTION : en très gros dès la toute première image. Ensuite elle reste en petit, tout en haut.\nSOUS-TITRES : du début à la fin, mot par mot, pile quand elle parle. Le mot fort en jaune.\nDYNAMISME : une nouvelle image toutes les 1,5 à 2 secondes. Un seul fil du début à la fin : une petite boule de neige qui finit par tout emporter.\nCE QUE LE RAPPEUR APPREND : un manager refuse les petits plans et va chercher les gros, contre 15 à 20 % de ce que tu gagnes. Tant que ça ne bouge pas encore, le manager, c'est toi.\nOÙ EST STALAK : 5 secondes, dans la deuxième moitié : c'est ce qui fait rouler la boule. Aucun « télécharge l'appli ».\n\n0:00-0:02 · Igloo. La question remplit l'écran. La mascotte sort la tête d'une montagne de téléphones qui sonnent tous en même temps.\nVOIX : « What does a rap manager actually do? »\n(Il fait quoi en vrai, un manager de rap ?)\n\n0:02-0:05 · Mister Twenty tombe du plafond et tamponne « NO » en plein sur l'écran. Puis il se coupe une part de gâteau : « 20% ». Petit texte : « usually 15 to 20% ».\nVOIX : « Mostly? He says NO. And he takes twenty percent for it. »\n(Surtout ? Il dit NON. Et il prend vingt pour cent pour ça.)\n\n0:05-0:09 · Un téléphone se détache du tas : c'est la première offre de Lil Puddle. Un chapeau d'anniversaire lui tombe sur la tête, étiquette « $200 ». Petit texte : « example ».\nVOIX : « Lil Puddle just got his first offer. Two hundred bucks to rap at a kid's birthday. »\n(Lil Puddle vient de recevoir sa première offre. Deux cents dollars pour rapper à l'anniversaire d'un gamin.)\n\n0:09-0:12 · Confettis, « YES! ». Le pingouin lui remonte l'écharpe sur la bouche. « NO ».\nVOIX : « Lil Puddle says YES! His manager, Mister Twenty, says… no. »\n(Lil Puddle dit OUI ! Son manager, Mister Twenty, dit… non.)\n\n0:12-0:15 · Un seul coup de fil. Les ballons s'envolent comme un rideau : derrière, une scène de festival immense. L'étiquette tourne : « $5,000 ».\nVOIX : « He makes one call. Same song… but now it's a festival. Five thousand. »\n(Il passe un coup de fil. Même chanson… mais maintenant c'est un festival. Cinq mille.)\n\n0:15-0:18 · Cinq liasses sur la table : une glisse vers le pingouin, quatre vers Lil Puddle, qui gonfle de fierté.\nVOIX : « Puddle pays him a thousand, and still goes home with four. »\n(Puddle lui en donne mille, et il rentre quand même avec quatre mille.)\n\n0:18-0:21 · Le bureau du pingouin : les petites enveloppes partent à la poubelle, clac, clac, clac. Il n'en garde qu'une, en or.\nVOIX : « That's the job. Kill the small stuff, chase the big stuff. »\n(C'est ça, le métier. Jeter les petits plans, courir après les gros.)\n\n0:21-0:23 · Dehors, vingt bonshommes de neige font la queue devant sa porte. La porte claque, la neige du toit leur tombe dessus.\nVOIX : « So everybody needs a manager, right? Wrong! »\n(Donc tout le monde a besoin d'un manager, non ? Faux !)\n\n0:23-0:27 · Une calculatrice en glace : « 20% × 0 = 0 ». Puis un téléphone : dix messages envoyés, dix fois « seen ».\nVOIX : « Twenty percent of zero… is zero. That's why they don't answer your DMs. »\n(Vingt pour cent de zéro… ça fait zéro. C'est pour ça qu'ils ne répondent pas à tes messages.)\n\n0:27-0:30 · Montagne. Une petite boule de neige attend tout en haut. Le pingouin passe devant sans la voir. Plus loin, il pousse une boule énorme qui roule déjà.\nVOIX : « A manager doesn't make the snowball. He pushes it down the hill. »\n(Un manager ne fabrique pas la boule de neige. Il la pousse dans la pente.)\n\n0:30-0:32 · La mascotte enfile la cravate du pingouin, beaucoup trop grande, et s'appuie contre la petite boule.\nVOIX : « So until it's rolling, the manager is YOU. »\n(Alors tant qu'elle ne roule pas, le manager, c'est TOI.)\n\n0:32-0:38 · La boule démarre. Dessus, trois vraies prises se collent, clac, en un vrai montage Stalak. Le logo et « stalak.app » arrivent. À chaque tour elle grossit : DAY 1, DAY 2, DAY 3.\nVOIX : « Film your song three times, let stalak.app cut it on the beat, and post a new one every day. »\n(Filme ta chanson trois fois, laisse stalak.app la monter sur le rythme, et postes-en une nouvelle chaque jour.)\n\n0:38-0:42 · La boule est géante. Un téléphone sonne, puis dix, puis toute la montagne.\nVOIX : « Then one day, the phone rings. And THAT'S when you need somebody to say no. »\n(Et un jour, le téléphone sonne. Et c'est LÀ que tu as besoin de quelqu'un qui dit non.)\n\n0:42-0:45 · La boule avale le pingouin qui passait par là. Il ressort la tête et tend sa carte de visite.\nVOIX : « So don't go find a manager. Get so busy one finds YOU. »\n(Alors ne cherche pas un manager. Sois tellement occupé que c'est lui qui TE trouve.)\n\n0:45-0:47 · Les téléphones s'entassent sur la mascotte : la question revient, c'est exactement la première image, la vidéo boucle.\nVOIX : « And when he does, ask him… »\n(Et quand il arrive, demande-lui…)\n\nPOURQUOI CE SUJET : chez Tonton du rap, « à quoi sert un manager » est la vidéo la plus vue sur TikTok : 190 000 vues, plus 83 500 sur Instagram (vérifié le 24/12). On prend le sujet, pas son texte : l'histoire, les chiffres et la boule de neige sont à nous.\nÀ SAVOIR : les 200 $ et les 5 000 $ sont un exemple, et c'est écrit à l'écran. Un manager prend en général 15 à 20 %. Il fait aussi le planning, l'équipe et les contrats : la vidéo garde le plus parlant.\nDÉCORS : la mascotte 3D et les 3 décors sont déjà validés, https://claude.ai/artifact/Q9PE1Wq2R89YDRPo1Ln8px. Nouveau, à te montrer en image avant de fabriquer : Lil Puddle, Mister Twenty, la montagne de téléphones, la boule de neige géante.",
+ "legende": "20% of zero is zero. Do you have a manager, or is it still you? #musicmanager #rapper #musicbusiness #independentartist #hiphop",
+ "motsCles": [
+  "what does a music manager do",
+  "rap manager percentage",
+  "how to get a manager as a rapper",
+  "independent artist",
+  "music business"
+ ],
+ "reseaux": [
+  "TikTok",
+  "Instagram Reels",
+  "YouTube Shorts"
+ ],
+ "son": "« Sous l'eau », la musique de Stalak, loin derrière la voix. Elle s'ouvre en grand quand les prises se collent. Petits bruitages légers.",
+ "credits": "Voix ElevenLabs, comprise dans ton abonnement (moins de 1 000 crédits sur 40 000 par mois). La musique est déjà faite. Tout le reste est fait en code : 0 €.",
+ "enAttente": "Pas encore de date : rien n'est publié sans ton accord.",
+ "sources": [
+  "Un manager prend en général 15 à 20 % : Sonicbids https://blog.sonicbids.com/understanding-artist-management-agreements-part-3-how-are-managers-paid-and-how-much ; 10 à 20 %, et la liste de ce qu'il fait : Splice https://splice.com/blog/?p=7727",
+  "Stalak : prises calées et coupées sur le rythme, « Shuffle » donne un nouveau montage à chaque fois (src/app.js et site_src/llms.txt, relus le 24/12)."
+ ],
+ "majPar": "marketing",
+ "majLe": "2026-12-24T17:15:00Z"
+}

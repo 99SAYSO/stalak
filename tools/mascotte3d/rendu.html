@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><canvas id="c"></canvas><script type="module">
+import { creerScene } from './visionneuse/scene.bundle.js';
+const s = await creerScene(document.getElementById('c'), { base: 'assets/', gl: { preserveDrawingBuffer: true } });
+// Image fixe : calculée plus grande (q) puis réduite, pour des bords propres.
+window.rendu = ({ w, h, q = 1.5, ...o }) => {
+  s.taille(w * q, h * q); s.image(o); const k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(s.canvas, 0, 0, w, h); return k.toDataURL('image/png');
+};
+window.pret = true;
+</script>
