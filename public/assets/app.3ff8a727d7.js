@@ -7525,7 +7525,6 @@ async function exportOne(again){
   // (7/12, Sprint conversion, screen 8) a free export first shows « Export your snippet » (src/sprint.js): the free video, a real
   // button, or Pro. Nothing is exported until the person chooses; « free » goes on exactly as before.
   if (!again && !skipAsk && wmOn() && SPRINT.exportAsk){ let c = null; exportGate = true; endAskOn(); try { c = await SPRINT.exportAsk(); } catch(e){} finally { exportGate = false; endOff(); }
-    if (S.askShot) await S.askShot;   // (27/12) the picture of that screen is finished first: it hides the logo for a moment, never the video's
     // (19/12) paid while the question was open (src/sprint.js answers 'paid'): the export goes on at once, without the watermark
     if (c === 'paid' && !wmOn()){ S.paidAskAt = Date.now(); diag('export : payé pendant la question, export sans filigrane'); }
     else if (c !== 'free') return;
@@ -7896,32 +7895,6 @@ async function cmpShots(){
   cmpReady = lastBlob; cmpEdit = lpQuick();
   diag('fin d’export : images avec / sans logo prêtes (' + fmt(t) + ')');
   proOfferUi();
-}
-/* (27/12, owner: « oui » to his own video on the screen before the export) the same moment of the edit as on the end screen, once
-   without the logo and once with it, on two small canvases for « Export your snippet » (src/sprint.js). One picture asked of the
-   takes, the logo drawn on its copy: light for a phone. null when there is nothing to show (the screen is then as before). */
-function askShots(){
-  if (!S.cuts.length || S.exporting || !wmOn()) return null;
-  const p = (async () => {
-    if (S.playing) stop(true);
-    const back = S.cursor, t = lyricsOn(lyricShowTime()) ? lyricShowTime() : S.segStart + (S.segEnd - S.segStart) * 0.35;
-    const w = 540, h = Math.round(w * H / W), mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, no = mk(), wm = mk();
-    try {
-      await badgeWait((wmMark() || {}).id, 3000);
-      S.wmHide = true; S.snap = true;
-      // (another picture asked at the same time, the phone turned for instance, takes its place: asked again, never the wrong picture)
-      let mine = false;
-      for (let i = 0; i < 4 && !mine; i++){ const k = showTok + 1; await showFrame(t); mine = showTok === k; }
-      if (!mine || S.exporting || S.playing || S.cursor !== t) return null;
-      no.getContext('2d').drawImage(g.canvas, 0, 0, w, h);
-      S.wmHide = false;
-      const x = wm.getContext('2d'); x.drawImage(no, 0, 0); x.setTransform(w / W, 0, 0, h / H, 0, 0); wmDraw(x, t, W, H);
-    } finally { S.snap = false; S.wmHide = false; }
-    if (!S.exporting && !S.playing) showFrame(back);
-    return { wm, no, right: wmPos(t, W, H, 0, 0)[0] > W / 2 };
-  })().catch(e => { diag('écran avant l’export : image avec / sans logo impossible (' + (e && e.message || e) + ')'); return null; });
-  S.askShot = p; p.then(() => { if (S.askShot === p) S.askShot = null; });
-  return p;
 }
 /* the logo: a new project, everything cleared (asked first when there is something to lose) */
 function homeGo(){ endOff(); S.cancel = true; try { LP.home = true; } catch(e){} try { stop(true); } catch(e){} location.reload(); }   // LP.home: going home on purpose, nothing comes back by itself (lpBackMark)
@@ -12355,7 +12328,7 @@ mobInit();
    src/sprint.js (stalak.app only, every width), loaded after the app. The app asks them through this object: exportAsk() before
    a free export (resolves 'free', or null: nothing exported), recap({plan, int}) before the payment of a free trial (resolves
    true to go on). Without the file (the claude.ai version, an older page) both are null and nothing changes. ---- */
-const SPRINT = window.StalakSprint = { shots: () => askShots(), shape: () => W / H, exportAsk: null, recap: null, sync: null, home: false,
+const SPRINT = window.StalakSprint = { exportAsk: null, recap: null, sync: null, home: false,
   homeUi: () => { try { mobUi(); hb2Ui(); homeAbLive.did = false; mobUi(); } catch(e){} },
   // (lot 2, screen 6) the takes being synced (the real stage of each), the edit once they are, the preview opened and played
   takes: () => S.takes.filter(t => !t.broll).map((t, i) => ({ n: i + 1, pend: t.status === 'pending', p: t.status === 'pending' ? Math.min(0.97, t.sp || 0) : 1 })),
