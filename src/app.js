@@ -97,7 +97,7 @@ const S = {
   bestTake:false, cuts:[], locks:[], sel:-1, segStart:0, segEnd:0, playing:false, exporting:false, cancel:false, cursor:0, click:false,
   lyrics:{ mode:'paste', lines:[], style:{ pos:'mid', font:'tiktok', color:'#ffffff', deco:'outline', size:'m', anim:'line', hl:'auto' } },
   // effects and transitions (Clip only): level, effects placed by the site, the user's own choices, the one selected
-  fxLevel:'sobre', fxAuto:[], fxUser:[], fxSelT:null, fxVer:0, fxMusic:null, fx:[], frame:'fit', frameUser:false,
+  fxLevel:'sobre', fxSnip:true, fxAuto:[], fxUser:[], fxSelT:null, fxVer:0, fxMusic:null, fx:[], frame:'fit', frameUser:false,
   filter:'none',   // video filter of the project (FILTERS), the same for the whole video
   // Pro account (to come with the real site): true = the exported videos end without the 3 s Stalak ending
   pro:false
@@ -274,6 +274,10 @@ const I18N_EN = /*@EN*/{
   "broll.peu": "A little",
   "broll.beaucoup": "A lot",
   "p4.fx": "Effects",
+  "fxs.non": "Off", "fxs.oui": "On", "fxs.aria": "Snippet effects",
+  "fxs.hint": "The next shot blinks right before the drop, a moment replays, the same shot stacks up. Always on the bar.",
+  "fxs.st.on": "Effects on, placed on the bars of your song.",
+  "cmp.bfx": "No logo, with effects", "cmp.notefx": "Your edit: on the left as you exported it, on the right with Pro.",
   "fxl.aucun": "None",
   "fxl.sobre": "Subtle",
   "fxl.intense": "Intense",
@@ -1727,6 +1731,10 @@ const I18N_FR = /*@FR*/{
   "broll.st.prep": "Tes plans d’ambiance sont en préparation : ils s’ajouteront dès qu’ils sont prêts.",
   "broll.st.n": "{n} plan d’ambiance dans le montage.",
   "broll.st.n_p": "{n} plans d’ambiance dans le montage.",
+  "fxs.non": "Sans", "fxs.oui": "Avec", "fxs.aria": "Effets du snippet",
+  "fxs.hint": "Le plan suivant clignote juste avant le drop, un moment se rejoue, le même plan se répète. Toujours calé sur la mesure.",
+  "fxs.st.on": "Effets activés, calés sur les mesures de ton son.",
+  "cmp.bfx": "Sans le logo, avec les effets", "cmp.notefx": "Ton montage, à gauche tel que tu l’as exporté, à droite avec Pro.",
   "fxl.st.none": "Aucun effet : que des coupes franches.",
   "fxl.st.mine": " Tes effets ajoutés à la main reviendront si tu choisis Sobre ou Intense.",
   "fxl.st.sobre": "Effets sobres",
@@ -2828,6 +2836,32 @@ function muBase(P, a, b, xa, xb, spb, need){
 /* is there an attack in list T (seconds, sorted) within tol of t ? returns its index or -1 */
 function muNear(T, t, tol){ const i = muLB(T, t - tol); return i < T.length && T[i] <= t + tol ? i : -1; }
 
+/* where the bar one FEELS starts (28/12, for the effects of a snippet: always right before the « 1 »). The grid's own bars are only
+   counted from the loudest attacks, and can be a beat or two off; here three things vote, for each place of the bar (to 10 ms):
+   the kick / 808 on the 1, the snare on the 2 and the 4, and the bass coming back after a silence.
+   env: muEnvelopes. Returns { t0, bar, back } (back: the moments the bass comes back) or null (no bass at all). */
+const feltBeats = spb => 60 / spb >= 115 ? 8 : 60 / spb < 57 ? 2 : 4;   // a rap song is often counted at twice its tempo
+function feltOne(env, spb){
+  const q = MU_EFPS / 100, n = Math.floor(env.Ne / q), bar = feltBeats(spb) * spb, B = bar / 8 * 100, bf = bar * 100, M = Math.floor(bf); if (n < bf * 1.5) return null;
+  const amp = E => { const o = new Float64Array(n + 1); for (let i=0; i<n; i++){ let v = 0; for (let k=0; k<q; k++) v += Math.pow(10, E[i*q+k] / 10); o[i+1] = o[i] + Math.sqrt(v / q); } return o; };
+  const mean = (c, a, b) => { a = Math.max(0, Math.min(n, Math.round(a))); b = Math.max(0, Math.min(n, Math.round(b))); return b > a ? (c[b] - c[a]) / (b - a) : 0; };
+  // attacks: the 60 ms after against the 50 ms before, then the best within 30 ms
+  const attacks = (c, cap) => { const l = []; for (let i=0; i<n; i++) l.push(c[i+1] - c[i]); const ref = muPct(l, 0.95) || 1e-9, a = new Float32Array(n), m = new Float32Array(n);
+    for (let i=0; i<n; i++) a[i] = Math.min(cap, Math.max(0, mean(c, i, i + 6) - mean(c, i - 5, i)) / ref);
+    for (let i=0; i<n; i++) for (let k=Math.max(0, i-3); k<=Math.min(n-1, i+3); k++) if (a[k] > m[i]) m[i] = a[k];
+    return { a, m, ref }; };
+  const lo = amp(env.lo), L = attacks(lo, 1.5), C = attacks(amp(env.mid), 3);
+  const fold = m => { const o = new Float32Array(M); for (let i=0; i<M; i++){ let v = 0, k = 0; for (let x=i; x<n; x+=bf){ v += m[Math.floor(x)]; k++; } o[i] = k ? v / k : 0; } return o; };
+  const K = fold(L.m), c0 = fold(C.m), S2 = K.map((_, i) => (c0[Math.floor(i + bf / 4) % M] + c0[Math.floor(i + 3 * bf / 4) % M]) / 2), En = new Float32Array(M), back = [];
+  for (let i=Math.ceil(3*B); i<n-2*B; i++){
+    if (L.a[i] < 0.35) continue; let top = true; for (let k=Math.max(0, i-20); k<=Math.min(n-1, i+20); k++) if (L.a[k] > L.a[i]){ top = false; break; } if (!top) continue;
+    const af = mean(lo, i, i + 2*B); if (af < 0.2 * L.ref || mean(lo, i - 3*B, i - 4) >= 0.25 * af) continue;
+    back.push(i / 100); for (let d=-3; d<=3; d++) En[Math.floor(((i + d) % bf + bf) % bf) % M]++;
+  }
+  const mx = a => a.reduce((x, y) => Math.max(x, y), 0) || 1, mk = mx(K), ms = mx(S2), me = mx(En); if (mk < 0.05) return null;
+  let best = -1, i0 = 0, i1 = 0; for (let i=0; i<M; i++){ const v = K[i] / mk + 0.8 * S2[i] / ms + 1.2 * En[i] / me; if (v > best + 1e-6){ best = v; i0 = i1 = i; } else if (v > best - 1e-6 && i === i1 + 1) i1 = i; }
+  return { t0: (i0 + i1) / 200, bar, back };
+}
 async function musicAnalyse(sg, mono, pause){
   const t00 = performance.now(), sr = sg.buffer.sampleRate, dur = sg.duration;
   let last = performance.now();
@@ -3349,7 +3383,7 @@ async function musicAnalyse(sg, mono, pause){
   for (const g of gapsV) push(g.t, 'vocalgap', g.s, g.d);
 
   ev.sort((a, b) => a.t - b.t || (a.type < b.type ? -1 : 1));
-  const out = { version: 1, ready: true, sections, events: ev, energy, downShift: shift, ms: Math.round(performance.now() - t00) };
+  const out = { version: 1, ready: true, sections, events: ev, energy, downShift: shift, felt: feltOne(env, spb), ms: Math.round(performance.now() - t00) };
   if (sg.debugMusic) out.debug = dbg;
   return out;
 }
@@ -4145,9 +4179,11 @@ function rebuild(newSeed){
   S.keepEdit = false;   // the edit is made again: a project opened from the account is now edited like any other
   if (newSeed){ S.seed++; S.version++; }
   updateSegment();
-  // a clip also gets its effects (same seed), and the cuts they need; TikTok / Reels: the edit only, as always
+  // a clip also gets its effects (same seed), and the cuts they need; TikTok / Reels: the edit as always, and where its effects go (snipBuild)
   { let cuts = segClamp(generate(S.seed, true));
-    if (isClip()){ const r = fxBuild(cuts, S.seed); cuts = r.cuts; S.fxAuto = r.auto; } else S.fxAuto = [];
+    if (isClip()){ const r = fxBuild(cuts, S.seed); cuts = r.cuts; S.fxAuto = r.auto; }
+    // (a subscriber sees the cut of each blinking on the timeline too; a free edit is left as it is)
+    else { S.fxAuto = snipBuild(cuts, S.seed); if (snipOn()) for (const e of S.fxAuto) if (e.type === 'clin') cuts = snipCut(cuts, e.t) || cuts; }
     S.cuts = cuts; S.fxVer++; }
   S.sel = -1; S.genWords = wordsKey();
   renderTakes(); renderWave(); renderTimeline(); renderCutBar(); renderFxBar(); songMeta(); renderLines();
@@ -4172,7 +4208,8 @@ function rebuild(newSeed){
    The preview and the export both draw from fxPlan / fxAt, so they show the same thing. Outside the effect windows each
    frame is exactly the frame planned before (a sung take always shows the picture of the song's time). A slow motion is
    only allowed on a b-roll shot or where nobody sings (see voiceFree); the take is back in time on the next shot.
-   TikTok / Reels never get any of this (fxPlan returns null, nothing is shown, nothing changes).
+   TikTok / Reels have three effects of their own (snipBuild, below), for subscribers; without them fxPlan returns null and
+   nothing changes.
 
    Automatic placement (fxCands), from S.song.music = { sections, events, energy } (or musicFallback() when the music
    analysis is not there):
@@ -4210,6 +4247,88 @@ const FX_NONE = [];
 const fxOn = () => isClip() && S.fxLevel !== 'aucun' && !!S.song;
 /* the effect controls are shown: a clip, effects not turned off */
 const fxUi = () => fxOn() && S.cuts.length > 0;
+/* ---- the effects of a snippet (28/12, chosen by the owner on 6 trial videos: docs/handoff/claude-project-thread-f0o8r9.md) ----
+   For subscribers (the « fx » right); a free snippet keeps its plain cuts. Three effects, never at random:
+   - clin: the NEXT shot blinks over the one playing, 3 times, on the last beat before a cut, then the cut lands on it. Always at
+     the end of the bar, right before the 1 (before the drop), and always with the shot that comes right after.
+     3 times and no more: the usual limit for photosensitive viewers is 3 flashes a second (WCAG 2.3.1);
+   - replay: the last moment is shown a second time, same size, same speed;
+   - pile: the same shot repeated 2 then 3 times, one above the other, no line between them, a step per beat.
+   One effect per bar AS IT IS FELT: a rap song is often counted at twice its tempo (157 for 78), so above 115 BPM a felt bar is two
+   bars of the grid, and the music says where it starts (feltOne). u = an eighth of that bar.
+   Where they go is worked out for everyone (S.fxAuto), and shown with the right only: a free video made
+   again after paying is the same edit with its effects, and the end screen can show the difference (fxPeek). */
+const SNIP = ['clin', 'replay', 'pile'];
+let fxPeek = false;
+const snipOn = () => !isClip() && !!S.song && (fxPeek || (S.fxSnip && can('fx')));
+/* the bars as they are felt; the analysis finds them (feltOne), the grid's own bars stand in until it is there */
+function feltBars(){
+  const sg = S.song, spb = spbNow(), bar = feltBeats(spb) * spb, f = sg.music && sg.music.ready && sg.music.felt, ok = f && Math.abs(f.bar / bar - 1) < 0.01, at = [];
+  const t0 = ok ? f.t0 : barTime(S.startBar); for (let t = t0 - Math.floor(t0 / bar) * bar; t <= sg.duration; t += bar) at.push(t);
+  return { at, bar, u: bar / 8, back: ok ? f.back : [] };
+}
+/* the blinking lands on a cut, right on the 1: the cut that is there, moved onto it when it is a hair off; else one more cut
+   (null when no other take can come in) */
+function snipCut(cuts, t){ const out = snipCut1(cuts, t); return out && snipCalm(out, t); }
+/* the shot under the blinking has been there for a second: a cut just before would add to the flashes (see SNIP). It comes in a
+   beat or two earlier when it can */
+const snipBack = u => Math.ceil(1.02 / u) * u;
+function snipCalm(cuts, t){
+  const i = cuts.findIndex(c => Math.abs(c.t0 - t) < 0.02); if (i < 2) return cuts;
+  const A = cuts[i-1], P = cuts[i-2], u = feltBeats(spbNow()) * spbNow() / 8, a = t - snipBack(u); if (A.t0 <= a + 0.02 || A.locked || P.locked) return cuts;
+  const out = cuts.slice(), has = x => A.take.kind === 'demo' || covers(A.take, x, t);
+  // too little would be left of the shot before: it gives its place
+  if (a - P.t0 < 0.3){ if (P.t0 < t - 2.5 * snipBack(u) || !has(P.t0) || (i > 2 && cuts[i-3].take === A.take)) return cuts; out.splice(i - 2, 2, Object.assign({}, A, { t0: P.t0 })); return out; }
+  if (!has(a)) return cuts;
+  out[i-2] = Object.assign({}, P, { t1: a }); out[i-1] = Object.assign({}, A, { t0: a }); return out;
+}
+function snipCut1(cuts, t){
+  const i = cuts.findIndex(c => Math.abs(c.t0 - t) < Math.min(0.14, spbNow() * 0.35));
+  if (i < 0){
+    const r = splitAt(cuts, t); if (r) return r;
+    // only the next shot's take is left: that shot comes in earlier, right on the 1 (a felt bar long at most)
+    const j = cutIdx(cuts, t), A = cuts[j], B = cuts[j+1]; if (!B || A.locked || B.locked || t - A.t0 < 0.25 || B.take === A.take || B.t1 - t > feltBeats(spbNow()) * spbNow() * 1.05 || (B.take.kind !== 'demo' && !covers(B.take, t, B.t1))) return null;
+    const out = cuts.slice(); out[j] = Object.assign({}, A, { t1: t }); out[j+1] = Object.assign({}, B, { t0: t }); return out;
+  }
+  if (!i || Math.abs(cuts[i].t0 - t) < 1e-4) return i ? cuts : null;
+  const A = cuts[i-1], B = cuts[i]; if (t - A.t0 < 0.1 || B.t1 - t < 0.1 || (B.take.kind !== 'demo' && !covers(B.take, t, B.t1)) || (A.take.kind !== 'demo' && !covers(A.take, A.t0, t))) return null;
+  const out = cuts.slice(); out[i-1] = Object.assign({}, A, { t1: t }); out[i] = Object.assign({}, B, { t0: t }); return out;
+}
+/* does this effect fit right before t, in these shots? null, or what fxAt needs */
+function snipFit(type, t, p, cuts){
+  const u = p.u, end = p.end || t, w0 = t - (type === 'clin' ? 2 * u : type === 'pile' ? 3 * u : p.len);
+  if (w0 < S.segStart + 0.2) return null;
+  if (type === 'clin'){
+    const i = cuts.findIndex(c => Math.abs(c.t0 - t) < 0.02); if (i < 1) return null;
+    const B = cuts[i], A = cuts[i-1], over = cuts.filter(c => c.t0 < t - 0.02 && c.t1 > t - 1.5 * u + 0.02);   // (from its first appearance on)
+    if (over.some(c => baseOf(c.take) === baseOf(B.take)) || !(B.take.kind === 'demo' || covers(B.take, w0, t))) return null;
+    // 7 changes of picture in any second at most (3 flashes and the cut), the cuts around counted: else 2 blinks, else none
+    const ins = (a, b) => cuts.filter(c => c.t0 > a && c.t0 < b).length, n = Math.min(3, Math.floor((6 - Math.max(ins(t - 1, t - 0.02), ins(t + 0.02, t + 1 - 1.5 * u))) / 2)); if (n < 2) return null;
+    return { w0, w1: B.t0, A, B, n };
+  }
+  // the other two stay inside one shot (a shot that came in a hair later is fine: it is the same take that is read)
+  const from = type === 'replay' ? t - 2 * p.len : w0, c = cuts[cutIdx(cuts, end - 0.03)];
+  if (from < S.segStart - 0.02 || !c || c.t0 > from + 0.3 * u || c.t1 < end - 0.02 || !(c.take.kind === 'demo' || covers(c.take, from, end))) return null;
+  if (type === 'pile' && H < W * 1.2) return null;
+  return { w0, w1: end, A: c, B: null };
+}
+function snipBuild(cuts, seed){
+  const sg = S.song; S.fxMusic = sg && sg.music && sg.music.ready ? sg.music : null;
+  if (!sg || !cuts.length || sg.beats.length < 5) return [];
+  const F = feltBars(), u = F.u, seg0 = S.segStart, seg1 = S.segEnd, out = [], drop = t => F.back.some(x => Math.abs(x - t) < u);
+  // the end of the passage, on a beat: the snippet ends on the repeated shot
+  let last = F.at[0] + Math.floor((seg1 + 0.03 - F.at[0]) / (2 * u)) * 2 * u; last = Math.min(last, seg1);
+  const spots = F.at.filter(t => t > seg0 + 0.3 && t < seg1 - 5 * u);
+  const len = u >= 0.33 ? u : 2 * u, turn = ['clin', 'replay', 'clin', 'pile'];
+  const put = (type, t, end) => { const p = type === 'replay' ? { u, len } : end ? { u, end } : { u }, c = type === 'clin' ? snipCut(cuts, t) : cuts; if (!c || !snipFit(type, t, p, c)) return false; cuts = c; out.push({ t, type, p, tag: 'snippet' }); return true; };
+  let k = Math.max(0, seed - 1) % 4;
+  for (const t of spots){
+    const first = drop(t) ? 'clin' : turn[k % 4];
+    for (const type of [first, 'clin', 'replay', 'pile']) if (put(type, t)){ k++; break; }
+  }
+  if (seg1 - last < 2.2 * u) put('pile', last, seg1) || put('replay', last);
+  return out;
+}
 function spbNow(){ const bt = S.song.beats; return bt.length > 1 ? bt[1] - bt[0] : 60 / S.song.bpm; }
 /* the beat nearest to t, if it is closer than tol (else null) */
 function beatNear(t, tol){
@@ -4313,6 +4432,7 @@ function fxParams(e){
     case 'file': return { d: 0.16 };
     case 'rafale': return e.p && e.p.len ? e.p : { len: 2 * spb, accel: false };
     case 'ralenti': return { k: 0.5 };
+    case 'clin': case 'replay': case 'pile': return e.p;
     default: return {};
   }
 }
@@ -4526,6 +4646,7 @@ function fxResolve(cuts, list, mm){
   const items = list.map(e => ({ e, t: e.t, type: e.type, p: fxParams(e), ok: true, why: '', user: !!e.user, w0: e.t, w1: e.t }));
   const bad = (it, why) => { it.ok = false; it.why = why; };   // why: a key, said with _t('why.' + why)
   const seg0 = S.segStart, seg1 = S.segEnd;
+  for (const it of items) if (it.type === 'clin') R = snipCut(R, it.t) || R;
   for (const it of items){ if (it.t < seg0 - 0.02 || it.t > seg1 + 0.02) bad(it, 'out'); }
   // slow motion: from its spot to the end of its shot
   for (const it of items.filter(x => x.ok && x.type === 'ralenti').sort((a, b) => a.t - b.t)){
@@ -4581,13 +4702,15 @@ function fxResolve(cuts, list, mm){
       }
       it.A = A; it.B = B;
     }
-    if (it.type !== 'ralenti' && it.type !== 'rafale'){ const w = fxWin(it.type, it.t, it.p, R); it.w0 = Math.max(seg0, w[0]); it.w1 = Math.min(seg1, w[1]); }
+    if (SNIP.includes(it.type)){ const f = snipFit(it.type, it.t, it.p, R); if (!f){ bad(it, 'nocut'); continue; } Object.assign(it, f); }
+    else if (it.type !== 'ralenti' && it.type !== 'rafale'){ const w = fxWin(it.type, it.t, it.p, R); it.w0 = Math.max(seg0, w[0]); it.w1 = Math.min(seg1, w[1]); }
     if (!(it.w1 > it.w0)) bad(it, 'edge');
   }
   return { R, items };
 }
 /* the effects of the edit on screen (S.fxAuto, minus the spots the user took over, plus the user's own) */
 function fxActive(){
+  if (!isClip()) return snipOn() ? S.fxAuto.filter(a => SNIP.includes(a.type)) : FX_NONE;
   if (!fxOn()) return FX_NONE;
   const tol = Math.max(0.2, spbNow() * 0.5), seg0 = S.segStart, seg1 = S.segEnd;
   const U = S.fxUser.filter(u => u.t >= seg0 - 0.01 && u.t <= seg1 + 0.01);
@@ -4597,14 +4720,14 @@ function fxActive(){
 let fxMemo = { sig: null, P: null };
 function fxSig(){
   const sg = S.song;
-  let s = S.segStart.toFixed(3) + '|' + S.segEnd.toFixed(3) + '|' + S.fxLevel + '|' + S.fxVer + '|' + (sg.music ? 'm' : 'f') + '|' + wordsKey() + '|' + (sg.vmap ? 'v' : '') + '|';
+  let s = S.segStart.toFixed(3) + '|' + S.segEnd.toFixed(3) + '|' + (isClip() ? S.fxLevel : 'snip' + S.fmt) + '|' + S.fxVer + '|' + (sg.music ? 'm' : 'f') + '|' + wordsKey() + '|' + (sg.vmap ? 'v' : '') + '|';
   for (const c of S.cuts) s += c.t0.toFixed(3) + ',' + c.t1.toFixed(3) + ',' + baseOf(c.take).id + (c.take.view ? 'v' + c.take.offset.toFixed(3) : '') + (c.locked ? 'L' : '') + ';';
   for (const t of S.takes) s += t.id + ':' + t.offset.toFixed(4) + ':' + t.excl.length + ':' + (t.live ? 1 : 0) + ':' + (t.duration || 0).toFixed(2) + ';';
   return s;
 }
-/* null when nothing changes (TikTok / Reels, effects off, none here): every caller then does exactly what it did before */
+/* null when nothing changes (effects off, none here, a free snippet): every caller then does exactly what it did before */
 function fxPlan(){
-  if (!isClip() || S.fxLevel === 'aucun' || !S.song || !S.cuts.length || (!S.fxAuto.length && !S.fxUser.some(u => u.type !== 'none'))){
+  if (!(isClip() ? S.fxLevel !== 'aucun' : snipOn()) || !S.song || !S.cuts.length || (!S.fxAuto.length && !S.fxUser.some(u => u.type !== 'none'))){
     if (S.fx !== FX_NONE){ S.fx = FX_NONE; S.fxR = null; fxMemo = { sig: null, P: null }; }
     return null;
   }
@@ -4614,7 +4737,7 @@ function fxPlan(){
     const r = fxResolve(S.cuts, list);
     P = { R: r.R, items: r.items, comp: r.items.filter(it => it.ok && it.type !== 'rafale' && it.type !== 'ralenti').sort((a, b) => a.w0 - b.w0) };
     // a cross-fade needs the next shot's take a little before its cut: the preview asks for it from then on
-    for (const it of P.comp) if (it.type === 'fondu') it.B.need0 = it.w0;
+    for (const it of P.comp) if (it.type === 'fondu' || it.type === 'clin') it.B.need0 = it.w0;
     P.fxView = { fxPlan: P, kind: 'fx', id: -1, offset: 0, color: '#000' };
   }
   fxMemo = { sig, P };
@@ -4647,6 +4770,13 @@ function fxAt(P, x, tImg){
         if (u < 0){ const q = clamp01((u + dd) / dd); d.dx -= m * q * q; d.blur = Math.max(d.blur, Math.min(W * 0.18, 2 * m * q / dd / 60)); }
         else { const q = clamp01(1 - u / dd); d.dx += m * q * q; d.blur = Math.max(d.blur, Math.min(W * 0.18, 2 * m * q / dd / 60)); }
         d.wrap = true; break; }
+      // (also: the shot not shown right now, kept ready by the preview)
+      case 'clin': { const on = Math.min(0.1, p.u * 0.3), blink = [0.5, 1, 1.5].slice(0, it.n).some(h => x >= it.t - h * p.u - 1e-4 && x < it.t - h * p.u + on), a = d.A, b = { cut: it.B, lt: localT(it.B, tImg) };
+        if (blink){ d.A = b; d.also = a; } else d.also = b; break; }
+      case 'replay': d.A = { cut: rc, lt: localT(rc, tImg) - p.len, back: p.len, it }; break;
+      case 'pile': d.split = x < it.t - 2 * p.u ? 2 : 3; 
+        // the takes are still being looked at when an export starts early: its framing is the last one shown, and stays the same to its end
+        if (!S.exporting || it.fy == null) it.fy = fxFace(rc.take, localT(rc, it.w0)); d.fy = it.fy; break;
     }
   }
   return d;
@@ -4656,6 +4786,7 @@ const fxLt = L => { const tk = L.cut.take; return Math.max(0, Math.min((tk.durat
    picture (preview), else the video player */
 function fxImg(c, L, pic){
   const tk = L.cut.take;
+  if (L.back && !pic && S.playing && !S.exporting){ const q = tapeAt(L); if (q){ c.drawImage(q, 0, 0, W, H); return; } }
   if (tk.kind === 'demo'){ drawDemo(c, tk, L.lt + tk.offset); return; }
   const mir = isMirror(tk);
   const fy = faceY(tk, fxLt(L));
@@ -4663,7 +4794,48 @@ function fxImg(c, L, pic){
   if (!S.exporting && tk.live){ const ls = liveSrc(tk, fxLt(L), 0.25); if (ls) drawCover(c, ls.img, ls.w, ls.h, 0, mir, fy); return; }
   const ve = S.exporting ? fullEl(tk) : tk.el; if (ve && ve.readyState >= 2) drawCover(c, ve, ve.videoWidth, ve.videoHeight, 0, mir, fy);
 }
+/* the replay while playing: the pictures of the moment are kept as it goes by (small copies), so nothing has to be looked for
+   again in the file. A phone never has to go back in a video while the song runs. */
+const tape = { it: null, n: 0, cv: [], t: [] };
+function tapeAt(L){
+  if (tape.it !== L.it || !tape.n) return null;
+  const x = L.lt + L.cut.take.offset; if (tape.t[0] > x + 0.06) return null;
+  let i = 0; while (i + 1 < tape.n && tape.t[i+1] <= x + 0.008) i++;
+  return tape.cv[i];
+}
+function tapeRec(P, x){
+  const it = P.comp.find(e => e.type === 'replay' && x >= e.w0 - e.p.len - 0.04 && x < e.w0); if (!it) return;
+  if (tape.it !== it){ tape.it = it; tape.n = 0; }
+  if (tape.n && (x < tape.t[tape.n-1] || tape.n >= 40)){ if (x < tape.t[tape.n-1]) tape.n = 0; else return; }
+  if (tape.n && x - tape.t[tape.n-1] < 0.024) return;
+  const tk = it.A.take, L = { cut: it.A, lt: localT(it.A, x) };
+  if (tk.kind === 'video' && !(tk.live ? liveSrc(tk, fxLt(L), 0.12) : tk.el && tk.el.readyState >= 2 && !tk.el.seeking && !tk.el.paused)) return;
+  const w = Math.round(Math.min(432, W * PREV)), h = Math.round(w * H / W); let cv = tape.cv[tape.n];
+  if (!cv) cv = tape.cv[tape.n] = document.createElement('canvas'); if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  const c = cv.getContext('2d'); c.setTransform(w / W, 0, 0, h / H, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, W, H); fxImg(c, L, null);
+  tape.t[tape.n++] = x;
+}
+/* the height of the picture of a take once it covers the frame (to find the face on it) */
+function fxPicH(L, pic){
+  const tk = L.cut.take; let w = 0, h = 0, rot = 0;
+  if (pic){ w = pic.w; h = pic.h; rot = pic.rot || 0; }
+  else if (!S.exporting && tk.live && tk.live.cv){ w = tk.live.cv.width; h = tk.live.cv.height; }
+  else { const v = S.exporting ? fullEl(tk) : tk.el; if (v){ w = v.videoWidth; h = v.videoHeight; } }
+  if (rot % 180) [w, h] = [h, w];
+  return w && h ? h * Math.max(W / w, H / h) : H;
+}
+/* the face, for a band that shows little else: a hand raised under it pulls the measure down, so never lower than usual */
+function fxFace(tk, lt){ const q = baseOf(tk).qual, y = faceY(tk, lt); return q && q.fyMed === q.fyMed && q.fyMed ? Math.min(y, q.fyMed) : y; }
+/* the same picture d.split times, one above the other: each band shows the face, nothing is drawn between them */
+function fxSplit(c, L, pic, d){
+  const n = d.split, ih = fxPicH(L, pic), face = H / 2 + (d.fy - 0.5) * ih, r = i => Math.round(H * i / n);
+  for (let i=0; i<n; i++){
+    const y0 = r(i), h = r(i + 1) - y0, from = Math.round(Math.max(0, Math.min(H - h, face - h * 0.62)));
+    c.save(); c.beginPath(); c.rect(0, y0, W, h); c.clip(); c.translate(0, y0 - from); fxImg(c, L, pic); c.restore();
+  }
+}
 function fxLayer(c, L, pic, d, alpha){
+  if (d.split){ fxSplit(c, L, pic, d); return; }
   // the whip's blur: the same picture drawn 5 times along the move, each one weighed so they average out
   const n = d.blur > 2 ? 5 : 1;
   for (let k=0; k<n; k++){
@@ -4815,6 +4987,10 @@ function renderFxBar(){
 }
 /* the music analysis can arrive after the edit was made: the effects are placed again then (never while playing) */
 setInterval(() => {
+  // a snippet: the cuts never move, only the places of its effects
+  if (S.song && !isClip() && S.cuts.length && !S.playing && !S.exporting && !preparing && !tlDrag && S.song.music && S.song.music.ready && S.fxMusic !== S.song.music){
+    if (S.keepEdit) S.fxMusic = S.song.music; else { S.fxAuto = snipBuild(S.cuts, S.seed); S.fxVer++; if (S.step === 4 && snipOn()) showFrame(S.cursor); }
+  }
   const sg = S.song; if (!sg || !isClip() || S.fxLevel === 'aucun' || S.playing || S.exporting || preparing || S.step < 3 || !S.cuts.length) return;
   const m = sg.music && sg.music.ready ? sg.music : null;
   if (m === S.fxMusic || tlDrag || scrubBusy || typing(document.activeElement)) return;
@@ -5922,6 +6098,7 @@ function planTag(el, feat, on){
   if (!el) return; const locked = on == null ? !!ACCT && !can(feat) : !!on;
   el.classList.toggle('protag', locked); if (locked) el.dataset.plan = PLAN_TAG[FEAT_PLAN[feat]] || 'PRO'; else delete el.dataset.plan;
 }
+let snipWas = false;
 const packFeat = n => +n >= 30 ? 'pack30' : +n >= 10 ? 'pack10' : 'pack5';
 /* the padlocks drawn again when the account or the pack size changes */
 function planTags(){
@@ -5930,6 +6107,9 @@ function planTags(){
   planTag($('#packBtn'), packFeat($('#packSel') ? $('#packSel').value : 10));
   $$('#stSize button, #stAnim button').forEach(b => { const k = b.closest('#stSize') ? 'size' : 'anim'; planTag(b, 'text', !!ACCT && !can('text') && b.dataset.v !== TEXT_FREE[k]); });
   $$('#fxSeg button').forEach(b => planTag(b, 'fx', !!ACCT && !can('fx') && b.dataset.v !== 'aucun'));
+  snipUi();
+  // the right to the effects came (or went) while a snippet is on screen: its picture is drawn again
+  if (snipOn() !== snipWas){ snipWas = snipOn(); if (S.step === 4 && S.cuts.length && !S.playing && !S.exporting) showFrame(S.cursor); }
   wmUI();
 }
 
@@ -7269,7 +7449,7 @@ function livePreheat(i, tt, CU){
     const c = CU[j], dt = (c.need0 != null ? c.need0 : c.t0) - tt; if (dt > 12) break;
     const b = baseOf(c.take); if (seen.has(b)) continue; seen.add(b);
     if (!b.live || c.take.kind !== 'video') continue;
-    const lt = (c.need0 != null ? localT(c, c.need0) : c.t0 - c.take.offset) + LIVE_LEAD + loopDt;
+    const lt = (c.need0 != null ? localT(c, Math.max(c.need0, tt)) : c.t0 - c.take.offset) + LIVE_LEAD + loopDt;
     if (dt < liveLead(c.take, lt)) liveReq(c.take, lt);
   }
 }
@@ -7719,10 +7899,15 @@ function loop(){
     steerTakes(tt, cut.take, started);
     livePreheat(ci, tt, CU);
     // each picture of the frame is asked for a little ahead, as for a plain shot (asked after the preheat: it wins)
+    if (fd.also) lay.unshift(fd.also);
     for (const L of lay){ const tk = L.cut.take; if (tk.kind === 'video' && tk.live) liveReq(tk, Math.max(0, Math.min(tk.duration - 0.02, localT(L.cut, tt + LIVE_LEAD + loopDt)))); }
-    const miss = lay.some(L => { const tk = L.cut.take; if (tk.kind !== 'video') return false; if (tk.live) return !liveSrc(tk, fxLt(L), 0.12); const v = tk.el; return v.paused || v.seeking || v.readyState < 2; });
+    const lost = L => { const tk = L.cut.take; if (tk.kind !== 'video' || L.back && tapeAt(L)) return false; if (tk.live) return !liveSrc(tk, fxLt(L), 0.12); const v = tk.el; return v.paused || v.seeking || v.readyState < 2; };
+    // a snippet's effect whose picture is not there in time gives way to the plain shot: the picture never freezes for it
+    if (fd.A.back && lost(fd.A)) fd.A = { cut, lt: localT(cut, tt) }; else if (fd.also && lost(fd.A)) fd.A = fd.also;
+    const miss = [fd.A, fd.B].some(L => L && lost(L));
     if (frameN === 1) loopCut = ci; else if (ci !== loopCut){ loopCut = ci; if (cut.take.live) liveOnCut(cut.take, !miss); }
     if (!miss) drawComposite(g, fd, null, S.step === 4 && !tapping, tt);
+    tapeRec(P, tt);
   }
   else if (CU.length){
     const ci = P ? cutIdx(CU, tt) : cutAt(tt), cut = CU[ci];
@@ -7745,6 +7930,7 @@ function loop(){
     trace('i' + frameN + ' dessin');
     drawFrame(g, cut, tt, S.step === 4 && !tapping);
     if (pre){ g.setTransform(RES, 0, 0, RES, 0, 0); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, W, H); }
+    if (P && !pre) tapeRec(P, tt);
     }
   }
   if (started && !pre) pvWatch(tt, CU.length ? CU[P ? cutIdx(CU, tt) : cutAt(tt)] : null);
@@ -9982,9 +10168,46 @@ async function cmpShots(){
   showFrame(back);
   const url = await new Promise(r => cA.toBlob(b => r(b ? URL.createObjectURL(b) : null), 'image/jpeg', 0.85));
   if (url){ const v = $('#resultVideo'); if (v.dataset.poster) URL.revokeObjectURL(v.dataset.poster); v.dataset.poster = url; v.poster = url; }
-  cmpReady = lastBlob; cmpEdit = lpQuick();
+  cmpReady = lastBlob; cmpEdit = lpQuick(); cmpMove().catch(e => diag('fin d’export : effets non montrés (' + (e && e.message || e) + ')'));
   diag('fin d’export : images avec / sans logo prêtes (' + fmt(t) + ')');
   proOfferUi();
+}
+/* (28/12, owner: « un non-abonné, il a un filigrane, pas d'effet ; un abonné, il a des effets, pas de filigrane ») the comparison
+   moves: two seconds of the person's own edit around its best effect, as exported (logo, plain cuts) and as a subscriber gets it
+   (no logo, the effect). About 40 small pictures, made once the video is ready, thrown away with it. Not with « reduce motion ». */
+let cmpFilm = null, cmpTick = 0;
+function cmpStop(){ clearInterval(cmpTick); cmpTick = 0; cmpFilm = null; if (document.documentElement.dataset.cmpfx){ delete document.documentElement.dataset.cmpfx; cmpWords(); } }
+function cmpWords(){ const f = !!document.documentElement.dataset.cmpfx; setT('#dvCmp .cmp-pro figcaption span', f ? 'cmp.bfx' : 'cmp.b'); setT('#cmpNote', f ? 'cmp.notefx' : 'cmp.note'); document.dispatchEvent(new Event('stalak:cmpfx')); }
+async function cmpMove(){
+  cmpStop();
+  if (isClip() || !S.fxAuto.length || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const blob = lastBlob, same = () => lastBlob === blob && !S.exporting && !S.playing && !$('#result').hidden;
+  let P; fxPeek = true; try { P = fxPlan(); } finally { fxPeek = false; }
+  const ok = P ? P.comp : [], it = ok.find(e => e.type === 'clin') || ok.find(e => e.type === 'pile') || ok[0]; if (!it) return;
+  const a = Math.max(S.segStart, it.w0 - 0.6), b = Math.min(S.segEnd - 0.02, it.t + 0.8), w = 270, h = Math.round(w * H / W), step = 0.05, film = [];
+  const big = document.createElement('canvas'); big.width = view.width; big.height = view.height; const bc = big.getContext('2d');
+  const pic = async (d, t) => {
+    for (const L of [d.A, d.B]){ if (!L || L.cut.take.kind !== 'video') continue; const tk = L.cut.take; if (tk.live) await liveWait(tk, fxLt(L)); else { tk.el.pause(); await seekTo(tk.el, fxLt(L)); } if (!same()) return null; }
+    drawComposite(bc, d, null, false, t);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(big, 0, 0, w, h); return c;
+  };
+  for (let t = a; t < b; t += step){
+    const x = t + 1e-3, cut = S.cuts[cutAt(x)], d = fxAt(P, x, x);
+    const free = await pic({ A: { cut, lt: localT(cut, x) }, B: null, white: 0, black: 0, s: 1, dx: 0, dy: 0, blur: 0 }, x); if (!free) return;
+    const pro = d && (d.split || d.A.cut.take !== cut.take || d.A.back) ? await pic(d, x) : free; if (!pro) return;
+    film.push([free, pro]);
+  }
+  if (!same() || film.length < 8) return;
+  const logo = document.createElement('canvas'); logo.width = w * 2; logo.height = h * 2; { const c = logo.getContext('2d'); c.setTransform(logo.width / W, 0, 0, logo.height / H, 0, 0); wmDraw(c, a, W, H); }
+  cmpFilm = { blob, film, logo }; document.documentElement.dataset.cmpfx = it.type; cmpWords();
+  diag('fin d’export : effet montré dans la comparaison (' + it.type + ' ' + fmt(it.t) + ', ' + film.length + ' images)');
+  let i = 0;
+  cmpTick = setInterval(() => {
+    if (!cmpFilm || lastBlob !== blob){ cmpStop(); return; }
+    const box = $('#dvCmp'); if (document.hidden || !box || !box.getClientRects().length) return;
+    const [free, pro] = film[i++ % film.length], put = (c, p, l) => { if (!c || !c.width) return; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(p, 0, 0, c.width, c.height); if (l) x.drawImage(l, 0, 0, c.width, c.height); };
+    put($('#cmpB'), pro); const m = $('.m4-ba'); if (m && !m.hidden){ const cs = m.querySelectorAll('canvas'); put(cs[0], pro); put(cs[1], free, logo); }
+  }, step * 1000);
 }
 /* the logo: a new project, everything cleared (asked first when there is something to lose) */
 function homeGo(){ endOff(); S.cancel = true; try { LP.home = true; } catch(e){} try { stop(true); } catch(e){} location.reload(); }   // LP.home: going home on purpose, nothing comes back by itself (lpBackMark)
@@ -10527,7 +10750,10 @@ function renderModeUI(){
   // effects: a clip only
   $('#fxLbl').hidden = $('#fxSeg').hidden = !isClip();
   $$('#fxSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.fxLevel));
+  $('#fxsLbl').hidden = $('#fxsSeg').hidden = $('#fxsHint').hidden = isClip(); snipUi();
 }
+/* the effects of a snippet: with or without (« with » opens the plans for a free account) */
+function snipUi(){ const on = S.fxSnip && can('fx'); $$('#fxsSeg button').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.v === 'oui') === on)); planTag(b, 'fx', !!ACCT && !can('fx') && b.dataset.v === 'oui'); }); }
 const wordsKey = () => timedLines().map(l => l.t.toFixed(2)).join(',');
 function go(n){
   if (!canGo(n) || S.exporting) return;
@@ -10823,6 +11049,12 @@ function initPickers(){
     say(() => v === 'aucun' ? _t('broll.st.none') : !brollPool().length ? _t('broll.st.prep') : tn('broll.st.n', n));
   });
   bindSeg('#fmtSeg', v => { stop(true); setFormat(v); });
+  bindSeg('#fxsSeg', v => {
+    if (v === 'oui' && !can('fx')){ snipUi(); lockOpen('fx'); return; }
+    S.fxSnip = v === 'oui'; store.set('stalak:fxsnip', S.fxSnip ? '1' : '0'); snipUi(); const was = S.playing; stop(true); showFrame(S.cursor);
+    say(S.fxSnip ? 'fxs.st.on' : 'fxl.st.none');
+    if (was) play(startPoint());
+  });
   bindSeg('#fxSeg', v => {
     S.fxLevel = v; store.set('stalak:fx', v); const was = S.playing; stop(true); rebuild(false);
     const n = fxItems().filter(it => it.ok).length, mine = S.fxUser.filter(u => u.type !== 'none').length;
@@ -11279,7 +11511,7 @@ async function demoLoad(){
 
 /* ---------- boot ---------- */
 const st = store.get('lyrStyle'); if (st && typeof st === 'object') Object.assign(S.lyrics.style, st);
-{ const fl = store.get('stalak:fx'); if (['aucun', 'sobre', 'intense'].includes(fl)) S.fxLevel = fl; }
+{ const fl = store.get('stalak:fx'); if (['aucun', 'sobre', 'intense'].includes(fl)) S.fxLevel = fl; if (store.get('stalak:fxsnip') === '0') S.fxSnip = false; }
 { const fr = store.get('stalak:frame'); if (['fit', 'face', 'zoom'].includes(fr)){ S.frame = fr; S.frameUser = true; } }
 initPickers();
 ['#stPos','#stDeco','#stSize','#stAnim'].forEach((sel, i) => { const key = ['pos','deco','size','anim'][i]; $$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.lyrics.style[key])); });
@@ -11494,7 +11726,8 @@ LE SITE, EN 4 ÉTAPES (onglets en haut : 1 Son, 2 Prises, 3 Paroles, 4 Montage)
 - Style : position (haut, milieu, bas), police, couleur, contour, taille S/M/L, apparition (mot par mot, phrase entière, karaoké, surlignage).
 4. Montage
 - Coupes : Auto, Sur les mots, Par mesure. Rythme : Posé, Normal, Nerveux. Ambiance (plans d'ambiance) : Aucun, Un peu, Beaucoup.
-- Effets (Clip seulement) : Aucun, Sobre, Intense. Les ronds au-dessus des plans sont les effets : en toucher un pour le changer ou le supprimer, « + Effet » pour en ajouter. Effets : flash blanc, flash + zoom, zoom, secousse, noir, rafale, ralenti.
+- Effets d'un snippet (TikTok / Reels, avec Pro ou Creator Plus) : « Avec » ou « Sans », à l'étape Montage. Trois effets, calés sur la mesure : le plan suivant clignote juste avant le drop, un moment se rejoue, le même plan se répète 2 ou 3 fois l'un au-dessus de l'autre. Pas encore dans les packs.
+- Effets du Clip : Aucun, Sobre, Intense. Les ronds au-dessus des plans sont les effets : en toucher un pour le changer ou le supprimer, « + Effet » pour en ajouter. Effets : flash blanc, flash + zoom, zoom, secousse, noir, rafale, ralenti.
 - Format : en TikTok / Reels 9:16, 4:5 ou 1:1 ; en Clip 16:9 (ou 9:16). « Meilleure prise auto ». « ↻ Régénérer » donne un autre montage.
 - Toucher un plan : « Changer de prise », « Garder ce plan », « Exclure ce passage » ; « Ajouter un plan » coupe ce plan en deux sur le temps le plus proche de l'endroit touché, la deuxième moitié passe sur une autre prise.
 - L'aperçu est allégé pour rester fluide ; la vidéo exportée est en pleine qualité, à partir des vidéos originales.
@@ -11547,7 +11780,8 @@ THE SITE, IN 4 STEPS (tabs at the top: 1 Sound, 2 Takes, 3 Lyrics, 4 Edit)
 - Style: position (top, middle, bottom), font, color, outline, size S/M/L, reveal (word by word, whole line, karaoke, highlight).
 4. Edit
 - Cuts: Auto, On the words, Every bar. Pace: Chill, Normal, Punchy. B-roll: None, A little, A lot.
-- Effects (music video only): None, Subtle, Intense. The dots above the shots are the effects: tap one to change or remove it, "+ Effect" to add one. Effects: white flash, flash + zoom, zoom, shake, black, burst, slow-mo.
+- Effects of a snippet (TikTok / Reels, with Pro or Creator Plus): On or Off at the Edit step. Three effects, on the bars: the next shot blinks right before the drop, a moment replays, the same shot repeats 2 or 3 times, stacked. Not in packs yet.
+- Effects of a music video: None, Subtle, Intense. The dots above the shots are the effects: tap one to change or remove it, "+ Effect" to add one. Effects: white flash, flash + zoom, zoom, shake, black, burst, slow-mo.
 - Format: for TikTok / Reels 9:16, 4:5 or 1:1; for a music video 16:9 (or 9:16). "Auto best take". "↻ Shuffle" makes another edit.
 - Tapping a shot: "Swap take", "Keep this shot", "Exclude this part"; "Add a shot" splits the shot in two on the beat nearest to where you tapped, the second half uses another take.
 - The preview is lighter so it stays smooth; the exported video is full quality, from the original videos.
@@ -13701,7 +13935,7 @@ async function clApply(st, files){
   if (clip || !wantClip){
     const back = cutsBack;
     const cuts = back(st.cuts);
-    if (cuts.length){ S.cuts = cuts; S.locks = back(st.locks); S.fxAuto = isClip() && Array.isArray(st.fxAuto) ? st.fxAuto : []; S.fxVer++; S.keepEdit = true; }
+    if (cuts.length){ S.cuts = cuts; S.locks = back(st.locks); S.fxAuto = Array.isArray(st.fxAuto) ? st.fxAuto.filter(e => e && SNIP.includes(e.type) !== isClip()) : []; S.fxVer++; S.keepEdit = true; }
   } else S.fxUser = [];
   S.version = set.version || S.version; S.sel = -1;
   // the pickers show what is set
