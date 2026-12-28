@@ -96,7 +96,7 @@ class Piste:
             self.pose(t, choc(900 if i % 2 else 1200, 500, .05, .9), db, .3)
             t, i = t + pas, i + 1
 
-    def prises(self, temps, clac, TEMPS, colle):
+    def prises(self, temps, clac, TEMPS, colle, versions=(4, 6)):
         """Le passage Stalak : les prises filmées, les téléphones qui se collent, le clap, puis une vidéo neuve sur le rythme."""
         for i, a in enumerate(temps):
             self.pose(a, choc(150 + 8 * i, 46, .24, .4), -13)
@@ -106,7 +106,7 @@ class Piste:
             self.pose(colle + .08 + .12 * i, plop([523, 659, 784][i], .16), -16 - 2 * i, [-.5, 0, .5][i])
         self.S(clac, -25, d=.24, de=400, vers=3000, sommet=.9)
         self.pose(clac, A.claquoir(), -8)
-        for i, k in enumerate((4, 6)):
+        for i, k in enumerate(versions):
             self.S(clac + k * TEMPS, -20 + i, d=.24, de=500, vers=3200, sommet=.85)
             self.pose(clac + k * TEMPS, tic(2600), -17 + 2 * i)
         for i in range(8):

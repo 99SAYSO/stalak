@@ -6,6 +6,7 @@ Rien ne touche l'app : seulement `promo/questions-rap/`, `tools/mascotte3d/` et 
 | N° | Vidéo | Film et son | Livraison (`/mnt/project-files/bandlab/`) | Fiche Studio |
 |---|---|---|---|---|
 | 1 | You have until January 22 to blow up | `film-i.js`, `son-i.py` | `video-january-22` | rap-10 |
+| 1, version 2 | Trois choses à faire, une question : pourquoi il gèle ? | `film-q.js`, `son-q.py`, `temps-q.json`, `tools/mascotte3d/objets-glace.js` | `video-january-22-v2` | rap-10 |
 | 2 | The $0 setup to blow up in 2027 | `film-j.js`, `son-j.py` | `video-zero-dollar-setup` | rap-11 |
 | 2, version 2 | Même hook, script en questions en chaîne, vraies photos | `film-o.js`, `son-o.py`, `photos.js`, `photos/`, `tools/mascotte3d/objets-ticket.js` | `video-zero-dollar-setup-v2` | rap-11 |
 | 2, version 3 | 4 étapes dites à voix haute, titre mot par mot, aucune source à l'écran (crédits photo dans la légende) | `film-p.js`, `son-p.py`, `temps-p.json` | `video-zero-dollar-setup-v3` | rap-11 |
@@ -14,7 +15,7 @@ Rien ne touche l'app : seulement `promo/questions-rap/`, `tools/mascotte3d/` et 
 | 5 | Luh Tyler made his hit songs on his phone | `film-m.js`, `son-m.py` | `video-luh-tyler` | rap-14 |
 | 6 | He made a hit in 15 minutes | `film-n.js`, `son-n.py` | `video-310babii` | rap-15 |
 
-Scripts validés par le propriétaire le 28/12/2026 à 20 h 22 : `scripts_bandlab.py`. Les n° 1, 3 et 4 citent la date du 22/01/2027 : à poster avant le 21/01.
+Scripts validés par le propriétaire le 28/12/2026 à 20 h 22 : `scripts_bandlab.py`. Les 5 scripts réécrits (questions en chaîne) validés le 28/12/2026 à 23 h 26. Les n° 1, 3 et 4 citent la date du 22/01/2027 : à poster avant le 21/01.
 
 ## Refaire ou corriger (depuis `promo/questions-rap`)
 1. Quelques images : `bash verifs/vue.sh n 3.1,8.1 /tmp/x.jpg 260` (temps en secondes).
