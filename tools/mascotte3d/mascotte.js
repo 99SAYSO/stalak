@@ -134,6 +134,7 @@ export const EXPR = {
   clin: { slant: [.36, 0], open: 1, look: 'nez', wink: 1, mouth: 'tongue' },
   parle: { slant: [.24, .12], open: 1, look: 'cote', mouth: 'talk' },
   crie: { slant: [.4, .4], open: .98, look: 'nez', mouth: 'shout' },
+  dort: { slant: [.12, .12], open: 1, look: 'nez', mouth: 'flat', dort: 1 },
 };
 export function drawFace(ctx, S, e, talk = .6, blink = 0) {
   const u = S / 3.3 * 1.1; // pixels par unité
@@ -141,8 +142,10 @@ export function drawFace(ctx, S, e, talk = .6, blink = 0) {
   ctx.setTransform(u, 0, 0, u, S / 2, S / 2); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const ink = '#0a0d14', W = .15, FIN = .13, line = (w, ...p) => { ctx.lineWidth = w; ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); };
   ctx.strokeStyle = ink;
+  const clos = blink; // le clignement : un nombre pour les deux yeux, ou [œil gauche, œil droit de l'image]
   [-1, 1].forEach((s, n) => {
-    ctx.save(); ctx.translate(s * .57, .05); ctx.scale(.95, .95);
+    const blink = Array.isArray(clos) ? clos[n] : clos; ctx.save(); ctx.translate(s * .57, .05); ctx.scale(.95, .95);
+    if (e.dort && blink > .85) { ctx.lineWidth = .18; ctx.beginPath(); ctx.moveTo(-.4, -.02); ctx.quadraticCurveTo(0, .34, .4, -.02); ctx.stroke(); ctx.restore(); return; } // endormi : un arc vers le bas
     if (e.laugh || (e.wink && s === 1)) { line(.19, [s * .4, -.24], [-s * .32, .02]); line(.155, [-s * .32, .02], [s * .4, .22]); ctx.restore(); return; } // > <
     if (e.round) { // grands yeux ronds, tournés vers le nez
       if (blink > .85) { line(.17, [-.38, .02], [.38, .02]); ctx.restore(); return; }

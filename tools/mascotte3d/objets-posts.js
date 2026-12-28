@@ -126,5 +126,21 @@ export function boules(N, { seg = 16, coul = 0xffffff, fin = .6 } = {}) {
 export function bouleOuverte(r = 1.6) {
   const g = new THREE.Group(), id = 'bo' + n++, moitie = s => { const q = new THREE.Group(), h = new THREE.SphereGeometry(r, 48, 34, 0, Math.PI); h.rotateY(s > 0 ? -Math.PI / 2 : Math.PI / 2); h.rotateY(Math.PI); net(put(q, h, toon(0xffffff, 0xcfe6ff, .16), [0, 0, 0], { piece: id + s }), 1.2); const d = put(q, new THREE.CircleGeometry(r * .985, 48), toon(0x8cc6fa, 0x5fb0ff, .2), [0, 0, 0], { rot: [0, -s * Math.PI / 2, 0], piece: id + 'd' + s }); net(d, 1.0); const e = put(q, new THREE.CircleGeometry(r * .62, 40), toon(0x3f8fe0, 0x1f6fd6, .3), [-s * .02, 0, 0], { rot: [0, -s * Math.PI / 2, 0], piece: id + 'e' + s }); net(e, .6); g.add(q); return q; }, a = moitie(-1), b = moitie(1), c = note(r * .78, orClair()); g.add(c);
   /** k : 0 = fermée, 1 = ouverte ; la note grandit au milieu. */
-  g.ouvre = k => { a.position.set(-r * 1.0 * k, -.12 * r * k, 0); b.position.set(r * 1.0 * k, -.12 * r * k, 0); a.rotation.y = .95 * k; b.rotation.y = -.95 * k; a.rotation.z = .22 * k; b.rotation.z = -.22 * k; c.visible = k > .15; c.scale.setScalar(Math.max(.01, k)); c.position.set(0, .16 * r * k, r * .45 * k); return g; }; g.note = c; return g.ouvre(0);
+  g.ouvre = k => { a.position.set(-r * .82 * k, -.12 * r * k, 0); b.position.set(r * .82 * k, -.12 * r * k, 0); a.rotation.y = -.52 * k; b.rotation.y = .52 * k; a.rotation.z = .3 * k; b.rotation.z = -.3 * k; c.visible = k > .15; c.scale.setScalar(Math.max(.01, k)); c.position.set(0, .16 * r * k, r * .45 * k); return g; }; g.note = c; return g.ouvre(0);
+}
+
+/* ---------- le canon à boules de neige : la gueule regarde vers +z ---------- */
+export function canon() {
+  const g = new THREE.Group(), id = 'can' + n++, fut = new THREE.Group(), bois = toon(0xa8672f), fer = toon(0x1f6fd6, 0x7fc4ff, .16); fut.position.y = 2.5; g.add(fut);
+  const p = [[.001, -2.5], [.6, -2.46], [.72, -2.15], [1.45, -2.0], [1.66, -1.2], [1.6, .2], [1.4, 1.7], [1.78, 1.8], [1.82, 2.35], [1.35, 2.42], [1.24, 2.3]].map(([a, b]) => new THREE.Vector2(a, b)), t = new THREE.LatheGeometry(p, 48); t.rotateX(Math.PI / 2); net(put(fut, t, fer, [0, 0, 0], { piece: id }), 1.2);
+  for (const [z, r] of [[-1.25, 1.68], [.25, 1.6]]) net(put(fut, new THREE.TorusGeometry(r, .16, 12, 48), or(), [0, 0, z], { piece: id + 'o' + z }), .8); net(put(fut, new THREE.CircleGeometry(1.3, 40), uni(0x070b18), [0, 0, 2.25], { piece: id + 'g', ombre: false }), 1);
+  put(fut, pile(1.35, .5, 1.5, 7, .1), toon(0xffffff), [0, 1.42, -.6], { piece: id + 'n' }); put(g, rbox(2.5, 1.1, 3.6, .25), bois, [0, 1.15, -.8], { piece: id + 'a' });
+  for (const s of [-1, 1]) { const r = new THREE.Group(); r.position.set(s * 2.05, 1.55, -.3); g.add(r); net(put(r, new THREE.TorusGeometry(1.35, .24, 12, 40), bois, [0, 0, 0], { rot: [0, Math.PI / 2, 0], piece: id + 'r' + s }), .9); for (let i = 0; i < 4; i++) put(r, rbox(.2, 2.6, .2, .06), bois, [0, 0, 0], { rot: [i * Math.PI / 4, 0, 0], piece: id + 'r' + s }); net(put(r, cyl(.38, .38, .6, 20), or(), [0, 0, 0], { rot: [0, 0, Math.PI / 2], piece: id + 'm' + s }), .7); }
+  g.fut = fut; g.bouche = V(0, 0, 2.6); return g;
+}
+
+/* ---------- le masque de nuit d'un bonhomme de la foule : posé dans son repère à lui ---------- */
+export function masqueNuit(coul = 0x1f6fd6) {
+  const g = new THREE.Group(), id = 'msq' + n++, z = x => .04 + .98 * Math.sqrt(Math.max(0, 1 - (x / 1.06) ** 2)) + .06; net(put(g, sausage([-.96, -.6, -.2, .2, .6, .96].map(x => V(x, 2.92, z(x))), .34, .34, 26, 16, 1), toon(coul), [0, 0, 0], { piece: id }), .9);
+  for (const s of [-1, 1]) net(put(g, sausage([-.2, -.1, 0, .1, .2].map(d => V(s * .37 + d, 2.92 - .09 * Math.cos(d * 7.8), z(s * .37 + d) + .34)), .045, .045, 12, 8), uni(0xffffff), [0, 0, 0], { piece: id + 'c' + s, ombre: false }), .5); return g;
 }

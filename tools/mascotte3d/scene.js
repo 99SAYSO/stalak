@@ -3,7 +3,9 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createMascot, POSES } from './mascotte.js';
 import { Encre } from './encre.js';
-import * as D from './decors.js';
+import * as DECORS from './decors.js';
+import * as RUE from './decors-rue.js';
+const D = { ...DECORS, ...RUE };
 
 // Cadrages 9:16 validés à l'œil : caméra, point visé, place et taille de la mascotte.
 export const LIEUX = {

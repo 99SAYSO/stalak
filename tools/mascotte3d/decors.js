@@ -18,7 +18,7 @@ export const rbox = (w, h, d, r = .12) => new RoundedBoxGeometry(w, h, d, 4, Mat
 export const cyl = (a, b, h, n = 28) => new THREE.CylinderGeometry(a, b, h, n);
 
 // Ciel : dégradé, étoiles et aurores dessinées dans la couleur (pas de texture).
-function sky(top, mid, low, { stars = 0, aurora = 0, clouds = 0, sun } = {}) {
+export function sky(top, mid, low, { stars = 0, aurora = 0, clouds = 0, sun } = {}) {
   const m = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { a: { value: new THREE.Color(top) }, b: { value: new THREE.Color(mid) }, c: { value: new THREE.Color(low) }, st: { value: stars }, au: { value: aurora }, cl: { value: clouds }, t: { value: 0 }, sun: { value: sun ? V(...sun).normalize() : V(0, -1, 0) } },
@@ -43,9 +43,9 @@ export function pile(rx, ry, rz, seed = 1, amp = .16) {
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(z, x), k = 1 + amp * (Math.sin(a * 3 + seed) * .5 + Math.sin(a * 5 + seed * 2.3) * .35 + Math.sin(y * 6 + a * 2 + seed) * .25); P.setXYZ(i, x * rx * k, y * ry * (1 + amp * .6 * Math.sin(x * 3 + seed) * Math.cos(z * 3)), z * rz * k); }
   g.computeVertexNormals(); return g;
 }
-function relief(w, d, f, n = 110) { const g = new THREE.PlaneGeometry(w, d, n, n); g.rotateX(-Math.PI / 2); const P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setY(i, f(P.getX(i), P.getZ(i))); g.computeVertexNormals(); return g; }
-function icicles(parent, x0, x1, y, z, n, seed, len = 1, col = 0xd6ecff) { const r = rng(seed); for (let i = 0; i < n; i++) { const h = len * (.35 + r() * .9), q = .2 + .08 * r() + h * .06; put(parent, new THREE.ConeGeometry(q, h, 12), toon(col), [x0 + (x1 - x0) * (i + .5) / n, y - h / 2, z + (r() - .5) * .15], { rot: [Math.PI, 0, 0], piece: 'glacons' + seed }); } }
-function flakes(n, box, seed, size) {
+export function relief(w, d, f, n = 110) { const g = new THREE.PlaneGeometry(w, d, n, n); g.rotateX(-Math.PI / 2); const P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setY(i, f(P.getX(i), P.getZ(i))); g.computeVertexNormals(); return g; }
+export function icicles(parent, x0, x1, y, z, n, seed, len = 1, col = 0xd6ecff) { const r = rng(seed); for (let i = 0; i < n; i++) { const h = len * (.35 + r() * .9), q = .2 + .08 * r() + h * .06; put(parent, new THREE.ConeGeometry(q, h, 12), toon(col), [x0 + (x1 - x0) * (i + .5) / n, y - h / 2, z + (r() - .5) * .15], { rot: [Math.PI, 0, 0], piece: 'glacons' + seed }); } }
+export function flakes(n, box, seed, size) {
   const r = rng(seed), p0 = [], sp = []; for (let i = 0; i < n; i++) { p0.push((r() - .5) * box[0], r() * box[1], (r() - .5) * box[2]); sp.push(.5 + r() * .9, r() * 6.28); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p0.slice(), 3));
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { s: { value: size }, h: { value: 1000 } }, vertexShader: 'uniform float s, h; varying float f; void main(){ vec4 v = modelViewMatrix * vec4(position, 1.); f = smoothstep(2., 7., -v.z); gl_PointSize = s * h / -v.z * (.6 + .8 * fract(position.x * 7.3)); gl_Position = projectionMatrix * v; }', fragmentShader: 'varying float f; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(1., 1., 1., smoothstep(.5, .3, d) * .92 * f); }' });
@@ -53,7 +53,7 @@ function flakes(n, box, seed, size) {
   o.anime = (t, px) => { if (px) m.uniforms.h.value = px; const P = g.attributes.position; for (let i = 0; i < n; i++) { const y = p0[i * 3 + 1] - t * sp[i * 2]; P.setXYZ(i, p0[i * 3] + Math.sin(t * .8 + sp[i * 2 + 1]) * .5, ((y % box[1]) + box[1]) % box[1], p0[i * 3 + 2]); } P.needsUpdate = true; };
   return o;
 }
-function pine(parent, x, y, z, s, seed) {
+export function pine(parent, x, y, z, s, seed) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); g.rotation.y = seed; parent.add(g); const id = 'sapin' + seed;
   put(g, cyl(.22, .3, 1.2, 12), toon(0x5b3b2a), [0, .5, 0], { piece: id + 't' });
   [[1.7, 2.0, 1.5], [1.35, 1.8, 2.65], [.95, 1.6, 3.75]].forEach(([r, h, yy], i) => {
@@ -63,7 +63,7 @@ function pine(parent, x, y, z, s, seed) {
     put(g, c2, toon(0xf4f9ff), [0, yy + h * .245, 0], { piece: id + 'n' + i });
   });
 }
-function light(group, { key = 0xffffff, ki = 1.75, pos = [-7, 16, 13], hs = 0xffffff, hg = 0x9cc4ff, hi = 1.6, span = 13 }) {
+export function light(group, { key = 0xffffff, ki = 1.75, pos = [-7, 16, 13], hs = 0xffffff, hg = 0x9cc4ff, hi = 1.6, span = 13 }) {
   const k = new THREE.DirectionalLight(key, ki); k.position.set(...pos); k.target.position.set(0, 4, 0); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); Object.assign(k.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 1, far: 60 }); k.shadow.normalBias = .1; k.shadow.bias = -.0005; k.shadow.radius = 3;
   group.add(k, k.target, new THREE.HemisphereLight(hs, hg, hi)); return k;
 }
