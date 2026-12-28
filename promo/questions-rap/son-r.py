@@ -1,6 +1,6 @@
 """Le son du reel « I'm glad BandLab is charging », version 2.
 
-    python3 promo/questions-rap/son-r.py <voix-entiere.mp3> <sous-l-eau.mp3> <dossier de sortie>
+    python3 promo/questions-rap/son-r.py <voix-entiere.mp3> <le-rebond.mp3> <dossier de sortie>
 
 Les boules de neige se figent : la musique se fige avec elles. Chaque raison tombe avec un grand coup ; tout repart au lancer.
 """
@@ -11,7 +11,7 @@ from son_bandlab import *
 
 F = Film('r', 924, 80, 57,
          [(0, 32), (4, 96), (10, 32), (12, 88), (20, 96), (23, 32), (35, 32), (37, 88), (44, 32), (50, 96), (57, 96), (63, 88), (68, 32), (73, 96), (76, 32)],
-         [(3.8, 4.3), (8.8, 9.3), (20.6, 21), (22.4, 23), (46.8, 49.2), (56.6, 57), (66.2, 68), (71.6, 72.8)], 59, pause=(7, 'beat.'))
+         [(3.8, 4.3), (8.8, 9.3), (20.6, 21), (22.4, 23), (46.8, 49.2), (56.6, 57), (66.2, 68), (71.6, 72.8)], 59, pause=(7, 'beat.'), couverts=[1.4, 8.51, 12.8, 15.3, 16.6, 17.15, 25.05, 27.08])
 w, PLANS, TEMPS, FIN = F.w, F.PLANS, F.TEMPS, F.FIN
 
 

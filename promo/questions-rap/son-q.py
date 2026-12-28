@@ -1,6 +1,6 @@
 """Le son du reel « You have until January 22 », version 3.
 
-    python3 promo/questions-rap/son-q.py <voix-entiere.mp3> <sous-l-eau.mp3> <dossier de sortie>
+    python3 promo/questions-rap/son-q.py <voix-entiere.mp3> <le-rebond.mp3> <dossier de sortie>
 
 La musique se coupe juste avant chaque choc (le réveil, le bloc de glace, le 23) et repart avec lui.
 """
@@ -11,7 +11,7 @@ from son_bandlab import *
 
 F = Film('q', 814, 70, 43,
          [(0, 32), (3, 96), (7, 32), (11, 96), (16, 32), (24, 96), (31, 32), (38, 88), (43, 96), (49, 88), (54, 32), (60, 88), (63, 96), (65, 88)],
-         [(2.5, 3), (10.4, 11), (42.6, 43), (48.2, 49), (52.6, 53.1), (58.9, 60), (62.6, 63)], 45, pause=(6, 'beat.'))
+         [(2.5, 3), (10.4, 11), (42.6, 43), (48.2, 49), (52.6, 53.1), (58.9, 60), (62.6, 63)], 45, pause=(6, 'beat.'), couverts=[0.81, 12.8])
 w, PLANS, TEMPS, FIN = F.w, F.PLANS, F.TEMPS, F.FIN
 
 

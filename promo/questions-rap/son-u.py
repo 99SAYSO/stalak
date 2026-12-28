@@ -1,6 +1,6 @@
 """Le son du reel « He made a hit in 15 minutes », version 2.
 
-    python3 promo/questions-rap/son-u.py <voix-entiere.mp3> <sous-l-eau.mp3> <dossier de sortie>
+    python3 promo/questions-rap/son-u.py <voix-entiere.mp3> <le-rebond.mp3> <dossier de sortie>
 
 Le chronomètre avance et sonne ; le cadeau tombe au début et ne s'ouvre qu'à la fin, après un silence.
 """
@@ -11,7 +11,7 @@ from son_bandlab import *
 
 F = Film('u', 952, 83, 42,
          [(0, 32), (5, 88), (10, 96), (16, 32), (21, 88), (25, 96), (30, 8), (36, 96), (42, 96), (48, 32), (54, 96), (59, 88), (63, 96), (66, 32), (71, 8), (73, 96), (79, 88)],
-         [(8.6, 9.3), (29.2, 30.2), (34.8, 36.5), (41.4, 42), (62.2, 63), (71.6, 72.6)], 45, pause=(6, 'beat.'))
+         [(8.6, 9.3), (29.2, 30.2), (34.8, 36.5), (41.4, 42), (62.2, 63), (71.6, 72.6)], 45, pause=(6, 'beat.'), couverts=[5.41, 23.35, 28.73])
 w, PLANS, TEMPS, FIN = F.w, F.PLANS, F.TEMPS, F.FIN
 
 

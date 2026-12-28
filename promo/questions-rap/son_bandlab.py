@@ -21,18 +21,42 @@ G, A, B = H.G, H.A, H.B
 SR, choc, ting, eclats, souffle, plop, tic, papier, froisse, caisse, glisse, bruit, rampe, secondes = (getattr(A, n) for n in 'SR choc ting eclats souffle plop tic papier froisse caisse glisse bruit rampe secondes'.split())
 
 
+def rebond(morceaux, battements):
+    """« Le rebond » (choisi le 29/12, remplace « Sous l'eau ») : les plans de musique gardent leurs rôles, écrits en temps de « Sous l'eau ».
+
+    32 : calme avec la basse. 96 : fort. 88 et moins de 32 : calme sans la basse. Les temps forts des mesures restent alignés.
+    « Le rebond » : 0 à 23 calme, 24 à 63 fort, 64 à 87 calme, 88 à 143 fort. Rend les morceaux et les passages sans basse.
+    """
+    places = {True: [(24, 64), (88, 144), (40, 64), (104, 144)], False: [(8, 24), (64, 88), (72, 88)]}
+    tour, plan, sans = {True: 0, False: 0}, [], []
+    for (a, m), (b, _) in zip(morceaux, morceaux[1:] + [(battements, None)]):
+        fort = 96 <= m < 128
+        if a == 0 and not fort:
+            d = m % 4
+        else:
+            liste = places[fort]
+            ordre = [liste[(tour[fort] + i) % len(liste)] for i in range(len(liste))]
+            d = next((x for x, fin in ordre if x + m % 4 + b - a <= fin), ordre[0][0]) + m % 4
+            tour[fort] += 1
+        plan.append((a, d))
+        if not fort and not 32 <= m < 88:
+            sans.append((a, b - .01))
+    return plan, sans
+
+
 class Film:
     """Les temps d'un film, comme dans film-<cle>.js. clac, silences et morceaux se comptent en temps de musique."""
 
-    def __init__(self, cle, images, battements, clac, morceaux, silences, plein, pause=(6, 'beat.')):
+    def __init__(self, cle, images, battements, clac, morceaux, silences, plein, pause=(6, 'beat.'), couverts=()):
         T = json.loads((ICI / f'temps-{cle}.json').read_text())
         self.FIN, self.TEMPS = images / 30, images / 30 / battements
         A.T, A.FIN, A.BATTEMENTS, A.TEMPS = T, self.FIN, battements, self.TEMPS
         mot = next(m for m in T['mots'] if m[0] == pause[1] and m[3] == pause[0])
         A.T_PAUSE, A.PAUSE = mot[2] - .02, self.FIN - T['duree']
         A.CLAC = A.BEAT = self.CLAC = clac * self.TEMPS
-        A.MORCEAUX, A.SANS_BASSE = morceaux, []
-        self.silences, self.plein = silences, plein
+        A.MORCEAUX, A.SANS_BASSE = rebond(morceaux, battements)
+        A.DEBUT, A.MELODIE = 0., 10 ** (-14 / 20)
+        self.silences, self.plein, self.couverts = silences, plein, couverts     # couverts : en secondes, là où une caisse claire cachait un mot (couvert.py)
         plans = sorted({m[3] for m in T['mots']})
         A.MOTS = self.MOTS = {p: [A.film(m[1]) for m in T['mots'] if m[3] == p] for p in plans}
         A.PLANS = self.PLANS = [A.film(v) for v in T['plans']] + [self.FIN]
@@ -47,6 +71,9 @@ class Film:
             k *= np.interp(t, [a - .06, a, b - .008, b - .002], [1, 0, 0, 1])
         s = np.arange(n) / SR                      # les derniers mots passent, puis la musique prend toute la place, pile sur un temps
         k *= np.interp(s, [self.CLAC - .01, self.CLAC, self.plein * self.TEMPS - .03, self.plein * self.TEMPS - .004], [1, .2, .2, 1])
+        for c in self.couverts:                    # la mélodie baisse de 8 dB, juste le temps du coup
+            k_m = np.interp(s, [c - .12, c - .05, c + .08, c + .16], [1, .4, .4, 1])
+            melodie = melodie * k_m[:, None]
         return melodie * k[:, None], basse * k[:, None]
 
     def lance(self, bruitages, argv):

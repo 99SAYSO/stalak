@@ -1,6 +1,6 @@
 """Le son du reel « Luh Tyler made his hit songs on his PHONE », version 2.
 
-    python3 promo/questions-rap/son-t.py <voix-entiere.mp3> <sous-l-eau.mp3> <dossier de sortie>
+    python3 promo/questions-rap/son-t.py <voix-entiere.mp3> <le-rebond.mp3> <dossier de sortie>
 
 La porte d'Atlantic tremble au début et ne s'ouvre qu'à la fin ; la musique se coupe avant le « 33 000 000 », avant « MOM » et avant la porte.
 """
@@ -11,7 +11,7 @@ from son_bandlab import *
 
 F = Film('t', 972, 84, 55,
          [(0, 32), (6, 96), (11, 88), (16, 32), (25, 96), (32, 88), (37, 96), (43, 32), (48, 88), (55, 96), (62, 32), (68, 96), (76, 88), (77, 96), (82, 88)],
-         [(15.4, 16), (36.2, 37), (42.2, 43), (54.4, 55), (66.8, 68), (75.9, 77)], 57, pause=(8, 'beat.'))
+         [(15.4, 16), (36.2, 37), (42.2, 43), (54.4, 55), (66.8, 68), (75.9, 77)], 57, pause=(8, 'beat.'), couverts=[19.32])
 w, PLANS, TEMPS, FIN = F.w, F.PLANS, F.TEMPS, F.FIN
 
 

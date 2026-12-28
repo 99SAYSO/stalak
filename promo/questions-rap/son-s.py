@@ -1,6 +1,6 @@
 """Le son du reel « R.I.P. BandLab », version 2 : l'enquête en trois indices.
 
-    python3 promo/questions-rap/son-s.py <voix-entiere.mp3> <sous-l-eau.mp3> <dossier de sortie>
+    python3 promo/questions-rap/son-s.py <voix-entiere.mp3> <le-rebond.mp3> <dossier de sortie>
 
 Une cloche au début et à la fin ; chaque indice tombe avec un grand coup ; on tape dans le cercueil ; silence avant « YOU ».
 """
@@ -11,7 +11,7 @@ from son_bandlab import *
 
 F = Film('s', 860, 74, 44,
          [(0, 8), (4, 32), (8, 96), (14, 32), (22, 8), (28, 96), (36, 32), (44, 96), (52, 8), (56, 88), (60, 32), (64, 8), (70, 96), (72, 6)],
-         [(4.4, 5), (12.6, 13.3), (23.6, 24.4), (43.3, 44), (57, 58), (68.2, 70)], 47, pause=(7, 'beat…'))
+         [(4.4, 5), (12.6, 13.3), (23.6, 24.4), (43.3, 44), (57, 58), (68.2, 70)], 47, pause=(7, 'beat…'), couverts=[2.35, 4.26, 25.58, 27.93])
 w, PLANS, TEMPS, FIN = F.w, F.PLANS, F.TEMPS, F.FIN
 
 
