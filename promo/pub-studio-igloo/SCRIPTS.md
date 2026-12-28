@@ -20,7 +20,7 @@ Environ 45 secondes, au même débit que l'original (2,7 mots par seconde).
 
 ## Reel n° 2, l'écran coupé en deux (d'après la pub de beatlink)
 
-Environ 22 secondes, même débit que l'original.
+Environ 25 secondes, même débit que l'original.
 
 | Voix en anglais | En français | À l'image |
 |---|---|---|
