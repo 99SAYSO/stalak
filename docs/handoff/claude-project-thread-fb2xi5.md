@@ -1,12 +1,12 @@
 # Vidéos « questions rap » et mascotte 3D (point D du 23/12)
 
 Branche : `claude/project-thread-fb2xi5`
-Statut : deux vidéos livrées au propriétaire le 24/12, en attente de son avis : « Are rappers actually rich? » (16 h 32, puis 17 h 45 avec sa musique) et « How much does a gold record pay? » (le soir). 4 scripts à valider dans Studio Stalak. Rien n'est publié.
+Statut au 28/12, 16 h : cinq vidéos livrées. Il les poste lui-même sur Instagram (sa décision du 27/12) : « Are rappers actually rich? » (en ligne depuis le 27/12 à 18 h), « How much does a gold record pay? » (28/12 à 18 h), « Why did Don Toliver sleep in a car? » (29/12 à 1 h), « Would you post your song 470 times? » (29/12 à 3 h), « What does a rap manager actually do? » (29/12 à 18 h). Heures de Paris. Claude ne programme ni ne publie rien.
 
 ## Résumé
 - La mascotte en 3D, en code, d'après la planche officielle, et 3 décors : validés le 24/12 à 13 h 19 (« ok là c'est parfait on peut passer à la suite »).
 - Direction changée le 24/12 à 13 h 32 : plus de vidéos de promo. Des vidéos en anglais sur le rap, qui aident les rappeurs, avec Stalak glissé dedans comme un outil. La question à l'écran dès le début, des sous-titres tout du long, du dynamisme.
-- Scripts dans Studio Stalak : `rap-01-actually-rich` et `rap-04-gold-record` (faits) ; à valider : `rap-05-manager`, `rap-06-own-label` (façon Tonton du rap), `rap-02-one-song-470-times` et `rap-03-too-old` (réécrits dans la même recette). Source unique : `promo/questions-rap/scripts.py`, avec la source de chaque fait. La recette, ses chiffres et nos personnages : `docs/marketing/formats/QUESTIONS_RAP.md`.
+- Scripts dans Studio Stalak : faits, `rap-01-actually-rich`, `rap-04-gold-record`, `rap-09-don-toliver`, `rap-02-one-song-470-times`, `rap-05-manager` ; pas validés, `rap-03-too-old`, `rap-06-own-label`, `rap-07-what-happened-to-triller`, `rap-08-is-bandlab-still-free` (la vidéo BandLab en ligne vient d'une autre conversation). Depuis le 28/12, on ne part que de sujets déjà prouvés par des vues : la règle et les preuves sont dans la recette. Source unique : `promo/questions-rap/scripts.py`, avec la source de chaque fait. La recette, ses chiffres et nos personnages : `docs/marketing/formats/QUESTIONS_RAP.md`.
 - Les 3 anciennes promos (`explicative-01` à `03`) sont en pause. Le début de la première est gardé tel quel, inachevé, dans `promo/explicative-01-forty-minutes/`.
 - Rien dans l'app ni sur le site. Rien à fusionner en urgence : outils et documents seulement.
 
@@ -25,6 +25,32 @@ Statut : deux vidéos livrées au propriétaire le 24/12, en attente de son avis
 - Personnages inventés : Lil Puddle (bonhomme de neige rappeur), Mister Twenty (son manager pingouin), le patron du label (morse). `tools/mascotte3d/personnages.js`. À reprendre dans les vidéos suivantes.
 - Chiffres à l'écran, tous sourcés dans la fiche Studio : 75 millions d'écoutes = 500 000 unités (RIAA), environ 0,004 $ par écoute, 77 ¢ / 23 ¢ (moyenne des nouveaux contrats de majors en 2021), manager 15 à 20 %, certification payante et jamais automatique. Montants inventés écrits « $$$ », aucun logo de la RIAA.
 - Programmes : `film-b.js` (les scènes), `outils-film.js` (ce qui sert à toutes les vidéos : caméra, sous-titres, mots en relief, mains qui attrapent, boucle), `temps-b.json` (les mots de la voix), `son-b.py` (même mélange que `son-a.py`, avec son propre plan de musique). Pour une vidéo n° 3 : partir de `film-b.js` et `son-b.py`.
+
+## Les trois vidéos du 28/12
+| | Don Toliver | SAINT KID | Le manager |
+|---|---|---|---|
+| Fichiers, dans `/mnt/project-files/videos-explicatives/` | `video-don-toliver/` | `video-saint-kid/` | `video-manager/` |
+| Durée | 40,8 s | 38,1 s | 44,6 s |
+| Programmes | `film-g.js`, `son-g.py`, `temps-g.json` | `film-e.js`, `son-e.py`, `temps-e.json` | `film-h.js`, `son-h.py`, `temps-h.json` |
+| Images (`--film`) | 1 223 (g) | 1 142 (e) | 1 338 (h) |
+| Le fil | la voiture : lit, hôtel, wagon, fusée | la boule de neige, qui est la chanson | le téléphone qui sonne |
+| Objets | `objets-auto.js`, `decors-rue.js` | `objets-posts.js` | `objets-manager.js` |
+| Couverture (ChatGPT) | noire | blanche | bleue |
+
+- Dans chaque dossier : la HD à poster, une version légère, `couverture.jpg`, `legende.txt` et la voix (`voix-entiere-D.mp3`, à ne pas refaire). Contrôle de qualité : « PRÊTE » pour les trois.
+- Chaque chiffre à l'écran a sa source dans la fiche du Studio. Un montant inventé porte « example ».
+- Personnages de rue et foule : `troupe.js`, `accessoires.js`. `film-f.js` et `objets-ring.js` : début du script Triller, en réserve, pas fini.
+- Pour une nouvelle vidéo : partir de `film-h.js` et `son-h.py`, les plus récents.
+
+## Relire une vidéo : les outils de `promo/questions-rap/verifs/`
+```
+bash verifs/rendre.sh h <images> 1338                # tout le film en 4 processus (25 min)
+bash verifs/vue.sh h 3.1,3.3,19.8 <planche.jpg>       # quelques images fixes, pendant qu'on construit une scène
+python3 verifs/feuilles.py <images> <nom> 0 1338 6    # toutes les images à lire, une toutes les 0,2 s, avec l'heure
+bash verifs/envers.sh h <images> 1338                 # même image dans un autre ordre ? sinon un objet partagé garde sa pose d'avant
+python3 verifs/sauts.py <images> 1338                 # images isolées (une secousse de caméra en donne aussi)
+python3 verifs/couvert.py h <dossier du son>          # mots couverts par la musique ou un bruitage
+```
 
 ## Refaire ou corriger la vidéo
 ```
@@ -54,13 +80,20 @@ Les temps de la voix sont dans `temps-a.json` ; `film-a.js` et `son-a.py` les li
 - 17 h 39 : musique choisie, « Sous l'eau ».
 - 17 h 53 : script n° 2 choisi, « Le disque d'or ». 18 h 21 : « Oui, fais la vidéo » (Lil Puddle, Mister Twenty et le patron du label validés).
 
+## Décisions du 27 et du 28/12
+- 27/12 : il poste lui-même ses reels sur Instagram ; couvertures faites avec ChatGPT, dans le style du compte ; 3 reels par jour.
+- 28/12, 12 h 28 : continuer les reels en anglais jusqu'à trouver celui qui explose, puis en faire une publicité payante.
+- 28/12, 12 h 52 et 12 h 54 : seulement des sujets déjà prouvés, au plus près des mots qui ont marché (voir la recette).
+- 28/12, 13 h 22 : « Oui, les 3 » (Don Toliver, SAINT KID, le manager).
+
 ## Fichiers
 `tools/mascotte3d/`, `promo/questions-rap/`, `docs/marque/mascotte/3d/`, ce fichier, `docs/STATUS.md`.
 
 ## Reste à faire
-1. Le propriétaire regarde les deux vidéos et dit si elles sont bonnes. Rien n'est publié sans son accord.
-2. Il choisit le prochain script (carte dans le fil, ou Studio Stalak, onglet « À faire »). Ensuite seulement : les nouveaux personnages en images fixes, puis la voix en une seule fois, puis la vidéo.
-3. Prévenu le 24/12 : TikTok peut afficher « généré par IA » (mention invisible dans le fichier).
-4. Studio Stalak est plein (1 Go) : les vidéos n'y rentrent plus tant qu'il n'a pas accepté d'en supprimer.
-5. 6 voix d'essai « Stalak ado 1 à 6 » restent dans son compte ElevenLabs : à effacer s'il est d'accord.
-6. Musiques ElevenLabs, formule Starter : usage commercial en ligne permis ; pas la télé, la radio, le cinéma ni un jeu vidéo, et pas de sortie du morceau seul sur les plateformes de streaming.
+1. Il regarde les trois vidéos et les poste. Corriger un passage : `--de a --a b` dans le même dossier d'images, puis l'export.
+2. Relever les vues du disque d'or, de Don Toliver, de SAINT KID et du manager, et les comparer aux trois premiers reels (tableau dans la recette).
+3. Publicité payante, quand un reel dépasse 10 000 vues tout seul et qu'au moins une personne sur 100 l'envoie : refaire la vidéo sans vrai nom d'artiste.
+4. Script Triller (n° 7) en réserve : revérifier avant toute publication qu'aucun nouveau Triller n'est annoncé.
+5. Studio Stalak est plein (1 Go) : les vidéos se livrent en fichiers dans le fil.
+6. 6 voix d'essai « Stalak ado 1 à 6 » restent dans son compte ElevenLabs : à effacer s'il est d'accord.
+7. Musiques ElevenLabs, formule Starter : usage commercial en ligne permis ; pas la télé, la radio, le cinéma ni un jeu vidéo, et pas de sortie du morceau seul sur les plateformes de streaming.
