@@ -1,6 +1,6 @@
 # Effets sur les snippets, pour les abonnés (28/12/2026)
 
-Branche `claude/project-thread-f0o8r9`. Maquette : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/. Aucune migration. **Ne pas publier sans l'ok du propriétaire.**
+Branche `claude/project-thread-f0o8r9`. Maquette : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne (vue abonné) et /fr/ (vue gratuite). Aucune migration. **Ne pas publier sans l'ok du propriétaire.**
 
 ## Ses décisions
 - Gratuit : filigrane, aucun effet, juste les coupes. Abonné (`can('fx')` : Pro et Creator Plus) : effets, pas de filigrane.
@@ -20,6 +20,9 @@ Branche `claude/project-thread-f0o8r9`. Maquette : https://claude-project-thread
 - `python3 tests/ui/effets_snippet_ui.py public/` : 36/36 (iPhone FR, ordinateur EN, gratuit et Pro, lecture, export, comparaison).
 - Aussi : backend 176/176, export_long 47/47, refonte_mobile3 95/95 (mis à jour pour le bouton), refonte_mobile4 77/77, fin_export_belle 55/55, clip1 et deuxieme_snippet bons.
 - `fin_export_ui` : 94/98, les 4 mêmes échecs sans ces changements (comparaison avec / sans logo, seuil de l'image).
+
+## À retirer avant la mise en ligne
+- `?abonne`, en haut de `src/app.js` : montre les effets sans filigrane sans se connecter, sur l'adresse de cette maquette seulement (la connexion n'y marche pas). Sans effet sur stalak.app.
 
 ## Limites
 - Pas encore dans les packs, ni dans l'export en temps réel des vieux navigateurs.

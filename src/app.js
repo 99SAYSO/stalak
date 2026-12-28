@@ -178,6 +178,10 @@ const ACCT = window.StalakAccount || null;
    the server offers no trial (Comptes' switch, /api/config → trial: null), before that switch is live */
 try { if (ACCT && ACCT.config && /\.pages\.dev$/.test(location.hostname) && /[?&]sansessai\b/.test(location.search)){
   const cf = ACCT.config.bind(ACCT); ACCT.config = (...a) => cf(...a).then(c => (c ? Object.assign({}, c, { trial: null }) : c)); } } catch(e){}
+/* (28/12) on this branch's mock-up only, where signing in does not work: ?abonne shows the effects and no watermark, as for a
+   subscriber. To remove when the branch goes live. */
+try { if (ACCT && location.hostname === 'claude-project-thread-f0o8r9.stalak-site.pages.dev' && /[?&]abonne\b/.test(location.search)){
+  const has = ACCT.has.bind(ACCT); ACCT.has = f => f === 'fx' || f === 'nowm' || has(f); } } catch(e){}
 const I18N_EN = /*@EN*/{
   "step.1": "<b>1</b>Sound",
   "step.2": "<b>2</b>Takes",
