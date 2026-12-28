@@ -6,7 +6,7 @@
 plan:mot : le mot juste avant la pause musicale (« 6:beat. »). La coupe se cale alors sur le vrai silence qui le suit : les minutages
 de la voix s'arrêtent parfois en plein milieu du mot.
 
-Lit `voix.mp3` et `voix.json` (écrits par voix.py), vérifie que la voix dit le script validé (scripts.py) mot pour mot, puis écrit
+Lit `voix.mp3` et `voix.json` (écrits par voix.py), vérifie que la voix dit le script validé (scripts.py, scripts_bandlab.py) mot pour mot, puis écrit
 { duree, plans: [début de chaque plan], mots: [[mot, début, fin, plan], …], bouche: [ouverture de la bouche, 30 valeurs par seconde] }.
 La bouche suit le volume en décibels : fermée à -37,8 dB, grande ouverte à -12 dB (la même règle que pour le film A).
 """
@@ -19,6 +19,9 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scripts  # noqa: E402
+import scripts_bandlab  # noqa: E402
+
+PLANS = {**{c: v["plans"] for c, v in scripts.VIDEOS.items()}, **{v["cle"]: v["plans"] for v in scripts_bandlab.V}}
 
 SR, IPS = 48000, 30
 
@@ -38,7 +41,7 @@ def coupure(x, mots, i):
 def main():
     nom, voix, sortie = sys.argv[1:4]
     pause = sys.argv[4].split(":") if len(sys.argv) > 4 else None
-    plans = scripts.VIDEOS[nom]["plans"]
+    plans = PLANS[nom]
     v = json.load(open(voix.rsplit(".", 1)[0] + ".json", encoding="utf-8"))
     attendus = [(m, i + 1) for i, p in enumerate(plans) for m in p[1].replace("stalak.app", "stalak dot app").split()]
     dits = [m["mot"] for m in v["mots"]]
