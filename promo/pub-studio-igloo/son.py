@@ -154,7 +154,11 @@ def main(n, voix, morceau, sortie):
         A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 32), (56, 56), (84, 96)], [(12.5, 15), (36, 45.9), (59, 64.3)], film1
     elif n == '3':
         A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 104, 38.78, 104 * BPM - 38.78, 100.8 * BPM, 101 * BPM
-        A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 32), (56, 88), (64, 96), (96, 96)], [(41, 42.8)], film3
+        # Nouvelle musique (29/12) : le morceau se reconnaît à son nom de fichier ; tous à 156 temps par minute, premier coup à 0 s.
+        PLANS = {'a-rebond': [(0, 0), (64, 96)], 'b-coup-de-poing': [(0, 32), (64, 64)], 'c-soul': [(0, 0), (64, 64)]}
+        A.MORCEAUX, A.SANS_BASSE, dessine = PLANS.get(Path(morceau).stem, [(0, 32), (56, 88), (64, 96), (96, 96)]), [(38.8, 40.2), (61, 62.3)], film3
+        if Path(morceau).stem in PLANS:
+            A.DEBUT, A.MELODIE = 0., 10 ** (-14 / 20)
     else:
         A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 52, 18.83, 1.1, 48.6 * BPM, 49 * BPM
         A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 32), (28, 96)], [(6, 14.8), (26.5, 27.99)], film2
