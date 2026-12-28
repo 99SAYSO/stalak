@@ -6,6 +6,13 @@
 
 La version 1 (film-1.js) a été refusée : trop lente, pas les plans de la référence. La version 2 garde le même texte et refait les plans un par un dans un vrai espace 3D : `film-3.js` (caméra, scènes), `monde.js` (igloo, panneau, décor), `mots-3.json`, `son.py 3`. Voix : reel-1-voix-D.mp3 passée dans `promo/questions-rap/voix.py --debit 3.15 --blanc 200`.
 
+## Reel n° 1, version 3 (28/12, 23 h 48)
+
+Sa correction : personne ne paie un monteur pour un snippet, on paie de la promo ; si le snippet est nul, personne ne le regarde et l'argent est perdu. Voix refaite en une fois (`--debit 3.3 --blanc 190`), 39,9 s.
+
+- « So next time you pay a promo page a hundred dollars to push your snippet. But your snippet is trash. So everybody swipes. That's a donation. »
+- « Now that's a snippet worth promoting. » (remplace « It's done before your editor texts back. »)
+
 ## Reel n° 1, le dessin animé (d'après la pub de vvault)
 
 Environ 45 secondes, au même débit que l'original (2,7 mots par seconde).
