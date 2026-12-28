@@ -1,4 +1,4 @@
-"""Le son du reel « You have until January 22 », version 2.
+"""Le son du reel « You have until January 22 », version 3.
 
     python3 promo/questions-rap/son-q.py <voix-entiere.mp3> <sous-l-eau.mp3> <dossier de sortie>
 
@@ -9,9 +9,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from son_bandlab import *
 
-F = Film('q', 854, 74, 47,
-         [(0, 32), (3, 96), (7, 32), (13, 88), (16, 96), (20, 32), (28, 96), (35, 32), (42, 88), (47, 96), (53, 88), (58, 32), (64, 88), (67, 96), (69, 88)],
-         [(2.5, 3), (15.4, 16), (46.6, 47), (52.2, 53), (56.6, 57.1), (62.9, 64), (66.6, 67)], 49, pause=(6, 'beat.'))
+F = Film('q', 814, 70, 43,
+         [(0, 32), (3, 96), (7, 32), (11, 96), (16, 32), (24, 96), (31, 32), (38, 88), (43, 96), (49, 88), (54, 32), (60, 88), (63, 96), (65, 88)],
+         [(2.5, 3), (10.4, 11), (42.6, 43), (48.2, 49), (52.6, 53.1), (58.9, 60), (62.6, 63)], 45, pause=(6, 'beat.'))
 w, PLANS, TEMPS, FIN = F.w, F.PLANS, F.TEMPS, F.FIN
 
 
@@ -46,17 +46,18 @@ def bruitages(p):
     pose(w(1, 4) + .03, G.reveil(.42), -27, .3)
     for i in (5, 6, 7):
         coup(w(1, i), [-16, -13, -11][i - 5], .2 * (i - 6))
-    # 2. Trois choses ; deux cases cochées ; le givre monte, et le bloc tombe.
+    # 2. Trois choses ; la dernière prend toute la place.
     coup(PLANS[1] + .03, -8, -.2)
     coup(w(2, 1), -11, .2)
-    S(w(2, 4) - .06, -23, d=.2, de=500, vers=2600)
-    coup(w(2, 5), -13, .2)
-    coche(w(2, 7))
-    coche(w(2, 10), 1)
-    a, b = w(2, 11) - .04, w(2, 16)
-    p.air(a, b, -25, 240, 1200)
-    p.compte(a, b, 1800, 3400, 12, -30)
-    glace(b, -4)
+    S(w(2, 4) - .05, -23, d=.2, de=500, vers=2600)
+    for i in range(3):
+        pose(w(2, 4) + .06 * i, plop(523 * [1, 1.26, 1.5][i], .13), -19, .4 * (i - 1))
+    pose(w(2, 6) - .12, glisse(400, 1500, .14), -24)
+    lourd(w(2, 6), -7)
+    coup(w(2, 7), -13, .2)
+    coup(w(2, 9), -10, -.2)
+    lourd(w(2, 10) + .02, -5)
+    pose(w(2, 10) + .02, choc(110, 32, .45, .6), -14)
     # 3. Une : on enregistre tout ; l'addition sort.
     etape(w(3, 1), 1)
     S(w(3, 2) - .06, -23, d=.2, de=500, vers=2600)

@@ -7,13 +7,18 @@ Rien ne touche l'app : seulement `promo/questions-rap/`, `tools/mascotte3d/` et 
 |---|---|---|---|---|
 | 1 | You have until January 22 to blow up | `film-i.js`, `son-i.py` | `video-january-22` | rap-10 |
 | 1, version 2 | Trois choses à faire, une question : pourquoi il gèle ? | `film-q.js`, `son-q.py`, `temps-q.json`, `tools/mascotte3d/objets-glace.js` | `video-january-22-v2` | rap-10 |
+| 1, version 3 | Début raccourci : « the last one's the most important », sans le passage de Lil Puddle (demande du 28/12, 23 h 53). Ancienne musique, à remplacer | mêmes fichiers | `video-january-22-v3` | rap-10 |
 | 2 | The $0 setup to blow up in 2027 | `film-j.js`, `son-j.py` | `video-zero-dollar-setup` | rap-11 |
 | 2, version 2 | Même hook, script en questions en chaîne, vraies photos | `film-o.js`, `son-o.py`, `photos.js`, `photos/`, `tools/mascotte3d/objets-ticket.js` | `video-zero-dollar-setup-v2` | rap-11 |
 | 2, version 3 | 4 étapes dites à voix haute, titre mot par mot, aucune source à l'écran (crédits photo dans la légende) | `film-p.js`, `son-p.py`, `temps-p.json` | `video-zero-dollar-setup-v3` | rap-11 |
 | 3 | I'm glad BandLab is charging | `film-k.js`, `son-k.py` | `video-glad-bandlab` | rap-12 |
+| 3, version 2 | Trois raisons, dont une à éviter. Attend la nouvelle musique | `film-r.js`, `son-r.py`, `temps-r.json` | `video-glad-bandlab-v2` | rap-12 |
 | 4 | R.I.P. BandLab | `film-l.js`, `son-l.py` | `video-rip-bandlab` | rap-13 |
+| 4, version 2 | Une enquête en trois indices. Attend la nouvelle musique | `film-s.js`, `son-s.py`, `temps-s.json` | `video-rip-bandlab-v2` | rap-13 |
 | 5 | Luh Tyler made his hit songs on his phone | `film-m.js`, `son-m.py` | `video-luh-tyler` | rap-14 |
+| 5, version 2 | La porte d'Atlantic fermée jusqu'à la fin, vraie photo. Attend la nouvelle musique | `film-t.js`, `son-t.py`, `temps-t.json` | `video-luh-tyler-v2` | rap-14 |
 | 6 | He made a hit in 15 minutes | `film-n.js`, `son-n.py` | `video-310babii` | rap-15 |
+| 6, version 2 | Un cadeau fermé jusqu'à la fin, vraie photo de Travis Kelce. Attend la nouvelle musique | `film-u.js`, `son-u.py`, `temps-u.json` | `video-310babii-v2` | rap-15 |
 
 Scripts validés par le propriétaire le 28/12/2026 à 20 h 22 : `scripts_bandlab.py`. Les 5 scripts réécrits (questions en chaîne) validés le 28/12/2026 à 23 h 26. Les n° 1, 3 et 4 citent la date du 22/01/2027 : à poster avant le 21/01.
 
@@ -29,3 +34,6 @@ Scripts validés par le propriétaire le 28/12/2026 à 20 h 22 : `scripts_bandla
 
 ## Règles à garder
 Stalak n'enregistre pas et ne remplace pas BandLab ; « free to start », jamais « free » seul ; pas de logo BandLab ; les vrais artistes sont cités, jamais dessinés ni imités ; un montant inventé porte « example ».
+
+## Musique (28/12/2026)
+Le propriétaire ne veut plus de « Sous l'eau » : le nouvel instru se choisit dans un autre fil. Les images et montages sont calés sur 156 temps par minute ; à la livraison, changer `MORCEAUX` et `SILENCES` dans chaque `son-x.py`, refaire le son, puis remplacer seulement la piste audio de la vidéo exportée (`-c:v copy`).

@@ -1,4 +1,4 @@
-// Vidéo « You have until January 22 to blow up », version 2 (28/12/2026) : trois choses à faire, et une seule question du début à la fin : pourquoi Lil Puddle finit dans un bloc de glace ?
+// Vidéo « You have until January 22 to blow up », version 3 (28/12/2026) : trois choses à faire, et la dernière compte le plus. Demande du propriétaire : aucun détour au début, la première chose tombe à 5 s.
 // La voix commande tout : temps-q.json donne le début de chaque mot.
 import { creerOutils, W, H, C, V, rng, O, suite, applique, clamp, lerp, inv, doux, sortie, entree, elan } from './outils-film.js';
 import { creerTroupe } from './troupe.js';
@@ -12,7 +12,7 @@ import * as G from '../../tools/mascotte3d/objets-glace.js';
 import { coche } from '../../tools/mascotte3d/objets-argent.js';
 
 export { W, H };
-export const IPS = 30, IMAGES = 854, BATTEMENTS = 74;
+export const IPS = 30, IMAGES = 814, BATTEMENTS = 70;
 
 export async function creerFilm({ base = '', T, q = 1 }) {
   const o = await creerOutils({ base, T, q, images: IMAGES, battements: BATTEMENTS, pause: { plan: 6, mot: 'beat.' } }), { sc, font, x, FIN, TP, TEMPS, w, cligne, pouls, cles, secousses, surEcran, px, calme, mine, source, bandeau, sousTitres, plan, relief } = o;
@@ -57,22 +57,25 @@ export async function creerFilm({ base = '', T, q = 1 }) {
       avant: () => { const saut = t < tC ? 9 * Math.sin(Math.PI * Math.min(.999, u) ** .8) : 0, e = la ? 1 - .22 * Math.exp(-v * 10) * Math.cos(v * 26) : 1; base1(g, t, t, { y: IG + saut, x: lerp(3.35, 2.75, u), z: lerp(.2, 1.8, u), s: lerp(.95, 1.12, u), rz: .02 * Math.sin(t * 16) + .5 * Math.sin(u * Math.PI) * (la ? 0 : 1) }); if (la) { HO.scale.y *= e; HO.sonne(Math.exp(-v * 1.5), t); } mots(t); pf(t, tC, [2.75, IG + .4, 4.4], 1.6, .5); et(t, [[-.4, IG + 6.6, 4], [6, IG + 7, 4], [-.2, IG + 2, 4.4], [6, IG + 2.4, 4.4]], la); }, dessus: () => flash(t, tC, .75, .09) }; };
   });
 
-  /* ---------- 2. Trois choses à faire ; Lil Puddle en a fait deux ; et il finit comme ÇA ---------- */
-  const T2B = w(2, 4) - .06, T2C = w(2, 11) - .04, tG = w(2, 16);
+  /* ---------- 2. Trois choses à faire, et la dernière compte le plus : on n'explique rien, on démarre ---------- */
+  const T2B = w(2, 4) - .05, T2C = w(2, 9) - .04;
+  const boites = g => { const l = [1, 2, 3].map(i => { const b = new THREE.Group(), c = D.caseACocher(1.4), k = relief(String(i), { teinte: i === 3 ? 'rouge' : 'jaune', fin: 1.3, prof: .16 }); k.scale.setScalar(1.05); k.position.z = .2; b.add(c, k); devant(calme(b)); g.add(b); return b; }); return l; };
   plan('banquise:libre', TP[1], T2B, g => {
     const n = nom(g, ['3', 'THINGS'], ['jaune', 'blanc'], 960); lampe(g);
     return t => ({ vide: true, calque: rayons(t, '#ff4a57', '#c8172a', 540, 960), vignette: .14, m: { x: 0, z: 1, s: .95, sol: BL }, secousse: secousses(t, [TP[1] + .06, 34], [w(2, 1), 30]), vue: cles(t, {}, [[TP[1], pt([0, BL + 6.6, 0], 104, 1010, { az: .06 })], [TP[1], pt([0, BL + 6.7, 0], 118, 1020, { az: -.03 }), .7, sortie]]),
       regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [2.5, .4, .3, 0, .1, 1], left: [.7, .3, 1.4, 0, .2], tilt: .1, nod: .06 }]]])); m.arms[-1].sh.rotation.z += .12 * Math.sin(t * 22); mine(m, 'malicieux', t); }, avant: () => n(t, [TP[1] + .03, w(2, 1)], 330, 11.8) });
   });
   plan('montagne', T2B, T2C, g => {
-    const n = nom(g, ['LIL', 'PUDDLE'], ['blanc', 'jaune'], 930), ca = cases(g), et = etoiles(g, 8, .9), t2 = w(2, 7), tP = w(2, 10); lampe(g);
-    return t => ({ vide: true, seul: true, m: {}, calque: rayons(t, '#1fae5c', '#14823f', 540, 1000), vignette: .12, secousse: secousses(t, [w(2, 5), 26], [t2, 34], [tP, 60]), vue: cles(t, {}, [[T2B, pt([0, MG + 4.4, 0], 84, 1060, { az: .1 })], [T2B, pt([0, MG + 4.4, 0], 96, 1070, { az: -.05 }), T2C - T2B]]),
-      avant: () => { const s = Math.abs(Math.sin(t / TEMPS * Math.PI)); joue(g, LP, { x: 0, y: MG + .3 * s, z: 0, s: .9 }, suite(t, [[-9, ['repos', { right: [.95, .9, .1, 0, .75], left: [.95, .9, .1, 0, .75], tilt: .08 }]], p(t2 - .06, { right: [2.4, .4, .3, 0, .1, 1], left: [.7, .3, 1.4, 0, .2], tilt: -.1 }, .1), p(tP - .06, { right: [2.6, .3, .3, 0, .1], left: [2.6, .3, .3, 0, .1], nod: -.12 }, .1)]), t < tP ? 'cool' : 'riche', .5 * s, t < tP ? cligne(t) : 0); n(t, [w(2, 4), w(2, 5)], 340, 12); ca(t, t2 - .22, [t2, tP], { Y: 592 }); et(t, [[-3.6, MG + 6, 3], [3.6, MG + 6, 3], [-3.4, MG + 1.6, 3.4], [3.4, MG + 1.6, 3.4]], t > tP); }, dessus: () => flash(t, tP, .35, .06) });
+    const l = boites(g), n = nom(g, ['THE LAST', 'ONE'], ['blanc', 'rouge'], 940), tL = w(2, 6), tO = w(2, 7), et = etoiles(g, 8, .9); lampe(g);
+    return t => { const v = elan(inv(t, tL - .1, tL + .1)); return { vide: true, calque: rayons(t, '#1f8bff', '#0f5fd0', 540, 1000), vignette: .12, m: { x: 0, z: 0, s: .72, sol: MG }, secousse: secousses(t, [T2B + .08, 20], [tL, 88], [tO, 30]), vue: cles(t, {}, [[T2B, pt([0, MG + 4.4, 0], 70, 1240, { az: .05 })], [T2B, pt([0, MG + 4.4, 0], 82, 1260, { az: -.04 }), T2C - T2B, sortie]]),
+      regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [2.5, .6, .3, 0, .1], left: [2.5, .6, .3, 0, .1], nod: -.1 }]], p(tL - .06, { right: [2.75, .25, .2, 0, .1, 1], left: [2.75, .25, .2, 0, .1, 1], nod: -.2 }, .1)])); mine(m, t < tL ? 'malicieux' : 'crie', t); },
+      avant: () => { l.forEach((b, i) => { const t0 = T2B + .05 + .06 * i; b.visible = t > t0 - .08; if (!b.visible) return; const der = i === 2, X = der ? lerp(850, 540, v) : 230 + 310 * i + (i ? 1 : -1) * 0 - (i + 1) * 520 * v, Y = der ? lerp(760, 775, v) : 760 + 300 * v * v; surEcran(b, X, Y, der ? lerp(12.6, 11.4, v) : 12.6, (der ? lerp(135, 225, v) : 135) * tape(t, t0, .1, 1.7) * (der && t > tL ? 1 + .3 * Math.exp(-(t - tL) * 9) + .03 * pouls(t) : 1), { rz: (der ? .05 * Math.sin(t * 15) * v : .04 * Math.sin(t * 5 + i)) - (der ? 0 : 1.3 * v), ry: .12 * Math.sin(t * 3 + i) }); }); n(t, [tL, tO], 330, 11.6); et(t, [[-3.4, MG + 8.6, 3], [3.4, MG + 8.6, 3], [-3.4, MG + 5, 3.4], [3.4, MG + 5, 3.4]], t > tL); }, dessus: () => flash(t, tL, .6, .08) }; };
   });
   plan('banquise:libre', T2C, TP[2], g => {
-    const n = titre(g, 'THIS?!', 'rouge'), pf = bouffeeD(g, 20); lampe(g, 44, 0xdcefff, [0, 12, 14]);
-    return t => { const k = inv(t, T2C, tG), ch = inv(t, tG - .2, tG), la = t > tG, v = Math.max(0, t - tG); return { vide: true, seul: true, m: {}, calque: rayons(t, la ? '#1f8bff' : '#1b2f66', la ? '#0f5fd0' : '#122350', 540, 960), vignette: la ? .12 : .45, secousse: la ? secousses(t, [tG, 96]) : [5 * k * Math.sin(t * 66), 5 * k * Math.cos(t * 57)], vue: cles(t, {}, [[T2C, pt([0, BL + 5.2, 0], 118, 980, { az: -.08 })], [T2C, pt([0, BL + 5.4, 0], 132, 960, { az: .02 }), tG - T2C - .12], [tG - .12, pt([0, BL + 4.8, 0], 84, 1000, { az: .06, el: .04 }), .12, entree], [tG, pt([0, BL + 4.8, 0], 90, 1000, { az: .2, el: .05 }), .5]]),
-      avant: () => { joue(g, LP, { x: 0, y: BL, z: 0, s: .9, rz: la ? 0 : .012 * k * Math.sin(t * 70) }, la ? GELE : suite(t, [[-9, ['repos', { right: [2.3, .4, .3, 0, .1], left: [2.3, .4, .3, 0, .1] }]], p(T2C + .25, { right: [1.7, .7, .7, 0, .4], left: [2.2, .5, .5, 0, .3], nod: -.16, tilt: .1 }, .3)]), t < T2C + .3 ? 'riche' : la ? 'panique' : 'surpris', .2, 0); if (ch > 0) glace(g, { y: BL + 15 * (1 - ch * ch), s: 1 }, t); else if (GL.parent === g) GL.visible = false; n(t, tG, { Y: 335, larg: 760 }); pf(t, tG, [0, BL + .5, 4], 2.1, .5); }, dessus: () => { givre(la ? .32 * Math.exp(-v * 2) : .8 * k ** 1.5); flash(t, tG, .85, .1); } }; };
+    const l = boites(g), n = nom(g, ['MOST', 'IMPORTANT'], ['blanc', 'jaune'], 980), tI = w(2, 10) + .02; lampe(g); l[0].visible = l[1].visible = false;
+    return t => ({ vide: true, calque: rayons(t, '#ff4a57', '#c8172a', 540, 960), vignette: .14, m: { x: -2.15, z: 1, s: .9, sol: BL, ry: .3 }, secousse: secousses(t, [T2C + .05, 26], [tI, 92]), vue: cles(t, {}, [[T2C, pt([0, BL + 5.4, 0], 82, 1040, { az: .05 })], [T2C, pt([0, BL + 5.4, 0], 88, 1040, { az: 0 }), tI - T2C - .04], [tI - .04, pt([0, BL + 5.4, 0], 91, 1040, { az: -.05 }), .14, sortie], [tI + .12, pt([0, BL + 5.4, 0], 97, 1040, { az: -.02 }), .9]]),
+      regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [.7, .3, 1.4, 0, .2], left: [1.6, .9, .3, 0, .1, 1], turn: .3 }]], p(tI - .08, { left: [2.0, .8, .3, 0, .1, 1], right: [1.5, .7, .2, 0, .1], turn: .3, nod: -.08, lean: .08 }, .1)])); mine(m, 'crie', t); },
+      avant: () => { l[0].visible = l[1].visible = false; surEcran(l[2], 770, 960, 11.6, 235 * tape(t, T2C, .08, 1.3) * (1 + (t > tI ? .3 * Math.exp(-(t - tI) * 9) : 0) + .04 * pouls(t)), { rz: .07 * Math.sin(t * 16), ry: -.15 + .12 * Math.sin(t * 3) }); n(t, [T2C + .03, tI], 330, 11.4); }, dessus: () => flash(t, tI, .6, .08) });
   });
 
   /* ---------- 3. Une : tout enregistrer. Après ce jour-là, le réveil sort l'addition ---------- */
@@ -124,7 +127,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- 6. Trois prises ; stalak.app ---------- */
-  const CLAC = 47 * TEMPS;
+  const CLAC = 43 * TEMPS;
   se.troisPrises(T6, ['montagne', 'foire', 'banquise:libre']); se.montage(T6[3], TP[6], { clac: CLAC, nom: w(6, 3), neufs: [2, 4] });
 
   /* ---------- 7. Il a tout fait. Alors pourquoi il est gelé ? ---------- */
@@ -181,8 +184,8 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- les sous-titres, le rappel des trois choses, l'image ---------- */
-  const SOUS = sousTitres({ 1: '~You have until|~January twenty-second|~to blow up.', 2: '~THREE things to do.|~Lil Puddle|did two of them|PERFECTLY…|and still|ended up|~like THIS.', 3: '~Thing ONE.|~Record EVERYTHING.|After that day,|BandLab|makes you pay|for it.', 4: 'So Puddle made|eleven songs|~in one night.|~Smart, right?', 5: "~Thing TWO.|~Pick ONE.|Nobody's got|time for eleven.", 6: 'Film three takes.|stalak dot app|cuts them|on the beat.', 7: 'He did|all that.|~So why\'s he FROZEN?', 8: '~Thing THREE…|~POST it.|~He said|~“tomorrow.”', 9: '~“Tomorrow” was|~January twenty-THIRD.', 10: '~You still got time.|~So, one more time…' },
-    ['two', 'PERFECTLY…', 'day,', 'BandLab', 'pay', 'eleven', 'songs', 'time', 'eleven.', 'three', 'takes.', 'stalak.app', 'beat.', 'that.']);
+  const SOUS = sousTitres({ 1: '~You have until|~January twenty-second|~to blow up.', 2: "~THREE things to do.|~And the LAST one's|~the most important.", 3: '~Thing ONE.|~Record EVERYTHING.|After that day,|BandLab|makes you pay|for it.', 4: 'So Puddle made|eleven songs|~in one night.|~Smart, right?', 5: "~Thing TWO.|~Pick ONE.|Nobody's got|time for eleven.", 6: 'Film three takes.|stalak dot app|cuts them|on the beat.', 7: 'He did|all that.|~So why\'s he FROZEN?', 8: '~Thing THREE…|~POST it.|~He said|~“tomorrow.”', 9: '~“Tomorrow” was|~January twenty-THIRD.', 10: '~You still got time.|~So, one more time…' },
+    ['day,', 'BandLab', 'pay', 'eleven', 'songs', 'time', 'eleven.', 'three', 'takes.', 'stalak.app', 'beat.', 'that.']);
   const ETAPES = [[1, T3B, TP[4]], [2, T5B, T6[0]]];
   const image = (t, { nu = false, miniature = false } = {}) => o.image(t, { nu: nu || miniature, option: { miniature }, dessus: t => { ETAPES.forEach(([n, a, b]) => bandeau(`THING ${n} OF 3`, inv(t, a, a + .16) * (1 - inv(t, b - .16, b)))); source('free to start', 1512, inv(t, CLAC + .1, CLAC + .22) * (t < TP[6] ? 1 : 0)); SOUS(t); } });
   return { image, attend: tr.attend, sc, px, duree: FIN, plans: o.plans, mots: o.mots, lignes: SOUS.lignes };
