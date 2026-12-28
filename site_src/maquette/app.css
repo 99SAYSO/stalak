@@ -124,7 +124,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 @keyframes jj{0%{opacity:1}50%{opacity:0}}
 
 /* the phone's own window opens in the middle: the words move above it */
-#app[data-s=ask] #say{transform:translateY(-35.5cqh)}
+#app[data-s=ask] #say{transform:translateY(calc(-78cqh + var(--dh) + 40px))}
 
 /* ---------- panels: what rises with the snow ---------- */
 .pan{position:absolute;left:0;right:0;top:0;padding:14px 18px calc(20px + var(--sb));display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity var(--d1) ease,transform var(--d3) var(--out),visibility 0s var(--d2)}
@@ -410,7 +410,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 /* ---------- the mock-up's own tab (not part of the design) ---------- */
 #mk{position:absolute;left:0;top:calc(20cqh + 6px);writing-mode:vertical-rl;transform:rotate(180deg);background:#fff;color:var(--ink);font-size:12.500px;font-weight:800;padding:11px 4px;border-radius:11px 0 0 11px;border:2.500px solid var(--ink);border-right:0;opacity:.94;transition:opacity var(--d2) ease}
 #mk::after{content:"";position:absolute;inset:-4px -10px -4px -14px}
-#app[data-s=rec] #mk,#app[data-s=count] #mk,#app.paged #mk,#app.open #mk{opacity:0;pointer-events:none}
+#app[data-s=rec] #mk,#app[data-s=count] #mk,#app[data-s=ask] #mk,#app.paged #mk,#app.open #mk{opacity:0;pointer-events:none}
 #mkp{position:absolute;inset:0;background:rgba(10,13,20,.5);display:flex;align-items:flex-end}
 #mkp .in{position:relative;width:100%;max-height:92cqh;overflow-y:auto;background:#fff;border-radius:26px 26px 0 0;padding:22px 18px calc(22px + var(--sb));display:flex;flex-direction:column;gap:12px}
 #mkp h2{font-size:24px;padding-right:56px}
