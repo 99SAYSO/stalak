@@ -11,26 +11,26 @@ import { mot, or, orClair, chaine } from './objets.js';
 
 const TAU = Math.PI * 2, ENCRE = '#0a0d14'; let numero = 0;
 export const TEINTE = { violet: 0x8a4dff, violetF: 0x5b27c4, neige: 0xffffff, bois: 0x7a4a2c, carotte: 0xff8a1f, billet: 0x1f9d55, billetF: 0x14713b, plume: 0x23263a, bec: 0xffa01f, cuir: 0xb57a5e, cuirC: 0xe0b096, vison: 0x8c1f3f, visonC: 0xb23358, ivoire: 0xfff6df };
-const plat = c => new THREE.MeshBasicMaterial({ color: c });
+export const plat = c => new THREE.MeshBasicMaterial({ color: c });
 // Une pièce de personnage : un trait autour, plus épais dehors. Même nom de pièce = pas de trait entre les deux ; 0 = jamais de trait.
-function atelier() {
+export function atelier() {
   const id = `perso${++numero}-`; let auto = 0;
   return (parent, geo, mat, piece, fin = 1, plein) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; parent.add(m); if (piece === 0) m.userData.sansTrait = true; else m.userData.piece = id + (piece ?? auto++); m.userData.perso = true; m.userData.fin = fin; if (plein) m.userData.plein = true; return m; };
 }
-const noeud = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
+export const noeud = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
 
 /* ---------- le visage, peint sur l'avant de la tête ---------- */
 // L'avant d'une boule (z > 0) porte le dessin, l'arrière reste uni. dessin(ctx, …) : y vers le haut, 1 = une unité, centre de la tête en (0, 0).
-function tetePeinte(ajoute, parent, [rx, ry, rz], mat, piece, S = 1024) {
+export function tetePeinte(ajoute, parent, [rx, ry, rz], mat, piece, S = 1024) {
   const K = 2.16 * Math.max(rx, ry), c = Object.assign(document.createElement('canvas'), { width: S, height: S }), x = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const demi = s => { const g = new THREE.SphereGeometry(1, 72, 36, 0, TAU, 0, Math.PI / 2); g.rotateX(s * Math.PI / 2); g.scale(rx, ry, rz); const P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) / K + .5, P.getY(i) / K + .5); return g; };
   const devant = mat.clone(); devant.map = t; devant.color.set(0xffffff); if (devant.emissiveIntensity) devant.emissiveMap = t;
   const m = [ajoute(parent, demi(1), devant, piece), ajoute(parent, demi(-1), mat, piece)];
   return { m, peint(f) { const u = S / K; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#' + mat.color.getHexString(); x.fillRect(0, 0, S, S); x.setTransform(u, 0, 0, -u, S / 2, S / 2); x.lineCap = x.lineJoin = 'round'; f(x); t.needsUpdate = true; } };
 }
-const trace = (x, w, c, ...p) => { x.lineWidth = w; x.strokeStyle = c; x.beginPath(); p.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); };
+export const trace = (x, w, c, ...p) => { x.lineWidth = w; x.strokeStyle = c; x.beginPath(); p.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); };
 // Un œil : blanc, pupille, paupière penchée. haut / bas : part fermée par le haut et par le bas (0 à 1). pente : positive = sourcil fâché.
-function oeil(x, cx, cy, rx, ry, { haut = 0, bas = 0, pente = 0, px = 0, py = 0, rp = .5, cote = 1, paupiere = '#a9d4fb', trait = .12, cligne = 0, blanc = '#ffffff' } = {}) {
+export function oeil(x, cx, cy, rx, ry, { haut = 0, bas = 0, pente = 0, px = 0, py = 0, rp = .5, cote = 1, paupiere = '#a9d4fb', trait = .12, cligne = 0, blanc = '#ffffff' } = {}) {
   const h = Math.min(1, haut + (1 - haut) * cligne), forme = () => { x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); }, yH = cy + ry - 2 * ry * h, yB = cy - ry + 2 * ry * bas, d = Math.tan(pente) * rx * cote;
   x.save(); forme(); x.fillStyle = blanc; x.fill(); x.clip();
   if (h < .97) { x.fillStyle = ENCRE; x.beginPath(); x.ellipse(cx + px * rx, cy + py * ry, rx * rp, ry * rp * 1.06, 0, 0, TAU); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.ellipse(cx + px * rx + rx * rp * .34, cy + py * ry + ry * rp * .42, rx * rp * .33, ry * rp * .33, 0, 0, TAU); x.fill(); }
@@ -39,7 +39,7 @@ function oeil(x, cx, cy, rx, ry, { haut = 0, bas = 0, pente = 0, px = 0, py = 0,
   x.restore(); x.lineWidth = trait; x.strokeStyle = ENCRE; forme(); x.stroke();
 }
 // Une bouche : 'dents' (sourire plein de dents en or), 'ouverte', 'o', 'triste', 'grince', 'moue', 'sourire'.
-function bouche(x, quoi, parle, { x: cx = 0, y: cy = 0, w = .62, h = .34, dents = '#ffd23f', langue = '#f0609f', trait = .12 } = {}) {
+export function bouche(x, quoi, parle, { x: cx = 0, y: cy = 0, w = .62, h = .34, dents = '#ffd23f', langue = '#f0609f', trait = .12 } = {}) {
   const sourire = (H, haut) => { const p = () => { x.beginPath(); x.moveTo(cx - w, cy + .06); x.quadraticCurveTo(cx, cy - .1, cx + w, cy + .1); x.bezierCurveTo(cx + w * .98, cy - H * .75, cx + w * .5, cy - H, cx, cy - H); x.bezierCurveTo(cx - w * .55, cy - H, cx - w * .98, cy - H * .7, cx - w, cy + .06); x.closePath(); }; p(); x.fillStyle = '#1b1220'; x.fill(); x.save(); p(); x.clip(); if (langue) { x.fillStyle = langue; x.beginPath(); x.ellipse(cx, cy - H * 1.06, w * .58, H * .46, 0, 0, TAU); x.fill(); }
     if (dents) { x.fillStyle = dents; x.fillRect(cx - w, cy - haut, w * 2, haut + .3); x.lineWidth = trait * .5; x.strokeStyle = ENCRE; for (let i = -2; i <= 2; i++) { x.beginPath(); x.moveTo(cx + i * w * .34, cy + .2); x.lineTo(cx + i * w * .33, cy - haut); x.stroke(); } x.beginPath(); x.moveTo(cx - w, cy - haut); x.lineTo(cx + w, cy - haut); x.stroke(); }
     x.restore(); x.lineWidth = trait; x.strokeStyle = ENCRE; p(); x.stroke(); };
@@ -57,8 +57,8 @@ function bouche(x, quoi, parle, { x: cx = 0, y: cy = 0, w = .62, h = .34, dents 
 
 /* ---------- un bras articulé, comme celui de la mascotte ---------- */
 // p : [écart, avant, coude, torsion, avant-bras vers l'avant]
-function plieBras(A, s, a) { A.sh.rotation.set(-a[1], 0, s * a[0], 'ZXY'); A.el.rotation.set(-(a[4] ?? .2), 0, s * a[2]); A.wr.rotation.set(0, a[3] ?? 0, 0); }
-const REPOS = [.52, .05, .12, 0, .2];
+export function plieBras(A, s, a) { A.sh.rotation.set(-a[1], 0, s * a[0], 'ZXY'); A.el.rotation.set(-(a[4] ?? .2), 0, s * a[2]); A.wr.rotation.set(0, a[3] ?? 0, 0); }
+export const REPOS = [.52, .05, .12, 0, .2];
 
 /* ---------- Lil Puddle ---------- */
 // Une goutte d'eau en or et en pierre bleue : son médaillon, et le signe de sa casquette.
