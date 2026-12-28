@@ -1,6 +1,6 @@
 # Deux pubs adaptées à Stalak (28/12/2026)
 
-État : scripts et images validés par le propriétaire le 28/12 à 22 h 22 (« Oui, les deux »). Fabrication en cours.
+État : scripts et images validés par le propriétaire le 28/12 à 22 h 22 (« Oui, les deux »). Vidéos fabriquées et livrées le même soir.
 
 ## Reel n° 1, le dessin animé (d'après la pub de vvault)
 
