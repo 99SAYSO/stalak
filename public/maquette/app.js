@@ -12,15 +12,16 @@ const EX = '/demo/example/', abs = u => new URL(u, document.baseURI).href;
 /* ================= words ================= */
 const T = {
 fr: {
-  home: ['Filme 3 prises.', 'Ton snippet est prêt.', ''], ask: ['Touche « Autoriser »', '', 'Tes vidéos restent sur ton téléphone.'],
-  live: ['Choisis ton son,', 'et filme.', ''], ready: ['Rappe sur ton son,', '3 fois de suite.', ''], ready2: ['Prise {n}.', 'Rappe-la en entier.', ''],
+  home: ['Rappe ton son 3 fois.', 'On fait le montage.', ''], ask: ['Touche « Autoriser »', '', 'Tes vidéos restent sur ton téléphone.'],
+  live: ['Choisis ton son,', 'et filme.', ''], ready: ['Ton son passe 3 fois.', 'Rappe dessus.', ''], ready2: ['Prise {n}.', 'Rappe-la en entier.', ''],
   foot: '4,7/5 · Gratuit · Sans inscription', footReady: 'Un seul appui : 3 prises à la suite', footLive: 'Tes vidéos restent sur ton téléphone', footBetween: 'Touche le rond pour filmer tout de suite', footPause: 'En pause. Touche le rond quand tu es prêt.',
-  exTake: 'Exemple', exRes: 'Le résultat', take: 'Prise {n} sur 3', left: '{s} s', ready0: 'Dans {s} s',
+  made: 'Fait avec Stalak', take: 'Prise {n} sur 3', left: '{s} s', ready0: 'Dans {s} s',
   film: 'Filmer', filmN: 'Prise {n}', now: 'Prise {n}', stop: 'Arrêter',
-  gallery: 'Mes vidéos', song: 'Mon son', redo: 'Refaire', pause: 'Pause', resume: 'Reprendre',
+  gallery: 'J’ai déjà\nfilmé', how: 'Comment\nça marche', song: 'Mon son', redo: 'Refaire', pause: 'Pause', resume: 'Reprendre',
   res: 'Ton snippet', resN: 'Voir à {n}',
   tip2: 'Bien ! Prise 2 : viens plus près.', tip3: 'La dernière : tourne\u2060-\u2060toi, change de décor.', tipR: 'On la refait. Prêt ?',
-  sgT: 'Sur quel son ?', sg1: 'Mon fichier', sg1s: 'MP3, WAV ou M4A', sg2: 'Une vidéo de ma galerie', sg2s: 'On garde juste le son', sg3: 'Fais-le écouter', sg3s: 'Enceinte, voiture, autre téléphone', sg4: 'Essayer avec « neva die » de 99Sayso',
+  hwT: 'Comment ça marche', hw1: 'Choisis ton son', hw1s: 'Un fichier, une vidéo, ou tu le fais écouter.', hw2: 'Rappe-le 3 fois', hw2s: 'Il passe, tu rappes face à la caméra. Change d’endroit à chaque fois.', hw3: 'On fait le montage', hw3s: 'Les coupes tombent pile sur le beat. Tu n’as plus qu’à poster.', hwGo: 'C’est parti',
+  sgT: 'Tu rappes sur quel son ?', sg1: 'Mon fichier', sg1s: 'MP3, WAV ou M4A', sg2: 'Une vidéo de ma galerie', sg2s: 'On garde juste le son', sg3: 'Fais-le écouter à Stalak', sg3s: 'Enceinte, voiture, autre téléphone', sg4: 'Essayer avec « neva die » de 99Sayso',
   erT: 'J’écoute ton son…', erP: 'Approche ton téléphone de la musique. 15 secondes suffisent.', cancel: 'Annuler',
   wBeat: 'Je trouve le beat…', wTakes: 'Je cale tes prises sur le son…',
   exportq: ['Exporte', 'ton snippet', ''], svF: 'Gratuit', svFs: 'Exports illimités · Avec le filigrane Stalak', svFgo: 'Exporter gratuitement', svP: 'Pro', svPs: 'Sans filigrane · Tous les filtres · Les effets · Paroles automatiques', svPgo: 'Retirer le filigrane pour 1 €', svPl: 'Puis 7,99 €/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
@@ -42,15 +43,16 @@ fr: {
   look: { none: 'Aucun', givre: 'Givre', film35: 'Film 35 mm', nb: 'Noir & blanc', golden: 'Golden hour', vhs: 'VHS', y2k: 'Y2K', nuit: 'Vision nocturne' }, words: ['neva', 'neva die', 'neva', 'neva die']
 },
 en: {
-  home: ['Film 3 takes.', 'Get your snippet.', ''], ask: ['Tap “Allow”', '', 'Your videos stay on your phone.'],
-  live: ['Pick your song,', 'then film.', ''], ready: ['Rap over your song,', '3 times in a row.', ''], ready2: ['Take {n}.', 'Rap it all the way.', ''],
+  home: ['Rap your song 3 times.', 'We edit the video.', ''], ask: ['Tap “Allow”', '', 'Your videos stay on your phone.'],
+  live: ['Pick your song,', 'then film.', ''], ready: ['Song plays 3 times.', 'Rap along.', ''], ready2: ['Take {n}.', 'Rap it all the way.', ''],
   foot: '4.7/5 · Free · No signup', footReady: 'One tap: 3 takes in a row', footLive: 'Your videos stay on your phone', footBetween: 'Tap the button to film right now', footPause: 'Paused. Tap the button when you’re ready.',
-  exTake: 'Example', exRes: 'The result', take: 'Take {n} of 3', left: '{s}s', ready0: 'In {s}s',
+  made: 'Made with Stalak', take: 'Take {n} of 3', left: '{s}s', ready0: 'In {s}s',
   film: 'Film', filmN: 'Take {n}', now: 'Take {n}', stop: 'Stop',
-  gallery: 'My videos', song: 'My song', redo: 'Redo', pause: 'Pause', resume: 'Resume',
+  gallery: 'I already\nfilmed', how: 'How it\nworks', song: 'My song', redo: 'Redo', pause: 'Pause', resume: 'Resume',
   res: 'Your snippet', resN: 'See with {n}',
   tip2: 'Nice! Take 2: come closer.', tip3: 'Last one: turn around, new background.', tipR: 'Let’s redo it. Ready?',
-  sgT: 'Which song?', sg1: 'My file', sg1s: 'MP3, WAV or M4A', sg2: 'A video from my gallery', sg2s: 'We only keep its sound', sg3: 'Play it out loud', sg3s: 'Speaker, car, another phone', sg4: 'Try it with “neva die” by 99Sayso',
+  hwT: 'How it works', hw1: 'Pick your song', hw1s: 'A file, a video, or play it out loud.', hw2: 'Rap it 3 times', hw2s: 'It plays, you rap to the camera. Switch spots each time.', hw3: 'We edit the video', hw3s: 'Every cut lands on the beat. All you do is post.', hwGo: 'Let’s go',
+  sgT: 'Which song are you rapping?', sg1: 'My file', sg1s: 'MP3, WAV or M4A', sg2: 'A video from my gallery', sg2s: 'We only keep its sound', sg3: 'Play it for Stalak', sg3s: 'Speaker, car, another phone', sg4: 'Try it with “neva die” by 99Sayso',
   erT: 'Listening to your song…', erP: 'Hold your phone near the music. 15 seconds is enough.', cancel: 'Cancel',
   wBeat: 'Finding the beat…', wTakes: 'Syncing your takes to the song…',
   exportq: ['Export', 'your snippet', ''], svF: 'Free', svFs: 'Unlimited exports · With the Stalak watermark', svFgo: 'Export for free', svP: 'Pro', svPs: 'No watermark · All filters · Effects · Auto lyrics', svPgo: 'Remove the watermark for $1', svPl: 'Then $7.99/mo from {d}, unless you cancel. Cancel anytime.',
@@ -121,15 +123,15 @@ function paint(){
   if (S.pan === 'save') say('exportq'); else if (T[S.lang][s]) say(s === 'ready' && n > 1 && n < 4 ? 'ready2' : s, { n });
   $('#foot span:last-child').textContent = t({ ready: 'footReady', live: 'footLive', ask: 'footLive', between: S.paused ? 'footPause' : 'footBetween' }[s] || 'foot');
   if (s === 'between'){ side($('#bL'), 'redo', '#ffb9d6', t('redo'), 'redo'); side($('#bR'), S.paused ? 'play' : 'pause', '#a9d3ff', t(S.paused ? 'resume' : 'pause'), 'pause'); }
-  else { side($('#bL'), 'gallery', '#a9d3ff', t('gallery'), 'gallery'); side($('#bR'), 'note', '#d9c2ff', S.song ? S.song.name : t('song'), 'song', !!S.song); }
+  else { side($('#bL'), 'gallery', '#a9d3ff', t('gallery'), 'gallery'); if (s === 'home') side($('#bR'), 'help', '#fff', t('how'), 'how'); else side($('#bR'), 'note', '#d9c2ff', S.song ? S.song.name : t('song'), 'song', !!S.song); }
   $('#recL').textContent = s === 'between' ? t('now', { n: Math.min(3, n) }) : t('film');
   rec.setAttribute('aria-label', t(s === 'rec' || s === 'count' ? 'aStop' : 'aRec'));
   if (s !== 'home') slots(['live', 'between'].includes(s) ? S.takes.length : -1); else $('.res b').textContent = t('res');
-  if (!['home', 'rec', 'count', 'between'].includes(s)) chip('');
+  if (!['rec', 'count', 'between'].includes(s)) chip('');
   const tl = $('#tL span'); tl.textContent = S.made.length ? t('lbT') : 'Stalak'; $('#tL').dataset.a = s === 'pv' ? (S.pan ? 'unpan' : 'back') : 'menu'; $('#tL').setAttribute('aria-label', t(s === 'pv' ? 'aBack' : 'aMenu'));
   $$('.mk-list button').forEach(b => b.classList.toggle('on', b.dataset.go === here()));
 }
-function go(s){ S.s = s; app.dataset.s = s; closePan(true); paint(); if (s === 'home') startEx(); else ex.pause(); if (s !== 'home') app.classList.remove('isres'); snowRun(); }
+function go(s){ S.s = s; app.dataset.s = s; closePan(true); paint(); if (s === 'home') startEx(); else ex.pause(); snowRun(); }
 function openPan(k){
   $$('.pan').forEach(p => p.classList.toggle('on', p.dataset.p === k)); const p = $(`.pan[data-p=${k}]`);
   S.pan = k; dock.style.setProperty('--ph', p.offsetHeight + 'px'); app.classList.add('open'); app.classList.toggle('asksave', k === 'save'); if (k === 'save') $('#mas img').src = '/emoji/cool.webp'; fitPv();
@@ -141,18 +143,19 @@ function page(id){ $$('.page').forEach(p => p.classList.toggle('on', p.id === id
 
 /* ================= the example on arrival ================= */
 let exRaf = 0; const FX = { c: $('#fxc'), hist: [], w: 360, h: 640 };
-const EXT = [0, 1.529, 3.057, 4.586];
-function startEx(){ cancelAnimationFrame(exRaf); ex.play().catch(() => {}); let k0 = -1; const thumbs = ['a/t1.jpg', 'a/t2.jpg', 'a/t3.jpg'];
-  const f = () => { if (S.s !== 'home') return; exRaf = requestAnimationFrame(f); if (S.takes.length){ app.classList.remove('isres'); chip(''); return; }
-    const p = ex.currentTime, k = p < EXT[1] ? 0 : p < EXT[2] ? 1 : p < EXT[3] ? 2 : 3; if (k === k0) return; k0 = k;
-    $$('.slot').forEach((e, i) => { e.style.setProperty('--th', `url("${abs(thumbs[i])}")`); e.classList.toggle('on', i < k); e.classList.toggle('cur', i === k); });
-    app.classList.toggle('isres', k === 3); $('.res').classList.toggle('on', k === 3); chip(k === 3 ? t('exRes') : t('exTake', { n: k + 1 })); };
+// One video, one clock. First the three takes at the same moment of the song (tiled 2 x 2, each drawn in its own card),
+// then the snippet the app's engine cuts from them. The cards cover the tiles, gather on the last beats, and open on the snippet.
+const TRI = { el: $('#tri'), cv: $$('#tri .tk canvas'), join: 2.62, tiles: 2.93, clip: 3.067, back: 8.96 };
+function startEx(){ cancelAnimationFrame(exRaf); ex.play().catch(() => {}); TRI.cv.forEach((c, i) => { $('b', c.parentNode).textContent = t('filmN', { n: i + 1 }); });
+  const f = () => { if (S.s !== 'home') return; exRaf = requestAnimationFrame(f); const p = ex.currentTime, k = p < TRI.join ? 'takes' : p < TRI.clip ? 'join' : p < TRI.back ? 'clip' : 'back';
+    if (k !== app.dataset.ex){ if (k === 'back') app.dataset.pass = 2; app.dataset.ex = k; TRI.el.classList.toggle('on', k !== 'clip'); snowRun(); }
+    if (p > 0 && p < TRI.tiles && ex.readyState > 1){ const w = ex.videoWidth / 2, h = ex.videoHeight / 2; TRI.cv.forEach((c, i) => { try { c.getContext('2d').drawImage(ex, i % 2 * w, (i >> 1) * h, w, h, 0, 0, c.width, c.height); } catch(e){} }); } };
   f(); }
 
 /* ================= snow ================= */
 const snows = [$('#snow'), ...$$('.snowc')].map(c => ({ c, f: Array.from({ length: 34 }, () => [Math.random(), Math.random(), 1.2 + Math.random() * 2.4, .03 + Math.random() * .05, Math.random() * 6]) }));
 let snowOn = 0;
-function snowRun(){ const vis = s => s.c.id === 'snow' ? S.s === 'build' || S.s === 'pv' : s.c.parentElement.classList.contains('on'); if (snowOn || !snows.some(vis)) return; snowOn = 1; let l = performance.now();
+function snowRun(){ const vis = s => s.c.id === 'snow' ? ['build', 'pv', 'ask'].includes(S.s) : s.c.parentElement.id === 'tri' ? S.s === 'home' && s.c.parentElement.classList.contains('on') : s.c.parentElement.classList.contains('on'); if (snowOn || !snows.some(vis)) return; snowOn = 1; let l = performance.now();
   const f = n => { const dt = Math.min(.05, (n - l) / 1000); l = n; let any = 0; for (const s of snows){ if (!vis(s)) continue; any = 1; const c = s.c, d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d)){ c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.9)';
       for (const p of s.f){ if (!RM){ p[1] += p[3] * dt * 1.5; p[4] += dt; if (p[1] > 1.02){ p[1] = -.02; p[0] = Math.random(); } } g.globalAlpha = .35 + p[2] / 6; g.beginPath(); g.arc(p[0] * w + Math.sin(p[4]) * 9, p[1] * h, p[2], 0, 7); g.fill(); } }
     if (any && !RM) requestAnimationFrame(f); else snowOn = 0; }; requestAnimationFrame(f); }
@@ -330,6 +333,7 @@ const ACT = {
   menu(){ lib(); }, back(){ pausePv(); app.classList.remove('paused'); S.takes.length = Math.min(S.takes.length, 3); if (S.mode === 'demo' || S.stream){ go('ready'); camOn().then(loopReady).catch(() => {}); } else askCam(); },
   pro(){ page('pPro'); }, 'pro-close'(){ page(S.back || ''); S.back = ''; },
   song(){ if (S.s === 'home'){ actx(); go('live'); } openPan('song'); }, 'song-file'(){ actx(); if (S.mode === 'demo') demoSong(); else $('#fSong').click(); }, 'song-video'(){ actx(); if (S.mode === 'demo') demoSong(); else $('#fSongV').click(); }, 'song-ear': ear, 'song-demo': demoSong, 'ear-stop'(){ S.run++; openPan('song'); },
+  how(){ openPan('how'); }, start(){ closePan(true); askCam(); },
   gallery(){ actx(); if (S.mode === 'demo'){ S.pend = ['demo']; if (S.song) takeFiles(); else { if (S.s === 'home') go('live'); openPan('song'); } } else $('#fTakes').click(); }, retry(){ closePan(true); askCam(); },
   redo, pause(){ S.paused = !S.paused; paint(); }, build(){ if (S.takes.length >= 2) build(); },
   async flip(){ if (S.mode === 'demo') return toast(t('tDemo')); S.facing = S.facing === 'user' ? 'environment' : 'user'; app.classList.remove('cam'); await wait(200); closeStream(); try { await camOn(); } catch(e){ S.facing = 'user'; camOn().catch(() => {}); } }, timer(e){ S.timer = S.timer === 3 ? 10 : 3; $('#tmr').textContent = S.timer + ' s'; e.classList.toggle('act', S.timer === 10); },
@@ -351,8 +355,8 @@ app.parentElement.parentElement.addEventListener('click', e => { const b = e.tar
   if (d.pace){ S.pace = d.pace; $$('.paces button').forEach(x => x.classList.toggle('on', x === b)); makePlan(); playPv(0); return; }
   if (d.per){ S.per = d.per; $$('.sw button').forEach(x => x.classList.toggle('on', x === b)); buildLists(); return; } if (d.pl){ $$('.pl').forEach(x => x.classList.toggle('on', x === b)); return; }
   if (d.a && ACT[d.a]) ACT[d.a](b); });
-$('#snd').addEventListener('click', () => { ex.muted = !ex.muted; $('#snd').classList.toggle('on', !ex.muted); if (!ex.muted){ ex.currentTime = EXT[3]; ex.play().catch(() => {}); } });
-$('#tapv').addEventListener('click', () => { if (S.pan){ const need = S.pan === 'song' && !S.song; if (S.pan === 'wait' || S.pan === 'ear') return; const was = S.pan; closePan(); if (was === 'save' && S.s === 'pv') playPv(S.at || 0); if (need && S.s === 'live' && !S.stream && S.mode !== 'demo') go('home'); return; } if (S.s === 'home') return askCam(); });
+$('#snd').addEventListener('click', () => { ex.muted = !ex.muted; $('#snd').classList.toggle('on', !ex.muted); if (!ex.muted){ ex.currentTime = TRI.clip + .01; ex.play().catch(() => {}); } });
+$('#tapv').addEventListener('click', () => { if (S.pan){ const need = S.pan === 'song' && !S.song; if (S.pan === 'wait' || S.pan === 'ear') return; const was = S.pan; closePan(); if (was === 'save' && S.s === 'pv') playPv(S.at || 0); if (need && S.s === 'live' && !S.stream && S.mode !== 'demo') go('home'); return; } if (S.s === 'home') $('#snd').click(); });
 $('#card').addEventListener('click', () => { if (S.pan) return $('#tapv').click(); ph ? pausePv() : playPv(S.at || 0); });
 $('.tl').addEventListener('click', () => ACT['pan-cuts']());
 $('#fSong').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => f.arrayBuffer(), f.name.replace(/\.[^.]+$/, '').slice(0, 24)); });
@@ -363,6 +367,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden){ if (
 const zoom = () => document.documentElement.style.setProperty('--z', Math.min(1, (innerHeight - 40) / 836).toFixed(4)); zoom();
 addEventListener('resize', () => { zoom(); if (S.song) drawWave(); if (S.pan){ const p = $(`.pan[data-p=${S.pan}]`); dock.style.setProperty('--ph', p.offsetHeight + 'px'); } if (S.s === 'pv') setFmt(); });
 window.MQ = { S, jump, go, page, done, T };
+if (QS.has('test')) document.body.classList.add('test'); // to show it to someone who has never seen Stalak: only the app
 words(); go('home'); ex.addEventListener('loadeddata', () => { if (S.s === 'home') startEx(); });
 if (QS.get('s')) jump(QS.get('s'));
 // a camera already allowed on a past visit: straight to it, no question asked

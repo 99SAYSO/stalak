@@ -38,6 +38,7 @@
 <g id="i-play"><path d="M8 5.2l10.4 6.8L8 18.8z"/></g>
 <g id="i-grid"><rect x="4" y="4" width="6.6" height="16" rx="2"/><rect x="13.4" y="4" width="6.6" height="16" rx="2"/></g>
 <g id="i-user"><circle cx="12" cy="8.4" r="4"/><path d="M4.6 20c.8-4 3.8-6 7.4-6s6.600 2 7.400 6"/></g>
+<g id="i-rec"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.6" fill="currentColor"/></g>
 <g id="i-help"><circle cx="12" cy="12" r="8.6"/><path d="M9.600 9.800a2.500 2.500 0 114 2c-1 .7-1.500 1.200-1.500 2.200"/><path d="M12.100 17v.1"/></g>
 <g id="i-lock"><rect x="5" y="10.600" width="14" height="9.600" rx="2.600"/><path d="M8.200 10.600V7.800a3.800 3.800 0 017.600 0v2.800"/></g>
 <g id="i-crown"><path d="M4 8.200l4 3.600 4-6.400 4 6.400 4-3.600-1.600 10H5.600z"/></g>
@@ -66,9 +67,11 @@
 <div id="app" data-s="home">
 
   <div id="vf">
-    <video id="ex" src="a/intro.mp4" poster="a/intro.jpg" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
+    <video id="ex" src="a/home.mp4" poster="a/home.jpg" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
     <video id="cam" muted autoplay playsinline aria-hidden="true"></video>
     <div class="shade"></div>
+    <!-- On arrival: three takes of the same song, then the video made from them (it plays underneath) -->
+    <div id="tri" aria-hidden="true"><canvas class="snowc"></canvas><i class="tk k1"><canvas width="270" height="480"></canvas><b></b></i><i class="tk k2"><canvas width="270" height="480"></canvas><b></b></i><i class="tk k3"><canvas width="270" height="480"></canvas><b></b></i></div>
     <div class="brk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="tt" aria-hidden="true">
       <span><svg viewBox="0 0 24 24"><path d="M12 20.600C5 16 2.600 12.400 2.600 8.900A4.900 4.900 0 0112 6.700a4.900 4.900 0 019.400 2.200c0 3.500-2.400 7.100-9.400 11.700z"/></svg><b>12.5K</b></span>
@@ -76,7 +79,6 @@
       <span><svg viewBox="0 0 24 24"><path d="M13.500 4.500l8 7-8 7v-4.300C8 14 5 15.500 2.600 19 3.200 13 6.500 9.300 13.500 8.800z"/></svg><b>1.07K</b></span>
     </div>
     <button id="tapv" type="button" aria-label="Stalak"></button>
-    <button id="snd" type="button"><svg class="m" viewBox="0 0 24 24"><use href="#i-mute"/></svg><svg class="s" viewBox="0 0 24 24"><use href="#i-sound"/></svg></button>
     <div id="cd" aria-live="assertive"></div>
   </div>
 
@@ -87,11 +89,21 @@
 
   <!-- The snow: the only surface of the app. It goes up to give choices, down to film. -->
   <div id="dock">
-    <div id="say"><p class="a"></p><p class="b"></p><p class="c"></p></div>
+    <div id="say"><p class="t"><span data-t="made"></span></p><p class="a"></p><p class="b"></p><p class="c"></p></div>
     <div id="mas"><p class="bub"></p><img alt="" src="a/m-selfie.webp"></div>
     <div id="jug" aria-hidden="true"><img class="j1" src="a/j1.webp" alt=""><img class="j2" src="a/j2.webp" alt=""><i style="left:13.6%;top:24.4%;--r:28.700deg"></i><i style="left:50.1%;top:10%;--r:-12.500deg"></i><i style="left:86.6%;top:26%;--r:18.600deg"></i></div>
     <svg class="crest" viewBox="0 0 390 44" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="M0 25C62 38 128 31 196 22S318 3 390 13V45H0z"/><path class="l" d="M-4 24.500C62 38 128 31 196 22S318 3 394 13.600"/></svg>
     <div class="fill"></div>
+
+    <section class="pan" data-p="how" aria-labelledby="tHow">
+      <h2 id="tHow" data-t="hwT"></h2>
+      <ol class="how st3">
+        <li><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></i><span><b data-t="hw1"></b><small data-t="hw1s"></small></span></li>
+        <li><i class="ic" style="--c:#ffb9b9"><svg viewBox="0 0 24 24"><use href="#i-rec"/></svg></i><span><b data-t="hw2"></b><small data-t="hw2s"></small></span></li>
+        <li><i class="ic" style="--c:#a8efc4"><svg viewBox="0 0 24 24"><use href="#i-cut"/></svg></i><span><b data-t="hw3"></b><small data-t="hw3s"></small></span></li>
+      </ol>
+      <button type="button" class="btn y big" data-a="start" data-t="hwGo"></button>
+    </section>
 
     <section class="pan" data-p="song" aria-labelledby="tSong">
       <h2 id="tSong" data-t="sgT"></h2>
@@ -177,6 +189,7 @@
   <header id="top">
     <button type="button" id="tL" data-a="menu"><img src="a/logo.webp" alt="" width="44" height="44"><i class="bk"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></i><span></span></button>
     <p id="chip" aria-live="polite"><i></i><span></span></p>
+    <button id="snd" type="button"><svg class="m" viewBox="0 0 24 24"><use href="#i-mute"/></svg><svg class="s" viewBox="0 0 24 24"><use href="#i-sound"/></svg></button>
     <button type="button" id="tR" data-a="pro"><svg viewBox="0 0 24 24"><use href="#i-flake"/></svg><span>Pro</span></button>
   </header>
 
@@ -262,7 +275,7 @@
 
 <aside id="right" class="desk">
   <div class="qr"><img src="a/qr.svg" alt="" width="148" height="148"><p data-t="dkQr"></p></div>
-  <dl><div><dt data-t="dk1"></dt><dd><s>11</s><b>5</b></dd></div><div><dt data-t="dk2"></dt><dd><s>6</s><b>1</b></dd></div></dl>
+  <dl><div><dt data-t="dk1"></dt><dd><s>11</s><b>5</b></dd></div><div><dt data-t="dk2"></dt><dd><s>6</s><b>2</b></dd></div></dl>
   <p class="dk-n" data-t="dkN"></p>
   <div class="mk-ft"><button type="button" data-a="lang" data-t="mLang"></button><button type="button" data-a="restart" data-t="mAgain"></button></div>
 </aside>
