@@ -12,7 +12,7 @@ import * as U from '../../tools/mascotte3d/objets-setup.js';
 import * as K from '../../tools/mascotte3d/objets-ticket.js';
 
 export { W, H };
-export const IPS = 30, IMAGES = 1247, BATTEMENTS = 108;
+export const IPS = 30, IMAGES = 1062, BATTEMENTS = 92;
 
 export async function creerFilm({ base = '', T, q = 1 }) {
   const o = await creerOutils({ base, T, q, images: IMAGES, battements: BATTEMENTS, pause: { plan: 9, mot: 'beat.' } }), { sc, font, FIN, TP, TEMPS, w, cligne, pouls, cles, secousses, surEcran, px, calme, mine, source, bandeau, sousTitres, plan, relief } = o;
@@ -20,7 +20,6 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   const PH = await chargePhotos(base, ['steve-lacy', 'kendrick-lamar']);
   const sol = l => sc.lieu(l).sol, IG = sol('iglooStudio'), BL = sol('banquise:libre'), MG = sol('montagne'), MN = sol('montagne:nuit'), RM = sol('rue:matin');
   const tel = (tx, k = {}) => devant(U.telGlace(tx, k));
-  const C_STEVE = 'Photo: Moyopoyo, CC BY-SA 4.0', C_KEN = 'Photo: Kenny Sun, CC BY 2.0';
   const fixe = v => cles(0, {}, [[0, v]]); // une caméra qui ne bouge pas : c'est l'objet qui grossit
   // Une ligne du ticket claque sur l'image : « APP  $0 ».
   const ligne = (g, a, b = '$0', coul) => { const q = devant(calme(U.bande(a, b, coul))); g.add(q); return (t, t0, { Y = 350, larg = 880, t1 = 1e9, D = 12.5 } = {}) => { const f = entree(inv(t, t1, t1 + .14)); q.visible = t > t0 - .1 && f < 1; if (q.visible) surEcran(q, 540, Y - 600 * f, D, larg / q.w * tape(t, t0, .1, 1.28), { rz: -.025 + .01 * Math.sin(t * 5), ry: .06 * Math.sin(t * 2.4), rx: -.05 }); }; };
@@ -37,6 +36,14 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   // La caisse et la photo de l'enquête reviennent dans plusieurs scènes : on les repose en entier à chaque image.
   const CA = U.caisse(font), ca = (g, { x: X = 0, y = 0, z = 0, ry = 0, s = 1 }, { ouvre = 0, appuie = 0, saute = 0, rz = 0, ecran = '$0', coul } = {}) => { if (CA.parent !== g) g.add(CA); CA.visible = true; CA.position.set(X, y, z); CA.rotation.set(0, ry, 0); CA.scale.setScalar(s); return CA.ouvre(ouvre).appuie(appuie).saute(saute, rz).montre(ecran, coul); };
   const BRAS = { doigt: { right: [2.5, .4, .3, 0, .1, 1], left: [.7, .3, 1.4, 0, .2] }, croises: { right: [.95, .9, .1, 0, .75], left: [.95, .9, .1, 0, .75] }, ouverts: { right: [1.5, .7, .2, 0, .1], left: [1.5, .7, .2, 0, .1] } };
+
+  // « STEP 2 » : le chiffre tombe en énorme, la mascotte le crie. Même image pour les quatre étapes, une couleur chacune.
+  const etape = (lieu, de, a, n, tn, c1, c2) => plan(lieu, de, a, g => {
+    const S = sol(lieu), m = devant(calme(relief(String(n), { teinte: n === 4 ? 'rouge' : 'jaune', neige: true, graine: n, fin: 2.2, prof: .5 }))), tt = titre(g, 'STEP', 'blanc'), et = etoiles(g, 8, 1); g.add(m); lampe(g);
+    return t => ({ vide: true, calque: rayons(t, c1, c2, 640, 1000), vignette: .14, m: { x: -2.9, z: .6, s: .8, sol: S, ry: .4 }, secousse: secousses(t, [de + .06, 34], [tn, 84]), vue: cles(t, {}, [[de, pt([0, S + 5, 0], 80, 1040, { az: .06 })], [de, pt([0, S + 5, 0], 90, 1040, { az: -.02 }), .8, sortie]]),
+      regle: m2 => { applique(m2, suite(t, [[-9, ['repos', { right: [.7, .3, 1.4, 0, .2], left: [1.6, .9, .3, 0, .1, 1], turn: .3 }]], p(tn - .08, { left: [2.6, .5, .3, 0, .1, 1], right: [1.5, .7, .2, 0, .1], turn: .25, nod: -.06 }, .1)])); mine(m2, 'crie', t); },
+      avant: () => { m.visible = t > tn - .12; if (m.visible) surEcran(m, 735, 1010, 12.2, 760 * tape(t, tn, .11, 2.3), { rz: -.06 + .02 * Math.sin(t * 6), ry: -.18 + .14 * Math.sin(t * 3) }); tt(t, de + .05, { Y: 350, larg: 720 }); et(t, [[-1.4, S + 8.6, 4], [4.4, S + 8.6, 4], [-.6, S + 2.6, 4], [4.6, S + 2.6, 4]], t > tn); }, dessus: () => flash(t, tn, .6, .08) });
+  });
 
   /* ---------- 1. La question en énorme ; la mascotte claque la touche « $0 » ---------- */
   // Un mot à la fois : il tombe en énorme au milieu, puis file à sa place dès que le suivant arrive. L'image 0 n'a aucun titre, la dernière non plus : la boucle ne se voit pas.
@@ -58,123 +65,115 @@ export async function creerFilm({ base = '', T, q = 1 }) {
         mots(t); pi(t, tU, 800, 1180); pf(t, tU, [2.6, IG + 3.6, 2.6], 1.2, .5); et(t, [[.6, IG + 6.6, 3.4], [5.9, IG + 6.9, 3.4], [.4, IG + 2.6, 4], [6.1, IG + 3, 4]], t > tD + .05 && t < tB - .1 || t > tA); }, dessus: () => { flash(t, tD, .55, .07); flash(t, tU, .85, .1); } }; };
   });
 
-  /* ---------- 2. Attention : une chose de cette liste va te coûter ---------- */
+  /* ---------- 2. Quatre étapes ; surtout ne saute pas la dernière ---------- */
   const T2B = w(2, 2) - .06, LISTE = [['PHONE', '$0', '#1f6fd6'], ['APP', '$0', '#1f6fd6'], ['VIDEO', '$0', '#1f6fd6'], ['POST', '$$$', '#e0202f']];
   plan('banquise:libre', TP[1], T2B, g => {
-    const n = titre(g, 'BUT…', 'rouge'); lampe(g);
+    const n = nom(g, ['4', 'STEPS'], ['jaune', 'blanc'], 960); lampe(g);
     return t => ({ vide: true, calque: rayons(t, '#ff4a57', '#c8172a', 540, 960), vignette: .14, m: { x: 0, z: 1, s: .95, sol: BL }, secousse: secousses(t, [TP[1] + .06, 34]), vue: cles(t, {}, [[TP[1], pt([0, BL + 6.6, 0], 104, 1010, { az: .06 })], [TP[1], pt([0, BL + 6.7, 0], 118, 1020, { az: -.03 }), .7, sortie]]),
-      regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [2.5, .4, .3, 0, .1, 1], left: [.7, .3, 1.4, 0, .2], tilt: .1, nod: .06 }]]])); m.arms[-1].sh.rotation.z += .12 * Math.sin(t * 22); mine(m, 'malicieux', t); }, avant: () => n(t, TP[1] + .08, { Y: 330, larg: 620 }) });
+      regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [2.5, .4, .3, 0, .1, 1], left: [.7, .3, 1.4, 0, .2], tilt: .1, nod: .06 }]]])); m.arms[-1].sh.rotation.z += .12 * Math.sin(t * 22); mine(m, 'malicieux', t); }, avant: () => n(t, [w(2, 0) + .02, w(2, 1)], 330, 11.8) });
   });
   plan('iglooStudio', T2B, TP[2], g => {
-    const tk = devant(calme(K.ticketCache(font, LISTE))), n = nom(g, ['ONE', 'THING'], ['jaune', 'blanc'], 900), tC = w(2, 9); g.add(tk); lampe(g);
-    return t => { const z = doux(inv(t, w(2, 6), tC)), kk = lerp(118, 152, z); return { vide: true, seul: true, m: {}, calque: rayons(t, '#1f8bff', '#0f5fd0', 540, 900), vignette: .12, secousse: secousses(t, [w(2, 2), 30], [w(2, 3), 22], [tC, 52]), vue: fixe(pt([0, IG + 5, 0], 80, 1000)),
-      avant: () => { tk.roule(lerp(.1, 1, sortie(inv(t, T2B, w(2, 4))))); const f = t > tC ? .5 + .5 * Math.sin((t - tC) * 20) : 0; tk.allume(t > tC ? .55 + .45 * f : .5 * Math.max(0, Math.sin(t * 9)) * z); tk.tremble(t, z + (t > tC ? 1 : 0)); surEcran(tk, 540, lerp(560, 1010 + tk.y * kk, z), 12.4, kk * (1 + .05 * Math.exp(-Math.max(0, t - tC) * 9) * (t > tC ? 1 : 0)), { rz: .02 * Math.sin(t * 4), rx: -.04 }); n(t, [w(2, 2), w(2, 3)], 330, 11.6, w(2, 6) + .1); } }; };
+    const tk = devant(calme(K.ticketCache(font, LISTE))), n = nom(g, ["DON'T", 'SKIP'], ['blanc', 'jaune'], 960), tC = w(2, 8); g.add(tk); lampe(g);
+    return t => { const z = doux(inv(t, w(2, 6) + .05, tC)), kk = lerp(118, 152, z); return { vide: true, seul: true, m: {}, calque: rayons(t, '#1f8bff', '#0f5fd0', 540, 900), vignette: .12, secousse: secousses(t, [w(2, 5), 30], [w(2, 6), 30], [tC, 60]), vue: fixe(pt([0, IG + 5, 0], 80, 1000)),
+      avant: () => { tk.roule(lerp(.1, 1, sortie(inv(t, T2B, w(2, 4))))); const f = t > tC ? .5 + .5 * Math.sin((t - tC) * 20) : 0; tk.allume(t > tC ? .55 + .45 * f : .5 * Math.max(0, Math.sin(t * 9)) * z); tk.tremble(t, z + (t > tC ? 1 : 0)); surEcran(tk, 540, lerp(560, 1010 + tk.y * kk, z), 12.4, kk * (1 + .05 * Math.exp(-Math.max(0, t - tC) * 9) * (t > tC ? 1 : 0)), { rz: .02 * Math.sin(t * 4), rx: -.04 }); n(t, [w(2, 5), w(2, 6)], 330, 11.6, tC - .1); } }; };
   });
 
-  /* ---------- 3. Ce gamin, sans studio, sans ordinateur, sans micro : deux milliards d'écoutes ---------- */
-  const RIEN = [w(3, 4), w(3, 6), w(3, 8)].map(v => v - .05), T3B = w(3, 10) - .05;
-  plan('montagne', TP[2], RIEN[0], g => {
-    const f = photo(g, 'steve-lacy', { visage: VISAGE }), n = nom(g, ['WHO', 'IS', 'THIS?'], ['blanc', 'blanc', 'jaune'], 940); lampe(g);
-    return t => { const u = sortie(inv(t, TP[2] - .04, TP[2] + .16)); return { vide: true, seul: true, m: {}, calque: rayons(t, '#ffb81c', '#ff9500', 540, 900), vignette: .12, secousse: secousses(t, [TP[2] + .1, 40]), vue: fixe(pt([0, MG + 5, 0], 80, 1000)), avant: () => { f(t, { Y: lerp(2300, 1010, u), larg: 1060 * (1 + .07 * inv(t, TP[2], RIEN[0])), D: 14 }); n(t, [TP[2] + .06, TP[2] + .12, TP[2] + .18], 330, 12); }, dessus: () => source(C_STEVE, 1512) }; };
-  });
+  /* ---------- 3. Étape 1 : sans studio, sans ordinateur, sans micro, ce gamin a fait deux milliards d'écoutes ---------- */
+  const RIEN = [w(3, 2), w(3, 4), w(3, 6)].map(v => v - .05), T3B = w(3, 8) - .05;
+  etape('montagne', TP[2], RIEN[0], 1, w(3, 1), '#ffb81c', '#ff9500');
   const COULEURS = [['#8a4dff', '#6a2fe0'], ['#19b5c9', '#1290a5'], ['#ff5c8a', '#e23a6c']], OBJETS = [() => [B.boutique(font, { texte: 'STUDIO' }), 50, 1190, 0], () => [K.portable(), 118, 1080, -.35], () => [U.microOr(1), 150, 790, .3]];
   RIEN.forEach((de, i) => plan('montagne', de, RIEN[i + 1] ?? T3B, g => {
-    const [q, k, Y, ry] = OBJETS[i](), cr = croix(g), f = photo(g, 'steve-lacy', { visage: VISAGE }), n = titre(g, ['NO STUDIO', 'NO LAPTOP', 'NO MIC'][i], 'blanc'), tX = w(3, 5 + 2 * i) + .06; devant(calme(q)); g.add(q); lampe(g);
+    const [q, k, Y, ry] = OBJETS[i](), cr = croix(g), f = photo(g, 'steve-lacy', { visage: VISAGE }), n = titre(g, ['NO STUDIO', 'NO LAPTOP', 'NO MIC'][i], 'blanc'), tX = w(3, 3 + 2 * i) + .06; devant(calme(q)); g.add(q); lampe(g);
     return t => ({ vide: true, seul: true, m: {}, calque: rayons(t, ...COULEURS[i], 540, 900), vignette: .12, secousse: secousses(t, [de + .04, 20], [tX, 50]), vue: fixe(pt([0, MG + 5, 0], 80, 1000)),
-      avant: () => { const v = Math.max(0, t - tX), s = elan(inv(t, de - .02, de + .16)); surEcran(q, 540, Y, 15, k * lerp(.55, 1, s) * (1 - .08 * Math.exp(-v * 9) * (t > tX ? 1 : 0)), { ry: ry + .16 * Math.sin(t * 3), rx: i === 1 ? .12 : 0, rz: t > tX ? .05 * Math.sin(v * 30) * Math.exp(-v * 7) : 0 }); cr(t, tX, { Y: [960, 900, 960][i], h: 500, D: 12 }); f(t, { X: 850, Y: 1290, larg: 430, D: 11, rz: -.05 }); n(t, de + .06, { Y: 345, larg: [900, 900, 700][i] }); }, dessus: () => source(C_STEVE, 1512) });
+      avant: () => { const v = Math.max(0, t - tX), s = elan(inv(t, de - .02, de + .16)); surEcran(q, 540, Y, 15, k * lerp(.55, 1, s) * (1 - .08 * Math.exp(-v * 9) * (t > tX ? 1 : 0)), { ry: ry + .16 * Math.sin(t * 3), rx: i === 1 ? .12 : 0, rz: t > tX ? .05 * Math.sin(v * 30) * Math.exp(-v * 7) : 0 }); cr(t, tX, { Y: [960, 900, 960][i], h: 500, D: 12 }); f(t, { X: 850, Y: 1290, larg: 430, D: 11, rz: -.05 }); n(t, de + .06, { Y: 345, larg: [900, 900, 700][i] }); } });
   }));
   plan('montagne:nuit', T3B, TP[3], g => {
-    const af = affiche(g, '0,000,000,000', 'STREAMS'), f = photo(g, 'steve-lacy', { visage: VISAGE }), t2 = w(3, 14), tB = w(3, 15), tS = w(3, 16), et = etoiles(g, 9, 1), pi = Array.from({ length: 22 }, () => { const c = devant(calme(O.piece(font, { r: .8, dos: true }))); g.add(c); return c; }); lampe(g, 60, 0xffe0c0, [0, 11, 13]);
+    const af = affiche(g, '0,000,000,000', 'STREAMS'), f = photo(g, 'steve-lacy', { visage: VISAGE }), t2 = w(3, 11), tB = w(3, 12), tS = w(3, 13), et = etoiles(g, 9, 1), pi = Array.from({ length: 22 }, () => { const c = devant(calme(O.piece(font, { r: .8, dos: true }))); g.add(c); return c; }); lampe(g, 60, 0xffe0c0, [0, 11, 13]);
     return t => { const n = 2e9 * sortie(inv(t, T3B, tB + .06)) ** 1.6, av = t < tB; return { vide: true, seul: true, m: {}, calque: rayons(t, '#e0202f', '#a8101f', 540, 900), vignette: .14, secousse: av ? [6 * Math.sin(t * 71), 6 * Math.cos(t * 63)] : secousses(t, [tB, 80], [tS, 30]), vue: fixe(pt([0, MN + 5, 0], 80, 1000)),
       avant: () => { af(t, n, { Y: 330, larg: 1000, t0: T3B + .04, tl: tS, sous: 1.05, coups: [t2, tB] }); f(t, { Y: 1090, larg: lerp(760, 900, sortie(inv(t, T3B, tB))) * (1 + .03 * pouls(t) + (av ? 0 : .12 * Math.exp(-(t - tB) * 8))), D: 13.6 });
-        pi.forEach((c, i) => { const h = rng(i * 7 + 5), a = tB - .1 + h() * .7, u = (t - a) / 1.0, s = i % 2 ? 1 : -1; c.visible = u > 0 && u < 1; if (c.visible) surEcran(c, 540 + s * (250 + 260 * h()), 480 + 1500 * u * u, 11 + h(), 62 + 20 * h(), { ry: t * (4 + 4 * h()) + i, rz: .3 * s }); }); et(t, [[-3.4, MN + 9, 4], [3.4, MN + 9, 4], [-3.6, MN + 3, 4], [3.6, MN + 3, 4]], !av); }, dessus: () => { flash(t, tB, .6, .08); source('“Dark Red” on Spotify · ' + C_STEVE, 1512); } }; };
+        pi.forEach((c, i) => { const h = rng(i * 7 + 5), a = tB - .1 + h() * .7, u = (t - a) / 1.0, s = i % 2 ? 1 : -1; c.visible = u > 0 && u < 1; if (c.visible) surEcran(c, 540 + s * (250 + 260 * h()), 480 + 1500 * u * u, 11 + h(), 62 + 20 * h(), { ry: t * (4 + 4 * h()) + i, rz: .3 * s }); }); et(t, [[-3.4, MN + 9, 4], [3.4, MN + 9, 4], [-3.6, MN + 3, 4], [3.6, MN + 3, 4]], !av); }, dessus: () => { flash(t, tB, .6, .08) } }; };
   });
 
-  /* ---------- 4. Il a enregistré sur quoi ? Un énorme téléphone tombe sur le comptoir ---------- */
-  const dr = U.ecranMicro();
-  plan('iglooStudio', TP[3], TP[4], g => {
-    const co = U.comptoir({ w: 8.6, h: 3.2 }), ph = tel(dr), tT = w(4, 6), n1 = nom(g, ['ON', 'WHAT?!'], ['blanc', 'jaune'], 800), n2 = titre(g, 'THIS!', 'rouge'), et = etoiles(g, 8, .9), pf = bouffee(g, 18), om = put(g, new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: 0x0a1a3a, transparent: true, opacity: .4, depthWrite: false }), [0, 0, 0], { trait: false, ombre: false }); om.rotation.x = -Math.PI / 2; g.add(co, ph); co.position.set(.6, IG, .2); lampe(g, 40, 0xfff0dc, [0, 12, 14]);
+  /* ---------- 4. Avec ÇA. Un énorme téléphone tombe sur le comptoir ---------- */
+  const dr = U.ecranMicro(), T5 = w(5, 1) - .14;
+  plan('iglooStudio', TP[3], T5, g => {
+    const co = U.comptoir({ w: 8.6, h: 3.2 }), ph = tel(dr), tT = w(4, 1), n2 = titre(g, 'THIS!', 'rouge'), et = etoiles(g, 8, .9), pf = bouffee(g, 18), om = put(g, new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: 0x0a1a3a, transparent: true, opacity: .4, depthWrite: false }), [0, 0, 0], { trait: false, ombre: false }); om.rotation.x = -Math.PI / 2; g.add(co, ph); co.position.set(.6, IG, .2); lampe(g, 40, 0xfff0dc, [0, 12, 14]);
     return t => { const ch = inv(t, tT - .3, tT), v = Math.max(0, t - tT), y = lerp(20, 7.9, ch * ch), bas = Math.max(4.55, 7.9 - 26 * v * v), at = inv(t, TP[3], tT); return { vide: true, calque: voile(.5, 800), m: { x: -3.9, z: 1.8, s: .8, sol: IG, ry: .4 }, secousse: t < tT ? [3 * at * Math.sin(t * 60), 3 * at * Math.cos(t * 53)] : secousses(t, [tT, 90]), vue: cles(t, {}, [[TP[3], pt([0, IG + 5.2, 0], 76, 1060, { az: -.08, el: .05 })], [tT - .1, pt([0, IG + 5.2, 0], 86, 1060, { az: .02, el: .05 }), 1.2], [tT, pt([.2, IG + 5.2, 0], 90, 1030, { az: .04, el: .04 }), .35, sortie]]),
-      regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [1.5, .7, .2, 0, .1], left: [1.5, .7, .2, 0, .1], turn: .2 }]], p(w(4, 4), { right: [.95, -.15, -1.3, 0, .35], left: [1.9, .8, .2, 0, .1], nod: -.2, turn: .25 }, .2), p(tT + .02, { right: [2.5, .3, .3, 0, .1], left: [2.5, .3, .3, 0, .1], nod: -.05, turn: .25 }, .1)])); mine(m, t < tT ? 'parle' : 'surpris', t); },
-      avant: () => { co.casse(t - tT); dr.peint(t); ph.position.set(.6, IG + (t < tT ? y : bas), .9); ph.rotation.set(0, -.12, t < tT ? .12 * (1 - ch) : .05 * Math.sin(v * 26) * Math.exp(-v * 5)); ph.scale.setScalar(1.0); ph.visible = ch > .02; const e = lerp(1.2, 4.2, at); om.visible = t < tT; om.position.set(.6, IG + 3.32, .6); om.scale.set(e, e * .5, 1); n1(t, [TP[3] + .06, TP[3] + .16], 366, 12.6, tT - .16); n2(t, tT, { Y: 360, larg: 600, D: 12.4 }); pf(t, tT, [.6, IG + 2.4, 3.4], 1.15, .45); et(t, [[-2.6, IG + 9, 4], [4.2, IG + 8.6, 4], [4.4, IG + 3, 4]], t > tT + .05); }, dessus: () => flash(t, tT, .5, .07) }; };
+      regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [1.5, .7, .2, 0, .1], left: [1.5, .7, .2, 0, .1], turn: .2 }]], p(TP[3], { right: [.95, -.15, -1.3, 0, .35], left: [1.9, .8, .2, 0, .1], nod: -.2, turn: .25 }, .1), p(tT + .02, { right: [2.5, .3, .3, 0, .1], left: [2.5, .3, .3, 0, .1], nod: -.05, turn: .25 }, .1)])); mine(m, t < tT ? 'parle' : 'surpris', t); },
+      avant: () => { co.casse(t - tT); dr.peint(t); ph.position.set(.6, IG + (t < tT ? y : bas), .9); ph.rotation.set(0, -.12, t < tT ? .12 * (1 - ch) : .05 * Math.sin(v * 26) * Math.exp(-v * 5)); ph.scale.setScalar(1.0); ph.visible = ch > .02; const e = lerp(1.2, 4.2, at); om.visible = t < tT; om.position.set(.6, IG + 3.32, .6); om.scale.set(e, e * .5, 1); n2(t, tT, { Y: 360, larg: 600, D: 12.4 }); pf(t, tT, [.6, IG + 2.4, 3.4], 1.15, .45); et(t, [[-2.6, IG + 9, 4], [4.2, IG + 8.6, 4], [4.4, IG + 3, 4]], t > tT + .05); }, dessus: () => flash(t, tT, .5, .07) }; };
   });
 
-  /* ---------- 5. C'est Steve Lacy, et il a chanté direct dedans ---------- */
-  const T5B = w(5, 3) - .06;
-  plan('montagne:nuit', TP[4], T5B, g => {
-    const f = photo(g, 'steve-lacy', { visage: VISAGE }), n = nom(g, ['STEVE', 'LACY'], ['blanc', 'jaune'], 940), tN = w(5, 1), et = etoiles(g, 8, 1); lampe(g);
-    return t => ({ vide: true, seul: true, m: {}, calque: rayons(t, '#1fae5c', '#14823f', 540, 900), vignette: .12, secousse: secousses(t, [tN, 50], [w(5, 2), 34]), vue: fixe(pt([0, MN + 5, 0], 80, 1000)),
-      avant: () => { f(t, { Y: 1010, larg: 1080 * (1 + .08 * inv(t, TP[4], T5B) + (t > tN ? .08 * Math.exp(-(t - tN) * 9) : 0)), D: 14, masque: 1 - inv(t, tN - .08, tN + .34) }); n(t, [tN, w(5, 2)], 326, 12); et(t, [[-3.6, MN + 8, 4], [3.6, MN + 8, 4], [-3.6, MN + 3, 4], [3.6, MN + 3, 4]], t > tN); }, dessus: () => { flash(t, tN, .5, .07); source(C_STEVE, 1512); } });
+  /* ---------- 5. C'est Steve Lacy ---------- */
+  plan('montagne:nuit', T5, TP[5], g => {
+    const f = photo(g, 'steve-lacy', { visage: VISAGE }), n = nom(g, ['STEVE', 'LACY'], ['blanc', 'jaune'], 940), tN = w(5, 1), et = etoiles(g, 8, 1), li = ligne(g, 'PHONE'), tL = w(5, 2) + .2; lampe(g);
+    return t => ({ vide: true, seul: true, m: {}, calque: rayons(t, '#1fae5c', '#14823f', 540, 900), vignette: .12, secousse: secousses(t, [tN, 60], [w(5, 2), 34], [tL, 26]), vue: fixe(pt([0, MN + 5, 0], 80, 1000)),
+      avant: () => { f(t, { Y: 1010, larg: 1080 * (1 + .08 * inv(t, T5, TP[5]) + (t > tN ? .08 * Math.exp(-(t - tN) * 9) : 0)), D: 14, masque: 1 - inv(t, tN - .08, tN + .34) }); n(t, [tN, w(5, 2)], 326, 12); li(t, tL, { Y: 1180, larg: 820 }); et(t, [[-3.6, MN + 8, 4], [3.6, MN + 8, 4], [-3.6, MN + 3, 4], [3.6, MN + 3, 4]], t > tN); }, dessus: () => { flash(t, tN, .5, .07) } });
   });
-  plan('montagne:nuit', T5B, TP[5], g => {
-    const f = photo(g, 'steve-lacy'), ph = tel(dr), li = ligne(g, 'MIC'), no = Array.from({ length: 9 }, () => { const b = devant(calme(O.bouleNote(.8))); g.add(b); return b; }); calme(ph); g.add(ph); lampe(g);
-    return t => { const u = elan(inv(t, T5B, T5B + .22)); return { vide: true, seul: true, m: {}, calque: rayons(t, '#8a4dff', '#6a2fe0', 540, 900), vignette: .12, secousse: secousses(t, [T5B + .1, 26], [w(5, 5), 24]), vue: fixe(pt([0, MN + 5, 0], 80, 1000)),
-      avant: () => { dr.peint(t, 1.3); f(t, { X: 330, Y: 1020, larg: 840, D: 14, ry: .12 }); surEcran(ph, lerp(1500, 800, u), 1040, 12.6, 92 * (1 + .05 * pouls(t)), { rz: -.08 + .02 * Math.sin(t * 9), ry: -.3 }); li(t, T5B + .12, { Y: 372, larg: 780 }); no.forEach((b, i) => { const h = rng(i * 13 + 2), v = ((t - T5B) * 1.3 + i / 9) % 1; b.visible = t > T5B + .1 && v > .1 && v < .9; if (b.visible) surEcran(b, lerp(430, 760, v) + 40 * Math.sin(v * 7 + i), 830 + 260 * h() - 160 * Math.sin(v * Math.PI), 11.8, 52 * Math.sin(v * Math.PI) ** .5, { rz: .4 * Math.sin(v * 7 + i) }); }); }, dessus: () => source('Guitar: small adapter · ' + C_STEVE, 1512) }; };
-  });
-
-  /* ---------- 6. Il a payé une appli de fou, non ? Même pas : GarageBand ---------- */
-  const T6B = w(6, 9) - .06, cher = K.ecranCher();
-  plan('banquise:libre', TP[5], T6B, g => {
-    const ph = tel(cher, { coque: 0xffc93a }), cr = croix(g), n1 = titre(g, 'HE PAID?', 'jaune'), n2 = titre(g, 'NOPE!', 'rouge'), tN = w(6, 8), pi = Array.from({ length: 12 }, () => { const c = devant(calme(O.piece(font, { r: .8, dos: true }))); g.add(c); return c; }); g.add(ph); lampe(g);
-    return t => ({ vide: true, seul: true, m: {}, calque: t < tN ? rayons(t, '#8a4dff', '#5b1fb8', 540, 900) : rayons(t, '#ff4a57', '#c8172a', 540, 900), vignette: .12, secousse: secousses(t, [TP[5] + .06, 22], [w(6, 5), 24], [tN, 74]), vue: cles(t, {}, [[TP[5], pt([.2, BL + 5, 0], 84, 1040, { az: .08 })], [TP[5], pt([.2, BL + 5, 0], 98, 1040, { az: -.03 }), 1.9]]),
-      avant: () => { joue(g, LP, { x: -2.9, y: BL, z: 1.6, s: .86, ry: .45 }, suite(t, [[-9, ['repos', { right: [1.1, .8, .2, 0, .4], left: [1.9, .9, .2, 0, .1, 1], turn: .15 }]], p(w(6, 5), { right: [2.3, .5, .2, 0, .1], left: [2.3, .5, .2, 0, .1], nod: -.1 }, .16), p(tN, { right: [1.4, .9, .3, 0, .9], left: [1.4, .9, .3, 0, .9] }, .1)]), t < w(6, 5) ? 'cool' : t < tN ? 'surpris' : 'panique', t < tN ? .7 * Math.abs(Math.sin(t * 15)) : .8, 0);
-        ph.position.set(2.1, BL + 5 + .15 * Math.sin(t * 4), .6); ph.rotation.set(0, -.25 + .06 * Math.sin(t * 3), .05); ph.scale.setScalar(.98); n1(t, TP[5] + .1, { Y: 350, larg: 800, t1: tN - .16 }); n2(t, tN, { Y: 360, larg: 640 }); cr(t, tN, { X: 720, Y: 1010, h: 720, D: 11.5 }); pi.forEach((c, i) => { const h = rng(i * 5 + 3), u = ((t - TP[5]) * .8 + i / 12) % 1; c.visible = t < tN && t > w(6, 2) && u > .05 && u < .95; if (c.visible) surEcran(c, 520 + 520 * h() + 30 * Math.sin(u * 9), 460 + 1100 * u, 11 + h(), 46 * Math.sin(u * Math.PI) ** .4, { ry: t * 6 + i, rz: .2 }); }); }, dessus: () => { flash(t, tN, .4, .06); source('example', 1512, t < tN ? 1 : 0); } });
+  /* ---------- 6. Étape 2 : l'appli qu'il a utilisée. GarageBand, gratuite ---------- */
+  const T6A = w(6, 2) - .06, T6B = w(6, 6) - .06, qui = U.ecranTitre([['?', 330, '#ffd23f', 330], ['SECRET', 610, '#fff', 92], ['APP', 720, '#ffb0b6', 92]]);
+  etape('banquise:libre', TP[5], T6A, 2, w(6, 1), '#19b5c9', '#1290a5');
+  plan('montagne:nuit', T6A, T6B, g => {
+    const f = photo(g, 'steve-lacy'), ph = tel(qui, { coque: 0xffc93a }), n = nom(g, ['WHAT', 'APP?'], ['blanc', 'jaune'], 900); calme(ph); g.add(ph); lampe(g);
+    return t => { const u = elan(inv(t, T6A, T6A + .22)); return { vide: true, seul: true, m: {}, calque: rayons(t, '#8a4dff', '#6a2fe0', 540, 900), vignette: .12, secousse: secousses(t, [T6A + .1, 26], [w(6, 3), 40]), vue: fixe(pt([0, MN + 5, 0], 80, 1000)),
+      avant: () => { f(t, { X: 330, Y: 1020, larg: 840 * (1 + .05 * inv(t, T6A, T6B)), D: 14, ry: .12 }); surEcran(ph, lerp(1500, 775, u), 1040, 12.6, lerp(88, 97, inv(t, w(6, 3), T6B)) * (1 + .05 * pouls(t)), { rz: -.08 + .04 * Math.sin(t * 13), ry: -.3 }); n(t, [T6A + .08, w(6, 3)], 340, 11.6); } }; };
   });
   plan('montagne', T6B, TP[6], g => {
-    const tx = U.ecranPistes(), ph = tel(tx, { coque: 0x14161f }), li = ligne(g, 'APP'), n = titre(g, 'GARAGEBAND', 'blanc'), tF = w(6, 10), et = etoiles(g, 8, .9); g.add(ph); lampe(g);
-    return t => { const u = elan(inv(t, T6B - .05, T6B + .2)); return { vide: true, seul: true, m: {}, calque: rayons(t, '#ff9500', '#ff7a1a', 540, 900), vignette: .12, secousse: secousses(t, [w(6, 9), 28], [tF, 46]), vue: cles(t, {}, [[T6B, pt([0, MG + 5, 0], 90, 960, { az: .1 })], [T6B, pt([0, MG + 5, 0], 102, 960, { az: -.04 }), 1.3]]),
-      avant: () => { tx.peint(t, Math.min(6, Math.max(0, (t - T6B) * 8))); ph.position.set(0, MG + 4.5, 0); ph.rotation.set(0, 1.4 * (1 - u) + .1 * Math.sin(t * 3), .04 * Math.sin(t * 2.6)); ph.scale.setScalar(.98 * (.6 + .4 * u) * (1 + .04 * pouls(t))); n(t, w(6, 9), { Y: 350, larg: 920, t1: tF - .16 }); li(t, tF, { Y: 372, larg: 820 }); et(t, [[-3.6, MG + 9, 4], [3.6, MG + 9, 4], [-3.6, MG + 2, 4], [3.6, MG + 2, 4]], t > tF); }, dessus: () => source('GarageBand: iPhone, iPad and Mac', 1512) }; };
+    const tx = U.ecranPistes(), ph = tel(tx, { coque: 0x14161f }), li = ligne(g, 'APP'), n = titre(g, 'GARAGEBAND', 'blanc'), tF = w(6, 7), et = etoiles(g, 8, .9); g.add(ph); lampe(g);
+    return t => { const u = elan(inv(t, T6B - .05, T6B + .2)); return { vide: true, seul: true, m: {}, calque: rayons(t, '#ff9500', '#ff7a1a', 540, 900), vignette: .12, secousse: secousses(t, [w(6, 6), 40], [tF, 50]), vue: cles(t, {}, [[T6B, pt([0, MG + 5, 0], 90, 960, { az: .1 })], [T6B, pt([0, MG + 5, 0], 102, 960, { az: -.04 }), 1.3]]),
+      avant: () => { tx.peint(t, Math.min(6, Math.max(0, (t - T6B) * 8))); ph.position.set(0, MG + 4.5, 0); ph.rotation.set(0, 1.4 * (1 - u) + .1 * Math.sin(t * 3), .04 * Math.sin(t * 2.6)); ph.scale.setScalar(.98 * (.6 + .4 * u) * (1 + .04 * pouls(t))); n(t, w(6, 6), { Y: 350, larg: 920, t1: tF - .16 }); li(t, tF, { Y: 372, larg: 820 }); et(t, [[-3.6, MG + 9, 4], [3.6, MG + 9, 4], [-3.6, MG + 2, 4], [3.6, MG + 2, 4]], t > tF); } }; };
   });
 
   /* ---------- 7. Un beat fait au téléphone, face aux pros ? Va dire ça à Kendrick ---------- */
-  const T7B = w(7, 10) - .06, T7C = w(7, 14) - .05, pist = U.ecranPistes('MY BEAT');
+  const T7B = w(7, 9) - .06, T7C = w(7, 13) - .05, pist = U.ecranPistes('MY BEAT');
   plan('banquise:libre', TP[6], T7B, g => {
-    const ph = tel(pist, { coque: 0x14161f }), pr = titre(g, 'PROS', 'jaune', { graine: 5, fin: 2 }), tP = w(7, 9), pf = bouffee(g, 16), n0 = titre(g, 'OKAY, BUT…', 'blanc'), n = titre(g, 'A PHONE BEAT?', 'jaune'); g.add(ph); lampe(g);
-    return t => { const z = doux(inv(t, w(7, 1) - .1, w(7, 3))), ch = inv(t, tP - .24, tP), v = Math.max(0, t - tP); return { vide: true, seul: true, m: {}, calque: rayons(t, '#1f8bff', '#0f5fd0', 540, 900), vignette: .12, secousse: secousses(t, [TP[6] + .05, 20], [w(7, 3), 20], [tP, 84]), vue: cles(t, {}, [[TP[6], pt([-1.6, BL + 6.0, 0], 128, 980, { az: .08 })], [w(7, 1) - .1, pt([0, BL + 5, 0], 88, 1040, { az: 0 }), .5]]),
-      avant: () => { pist.peint(t, 6); joue(g, LP, { x: -2.4, y: BL, z: 1.4, s: .9, ry: .3 }, suite(t, [[-9, ['repos', { ...BRAS.croises, tilt: .1, nod: .05 }]], p(w(7, 3) - .06, { right: BRAS.croises.right, left: [1.4, .7, .4, 0, .1, 1], turn: .25, tilt: -.1 }, .16), p(tP + .02, { right: [1.4, .9, .3, 0, .9], left: [1.4, .9, .3, 0, .9] }, .1)]), t < tP ? 'cool' : 'surpris', .6 * Math.abs(Math.sin(t * 15)), 0);
-        const e = t > tP ? Math.min(1, v * 14) : 0; ph.position.set(2.3, BL + lerp(2.35, .5, e), 1.4); ph.rotation.set(0, -.3, .06 * Math.sin(t * 9) * (1 - e)); ph.scale.set(.5 * (1 + .5 * e), .5 * (1 - .8 * e), .5); ph.visible = z > .2; n0(t, TP[6] + .06, { Y: 340, larg: 820, t1: w(7, 3) - .2 }); n(t, w(7, 3), { Y: 340, larg: 940, t1: tP - .2 }); const m = pr(t, tP, { X: 720, Y: 1130, larg: 640, D: 21, k0: 1 }); if (m.visible || ch > 0) { m.visible = ch > 0; surEcran(m, 730, lerp(-300, 1290, ch * ch), 21, 640 / m.larg, { rz: t > tP ? .04 * Math.sin(v * 30) * Math.exp(-v * 6) : .06 }); } pf(t, tP, [2.3, BL + .8, 3.6], 1.5, .45); } }; };
+    const ph = tel(pist, { coque: 0x14161f }), pr = titre(g, 'PROS', 'jaune', { graine: 5, fin: 2 }), tP = w(7, 8), pf = bouffee(g, 16), n = titre(g, 'A PHONE BEAT?', 'jaune'); g.add(ph); lampe(g);
+    return t => { const z = doux(inv(t, TP[6], w(7, 2))), ch = inv(t, tP - .24, tP), v = Math.max(0, t - tP); return { vide: true, seul: true, m: {}, calque: rayons(t, '#1f8bff', '#0f5fd0', 540, 900), vignette: .12, secousse: secousses(t, [TP[6] + .05, 20], [w(7, 2), 30], [tP, 84]), vue: cles(t, {}, [[TP[6], pt([-1.6, BL + 6.0, 0], 128, 980, { az: .08 })], [TP[6] + .02, pt([0, BL + 5, 0], 88, 1040, { az: 0 }), .4]]),
+      avant: () => { pist.peint(t, 6); joue(g, LP, { x: -2.4, y: BL, z: 1.4, s: .9, ry: .3 }, suite(t, [[-9, ['repos', { ...BRAS.croises, tilt: .1, nod: .05 }]], p(w(7, 2) - .06, { right: BRAS.croises.right, left: [1.4, .7, .4, 0, .1, 1], turn: .25, tilt: -.1 }, .16), p(tP + .02, { right: [1.4, .9, .3, 0, .9], left: [1.4, .9, .3, 0, .9] }, .1)]), t < tP ? 'cool' : 'surpris', .6 * Math.abs(Math.sin(t * 15)), 0);
+        const e = t > tP ? Math.min(1, v * 14) : 0; ph.position.set(2.3, BL + lerp(2.35, .5, e), 1.4); ph.rotation.set(0, -.3, .06 * Math.sin(t * 9) * (1 - e)); ph.scale.set(.5 * (1 + .5 * e), .5 * (1 - .8 * e), .5); ph.visible = z > .2; n(t, w(7, 2), { Y: 340, larg: 940, t1: tP - .2 }); const m = pr(t, tP, { X: 720, Y: 1130, larg: 640, D: 21, k0: 1 }); if (m.visible || ch > 0) { m.visible = ch > 0; surEcran(m, 730, lerp(-300, 1290, ch * ch), 21, 640 / m.larg, { rz: t > tP ? .04 * Math.sin(v * 30) * Math.exp(-v * 6) : .06 }); } pf(t, tP, [2.3, BL + .8, 3.6], 1.5, .45); } }; };
   });
   plan('montagne:nuit', T7B, T7C, g => {
-    const f = photo(g, 'kendrick-lamar'), n0 = titre(g, 'TELL THAT TO', 'blanc'), n = titre(g, 'KENDRICK', 'jaune'), tK = w(7, 13), et = etoiles(g, 9, 1); lampe(g);
+    const f = photo(g, 'kendrick-lamar'), n0 = titre(g, 'TELL THAT TO', 'blanc'), n = titre(g, 'KENDRICK', 'jaune'), tK = w(7, 12), et = etoiles(g, 9, 1); lampe(g);
     return t => { const u = sortie(inv(t, T7B, T7B + .24)), av = t < tK; return { vide: true, seul: true, m: {}, calque: rayons(t, '#ffb81c', '#ff9500', 540, 900), vignette: .16, secousse: av ? [5 * Math.sin(t * 66), 5 * Math.cos(t * 59)] : secousses(t, [tK, 80]), vue: fixe(pt([0, MN + 5, 0], 80, 1000)),
-      avant: () => { f(t, { Y: lerp(2500, 1215, u), larg: 850 * (1 + .1 * inv(t, T7B, T7C) + (av ? 0 : .1 * Math.exp(-(t - tK) * 8))), D: 14 }); n0(t, w(7, 10), { Y: 350, larg: 860, D: 12, t1: tK - .18 }); n(t, tK, { Y: 350, larg: 900, D: 12 }); et(t, [[-3.8, MN + 8, 4], [3.8, MN + 8, 4], [-3.8, MN + 3, 4], [3.8, MN + 3, 4]], !av); }, dessus: () => { flash(t, tK, .55, .07); source(C_KEN, 1512); } }; };
+      avant: () => { f(t, { Y: lerp(2500, 1215, u), larg: 850 * (1 + .1 * inv(t, T7B, T7C) + (av ? 0 : .1 * Math.exp(-(t - tK) * 8))), D: 14 }); n0(t, w(7, 9), { Y: 350, larg: 860, D: 12, t1: tK - .18 }); n(t, tK, { Y: 350, larg: 900, D: 12 }); et(t, [[-3.8, MN + 8, 4], [3.8, MN + 8, 4], [-3.8, MN + 3, 4], [3.8, MN + 3, 4]], !av); }, dessus: () => { flash(t, tK, .55, .07) } }; };
   });
   plan('montagne:nuit', T7C, TP[7], g => {
-    const f = photo(g, 'kendrick-lamar'), ph = tel(pist, { coque: 0x14161f }), n = nom(g, ['ON HIS', 'ALBUM'], ['blanc', 'jaune'], 940), tA = w(7, 19); calme(ph); g.add(ph); lampe(g);
-    return t => { const u = elan(inv(t, T7C, T7C + .22)), z = t > tA ? Math.exp(-(t - tA) * 8) : 0; return { vide: true, seul: true, m: {}, calque: rayons(t, '#e0202f', '#a8101f', 540, 900), vignette: .16, secousse: secousses(t, [T7C + .1, 24], [w(7, 16), 22], [tA, 56]), vue: fixe(pt([0, MN + 5, 0], 80, 1000)),
-      avant: () => { pist.peint(t, 6); f(t, { X: 340, Y: 1330, larg: 1010 * (1 + .05 * inv(t, T7C, TP[7])), D: 14, ry: .1 }); surEcran(ph, lerp(1500, 810, u), 990, 12.6, 88 * (1 + .05 * pouls(t) + .12 * z), { rz: .07, ry: -.28 }); n(t, [w(7, 17), tA], 345, 12); }, dessus: () => { flash(t, tA, .5, .07); source('“PRIDE.”, 2017 · ' + C_KEN, 1512); } }; };
+    const f = photo(g, 'kendrick-lamar'), ph = tel(pist, { coque: 0x14161f }), n = nom(g, ['ON HIS', 'ALBUM'], ['blanc', 'jaune'], 940), tA = w(7, 18); calme(ph); g.add(ph); lampe(g);
+    return t => { const u = elan(inv(t, T7C, T7C + .22)), z = t > tA ? Math.exp(-(t - tA) * 8) : 0; return { vide: true, seul: true, m: {}, calque: rayons(t, '#e0202f', '#a8101f', 540, 900), vignette: .16, secousse: secousses(t, [T7C + .1, 24], [w(7, 15), 22], [tA, 56]), vue: fixe(pt([0, MN + 5, 0], 80, 1000)),
+      avant: () => { pist.peint(t, 6); f(t, { X: 340, Y: 1330, larg: 1010 * (1 + .05 * inv(t, T7C, TP[7])), D: 14, ry: .1 }); surEcran(ph, lerp(1500, 810, u), 990, 12.6, 88 * (1 + .05 * pouls(t) + .12 * z), { rz: .07, ry: -.28 }); n(t, [w(7, 16), tA], 345, 12); }, dessus: () => { flash(t, tA, .5, .07) } }; };
   });
 
-  /* ---------- 8. Alors pourquoi ça ne marche pas pour toi ? Personne n'a vu ton son ---------- */
-  const T8B = w(8, 7) - .06;
+  /* ---------- 8. Alors pourquoi t'es à zéro vue ? Étape 3 : personne n'a vu ton son ---------- */
+  const T8B = w(8, 5) - .06, T8S = w(8, 8) - .06, T8C = w(8, 10) - .06, so = U.ecranTitre([['YOUR SONG', 610, '#fff', 92], ['FINAL MIX', 720, '#ffb0b6', 60]]);
   plan('banquise:libre', TP[7], T8B, g => {
-    const n = nom(g, ['WHY', 'NOT', 'YOU?'], ['blanc', 'blanc', 'jaune'], 960), tY = w(8, 6), gant = devant(calme(relief('YOU', { teinte: 'jaune' }))); gant.visible = false; lampe(g);
-    return t => { const z = entree(inv(t, tY - .16, tY)); return { vide: true, calque: rayons(t, '#1f8bff', '#0f5fd0', 540, 900), vignette: .14, m: { x: 0, z: 1, s: .95, sol: BL, ry: 0 }, secousse: secousses(t, [w(8, 1), 16], [tY, 66]), vue: cles(t, {}, [[TP[7], pt([0, BL + 5.4, 0], 88, 1040, { az: .12 })], [TP[7], pt([0, BL + 5.6, 0], 98, 1040, { az: .02 }), tY - TP[7] - .16], [tY - .14, pt([0, BL + 6.6, 0], 146, 1010, { az: 0 }), .16, entree]]),
-      regle: m => { applique(m, suite(t, [[-9, ['repos', { ...BRAS.ouverts, tilt: .12 }]], p(w(8, 2), { ...BRAS.ouverts, tilt: -.12, nod: .04 }, .2), p(tY - .14, { right: [1.45, -.05, 1.5, 0, .1, 1], left: [.7, .3, 1.4, 0, .2], nod: .08, lean: 0 }, .14)])); m.sway(t + 22, 1.5 * (1 - z)); mine(m, t < tY ? 'parle' : 'crie', t); }, avant: () => n(t, [TP[7] + .05, w(8, 2), tY], 330, 12) }; };
+    const n = nom(g, ['WHY', 'ARE', 'YOU'], ['blanc', 'blanc', 'jaune'], 960), tY = w(8, 3); lampe(g);
+    return t => { const z = entree(inv(t, tY - .16, tY)); return { vide: true, calque: rayons(t, '#1f8bff', '#0f5fd0', 540, 900), vignette: .14, m: { x: 0, z: 1, s: .95, sol: BL, ry: 0 }, secousse: secousses(t, [w(8, 1), 16], [tY, 66]), vue: cles(t, {}, [[TP[7], pt([0, BL + 5.4, 0], 88, 1040, { az: .12 })], [TP[7], pt([0, BL + 5.6, 0], 98, 1040, { az: .02 }), Math.max(.05, tY - TP[7] - .16)], [tY - .14, pt([0, BL + 6.6, 0], 146, 1010, { az: 0 }), .16, entree]]),
+      regle: m => { applique(m, suite(t, [[-9, ['repos', { ...BRAS.ouverts, tilt: .12 }]], p(tY - .14, { right: [1.45, -.05, 1.5, 0, .1, 1], left: [.7, .3, 1.4, 0, .2], nod: .08, lean: 0 }, .14)])); m.sway(t + 22, 1.5 * (1 - z)); mine(m, t < tY ? 'parle' : 'crie', t); }, avant: () => n(t, [TP[7] + .05, w(8, 2), tY], 330, 12) }; };
   });
-  plan('montagne:nuit', T8B, TP[8], g => {
-    const so = U.ecranTitre([['YOUR SONG', 610, '#fff', 92], ['FINAL MIX', 720, '#ffb0b6', 60]]), ph = tel(so, { coque: 0x14161f }), af = affiche(g, '0', 'VIEWS', 'rouge'), li = ligne(g, 'YOUR SONG', 'DONE'), tS = w(8, 12), et = etoiles(g, 6, .9); g.add(ph); lampe(g, 60, 0xffd0d0, [0, 11, 13]);
-    return t => { const z = t > tS; return { vide: true, calque: voile(.6, 900), halo: .7, m: { x: -2.9, z: .4, s: .74, sol: MN, ry: .4 }, secousse: secousses(t, [T8B + .06, 22], [w(8, 11), 18], [tS, 64]), vue: cles(t, {}, [[T8B, pt([0, MN + 5, 0], 82, 1040, { az: .08 })], [T8B, pt([0, MN + 5, 0], 94, 1040, { az: -.03 }), 1.7]]),
-      regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [.95, -.15, -1.3, 0, .35], left: [1.6, .9, .3, 0, .1, 1], turn: .25 }]], p(tS, { ...BRAS.ouverts, turn: .1, tilt: .12 }, .14)])); m.sway(t + 22, 1.4); mine(m, z ? 'triste' : 'parle', t); },
-      avant: () => { ph.position.set(1.9, MN + 4.7, 0); ph.rotation.set(0, -.16 + .07 * Math.sin(t * 3), .03 * Math.sin(t * 5)); ph.scale.setScalar(.96 * (z ? 1 - .05 * Math.exp(-(t - tS) * 8) : 1 + .06 * pouls(t))); li(t, T8B + .1, { Y: 372, larg: 860, t1: w(8, 11) - .18 }); af(t, 0, { Y: 350, larg: 205, t0: w(8, 11), tl: tS, sous: .56, coups: [tS] }); et(t, [[-.6, MN + 9, 4], [4.4, MN + 8.8, 4], [4.6, MN + 3, 4]], !z); } }; };
+  plan('montagne:nuit', T8B, T8S, g => {
+    const ph = tel(so, { coque: 0x14161f }), af = affiche(g, '0', 'VIEWS', 'rouge'), t0 = w(8, 6), tV = w(8, 7); g.add(ph); lampe(g, 60, 0xffd0d0, [0, 11, 13]);
+    return t => ({ vide: true, calque: voile(.6, 900), halo: .7, m: { x: -2.9, z: .4, s: .74, sol: MN, ry: .4 }, secousse: secousses(t, [t0, 70], [tV, 40]), vue: cles(t, {}, [[T8B, pt([0, MN + 5, 0], 82, 1040, { az: .08 })], [T8B, pt([0, MN + 5, 0], 94, 1040, { az: -.03 }), 1.2]]),
+      regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [.95, -.15, -1.3, 0, .35], left: [1.6, .9, .3, 0, .1, 1], turn: .25 }]], p(tV, { ...BRAS.ouverts, turn: .1, tilt: .12 }, .14)])); m.sway(t + 22, 1.4); mine(m, 'triste', t); },
+      avant: () => { ph.position.set(1.9, MN + 4.7, 0); ph.rotation.set(0, -.16 + .07 * Math.sin(t * 3), .03 * Math.sin(t * 5)); ph.scale.setScalar(.96 * (1 - (t > t0 ? .05 * Math.exp(-(t - t0) * 8) : 0))); af(t, 0, { Y: 350, larg: 250, t0, tl: tV, sous: .56, coups: [tV] }); }, dessus: () => flash(t, t0, .4, .06) });
+  });
+  etape('montagne', T8S, T8C, 3, w(8, 9), '#8a4dff', '#6a2fe0');
+  plan('banquise:libre', T8C, TP[8], g => {
+    const ph = tel(so, { coque: 0x14161f }), n = nom(g, ["NOBODY'S", 'SEEN', 'IT'], ['blanc', 'jaune', 'blanc'], 990), tS = w(8, 11); g.add(ph); lampe(g);
+    return t => ({ vide: true, seul: true, m: {}, calque: rayons(t, '#ff4a57', '#c8172a', 540, 900), vignette: .14, secousse: secousses(t, [T8C + .06, 24], [tS, 70]), vue: cles(t, {}, [[T8C, pt([0, BL + 5, 0], 84, 1040, { az: .08 })], [T8C, pt([0, BL + 5, 0], 100, 1040, { az: -.03 }), 1.4]]),
+      avant: () => { joue(g, LP, { x: -2.6, y: BL, z: 1.4, s: .88, ry: .4 }, suite(t, [[-9, ['repos', { ...BRAS.croises, turn: .2 }]], p(tS - .06, { right: [2.3, .5, .2, 0, .1], left: [2.3, .5, .2, 0, .1], nod: -.1 }, .12)]), t < tS ? 'cool' : 'panique', .7 * Math.abs(Math.sin(t * 15)), 0);
+        const z = t > tS ? 1 : 0; ph.position.set(1.9, BL + 4.7 + .15 * Math.sin(t * 4), 0); ph.rotation.set(0, -.2 + .08 * Math.sin(t * 3), .05 * Math.sin(t * 5)); ph.scale.setScalar(.94 * (1 + z * .08 * Math.exp(-(t - tS) * 8))); n(t, [w(8, 10), tS, w(8, 12)], 345, 12); }, dessus: () => flash(t, tS, .4, .06) });
   });
 
   /* ---------- 9. Filme-toi trois fois ; stalak.app ---------- */
-  const T9 = [TP[8], w(9, 1) - .02, w(9, 2) + .02, w(9, 4) - .05], CLAC = 78 * TEMPS;
+  const T9 = [TP[8], w(9, 1) - .02, w(9, 2) + .02, w(9, 4) - .05], CLAC = 68 * TEMPS;
   se.troisPrises(T9, ['montagne', 'foire', 'banquise:libre']); se.montage(T9[3], TP[9], { clac: CLAC, nom: w(9, 4), neufs: [1.5, 3] });
 
-  /* ---------- 10. Téléphone, appli, vidéo : zéro. Alors, c'est quoi la ligne cachée ? ---------- */
+  /* ---------- 10. Celle qui te coûte : la ligne cachée tremble. Étape 4 ---------- */
   const T10B = w(10, 6) - .06;
   plan('iglooStudio', TP[9], T10B, g => {
-    const L = ['PHONE', 'APP', 'VIDEO'].map(s => ligne(g, s)), tL = [1, 3, 5].map(i => w(10, i)), reste = ligne(g, '? ? ?', '$$$', '#e0202f'), n = titre(g, 'TOTAL SO FAR', 'blanc'); lampe(g, 34, 0xfff0dc, [0, 11, 13]);
-    return t => { const d = tL.filter(a => t >= a).at(-1) ?? -9, v = t - d; return { vide: true, calque: rayons(t, '#1fae5c', '#14823f', 540, 900), vignette: .12, m: { ...S1, x: -2.9, s: .74 }, secousse: secousses(t, ...tL.map((a, i) => [a, 34 + 10 * i])), vue: cles(t, {}, [[TP[9], pt([0, IG + 4.5, 0], 76, 1385, { az: .03, el: .05 })], [TP[9], pt([0, IG + 4.5, 0], 82, 1385, { az: -.03, el: .05 }), 3]]),
-      regle: m => { applique(m, suite(t, [[-9, ['repos', HAUT]], ...tL.flatMap(a => [p(a - .08, BAS, .08), p(a + .22, HAUT, .2)])])); m.sway(t + 22, 1.6); mine(m, 'crie', t); },
-      avant: () => { ca(g, { ...H1, s: .84 }, { appuie: v < .2 ? 1 : 0, ouvre: v < 9 ? elan(inv(v, .02, .16)) * .8 * (1 - inv(v, .3, .5)) : 0, saute: .3 * Math.abs(Math.sin(v * 16)) * Math.exp(-v * 7) * (v < 9 ? 1 : 0), ecran: '$0' }); n(t, TP[9] + .06, { Y: 270, larg: 760 }); L.forEach((l, i) => l(t, tL[i] - .3 * (i === 0 ? 1 : 1), { Y: 446 + 160 * i, larg: 594, D: 12.5 - i * .1 })); reste(t, TP[9] + .04, { Y: 446 + 160 * 3, larg: 594 * (1 + .05 * Math.abs(Math.sin((t - TP[9]) * 6.5))), D: 12.7 }); } }; };
+    const tk = devant(calme(K.ticketCache(font, LISTE))), n = nom(g, ['THE ONE', 'THAT', 'COSTS'], ['jaune', 'blanc', 'rouge'], 930); g.add(tk); lampe(g);
+    return t => { const z = inv(t, TP[9], T10B), k = lerp(112, 154, z ** 1.4), b = Math.max(0, Math.sin(t * 13)); return { vide: true, seul: true, m: {}, calque: rayons(t, '#2a1650', '#1a0c36', 540, 960), vignette: .5, secousse: [11 * z * Math.sin(t * 73), 11 * z * Math.cos(t * 61)], vue: fixe(pt([0, IG + 5, 0], 80, 1000)), avant: () => { tk.roule(1).allume(.25 + .75 * b); tk.tremble(t, .6 + 2 * z); surEcran(tk, 540, 880 + tk.y * k, 12.4, k, { rz: .015 * Math.sin(t * 4), rx: -.04 }); n(t, [w(10, 2), w(10, 3), w(10, 4)], 1240, 11); } }; };
   });
-  plan('iglooStudio', T10B, TP[10], g => {
-    const tk = devant(calme(K.ticketCache(font, LISTE))), n = nom(g, ['THE', 'ONE', 'THING?'], ['blanc', 'jaune', 'blanc'], 960), tO = w(10, 9); g.add(tk); lampe(g);
-    return t => { const z = inv(t, T10B, TP[10]), k = lerp(122, 154, z * z), b = Math.max(0, Math.sin(t * 13)); return { vide: true, seul: true, m: {}, calque: rayons(t, '#2a1650', '#1a0c36', 540, 960), vignette: .5, secousse: [9 * z * Math.sin(t * 73), 9 * z * Math.cos(t * 61)], vue: fixe(pt([0, IG + 5, 0], 80, 1000)), avant: () => { tk.roule(1).allume(.25 + .75 * b); tk.tremble(t, .6 + 2 * z); surEcran(tk, 540, 880 + tk.y * k, 12.4, k, { rz: .015 * Math.sin(t * 4), rx: -.04 }); n(t, [w(10, 8), tO, w(10, 10)], 1240, 11); } }; };
-  });
+  etape('iglooStudio', T10B, TP[10], 4, w(10, 7), '#2a1650', '#1a0c36');
 
   /* ---------- 11. Appuyer sur POST, quand tu as peur que tout le monde s'en fiche ---------- */
   const T11B = w(11, 2) - .06;
@@ -193,7 +192,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   const T12B = w(12, 4) - .05, T12C = w(12, 6) - .05;
   plan('montagne', TP[11], T12B, g => {
     const f = photo(g, 'steve-lacy'), n = nom(g, ['STEVE', 'LACY'], ['blanc', 'jaune'], 900), tP = w(12, 2), li = ligne(g, 'HITTING POST', 'PAID', '#1f9a4a'); lampe(g);
-    return t => ({ vide: true, seul: true, m: {}, calque: rayons(t, '#1fae5c', '#14823f', 540, 900), vignette: .12, secousse: secousses(t, [TP[11] + .06, 26], [tP, 66]), vue: fixe(pt([0, MG + 5, 0], 80, 1000)), avant: () => { f(t, { Y: 1010, larg: 1060 * (1 + .07 * inv(t, TP[11], T12B)), D: 14 }); n(t, [w(12, 0) + .03, w(12, 1)], 340, 12, tP - .16); li(t, tP, { Y: 366, larg: 960 }); }, dessus: () => { flash(t, tP, .4, .06); source(C_STEVE, 1512); } });
+    return t => ({ vide: true, seul: true, m: {}, calque: rayons(t, '#1fae5c', '#14823f', 540, 900), vignette: .12, secousse: secousses(t, [TP[11] + .06, 26], [tP, 66]), vue: fixe(pt([0, MG + 5, 0], 80, 1000)), avant: () => { f(t, { Y: 1010, larg: 1060 * (1 + .07 * inv(t, TP[11], T12B)), D: 14 }); n(t, [w(12, 0) + .03, w(12, 1)], 340, 12, tP - .16); li(t, tP, { Y: 366, larg: 960 }); }, dessus: () => { flash(t, tP, .4, .06) } });
   });
   plan('banquise:libre', T12B, T12C, g => {
     const n = nom(g, ['YOUR', 'TURN'], ['blanc', 'jaune'], 900), tT = w(12, 5), et = etoiles(g, 8, .9); lampe(g);
@@ -208,8 +207,9 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- la ligne cachée rappelée en haut, les sous-titres, l'image ---------- */
-  const SOUS = sousTitres({ 1: '~The zero-dollar setup|~to blow up|~in twenty twenty-seven.', 2: 'But careful.|~ONE thing|on this list|is gonna|cost you.', 3: 'Look|at this kid.|~No studio.|~No laptop.|~No mic.|And one song did|TWO BILLION|streams.', 4: 'So what did he|record on?|~THIS.', 5: "~That's Steve Lacy.|He sang|right into it.", 6: 'So he paid for|some crazy app,|right?|~Nope.|~GarageBand.|Free.', 7: "~Okay,|but a phone beat|can't hang|with the pros…|~Tell that to|~KENDRICK.|He put one|on his ALBUM.", 8: "So why isn't it|working|~for YOU?|You got|the song.|Nobody's|SEEN it.", 9: 'Film yourself|three times.|stalak dot app|cuts it|on the beat.', 10: "Phone, zero.|App, zero.|Video, zero.|So what's|~the ONE thing|that costs you?", 11: "~Hitting POST…|when you're scared|~nobody cares.", 12: '~Steve Lacy|paid it.|~Your turn.|~So, one more time…' },
-    ['careful.', 'cost', 'kid.', 'BILLION', 'streams.', 'record', 'sang', 'it.', 'crazy', 'app,', 'GarageBand.', 'Free.', 'phone', 'pros…', 'ALBUM.', 'song.', 'SEEN', 'three', 'times.', 'stalak.app', 'beat.', 'zero.', 'ONE', 'costs', 'scared', 'paid']);
-  const image = (t, { nu = false, miniature = false } = {}) => o.image(t, { nu: nu || miniature, option: { miniature }, dessus: t => { bandeau('THE $0 SETUP: 1 HIDDEN COST', inv(t, TP[2] + .05, TP[2] + .3) * (1 - inv(t, T9[0] - .2, T9[0] - .02))); source('free to start', 1512, inv(t, CLAC + .1, CLAC + .22) * (t < TP[9] ? 1 : 0)); SOUS(t); } });
+  const SOUS = sousTitres({ 1: '~The zero-dollar setup|~to blow up|~in twenty twenty-seven.', 2: "~Four steps.|Whatever you do,|~don't skip|the LAST one.", 3: '~Step ONE.|~No studio.|~No laptop.|~No mic.|This kid did|TWO BILLION|streams…', 4: 'with THIS.', 5: "~That's Steve Lacy.", 6: '~Step TWO.|The app|he used.|~GarageBand.|Free.', 7: "But a phone beat|can't hang|with the pros…|~Tell that to|~KENDRICK.|He put one|on his ALBUM.", 8: "So why are you|still at|ZERO views?|~Step THREE.|~Nobody's|~SEEN|your song.", 9: 'Film yourself|three times.|stalak dot app|cuts it|on the beat.', 10: 'Now, the one|that costs you.|~Step FOUR…', 11: "~Hitting POST.|When you're scared|~nobody cares.", 12: '~Steve Lacy|paid it.|~Your turn.|~So, one more time…' },
+    ['LAST', 'BILLION', 'streams…', 'THIS.', 'app', 'used.', 'GarageBand.', 'Free.', 'phone', 'pros…', 'ALBUM.', 'ZERO', 'views?', 'song.', 'three', 'times.', 'stalak.app', 'beat.', 'costs', 'scared', 'paid']);
+  const ETAPES = [[1, RIEN[0], TP[5]], [2, T6A, TP[7]], [3, T8C, T9[0]]];
+  const image = (t, { nu = false, miniature = false } = {}) => o.image(t, { nu: nu || miniature, option: { miniature }, dessus: t => { ETAPES.forEach(([n, a, b]) => bandeau(`STEP ${n} OF 4`, inv(t, a, a + .16) * (1 - inv(t, b - .16, b)))); source('free to start', 1512, inv(t, CLAC + .1, CLAC + .22) * (t < TP[9] ? 1 : 0)); SOUS(t); } });
   return { image, attend: tr.attend, sc, px, duree: FIN, plans: o.plans, mots: o.mots, lignes: SOUS.lignes };
 }
