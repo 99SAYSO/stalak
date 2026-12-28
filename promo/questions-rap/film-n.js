@@ -27,7 +27,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   const QUESTION = [['HE MADE A HIT', 1, 104, 980, 206, w(1, 0)], ['IN 15', 0, 120, 620, 372, w(1, 4)], ['MINUTES', 0, 120, 960, 538, w(1, 6)]];
   const S1 = { x: -2.5, z: 0, s: .84, sol: IG, ry: .3 }, CA1 = pt([0, IG + 1, 0], 80, 1390, { az: .05, el: .07, roulis: -.006 }), PC = [2.15, IG + 3.55, 1.0];
   const TIENT = { right: [1.5, .7, .4, 0, .5], left: [1.75, .75, .35, 0, .15], turn: .18, nod: .04 };
-  const auMur = (g, t, min = 15, saute = 0) => { ch.regle(min); return met(g, ch, [PC[0], PC[1] + saute, PC[2]], [0, -.16, .03 * Math.sin(t / TEMPS * Math.PI)], .84 * (1 + .03 * pouls(t))); };
+  const auMur = (g, t, min = 15, saute = 0) => { ch.regle(min); return met(g, ch, [PC[0], PC[1] + saute, PC[2]], [0, -.16, .03 * Math.sin(t / TEMPS * Math.PI)], .84 * (1 + .03 * pouls(t < 0 ? t + FIN : t))); };
   plan('iglooStudio', 0, TP[1], g => {
     const qz = question(g, QUESTION), et = etoiles(g, 5, .7), t6 = w(1, 6); lampe(g, 60, 0xfff0dc, [0, 11, 13]);
     return (t, { miniature } = {}) => ({ vide: true, calque: voile(.5, 860), m: S1, secousse: secousses(t, [w(1, 3), 22], [w(1, 5), 26], [t6, 40]), vue: cles(t, {}, [[0, CA1], [0, pt([0, IG + 1, 0], 84, 1390, { az: -.03, el: .06, roulis: .008 }), t6], [t6 - .05, pt([0, IG + 1, 0], 87, 1400, { az: .02, el: .06 }), .14, sortie]]),
