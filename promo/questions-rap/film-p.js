@@ -164,14 +164,14 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- 9. Filme-toi trois fois ; stalak.app ---------- */
-  const T9 = [TP[8], w(9, 1) - .02, w(9, 2) + .02, w(9, 4) - .05], CLAC = 68 * TEMPS;
+  const T9 = [TP[8], TP[8] + .42, w(9, 3) + .02, w(9, 4) - .05], CLAC = 68 * TEMPS;
   se.troisPrises(T9, ['montagne', 'foire', 'banquise:libre']); se.montage(T9[3], TP[9], { clac: CLAC, nom: w(9, 4), neufs: [1.5, 3] });
 
   /* ---------- 10. Celle qui te coûte : la ligne cachée tremble. Étape 4 ---------- */
   const T10B = w(10, 6) - .06;
   plan('iglooStudio', TP[9], T10B, g => {
-    const tk = devant(calme(K.ticketCache(font, LISTE))), n = nom(g, ['THE ONE', 'THAT', 'COSTS'], ['jaune', 'blanc', 'rouge'], 930); g.add(tk); lampe(g);
-    return t => { const z = inv(t, TP[9], T10B), k = lerp(112, 154, z ** 1.4), b = Math.max(0, Math.sin(t * 13)); return { vide: true, seul: true, m: {}, calque: rayons(t, '#2a1650', '#1a0c36', 540, 960), vignette: .5, secousse: [11 * z * Math.sin(t * 73), 11 * z * Math.cos(t * 61)], vue: fixe(pt([0, IG + 5, 0], 80, 1000)), avant: () => { tk.roule(1).allume(.25 + .75 * b); tk.tremble(t, .6 + 2 * z); surEcran(tk, 540, 880 + tk.y * k, 12.4, k, { rz: .015 * Math.sin(t * 4), rx: -.04 }); n(t, [w(10, 2), w(10, 3), w(10, 4)], 1240, 11); } }; };
+    const tk = devant(calme(K.ticketCache(font, LISTE))), n = nom(g, ['THE ONE', 'THAT COSTS', 'YOU'], ['jaune', 'blanc', 'rouge'], 980); g.add(tk); lampe(g);
+    return t => { const z = inv(t, TP[9], T10B), k = lerp(112, 154, z ** 1.4), b = Math.max(0, Math.sin(t * 13)); return { vide: true, seul: true, m: {}, calque: rayons(t, '#2a1650', '#1a0c36', 540, 960), vignette: .5, secousse: [11 * z * Math.sin(t * 73), 11 * z * Math.cos(t * 61)], vue: fixe(pt([0, IG + 5, 0], 80, 1000)), avant: () => { tk.roule(1).allume(.25 + .75 * b); tk.tremble(t, .6 + 2 * z); surEcran(tk, 540, 880 + tk.y * k, 12.4, k, { rz: .015 * Math.sin(t * 4), rx: -.04 }); n(t, [w(10, 2), w(10, 3), w(10, 5)], 1240, 11); } }; };
   });
   etape('iglooStudio', T10B, TP[10], 4, w(10, 7), '#2a1650', '#1a0c36');
 
@@ -207,7 +207,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- la ligne cachée rappelée en haut, les sous-titres, l'image ---------- */
-  const SOUS = sousTitres({ 1: '~The zero-dollar setup|~to blow up|~in twenty twenty-seven.', 2: "~Four steps.|Whatever you do,|~don't skip|the LAST one.", 3: '~Step ONE.|~No studio.|~No laptop.|~No mic.|This kid did|TWO BILLION|streams…', 4: 'with THIS.', 5: "~That's Steve Lacy.", 6: '~Step TWO.|The app|he used.|~GarageBand.|Free.', 7: "But a phone beat|can't hang|with the pros…|~Tell that to|~KENDRICK.|He put one|on his ALBUM.", 8: "So why are you|still at|ZERO views?|~Step THREE.|~Nobody's|~SEEN|your song.", 9: 'Film yourself|three times.|stalak dot app|cuts it|on the beat.', 10: 'Now, the one|that costs you.|~Step FOUR…', 11: "~Hitting POST.|When you're scared|~nobody cares.", 12: '~Steve Lacy|paid it.|~Your turn.|~So, one more time…' },
+  const SOUS = sousTitres({ 1: '~The zero-dollar setup|~to blow up|~in twenty twenty-seven.', 2: "~Four steps.|Whatever you do,|~don't skip|the LAST one.", 3: '~Step ONE.|~No studio.|~No laptop.|~No mic.|This kid did|TWO BILLION|streams…', 4: 'with THIS.', 5: "~That's Steve Lacy.", 6: '~Step TWO.|The app|he used.|~GarageBand.|Free.', 7: "But a phone beat|can't hang|with the pros…|~Tell that to|~KENDRICK.|He put one|on his ALBUM.", 8: "So why are you|still at|ZERO views?|~Step THREE.|~Nobody's|~SEEN|your song.", 9: 'Film yourself|three times.|stalak dot app|cuts it|on the beat.', 10: '~Now, the one|~that costs you.|~Step FOUR…', 11: "~Hitting POST.|When you're scared|~nobody cares.", 12: '~Steve Lacy|paid it.|~Your turn.|~So, one more time…' },
     ['LAST', 'BILLION', 'streams…', 'THIS.', 'app', 'used.', 'GarageBand.', 'Free.', 'phone', 'pros…', 'ALBUM.', 'ZERO', 'views?', 'song.', 'three', 'times.', 'stalak.app', 'beat.', 'costs', 'scared', 'paid']);
   const ETAPES = [[1, RIEN[0], TP[5]], [2, T6A, TP[7]], [3, T8C, T9[0]]];
   const image = (t, { nu = false, miniature = false } = {}) => o.image(t, { nu: nu || miniature, option: { miniature }, dessus: t => { ETAPES.forEach(([n, a, b]) => bandeau(`STEP ${n} OF 4`, inv(t, a, a + .16) * (1 - inv(t, b - .16, b)))); source('free to start', 1512, inv(t, CLAC + .1, CLAC + .22) * (t < TP[9] ? 1 : 0)); SOUS(t); } });

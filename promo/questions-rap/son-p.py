@@ -127,13 +127,13 @@ def bruitages(p):
     lourd(w(8, 11), -8)
     coup(w(8, 12), -14, .2)
     # 9. Trois prises, le clap, le montage.
-    p.prises([PLANS[8], w(9, 1) - .02, w(9, 2) + .02], F.CLAC, TEMPS, w(9, 4) - .05)
+    p.prises([PLANS[8], PLANS[8] + .42, w(9, 3) + .02], F.CLAC, TEMPS, w(9, 4) - .05)
     # 10. La ligne cachée tremble. Étape 4.
     S(PLANS[9], -23, d=.2, de=500, vers=2400)
     a, b = PLANS[9], w(10, 6) - .06
     suspens(a + .1, b, -25)
     p.air(a, b, -27, 200, 900)
-    for i, k in enumerate((2, 3, 4)):
+    for i, k in enumerate((2, 3, 5)):
         coup(w(10, k), -14 + i, .2 * (i - 1))
     etape(w(10, 7), 4)
     # 11. Le cache s'arrache ; POST ; le cœur bat.
