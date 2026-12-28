@@ -109,7 +109,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
   plan('rue:matin', T7B, TP[7], g => {
     const af = affiche(g, '00,000,000', 'VIEWS'), tV = w(7, 7), et = etoiles(g, 9, 1); lampe(g, 60, 0xffe6cf, [0, 12, 14]);
-    return t => { const k = doux(inv(t, T7B, tM + .2)), f = t < tM + .2; return { vide: true, seul: true, m: {}, calque: voile(.5, 800), secousse: f ? [7 * k * Math.sin(t * 71), 7 * k * Math.cos(t * 63)] : secousses(t, [tM + .2, 84], [tV, 40]), vue: cles(t, {}, [[T7B, pt([0, RM + 1, 0], 90, 1360, { az: -.08, el: .04 })], [T7B, pt([0, RM + 1, 0], 62, 1380, { az: .06, el: .045 }), tM + .2 - T7B], [tM + .3, pt([0, RM + 1, 0], 70, 1390, { az: .0, el: .045 }), 1.2]]),
+    return t => { const k = doux(inv(t, T7B, tM + .2)), f = t < tM + .2; return { vide: true, seul: true, m: {}, calque: voile(.5, 800), secousse: f ? [7 * k * Math.sin(t * 71), 7 * k * Math.cos(t * 63)] : secousses(t, [tM + .2, 84], [tV, 40]), vue: cles(t, {}, [[T7B, pt([0, RM + 1, 0], 90, 1500, { az: -.08, el: .04 })], [T7B, pt([0, RM + 1, 0], 62, 1510, { az: .06, el: .045 }), tM + .2 - T7B], [tM + .3, pt([0, RM + 1, 0], 74, 1520, { az: .0, el: .045 }), 1.2]]),
       avant: () => { const s = .78 + .5 * k + (f ? 0 : .06 * Math.exp(-(t - tM - .2) * 8)); im.peint(.3 + .75 * k, t); if (im.parent !== g) g.add(im); im.visible = true; im.position.set(0, RM, -1); im.rotation.set(0, .1 * (1 - k), f ? .012 * Math.sin(t * 50) : 0); im.scale.setScalar(s); gens(g, t, RM, k); af(t, 33e6 * k ** 2.2, { Y: 360, larg: 900, t0: T7B + .05, tl: tV, sous: .9, coups: [tM + .2] }); et(t, [[-4.6, RM + 10, 3], [4.6, RM + 10, 3], [-4.8, RM + 5, 3], [4.8, RM + 5, 3]], !f); } }; };
   });
 
@@ -142,7 +142,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   plan('foire', T9C, TP[9], g => {
     const tM2 = w(9, 12), n = nom(g, ['HIS', 'MOM!'], ['blanc', 'jaune'], 860), et = etoiles(g, 9, 1), pf = bouffeeD(g, 14); lampe(g, 60, 0xfff0dc, [0, 12, 14]);
     return t => ({ vide: true, seul: true, m: {}, calque: rayons(t, '#ff5fa8', '#e0308a', 540, 960), vignette: .12, secousse: secousses(t, [tM2, 90]), vue: cles(t, {}, [[T9C, pt([0, FO + 4, 0], 84, 1080, { az: .06 })], [tM2 - .05, pt([0, FO + 4, 0], 104, 1100, { az: -.02 }), .14, sortie]]),
-      avant: () => { const u = elan(inv(t, tM2 - .12, tM2 + .08)); maman(g, t, { y: FO + 9 * (1 - u), s: 1.55 }); pf(t, tM2 + .02, [0, FO + .8, 3], 1.3, .45); n(t, [T9C + .04, tM2], 385, 11.6); et(t, [[-3.7, FO + 8, 4], [3.7, FO + 8, 4], [-3.9, FO + 3, 4], [3.9, FO + 3, 4]], t > tM2); }, dessus: () => flash(t, tM2, .4, .07) });
+      avant: () => { const u = elan(inv(t, tM2 - .12, tM2 + .08)); maman(g, t, { y: FO - .6 + 9 * (1 - u), s: 1.2 }); pf(t, tM2 + .02, [0, FO + .8, 3], 1.3, .45); n(t, [T9C + .04, tM2], 385, 11.6); et(t, [[-3.7, FO + 8, 4], [3.7, FO + 8, 4], [-3.9, FO + 3, 4], [3.9, FO + 3, 4]], t > tM2); }, dessus: () => flash(t, tM2, .4, .07) });
   });
 
   /* ---------- 10. « Va avec celui-là »… après CHAQUE rendez-vous ---------- */
