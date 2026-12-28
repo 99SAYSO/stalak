@@ -79,7 +79,7 @@ def bruitages(p):
     coup(w(5, 2), -9, .2)
     pose(tN + .05, eclats(8, .4, f=[2093, 2637, 3136, 4186]), -23, .3)
     S(w(5, 3) - .06, -23, d=.2, de=500, vers=2600)
-    ligne(w(5, 5))
+    ligne(w(5, 3) + .06, -18)
     for i in range(6):
         pose(w(5, 3) + .16 * i, plop(587 * [1, 1.26, 1.5, 1.26, 1.68, 2][i], .12), -26, .6 * (-1) ** i)
     # 6. L'appli hors de prix ; non ; GarageBand.
@@ -112,10 +112,11 @@ def bruitages(p):
     coup(w(7, 19), -7, .2)
     # 8. Et toi ? Zéro vue : le disque s'arrête.
     S(PLANS[7], -23, d=.2, de=500, vers=2400)
-    coup(w(8, 1), -13, -.2)
+    coup(PLANS[7] + .05, -15, -.2)
     coup(w(8, 2), -13)
     lourd(w(8, 6), -6)
     S(w(8, 7) - .06, -23, d=.2, de=400, vers=2200)
+    ligne(w(8, 7) + .04, -18)
     coup(w(8, 11), -11)
     pose(w(8, 12), glisse(620, 150, .45), -17)
     pose(w(8, 12), plop(165, .3), -14)

@@ -7,6 +7,7 @@ Rien ne touche l'app : seulement `promo/questions-rap/`, `tools/mascotte3d/` et 
 |---|---|---|---|---|
 | 1 | You have until January 22 to blow up | `film-i.js`, `son-i.py` | `video-january-22` | rap-10 |
 | 2 | The $0 setup to blow up in 2027 | `film-j.js`, `son-j.py` | `video-zero-dollar-setup` | rap-11 |
+| 2, version 2 | Même hook, script en questions en chaîne, vraies photos | `film-o.js`, `son-o.py`, `photos.js`, `photos/`, `tools/mascotte3d/objets-ticket.js` | `video-zero-dollar-setup-v2` | rap-11 |
 | 3 | I'm glad BandLab is charging | `film-k.js`, `son-k.py` | `video-glad-bandlab` | rap-12 |
 | 4 | R.I.P. BandLab | `film-l.js`, `son-l.py` | `video-rip-bandlab` | rap-13 |
 | 5 | Luh Tyler made his hit songs on his phone | `film-m.js`, `son-m.py` | `video-luh-tyler` | rap-14 |
