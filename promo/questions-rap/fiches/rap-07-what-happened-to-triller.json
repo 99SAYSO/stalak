@@ -1,12 +1,12 @@
 {
  "titre": "What happened to Triller? (K.O. en trois rounds)",
  "serie": "Questions rap · n° 7",
- "slot": 2,
+ "slot": 7,
  "statut": "script",
  "tour": 2,
  "compte": "principal",
- "date": "2026-12-29",
- "heure": "3 h 00",
+ "date": "",
+ "heure": "",
  "format": "Question rap, mascotte 3D",
  "duree": "environ 47 s (164 mots)",
  "accroche": "What happened to Triller?",
@@ -52,7 +52,7 @@
  ],
  "son": "« Sous l'eau », la musique de Stalak, loin derrière la voix. Elle s'ouvre en grand quand les prises se collent. Petits bruitages légers.",
  "credits": "Voix ElevenLabs, comprise dans ton abonnement (moins de 1 000 crédits sur 40 000 par mois). La musique est déjà faite. Tout le reste est fait en code : 0 €.",
- "enAttente": "Heure proposée le 28/12 : 3 h du matin à Paris, 21 h à New York. Version 2, corrigée avec tes stats. Rien n'est fabriqué ni publié sans ton accord.",
+ "enAttente": "En réserve depuis le 28/12 : tu préfères des sujets qui ont déjà percé ailleurs. Rien n'est fabriqué ni publié sans ton accord.",
  "sources": [
   "L'appli arrêtée parce qu'elle ne rapportait pas assez (« too much burn and not enough revenue »), et « The strategy is not to recreate old Triller » : Triller Group, réponses aux actionnaires, 29/06/2026 https://www.globenewswire.com/news-release/2026/06/29/3319212/0/en/triller-group-inc-responses-to-shareholder-questions-following-the-annual-meeting-held-on-june-10-2026.html ; « Legacy app shut down » : présentation déposée à la SEC, juin 2026 https://www.sec.gov/Archives/edgar/data/1769624/000121390026067678/ea029444502ex99-2.htm",
   "Appli arrêtée en 2026 : Digital Music News (15/07/2026) https://www.digitalmusicnews.com/2026/07/15/merlin-triller-lawsuit-default-judgment/",
@@ -64,5 +64,5 @@
   "Stalak : prises calées et coupées sur le rythme (src/app.js et site_src/llms.txt)."
  ],
  "majPar": "marketing",
- "majLe": "2026-12-28T11:41:00Z"
+ "majLe": "2026-12-28T12:25:00Z"
 }
