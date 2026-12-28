@@ -12,6 +12,7 @@ Rien ne touche l'app : seulement `promo/questions-rap/`, `tools/mascotte3d/` et 
 | 2 | The $0 setup to blow up in 2027 | `film-j.js`, `son-j.py` | `video-zero-dollar-setup` | rap-11 |
 | 2, version 2 | Même hook, script en questions en chaîne, vraies photos | `film-o.js`, `son-o.py`, `photos.js`, `photos/`, `tools/mascotte3d/objets-ticket.js` | `video-zero-dollar-setup-v2` | rap-11 |
 | 2, version 3 | 4 étapes dites à voix haute, titre mot par mot, aucune source à l'écran (crédits photo dans la légende) | `film-p.js`, `son-p.py`, `temps-p.json` | `video-zero-dollar-setup-v3` | rap-11 |
+| 2, version 4 | La version 3 validée, avec la musique « Le rebond » | mêmes fichiers | `video-zero-dollar-setup-v4` | rap-11 |
 | 3 | I'm glad BandLab is charging | `film-k.js`, `son-k.py` | `video-glad-bandlab` | rap-12 |
 | 3, version 2 | Trois raisons, dont une à éviter. Musique « Le rebond » | `film-r.js`, `son-r.py`, `temps-r.json` | `video-glad-bandlab-v2` | rap-12 |
 | 4 | R.I.P. BandLab | `film-l.js`, `son-l.py` | `video-rip-bandlab` | rap-13 |

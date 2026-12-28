@@ -1,6 +1,6 @@
 """Le son du reel « The $0 setup to blow up in 2027 », version 3.
 
-    python3 promo/questions-rap/son-p.py <voix-entiere.mp3> <sous-l-eau.mp3> <dossier de sortie>
+    python3 promo/questions-rap/son-p.py <voix-entiere.mp3> <le-rebond.mp3> <dossier de sortie>
 
 La musique se coupe juste avant chaque réponse (le téléphone qui tombe, le nom, la ligne cachée), et repart avec elle : l'oreille attend la suite.
 Les six derniers temps, sans basse, ramènent au premier : la vidéo tourne en boucle.
@@ -12,7 +12,7 @@ from son_bandlab import *
 
 F = Film('p', 1062, 92, 68,
          [(0, 32), (15, 88), (22, 96), (28, 32), (32, 88), (39, 32), (46, 96), (52, 88), (57, 32), (68, 96), (72, 88), (79, 96), (86, 88)],
-         [(3.7, 4.3), (13.9, 14.6), (27, 28), (31.4, 31.9), (45, 46), (53.4, 54.5), (67.6, 68), (76.4, 77.7), (85.4, 86)], 70, pause=(9, 'beat.'))
+         [(3.7, 4.3), (13.9, 14.6), (27, 28), (31.4, 31.9), (45, 46), (53.4, 54.5), (67.6, 68), (76.4, 77.7), (85.4, 86)], 70, pause=(9, 'beat.'), couverts=[3.88, 9.26, 18.5, 30.04])
 w, PLANS, TEMPS, FIN = F.w, F.PLANS, F.TEMPS, F.FIN
 
 
