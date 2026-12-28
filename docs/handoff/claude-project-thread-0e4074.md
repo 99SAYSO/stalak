@@ -1,0 +1,28 @@
+# Passation : les reels BandLab (branche `claude/project-thread-0e4074`)
+
+Rien ne touche l'app : seulement `promo/questions-rap/`, `tools/mascotte3d/` et ce fichier. Aucune publication à faire. Le propriétaire poste les reels lui-même.
+
+## Ce qui existe
+| N° | Vidéo | Film et son | Livraison (`/mnt/project-files/bandlab/`) | Fiche Studio |
+|---|---|---|---|---|
+| 1 | You have until January 22 to blow up | `film-i.js`, `son-i.py` | `video-january-22` | rap-10 |
+| 2 | The $0 setup to blow up in 2027 | `film-j.js`, `son-j.py` | `video-zero-dollar-setup` | rap-11 |
+| 3 | I'm glad BandLab is charging | `film-k.js`, `son-k.py` | `video-glad-bandlab` | rap-12 |
+| 4 | R.I.P. BandLab | `film-l.js`, `son-l.py` | `video-rip-bandlab` | rap-13 |
+| 5 | Luh Tyler made his hit songs on his phone | `film-m.js`, `son-m.py` | `video-luh-tyler` | rap-14 |
+| 6 | He made a hit in 15 minutes | `film-n.js`, `son-n.py` | `video-310babii` | rap-15 |
+
+Scripts validés par le propriétaire le 28/12/2026 à 20 h 22 : `scripts_bandlab.py`. Les n° 1, 3 et 4 citent la date du 22/01/2027 : à poster avant le 21/01.
+
+## Refaire ou corriger (depuis `promo/questions-rap`)
+1. Quelques images : `bash verifs/vue.sh n 3.1,8.1 /tmp/x.jpg 260` (temps en secondes).
+2. Tout le film : `bash verifs/rendre.sh n /tmp/film-n 1074` (nombre d'images : `IMAGES` en tête du film).
+3. Relire : `python3 verifs/feuilles.py /tmp/film-n /tmp/n 0 1074 7 12 4`, puis `python3 verifs/sauts.py /tmp/film-n 1074`.
+4. Le son : `python3 son-n.py <voix-entiere-D.mp3> <sous-l-eau.mp3> /tmp/son-n`, puis `python3 verifs/couvert.py n /tmp/son-n`.
+5. L'export : `bash export.sh /tmp/film-n /tmp/son-n/son-final.wav /tmp/nom.mp4`, puis `controle-reel.py` doit répondre « PRÊTE ».
+
+## Commun aux six
+`serie-bandlab.js` (titres, prises, passage Stalak), `son_bandlab.py` (musique et bruitages), objets : `objets-bandlab`, `-setup`, `-colere`, `-enterrement`, `-telephone`, `-chrono`.
+
+## Règles à garder
+Stalak n'enregistre pas et ne remplace pas BandLab ; « free to start », jamais « free » seul ; pas de logo BandLab ; les vrais artistes sont cités, jamais dessinés ni imités ; un montant inventé porte « example ».
