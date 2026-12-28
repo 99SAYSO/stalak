@@ -9,6 +9,7 @@
 <link rel="icon" href="/favicon.ico">
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="a/home.mp4" as="fetch" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -67,7 +68,7 @@
 <div id="app" data-s="home">
 
   <div id="vf">
-    <video id="ex" src="a/home.mp4" poster="a/home.jpg" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
+    <video id="ex" poster="a/home.jpg" muted loop playsinline preload="auto" aria-hidden="true"></video>
     <video id="cam" muted autoplay playsinline aria-hidden="true"></video>
     <div class="shade"></div>
     <!-- On arrival: three takes of the same song, then the video made from them (it plays underneath) -->
@@ -145,9 +146,9 @@
       <h2 id="tFx"><span data-t="fxT"></span> <em class="pro">Pro</em></h2>
       <p class="pp" data-t="fxP"></p>
       <div class="fxs">
-        <button type="button" data-fx="blink" aria-pressed="false"><video src="a/fx-blink.mp4" muted loop playsinline preload="none"></video><b data-t="fx1"></b></button>
-        <button type="button" data-fx="replay" aria-pressed="false"><video src="a/fx-replay.mp4" muted loop playsinline preload="none"></video><b data-t="fx2"></b></button>
-        <button type="button" data-fx="stack" aria-pressed="false"><video src="a/fx-stack.mp4" muted loop playsinline preload="none"></video><b data-t="fx3"></b></button>
+        <button type="button" data-fx="blink" aria-pressed="false"><video data-src="a/fx-blink.mp4" muted loop playsinline></video><b data-t="fx1"></b></button>
+        <button type="button" data-fx="replay" aria-pressed="false"><video data-src="a/fx-replay.mp4" muted loop playsinline></video><b data-t="fx2"></b></button>
+        <button type="button" data-fx="stack" aria-pressed="false"><video data-src="a/fx-stack.mp4" muted loop playsinline></video><b data-t="fx3"></b></button>
       </div>
     </section>
 

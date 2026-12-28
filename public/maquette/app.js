@@ -8,6 +8,10 @@ const E = window.Engine, RM = matchMedia('(prefers-reduced-motion:reduce)').matc
 const wait = ms => new Promise(r => setTimeout(r, ms)), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const QS = new URLSearchParams(location.search);
 const EX = '/demo/example/', abs = u => new URL(u, document.baseURI).href;
+// The test address sends a video whole or not at all (no partial downloads): read straight from it, a video cannot jump, and Safari may refuse to start it.
+// So every example video is downloaded first and played from memory.
+const mem = {}, whole = u => mem[u] || (mem[u] = fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.blob(); }).then(b => URL.createObjectURL(b.type ? b : new Blob([b], { type: 'video/mp4' }))).catch(() => { delete mem[u]; return u; }));
+const takeUrl = i => EX + 'take' + i + '.mp4';
 
 /* ================= words ================= */
 const T = {
@@ -135,7 +139,7 @@ function go(s){ S.s = s; app.dataset.s = s; closePan(true); paint(); if (s === '
 function openPan(k){
   $$('.pan').forEach(p => p.classList.toggle('on', p.dataset.p === k)); const p = $(`.pan[data-p=${k}]`);
   S.pan = k; dock.style.setProperty('--ph', p.offsetHeight + 'px'); app.classList.add('open'); app.classList.toggle('asksave', k === 'save'); if (k === 'save') $('#mas img').src = '/emoji/cool.webp'; fitPv();
-  $$('video', p).forEach(v => v.play().catch(() => {})); $$('.eq', p).forEach(e => e.classList.toggle('auto', k !== 'ear' || S.mode === 'demo')); paint();
+  $$('video', p).forEach(v => { if (v.src) return v.play().catch(() => {}); whole(v.dataset.src).then(u => { v.src = u; if (S.pan === k) v.play().catch(() => {}); }); }); $$('.eq', p).forEach(e => e.classList.toggle('auto', k !== 'ear' || S.mode === 'demo')); paint();
 }
 function closePan(quiet){ if (!S.pan) return; $$(`.pan[data-p=${S.pan}] video`).forEach(v => v.pause()); S.pan = null; app.classList.remove('open', 'asksave'); fitPv(); $$('.pan').forEach(p => p.classList.remove('on')); if (!quiet) paint(); }
 let toastT; function toast(m, ms){ const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms || 2600); }
@@ -146,7 +150,7 @@ let exRaf = 0; const FX = { c: $('#fxc'), hist: [], w: 360, h: 640 };
 // One video, one clock. First the three takes at the same moment of the song (tiled 2 x 2, each drawn in its own card),
 // then the snippet the app's engine cuts from them. The cards cover the tiles, gather on the last beats, and open on the snippet.
 const TRI = { el: $('#tri'), cv: $$('#tri .tk canvas'), join: 2.62, tiles: 2.93, clip: 3.067, back: 8.96 };
-function startEx(){ cancelAnimationFrame(exRaf); ex.play().catch(() => {}); TRI.cv.forEach((c, i) => { $('b', c.parentNode).textContent = t('filmN', { n: i + 1 }); });
+function startEx(){ cancelAnimationFrame(exRaf); if (ex.src) ex.play().catch(() => { if (!ex.muted){ ex.muted = true; $('#snd').classList.remove('on'); ex.play().catch(() => {}); } }); TRI.cv.forEach((c, i) => { $('b', c.parentNode).textContent = t('filmN', { n: i + 1 }); });
   const f = () => { if (S.s !== 'home') return; exRaf = requestAnimationFrame(f); const p = ex.currentTime, k = p < TRI.join ? 'takes' : p < TRI.clip ? 'join' : p < TRI.back ? 'clip' : 'back';
     if (k !== app.dataset.ex){ if (k === 'back') app.dataset.pass = 2; app.dataset.ex = k; TRI.el.classList.toggle('on', k !== 'clip'); snowRun(); }
     if (p > 0 && p < TRI.tiles && ex.readyState > 1){ const w = ex.videoWidth / 2, h = ex.videoHeight / 2; TRI.cv.forEach((c, i) => { try { c.getContext('2d').drawImage(ex, i % 2 * w, (i >> 1) * h, w, h, 0, 0, c.width, c.height); } catch(e){} }); } };
@@ -201,9 +205,10 @@ const inApp = () => /Instagram|FBAN|FBAV|musical_ly|TikTok|Snapchat|Line\//i.tes
 async function openStream(){ const v = { facingMode: S.facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, a = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
   let err; for (const c of [{ video: v, audio: a }, { video: { facingMode: S.facing }, audio: true }, { video: true, audio: true }]){ try { return await navigator.mediaDevices.getUserMedia(c); } catch(e){ err = e; if (/NotAllowed|Security/.test(e.name)) throw e; } } throw err; }
 function closeStream(){ if (S.stream) S.stream.getTracks().forEach(k => k.stop()); S.stream = null; }
-async function camOn(){ if (S.mode === 'demo'){ app.dataset.cam = 'back'; camDemo(S.takes.length); return; } audioCam(true); if (!S.stream) S.stream = await openStream(); app.dataset.cam = S.facing === 'user' ? 'front' : 'back'; cam.removeAttribute('src'); cam.srcObject = S.stream; cam.loop = false; await cam.play().catch(() => {}); app.classList.add('cam'); }
-const DEMO = [3, 2, 1];
-function camDemo(i){ const k = DEMO[Math.min(2, i)], src = EX + 'take' + k + '.mp4'; cam.srcObject = null; if (!cam.src.endsWith(src)) cam.src = src; cam.muted = true; cam.loop = true; cam.play().catch(() => {}); app.classList.add('cam'); }
+async function camOn(){ if (S.mode === 'demo'){ app.dataset.cam = 'back'; camDemo(S.takes.length); return; } audioCam(true); if (!S.stream) S.stream = await openStream(); app.dataset.cam = S.facing === 'user' ? 'front' : 'back'; camK = 0; cam.removeAttribute('src'); cam.srcObject = S.stream; cam.loop = false; await cam.play().catch(() => {}); app.classList.add('cam'); }
+const DEMO = [3, 2, 1]; let camK = 0;
+function camDemo(i){ const k = DEMO[Math.min(2, i)]; cam.srcObject = null; cam.muted = true; cam.loop = true; app.classList.add('cam'); DEMO.forEach(j => whole(takeUrl(j)));
+  if (camK === k){ cam.play().catch(() => {}); return; } camK = k; whole(takeUrl(k)).then(u => { if (camK !== k) return; cam.src = u; cam.play().catch(() => {}); }); }
 function camOff(){ app.classList.remove('cam'); setTimeout(() => { if (!app.classList.contains('cam')){ cam.pause(); closeStream(); audioCam(false); } }, 420); }
 async function askCam(){ actx(); if (S.stream) return camLive();
   go('ask'); if (S.mode === 'demo'){ await wait(320); if (S.s === 'ask') $('#ios').classList.add('on'); return; }
@@ -248,7 +253,7 @@ async function oneTake(run){ const n = S.takes.length, demo = S.mode === 'demo',
   const real = demo ? Math.min(L, n < 2 ? 3.057 : 2.75) : Math.min(L, g.dur - S.a); let thumb = null;
   while (true){ if (run !== S.run) return abort(); const p = h.pos() - S.a, q = clamp(p / real, 0, 1); ring(q); chip(t('take', { n: n + 1 }) + ' · ' + fmtS(L * (1 - q))); if (!thumb && q > .45) thumb = shot(cam, !demo && S.facing === 'user'); if (q >= 1) break; offs.length < 400 && offs.push(h.pos() - (performance.now() - recAt) / 1000); await new Promise(r => requestAnimationFrame(r)); }
   const lat = (ac.outputLatency || ac.baseLatency || 0); stopSong(.35); thumb = thumb || shot(cam, !demo && S.facing === 'user');
-  const k = demo ? { url: EX + 'take' + DEMO[n] + '.mp4', off: 0, dur: n < 2 ? 12.26 : 2.87, thumb: 'a/t' + DEMO[n] + '.jpg', mir: false, ready: Promise.resolve() } : { thumb, mir: S.facing === 'user', off: S.a, dur: L };
+  const k = demo ? demoTake(DEMO[n]) : { thumb, mir: S.facing === 'user', off: S.a, dur: L };
   if (!demo){ await wait(140); const end = new Promise(r => { mr.onstop = r; setTimeout(r, 2500); }); mr.stop(); offs.sort((a, b) => a - b); const est = offs[offs.length >> 1] - lat; k.off = est; k.dur = (performance.now() - recAt) / 1000; k.ready = end.then(() => finish(k, new File(ch, 'take.' + (/mp4/.test(mr.mimeType) ? 'mp4' : 'webm'), { type: mr.mimeType.split(';')[0] }), est)); }
   S.takes.push(k); buzz([14, 50, 14]); fly(k.thumb, n); return true; }
 // what the app does after a take: right duration, then its own sound is lined up with the song
@@ -269,7 +274,8 @@ async function takeFiles(){ if (!S.song){ openPan('song'); return; } $('#tWait')
   else for (const f of files.slice(0, 5 - S.takes.length)){ try { const url = URL.createObjectURL(f), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url; await new Promise((r, j) => { v.onloadeddata = r; v.onerror = j; setTimeout(j, 9000); }); const dur = v.duration; if (dur > 1) { v.currentTime = Math.min(1, dur / 2); await new Promise(r => { v.onseeked = r; setTimeout(r, 1500); }); } const thumb = shot(v, false); let off = S.a, conf = 0;
       try { const buf = await E.decode(await f.arrayBuffer()), al = E.align(S.song.an, E.analyse(E.toMono(buf), buf.sampleRate)); off = al.offset; conf = al.conf; } catch(e){ console.warn('no sound', e); } S.takes.push({ url, off, dur, conf, thumb, mir: false, ready: Promise.resolve() }); } catch(e){ bad++; } }
   if (bad) toast(t('tShort')); if (S.takes.length) bestPart(); drawWave(); if (S.takes.length >= 2) build(); else if (S.stream || S.mode === 'demo') { go('ready'); loopReady(); } else if (S.takes.length) askCam(); else openPan('denied'); }
-const demoTakes = () => { S.takes = DEMO.map(i => ({ url: EX + 'take' + i + '.mp4', off: 0, dur: i === 1 ? 2.87 : 12.26, thumb: 'a/t' + i + '.jpg', mir: false, ready: Promise.resolve() })); };
+function demoTake(i){ const k = { off: 0, dur: i === 1 ? 2.87 : 12.26, thumb: 'a/t' + i + '.jpg', mir: false }; k.ready = whole(takeUrl(i)).then(u => { k.url = u; }); return k; }
+const demoTakes = () => { S.takes = DEMO.map(demoTake); };
 
 /* ================= the edit ================= */
 function makePlan(){ const g = S.song, r = E.rng(S.seed), P = E.PACES[S.pace], L = S.b - S.a, nb = Math.max(1, Math.round(L / g.bar)), beats = [];
@@ -281,7 +287,7 @@ function strip(){ const tl = $('.tl'); tl.innerHTML = ''; for (const c of S.plan
 async function build(){ const run = ++S.run; stopSong(.2); go('build'); $$('#jug i').forEach((e, i) => { const k = S.takes[i % S.takes.length]; e.style.backgroundImage = `url("${k.thumb}")`; }); const bar = $('#bld .bar i'); bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void bar.offsetWidth; bar.style.transition = 'transform 2100ms cubic-bezier(.3,.6,.4,1)'; bar.style.transform = 'scaleX(.92)';
   camOff(); await Promise.all([wait(2100), Promise.all(S.takes.map(k => k.ready))]); if (run !== S.run) return; bar.style.transition = 'transform 220ms linear'; bar.style.transform = 'scaleX(1)'; S.seed = 7; makePlan(); await loadVideos(); await wait(240); if (run === S.run) preview(); }
 let vids = [];
-async function loadVideos(){ vids.forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); pv.innerHTML = ''; vids = S.takes.map(k => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = k.url; v.classList.toggle('mir', !!k.mir); pv.append(v); return v; });
+async function loadVideos(){ await Promise.all(S.takes.map(k => k.ready)); vids.forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); pv.innerHTML = ''; vids = S.takes.map(k => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = k.url; v.classList.toggle('mir', !!k.mir); pv.append(v); return v; });
   await Promise.all(vids.map((v, i) => new Promise(r => { const f = () => { v.currentTime = clamp(S.a - S.takes[i].off, 0, Math.max(0, S.takes[i].dur - .1)); v.onseeked = r; }; if (v.readyState >= 1) f(); else v.onloadedmetadata = f; v.onerror = r; setTimeout(r, 4000); }))); }
 let pvRaf = 0, ph = null;
 function preview(){ go('pv'); app.classList.remove('paused'); setLook(); setFmt(); app.classList.toggle('words', S.words); playPv(0); }
@@ -368,7 +374,7 @@ const zoom = () => document.documentElement.style.setProperty('--z', Math.min(1,
 addEventListener('resize', () => { zoom(); if (S.song) drawWave(); if (S.pan){ const p = $(`.pan[data-p=${S.pan}]`); dock.style.setProperty('--ph', p.offsetHeight + 'px'); } if (S.s === 'pv') setFmt(); });
 window.MQ = { S, jump, go, page, done, T };
 if (QS.has('test')) document.body.classList.add('test'); // to show it to someone who has never seen Stalak: only the app
-words(); go('home'); ex.addEventListener('loadeddata', () => { if (S.s === 'home') startEx(); });
+words(); go('home'); ex.addEventListener('loadeddata', () => { if (S.s === 'home') startEx(); }); whole('a/home.mp4').then(u => { ex.src = u; });
 if (QS.get('s')) jump(QS.get('s'));
 // a camera already allowed on a past visit: straight to it, no question asked
 else if (S.mode === 'real' && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'camera' }).then(p => { if (p.state === 'granted' && S.s === 'home') S.granted = true; }).catch(() => {});
