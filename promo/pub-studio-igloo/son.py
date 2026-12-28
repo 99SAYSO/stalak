@@ -1,4 +1,4 @@
-"""Le son des deux pubs : python3 promo/pub-studio-igloo/son.py 1|2 <voix> <sous-l-eau.mp3> <dossier de sortie>
+"""Le son des deux pubs : python3 promo/pub-studio-igloo/son.py 1|2|3 <voix> <sous-l-eau.mp3> <dossier de sortie>
 
 Voix devant, « Sous l'eau » loin derrière, bruitages calculés sur les mots. Le mélange est celui de promo/questions-rap/son-a.py."""
 import json, sys
@@ -110,12 +110,49 @@ def film2(p, w):
     p.pose(w('website') + .05, plop(700, .1), -14); p.pose(w('website') + .1, ting(2637, .5), -24)
 
 
+def film3(p, w):
+    """Deuxième version du n° 1 : un seul lieu, la caméra voyage. Un grand souffle à chaque voyage."""
+    for t in (w('But') - .33, w('So', 1) + .19, w('So', 3) + .13, w("It's", 2) + .08, w('And', 6) + .12, w('Congratulations') + .15):
+        p.S(t, -14, d=.55, de=260, vers=3000, sommet=.55); p.pose(t + .27, choc(130, 48, .2, .3), -17)
+    p.S(w('cover') + .75, -20, d=.9, de=1800, vers=350, sommet=.4); p.S(w('You', 6) + .16, -19, d=.42, de=350, vers=2400, sommet=.6); p.S(w('And', 3) + .15, -21, d=.35, de=1800, vers=500)
+    bulle(p, w('song') - .08, -14); p.pose(w('cover') - .45, plop(520, .14), -17); p.S(w('cover') + .2, -20, d=.7, de=500, vers=3600, sommet=.6)
+    for i in range(4): p.pose(2.62 + .045 * i, tic(900 + 90 * i), -19)                # le panneau s'allume
+    p.pose(2.8, choc(140, 60, .2, .5), -14); p.pose(2.8, ting(1568, .5), -23)
+    p.compte(w('But') + .1, w('views') - .05); etiquette(p, w('views') + .03, -10); p.lourd(w('views') + .03, -15, .4)
+    p.pose(w('And', 2) - .02, papier(.14), -19); p.pose(w('two') - .06, plop(700, .1), -22); attente(p, w('two') + .3, w('you', 1)); etiquette(p, w('you', 1) - .02, -10)
+    p.lourd(w('So', 1) + .5, -17, .3)
+    for k in ((w('Bro')), w('you', 3), w('heard'), w('my'), w('new'), w('song', 3)): p.pose(k - .03, tic(1700), -18)
+    bulle(p, w('Bro') - .04, -17)
+    for i in range(4): p.pose(w('He', 1) + .14 + .2 * i, plop(300 + 40 * (i % 3), .07), -25)
+    bulle(p, w('What') - .03, -13, True); p.pose(w('And', 3), plop(300, .16), -18); p.pose(w('And', 3) + .06, plop(480, .12), -17)
+    p.pose(w('Nobody') - .06, papier(.22), -15); attente(p, w("That's", 1), w('secret')); etiquette(p, w('secret') - .02, -7); p.lourd(w('secret') - .02, -13)
+    p.pose(w('So', 2) - .1, plop(260, .14), -18); p.lourd(w('editor', 1) - .1, -11, .3); etiquette(p, w('hundred', 3) - .04, -12)
+    for i in range(4): p.pose(w('dollars') + .06 + .09 * i, ting(1760 + 190 * i, .22), -23); p.pose(w('dollars') + .42 + .09 * i, plop(600 + 80 * i, .07), -24)
+    p.pose(w('dollars') + .4, A.caisse(), -17); bulle(p, w('coming') - .08, -14)
+    for i, t in enumerate((w('It', 3) + .16, w('never') + .06, w('comes') - .02, w('comes') + .32)): p.pose(t, papier(.16), -14); p.pose(t + .01, plop(420 - 40 * i, .1), -18)
+    p.lourd(w('never') + .02, -14, .4); attente(p, w("That's", 2), w('donation')); etiquette(p, w('donation') - .02, -7); p.lourd(w('donation') - .02, -13)
+    p.S(w('stalak') - .05, -20, d=.6, de=500, vers=3000, sommet=.85); p.pose(w('stalak'), choc(150, 46, .3, .3), -10); p.pose(w('stalak') + .04, ting(2093, .6), -23)
+    prises(p, [w('three', 2) - .06, w('three', 2) + .14, w('takes', 1) - .02]); cale(p, w('syncs'), w('lips')); p.S(w('cuts') - .24, -20, d=.4, de=500, vers=2400)
+    coupes(p, w('cuts') + .02, w('beat')); p.pose(w('beat') + .02, choc(130, 40, .3, .5), -12)
+    etiquette(p, w('done') - .02, -9); p.pose(w('done') + .04, ting(2637, .5), -24); bulle(p, w('before') + .16, -17)
+    p.pose(w('tomorrow') - .02, plop(620, .12), -16)
+    for i in range(3): p.pose(w('Same') - .02 + .09 * i, plop(500 + 60 * i, .1), -18)
+    melange(p, w('shuffle') + .06, w('new', 2) - .06); etiquette(p, w('edit') - .02, -9)
+    for i in range(3): p.pose(w('Congratulations') + .5 + .12 * i, plop(523 * [1, 1.26, 1.5][i], .13), -16, -.5 + .5 * i)
+    attente(p, w('a', 5) - .1, w('rollout')); etiquette(p, w('rollout') - .02, -6); p.lourd(w('rollout'), -12)
+    for i in range(7): p.pose(w('rollout') + .1 + .07 * i, plop(440 * 1.122 ** i, .1), -18, -.5 + i / 6)
+    p.pose(w('rollout') + .08, eclats(40, 1.1), -22); p.pose(w('rollout') + .2, A.foule(1.4, 30), -27)
+
+
 def main(n, voix, morceau, sortie):
     mots = json.loads((ICI / f'mots-{n}.json').read_text())
     A.TEMPS = BPM
     if n == '1':
         A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 112, 32.42, 3 * BPM, 81 * BPM, 84 * BPM
         A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 32), (56, 56), (84, 96)], [(12.5, 15), (36, 45.9), (59, 64.3)], film1
+    elif n == '3':
+        A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 106, 39.35, 106 * BPM - 39.35, 102.8 * BPM, 103 * BPM
+        A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 32), (56, 88), (64, 96), (96, 96)], [(41, 42.8)], film3
     else:
         A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 52, 18.83, 1.1, 48.6 * BPM, 49 * BPM
         A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 32), (28, 96)], [(6, 14.8), (26.5, 27.99)], film2

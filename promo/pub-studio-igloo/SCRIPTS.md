@@ -2,6 +2,10 @@
 
 État : scripts et images validés par le propriétaire le 28/12 à 22 h 22 (« Oui, les deux »). Vidéos fabriquées et livrées le même soir.
 
+## Reel n° 1, version 2 (28/12 au soir)
+
+La version 1 (film-1.js) a été refusée : trop lente, pas les plans de la référence. La version 2 garde le même texte et refait les plans un par un dans un vrai espace 3D : `film-3.js` (caméra, scènes), `monde.js` (igloo, panneau, décor), `mots-3.json`, `son.py 3`. Voix : reel-1-voix-D.mp3 passée dans `promo/questions-rap/voix.py --debit 3.15 --blanc 200`.
+
 ## Reel n° 1, le dessin animé (d'après la pub de vvault)
 
 Environ 45 secondes, au même débit que l'original (2,7 mots par seconde).
