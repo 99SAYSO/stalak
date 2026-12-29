@@ -1,7 +1,7 @@
 # Vidéos « questions rap » et mascotte 3D (point D du 23/12)
 
 Branche : `claude/project-thread-fb2xi5`
-Statut au 29/12, 14 h : cinq vidéos faites. Deux sont en ligne : « Are rappers actually rich? » (27/12 à 18 h) et « How much does a gold record pay? » (28/12 à 18 h). Les trois autres (le manager, Don Toliver, SAINT KID) sont refaites avec ses règles du 29/12 : l'artiste en personnage 3D suivi avec la mascotte, contour fin sur les écritures, chaque élément à sa place, son snippet à la place de fflex, la fin « Comment SNIPPET » ; à poster à partir du jeudi 31/12 à 18 h, heure de Paris (midi à New York). Il les poste lui-même (sa décision du 27/12) : Claude ne programme ni ne publie rien.
+Statut au 29/12, 15 h : cinq vidéos faites. Deux sont en ligne : « Are rappers actually rich? » (27/12 à 18 h) et « How much does a gold record pay? » (28/12 à 18 h). Les trois autres (le manager, Don Toliver, SAINT KID) sont refaites avec ses règles du 29/12 : l'artiste en personnage 3D suivi avec la mascotte, contour fin sur les écritures, chaque élément à sa place, son snippet à la place de fflex, la fin « Comment SNIPPET », et une voix faite d'un seul trait ; à poster à partir du jeudi 31/12 à 18 h, heure de Paris (midi à New York). Il les poste lui-même (sa décision du 27/12) : Claude ne programme ni ne publie rien.
 
 ## Résumé
 - La mascotte en 3D, en code, d'après la planche officielle, et 3 décors : validés le 24/12 à 13 h 19 (« ok là c'est parfait on peut passer à la suite »).
@@ -30,17 +30,17 @@ Statut au 29/12, 14 h : cinq vidéos faites. Deux sont en ligne : « Are rappers
 | | Don Toliver | SAINT KID | Le manager |
 |---|---|---|---|
 | Fichiers, dans `/mnt/project-files/videos-explicatives/` | `video-don-toliver/` | `video-saint-kid/` | `video-manager/` |
-| Durée | 43,4 s | 40,7 s | 46,9 s |
+| Durée | 44,0 s | 41,5 s | 47,0 s |
 | Programmes | `film-g.js`, `son-g.py`, `temps-g.json` | `film-e.js`, `son-e.py`, `temps-e.json` | `film-h.js`, `son-h.py`, `temps-h.json` |
-| Images (`--film`) | 1 303 (g) | 1 222 (e) | 1 408 (h) |
+| Images (`--film`) | 1 319 (g) | 1 245 (e) | 1 410 (h) |
 | Personnage principal | Don Toliver, 2017 puis 2026 (`artistes.js`), avec Joe Budden et Travis Scott | SAINT KID (`artistes.js`) | Lil Puddle et Mister Twenty (inventés) |
 | Le fil | la voiture : lit, hôtel, wagon, fusée | la boule de neige, qui est la chanson | le téléphone qui sonne |
 | Objets | `objets-auto.js`, `decors-rue.js` | `objets-posts.js` | `objets-manager.js` |
 | Couverture (ChatGPT) | noire, avec son personnage | blanche, avec son personnage | bleue, inchangée |
 
-- Dans chaque dossier : la HD à poster, une version légère, `couverture.jpg`, `legende.txt` et la voix (`voix-entiere-D-v2.mp3`, avec la phrase SNIPPET, à ne pas refaire). Contrôle de qualité : « PRÊTE » pour les trois.
+- Dans chaque dossier : la HD à poster, une version légère, `couverture.jpg`, `legende.txt` et la voix (`voix-entiere-D-v3.mp3`, une seule prise du début à la fin, phrase SNIPPET comprise, à ne pas refaire). Contrôle de qualité : « PRÊTE » pour les trois.
 - Chaque chiffre à l'écran a sa source dans la fiche du Studio, jamais à l'image (sa règle du 28/12, 22 h 29) ; un crédit obligatoire va dans la légende (SAINT KID : « Post count: Channing Mitzell »). Un montant inventé porte « example ».
-- Versions d'avant, à ne plus poster : `ancienne-musique/` et `ancienne-v2…/` dans chaque dossier.
+- Versions d'avant, à ne plus poster : les dossiers `ancienne-…/` de chaque vidéo.
 - Comment c'est fait, pour la prochaine : `acteur` et `compagne` (troupe.js, outils-film.js) placent l'artiste et la mascotte dans chaque plan ; `vue({ tete, ppu, … })` règle la caméra pour que les yeux tombent à la bonne hauteur ; `affiche`, `appel` et `panneau` posent une écriture sur un panneau bleu nuit ; `passageStalak` montre l'extrait ; `signature` fait l'appel de la fin.
 - Pièges : une échelle à 0 dessine quand même en three.js (mettre `visible = false`) ; jamais de commentaire `//` au milieu d'une longue ligne ; un objet tout près de la caméra prend un énorme contour (`userData.fin`) ; un objet posé sur l'image jette une ombre sur le décor (`calme`) ; `film-b.js` (déjà en ligne) partage `outils-film.js` et `troupe.js` : le recalculer donnerait les nouveaux contours.
 - Personnages de rue et foule : `troupe.js`, `accessoires.js`. `film-f.js` et `objets-ring.js` : début du script Triller, en réserve, pas fini. `temps-f.json` contient des temps estimés, pas ceux d'une vraie voix : à refaire quand la voix existera.
@@ -48,15 +48,16 @@ Statut au 29/12, 14 h : cinq vidéos faites. Deux sont en ligne : « Are rappers
 
 ## Relire une vidéo : les outils de `promo/questions-rap/verifs/`
 ```
-bash verifs/rendre.sh h <images> 1408                # tout le film en 4 processus (10 à 15 min)
+bash verifs/rendre.sh h <images> 1410                # tout le film en 4 processus (10 à 15 min)
 bash verifs/vue.sh h 3.1,3.3,19.8 <planche.jpg>       # quelques images fixes, pendant qu'on construit une scène
-python3 verifs/feuilles.py <images> <nom> 0 1408 4 9 4   # toutes les images à lire, avec l'heure ; ZONES=1 devant : le gabarit du spacing
+python3 verifs/feuilles.py <images> <nom> 0 1410 4 9 4   # toutes les images à lire, avec l'heure ; ZONES=1 devant : le gabarit du spacing
 node rendu-film.mjs <dossier> --film h --place 3 && python3 verifs/place.py <dossier>/place.json   # yeux, titres et sous-titres : hors de leur zone ? (5 s)
-bash verifs/envers.sh h <images> 1408                 # même image dans un autre ordre ? sinon un objet partagé garde sa pose d'avant
-python3 verifs/sauts.py <images> 1408                 # images isolées
+bash verifs/envers.sh h <images> 1410                 # même image dans un autre ordre ? sinon un objet partagé garde sa pose d'avant
+python3 verifs/sauts.py <images> 1410                 # images isolées
 node rendu-film.mjs <dossier> --film h --camera && python3 verifs/camera.py <dossier>   # la caméra seule, sans dessiner (10 s) : à-coups et allers-retours
-python3 verifs/vibre.py <images> 1408                 # ce qui tremble encore à l'écran, objets compris, seconde par seconde (12 s)
+python3 verifs/vibre.py <images> 1410                 # ce qui tremble encore à l'écran, objets compris, seconde par seconde (12 s)
 python3 verifs/couvert.py h <dossier du son>          # mots couverts par la musique ou un bruitage
+python3 verifs/oreille.py <son-final.wav>             # ce qu'une machine comprend dans le mélange (en local), à lire en face du script
 ```
 
 ## Refaire ou corriger la vidéo
@@ -71,6 +72,17 @@ bash promo/questions-rap/export.sh <dossier des images> <son-final.wav> <sortie.
 python3 tools/contact_sheet.py <sortie.mp4> --out <dossier>            # planche contact, à relire en entier avant d'envoyer
 ```
 Changer seulement le son, sans retoucher aux images : `ffmpeg -i <vidéo.mp4> -i <son-final.wav> -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -ar 48000 -movflags +faststart <sortie.mp4>` (à 192k, les pointes dépassent).
+
+### Changer la voix d'un film déjà monté (fait pour les trois, le 29/12)
+Sa règle (10 h 32) : une seule prise du début à la fin, la phrase « Comment SNIPPET » comprise, jamais une phrase collée.
+```
+python3 promo/questions-rap/voix.py <prise.mp3> <voix.mp3> --debit 3.7 --blanc 80 --seuil=-42   # silences raccourcis, fins de mots douces gardées
+python3 promo/questions-rap/cale-mots.py <voix.mp3>                       # les mots recalés sur ce qu'on entend (en local, pip install pocketsphinx)
+python3 promo/questions-rap/change-voix.py h <voix.mp3> <voix finale.mp3>  # niveaux, fin, temps-h.json, puis IMAGES, BEAT et GRILLE dans film-h.js
+python3 promo/questions-rap/son-h.py <voix finale.mp3> <emotions-che-type-beat.mp3> <dossier>   # puis toutes les images
+```
+- Les minutages mot à mot d'ElevenLabs arrivent en retard : 0,06 s en général, 0,2 à 0,4 s sur le dernier mot des phrases. `cale-mots.py` les remet à 0,04 s près.
+- Aucun instant n'est écrit en dur dans `film-h.js`, `film-g.js`, `film-e.js` ni dans leurs `son-*.py` : tout part des mots (`w`), de `BEAT` (le refrain retombe) et de `TEMPS`. Les règles propres à chaque film (où la musique s'arrête, où elle repart, la boucle) sont dans `FILMS`, en tête de `change-voix.py`.
 
 ### La musique : « Emotions », 135 temps par minute
 - Fichier : `/mnt/project-files/videos-explicatives/musique/originaux/emotions-che-type-beat.mp3`. Le plan du morceau, ce qu'il faut éviter (temps 61 à 64, une voix) et l'état des droits : notes du projet, `musique-videos-rap`.
