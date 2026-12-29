@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from son_bandlab import *
 
-F = Film('v', 1120, 84, 51,
+F = Film('v', 1160, 87, 51,
          [(0, 32), (6.3, 88), (12.9, 96), (19, 96), (29.8, 88), (34.4, 32), (37.5, 8), (40.6, 88), (45, 96), (51, 96), (55.2, 88), (59, 32), (60.3, 96), (65.5, 8), (68.4, 96), (73.1, 88), (74.8, 96), (78.9, 96), (81.7, 88)],
          [(12, 12.9), (50, 51), (67.4, 68.4), (77.6, 78.9)], 3, pause=(8, 'beat.'))
 w, PLANS, TEMPS, FIN = F.w, F.PLANS, F.TEMPS, F.FIN
@@ -115,10 +115,13 @@ def bruitages(p):
     coup(PLANS[12] + .1, -11)
     lourd(w(13, 6), -3)
     pose(w(13, 6) + .04, eclats(14, .8, f=[1568, 2093, 2637, 3136, 4186]), -19)
-    # 14. Encore une fois.
+    # 14. « Comment SNIPPET and I'll send you the link » (sa règle du 29/12), puis la première image.
     passe(PLANS[13] - .05)
-    for k in (1, 2, 3):
-        coup(w(14, k) + .02, -13, .15 * (k - 2))
+    coup(w(14, 0) + .02, -14, -.1)
+    lourd(w(14, 1), -6)
+    pose(w(14, 1) + .04, eclats(8, .5, f=[1568, 2093, 2637]), -23)
+    coup(w(14, 3) + .02, -16, -.15)
+    coup(w(14, 7) + .02, -12, .15)
 
 
 F.lance(bruitages, sys.argv[1:4] if __name__ == '__main__' else None)

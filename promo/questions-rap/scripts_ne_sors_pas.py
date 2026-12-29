@@ -13,5 +13,5 @@ PLANS = {"ne-sors-pas-ton-son": [("", v) for v in [
     "a STRANGER comments, 'when's this dropping?'",
     "THAT's when you drop it.",
     'That clip with no words? Number TWO in the country.',
-    'So, one more time…',
+    "Comment SNIPPET, and I'll send you the LINK.",
 ]]}
