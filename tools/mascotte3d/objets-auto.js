@@ -29,9 +29,9 @@ export function voiture(font, { coul = 0xf0364a, fonce = 0xb3172c } = {}) {
   put(c, rbox(5.6, .14, z0 * 2 - .9, .05), noir, [-.6, 3.56, 0], { piece: id + 'sol', ombre: false }); put(c, rbox(.95, 3.0, 2.7, .42), toon(0x35508f), [-2.55, 4.7, -.5], { rot: [0, 0, .12], piece: id + 'dos' });
   const verre = (o, coul = 0xbfe4ff) => new THREE.MeshBasicMaterial({ color: coul, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
   const pb = put(c, new THREE.PlaneGeometry(3.95, 3.7), verre(.2), [1.95, 5.6, 0], { trait: false, ombre: false }); pb.rotation.set(0, Math.PI / 2, 0); pb.rotation.order = 'YXZ'; pb.rotation.x = .3; pb.renderOrder = 4;
-  // La vitre côté trottoir : un voile bleu, deux reflets ; elle descend quand on veut
-  g.vitre = new THREE.Group(); c.add(g.vitre); const vit = put(g.vitre, new THREE.ShapeGeometry(poly(TROU), 16), verre(.06), [0, 0, z0 - .2], { trait: false, ombre: false }); vit.renderOrder = 5;
-  for (const [a, w] of [[-2.2, .3], [-1.72, .14]]) { const r = put(g.vitre, new THREE.ShapeGeometry(new THREE.Shape([[a - .7, 4.0], [a - .7 + w, 4.0], [a + .62 + w, 7.2], [a + .62, 7.2]].map(p => new THREE.Vector2(...p)))), verre(.22, 0xffffff), [0, 0, z0 - .19], { trait: false, ombre: false }); r.renderOrder = 6; }
+  // La vitre côté trottoir : un voile bleu, deux reflets, très légers (au-delà, les cheveux et les lunettes de celui qui est assis passent au gris) ; elle descend quand on veut
+  g.vitre = new THREE.Group(); c.add(g.vitre); const vit = put(g.vitre, new THREE.ShapeGeometry(poly(TROU), 16), verre(.01), [0, 0, z0 - .2], { trait: false, ombre: false }); vit.renderOrder = 5;
+  for (const [a, w] of [[-2.2, .3], [-1.72, .14]]) { const r = put(g.vitre, new THREE.ShapeGeometry(new THREE.Shape([[a - .7, 4.0], [a - .7 + w, 4.0], [a + .62 + w, 7.2], [a + .62, 7.2]].map(p => new THREE.Vector2(...p)))), verre(.03, 0xffffff), [0, 0, z0 - .19], { trait: false, ombre: false }); r.renderOrder = 6; }
   // La buée : un rond blanc qui respire, à poser devant la bouche
   const bt = toile(256, 256, (x, S) => { const q = x.createRadialGradient(S / 2, S / 2, S * .06, S / 2, S / 2, S / 2); q.addColorStop(0, 'rgba(255,255,255,.92)'); q.addColorStop(.55, 'rgba(244,250,255,.72)'); q.addColorStop(1, 'rgba(235,246,255,0)'); x.fillStyle = q; x.fillRect(0, 0, S, S); }); g.buee = put(g.vitre, new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false }), [0, 4.6, z0 - .17], { trait: false, ombre: false }); g.buee.renderOrder = 7; g.buee.visible = false;
   // Portière, poignée, rétroviseur, filet chromé
@@ -122,8 +122,9 @@ export function passant({ manteau = 0x2a3150, pantalon = 0x3f4f86, botte = 0xa86
 }
 
 /* ---------- le contrat géant, la pompe à essence, les rails ---------- */
-export function contrat({ w = 13, h = 17 } = {}) {
-  const g = new THREE.Group(), id = 'ctr' + n++, dessin = (x, W, H) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H); x.strokeStyle = '#1f6fd6'; x.lineWidth = 18; x.strokeRect(38, 38, W - 76, H - 76); x.fillStyle = '#0a0d14'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '400 148px "Lilita One"'; x.fillText('RECORD', W / 2, H * .13); x.fillText('DEAL', W / 2, H * .225); x.fillStyle = '#b9cbe4'; for (let i = 0; i < 9; i++) { x.beginPath(); x.roundRect(W * .13, H * (.32 + i * .045), W * (.74 - (i % 3 === 2 ? .26 : 0)), 22, 11); x.fill(); } x.fillStyle = '#0a0d14'; x.fillRect(W * .13, H * .885, W * .74, 9); x.font = '400 74px "Lilita One"'; x.textAlign = 'left'; x.fillText('×', W * .14, H * .855); };
+/** lignes : le nombre de lignes grises ; signe : la hauteur de la ligne de signature (0 : en haut, 1 : en bas). */
+export function contrat({ w = 13, h = 17, lignes = 9, signe = .885 } = {}) {
+  const g = new THREE.Group(), id = 'ctr' + n++, dessin = (x, W, H) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H); x.strokeStyle = '#1f6fd6'; x.lineWidth = 18; x.strokeRect(38, 38, W - 76, H - 76); x.fillStyle = '#0a0d14'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '400 148px "Lilita One"'; x.fillText('RECORD', W / 2, H * .13); x.fillText('DEAL', W / 2, H * .225); x.fillStyle = '#b9cbe4'; for (let i = 0; i < lignes; i++) { x.beginPath(); x.roundRect(W * .13, H * (.32 + i * .045), W * (.74 - (i % 3 === 2 ? .26 : 0)), 22, 11); x.fill(); } x.fillStyle = '#0a0d14'; x.fillRect(W * .13, H * signe, W * .74, 9); x.font = '400 74px "Lilita One"'; x.textAlign = 'left'; x.fillText('×', W * .14, H * (signe - .03)); };
   const tex = toile(1000, Math.round(1000 * h / w), dessin), mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
   const plein = put(g, new THREE.PlaneGeometry(w, h), mat, [0, 0, 0], { piece: id, ombre: false }); O1(plein, 1.2);
   // La même feuille percée : un trou déchiré au milieu
@@ -176,7 +177,7 @@ export function album(titre, motif = 'flamme', { w = 3.4 } = {}) {
     x.save(); x.globalAlpha = .28; x.fillStyle = '#ffffff'; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; x.beginPath(); x.moveTo(350, 290); x.arc(350, 290, 620, a, a + .32); x.fill(); } x.restore();
     if (feu) { const p = k => { x.beginPath(); x.moveTo(350, 80 + 210 * (1 - k)); x.bezierCurveTo(350 + 150 * k, 200, 350 + 170 * k, 330, 350 + 150 * k, 400); x.bezierCurveTo(350 + 120 * k, 500, 350 - 120 * k, 500, 350 - 150 * k, 400); x.bezierCurveTo(350 - 170 * k, 320, 350 - 80 * k, 300, 350, 80 + 210 * (1 - k)); }; p(1); x.fillStyle = '#ff7a1f'; x.fill(); x.stroke(); p(.55); x.fillStyle = '#fff0a0'; x.fill(); }
     else { x.beginPath(); [[400, 66], [212, 300], [338, 300], [288, 486], [492, 236], [362, 236]].forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fillStyle = '#fff27a'; x.fill(); x.stroke(); }
-    x.textAlign = 'center'; x.textBaseline = 'middle'; let q = 170; do { q -= 4; x.font = `400 ${q}px "Lilita One"`; } while (x.measureText(titre).width > 620); x.lineWidth = q * .22; x.strokeText(titre, S / 2, 590); x.fillStyle = '#ffffff'; x.fillText(titre, S / 2, 590); });
+    x.textAlign = 'center'; x.textBaseline = 'middle'; let q = 170; do { q -= 4; x.font = `400 ${q}px "Lilita One"`; } while (x.measureText(titre).width > 620); x.lineWidth = q * .1; x.strokeText(titre, S / 2, 590); x.fillStyle = '#ffffff'; x.fillText(titre, S / 2, 590); });
   put(g, rbox(w, w, .3, .1), toon(0xf4f7fc), [0, 0, 0], { piece: id }); put(g, new THREE.PlaneGeometry(w * .95, w * .95), new THREE.MeshBasicMaterial({ map: t }), [0, 0, .17], { piece: id, ombre: false }); return g;
 }
 /** Un tas de CD : des disques posés sur une butte. */

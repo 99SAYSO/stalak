@@ -16,7 +16,7 @@ export const toile = (w, h) => { const c = document.createElement('canvas'); c.w
  *  à partir de « de » (en secondes), « instant » joue le temps n° « battement » du morceau. Le son lit la même grille (emotions.py). */
 export async function creerOutils({ base = '', T, q = 1, images, battements, pause, grille }) {
   for (const [n, f] of [['Lilita One', 'lilitaone'], ['DM Sans', 'dmsans']]) { const F = new FontFace(n, `url(${base}polices/${f}.ttf)`, { weight: '100 1000' }); await F.load(); document.fonts.add(F); }
-  const gl = toile(W, H), sc = await creerScene(gl, { base: base + 'assets/', gl: { preserveDrawingBuffer: true } }), font = await O.police(base + 'assets/lilita.json'); sc.taille(W * q, H * q);
+  const gl = toile(W, H), sc = await creerScene(gl, { base: base + 'assets/', gl: { preserveDrawingBuffer: true }, images: [222, 402, 311].map(i => `${base}snippet/f0${i}.jpg`) }), font = await O.police(base + 'assets/lilita.json'); sc.taille(W * q, H * q);
   const fin = toile(W, H), x = fin.getContext('2d'), cam = sc.cam, FIN = images / IPS;
 
   /* ---------- le temps ---------- */
@@ -69,9 +69,17 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
   /* ---------- la mascotte ---------- */
   const main = (m, cote, k = -.5) => m.arms[cote].hand.localToWorld(V(0, k, 0)), monde = (m, x, y, k = 0) => m.body.localToWorld(m.onBody(x, y, k));
   const porte = (parent, o) => { o.userData.porte = true; if (o.parent !== parent) parent.add(o); return o; }; // un objet porté par la mascotte (rendu au changement de plan)
-  const mine = (m, nom, t, o = {}) => { const v = parle(t), e = { ...(EXPR[nom] || EXPR.fier), ...o }; if (v > .03 && !e.laugh && !o.mouth) e.mouth = nom === 'triste' ? (v > .45 ? 'o' : 'sad') : nom === 'surpris' ? 'o' : 'talk'; m.face(e, e.laugh ? .35 + v * .65 : v, cligne(t)); };
-  // Où se trouve un point de la mascotte dans le décor, pour une place et une pose données.
-  const ou = (q, po, f) => { const m = sc.mascotte('dessin'); applique(m, suite(0, [[-9, po]])); m.root.position.set(q.x ?? 0, (q.sol ?? 0) + (q.y ?? 0), q.z ?? 0); m.root.rotation.set(0, q.ry ?? 0, 0); m.root.scale.setScalar(q.s ?? 1); m.root.updateMatrixWorld(true); return f(m).toArray(); };
+  // Un artiste ne parle jamais avec la voix du film : ses lèvres restent closes, c'est la mascotte qui raconte.
+  const mine = (m, nom, t, o = {}) => { if (m !== sc.mascotte('dessin')) return m.face(o.mouth === 'big' ? 'crie' : nom, nom === 'rire' ? .35 : 0, cligne(t, .4)); const v = parle(t), e = { ...(EXPR[nom] || EXPR.fier), ...o }; if (v > .03 && !e.laugh && !o.mouth) e.mouth = nom === 'triste' ? (v > .45 ? 'o' : 'sad') : nom === 'surpris' ? 'o' : 'talk'; m.face(e, e.laugh ? .35 + v * .65 : v, cligne(t)); };
+  // La mascotte en petite compagne de l'artiste (règle du 29/12/2026) : elle raconte, montre et réagit. À appeler dans « avant » ; place : comme « m » d'un plan (y au-dessus du sol), ou dans le repère d'un objet (sur : la voiture…).
+  // po : une pose, ou [[temps, pose, durée], …] ; h : l'heure de ses mèches, pour la boucle.
+  const compagne = (t, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = .4, sur }, po = 'repos', nom = 'fier', { h = t, meches = 2, ...o } = {}) => { const M = sc.mascotte('dessin'); M.root.visible = true; applique(M, suite(t, Array.isArray(po) && Array.isArray(po[0]) ? po : [[-9, po]])); M.sway(h + 22, meches); mine(M, nom, t, o); M.root.position.set(x, y, z); M.root.rotation.set(rx, ry, rz); M.root.scale.setScalar(s);
+    if (sur) { sur.updateMatrixWorld(true); M.root.updateMatrix(); M.root.matrix.premultiply(sur.matrixWorld).decompose(M.root.position, M.root.quaternion, M.root.scale); } else M.root.position.y += sc.lieu(actif.lieu).sol; M.root.updateMatrixWorld(true); return M; };
+  // Un autre artiste dans la scène (l'acteur du plan, lui, est réglé par « m » et « regle »). place : en unités du décor, ou dans le repère d'un objet (sur) ; po : une pose ou une suite de poses ; ouvre : sa bouche.
+  const avec = (g, p, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = .7, sur }, t, po = 'repos', nom = 'cool', ouvre = 0, meches = 1) => { if (p.root.parent !== g) g.add(p.root); p.root.visible = true; applique(p, suite(t, Array.isArray(po) && Array.isArray(po[0]) ? po : [[-9, po]])); p.sway?.(t + 22, meches); p.face(nom, ouvre, cligne(t, .8)); p.root.position.set(x, y, z); p.root.rotation.set(rx, ry, rz); p.root.scale.setScalar(s);
+    if (sur) { sur.updateMatrixWorld(true); p.root.updateMatrix(); p.root.matrix.premultiply(sur.matrixWorld).decompose(p.root.position, p.root.quaternion, p.root.scale); } p.root.updateMatrixWorld(true); return p; };
+  // Où se trouve un point de la mascotte (ou d'un artiste, perso) dans le décor, pour une place et une pose données.
+  const ou = (q, po, f, perso) => { const m = perso ?? sc.mascotte('dessin'); applique(m, suite(0, [[-9, po]])); m.root.position.set(q.x ?? 0, (q.sol ?? 0) + (q.y ?? 0), q.z ?? 0); m.root.rotation.set(0, q.ry ?? 0, 0); m.root.scale.setScalar(q.s ?? 1); m.root.updateMatrixWorld(true); return f(m).toArray(); };
 
   // Les angles d'un bras pour que la main arrive sur un point du décor (cible) ; marche pour la mascotte et les personnages. depart : la pose d'où l'on part ;
   // place(p) : pose le personnage (corps et position) avec ces bras ; k : le point de la main, sous le poignet. Recherche sans hasard, refaite une seule fois par geste.
@@ -83,9 +91,9 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
   }
 
   /* ---------- les textes ---------- */
-  function texte(s, X, Y, corps, { coul = C.blanc, trait = .085, ombre = .03, police = 'Lilita One', gras = 400, ech = 1, rot = 0, alpha = 1, aligne = 'center' } = {}) {
+  function texte(s, X, Y, corps, { coul = C.blanc, trait = .085, ombre = .03, police = 'Lilita One', gras = 400, ech = 1, rot = 0, alpha = 1, aligne = 'center', lueur = 0 } = {}) {
     if (alpha <= 0 || ech <= 0) return; x.save(); x.translate(X, Y); x.rotate(rot); x.scale(ech, ech); x.globalAlpha = alpha; x.font = `${gras} ${corps}px "${police}"`; x.textAlign = aligne; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.strokeStyle = C.encre; x.fillStyle = C.encre;
-    if (trait) { x.save(); x.shadowColor = 'rgba(10,13,20,.55)'; x.shadowBlur = corps * .16; x.fillText(s, 0, 0); x.restore(); x.lineWidth = corps * trait; x.strokeText(s, 0, 0); if (ombre) { x.strokeText(s, 0, corps * ombre); x.fillText(s, 0, corps * ombre); } } x.fillStyle = coul; x.fillText(s, 0, 0); x.restore();
+    if (trait) { x.save(); x.shadowColor = lueur ? 'rgba(8,12,24,.9)' : 'rgba(10,13,20,.55)'; x.shadowBlur = corps * (lueur || .16); x.fillText(s, 0, 0); if (lueur) x.fillText(s, 0, 0); x.restore(); x.lineWidth = corps * trait; x.strokeText(s, 0, 0); if (ombre) { x.strokeText(s, 0, corps * ombre); x.fillText(s, 0, corps * ombre); } } x.fillStyle = coul; x.fillText(s, 0, 0); x.restore();
   }
   // Une source ou une précision, en petit, dans une bulle sombre.
   const source = (s, Y, a = 1) => { if (a <= 0) return; x.save(); x.globalAlpha = a; x.font = '700 31px "DM Sans"'; const L = x.measureText(s).width + 44; x.beginPath(); x.roundRect(540 - L / 2, Y - 26, L, 52, 26); x.fillStyle = 'rgba(10,13,20,.82)'; x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 540, Y + 2); x.restore(); };
@@ -96,14 +104,14 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
     const F = new Set(forts), lignes = [];
     for (const p in decoupe) { const l = mots.filter(m => m.plan === +p); let i = 0; for (const ligne of decoupe[p].split('|')) { const cache = ligne[0] === '~', s = cache ? ligne.slice(1) : ligne, k = s.split(' ').length, q = l.slice(i, i + k); if (q.map(m => m.mot).join(' ') !== s) throw new Error(`sous-titre du plan ${p} : « ${s} » au lieu de « ${q.map(m => m.mot).join(' ')} »`); i += k; const d = q.findIndex((m, j) => m.mot === 'stalak' && q[j + 1]?.mot === 'dot'); lignes.push({ a: q[0].a, cache, mots: d < 0 ? q : [...q.slice(0, d), { mot: 'stalak.app', a: q[d].a, b: q[d + 2].b }, ...q.slice(d + 3)] }); } if (i !== l.length) throw new Error('il manque des mots dans les sous-titres du plan ' + p); }
     lignes.sort((a, b) => a.a - b.a); lignes.forEach((l, i) => { l.b = Math.min(lignes[i + 1]?.a ?? FIN, l.mots.at(-1).b + .5); });
-    const dessine = t => { const l = lignes.find(o => t >= o.a - 1e-4 && t < o.b); if (!l || l.cache) return; const corps = 96; x.font = `400 ${corps}px "Lilita One"`; const e = x.measureText(' ').width * 1.75, L = l.mots.map(m => x.measureText(m.mot).width), tot = L.reduce((a, b) => a + b, 0) + e * (L.length - 1), k = Math.min(1, 850 / tot); let X = 510 - tot * k / 2; l.mots.forEach((m, i) => { const larg = L[i] * k; if (t >= m.a - 1e-4) { const u = t - m.a, z = 1 + .22 * Math.exp(-u * 16); texte(m.mot, X + larg / 2, 1424, corps * k, { coul: F.has(m.mot) ? C.jaune : C.blanc, ech: z }); } X += larg + e * k; }); };
+    const dessine = t => { const l = lignes.find(o => t >= o.a - 1e-4 && t < o.b); if (!l || l.cache) return; const corps = 96; x.font = `400 ${corps}px "Lilita One"`; const e = x.measureText(' ').width * 1.75, L = l.mots.map(m => x.measureText(m.mot).width), tot = L.reduce((a, b) => a + b, 0) + e * (L.length - 1), k = Math.min(1, 850 / tot); let X = 510 - tot * k / 2; l.mots.forEach((m, i) => { const larg = L[i] * k; if (t >= m.a - 1e-4) { const u = t - m.a, z = 1 + .22 * Math.exp(-u * 16); texte(m.mot, X + larg / 2, 1424, corps * k, { coul: F.has(m.mot) ? C.jaune : C.blanc, ech: z, lueur: .36 }); } X += larg + e * k; }); };
     dessine.lignes = lignes; return dessine;
   }
 
   /* ---------- les plans et l'image ---------- */
-  const plans = [], S = nom => sc.lieu(nom).S; let actif = null;
+  const plans = [], S = nom => sc.lieu(nom).S, acteurs = new Set(); let actif = null;
   // plan(lieu, début, fin, monte) : monte(groupe) construit les objets une fois et rend t => { vue, m (place de la mascotte), regle, avant, dessus, vide }
-  // En plus : seul (sans la mascotte), allonge (bras étirés), calque (un dessin plein écran derrière les personnages et devant le décor), horloge (l'heure du décor, pour la boucle).
+  // En plus : acteur (l'artiste qui joue la scène à la place de la mascotte ; elle ne se montre alors que si « avant » appelle compagne()), seul (sans la mascotte), allonge (bras étirés), calque (un dessin plein écran derrière les personnages et devant le décor), horloge (l'heure du décor, pour la boucle).
   // La caméra ne tremble jamais et ne donne pas de coup (sa demande du 29/12/2026, 2 h 21 : « il y a trop de vibrations de caméra ») : « secousse » n'est plus lu,
   // et chaque mouvement est adouci : la caméra est la moyenne de ses places sur 0,15 s avant et après. Près d'une coupe, la durée se réduit : le raccord et la boucle restent exacts.
   const POIDS = Array.from({ length: 13 }, (_, i) => [(i - 6) / 6, Math.cos((i - 6) / 7 * Math.PI / 2) ** 2]), SOMME = POIDS.reduce((s, [, k]) => s + k, 0);
@@ -111,11 +119,11 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
   const plan = (lieu, de, a, monte) => { const g = new THREE.Group(); g.visible = false; plans.push({ lieu, de, a, g, monte, f: null }); };
   function image(t0, { nu = false, dessus, option } = {}) {
     const t = ((t0 % FIN) + FIN) % FIN, p = plans.find(p => t >= p.de && t < p.a) || plans[0], S0 = S(p.lieu), M = sc.mascotte('dessin');
-    if (actif !== p) { if (actif) actif.g.visible = false; const l = []; M.root.traverse(o => { if (o.userData.porte) l.push(o); }); l.forEach(o => o.removeFromParent()); } if (!p.f) { S0.add(p.g); p.f = p.monte(p.g) || (() => ({})); } p.g.visible = true; actif = p;
-    const v = vueDouce(p, t, option || {}), r = p.f(t, option || {}), l = sc.lieu(p.lieu), c = camera(v); dec[0] = c.decale[0]; dec[1] = c.decale[1]; l.g?.meubles?.forEach(o => { o.visible = !r.vide; }); M.root.visible = !r.seul; for (const c of [-1, 1]) M.arms[c].sh.scale.set(1, r.allonge ?? 1, 1); // allonge : les bras s'étirent un peu, comme dans un dessin animé
-    sc.plan({ lieu: p.lieu, cam: c, m: r.m || {}, regle: r.regle || (() => {}), avant: r.avant, t: (r.horloge ?? t) + 22, calque: r.calque, trait: r.trait, halo: r.halo ?? .45, vignette: r.vignette ?? .25 }); M.root.visible = true;
+    if (actif !== p) { if (actif) actif.g.visible = false; const l = []; for (const q of [M.root, ...acteurs]) q.traverse(o => { if (o.userData.porte) l.push(o); }); l.forEach(o => o.removeFromParent()); } if (!p.f) { S0.add(p.g); p.f = p.monte(p.g) || (() => ({})); } p.g.visible = true; actif = p;
+    const v = vueDouce(p, t, option || {}), r = p.f(t, option || {}), l = sc.lieu(p.lieu), c = camera(v); dec[0] = c.decale[0]; dec[1] = c.decale[1]; l.g?.meubles?.forEach(o => { o.visible = !r.vide; }); M.root.visible = !r.seul && !r.acteur; if (r.acteur) { const q = r.acteur.root; acteurs.add(q); if (q.parent !== p.g) p.g.add(q); q.visible = !r.seul; } for (const q of r.acteur ? [M, r.acteur] : [M]) for (const c of [-1, 1]) q.arms[c].sh.scale.set(1, q === (r.acteur ?? M) ? r.allonge ?? 1 : 1, 1); // allonge : les bras s'étirent un peu, comme dans un dessin animé
+    sc.plan({ lieu: p.lieu, cam: c, acteur: r.acteur, m: r.m || {}, regle: r.regle || (() => {}), avant: r.avant, t: (r.horloge ?? t) + 22, calque: r.calque, trait: r.trait, halo: r.halo ?? .45, vignette: r.vignette ?? .25 }); M.root.visible = true;
     x.imageSmoothingQuality = 'high'; x.drawImage(gl, 0, 0, W, H); if (!nu) { r.dessus?.(x); dessus?.(t); } return fin;
   }
-  return { gl, sc, font, cam, fin, x, FIN, PAUSE, tPause, mots, TP, TEMPS, w, voix, parle, cligne, battement, frappe, temps, pouls, rebond, vue, camera, cles, secousse, secousses, pixel, point, surEcran, px, calme, pose, relief, compteur, claque, scintilles, main, monde, porte, mine, ou, atteint, texte, source, bandeau, sousTitres, plans, plan, S, image };
+  return { gl, sc, font, cam, fin, x, FIN, PAUSE, tPause, mots, TP, TEMPS, w, voix, parle, cligne, battement, frappe, temps, pouls, rebond, vue, camera, cles, secousse, secousses, pixel, point, surEcran, px, calme, pose, relief, compteur, claque, scintilles, main, monde, porte, mine, compagne, avec, ou, atteint, texte, source, bandeau, sousTitres, plans, plan, S, image };
 }
 export { THREE, V, rng, O, suite, applique, clamp, lerp, inv, doux, sortie, entree, elan };

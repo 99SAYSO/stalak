@@ -242,7 +242,7 @@ function aviateur(pose, crane) {
   pose(crane, sausage([V(-.1, .01, Zf(.1)), V(0, .05, Zf(0) + .02), V(.1, .01, Zf(.1))], .034, .034, 12, 8), mon, 'monture', .42).castShadow = false;
 }
 const vanilles = ({ pose, crane, tete, RT, FT, locks }) => {
-  const M = toon(0xffffff).clone(), coul = [0x17110f, 0x3a2c25]; M.vertexColors = true;
+  const M = toon(0xffffff).clone(), coul = [0x17110f, 0x3a2c25]; M.vertexColors = true; tete.userData.cheveux = M;
   const C = V(0, .14, -.115), R = V(.955, .98, .965), sur = (X, a, l = 1) => { const q = Math.sqrt(1 - X * X); return V(X * R.x * l, C.y + Math.sin(a) * q * R.y * l, C.z + Math.cos(a) * q * R.z * l); };
   pose(crane, ball(C, 1, R.x, R.y, R.z, 52), toon(0x1a1413), 'crane', .5);
   // sur le dessus : les raies partent de la lisière du front et filent vers la nuque

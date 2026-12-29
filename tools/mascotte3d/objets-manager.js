@@ -35,7 +35,7 @@ const ecrans = {};
 export const appel = quoi => ecrans[quoi] ??= toile(448, 832, (x, W, H) => {
   const [nom, c1, c2] = APPELS[quoi], f = x.createLinearGradient(0, 0, 0, H); f.addColorStop(0, c1); f.addColorStop(1, c2); x.fillStyle = f; x.fillRect(0, 0, W, H);
   x.fillStyle = 'rgba(255,255,255,.22)'; x.beginPath(); x.arc(W / 2, 236, 176, 0, TAU); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(W / 2, 236, 140, 0, TAU); x.fill(); x.lineWidth = 13; x.strokeStyle = encre; x.stroke(); picto(x, quoi, W / 2, 236, 92);
-  x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; let c = 116; x.font = `400 ${c}px "Lilita One"`; const L = x.measureText(nom).width; if (L > W - 54) { c *= (W - 54) / L; x.font = `400 ${c}px "Lilita One"`; } x.lineWidth = c * .19; x.strokeText(nom, W / 2, 484); x.fillStyle = '#fff'; x.fillText(nom, W / 2, 484);
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; let c = 116; x.font = `400 ${c}px "Lilita One"`; const L = x.measureText(nom).width; if (L > W - 54) { c *= (W - 54) / L; x.font = `400 ${c}px "Lilita One"`; } x.lineWidth = c * .09; x.strokeText(nom, W / 2, 484); x.fillStyle = '#fff'; x.fillText(nom, W / 2, 484);
   x.font = '400 46px "Lilita One"'; x.fillStyle = 'rgba(255,255,255,.92)'; x.fillText('calling…', W / 2, 566); combine(x, 118, 706, 74, '#ff3b4a', Math.PI * .75); combine(x, W - 118, 706, 74, '#26c95f', 0);
 });
 

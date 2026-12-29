@@ -15,10 +15,11 @@ export const LIEUX = {
   montagne: { cam: [-1, 6, 33], vise: [0, 6.6, 0], fov: 36, m: { s: .9, x: -.8, z: 1.5, ry: 0 } },
 };
 
-export async function creerScene(canvas, { base = 'assets/', gl = {} } = {}) {
+// images : les trois photos montrées par les écrans du décor (l'ordinateur de l'igloo) ; prise1 à 3.jpg de base, sinon.
+export async function creerScene(canvas, { base = 'assets/', gl = {}, images } = {}) {
   const R = new THREE.WebGLRenderer({ canvas, antialias: false, ...gl }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
   const aa = await new THREE.TextureLoader().loadAsync(base + 'aa.png'); aa.colorSpace = THREE.SRGBColorSpace; aa.anisotropy = 8;
-  const prises = await Promise.all([1, 2, 3].map(i => new THREE.ImageLoader().loadAsync(`${base}prise${i}.jpg`)));
+  const prises = await Promise.all((images ?? [1, 2, 3].map(i => `${base}prise${i}.jpg`)).map(u => new THREE.ImageLoader().loadAsync(u)));
   const encre = new Encre(R), lieux = {}, mascottes = {}, cam = new THREE.PerspectiveCamera(30, 1, .5, 300); let W = 0, H = 0, env;
 
   const mascotte = style => mascottes[style] ??= createMascot({ style, aa });
@@ -53,9 +54,10 @@ export async function creerScene(canvas, { base = 'assets/', gl = {} } = {}) {
   }
   // Un plan de film, sans cadrage tout fait : cam { pos, vise, fov, roulis }, m (place de la mascotte), regle(mascotte) pour la pose et le visage,
   // avant(mascotte, caméra, lieu) : appelé une fois la pose et la caméra en place, pour poser les objets qui en dépendent ;
-  // calque : une texture de la taille de l'image, posée derrière la mascotte et devant le décor.
-  function plan({ lieu: nom, cam: k, m: q = {}, regle, avant, t = 0, trait, calque, vignette = .25, halo = .5 }) {
-    const l = lieu(nom), m = mascotte('dessin'); if (m.root.parent !== l.S) l.S.add(m.root);
+  // calque : une texture de la taille de l'image, posée derrière la mascotte et devant le décor ;
+  // acteur : un artiste (artistes.js) qui joue la scène à la place de la mascotte, avec les mêmes commandes ; elle reste dans le décor, en petite compagne, posée par « avant ».
+  function plan({ lieu: nom, cam: k, m: q = {}, regle, avant, t = 0, trait, calque, vignette = .25, halo = .5, acteur }) {
+    const l = lieu(nom), M = mascotte('dessin'), m = acteur ?? M; if (M.root.parent !== l.S) l.S.add(M.root); if (!m.root.parent) l.S.add(m.root);
     m.pose({}); regle(m); m.root.position.set(q.x ?? 0, l.sol + (q.y ?? 0), q.z ?? 0); m.root.rotation.set(q.rx ?? 0, q.ry ?? 0, q.rz ?? 0); m.root.scale.setScalar(q.s ?? 1);
     cam.up.set(Math.sin(k.roulis ?? 0), Math.cos(k.roulis ?? 0), 0); cam.position.set(...k.pos); cam.fov = k.fov; cam.updateProjectionMatrix(); cam.lookAt(new THREE.Vector3(...k.vise)); if (k.decale) cam.setViewOffset(W, H, k.decale[0] * W, k.decale[1] * H, W, H); else cam.clearViewOffset(); cam.updateMatrixWorld();
     m.root.updateMatrixWorld(true); l.anime(t, H); avant?.(m, cam, l); encre.final.uniforms.vig.value = vignette; encre.final.uniforms.halo.value = halo;

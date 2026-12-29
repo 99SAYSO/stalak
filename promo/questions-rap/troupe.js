@@ -5,7 +5,7 @@ import { lamp, toon, put, telephone } from '../../tools/mascotte3d/decors.js';
 import * as N from '../../tools/mascotte3d/personnages.js';
 
 export function creerTroupe(o, base = '') {
-  const { sc, font, cam, x, w, cligne, battement, temps, pouls, rebond, cles, secousses, surEcran, calme, relief, compteur, scintilles, main, mine, texte } = o;
+  const { sc, font, cam, x, w, cligne, battement, frappe, temps, pouls, rebond, cles, secousses, surEcran, calme, relief, compteur, scintilles, main, mine, texte } = o;
 
   /* ---------- Lil Puddle ---------- */
   const LP = N.lilPuddle(font), NEUF = { base: 1, torse: 1, tete: 1, gonfle: 0, fonte: 0, lunettes: false, casquette: true, collier: true };
@@ -48,34 +48,40 @@ export function creerTroupe(o, base = '') {
     for (const i in nombre) { l[i].c = devant(calme(compteur(l[i].valeur.replace(/[0-9]/g, '0'), { teinte: 'jaune', neige: true, fin: 1.6 }))); g.add(l[i].c); }
     return (t, D, taille = 1) => l.forEach(({ m, c, X, Y, h, valeur }, i) => { const vu = taille > .6 && t > temps[i] - .1, b = gros[i], u = t - temps[i], z = b ? doux(inv(t, (temps[i + 1] ?? 1e9) - .2, (temps[i + 1] ?? 1e9) - .04)) : 1, [L0, Y0] = b ?? [m.larg * h, Y], compte = c && t < nombre[i][1], q = compte ? c : m; m.visible = vu && !compte; if (c) c.visible = vu && !!compte; if (!vu) return;
       if (compte) c.montre(Math.round(lerp(1, +valeur, sortie(inv(t, nombre[i][0], nombre[i][1] - .02)))));
-      surEcran(q, lerp(540, X, z), lerp(Y0, Y, z), D - 2.5 * (1 - z), lerp(L0 / q.larg, h, z) * tape(t, temps[i], .1, b ? 1.9 : 2.4) * (c && !compte ? 1 + .16 * Math.exp(-(t - nombre[i][1]) * 11) : 1) * taille, { rz: (i % 2 ? .022 : -.026) + .012 * Math.sin(t * 5 + i), ry: .05 * Math.sin(t * 2.4 + i) + (b ? .25 * Math.exp(-Math.max(0, u) * 7) : 0), rx: -.06 }); }); };
+      surEcran(q, lerp(540, X, z), lerp(Y0, Y, z), D - 2.5 * (1 - z), lerp(L0 / q.larg, h, z) * tape(t, temps[i], .1, b ? 1.2 : 1.3) * (c && !compte ? 1 + .16 * Math.exp(-(t - nombre[i][1]) * 11) : 1) * taille, { rz: (i % 2 ? .022 : -.026) + .012 * Math.sin(t * 5 + i), ry: .05 * Math.sin(t * 2.4 + i) + (b ? .25 * Math.exp(-Math.max(0, u) * 7) : 0), rx: -.06 }); }); };
 
   /* ---------- la foule ---------- */
   const rangs = (n, large, z0, dz, dx) => Array.from({ length: n }, (_, i) => { const r = Math.floor(i / large), c = i % large, h = rng(i * 13 + 5); return { x: (c - (large - 1) / 2) * dx + (r % 2 ? dx * .5 : 0) + (h() - .5) * .7, z: z0 - r * dz + (h() - .5) * .6, k: h(), q: h() }; });
 
   /* ---------- le passage Stalak : trois vraies prises, un « clac », le vrai montage calé sur le rythme ---------- */
-  const vues = {}, attente = []; const clip = i => { const n = String(Math.max(0, Math.min(380, Math.round(i)))).padStart(4, '0'), im = vues[n] ??= (() => { const o = new Image(); o.src = `${base}flexx/f${n}.jpg`; attente.push(o.decode()); return o; })(); return im.complete && im.naturalWidth ? im : null; };
-  // Les 3 vraies prises de Flexx : première image et nombre d'images. De loin, de près, veste ouverte.
-  const PRISES = [[124, 94], [221, 158], [74, 46]], prise = (k, t) => { const [a, n] = PRISES[k], i = Math.floor(Math.max(0, t) * 30) % (2 * n - 2); return clip(a + (i < n ? i : 2 * n - 2 - i)); };
+  // Sa vidéo du 29/12/2026 (stalak-v3-916.mp4), avec les nouveaux effets de Stalak : elle remplace celle de fflex. 450 images, 30 par seconde, dans /tmp/film/snippet (commande en tête de rendu-film.mjs).
+  const vues = {}, attente = []; const clip = i => { const n = String(Math.max(0, Math.min(449, Math.round(i)))).padStart(4, '0'), im = vues[n] ??= (() => { const o = new Image(); o.src = `${base}snippet/f${n}.jpg`; attente.push(o.decode()); return o; })(); return im.complete && im.naturalWidth ? im : null; };
+  // Trois prises tirées du snippet : première image et nombre d'images. Dans la voiture, dehors de près, dehors de loin.
+  const PRISES = [[196, 66], [374, 62], [305, 33]], prise = (k, t) => { const [a, n] = PRISES[k], i = Math.floor(Math.max(0, t) * 30) % (2 * n - 2); return clip(a + (i < n ? i : 2 * n - 2 - i)); };
   const ecran = (w0 = 404, h0 = 720) => { const c = toile(w0, h0), tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; const k = c.getContext('2d'); tx.peint = (im, plus) => { if (im) { const s = Math.max(w0 / im.width, h0 / im.height), a = w0 / s, b = h0 / s; k.drawImage(im, (im.width - a) / 2, (im.height - b) * .35, a, b, 0, 0, w0, h0); } plus?.(k); tx.needsUpdate = true; }; return tx; };
   const logo = new Image(); logo.src = base + 'marque/logo-mascotte-plat-S.png'; attente.push(logo.decode());
   const coeur = (r, i = 0) => { const s = new THREE.Shape(); s.moveTo(0, -.95 * r); s.bezierCurveTo(-1.5 * r, .1 * r, -.95 * r, 1.05 * r, 0, .42 * r); s.bezierCurveTo(.95 * r, 1.05 * r, 1.5 * r, .1 * r, 0, -.95 * r); const e = new THREE.ExtrudeGeometry(s, { depth: .3 * r, bevelEnabled: true, bevelSize: .1 * r, bevelThickness: .1 * r, bevelSegments: 3, curveSegments: 20 }), q = new THREE.Group(); O.net(put(q, e, toon(0xff3b5c, 0xff3b5c, .5), [0, 0, -.15 * r], { piece: 'coeur' + i }), 1); return calme(q); };
   const numero = (i, t) => k => { k.fillStyle = 'rgba(10,13,20,.8)'; k.beginPath(); k.roundRect(72, 598, 260, 82, 41); k.fill(); k.fillStyle = '#ff3b4a'; k.beginPath(); k.arc(116, 639, 18 * (Math.sin(t * 9) > -.3 ? 1 : .6), 0, 7); k.fill(); k.fillStyle = '#fff'; k.font = '400 52px "Lilita One"'; k.textBaseline = 'middle'; k.fillText(`TAKE ${i + 1}`, 150, 642); };
   // stalak.app et son logo, en haut de l'image. a : l'arrivée, b : le départ.
   const signature = (t, a, b, Y = 262) => { const u = elan(inv(t, a - .08, a + .14)) * (1 - inv(t, b - .1, b)); if (u <= 0) return; x.save(); x.translate(540, Y); x.scale(u, u); x.font = '400 118px "Lilita One"'; const L = x.measureText('stalak.app').width; if (logo.naturalWidth) x.drawImage(logo, -(L + 170) / 2, -78, 156, 156 * logo.naturalHeight / logo.naturalWidth); x.restore(); texte('stalak.app', 540 + 85 * u, Y + 4, 118, { ech: u }); };
-  /** Les trois téléphones, le grand téléphone et le montage. tF : arrivée des 3 prises ; CLAC : le moment du montage (sur un temps) ; tN : à chaque nouvelle version, un nouveau montage ; coeurs : quand ils s'envolent.
+  // Le montage : ses vraies images, à vitesse réelle, une nouvelle prise à chaque temps. Juste avant « drop », on joue son snippet tel quel : la prise suivante clignote trois fois, puis la coupe tombe pile dessus (image 371).
+  const VOITURE = [200, 22, 112, 286], DEHORS = [44, 306, 384, 131], COUPE = 371;
+  const montageCale = (CLAC, tN, drop) => { const avant = Math.min(.9, drop - CLAC), coupes = [CLAC, ...tN], l = []; let dehors = 1, nv = 0, nd = 0;
+    for (let i = 1; i < 24; i++) { const a = frappe(CLAC, i); if (coupes.every(c => Math.abs(c - a) > .2)) coupes.push(a); }
+    for (const a of [...coupes, drop - avant].sort((p, q) => p - q)) { if (Math.abs(a - (drop - avant)) < .005) { if (!l.some(q => q[2])) l.push([a, COUPE - (drop - a) * 30, 1]); dehors = 1; } else if (a > drop - avant && a <= drop + .01) continue; else { l.push([a, dehors ? VOITURE[nv++ % 4] : DEHORS[nd++ % 4], 0]); dehors = !dehors; } }
+    return t => { const [a, i] = l.filter(q => q[0] <= t + 1e-4).at(-1) ?? l[0]; return clip(i + (t - a) * 30); }; };
+  /** Les trois téléphones, le grand téléphone et le montage. tF : arrivée des 3 prises ; CLAC : le moment du montage (sur un temps) ; tN : à chaque nouvelle version, un nouveau montage ; drop : la coupe annoncée par le clignotement (la première version, sinon) ; coeurs : quand ils s'envolent.
    *  Rend (t, { X, Y, ppu }) => pose tout à l'image ; montage(t) rend l'image du montage. */
-  const passageStalak = (g, { tF, CLAC, tN = [], coeurs = Infinity, fin = Infinity }) => {
-    const tx = [0, 1, 2].map(() => ecran()), tels = tx.map(e => calme(telephone(e, { w: 3.6, h: 6.07 }))), gx = ecran(), grand = calme(telephone(gx, { w: 3.6, h: 6.07 })), ecl = Array.from({ length: 8 }, () => { const e = calme(O.eclat(1, 0xfff3b0)); e.children[0].userData.fin = .5; g.add(e); return e; }), co = coeurs < 1e6 ? Array.from({ length: 13 }, (_, i) => { const c = coeur(1, i); g.add(c); return c; }) : []; g.add(...tels, grand);
-    const TX = [188, 540, 892], TY = [664, 644, 664], ORDRES = [[1, 0, 2, 1, 2, 0], [2, 1, 0, 2, 0, 1], [0, 2, 1, 0, 1, 2]];
-    const montage = t => { const b = Math.max(0, Math.floor(battement(t) + 1e-4) - Math.floor(battement(CLAC) + 1e-4)), v = tN.filter(a => t >= a).length; return prise(ORDRES[v % 3][b % 6], t - CLAC + b * .31 + v * .77 + .4); }; // une prise différente à chaque temps, comme le mode rapide de l'app
+  const passageStalak = (g, { tF, CLAC, tN = [], drop = tN[0] ?? CLAC + .8, coeurs = Infinity, fin = Infinity }) => {
+    const tx = [0, 1, 2].map(() => ecran()), tels = tx.map(e => calme(telephone(e, { w: 3.6, h: 6.07 }))), gx = ecran(606, 1080), grand = calme(telephone(gx, { w: 3.6, h: 6.07 })), ecl = Array.from({ length: 8 }, () => { const e = calme(O.eclat(1, 0xfff3b0)); e.children[0].userData.fin = .5; g.add(e); return e; }), co = coeurs < 1e6 ? Array.from({ length: 13 }, (_, i) => { const c = coeur(1, i); g.add(c); return c; }) : []; g.add(...tels, grand);
+    const TX = [188, 540, 892], TY = [664, 644, 664], montage = montageCale(CLAC, tN, drop);
     return Object.assign((t, { X = 620, Y = 850, ppu = 172, D = 11 } = {}) => { const c = entree(inv(t, CLAC - .2, CLAC)), apres = t >= CLAC;
       tels.forEach((o, i) => { const u = elan(inv(t, tF[i] - .1, tF[i] + .14)); o.visible = t > tF[i] - .1 && !apres; if (!o.visible) return; tx[i].peint(prise(i, t - tF[i]), numero(i, t)); surEcran(o, lerp(TX[i], X, c), lerp(TY[i], Y - 20, c), 12 - i * .3, lerp(92, 150, c) * u * (1 + .1 * Math.exp(-Math.max(0, t - tF[i]) * 9)), { rz: [.05, 0, -.05][i] * (1 - c) + .015 * Math.sin(t * 3 + i), ry: [.16, 0, -.16][i] * (1 - c) }); });
       grand.visible = apres && t < fin; if (grand.visible) { gx.peint(montage(t)); const neuf = [CLAC, ...tN].reduce((s, a) => s + (t >= a ? .1 * Math.exp(-(t - a) * 10) : 0), 0); surEcran(grand, X, Y, D, ppu * (1 + .055 * pouls(t) + neuf), { ry: -.1 + .05 * Math.sin(t * 2.4), rz: .02 * (temps(t) % 2 ? 1 : -1) }); }
       ecl.forEach((e, i) => { const T0 = [CLAC, ...tN].filter(a => t >= a).at(-1) ?? CLAC, a = i / 8 * TAU + .3, u = inv(t, T0, T0 + .4); e.visible = u > .06 && u < .88 && t < fin; surEcran(e, X + Math.cos(a) * (330 + 330 * sortie(u)), Y - 20 + Math.sin(a) * (480 + 260 * sortie(u)), D - 2, 90 * Math.sin(u * 3.14)); });
       co.forEach((q, i) => { const h = rng(i * 11 + 6), t0 = coeurs - .02 + i * .03, u = (t - t0) / .75, k = Math.min(1, u * 7) * (u > .75 ? (1 - u) * 4 : 1); q.visible = k > .35 && t < fin; if (!q.visible) return; const s = i % 2 ? 1 : -1; surEcran(q, X + s * (150 + 230 * h()) + 40 * Math.sin(u * 7 + i), Y + 300 - (500 + 600 * h()) * sortie(u), D - 2 - i * .1, (52 + 34 * h()) * k, { rz: .25 * Math.sin(u * 8 + i), ry: .3 * Math.sin(u * 6 + i) }); }); }, { montage, grand, tels, coeurs: co });
   };
-  // Les images de la vidéo de Flexx se chargent à la demande : attend() rend vrai s'il faut redessiner.
+  // Les images du snippet se chargent à la demande : attend() rend vrai s'il faut redessiner.
   const attend = async () => { if (!attente.length) return false; await Promise.all(attente.splice(0)); return true; };
   return { LP, NEUF, joue, ouLP, poing, devant, etoiles, rayons, voile, bouffee, tape, nom, flash, tempete, question, motParMot, rangs, clip, prise, ecran, logo, coeur, numero, signature, passageStalak, attend };
 }
