@@ -132,7 +132,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- 12. Stalak : les coupes tombent sur la musique ---------- */
-  const CLAC = T.rythme?.clac ?? w(12, 3); se.montage(TP[11], TP[12], { clac: CLAC, nom: w(12, 8), neufs: [2, 4, 6], coeurs: 1e9, departs: [200, 306, 229, 394], place: true });
+  const CLAC = T.rythme?.clac ?? w(12, 3); se.montage(TP[11], TP[12], { clac: CLAC, nom: w(12, 8), neufs: [2, 4, 6], coeurs: 1e9, departs: [222, 169, 196, 404], place: true });
 
   /* ---------- 13. La TROISIÈME : cachée dans le dos ---------- */
   const tHu = w(13, 6);

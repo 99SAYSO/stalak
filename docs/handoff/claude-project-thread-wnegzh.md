@@ -20,3 +20,6 @@ Dire « BandLab's free studio », jamais « BandLab is closing ». Le logo de Ba
 Demande du propriétaire : ses mesures de placement (mémoire `/spacing-reels.md`). Titres de Y 225 à 412, yeux à 655, sous-titres à 1050, objets de 1158 à 1480, compteur « OUT » à 1535. Voix et son inchangés.
 Réutilisable par les autres films, sans rien changer à leurs réglages : `sousTitres(…, { Y, X, large })`, `se.montage({ place: true })`, `se.appel(…, { place: true })` ; dans `film-ferme.js`, `phrase()` et `yeux()`. Contrôle : `verifs/gabarit.sh`.
 Fichiers : `/mnt/project-files/bandlab/video-bandlab-ferme-v2/`. La version 1 n'est plus à poster.
+
+## Version 3 (29/12, vers 12 h 20) : quelques effets dans l'exemple Stalak
+Précision du propriétaire (12 h 12) : des coupes normales, puis des effets, sans en mettre partout. `departs: [222, 169, 196, 404]` : voiture, dehors avec clignotement (180-195) qui finit sur le temps, voiture, dehors avec replay (425-435). Fichiers : `video-bandlab-ferme-v3/`. Les versions 1 et 2 ne sont plus à poster.
