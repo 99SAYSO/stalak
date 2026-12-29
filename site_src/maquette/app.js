@@ -19,7 +19,7 @@ fr: {
   home: ['Rappe ton son 3 fois.', 'On fait le montage.', ''], ask: ['Touche « Autoriser »', '', 'Tes vidéos restent sur ton téléphone.'],
   live: ['Choisis ton son,', 'et filme.', ''], ready: ['Ton son passe 3 fois.', 'Rappe dessus.', ''], ready2: ['Prise {n}.', 'Rappe-la en entier.', ''],
   foot: '4,7/5 · Gratuit · Sans inscription', footReady: 'Un seul appui : 3 prises à la suite', footLive: 'Tes vidéos restent sur ton téléphone', footBetween: 'Touche le rond pour filmer tout de suite', footPause: 'En pause. Touche le rond quand tu es prêt.',
-  made: 'Fait avec Stalak', take: 'Prise {n} sur 3', left: '{s} s', ready0: 'Dans {s} s',
+  yourV: 'Ta vidéo', take: 'Prise {n} sur 3', left: '{s} s', ready0: 'Dans {s} s',
   film: 'Filmer', filmN: 'Prise {n}', now: 'Prise {n}', stop: 'Arrêter',
   gallery: 'J’ai déjà\nfilmé', how: 'Comment\nça marche', go: 'Filmer ma 1re prise', have: 'J’ai déjà filmé', howS: 'Comment ça marche', hmT: 'L’accueil, 3 versions', youF: 'Tu filmes', h1: 'Plein écran', h2: 'Avant, après', h3: 'Trois bandes', song: 'Mon son', redo: 'Refaire', pause: 'Pause', resume: 'Reprendre',
   res: 'Ton snippet', resN: 'Voir à {n}',
@@ -51,7 +51,7 @@ en: {
   home: ['Rap your song 3 times.', 'We edit the video.', ''], ask: ['Tap “Allow”', '', 'Your videos stay on your phone.'],
   live: ['Pick your song,', 'then film.', ''], ready: ['Song plays 3 times.', 'Rap along.', ''], ready2: ['Take {n}.', 'Rap it all the way.', ''],
   foot: '4.7/5 · Free · No signup', footReady: 'One tap: 3 takes in a row', footLive: 'Your videos stay on your phone', footBetween: 'Tap the button to film right now', footPause: 'Paused. Tap the button when you’re ready.',
-  made: 'Made with Stalak', take: 'Take {n} of 3', left: '{s}s', ready0: 'In {s}s',
+  yourV: 'Your video', take: 'Take {n} of 3', left: '{s}s', ready0: 'In {s}s',
   film: 'Film', filmN: 'Take {n}', now: 'Take {n}', stop: 'Stop',
   gallery: 'I already\nfilmed', how: 'How it\nworks', go: 'Film my first take', have: 'I already filmed', howS: 'How it works', hmT: 'The home, 3 versions', youF: 'You film', h1: 'Full screen', h2: 'Before, after', h3: 'Three bands', song: 'My song', redo: 'Redo', pause: 'Pause', resume: 'Resume',
   res: 'Your snippet', resN: 'See with {n}',
@@ -84,7 +84,7 @@ const LOOKS = [['none', ''], ['givre', 'saturate(.78) brightness(1.08) contrast(
   ['golden', 'sepia(.36) saturate(1.55) brightness(1.05)', 1], ['vhs', 'contrast(1.18) saturate(1.45) brightness(1.04) hue-rotate(6deg)', 1], ['y2k', 'saturate(1.7) contrast(1.12) hue-rotate(-14deg)', 1], ['nuit', 'grayscale(1) sepia(1) hue-rotate(62deg) saturate(3.4) brightness(.9) contrast(1.2)', 1]];
 const FMTS = [['9:16', 34, 60, ''], ['4:5', 44, 55, ''], ['1:1', 48, 48, ''], ['16:9', 60, 34, 'clip']];
 
-const S = { h: +(QS.get('h') || localStorage.getItem('mq-h') || 1), s: 'home', mode: QS.get('m') === 'demo' ? 'demo' : 'real', lang: QS.get('l') || (localStorage.getItem('mq-lang') || 'fr'), run: 0, stream: null, facing: 'user', song: null, len: 15, a: 0, b: 0,
+const S = { h: +(QS.get('h') || localStorage.getItem('mq-h') || 2), s: 'home', mode: QS.get('m') === 'demo' ? 'demo' : 'real', lang: QS.get('l') || (localStorage.getItem('mq-lang') || 'fr'), run: 0, stream: null, facing: 'user', song: null, len: 15, a: 0, b: 0,
   takes: [], pend: [], timer: 3, fmt: '9:16', look: 'none', words: false, fx: new Set(), seed: 7, pace: 'normal', plan: [], pan: null, made: [], beta: 0, paused: false, per: 'y' };
 if (!T[S.lang]) S.lang = 'fr'; if (![1, 2, 3].includes(S.h)) S.h = 1;
 const t = (k, o) => { let s = T[S.lang][k]; if (s == null) s = k; if (o) for (const n in o) s = s.replace('{' + n + '}', o[n]); return s; };
@@ -96,7 +96,7 @@ function words(){
   $$('[data-t]').forEach(e => { const k = e.dataset.t; let v = t(k); if (k === 'svPl'){ const d = new Date(Date.now() + 7 * 864e5); v = t(k, { d: d.toLocaleDateString(S.lang === 'fr' ? 'fr-FR' : 'en-US', { day: 'numeric', month: S.lang === 'fr' ? 'long' : 'short' }) }); } e.textContent = v; });
   $$('[data-mode]').forEach(b => { const on = b.dataset.mode === S.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('#tmr').textContent = S.timer + ' s';
-  $('.win').setAttribute('aria-label', t('aWin')); $('#card').setAttribute('aria-label', t('aPlay')); $('#snd').setAttribute('aria-label', t('aSound')); $('#tL').setAttribute('aria-label', t('aMenu'));
+  $('.win').setAttribute('aria-label', t('aWin')); $('#card').setAttribute('aria-label', t('aPlay')); $('#tapv').setAttribute('aria-label', t('aSound')); $('#tL').setAttribute('aria-label', t('aMenu'));
   $$('.rb.x').forEach(b => b.setAttribute('aria-label', t('aClose')));
   buildLists(); paint(true);
 }
@@ -153,23 +153,22 @@ let exRaf = 0; const FX = { hist: [], free: [], w: 360, h: 640 }, scr = $('#scr'
 // One video, one clock. Left of its picture: what fills the screen. Right: the three takes at the same moment of the song.
 // First the same bar is filmed three times, one take after the other (film), then comes the snippet the app's engine cuts from them (from M on).
 const HM = { tks: $('#tks'), tk: $$('.tk'), cv: $$('.tk canvas'), g: $('#hv').getContext('2d'), st: $('#hst'), film: [0, 1.533, 3.067], M: 4.6, end: 10.7,
-  cut: [[4.6, 0], [5.367, 1], [6.1, 2], [6.867, 1], [7.633, 2], [9.167, 1], [9.933, 2]], n: 0, key: '', up: [[$('.tt span:nth-child(1) b'), 3100, 12500], [$('.tt span:nth-child(2) b'), 84, 320], [$('.tt span:nth-child(3) b'), 240, 1070], [$('.vw b'), 61000, 249300]] };
-const kilo = v => v < 1000 ? String(Math.round(v)) : (v < 10000 ? (v / 1000).toFixed(2) : (v / 1000).toFixed(1)) + 'K';
-const climb = q => { const e = 1 - Math.pow(1 - clamp(q, 0, 1), 2.2); for (const [b, a, z] of HM.up){ const x = kilo(a + (z - a) * e); if (b.textContent !== x) b.textContent = x; } };
+  cut: [[4.6, 0], [5.367, 1], [6.1, 2], [6.867, 1], [7.633, 2], [9.167, 1], [9.933, 2]], n: 0, key: '' };
 // k: 'f1' 'f2' 'f3' (a take being filmed) or 'm' (the finished video); air: the take on screen
 function homeAt(k, air){ const key = k + air + S.h + S.lang; if (key === HM.key) return; HM.key = key; app.dataset.ex = k; const f = k[0] === 'f' ? +k[1] - 1 : -1;
-  HM.tk.forEach((e, i) => { const c = S.h === 3 ? (k === 'm' ? 'gone' : '') : f < 0 ? (i === air ? 'air' : '') : i === f ? 'live' : i > f ? 'no' : ''; e.className = 'tk k' + (i + 1) + (c ? ' ' + c : ''); const b = $('b', e); b.dataset.n = i + 1; b.textContent = c === 'no' ? i + 1 : t('filmN', { n: i + 1 }); });
-  HM.st.className = f >= 0 && S.h === 1 ? 'rec' : f >= 0 ? 'off' : ''; $('span', HM.st).textContent = f >= 0 ? t('youF') : t('made'); }
+  HM.tk.forEach((e, i) => { const c = S.h === 3 ? (k === 'm' ? 'gone' : '') : f < 0 ? (i === air ? 'air' : '') : i === f ? 'live' : i > f ? 'no' : ''; e.className = 'tk k' + (i + 1) + (c ? ' ' + c : ''); const b = $('b', e); b.textContent = c === 'no' ? i + 1 : t('filmN', { n: i + 1 }); });
+  HM.st.className = f >= 0 && S.h === 1 ? 'rec' : ''; $('span', HM.st).textContent = t('youF'); }
 function homeDraw(){ const w = ex.videoWidth, side = S.h === 3 ? 540 : 320; if (w !== 540 + side) return; try { HM.g.drawImage(ex, 0, 0, 540, 960, 0, 0, 540, 960); HM.cv.forEach((c, i) => c.getContext('2d').drawImage(ex, 540, 320 * i, side, 320, 0, 0, side, 320)); } catch(e){} }
 function setHome(n){ if (n !== HM.n){ HM.n = n; HM.key = ''; ex.pause(); ex.removeAttribute('src'); HM.g.clearRect(0, 0, 540, 960); HM.cv.forEach(c => { c.width = n === 3 ? 540 : 320; c.height = 320; }); if (n === 3) $('#hm').insertBefore(HM.tks, HM.st); else dock.after(HM.tks);
     app.dataset.h = n; whole(n === 3 ? 'a/home3.mp4' : 'a/home.mp4').then(u => { if (HM.n !== n) return; ex.src = u; ex.loop = n !== 2; ex.onloadeddata = () => { ex.onloadeddata = null; ex.pic = null; if (n !== 3) ex.currentTime = HM.M + .01; if (S.s === 'home') startEx(); }; }); }
-  homeAt(n === 3 ? 'f3' : 'm', 0); climb(1); }
-const homePlay = () => ex.play().catch(() => { if (!ex.muted){ ex.muted = true; $('#snd').classList.remove('on'); ex.play().catch(() => {}); } });
+  homeAt(n === 3 ? 'f3' : 'm', 0); }
+// refused until a tap (battery saver): stay on a picture where the face is clear
+const homePlay = () => ex.play().catch(() => { if (!ex.muted){ ex.muted = true; ex.play().catch(() => {}); } else if (S.h !== 3 && ex.currentTime < 5) ex.currentTime = 8.3; });
 function startEx(){ cancelAnimationFrame(exRaf); setHome(S.h); if (!ex.src || (RM && ex.muted)) return; homePlay(); let last = -1;
   const f = () => { if (S.s !== 'home') return; exRaf = requestAnimationFrame(f); if (ex.readyState < 2 || ex.seeking) return; const p = ex.pic == null ? ex.currentTime : ex.pic; if (Math.abs(p - ex.currentTime) > .3) return; // the picture asked for is not there yet
     if (S.h === 2 && (p > HM.end - .07 || p < HM.M - .1)){ ex.currentTime = HM.M + .01; if (ex.paused) homePlay(); return; }
     if (p === last) return; last = p; homeDraw(); if (p < HM.M - .01) return homeAt('f' + (p >= HM.film[2] - .01 ? 3 : p >= HM.film[1] - .01 ? 2 : 1), -1);
-    let a = 0; for (const [at, k] of HM.cut) if (p >= at - .01) a = k; homeAt('m', a); climb((p - HM.M) / (HM.end - HM.M - .5)); };
+    let a = 0; for (const [at, k] of HM.cut) if (p >= at - .01) a = k; homeAt('m', a); };
   f(); }
 
 /* ================= snow ================= */
@@ -378,7 +377,7 @@ const ACT = {
   remix, unpan(){ $('#tapv').click(); }, 'pan-cuts'(){ buildLists(); openPan('cuts'); }, 'pan-words'(){ openPan('words'); }, 'pan-look'(){ buildLists(); openPan('look'); }, 'pan-fx'(){ openPan('fx'); }, 'pan-format'(){ openPan('format'); },
   'words-auto'(){ words1(true); }, 'words-type'(){ words1(true); }, 'words-off'(){ words1(false); },
   save(){ exportIt(); }, 'pan-mark'(){ openPan('mark'); }, buy(){ toast(t('tPay')); }, saved(){ pausePv(); app.classList.remove('paused'); toast(t('tSaved'), 3200); lib(); }, 'done-back'(){ S.made.shift(); page(''); playPv(0); }, again,
-  'lib-close'(){ page(''); if (S.s === 'pv') again(); }, 'lib-film'(){ if (S.made.length) again(); else { page(''); if (S.s === 'home') askCam(); } }, note(){ toast(t('tNote')); },
+  'lib-close'(){ page(''); if (S.s === 'pv') again(); }, 'lib-film'(){ if (S.made.length) again(); else { page(''); if (S.s === 'home') askCam(); } }, note(){ toast(t('tNote')); }, 'lib-how'(){ if (S.s !== 'home') return toast(t('tNote')); page(''); openPan('how'); },
   mk(){ const p = $('#mkp'); p.hidden = !p.hidden; if (!p.hidden) buildLists(); }, lang(){ S.lang = S.lang === 'fr' ? 'en' : 'fr'; try { localStorage.setItem('mq-lang', S.lang); } catch(e){} sayK = ''; words(); }, restart(){ const m = S.mode; reset(); S.made = []; S.mode = m; $('#mkp').hidden = true; go('home'); words(); },
   'ios-yes'(){ $('#ios').classList.remove('on'); camOn(); camLive(); }, 'ios-no'(){ $('#ios').classList.remove('on'); camNo(); }
 };
@@ -393,8 +392,9 @@ app.parentElement.parentElement.addEventListener('click', e => { const b = e.tar
   if (d.pace){ S.pace = d.pace; $$('.paces button').forEach(x => x.classList.toggle('on', x === b)); makePlan(); playPv(0); return; }
   if (d.per){ S.per = d.per; $$('.sw button').forEach(x => x.classList.toggle('on', x === b)); buildLists(); return; } if (d.pl){ $$('.pl').forEach(x => x.classList.toggle('on', x === b)); return; }
   if (d.a && ACT[d.a]) ACT[d.a](b); });
-$('#snd').addEventListener('click', () => { ex.muted = !ex.muted; $('#snd').classList.toggle('on', !ex.muted); if (!ex.muted){ ex.currentTime = HM.M + .01; ex.play().catch(() => {}); } });
-$('#tapv').addEventListener('click', () => { if (S.pan){ const need = S.pan === 'song' && !S.song; if (S.pan === 'wait' || S.pan === 'ear') return; closePan(); if (need && S.s === 'live' && !S.stream && S.mode !== 'demo') go('home'); return; } if (S.s === 'home') $('#snd').click(); });
+// no sound button: a tap on the example turns its song on, another turns it off
+function homeSound(){ ex.muted = !ex.muted; if (!ex.muted){ ex.currentTime = HM.M + .01; ex.play().catch(() => {}); } }
+$('#tapv').addEventListener('click', () => { if (S.pan){ const need = S.pan === 'song' && !S.song; if (S.pan === 'wait' || S.pan === 'ear') return; closePan(); if (need && S.s === 'live' && !S.stream && S.mode !== 'demo') go('home'); return; } if (S.s === 'home') homeSound(); });
 $('#card').addEventListener('click', () => { if (S.pan) return $('#tapv').click(); ph ? pausePv() : playPv(S.at || 0); });
 $('.tl').addEventListener('click', () => ACT['pan-cuts']());
 $('#fSong').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => f.arrayBuffer(), f.name.replace(/\.[^.]+$/, '').slice(0, 24)); });
