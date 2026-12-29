@@ -1,0 +1,41 @@
+"""The door between the V2 and the V1's program: src/app.js stays as it is, a copy of it gets the few lines below at build time.
+
+Each change is (the text as it is, the text with the V2, how many times it is there). If src/app.js moves on and a text is no
+longer found, the build stops and says which: it is then to be put right here."""
+
+SWAPS = [
+    # the language of the page, never guessed again
+    ("let LANG = (() => {\n", "let LANG = (() => {\n  if (window.STALAK_V2) return window.STALAK_V2.lang;\n"),
+    # leaving the page: the V2 says if something would be lost
+    ("window.addEventListener('beforeunload', e => { if (S.exporting || lpUnsaved()){", "window.addEventListener('beforeunload', e => { if (S.exporting || v2Do('unsaved')){"),
+    # the end screen of the V1 stays closed (the V2 has its own)
+    ("const r = $('#result'); if (r && !r.hidden && lastBlob) doneShow(); }, 1600);", "}, 1600);"),
+    # the export of one video: no question of the V1 in between, the edit of the V2, its progress and its end
+    ("    if (!(await blackGate())) return;\n  }\n  if (!S.cuts.length || S.exporting || exportGate) return;\n", "  }\n  if (!S.cuts.length || S.exporting || exportGate) return;\n"),
+    ("      { const P = fxPlan(); if (P){ S.lastEdits[0].fxp = P;", "      if (v2Job) S.lastEdits[0].v2 = v2Edit(v2Job.list[0]);\n      else { const P = fxPlan(); if (P){ S.lastEdits[0].fxp = P;"),
+    ("await renderVideos(S.lastEdits, vcfg, acfg, p => { progress(p); say('exp.render'", "await renderVideos(S.lastEdits, vcfg, acfg, p => { progress(p); if (v2Job) v2Job.on(p); say('exp.render'"),
+    ("    const cat = expFailCat(e);\n    // (made again only an export that really began", "    const cat = expFailCat(e); if (v2Job) v2Job.cat = cat;\n    // (made again only an export that really began"),
+    ("  endExport(made);\n  if (lite) setRes(PREV);", "  endExport(made); if (v2Job) v2Job.end(made, retry);\n  if (lite) setRes(PREV);"),
+    # the pictures of an export: those of the V2's edit
+    ("  const P = (cutsIn && cutsIn.fxp) || null;\n", "  const P = (cutsIn && cutsIn.fxp) || null, v2 = (cutsIn && cutsIn.v2) || null;\n"),
+    ("  const need = Array.from({ length: totalV }, (_, f) => {\n    if (f >= total) return [];\n", "  const need = Array.from({ length: totalV }, (_, f) => {\n    if (f >= total) return []; if (v2) return v2.need(f);\n"),
+    ("        if (f >= total) drawOutro(g, (f - total) / OUT_FPS);\n        else {\n          const fd = fxOf(f);", "        if (f >= total) drawOutro(g, (f - total) / OUT_FPS);\n        else if (v2) await v2.draw(f, t, src);\n        else {\n          const fd = fxOf(f);"),
+    # what is kept in the phone and sent to the cloud by itself: the V1's own work only
+    ("function lpWorth(){ return !!S.song", "function lpWorth(){ return !window.STALAK_V2 && !!S.song"),
+    ("function asOn(){ return !!CL", "function asOn(){ return !window.STALAK_V2 && !!CL"),
+    ("\n  lpOffer();\n", "\n  if (!window.STALAK_V2) lpOffer();\n"),
+    ("if (VOIT_SITE) setInterval(voitAsk, 700);", "if (VOIT_SITE && !window.STALAK_V2) setInterval(voitAsk, 700);"),
+    # one visit, one number: the V2 has already counted its home with it
+    ("const VISIT_ID = HELP_SITE ? Array.from(", "const VISIT_ID = HELP_SITE ? (window.V2 && window.V2.vid) || Array.from("),
+    # after a payment: the V2 thanks and makes the video again by itself
+    ("function proThanksMaybe(){\n", "function proThanksMaybe(){\n  if (v2Do('thanks')) return;\n"),
+]
+
+
+def patch(js, door):
+    for old, new in SWAPS:
+        n = js.count(old)
+        assert n == 1, 'src/v2/porte.py: found ' + str(n) + ' times in src/app.js instead of once: ' + repr(old[:110])
+        js = js.replace(old, new)
+    end = js.rindex('applyLang();\n})();')
+    return js[:end] + door.rstrip() + '\n' + js[end:]
