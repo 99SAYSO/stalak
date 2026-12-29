@@ -146,7 +146,7 @@ function openPan(k){
 }
 function closePan(quiet){ if (!S.pan) return; $$(`.pan[data-p=${S.pan}] video`).forEach(v => v.pause()); S.pan = null; app.classList.remove('open', 'nowm'); fitPv(); $$('.pan').forEach(p => p.classList.remove('on')); if (!quiet) paint(); }
 let toastT; function toast(m, ms){ const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms || 2600); }
-function page(id){ $$('.page').forEach(p => p.classList.toggle('on', p.id === id)); app.classList.toggle('paged', !!id); snowRun(); paint(); }
+function page(id){ $$('.page').forEach(p => p.classList.toggle('on', p.id === id)); app.classList.toggle('paged', !!id); if (S.s === 'home' && !document.hidden) id ? ex.pause() : homePlay(); snowRun(); paint(); }
 
 /* ================= the example on arrival ================= */
 let exRaf = 0; const FX = { hist: [], free: [], w: 360, h: 640 }, scr = $('#scr'), sg = scr.getContext('2d', { alpha: false });

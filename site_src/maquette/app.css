@@ -77,7 +77,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #hst.rec{background:var(--red);color:#fff}
 #hst.rec i{display:block;animation:blk 1.200s steps(1) infinite}
 #hst.off{opacity:0}
-#tks{position:absolute;left:16px;right:16px;bottom:calc(var(--top2) + 20px + var(--sb));display:flex;justify-content:center;gap:14px;opacity:0;visibility:hidden;transform:translateY(10px);pointer-events:none;transition:opacity var(--d1) ease,transform var(--d3) var(--out),visibility 0s var(--d2)}
+#tks{isolation:isolate;position:absolute;left:16px;right:16px;bottom:calc(var(--top2) + 20px + var(--sb));display:flex;justify-content:center;gap:14px;opacity:0;visibility:hidden;transform:translateY(10px);pointer-events:none;transition:opacity var(--d1) ease,transform var(--d3) var(--out),visibility 0s var(--d2)}
 #app[data-s=home]:not(.open) #tks{opacity:1;visibility:visible;transform:none;transition:opacity var(--d3) ease,transform var(--d4) var(--out)}
 .tk{position:relative;flex:none;width:var(--cs);height:var(--cs);border:3.5px solid var(--ink);border-radius:21px;background:#fff var(--k) center/cover;box-shadow:0 5px 0 var(--ink);transition:transform 160ms var(--out),box-shadow 120ms ease}
 .k1{--k:url(a/k1.jpg)}.k2{--k:url(a/k2.jpg)}.k3{--k:url(a/k3.jpg)}
