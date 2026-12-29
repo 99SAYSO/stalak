@@ -1,6 +1,6 @@
 # Refonte proposée : la caméra devient l'accueil (maquette du 28/12/2026)
 
-Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 1 h 46 il refuse le 2e accueil et la page « gratuit ou Pro », et signale un bug de lecture : les trois points sont refaits le 29/12, il doit choisir entre 3 accueils. Rien n'est changé sur stalak.app.
+Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 1 h 46 il refuse le 2e accueil et la page « gratuit ou Pro », et signale un bug de lecture : les trois points sont refaits le 29/12. À 2 h 43 il demande un seul bouton sur l'accueil : fait sur les 3 accueils, il doit en choisir un. Rien n'est changé sur stalak.app.
 Maquette : https://claude-project-thread-pdublb.stalak-site.pages.dev/maquette/ (sans filmer : `?m=demo` ; anglais : `?l=en` ; pour la montrer à quelqu'un qui ne connaît pas Stalak, sans l'onglet « Maquette » : `?test` ; les trois accueils : `?h=1`, `?h=2`, `?h=3`, ou l'onglet « Maquette »)
 Planche avant / après : https://claude.ai/artifact/UG8MLfzX1PD9TNdHcRPn2Y
 Migration : aucune.
@@ -10,10 +10,17 @@ Migration : aucune.
 ## Demande (28/12, 22 h 35)
 Refaire Stalak en entier d'après nos données et montrer une maquette. À la place de l'accueil et de « Créer mon snippet », on filme directement : en arrivant, la personne comprend qu'elle peut tourner ses vidéos. Raccourcir encore.
 
+## Son avis du 29/12, 2 h 43 : un seul bouton sur l'accueil
+« Sur l'écran d'accueil il doit pas y avoir plusieurs boutons, il doit y avoir que le bouton pour commencer, pas d'autre choix. » **Règle retenue pour l'accueil.**
+- Il ne reste que « Filmer ma 1re prise », plus grand. Retirés : « J'ai déjà filmé », « Comment ça marche », l'icône du son, « Pro », l'étiquette « Fait avec Stalak », les cœurs, commentaires et partages. Les trois prises sont une seule bande de film, pour ne pas ressembler à des boutons.
+- « J'ai déjà filmé » est à l'étape d'après, à gauche du bouton rouge (et tout de suite si la caméra est refusée). À ne pas supprimer : à l'étape des prises, 179 visites sur 493 (36 %) importent des vidéos déjà faites, 314 ouvrent la caméra (compteurs du 14 au 28/12).
+- « Comment ça marche », Mes snippets, le compte, le pack et Stalak Pro s'ouvrent en touchant le logo. Un appui sur la vidéo met le son.
+- Conseil changé : **le 2**. Sans « Comment ça marche », l'accueil doit tout expliquer seul, et c'est le seul où l'on voit d'un coup les 3 prises, la flèche et « Ta vidéo ». C'est lui qui s'ouvre par défaut.
+
 ## Son avis du 29/12, 1 h 46, et ce qui a été refait
 1. **« J'aime toujours pas l'écran d'accueil, améliore-le. »** Le 2e accueil (trois petites cartes en cascade, puis la vidéo plein écran, bouton rond) est refusé. Trois accueils différents à choisir, même phrase et même gros bouton jaune « Filmer ma 1re prise » :
-   - **1, Plein écran (conseillé)** : la vidéo finie occupe l'écran. On voit « Tu filmes » pendant que les prises 1, 2, 3 se remplissent en bas, puis « Fait avec Stalak » : la carte de la prise à l'image s'allume à chaque coupe.
-   - **2, Avant, après** : à gauche les trois prises, une flèche, à droite la vidéo montée. La plus proche de l'accueil en ligne (validé le 7/12).
+   - **1, Plein écran** : la vidéo finie occupe l'écran. On voit « Tu filmes » pendant que les prises 1, 2, 3 se remplissent en bas, puis la prise à l'image s'allume à chaque coupe.
+   - **2, Avant, après (conseillé)** : à gauche les trois prises, une flèche, à droite « Ta vidéo ». La plus proche de l'accueil en ligne (validé le 7/12).
    - **3, Trois bandes** : les trois prises l'une au-dessus de l'autre, sans ligne (comme l'effet « 1, 2, 3 » validé), puis la vidéo finie en grand.
 2. **« La lecture de la vidéo dans l'onglet montage bug. »** Cause : à chaque coupe, la vidéo qui revenait à l'écran montrait d'abord une vieille image d'elle-même (environ 0,2 s). Les prises jouent maintenant cachées et l'aperçu ne dessine que l'image du bon moment. À reprendre dans l'app si la lecture y saute aussi : `src/app.js` alterne également des balises vidéo.
 3. **« La page pour choisir si on exporte gratuitement ou en Pro, je l'aime pas. »** Page retirée : « Enregistrer ma vidéo » enregistre tout de suite. Une petite croix sur le filigrane, dans le montage, montre la vidéo sans filigrane et l'offre à 1 €. L'écran de fin garde son allure validée le 23/12, mais sa vraie vidéo y joue, plus grande, avec les deux boutons « Retirer pour 1 € » et « Enregistrer gratuitement ».
@@ -22,7 +29,7 @@ Refaire Stalak en entier d'après nos données et montrer une maquette. À la pl
 ## Son avis du 28/12, 23 h 46
 « Est-ce qu'un mec qui vient avec zéro connaissance, il va comprendre comment ça marche ? » **Règle retenue : l'accueil doit être compris par quelqu'un qui ne connaît rien à Stalak.**
 Ce qu'un inconnu ne pouvait pas deviner avant : la vidéo finie n'arrivait qu'après 4,6 s, le son n'était jamais cité, rien ne disait que c'est le même passage 3 fois, les cases numérotées étaient vides, « Exemple » avec un point rouge ressemblait à un enregistrement en cours.
-Gardé dans les trois accueils : dès la première image, trois prises nommées, la phrase « Rappe ton son 3 fois. On fait le montage. », un seul gros bouton. « Comment ça marche » (3 étapes) et « J'ai déjà filmé » en dessous.
+Gardé dans les trois accueils : dès la première image, trois prises nommées, la phrase « Rappe ton son 3 fois. On fait le montage. », un seul gros bouton.
 Vérifier avec de vraies personnes : montrer la page `?test` 5 secondes, la cacher, demander « ça sert à quoi ? tu fais quoi en premier ? ».
 
 ## Les chiffres qui la justifient (compteurs D1, 14 au 28/12, par visite)
@@ -54,7 +61,7 @@ Inchangés : prix, offre à 1 €, filigrane, gratuit, allure de l'écran de fin
 Vrai : caméra, enregistrement, calage, recherche du beat, passage proposé, montage, aperçu (fonctions copiées de `src/app.js` dans `engine.js`). Simulé : export, compte, paiement, paroles automatiques, filtres avancés.
 
 ## Tests
-Parcours complet joué au doigt sous Chromium, avec les prises d'exemple et avec une caméra simulée ; vidéos de la galerie, caméra refusée, son à l'oreille ; 375 × 553 à 412 × 785, 390 × 844, ordinateur ; FR et EN. Lecture automatique refusée (économie de batterie) et animations réduites : l'accueil reste complet. Aucune erreur. Adresse de test ouverte dans son Chrome : elle n'envoie pas de morceaux de fichier (réponse 200 à une demande partielle), donc une vidéo lue directement ne peut pas avancer ni reculer ; les vidéos d'exemple sont téléchargées en entier puis jouées depuis la mémoire. **Pas testé sur un vrai iPhone.**
+Parcours complet joué au doigt sous Chromium, avec les prises d'exemple et avec une caméra simulée ; vidéos de la galerie, caméra refusée, son à l'oreille ; neuf tailles de téléphone de 320 × 568 à 430 × 932, ordinateur ; FR et EN. Lecture automatique refusée (économie de batterie) et animations réduites : l'accueil reste complet. Aucune erreur. Adresse de test ouverte dans son Chrome : elle n'envoie pas de morceaux de fichier (réponse 200 à une demande partielle), donc une vidéo lue directement ne peut pas avancer ni reculer ; les vidéos d'exemple sont téléchargées en entier puis jouées depuis la mémoire. **Pas testé sur un vrai iPhone.**
 
 ## Si le propriétaire dit oui
 Le faire dans `src/`, puis comparer avec l'accueil actuel : la moitié des visites sur chaque version, et on regarde la part qui arrive à la première prise et à la vidéo récupérée.
