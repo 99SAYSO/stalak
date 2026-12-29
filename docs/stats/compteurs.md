@@ -17,6 +17,14 @@ Calculée par la page (`src/app.js` `VISIT_SRC`) à partir de `?ref=`, puis `utm
 seulement le temps de l'onglet (`sessionStorage` « stalak:vsrc »). Un `?ref=` qui contient le nom d'une plateforme
 (`seo-triller`, `ytshort`…) compte pour cette plateforme.
 
+## La V2 (29/12, 21 h 52)
+La caméra remplace l'accueil. Mêmes noms d'étapes que la V1 (`home_view`, `home_song`, `step_song`, `step_passage`, `step_take1`, `step_take3`, `step_lyrics`, `step_preview`, `step_export_*`), pour comparer. `visits.av` = `v9` (la V1 et `/v1/` : `v8`).
+| Nom | Ce que c'est |
+|---|---|
+| `home_song` | le bouton jaune « Filmer ma 1re prise » (dans la V1 : « Créer mon snippet ») |
+| `take_cam_open` / `take_cam_denied` | la caméra s'est ouverte / a été refusée ou n'existe pas. **Avant le son**, contrairement à la V1 |
+| `take_import` | des vidéos déjà filmées ont été choisies |
+
 ## Robots (23/12)
 | Nom | Ce que c'est |
 |---|---|
