@@ -77,6 +77,8 @@ class Rythme:
             i, j = max(0, round(g * SR) - 96), min(n, round(g2 * SR))
             k = round((m * TM + DEBUT) * SR) - (round(g * SR) - i)
             s = son[k:k + j - i].copy()
+            if 32 <= m < 61:
+                s *= 10 ** (-2.5 / 20)               # la basse y est seule et plus grosse : ramenée au même niveau que le reste (modèle « What song? »)
             if i:
                 s[:96] *= np.linspace(0, 1, 96)[:, None]
             s[-480:] *= np.linspace(1, 0, 480)[:, None]
