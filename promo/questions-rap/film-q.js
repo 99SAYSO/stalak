@@ -127,7 +127,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- 6. Trois prises ; stalak.app ---------- */
-  const CLAC = 43 * TEMPS;
+  const CLAC = 41.075 * TEMPS;
   se.troisPrises(T6, ['montagne', 'foire', 'banquise:libre']); se.montage(T6[3], TP[6], { clac: CLAC, nom: w(6, 3), neufs: [2, 4] });
 
   /* ---------- 7. Il a tout fait. Alors pourquoi il est gelé ? ---------- */

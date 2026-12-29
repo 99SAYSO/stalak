@@ -162,7 +162,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- 7. En choisir UN. Trois prises ; stalak.app ---------- */
-  const T7 = [w(7, 2) + .2, w(7, 3) + .07, w(7, 3) + .37, w(7, 5) - .03], CLAC = 57 * TEMPS;
+  const T7 = [w(7, 2) + .2, w(7, 3) + .07, w(7, 3) + .37, w(7, 5) - .03], CLAC = 57.969 * TEMPS;
   plan('banquise:libre', TP[6], T7[0], g => {
     const so = calme(devant(D.pochette(0, { w: 4.6, h: 1.5, d: 2.4 }))), n = nom(g, ['PICK', 'ONE'], ['blanc', 'jaune'], 880), et = etoiles(g, 8, .9), t1 = w(7, 2); g.add(so); lampe(g);
     return t => { const u = elan(inv(t, TP[6] + .05, t1)); return { vide: true, calque: rayons(t, '#ffb81c', '#ff9500', 540, 900), vignette: .12, m: { x: 0, z: 1, s: .86, sol: BL }, secousse: secousses(t, [t1, 60]), vue: cles(t, {}, [[TP[6], pt([0, BL + 5, 0], 84, 1130, { az: .06 })], [TP[6], pt([0, BL + 5, 0], 92, 1160, { az: -.03 }), .7, sortie]]),

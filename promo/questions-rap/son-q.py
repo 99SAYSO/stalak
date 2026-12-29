@@ -9,9 +9,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from son_bandlab import *
 
-F = Film('q', 814, 70, 43,
-         [(0, 32), (3, 96), (7, 32), (11, 96), (16, 32), (24, 96), (31, 32), (38, 88), (43, 96), (49, 88), (54, 32), (60, 88), (63, 96), (65, 88)],
-         [(2.5, 3), (10.4, 11), (42.6, 43), (48.2, 49), (52.6, 53.1), (58.9, 60), (62.6, 63)], 2, pause=(6, 'beat.'))
+F = Film('q', 825, 70.9459, 41.075,
+         [(0.0, 32), (2.812, 96), (6.852, 32), (11.535, 96), (13.9, 32), (22.222, 96), (29.104, 32), (35.943, 88), (41.075, 96), (47.299, 88), (52.108, 32), (57.635, 88), (60.59, 96), (62.785, 88)],
+         [(2.384, 2.812), (10.94, 11.535), (40.779, 41.075), (46.469, 47.299), (50.753, 51.25), (56.63, 57.635), (60.19, 60.59)], 2, pause=(6, 'beat.'), couverts=[23.65])
 w, PLANS, TEMPS, FIN = F.w, F.PLANS, F.TEMPS, F.FIN
 
 
@@ -25,8 +25,8 @@ def bruitages(p):
             pose(t + .06 * i, plop(392 * 1.122 ** (n - 1) * [1, 1.5, 2][i], .13), -25, .3 * (i - 1))
 
     def coche(t, i=0):                                     # une case cochée
-        pose(t, tic(2200), -17)
-        pose(t + .02, plop(659 * 1.26 ** i, .16), -17, -.3 + .3 * i)
+        pose(t, tic(2200), -21)
+        pose(t + .02, plop(659 * 1.26 ** i, .16), -20, -.3 + .3 * i)
 
     def glace(t, db=-4):                                   # le bloc de glace tombe et se referme
         pose(t - .2, glisse(1500, 300, .19), -25)
@@ -70,7 +70,7 @@ def bruitages(p):
     for i in range(12):
         pose(a + (b - a) * i / 12, tic(1300 + 40 * i), -25)
     pose(a, papier(.2), -20)
-    pose(b, caisse(), -14, .2)
+    pose(b, caisse(), -17, .2)
     coup(b, -11)
     # 4. La course, onze sons ; il pose sur le tas.
     T4B = w(4, 8) - .06
@@ -133,7 +133,7 @@ def bruitages(p):
     glace(T9B + .34, -8)
     # 10. Toi, tu as le temps ; le réveil retombe.
     S(PLANS[9], -23, d=.2, de=500, vers=2600)
-    coup(PLANS[9] + .05, -11, -.2)
+    coup(PLANS[9] + .05, -14, -.2)
     coup(w(10, 3), -8, .2)
 
 
