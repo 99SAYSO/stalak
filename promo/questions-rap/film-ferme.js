@@ -24,8 +24,8 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   const phrase = (g, l, t1 = 1e9, D = 12) => { const f = l.map(([s, c], i) => titre(g, s, c, { graine: i + 2 })); return t => l.forEach(([, , X, Y, larg, t0], i) => f[i](t, t0, { X, Y, larg, D: D + (i % 3) * .15, rz: (i % 2 ? .02 : -.02), t1, k0: 1.35 })); };
 
   /* ---------- le compteur « OUT », la question qui reste ---------- */
-  const T4 = w(4, 4), sorti = t => { const l = [w(10, 1), w(10, 2), w(10, 3)]; return l.filter(v => t >= v).length; };
-  const hud = t => { if (t < T4 + .5 || t >= TP[10]) return; const a = elan(inv(t, T4 + .5, T4 + .72)) * (1 - inv(t, TP[10] - .15, TP[10])), n = sorti(t), c = [w(10, 1), w(10, 2), w(10, 3)].reduce((s, v) => s + (t > v ? .22 * Math.exp(-(t - v) * 9) : 0), 1); if (a <= 0) return; x.save(); x.translate(540, 176); x.scale(a * c, a * c); x.beginPath(); x.roundRect(-172, -58, 344, 116, 58); x.fillStyle = C.encre; x.fill(); x.beginPath(); x.roundRect(-163, -49, 326, 98, 49); x.fillStyle = '#fff'; x.fill(); x.textBaseline = 'middle'; x.font = '400 76px "Lilita One"'; x.textAlign = 'left'; x.fillStyle = C.encre; x.fillText('OUT:', -124, 5); x.fillStyle = n ? '#1fa85a' : '#e0202f'; x.fillText(String(n), 74, 5); x.restore(); };
+  const T4 = w(4, 4), T5 = w(5, 2) - .03, sorti = t => { const l = [w(10, 1), w(10, 2), w(10, 3)]; return l.filter(v => t >= v).length; };
+  const hud = t => { if (t < T5 || t >= TP[10]) return; const a = elan(inv(t, T5 - .02, T5 + .12)) * (1 - inv(t, TP[10] - .15, TP[10])), n = sorti(t), c = [w(10, 1), w(10, 2), w(10, 3)].reduce((s, v) => s + (t > v ? .22 * Math.exp(-(t - v) * 9) : 0), 1); if (a <= 0) return; x.save(); x.translate(540, 176); x.scale(a * c, a * c); x.beginPath(); x.roundRect(-172, -58, 344, 116, 58); x.fillStyle = C.encre; x.fill(); x.beginPath(); x.roundRect(-163, -49, 326, 98, 49); x.fillStyle = '#fff'; x.fill(); x.textBaseline = 'middle'; x.font = '400 76px "Lilita One"'; x.textAlign = 'left'; x.fillStyle = C.encre; x.fillText('OUT:', -124, 5); x.fillStyle = n ? '#1fa85a' : '#e0202f'; x.fillText(String(n), 74, 5); x.restore(); };
 
   /* ---------- 1. Le rideau de fer tombe derrière la mascotte ---------- */
   const tD = w(1, 5), tA = w(1, 6), tB = w(1, 8);
@@ -57,20 +57,20 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- 4. Tout s'arrête. « OUT: 0 » ---------- */
-  plan(lieuB, TP[3], TP[4], g => {
-    const a = phrase(g, [['HOW MANY', 'blanc', 540, 300, 760, w(4, 1)], ['ARE', 'blanc', 270, 480, 260, w(4, 3)], ['OUT?', 'rouge', 690, 480, 480, T4]], T4 + .34), z = devant(calme(relief('0', { teinte: 'rouge', neige: true, fin: 2.2, prof: .5 }))); g.add(z); lampe(g, 40, 0xfff0dc, [0, 12, 14]);
-    return t => { const u = doux(inv(t, T4 + .42, T4 + .7)), vu = t > T4 + .08 && u < 1; return { vide: true, calque: rayons(t * .2, '#17326e', '#102555', 540, 1000), vignette: .35, m: { x: 0, z: 3.4, s: .62, sol: BL }, vue: cles(t, {}, [[TP[3], pt([0, BL + 6.4, 0], 82, 1110, { az: -.05 })], [TP[3], pt([0, BL + 6.0, 1], 98, 1130, { az: 0 }), 1.2, doux]]),
+  plan(lieuB, TP[3], T5, g => {
+    const a = phrase(g, [['HOW MANY', 'blanc', 540, 300, 760, w(4, 1)], ['ARE', 'blanc', 270, 480, 260, w(4, 3)], ['OUT?', 'rouge', 690, 480, 480, T4]], T4 + .5), z = devant(calme(relief('0', { teinte: 'rouge', neige: true, fin: 2.2, prof: .5 }))); g.add(z); lampe(g, 40, 0xfff0dc, [0, 12, 14]);
+    return t => { const u = doux(inv(t, T4 + .52, T5 - .02)), vu = t > T4 + .08 && u < 1; return { vide: true, calque: rayons(t * .2, '#17326e', '#102555', 540, 1000), vignette: .35, m: { x: 0, z: 3.4, s: .62, sol: BL }, vue: cles(t, {}, [[TP[3], pt([0, BL + 6.4, 0], 82, 1110, { az: -.05 })], [TP[3], pt([0, BL + 6.0, 1], 98, 1130, { az: 0 }), 1.2, doux]]),
       regle: m => { applique(m, suite(t, [[-9, ['repos', { ...HANCHES, tilt: .16, nod: .06 }]], p(w(4, 1), DOIGT, .2)])); m.sway(t + 22, .8); mine(m, 'malicieux', t); },
       avant: () => { if (mur.parent !== g) g.add(mur); mur.position.set(0, BL, -1.4); mur.montre(NG + 5); a(t); z.visible = vu; if (vu) surEcran(z, 540, lerp(960, 176, u), 9, lerp(430, 60, u) * tape(t, T4 + .18, .1, 1.8), { ry: .2 * Math.sin(t * 3) }); }, dessus: () => flash(t, T4 + .18, .4, .07) }; };
   });
 
   /* ---------- 5. La chose oubliée : un glaçon vide, un point d'interrogation ---------- */
   const vide = F.glaconSon(0, { vide: true, signe: '?', c: 5.4 }), tN = w(5, 7);
-  plan(lieuB, TP[4], TP[5], g => {
+  plan(lieuB, T5, TP[5], g => {
     const a = phrase(g, [['BIG ARTISTS', 'blanc', 540, 330, 800, w(5, 5)], ['NEVER', 'rouge', 290, 505, 430, tN], ['FORGET', 'blanc', 765, 505, 460, w(5, 8)]]), et = etoiles(g, 6, .8); lampe(g);
-    return t => ({ vide: true, calque: rayons(t, '#8a4dff', '#5b27c4', 640, 1000), vignette: .14, m: { x: -2.7, z: .4, s: .8, sol: BL, ry: .35 }, vue: cles(t, {}, [[TP[4], pt([0, BL + 5, 0], 82, 1140, { az: .16 })], [TP[4], pt([0, BL + 5, 0], 92, 1150, { az: -.04 }), 2, sortie]]),
+    return t => ({ vide: true, calque: rayons(t, '#8a4dff', '#5b27c4', 640, 1000), vignette: .14, m: { x: -2.7, z: .4, s: .8, sol: BL, ry: .35 }, vue: cles(t, {}, [[T5, pt([0, BL + 5, 0], 82, 1140, { az: .16 })], [T5, pt([0, BL + 5, 0], 92, 1150, { az: -.04 }), 2, sortie]]),
       regle: m => { applique(m, suite(t, [[-9, ['repos', { ...HANCHES, turn: .4 }]], p(w(5, 2), { left: [1.55, .8, .2, 0, .1, 1], right: [.7, .3, 1.4, 0, .2], turn: .3 }, .2), p(tN - .06, { left: [1.55, .8, .2, 0, .1, 1], right: [2.1, .6, .6, 0, .2, 1], turn: .05 }, .2)])); m.sway(t + 22, 1.4); mine(m, 'crie', t); },
-      avant: () => { if (vide.parent !== g) g.add(vide); vide.fond(0); vide.rotation.set(0, -.28 + .1 * Math.sin(t * 2), 0); vide.position.set(2.3, BL + 2.7 + .25 * Math.sin(t * 3), .6); vide.scale.setScalar(elan(inv(t, TP[4], TP[4] + .22)) * .8 + .2); a(t); et(t, [[-.6, BL + 6.8, 3], [4.9, BL + 7, 3], [5, BL + 1.6, 3]], t > w(5, 2)); } });
+      avant: () => { if (vide.parent !== g) g.add(vide); vide.fond(0); vide.rotation.set(0, -.28 + .1 * Math.sin(t * 2), 0); vide.position.set(2.3, BL + 2.7 + .25 * Math.sin(t * 3), .6); vide.scale.setScalar(elan(inv(t, T5, T5 + .22)) * .8 + .2); a(t); et(t, [[-.6, BL + 6.8, 3], [4.9, BL + 7, 3], [5, BL + 1.6, 3]], t > w(5, 2)); } });
   });
 
   /* ---------- 6. La maison de disques gèle un son FINI ---------- */
