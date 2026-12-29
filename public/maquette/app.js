@@ -149,17 +149,44 @@ function page(id){ $$('.page').forEach(p => p.classList.toggle('on', p.id === id
 
 /* ================= the example on arrival ================= */
 let exRaf = 0; const FX = { hist: [], free: [], w: 360, h: 640 }, scr = $('#scr'), sg = scr.getContext('2d', { alpha: false });
-// One film, one clock. Left of its picture: what fills the screen. Right: the three takes at the same moment of the song.
-// First the snippet the app's engine cuts from them, then (from M on) the same bar being filmed three times, one take after the other. And round again.
-const HM = { tk: $$('.tk'), pic: $('.pic'), cv: $$('.tk canvas').map(c => { c.width = c.height = 320; return c.getContext('2d'); }), g: $('#hv').getContext('2d'), all: document.createElement('canvas'), st: $('#hst'),
-  M: 6.1, film: [6.1, 7.633, 9.167], cut: [[0, 0, .348], [.767, 1, .414], [1.5, 2, .283], [2.267, 1, .304], [3.033, 2, .436], [4.567, 1, .37], [5.333, 2, .326]], face: [.314, .409, .29], key: '' };
-HM.all.width = 1040; HM.all.height = 1088; const hg = HM.all.getContext('2d', { alpha: false });
-// k: 'f1' 'f2' 'f3' (a take being filmed) or 'm' (the finished video); air: the take on screen; y: how high the face is in the picture
-function homeAt(k, air, y){ const key = k + air + S.lang; if (key === HM.key) return; HM.key = key; app.dataset.ex = k; HM.pic.style.setProperty('--f', y); const f = k[0] === 'f' ? +k[1] - 1 : -1;
-  HM.tk.forEach((e, i) => { const c = f < 0 ? (i === air ? 'air' : '') : i === f ? 'live' : i > f ? 'no' : ''; const r = c === 'live' || c !== 'air' && e.classList.contains('r'); e.className = 'tk k' + (i + 1) + (c ? ' ' + c : '') + (r ? ' r' : ''); const b = $('b', e); b.textContent = c === 'no' ? i + 1 : t('filmN', { n: i + 1 }); });
-  HM.st.className = f >= 0 ? 'rec' : ''; $('span', HM.st).textContent = t('youF'); }
-function homeShow(pic, p){ hg.drawImage(pic, 0, 0, 1040, 1088); HM.g.drawImage(HM.all, 0, 0, 720, 1088, 0, 0, 720, 1088); HM.cv.forEach((c, i) => c.drawImage(HM.all, 720, 320 * i, 320, 320, 0, 0, 320, 320));
-  p += .01; if (p >= HM.M){ const n = p >= HM.film[2] ? 3 : p >= HM.film[1] ? 2 : 1; return homeAt('f' + n, -1, HM.face[n - 1]); } let a = HM.cut[0]; for (const c of HM.cut) if (p >= c[0]) a = c; homeAt('m', a[1], a[2]); }
+// The finished video fills the screen. Under it, the same video as a strip of film lying on a floe: the clip on the screen is in colour, in a yellow frame that jumps to the next one at each cut.
+// N pictures, 30 a second: three bars of the song. cut: [first picture, the one after the last, take]; take 0: the short pictures of the effect, just before the drop. The last clip goes on after the loop
+const HM = { g: $('#hv').getContext('2d'), N: 263, i: 0, p: 0, cut: [[-32, 33, 1], [33, 44, 2], [44, 56, 2], [56, 122, 2], [122, 144, 1], [144, 165, 2], [165, 198, 3], [198, 214, 2], [214, 231, 0], [231, 296, 1]], drop: 214 };
+function homeShow(pic, i){ HM.g.drawImage(pic, 0, 0, 720, 1088); HM.i = i; }   // i: which picture it is
+
+// the grain of the paper, on the video and on the sea
+{ const c = document.createElement('canvas'), n = c.width = c.height = 220, g = c.getContext('2d'), D = g.createImageData(n, n), u = D.data; for (let i = 0; i < u.length; i += 4){ const v = Math.random() + Math.random() + Math.random() - 1.5; u[i] = u[i + 1] = u[i + 2] = v > 0 ? 255 : 0; u[i + 3] = Math.abs(v) * 30; } g.putImageData(D, 0, 0); document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()}) 0 0/147px`); }
+
+/* the strip. It is measured in the units of the drawing (390 wide): 2.5 for a picture, 64 high, and it lies along a curve */
+const SF = { c: $('#hf'), g: null, on: false, m: $('.m1 img'), Z: 2.5, q: 3, seg: [], d: Math.min(3, devicePixelRatio || 1), n: 0, ms: 0 };   // d: how finely it is drawn
+// where the film is, `a` units after the middle of the screen (following the curve), `d` under its middle line
+const node = (() => { const y = x => 369 - .045 * (x - 195) + 10 * Math.sin((x + 40) * .0169159), k = x => 1 + .06 * Math.sin((x - 60) * .0161107), T = [];
+  for (const w of [1, -1]) for (let x = 195, s = 0, n = 0; n <= 132;){ const m = y(x + .5) - y(x - .5); if (s >= n * 2){ T[132 + w * n] = [x, y(x), Math.atan(m), k(x)]; n++; } x += w * .25; s += .25 * Math.hypot(1, m) / k(x); }
+  return a => { const t = clamp(a / 2 + 132, 0, 263.99), i = t | 0, f = t - i, A = T[i], B = T[i + 1]; return A.map((v, j) => v + (B[j] - v) * f); }; })();
+const onFilm = (a, d) => { const [x, y, r, k] = node(a); return [x - Math.sin(r) * d * k, y + Math.cos(r) * d * k]; };
+const along = (P, a, b, d) => { const n = Math.max(1, Math.ceil(Math.abs(b - a) / 6)); for (let i = 0; i <= n; i++) P.lineTo(...onFilm(a + (b - a) * i / n, d)); };
+function filmSet(){ for (let a0 = -250; a0 < 250; a0 += 10){ const [x, y, r, k] = node(a0 + 5), c = Math.cos(r) * k, n = Math.sin(r) * k; SF.seg.push([a0, c, n, -n, c, x, y]); }
+  SF.edge = new Path2D(); along(SF.edge, -262, 262, -32); along(SF.edge, 262, -262, 32); SF.edge.closePath(); SF.g = SF.c.getContext('2d'); filmSize(); filmDraw(); }
+async function filmLoad(){ const im = window.bande || Object.assign(new Image(), { src: 'a/bande.webp' }); await im.decode(); const w = im.naturalWidth, h = im.naturalHeight, mk = () => { const c = document.createElement('canvas'); c.width = w + 60; c.height = h; return c; };
+  const a = mk(), b = mk(), g = a.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); g.drawImage(im, w, 0); SF.q = w / (HM.N * SF.Z);
+  // the takes that are not on the screen are printed in the blues of the ice
+  const D = g.getImageData(0, 0, w + 60, h), u = D.data, P = [0, .1, .42, .74, 1], Q = [[6, 7, 10], [7, 20, 58], [26, 92, 205], [180, 226, 252], [250, 252, 255]], L = Array.from({ length: 256 }, (_, i) => { const l = clamp((i / 255 - .46) * 1.35 + .46, .03, .95); let j = 0; while (l > P[j + 1]) j++; const f = (l - P[j]) / (P[j + 1] - P[j]); return Q[j].map((v, c) => .15 * l * 255 + .85 * (v + (Q[j + 1][c] - v) * f)); });
+  for (let i = 0; i < u.length; i += 4){ const l = L[(u[i] * 77 + u[i + 1] * 151 + u[i + 2] * 28) >> 8]; u[i] = l[0]; u[i + 1] = l[1]; u[i + 2] = l[2]; } b.getContext('2d').putImageData(D, 0, 0); SF.col = a; SF.blue = b; filmDraw(); }
+function filmSize(){ if (!SF.g) return; const w = SF.c.clientWidth; SF.on = w > 0; if (!w) return; SF.c.width = Math.round(w * SF.d); SF.c.height = Math.round(w * SF.d * 112 / 470); SF.s = SF.c.width / 470;
+  const h = SF.lum = SF.g.createLinearGradient(-40, 0, 430, 0); for (let i = 0; i <= 32; i++){ const x = -40 + 470 * i / 32, l = -.55 * Math.tan(node((x - 195) * 1.03)[2]) + .1 * Math.sin(x / 26); h.addColorStop(i / 32, l < 0 ? `rgba(0,0,0,${-l})` : `rgba(255,255,255,${l * .5})`); } }   // the light on the wave
+// a slow phone draws it a little less finely
+function filmPace(ms){ SF.ms += Math.min(ms, 200); if (++SF.n < 40) return; if (SF.ms > 40 * 25 && SF.d > 1){ SF.d = Math.max(1, SF.d - .75); filmSize(); } SF.n = SF.ms = 0; }
+function filmDraw(){ if (!SF.on || app.classList.contains('open')) return; const { g, s, q, Z } = SF, { N, p, i } = HM, px = p * Z, L = N * Z, set = (a, b, c, d, x, y) => g.setTransform(a * s, b * s, c * s, d * s, (x + 40) * s, (y - 317) * s);
+  const c = HM.cut.find(c => i >= c[0] && i < c[1]) || HM.cut[0]; let o = c[0] - p; if (o > N / 2) o -= N; else if (o < -N * .7) o += N; const a0 = o * Z, a1 = a0 + (c[1] - c[0]) * Z;
+  g.globalCompositeOperation = 'source-over'; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, SF.c.width, SF.c.height); if (!SF.col){ set(1, 0, 0, 1, 0, 0); g.fillStyle = '#06070a'; return g.fill(SF.edge); }
+  const put = (im, k, u, v) => g.drawImage(im, ((px + u) % L + L) % L * q, 0, (v - u) * q, 192, u - k - 5, -32.4, v - u, 64.8);
+  for (const [k, ...m] of SF.seg){ set(...m); const u = Math.max(k, a0), v = Math.min(k + 11.6, a1); if (u > k || v < k + 11.6) put(SF.blue, k, k, k + 11.6); if (v > u) put(SF.col, k, u, v); }
+  // its frame, and the name of the take stuck on the edge of the film
+  set(1, 0, 0, 1, 0, 0); const l = Math.max(a0, -258), r = Math.min(a1, 258); if (r > l){ g.strokeStyle = g.fillStyle = '#ffd025'; g.lineWidth = 3; g.lineJoin = 'miter'; g.beginPath(); along(g, l, r, -22.6); along(g, r, l, 22.4); g.closePath(); g.stroke();
+    if (c[2]){ const w = t('filmN', { n: c[2] }); g.font = '850 11.5px "DM Sans",sans-serif'; const tw = g.measureText(w).width; g.beginPath(); along(g, l - 1.5, l + tw + 8, -31.4); along(g, l + tw + 9.5, l - 1.5, -18.8); g.closePath(); g.fill();
+      const [x, y, z, k] = node(l + 3.6 + tw / 2); set(Math.cos(z) * k, Math.sin(z) * k, -Math.sin(z) * k, Math.cos(z) * k, x, y); g.fillStyle = '#0a0d14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w, 0, -24.7); } }
+  set(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.fill(SF.edge); g.globalCompositeOperation = 'source-atop'; g.fillStyle = SF.lum; g.fillRect(-40, 317, 470, 112);
+  if (!RM){ const b = (p - 11.83) / 21.917; SF.m.style.transform = `translateY(${(1.35 + 1.35 * Math.cos(b * 2 * Math.PI)).toFixed(2)}%) rotate(${(1.3 * Math.cos(b * Math.PI)).toFixed(2)}deg)`; } }   // the head goes with the beat: the cuts do too
 
 // The page decodes this film itself and paints it, the way the app's export reads the videos. A <video> has to be let play: an iPhone saving its battery
 // refuses it until a tap, and an iPhone holding a film in memory does not say that it is ready before it plays (bugs.webkit.org 270772).
@@ -176,33 +203,35 @@ function homeIndex(){ const u = HF.b, n = HF.n; if (!u || n < 16) return null; c
   let b = box(0, n, 'moov'); if (!b) return null; for (const k of ['trak', 'mdia', 'minf', 'stbl']) b = box(...b, k);
   const [sd, sz, sc, co, ss] = ['stsd', 'stsz', 'stsc', 'stco', 'stss'].map(k => box(...b, k)[0]), av = box(sd + 94, sd + 8 + w(sd + 8), 'avcC'), key = new Set(), s = []; for (let i = 0; i < w(ss + 4); i++) key.add(w(ss + 8 + 4 * i) - 1);
   for (let c = 0, r = 0; c < w(co + 4); c++){ while (r + 1 < w(sc + 4) && w(sc + 8 + 12 * (r + 1)) <= c + 1) r++; let p = w(co + 8 + 4 * c); for (let j = w(sc + 12 + 12 * r); j--;){ const z = w(sz + 12 + 4 * s.length); s.push({ p, z, k: key.has(s.length) }); p += z; } }
-  return { s, cfg: { codec: 'avc1.' + [1, 2, 3].map(i => u[av[0] + i].toString(16).padStart(2, '0')).join(''), codedWidth: 1040, codedHeight: 1088, description: u.slice(...av) } }; }
+  return { s, cfg: { codec: 'avc1.' + [1, 2, 3].map(i => u[av[0] + i].toString(16).padStart(2, '0')).join(''), codedWidth: 720, codedHeight: 1088, description: u.slice(...av) } }; }
 function homeShut(){ const d = HF.dec; HF.dec = null; if (d && d.state !== 'closed') try { d.close(); } catch(e){} HF.q.forEach(f => f.close()); HF.q = []; }
 function homeOpen(now){ HF.fed = HF.t = 0; HF.top = -1; HF.at = now; const d = HF.dec = new VideoDecoder({ output(f){ if (HF.dec !== d) return f.close(); HF.q.push(f); HF.top = num(f); }, error(){ if (HF.dec === d) homeBad(); } }); d.configure(HF.x.cfg); }
 // a decoder can be taken back by the phone: another one is opened. After three, the <video>
 function homeBad(){ homeShut(); HF.at = performance.now(); if (++HF.bad > 2) HF.none = HF.vid = true; if (HF.vid || !HF.seen) homePlay(); }
-function homeTick(now){ exRaf = requestAnimationFrame(homeTick); let st = clamp((now - HF.last) * .03, 0, 4); HF.last = now; if (app.classList.contains('paged')){ HF.at = now; return; }
-  if (HF.vid){ if (ex.paused || ex.readyState < 2 || ex.seeking) return; const p = ex.pic == null ? ex.currentTime : ex.pic; if (p === HF.p || Math.abs(p - ex.currentTime) > .3) return; HF.p = p; return homeShow(ex, p); }
+function homeTick(now){ exRaf = requestAnimationFrame(homeTick); filmPace(now - HF.last); let st = clamp((now - HF.last) * .03, 0, 4); HF.last = now; if (app.classList.contains('paged')){ HF.at = now; return; }
+  if (HF.vid){ if (ex.paused || ex.readyState < 2 || ex.seeking) return; const p = ex.pic == null ? ex.currentTime : ex.pic; if (p !== HF.p && Math.abs(p - ex.currentTime) < .3){ HF.p = p; homeShow(ex, Math.floor(p * 30 + .3) % HM.N); }
+    const d = ((ex.currentTime * 30 - HM.p) % HM.N + HM.N * 1.5) % HM.N - HM.N / 2; HM.p = (HM.p + (Math.abs(d) > 5 ? d : st + (d - st) * .12) + HM.N) % HM.N; return filmDraw(); }
   if (!HF.x){ if (!(HF.x = homeIndex())) return; VideoDecoder.isConfigSupported(HF.x.cfg).then(r => r.supported, () => false).then(ok => { HF.ok = ok; if (!ok){ HF.none = HF.vid = true; homePlay(); } }); }
   if (!HF.ok) return; if (!HF.dec){ if (HF.bad && now - HF.at < 250 * HF.bad) return; homeOpen(now); } const { s } = HF.x, N = s.length; let f = null, dry = false;
   try { for (let n = 0; n < 12 && HF.dec.decodeQueueSize + HF.q.length < 8; n++){ const c = s[HF.fed % N]; if (c.p + c.z > HF.n){ dry = true; break; } HF.dec.decode(new EncodedVideoChunk({ type: c.k ? 'key' : 'delta', timestamp: Math.round(HF.fed / 3e-5), data: HF.b.subarray(c.p, c.p + c.z) })); HF.fed++; }
     // the clock counts pictures, in even steps, and waits for one that is late instead of jumping over it
     const r = st > .9 ? Math.round(st) : 1 / Math.round(1 / st); if (Math.abs(st - r) < r * .2) st = r; HF.t = Math.min(HF.t + st, HF.top + .99); while (HF.q.length && num(HF.q[0]) <= HF.t){ if (f) f.close(); f = HF.q.shift(); }
-    if (f){ const i = num(f); HF.seen = true; HF.at = now; homeShow(f, i % N / 30); f.close(); if (RM && i >= N) homeEnd(); return; }   // less motion asked for: once round, then still
+    HM.p = HF.t % N; if (f){ const i = num(f); HF.seen = true; HF.at = now; homeShow(f, i % N); f.close(); if (RM && i >= N){ HM.p = 0; homeEnd(); } } filmDraw(); if (f) return;   // less motion asked for: once round, then still
   } catch(e){ if (f) f.close(); return homeBad(); }
   if (dry) HF.at = now; else if (now - HF.at > 1500){   // a busy phone can be slow to give the first picture: the <video> is tried meanwhile, and whichever moves first is shown
     if (!HF.seen && !HF.try && ex.src){ HF.try = true; homePlay(); } if (HF.seen || now - HF.at > 6000) homeBad(); } }
-// a <video> refused until a tap: a picture where the face is clear, meanwhile
-function homePlay(){ if (S.s !== 'home' || !ex.src || document.hidden) return; ex.play().then(() => { if (HF.vid) return; if (S.s !== 'home' || HF.seen) return ex.pause(); HF.none = HF.vid = true; homeShut(); }, () => { if (S.s !== 'home' || !ex.paused || HF.img || !HF.vid) return; const i = HF.img = new Image(); i.onload = () => { if (S.s === 'home' && HF.vid && ex.paused) homeShow(i, 3.7); }; i.src = 'a/still.jpg'; }); }
+// a <video> refused until a tap: its first picture (home.jpg) stays there meanwhile
+function homePlay(){ if (S.s !== 'home' || !ex.src || document.hidden) return; ex.play().then(() => { if (HF.vid) return; if (S.s !== 'home' || HF.seen) return ex.pause(); HF.none = HF.vid = true; homeShut(); }, () => {}); }
 function homeEnd(){ cancelAnimationFrame(exRaf); homeShut(); ex.pause(); }
-function startEx(){ homeEnd(); ex.muted = true; HF.vid = HF.none; HF.last = HF.at = performance.now(); HM.g.clearRect(0, 0, 720, 1088); HM.cv.forEach(c => c.clearRect(0, 0, 320, 320)); HM.key = ''; homeAt('m', 0, HM.cut[0][2]); if (HF.vid) homePlay(); exRaf = requestAnimationFrame(homeTick); }
+function startEx(){ homeEnd(); ex.muted = true; HF.vid = HF.none; HF.last = HF.at = performance.now(); HM.g.clearRect(0, 0, 720, 1088); HM.i = HM.p = 0; filmDraw(); if (HF.vid) homePlay(); exRaf = requestAnimationFrame(homeTick); }
 
 /* ================= snow ================= */
-const snows = [$('#snow'), $('#hsn'), ...$$('.snowc')].map(c => ({ c, f: Array.from({ length: 34 }, () => { const z = Math.random() ** 2.2; return c.id === 'hsn' ? [Math.random(), Math.random(), 1.1 + z * 2.5, .035 + z * .06, Math.random() * 6] : [Math.random(), Math.random(), 1.2 + Math.random() * 2.4, .03 + Math.random() * .05, Math.random() * 6]; }) }));
+const beside = () => Math.random() < .86 ? (Math.random() * .29 + (Math.random() < .5 ? 0 : .71)) : Math.random();   // on the home, beside the face
+const snows = [$('#snow'), $('#hsn'), ...$$('.snowc')].map(c => ({ c, f: Array.from({ length: 34 }, () => { const z = Math.random() ** 2.2; if (c.id === 'hsn'){ const r = [1.2, 1.2, 1.2, 1.7, 1.7, 1.7, 2.3, 2.3, 3][Math.random() * 9 | 0]; return [beside(), Math.random(), r, .012 + r * .024, Math.random() * 6]; } return [Math.random(), Math.random(), 1.2 + Math.random() * 2.4, .03 + Math.random() * .05, Math.random() * 6]; }) }));
 let snowOn = 0;
 function snowRun(){ const vis = s => s.c.id === 'snow' ? ['build', 'pv', 'ask'].includes(S.s) : s.c.id === 'hsn' ? S.s === 'home' && !app.classList.contains('paged') : s.c.parentElement.classList.contains('on'); if (snowOn || !snows.some(vis)) return; snowOn = 1; let l = performance.now();
   const f = n => { const dt = Math.min(.05, (n - l) / 1000); l = n; let any = 0; for (const s of snows){ if (!vis(s)) continue; any = 1; const c = s.c, d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d)){ c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.9)';
-      for (const p of s.f){ if (!RM){ p[1] += p[3] * dt * 1.5; p[4] += dt; if (p[1] > 1.02){ p[1] = -.02; p[0] = Math.random(); } } g.globalAlpha = .35 + p[2] / 6; g.beginPath(); g.arc(p[0] * w + Math.sin(p[4]) * 9, p[1] * h, p[2], 0, 7); g.fill(); } }
+      for (const p of s.f){ if (!RM){ p[1] += p[3] * dt * 1.5; p[4] += dt; if (p[1] > 1.02){ p[1] = -.02; p[0] = c.id === 'hsn' ? beside() : Math.random(); } } g.globalAlpha = c.id === 'hsn' ? .95 : .35 + p[2] / 6; g.beginPath(); g.arc(p[0] * w + Math.sin(p[4]) * 9, p[1] * h, p[2], 0, 7); g.fill(); } }
     if (any && !RM) requestAnimationFrame(f); else snowOn = 0; }; requestAnimationFrame(f); }
 
 /* ================= sound ================= */
@@ -419,7 +448,7 @@ app.parentElement.parentElement.addEventListener('click', e => { const b = e.tar
   if (d.per){ S.per = d.per; $$('.sw button').forEach(x => x.classList.toggle('on', x === b)); buildLists(); return; } if (d.pl){ $$('.pl').forEach(x => x.classList.toggle('on', x === b)); return; }
   if (d.a && ACT[d.a]) ACT[d.a](b); });
 // no sound button: a tap on the example turns its song on, another turns it off
-function homeSound(){ if (!ex.src) return; if (HF.vid && !ex.paused && !ex.muted){ ex.muted = true; return; } ex.muted = false; HF.p = -1; ex.currentTime = 0; ex.play().then(() => { if (S.s !== 'home') return ex.pause(); HF.vid = true; homeShut(); cancelAnimationFrame(exRaf); homeTick(performance.now()); }, () => { ex.muted = true; }); }
+function homeSound(){ if (!ex.src) return; if (HF.vid && !ex.paused && !ex.muted){ ex.muted = true; return; } ex.muted = false; HF.p = -1; ex.currentTime = HM.drop / 30 + .001; ex.play().then(() => { if (S.s !== 'home') return ex.pause(); HF.vid = true; homeShut(); cancelAnimationFrame(exRaf); homeTick(performance.now()); }, () => { ex.muted = true; }); }
 $('#tapv').addEventListener('click', () => { if (S.pan){ const need = S.pan === 'song' && !S.song; if (S.pan === 'wait' || S.pan === 'ear') return; closePan(); if (need && S.s === 'live' && !S.stream && S.mode !== 'demo') go('home'); return; } if (S.s === 'home') homeSound(); });
 $('#card').addEventListener('click', () => { if (S.pan) return $('#tapv').click(); ph ? pausePv() : playPv(S.at || 0); });
 $('.tl').addEventListener('click', () => ACT['pan-cuts']());
@@ -429,13 +458,17 @@ $('#fTakes').addEventListener('change', e => { const f = [...e.target.files]; e.
 $('#mkp').addEventListener('click', e => { if (e.target.id === 'mkp') $('#mkp').hidden = true; });
 document.addEventListener('visibilitychange', () => { if (document.hidden){ if (S.s === 'pv' && ph) pausePv(); if (S.s === 'rec' || S.s === 'count') stopTake(); if (cur) stopSong(); if (S.s === 'home') homeEnd(); } else { if (S.s === 'home') startEx(); if (S.s === 'ready') loopReady(); if (onEnd()) playPv(0, 0); if (S.stream) cam.play().catch(() => {}); } });
 const zoom = () => document.documentElement.style.setProperty('--z', Math.min(1, (innerHeight - 40) / 836).toFixed(4)); zoom();
-addEventListener('resize', () => { zoom(); if (S.song) drawWave(); if (S.pan){ const p = $(`.pan[data-p=${S.pan}]`); dock.style.setProperty('--ph', p.offsetHeight + 'px'); } if (S.s === 'pv') setFmt(); });
+addEventListener('resize', () => { zoom(); filmSize(); filmDraw(); if (S.song) drawWave(); if (S.pan){ const p = $(`.pan[data-p=${S.pan}]`); dock.style.setProperty('--ph', p.offsetHeight + 'px'); } if (S.s === 'pv') setFmt(); });
 window.MQ = { S, HF, jump, go, page, done, T };
 if (QS.has('test')) document.body.classList.add('test'); // to show it to someone who has never seen Stalak: only the app
 addEventListener('pageshow', e => { if (e.persisted && S.s === 'home') startEx(); });
 // an iPhone saving its battery lets a <video> play only once a tap has touched that very player: the first tap does it for all of them, the montage's too
 addEventListener('click', () => { $$('video').forEach(v => { if (!v.src && !v.srcObject) v.load(); }); if ((HF.vid || !HF.seen) && ex.paused) homePlay(); }, { capture: true, once: true });
 words(); go('home'); fresh(ex); homeLoad().catch(() => wait(1500).then(homeLoad)).catch(() => {});
+// the floe comes up once its pieces are ready (its film can still be black); then what the other screens need is fetched
+filmSet(); const pel = filmLoad().catch(() => {}), up = () => requestAnimationFrame(() => requestAnimationFrame(() => app.classList.remove('cold')));
+Promise.all($$('#raft img').map(i => i.decode().catch(() => {}))).then(() => Promise.race([pel, wait(250)])).then(up); pel.then(() => $$('img[data-src]').forEach(i => { i.src = i.dataset.src; }));
+if (document.fonts) document.fonts.load('850 11.5px "DM Sans"').then(filmDraw, () => {});
 $('#go').removeEventListener('click', window.early);
 if (QS.get('s')) jump(QS.get('s'));
 else if (window.tapped) ACT.start(); // touched before the script was there
