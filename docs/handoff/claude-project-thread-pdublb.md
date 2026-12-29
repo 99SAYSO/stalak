@@ -1,6 +1,6 @@
 # Refonte proposée : la caméra devient l'accueil (maquette du 28/12/2026)
 
-Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 3 h 08 **il choisit l'accueil 1, « Plein écran »** et signale que ses vidéos ne se lancent pas toutes seules à l'arrivée : corrigé, à confirmer sur son iPhone. À 9 h 59 il garde cet accueil mais le trouve « pas assez beau ». La grotte de glace est refusée à 11 h 07. À 12 h 13 **il choisit « La banquise, mer de nuit »** sur image : construite dans la maquette, son avis sur la version qui bouge est attendu. Rien n'est changé sur stalak.app.
+Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 3 h 08 **il choisit l'accueil 1, « Plein écran »** et signale que ses vidéos ne se lancent pas toutes seules à l'arrivée : corrigé, à confirmer sur son iPhone. À 9 h 59 il garde cet accueil mais le trouve « pas assez beau ». La grotte de glace est refusée à 11 h 07. À 12 h 13 **il choisit « La banquise, mer de nuit »** sur image : construite dans la maquette, il l'essaie à 13 h 02 et donne 11 retours, tous repris le même jour (ci-dessous). Son avis sur cette version est attendu. Rien n'est changé sur stalak.app.
 Maquette : https://claude-project-thread-pdublb.stalak-site.pages.dev/maquette/ (sans filmer : `?m=demo` ; anglais : `?l=en` ; pour la montrer à quelqu'un qui ne connaît pas Stalak, sans l'onglet « Maquette » : `?test`)
 Planche avant / après : https://claude.ai/artifact/UG8MLfzX1PD9TNdHcRPn2Y
 Migration : aucune.
@@ -9,6 +9,29 @@ Migration : aucune.
 
 ## Demande (28/12, 22 h 35)
 Refaire Stalak en entier d'après nos données et montrer une maquette. À la place de l'accueil et de « Créer mon snippet », on filme directement : en arrivant, la personne comprend qu'elle peut tourner ses vidéos. Raccourcir encore.
+
+## Ses 11 retours du 29/12, 13 h 02, et ce qui a été refait
+1. **Texte de l'accueil** « trop gras, on voit pas bien, on comprend pas ». Trois textes montrés en vidéo, **il choisit le 1 à 14 h 04 : « Filme-toi sur ton son. » / « On te fait le montage. »** DM Sans, vrais mots dans la page (plus d'image), un mot par demi-temps de la musique, puis un trait sous « montage ». Anglais : « Rap your song on camera. » / « We do the edit. »
+2. **Bouton jaune** : il saute sur le rythme, une lumière le traverse, le point rouge bat.
+3. **« La vidéo saccade grave quand on met des effets »** : la lecture est refaite, voir plus bas. **Règle : aucun bug au moment du montage.**
+4. **Prises** : le système plaît et reste. Le bouton pendant la 3e prise effaçait les prises ; corrigé, plus aucun appui ne perd quelque chose.
+5. **Écran de fin** : la barre passe toute seule sur la vidéo. À gauche, gratuit avec le filigrane ; à droite, Pro sans filigrane et avec les effets. Elle arrive côté Pro juste avant chaque effet, et on peut la tirer du doigt.
+6. **Page après l'enregistrement** : « C'est enregistré ! », la vidéo, TikTok, Instagram, Partager, puis « On en fait un deuxième ? » (d'autres coupes, un autre passage, 10 vidéos d'un coup).
+7. **Passage du son** : on glisse ; 30 s et 60 s marchent.
+8. **« Fais-le écouter à Stalak »** : retiré.
+9. **Paywall de la croix du filigrane** : sa vidéo en haut, quatre petits films de sa vidéo (sans filigrane, effets, paroles, filtres), un vrai avis, un bouton « Retirer pour 1 € », les conditions, « Garder le filigrane ».
+10. **Écran d'export** : voir 5.
+11. **Abonnements** : une case « Pro » à gauche de « Enregistrer ma vidéo » ; quand un effet ou un filtre Pro est posé, une bande « Tu essaies les effets Pro, Garder pour 1 € » ; « 10 vidéos d'un coup » pour Creator Plus. Rien ailleurs.
+
+**La lecture du montage** (`montage.js`, `lecteur.js`, `ralenti.js`, `visage.mjs`, commentés) :
+- Cause des saccades : trois balises vidéo recalées à chaque coupe et à chaque effet. Maintenant chaque prise est décodée image par image et les images sont prêtes une demi-seconde à l'avance ; la musique donne l'heure.
+- Les coupes sont calculées une fois, avec la place de chaque effet : ajouter ou enlever un effet ne déplace aucune coupe, et ne s'arrête pas de jouer.
+- Quatre effets, ceux de la branche `claude/project-thread-f0o8r9` : clignotement, replay, plan répété, ralenti (essai 8). Le plan répété garde le visage entier : trois fois si le visage est petit, deux fois s'il est plus près, sinon l'effet est grisé avant qu'on le touche.
+- Le ralenti n'est proposé que si la puce graphique suit (mesurée une fois, moins de 14 ms par image). Un téléphone qui ne sait pas décoder image par image garde l'ancienne lecture, avec le clignotement seulement.
+
+**Essayé** : tout le parcours au doigt avec les exemples et avec de vraies prises filmées par une fausse caméra, trois tailles de téléphone (375 × 553 à 390 × 844), ordinateur, anglais, sans décodeur, moteur de Safari. Dans son Chrome (Mac) : quatre effets ajoutés et enlevés pendant la lecture, 0 image en retard, aucune pause de plus de 24 ms. **Jamais sur un vrai iPhone.**
+
+**À reprendre dans l'app si la refonte est retenue** : l'aperçu de `src/app.js` alterne aussi des balises vidéo.
 
 ## Son choix du 29/12, 12 h 13 : « La banquise, mer de nuit »
 Choisi sur image, après plusieurs essais montrés avant de construire (sa règle de 11 h 07, pour ne pas gaspiller de crédits) :
