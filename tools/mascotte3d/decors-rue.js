@@ -146,6 +146,7 @@ export function mer() {
 /* ---------- l'intérieur d'une voiture garée sous la neige, vu du tableau de bord ---------- */
 // La mascotte est assise à l'avant (x = 0, z = 0, pieds en y = 0). Grand toit vitré, banquette et lunette derrière elle.
 export function habitacle() {
+  const E = 1.9; // la largeur en plus, pour qu'un invité tienne à côté de la mascotte
   const g = new THREE.Group(), an = [], R = 13, Z = -10.5; g.fond = new THREE.Color(0x123f95); g.sol = 0; g.H = () => 0;
   light(g, { key: 0xfff1df, ki: 1.55, pos: [-5, 15, 16], hs: 0xc4dcff, hg: 0x35589c, hi: 1.45, span: 14 });
   const s = sky(0x0b2a6e, 0x2a6fcb, 0xffb58c, { stars: .9, clouds: 0 }); g.add(s); an.push(s.anime);
@@ -156,19 +157,19 @@ export function habitacle() {
   const f = flakes(420, [40, 34, 26], 9, .13); f.position.set(0, 0, -25); g.add(f); an.push(f.anime); // il ne neige que dehors
   // La caisse : montants, longerons du toit, traverses
   for (const v of [-1, 1]) {
-    put(g, rbox(1.7, 1.1, 21, .4), creme, [v * 6.15, R, -.5], { piece: 'long' + v }); put(g, rbox(1.0, .3, 20, .14), clair, [v * 5.45, R - .5, -.5], { piece: 'longb' + v, ombre: false });
-    put(g, rbox(1.3, 7.4, 21, .4), cuir, [v * 6.9, 3.4, -.5], { piece: 'porte' + v }); put(g, rbox(.9, .7, 20.6, .3), clair, [v * 6.5, 7.2, -.5], { piece: 'rebord' + v }); put(g, rbox(.5, 1.3, 5, .25), noir, [v * 6.1, 5.2, -4.5], { piece: 'poig' + v });
-    put(g, rbox(.9, 6.4, 1.3, .3), creme, [v * 6.7, 10, -3.4], { piece: 'mont' + v }); put(g, rbox(1.9, 6.8, 1.2, .4), creme, [v * 6.2, 10, Z + .2], { rot: [0, 0, v * .16], piece: 'monta' + v });
+    put(g, rbox(1.7, 1.1, 21, .4), creme, [v * (6.15 + E), R, -.5], { piece: 'long' + v }); put(g, rbox(1.0, .3, 20, .14), clair, [v * (5.45 + E), R - .5, -.5], { piece: 'longb' + v, ombre: false });
+    put(g, rbox(1.3, 7.4, 21, .4), cuir, [v * (6.9 + E), 3.4, -.5], { piece: 'porte' + v }); put(g, rbox(.9, .7, 20.6, .3), clair, [v * (6.5 + E), 7.2, -.5], { piece: 'rebord' + v }); put(g, rbox(.5, 1.3, 5, .25), noir, [v * (6.1 + E), 5.2, -4.5], { piece: 'poig' + v });
+    put(g, rbox(.9, 6.4, 1.3, .3), creme, [v * (6.7 + E), 10, -3.4], { piece: 'mont' + v }); put(g, rbox(1.9, 6.8, 1.2, .4), creme, [v * (6.2 + E), 10, Z + .2], { rot: [0, 0, v * .16], piece: 'monta' + v });
   }
-  put(g, rbox(13, .9, 1.7, .35), creme, [0, R + .1, -4.2], { piece: 'trav' }); put(g, rbox(13.4, 1.2, 1.4, .4), creme, [0, R - .1, Z + .3], { piece: 'travb' });
+  put(g, rbox(13 + 2 * E, .9, 1.7, .35), creme, [0, R + .1, -4.2], { piece: 'trav' }); put(g, rbox(13.4 + 2 * E, 1.2, 1.4, .4), creme, [0, R - .1, Z + .3], { piece: 'travb' });
   put(g, rbox(2.3, .26, .9, .12), noir, [0, R - .4, -4.1], { piece: 'plaf', ombre: false }); put(g, rbox(1.7, .2, .6, .1), neon(0xffe6b0, 1.35), [0, R - .52, -4.0], { piece: 'plafl', ombre: false }).userData.fin = .5; lamp(g, 0xffd9a0, 26, [0, R - 2, -4], 16);
   put(g, pile(6, 1.0, 1.4, 6, .1), neige, [0, 7.4, Z - 1.6], { piece: 'neil', ombre: false }); put(g, pile(5.4, .8, 1.2, 8, .1), neige, [0, R + .4, Z - .2], { piece: 'neib', ombre: false });
   // La plage arrière et la banquette
-  put(g, rbox(13, .7, 2.6, .3), clair, [0, 7.0, Z + .5], { piece: 'plage' });
-  for (const x of [-4.05, 0, 4.05]) { const w = x ? 4.1 : 3.8; put(g, rbox(w, 7.4, 1.9, .7), cuir, [x, 3.6, Z + 2.6], { piece: 'doss' + x }); for (const d of [-1, 0, 1]) put(g, rbox(.12, 5.4, .3, .05), clair, [x + d * 1.05, 3.8, Z + 3.5], { trait: false, ombre: false }); put(g, rbox(w + .1, 1.7, 5, .6), cuir, [x, .6, Z + 5], { piece: 'ass' + x }); }
-  for (const x of [-4.05, 4.05]) { for (const d of [-.55, .55]) put(g, cyl(.1, .1, 1, 10), glace, [x + d, 7.5, Z + 2.5], { piece: 'tige' + x }); put(g, rbox(2.7, 1.65, 1.1, .5), cuir, [x, 8.6, Z + 2.5], { piece: 'app' + x }); }
+  put(g, rbox(13 + 2 * E, .7, 2.6, .3), clair, [0, 7.0, Z + .5], { piece: 'plage' });
+  for (const x of [-4.05, 0, 4.05]) { const w = x ? 4.1 + E : 3.8, X = x + Math.sign(x) * E / 2; put(g, rbox(w, 7.4, 1.9, .7), cuir, [X, 3.6, Z + 2.6], { piece: 'doss' + x }); for (const d of [-1, 0, 1]) put(g, rbox(.12, 5.4, .3, .05), clair, [X + d * (x ? 1.5 : 1.05), 3.8, Z + 3.5], { trait: false, ombre: false }); put(g, rbox(w + .1, 1.7, 5, .6), cuir, [X, .6, Z + 5], { piece: 'ass' + x }); }
+  for (const x of [-4.05 - E / 2, 4.05 + E / 2]) { for (const d of [-.55, .55]) put(g, cyl(.1, .1, 1, 10), glace, [x + d, 7.5, Z + 2.5], { piece: 'tige' + x }); put(g, rbox(2.7, 1.65, 1.1, .5), cuir, [x, 8.6, Z + 2.5], { piece: 'app' + x }); }
   // Le plancher ; le siège avant, sous la mascotte et derrière elle
-  put(g, rbox(13.4, .6, 24, .1), noir, [0, -.5, 1], { piece: 'planch' }); put(g, rbox(6.6, 2.3, 5.6, 1.1), noir, [0, 1.5, .6], { piece: 'coussin' }); put(g, rbox(.14, .2, 4.6, .06), clair, [0, 2.62, .8], { trait: false, ombre: false });
+  put(g, rbox(13.4 + 2 * E, .6, 24, .1), noir, [0, -.5, 1], { piece: 'planch' }); put(g, rbox(6.6, 2.3, 5.6, 1.1), noir, [0, 1.5, .6], { piece: 'coussin' }); put(g, rbox(.14, .2, 4.6, .06), clair, [0, 2.62, .8], { trait: false, ombre: false });
   put(g, rbox(6.3, 8.4, 1.7, .9), noir, [0, 4, -3.0], { piece: 'siege' }); for (const v of [-1, 1]) put(g, rbox(1.1, 7.6, 2.3, .5), clair, [v * 2.9, 3.9, -2.7], { piece: 'joue' + v });
   g.anime = (t, px) => an.forEach(a => a(t, px)); return g;
 }

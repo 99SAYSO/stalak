@@ -59,8 +59,10 @@ function allege(l, tol) {
 }
 function contour(s, corps) { let i = 0; const f = l => allege(l, corps * .0012).map(q => { i++; return new THREE.Vector2(q.x + corps * 2e-5 * Math.sin(i * 12.9898), q.y + corps * 2e-5 * Math.sin(i * 78.233)); }), o = new THREE.Shape(f(s.getPoints(12))); for (const h of s.holes) o.holes.push(new THREE.Path(f(h.getPoints(12)))); return o; }
 // Un mot = un groupe, une lettre = une pièce. corps : hauteur du corps des lettres. Le groupe est centré en x, posé sur y = 0.
+// fin : demandé comme pour un objet ; TRAIT_MOTS allège le contour des écritures (demande du 29/12 : « ultra lisible », bien plus fin que celui des personnages).
+export const TRAIT_MOTS = .34;
 export function mot(font, texte, { corps = 2, teinte = 'blanc', prof = .26, neige = false, graine = 1, fin = 1.35, serre = .02 } = {}) {
-  const g = new THREE.Group(), k = corps / font.data.resolution, r = rng(graine * 97 + texte.length), t = Array.isArray(teinte) ? teinte : TEINTES[teinte]; let X = 0; g.lettres = [];
+  fin *= TRAIT_MOTS; const g = new THREE.Group(), k = corps / font.data.resolution, r = rng(graine * 97 + texte.length), t = Array.isArray(teinte) ? teinte : TEINTES[teinte]; let X = 0; g.lettres = [];
   for (const c of texte) {
     const G = font.data.glyphs[c]; if (c === ' ') { X += corps * .24; continue; }
     const l = new THREE.Group(), w = G.ha * k, formes = font.generateShapes(c, corps), id = 'lettre' + n++;

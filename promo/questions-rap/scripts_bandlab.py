@@ -190,6 +190,29 @@ def fiche(v, ordre):
       "enAttente": f"Série BandLab, à poster en position {ordre} sur 6. Tu la postes toi-même. Rien n'est fabriqué avant ta validation.",
       "sources": v["sources"], "majPar": "marketing", "majLe": MAJ}
 
+
+# Hors série BandLab : le reel « How to blow up » (film-v), validé le 29/12/2026. D'après @iamalex.prod, https://www.instagram.com/reels/DhcuReaKvbz.
+# Traduction et tableau des questions : https://claude.ai/artifact/VUvX9G1bsGrvzSgED6ogLv
+BLOW_UP = dict(cle="rap-16-how-to-blow-up", plans=[
+  ("", 'How to blow up so STUPIDLY fast that people call you an industry plant, as an independent rapper.', ""),
+  ("", "THREE steps, and the last one's the most important.", ""),
+  ("", 'Step one, branding. Get a signature OUTFIT, like Central Cee with the Nike Techs.', ""),
+  ("", 'Own a COLOR, like Lil Yachty with the red.', ""),
+  ("", 'Own an ITEM, like MF DOOM with the mask.', ""),
+  ("", 'Just ONE is enough, but the more you have, the better.', ""),
+  ("", 'Step two, your SOUND. Mix two GENRES, like Lil Nas X with country and trap.', ""),
+  ("", 'Bring a sound from OVERSEAS, like Pop Smoke with UK drill.', ""),
+  ("", 'Have a VOICE nobody else has, like Playboi Carti with the baby voice.', ""),
+  ("", 'Lastly, step three, a smart RELEASE strategy. Spamming “out now” is not a strategy.', ""),
+  ("", 'Post FIVE songs as snippets, on trial reels.', ""),
+  ("", 'No time to edit five videos? Film a few takes, stalak.app cuts them on the beat.', ""),
+  ("", "The song with the most engagement, that's the one you RELEASE.", ""),
+  ("", "Then you run it up, THREE times a day. Once it's out, once a day. And you repeat.", ""),
+  ("", 'I know this works, because “Old Town Road” started as a snippet too. NINETEEN weeks at number one.', ""),
+  ("", "So if you want to blow up STUPIDLY fast in 2027, comment “SNIPPET”, and I'll send you the LINK.", ""),
+])
+
+
 if __name__ == "__main__":
     for ordre, v in enumerate(V, 1):
         f = fiche(v, ordre)

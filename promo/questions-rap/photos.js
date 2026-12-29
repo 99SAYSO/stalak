@@ -22,7 +22,7 @@ export async function chargeCartes(base, noms, ratio = 1.25) {
   for (const nom of noms) {
     const im = new Image(); im.src = `${base}photos/${nom}.jpg`; await im.decode();
     const tx = new THREE.Texture(im); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.needsUpdate = true; const mat = new THREE.MeshBasicMaterial({ map: tx });
-    r[nom] = () => { const g = new THREE.Group(), a = new THREE.Mesh(rbox(1.13, ratio + .13, .05, .05), dos), b = new THREE.Mesh(new THREE.PlaneGeometry(1, ratio), mat); b.position.z = .027; for (const m of [a, b]) { Object.assign(m.userData, { piece: 'carte-' + nom, perso: true, fin: 1.4 }); g.add(m); } return g; };
+    r[nom] = () => { const g = new THREE.Group(), a = new THREE.Mesh(rbox(1.13, ratio + .13, .05, .05), dos), b = new THREE.Mesh(new THREE.PlaneGeometry(1, ratio), mat); b.position.z = .027; for (const m of [a, b]) { Object.assign(m.userData, { piece: 'carte-' + nom, perso: true, fin: .8 }); g.add(m); } return g; };
   }
   return r;
 }

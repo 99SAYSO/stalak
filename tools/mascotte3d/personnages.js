@@ -158,10 +158,10 @@ export function lilPuddle(font) {
 }
 
 /* ---------- Mister Twenty, le manager ---------- */
-const interpole = (prof, y) => { for (let i = 0; i < prof.length - 1; i++) { const [r0, y0] = prof[i], [r1, y1] = prof[i + 1]; if (y >= y0 && y <= y1) { const u = (y - y0) / (y1 - y0 || 1); return r0 + (r1 - r0) * u; } } return 0; };
-const adoucit = (prof, n = 60) => new THREE.CatmullRomCurve3(prof.map(([a, b]) => V(a, b, 0))).getPoints(n).map(p => [Math.max(.001, p.x), p.y]);
+export const interpole = (prof, y) => { for (let i = 0; i < prof.length - 1; i++) { const [r0, y0] = prof[i], [r1, y1] = prof[i + 1]; if (y >= y0 && y <= y1) { const u = (y - y0) / (y1 - y0 || 1); return r0 + (r1 - r0) * u; } } return 0; };
+export const adoucit = (prof, n = 60) => new THREE.CatmullRomCurve3(prof.map(([a, b]) => V(a, b, 0))).getPoints(n).map(p => [Math.max(.001, p.x), p.y]);
 // Une veste posée sur un corps tourné : rayon(y), ouverte devant (demi-angle ouvre(y)).
-function veste(rayon, ouvre, y0, y1, sz, n = 34, m = 72) { const P = [], I = []; for (let j = 0; j <= n; j++) { const y = y0 + (y1 - y0) * j / n, a = ouvre(y), r = rayon(y); for (let i = 0; i <= m; i++) { const b = a + (TAU - 2 * a) * i / m; P.push(Math.sin(b) * r, y, Math.cos(b) * r * sz); } } for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const a = j * (m + 1) + i, b = a + m + 1; I.push(a, a + 1, b, a + 1, b + 1, b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g; }
+export function veste(rayon, ouvre, y0, y1, sz, n = 34, m = 72) { const P = [], I = []; for (let j = 0; j <= n; j++) { const y = y0 + (y1 - y0) * j / n, a = ouvre(y), r = rayon(y); for (let i = 0; i <= m; i++) { const b = a + (TAU - 2 * a) * i / m; P.push(Math.sin(b) * r, y, Math.cos(b) * r * sz); } } for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const a = j * (m + 1) + i, b = a + m + 1; I.push(a, a + 1, b, a + 1, b + 1, b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g; }
 // Le badge et la mallette « 20 % ».
 // Ces lettres font partie du personnage : sur sa carte de présentation, le fond de couleur ne passe pas devant.
 const auPerso = m => m.traverse(q => { if (q.isMesh) q.userData.perso = true; });
