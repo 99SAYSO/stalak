@@ -138,7 +138,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
     return t => { const u = doux(inv(t, tS, tS + .3)); return { vide: true, calque: rayons(t, '#1f8bff', '#0f5fd0', 540, 900), m: { x: -2.3, z: 1, s: .84, sol: MG, ry: .3 }, vue: fixe(pt([0, MG + 5.2, 0], 88, 1060)), regle: m => { applique(m, suite(t, [[-9, ['repos', { ...BRAS.montre, turn: .3 }]], p(tS, { ...BRAS.ouverts, tilt: .12, turn: .1 }, .2)])); m.sway(t + 22, 1.5); mine(m, t < tS ? 'malicieux' : 'parle', t); }, avant: () => { rap(g, TS, t, { x: lerp(2.9, 13, u), y: MG + .5 * Math.abs(Math.sin(u * 9)), z: .6, s: .86, ry: lerp(-.25, 1.3, u) }, suite(0, [[-9, ['repos', u > 0 ? { right: [.9, .9 * Math.sin(u * 14), .5, 0, .6], left: [.9, -.9 * Math.sin(u * 14), .5, 0, .6] } : FIER]]]), 'cool'); TS.root.visible = u < 1; n0(t, tT, { Y: 345, larg: 900, D: 10.5 }); } }; };
   });
   etape('banquise:libre', T8B, T8C, 2, w(8, 7), '#19b5c9', '#1290a5');
-  se.troisPrises(T8, ['montagne', 'foire', 'banquise:libre']); se.montage(T8[3], TP[8], { clac: CLAC, nom: w(8, 12), neufs: [1, 3] });
+  se.troisPrises(T8, ['montagne', 'foire', 'banquise:libre']); se.montage(T8[3], TP[8], { clac: CLAC, nom: w(8, 12), neufs: [2], coeurs: 2.5 });
 
   /* ---------- 9. Poste. Nouveaux montages, reposte. Un flop ? Tant mieux ---------- */
   const T9B = w(9, 2) - .05, T9C = w(9, 7) - .05;

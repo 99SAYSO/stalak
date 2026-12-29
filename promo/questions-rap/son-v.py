@@ -76,7 +76,7 @@ def bruitages(p):
     pose(w(8, 4) + .02, glisse(900, 300, .28), -25)
     passe(w(8, 5) - .1)
     lourd(w(8, 7), -5)
-    p.prises([w(8, 8) + .02, w(8, 9) + .12, w(8, 10) + .05], F.CLAC, F.TM, w(8, 12) - .03, versions=(1, 3))
+    p.prises([w(8, 8) + .02, w(8, 9) + .12, w(8, 10) + .05], F.CLAC, F.TM, w(8, 12) - .03, versions=(2,))
     # 9. Poste, reposte ; 12 vues, tant mieux.
     passe(PLANS[8] - .05)
     lourd(w(9, 0) + .06, -7)

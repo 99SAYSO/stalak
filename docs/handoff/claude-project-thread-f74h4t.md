@@ -12,3 +12,7 @@ Branche `claude/project-thread-f74h4t`, partie de `claude/project-thread-0e4074`
 
 Refaire le son : `python3 son-v.py <voix-cta.mp3> <emotions-che-type-beat.mp3> /tmp/son-v`.
 Refaire les images : `verifs/rendre.sh v /tmp/film/v 1160` (7 à 8 min). Puis `export.sh /tmp/film/v /tmp/son-v/son-final.wav sortie.mp4`.
+
+Version 2 (29/12, 10 h 45) :
+- l'exemple Stalak est sa vidéo `/mnt/project-files/exemples-stalak/stalak-v3-916.mp4`, à la place de fflex (`EX`, `PRISES`, `passageStalak` dans `troupe.js` ; images à ressortir avec la commande en tête de `rendu-film.mjs`). La coupe après l'effet qui clignote (image 196) tombe sur le temps `clac + neufs[0]` ;
+- la phrase SNIPPET vient d'une autre prise, dite dans la continuité de « Number TWO in the country », descendue de 0,7 demi-ton et réglée au même volume. Ressemblance avec la voix du film mesurée avec `/mnt/project-files/videos-explicatives/voix/fin-snippet/identite-voix.py`.
