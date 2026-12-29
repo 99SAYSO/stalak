@@ -16,3 +16,6 @@ Refaire les images : `verifs/rendre.sh v /tmp/film/v 1160` (7 à 8 min). Puis `e
 Version 2 (29/12, 10 h 45) :
 - l'exemple Stalak est sa vidéo `/mnt/project-files/exemples-stalak/stalak-v3-916.mp4`, à la place de fflex (`EX`, `PRISES`, `passageStalak` dans `troupe.js` ; images à ressortir avec la commande en tête de `rendu-film.mjs`). La coupe après l'effet qui clignote (image 196) tombe sur le temps `clac + neufs[0]` ;
 - la phrase SNIPPET vient d'une autre prise, dite dans la continuité de « Number TWO in the country », descendue de 0,7 demi-ton et réglée au même volume. Ressemblance avec la voix du film mesurée avec `/mnt/project-files/videos-explicatives/voix/fin-snippet/identite-voix.py`.
+
+Version 3 (29/12, 11 h 40), sa remarque : « trop d'effets sur l'extrait, choisis un moment plus chill ».
+- L'extrait montré va de l'image 396 à la fin de sa vidéo (13,2 à 15 s) : visage visible, une seule coupe (image 436), sur le temps `clac + 3`. Plus de cœurs ni de battement du téléphone.
