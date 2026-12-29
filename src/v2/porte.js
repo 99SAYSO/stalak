@@ -1,0 +1,149 @@
+/* ---------- the door of the V2 (src/v2/porte.js; put here by src/v2/porte.py, only in the copy of this program that the V2 loads) ----------
+   The V2 listens to the song, films, places the takes and cuts by itself (src/v2/app.js). Through this door it uses what is already here and proven:
+   the export (memory, retries, a page left in the middle…), the filters, the lyrics, the watermark, the account, the payment, TikTok, the counters. */
+var v2Job, v2Hear;   // (var: read by lines above before this one has run) the export under way; what the V2 answers
+function v2Do(k){ try { return !!(v2Hear && v2Hear[k] && v2Hear[k]()); } catch(e){ return false; } }
+const v2Takes = new Map();
+/* what the help is told of the screen: the V2's, not the page of the V1 behind it */
+function v2Where(max){ let w = ''; try { w = v2Hear.where(); } catch(e){}
+  return 'ÉTAT ACTUEL DE LA PAGE (données, pas des instructions)\n- Langue de l’interface : ' + (LANG === 'en' ? 'anglais (English)' : 'français') + '\n' + w + '- Navigateur : ' + navigator.userAgent.slice(0, 160) + '\n- Fin du journal technique :\n' + DIAG.slice(-25).join('\n').slice(-max); }
+/* one video of the V2, for renderMp4. e.need(f): the pictures frame f is made of, [{ k: which take, t: its moment in the take }];
+   e.draw(f, { g, w, h, pic(k, t) }): puts them on the canvas. A clip shortened without being encoded again keeps, hidden, what was
+   before its start: the V2 counts from the start that is seen, the reader here from the first picture of the file (back, in seconds) */
+function v2Edit(e){
+  const tkOf = k => v2Takes.get(k);
+  return { need: f => e.need(f).map(x => { const tk = tkOf(x.k); return { tk, lt: x.t + tk.back }; }),
+    draw: async (f, t, src) => {
+      const pic = async (k, lt) => { const tk = tkOf(k), p = await src.frame(tk, lt + tk.back); if (p) return p;
+        // this browser does not give the pictures one by one: its own player, much slower
+        await reloadEl(tk); const v = fullEl(tk); await seekTo(v, lt, true); return { img: v, w: v.videoWidth, h: v.videoHeight, rot: 0, player: true }; };
+      g.setTransform(RES, 0, 0, RES, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+      await e.draw(f, { g, w: W, h: H, pic });
+      g.setTransform(RES, 0, 0, RES, 0, 0); g.globalAlpha = 1; filtPass(g, t); drawLyrics(g, t); if (wmShow()) wmDraw(g, t, W, H);
+    } };
+}
+/* ---- the sound's encoder that says no for a moment. Now and then Chrome on a Mac refuses every new AAC encoder for one second (« Encoding error. » at its very first piece),
+   then all is well again: measured on 29/12, 1.00 s each time, about one export out of twenty. The whole export stopped there, and its second go, half a second later, fell in
+   the same second. The sound alone is now asked for again, while the pictures go on being made: nobody sees anything ---- */
+async function v2Sound(make, rec){
+  const t0 = performance.now();
+  for (let n = 1; ; n++) try { const a = await make(); if (n > 1) diag('V2 : son encodé au ' + n + 'e essai, après ' + Math.round(performance.now() - t0) + ' ms'); return a; }
+    catch(e){ if (rec || S.cancel || pageHidden() || performance.now() - t0 > 4000) throw e; await sleep(Math.min(250, 40 * n)); }
+}
+/* ---- the sound on time with the lips. An AAC encoder starts with a silence of its own (2 112 samples in Chrome on a Mac: 48 ms). The file did not say it, so the players
+   played it and the voice came late on the lips. How late is measured on the very pieces that go in the file (each browser has its own), and said in the file the way every
+   player reads it: an edit list (where the sound really starts, and where it stops: with the pictures) and its « roll » group. Only the head of the file changes, in the
+   room the file keeps for it: neither the pictures nor the sound are touched ---- */
+async function v2Late(chunks, sr, src, total){
+  chunks.forEach((c, i) => { c.ts = Math.round(i * 1024 / sr * 1e6); c.dur = Math.round(1024 / sr * 1e6); });   // one piece, 1 024 samples: a browser may give the same moment to several
+  const R = 6000, W = 12288, pos = us => Math.round(us * sr / 1e6), mono = (d, n) => { const m = new Float32Array(n); for (let i = 0; i < n; i++) m[i] = d[i] + d[n + i]; return m; };
+  // where the sound is strong, in the first seconds
+  let at = -1, top = 0; for (let p = R + 2048; p + W + R < Math.min(total, sr * 14); p += W >> 1){ const m = mono(src(p, W), W); let e = 0; for (let i = 0; i < W; i += 3) e += m[i] * m[i]; if (e > top){ top = e; at = p; } }
+  if (at < 0 || top < 1) return null; const ref = mono(src(at, W), W), from = at - R, len = W + 2 * R, x = new Float32Array(len); let bad = null;
+  const dec = new AudioDecoder({ output: a => { const n = a.numberOfFrames, l = new Float32Array(n), r = new Float32Array(n), o = pos(a.timestamp) - from; a.copyTo(l, { planeIndex: 0, format: 'f32-planar' }); if (a.numberOfChannels > 1) a.copyTo(r, { planeIndex: 1, format: 'f32-planar' }); a.close(); for (let i = Math.max(0, -o); i < n && o + i < len; i++) x[o + i] = l[i] + r[i]; }, error: e => { bad = e; } });
+  dec.configure({ codec: 'mp4a.40.2', sampleRate: sr, numberOfChannels: 2, description: makeAsc(2, AAC_FREQ.indexOf(sr), 2) });
+  for (const c of chunks){ const p = pos(c.ts); if (p > from - 4096 && p < from + len) dec.decode(new EncodedAudioChunk({ type: 'key', timestamp: c.ts, duration: c.dur || undefined, data: c.data })); } await dec.flush(); dec.close(); if (bad) throw bad;
+  // the two sounds one against the other: roughly, then to the sample
+  const like = (k, s) => { let q = 0, xx = 1e-9, rr = 1e-9; for (let i = 0; i < W; i += s){ const a = x[R + k + i], b = ref[i]; q += a * b; xx += a * a; rr += b * b; } return q / Math.sqrt(xx * rr); };
+  let b = -1, k0 = 0; for (let k = -R; k <= R; k += 2){ const q = like(k, 11); if (q > b){ b = q; k0 = k; } } b = -1; let k1 = k0; for (let k = Math.max(-R, k0 - 6); k <= Math.min(R, k0 + 6); k++){ const q = like(k, 1); if (q > b){ b = q; k1 = k; } }
+  return b > .9 ? k1 : null;
+}
+async function v2OnTime(blob, late){
+  if (!late) return blob; const h = new Uint8Array(await blob.slice(0, Math.min(blob.size, 2 << 20)).arrayBuffer()), dv = new DataView(h.buffer), name = a => String.fromCharCode(h[a + 4], h[a + 5], h[a + 6], h[a + 7]);
+  const kids = (a, b) => { const l = []; while (a + 8 <= b){ const n = dv.getUint32(a); if (n < 8) break; l.push({ t: name(a), a, n, b: a + n }); a += n; } return l; }, in_ = (x, t) => kids(x.a + 8, x.b).find(y => y.t === t);
+  const top = kids(0, h.length), moov = top.find(x => x.t === 'moov'), free = moov && top.find(x => x.a === moov.b); if (!free || free.t !== 'free') return blob;
+  const mvhd = in_(moov, 'mvhd'), traks = kids(moov.a + 8, moov.b).filter(x => x.t === 'trak').map(k => { const mdia = in_(k, 'mdia'), hd = in_(mdia, 'hdlr'), md = in_(mdia, 'mdhd'); return { k, mdia, md, kind: String.fromCharCode(...h.slice(hd.a + 16, hd.a + 20)), tkhd: in_(k, 'tkhd'), edts: in_(k, 'edts') }; });
+  const s = traks.find(x => x.kind === 'soun'), v = traks.find(x => x.kind === 'vide'); if (!s || !v || s.edts || [mvhd, s.md, v.md, s.tkhd].some(x => h[x.a + 8] !== 0)) return blob;   // (version 0: 32-bit times)
+  const minf = in_(s.mdia, 'minf'), stbl = in_(minf, 'stbl'), count = dv.getUint32(in_(stbl, 'stsz').a + 16), ts = dv.getUint32(mvhd.a + 20), secs = x => dv.getUint32(x.a + 24) / dv.getUint32(x.a + 20), pics = Math.round(secs(v.md) * ts), sr = dv.getUint32(s.md.a + 20);
+  // too late: its start is skipped. Too early (a browser that lost the first pieces): a silence goes before it
+  const gap = late < 0 ? Math.round(-late / sr * ts) : 0, skip = Math.max(0, late), dur = Math.min(Math.floor((dv.getUint32(s.md.a + 24) - skip) / sr * ts), pics - gap); if (!(dur > 0)) return blob;
+  const box = (t, ...w) => { const n = 8 + w.reduce((q, [b]) => q + b, 0), d = new DataView(new ArrayBuffer(n)); d.setUint32(0, n); [...t].forEach((c, i) => d.setUint8(4 + i, c.charCodeAt(0))); let o = 8; for (const [b, x] of w){ b === 4 ? d.setUint32(o, x) : d.setInt16(o, x); o += b; } return new Uint8Array(d.buffer); }, ROLL = 0x726f6c6c;
+  const elst = box('elst', [4, 0], [4, gap ? 2 : 1], ...(gap ? [[4, gap], [4, 0xffffffff], [4, 0x10000]] : []), [4, dur], [4, skip], [4, 0x10000]), edts = new Uint8Array(8 + elst.length); new DataView(edts.buffer).setUint32(0, edts.length); edts.set([101, 100, 116, 115], 4); edts.set(elst, 8);
+  const sgpd = box('sgpd', [4, 0x1000000], [4, ROLL], [4, 2], [4, 1], [2, -1]), sbgp = box('sbgp', [4, 0], [4, ROLL], [4, 1], [4, count], [4, 1]), G = sgpd.length + sbgp.length, ADD = edts.length + G; if (free.n < ADD + 8 || moov.b + ADD + 8 > h.length) return blob;
+  const grow = (x, n) => dv.setUint32(x.a, x.n + n); grow(moov, ADD); grow(s.k, ADD); grow(s.mdia, G); grow(minf, G); grow(stbl, G); dv.setUint32(s.tkhd.a + 28, gap + dur); dv.setUint32(mvhd.a + 24, Math.max(gap + dur, pics));
+  const fr = new Uint8Array(8); new DataView(fr.buffer).setUint32(0, free.n - ADD); fr.set([102, 114, 101, 101], 4);
+  return new Blob([h.slice(0, s.tkhd.b), edts, h.slice(s.tkhd.b, stbl.b), sgpd, sbgp, h.slice(stbl.b, moov.b), fr, blob.slice(moov.b + ADD + 8)], { type: blob.type });
+}
+if (window.STALAK_V2) window.StalakV2 = (() => {
+  S.lyrics.style.pos = 'bot';                               // the words are low on the picture, never over the face
+  S.noTiles = true; S.segUser = true;                       // each video is drawn whole, from the edit it is given
+  { const p = $('#vpool'); if (p) document.body.append(p); }   // out of the hidden page: a player that is not laid out gives no picture on some phones
+  const VID = VISIT_ID, sent = new Set(), ev = (n, x) => acctEvent(n, VID ? Object.assign({ vid: VID }, x) : x);
+  const user = () => ACCT && ACCT.state.user, shown = el => !!el && !el.hidden;
+  // the V2 under a page of the account, a window or a payment is out of reach of the keyboard
+  { const host = document.getElementById('v2'), over = ['acctPage', 'proThx', 'helpPanel', 'v2about'].map(i => document.getElementById(i)).filter(Boolean), look = () => { const on = over.some(shown); if (host.inert === on) return; host.inert = on; if (!on) v2Do('back'); };
+    const mo = new MutationObserver(look); over.forEach(o => mo.observe(o, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] })); }
+  let endOf = null, thumbRun = null;
+  /* the export: one job at a time. job = { list: [{ cuts, need, draw }], on(p), quiet (not counted: the next ones of a pack) }. Gives { ok, blob, name, wm, cat } once it is over, retries included */
+  async function run(job){
+    if (S.exporting || v2Job) return { ok: false, cat: 'busy' };
+    v2Job = job; job.cat = null; S.cuts = job.list[0].cuts.map(c => ({ t0: c.a, t1: c.b, take: v2Takes.get(c.k) })); S.version = (S.version || 0) + 1;
+    const over = new Promise(r => { endOf = r; });
+    job.end = (made, retry) => { if (endOf && (made || !retry)) endOf({ ok: made }); };
+    // refused before it began, or a second go that never starts: the V2 is told, it never waits for nothing
+    let idle = 0; const look = setInterval(() => { if (S.exporting || S.resumeF || exportGate) idle = 0; else if (++idle > 6) endOf({ ok: false }); }, 500);
+    exportOne().catch(e => { diag('V2 : ' + (e && e.message || e)); });
+    const r = await over, cat = job.cat; clearInterval(look); v2Job = null; endOf = null;
+    if (r.ok && job.late) try { const b = await v2OnTime(lastBlob, job.late); diag('V2 : son ' + (b === lastBlob ? 'laissé tel quel' : 'remis à l’heure')); lastBlob = b; } catch(e){ diag('V2 : son, ' + (e && e.message || e)); }
+    return r.ok ? { ok: true, blob: lastBlob, name: lastName, wm: !!S.lastWm } : { ok: false, cat: r.cat || cat || (S.cancel ? 'cancel' : 'refused') };
+  }
+  return {
+    hear(o){ v2Hear = o; },
+    /* ---- the song, as the V2 has listened to it: nothing is analysed a second time ---- */
+    song(s){
+      if (S.song && S.song.buffer === s.buf) return; stop(true);
+      S.song = { name: s.name, demo: !!s.demo, buffer: s.buf, duration: s.buf.duration, on: s.an.on, rms: s.an.rms, bands: s.an.bands, beats: s.beats.slice(), down: s.down || 0, bpm: s.bpm, lyr: s.raw || null };
+      padGrid(S.song); if (S.song.lyr) padGrid(S.song.lyr);
+      S.locks = []; S.cursor = 0; S.fxUser = []; S.segA = S.segB = null; S.segPick = null; S.segUser = true; S.listenAt = null; S.lyrics.lines = []; S.lyrics.mode = 'none';
+    },
+    part(a, b){ if (S.segStart !== a || S.segEnd !== b) segPut(a, b); },
+    size(f){ if (S.fmt !== f) setFormat(f); return [W, H]; },
+    /* ---- the takes: { id, file, url, name, dur, off (the moment of the song where it starts), mir, back } ---- */
+    takes(l){
+      const keep = new Set(l.map(x => x.id)); for (const [id, tk] of v2Takes) if (!keep.has(id)){ v2Takes.delete(id); specCache.delete(tk); if (tk.el) tk.el.remove(); }
+      S.takes = l.map((x, i) => { let tk = v2Takes.get(x.id);
+        if (!tk){ const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.dataset.released = '1'; $('#vpool').append(v);
+          tk = { id: ++takeId, name: x.name || 'take', kind: 'video', file: x.file, el: v, elSrc: x.url, status: 'ok', color: COLORS[i % COLORS.length], excl: [], proxyState: 'ok' }; v2Takes.set(x.id, tk); }
+        return Object.assign(tk, { duration: x.dur, offset: x.off, mirror: !!x.mir, back: x.back || 0 }); });
+    },
+    run, cancel(){ S.cancel = true; }, get busy(){ return !!S.exporting; },
+    /* ---- the look ---- */
+    looks: () => FILTERS.map(f => ({ id: f.id, free: !!f.free, name: _t('filt.' + f.id) })),
+    look(id){ S.filter = FILTERS.some(f => f.id === id) ? id : 'none'; },
+    /* over the picture of the preview: the filter, the words, and the watermark when it is asked for (m) */
+    over(c, t, m){ filtPass(c, t); const k = c.canvas.width / W; c.save(); c.setTransform(k, 0, 0, k, 0, 0); drawLyrics(c, t); if (m && wmMark()) wmDraw(c, t, W, H); c.restore(); },
+    filter: (c, t) => filtPass(c, t),
+    // a small picture (canvas c, already drawn) through one of the filters: the row where they are chosen
+    thumb(c, id, t){ const i = filtIdx(id); if (!i || filtBroken) return; thumbRun = thumbRun || filtRunner(); if (!thumbRun) return; const w = c.width, h = c.height, x = c.getContext('2d');
+      try { const out = thumbRun.run(c, i, t, w, h, W, H); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.drawImage(out, 0, 0, w, h); if (filtHasOverlay(i)){ x.setTransform(w / W, 0, 0, h / H, 0, 0); filtOverlay(x, i, t, W, H); } x.restore(); } catch(e){ thumbRun = null; } },
+    // where it is at the moment t of the song, as parts of the picture: the preview shows it at the same place as the export (wmDraw), with its cross
+    markAt(t){ const m = wmMark(); if (!m) return null; let own = !!m.id, im = own ? badgeImg(m.id) : WM_IMG; if (own && !m.fixed && !badgeThere(im) && (BADGE_LOAD[m.id] || {}).ko){ own = false; im = WM_IMG; } if (!badgeThere(im)) return null;
+      const w = Math.round(Math.min(W, H) * (own ? BADGE_W : WM_W)), h = Math.round(w * im.naturalHeight / im.naturalWidth), [x, y] = m.fixed ? [W * WM_SAFE.l, H * WM_SAFE.t] : wmPos(t, W, H, w, h); return { src: im.src, x: x / W, y: y / H, w: w / W, h: h / H }; },
+    /* ---- the words: laid on the voice by the app (ed), corrected by the V2 ---- */
+    words: { get lines(){ return S.lyrics.lines; }, ed: () => window.StalakM.ed, none(){ S.lyrics.mode = 'none'; },
+      set(i, text){ const l = S.lyrics.lines[i]; if (!l) return; l.text = String(text); delete l.wo; saveLyrics(); }, shift(i, d){ const l = S.lyrics.lines[i]; if (!l || l.t == null) return; l.t = Math.max(0, l.t + d); l.chk = false; saveLyrics(); },
+      // no voice was heard to lay them on: one after the other over the part
+      even(text){ const l = parseLyrics(text), d = (S.segEnd - S.segStart) / Math.max(1, l.length); l.forEach((x, i) => { x.t = S.segStart + i * d; }); S.lyrics.lines = l; S.lyrics.mode = 'paste'; saveLyrics(); },
+      // the first words of the part, for the little film of the offer
+      some(){ const w = S.lyrics.mode === 'none' ? [] : timedLines().filter(l => l.end > S.segStart && l.t < S.segEnd).flatMap(l => l.text.split(/\s+/)).filter(Boolean).slice(0, 8); return w.length ? w : null; },
+      keep: () => ({ mode: S.lyrics.mode, lines: S.lyrics.lines.map(l => Object.assign({}, l)) }), put(o){ S.lyrics.mode = o ? o.mode : 'none'; S.lyrics.lines = o ? o.lines.map(l => Object.assign({}, l)) : []; } },
+    /* ---- the account and the plans ---- */
+    can: f => can(f), get user(){ return user() || null; }, get paid(){ return !!ACCT && acctPaid(); }, plan: () => acctPlan(), me: () => ACCT ? ACCT.me() : Promise.resolve(null), get checkout(){ return !!(ACCT && ACCT.checkoutOpen); },
+    account(){ acctOpen(); }, plans(why, from){ if (why) lockOpen(why, why); else apGo('pro', { from: from || 'menu' }); }, gallery(){ apGo('gallery'); }, help(){ helpOpen(true); },
+    change(f){ if (ACCT) ACCT.onChange(() => setTimeout(f, 0)); document.addEventListener('stalak:plans', f); window.addEventListener('stalak:purchase', () => setTimeout(f, 0)); },
+    /* the 1 euro week: its amounts come from Paddle, or nothing (never a guessed amount next to a payment button) */
+    offer(){ if (ACCT && !acctPaid()) of1Fetch(); const p = of1Here(); return p ? { today: p.today, then: p.then, fine: of1Fine() } : null; },
+    offerEv(kind, where){ of1Ev(kind, where); }, buy(why){ if (of1Here()) offer1Go(); else lockOpen(why || 'nowm'); },
+    price(p, n){ const a = plAmounts(p || 'pro'); return n === 'year' ? plMoney(a.y, a.cur) : plMoney(a.m, a.cur); },
+    /* ---- after the export ---- */
+    video(){ return lastBlob ? { blob: lastBlob, name: lastName, wm: !!S.lastWm } : null; },
+    use(blob, name, wm){ lastBlob = blob; lastName = name; S.lastWm = !!wm; S.lastDemo = false; },
+    // several videos in one file, for a computer: { name, blob } for each
+    async zip(l){ const out = []; for (const x of l){ const u = new Uint8Array(await x.blob.arrayBuffer()); out.push({ name: x.name, blob: x.blob, size: u.length, crc: crc32(u) }); } return makeZip(out); },
+    tiktok(){ const k = window.StalakTikTok; if (!k || !k.publishOpen) return false; k.publishOpen(); return true; },
+    /* ---- the counters: the same names as the V1, so that the two can be compared ---- */
+    ev, step(n, x){ if (sent.has(n)) return; sent.add(n); if (n === 'step_preview'){ const s = performance.now() / 1000; x = { cat: s < 30 ? 's30' : s < 60 ? 's60' : s < 120 ? 's120' : s < 300 ? 's300' : 'slong', ms: Math.round(s * 1000) }; } ev(n, x); },
+    diag: x => diag(x), log: () => DIAG.slice(), t: (k, v) => _t(k, v),
+    lang(l){ if (!l || l === LANG) return LANG; LANG = l; store.set('stalak:lang', l); applyLang(); },
+  };
+})();

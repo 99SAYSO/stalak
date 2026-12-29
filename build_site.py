@@ -620,6 +620,13 @@ for _f in list(out.glob('*.html')) + list((out / 'fr').glob('*.html')) + list(ou
     _t = _f.read_text(encoding='utf-8')
     if '/site.css' not in _t or '</head>' not in _t or 'Marketing: page transitions' in _t or 'var L=["' in _t: continue   # not the 2 app pages (no transition there, and their HTML is kept under 400 KB)
     _f.write_text(_t.replace('</head>', VT_JS + '\n</head>', 1), encoding='utf-8')
+# The V2 (29/12, « ca sera la v2 »): the camera is the home, the app above stays behind it and at /v1/ (src/v2/fabrique.py says how it
+# is made). STALAK_V2=0 python3 build_site.py: the V1 alone, to the last byte as before
+import os
+if os.environ.get('STALAK_V2', '1') != '0':
+    sys.path.insert(0, str(src / 'v2')); import fabrique
+    fabrique.make(out=out, src=src, meta=meta, PAGE=PAGE, VENDOR=VENDOR, ASSETS=ASSETS, app_js=js, css=css, markup={'en': markup_en, 'fr': markup}, consent=_cn, fonts_v=_v['fonts/fonts.css'],
+                  note={'fr': ('%.1f' % RV_MEAN).replace('.', ',') + '/5', 'en': '%.1f/5' % RV_MEAN}, icon=re.search(r'<link rel="icon"[^\n]*(?:\n<link rel="icon"[^\n]*)*', head).group(0), phone_mq=phone_mq, version=STALAK_VERSION, rot=ROT_HTML)
 (out / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n', encoding='utf-8')
 today = datetime.date.today().isoformat()
 # plan du site : l'anglais à la racine, le français dans /fr/ ; chaque page listée doit exister (pas de lien mort envoyé à Google)

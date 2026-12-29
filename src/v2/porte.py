@@ -1,0 +1,63 @@
+"""The door between the V2 and the V1's program: src/app.js stays as it is, a copy of it gets the few lines below at build time.
+
+Each change is (the text as it is, the text with the V2, how many times it is there). If src/app.js moves on and a text is no
+longer found, the build stops and says which: it is then to be put right here."""
+
+SWAPS = [
+    # the language of the page, never guessed again
+    ("let LANG = (() => {\n", "let LANG = (() => {\n  if (window.STALAK_V2) return window.STALAK_V2.lang;\n"),
+    # leaving the page: the V2 says if something would be lost
+    ("window.addEventListener('beforeunload', e => { if (S.exporting || lpUnsaved()){", "window.addEventListener('beforeunload', e => { if (S.exporting || v2Do('unsaved')){"),
+    # the end screen of the V1 stays closed (the V2 has its own)
+    ("const r = $('#result'); if (r && !r.hidden && lastBlob) doneShow(); }, 1600);", "}, 1600);"),
+    # the export of one video: no question of the V1 in between, the edit of the V2, its progress and its end
+    ("    if (!(await blackGate())) return;\n  }\n  if (!S.cuts.length || S.exporting || exportGate) return;\n", "  }\n  if (!S.cuts.length || S.exporting || exportGate) return;\n"),
+    ("      { const P = fxPlan(); if (P){ S.lastEdits[0].fxp = P;", "      if (v2Job) S.lastEdits[0].v2 = v2Edit(v2Job.list[0]);\n      else { const P = fxPlan(); if (P){ S.lastEdits[0].fxp = P;"),
+    ("await renderVideos(S.lastEdits, vcfg, acfg, p => { progress(p); say('exp.render'", "await renderVideos(S.lastEdits, vcfg, acfg, p => { progress(p); if (v2Job) v2Job.on(p); say('exp.render'"),
+    ("    const cat = expFailCat(e);\n    // (made again only an export that really began", "    const cat = expFailCat(e); if (v2Job) v2Job.cat = cat;\n    // (made again only an export that really began"),
+    ("  endExport(made);\n  if (lite) setRes(PREV);", "  endExport(made); if (v2Job) v2Job.end(made, retry);\n  if (lite) setRes(PREV);"),
+    # the pictures of an export: those of the V2's edit
+    ("  const P = (cutsIn && cutsIn.fxp) || null;\n", "  const P = (cutsIn && cutsIn.fxp) || null, v2 = (cutsIn && cutsIn.v2) || null;\n"),
+    ("  const need = Array.from({ length: totalV }, (_, f) => {\n    if (f >= total) return [];\n", "  const need = Array.from({ length: totalV }, (_, f) => {\n    if (f >= total) return []; if (v2) return v2.need(f);\n"),
+    ("        if (f >= total) drawOutro(g, (f - total) / OUT_FPS);\n        else {\n          const fd = fxOf(f);", "        if (f >= total) drawOutro(g, (f - total) / OUT_FPS);\n        else if (v2) await v2.draw(f, t, src);\n        else {\n          const fd = fxOf(f);"),
+    # what is kept in the phone and sent to the cloud by itself: the V1's own work only
+    ("function lpWorth(){ return !!S.song", "function lpWorth(){ return !window.STALAK_V2 && !!S.song"),
+    ("function asOn(){ return !!CL", "function asOn(){ return !window.STALAK_V2 && !!CL"),
+    ("\n  lpOffer();\n", "\n  if (!window.STALAK_V2) lpOffer();\n"),
+    ("if (VOIT_SITE) setInterval(voitAsk, 700);", "if (VOIT_SITE && !window.STALAK_V2) setInterval(voitAsk, 700);"),
+    # an encoder of the sound that refuses for a moment (Chrome on a Mac) is asked again (porte.js: v2Sound)
+    ("async function encodeAudio(acfg, total){\n", "function encodeAudio(acfg, total){ return v2Sound(() => encodeAudio1(acfg, total), acfg.rec); }\nasync function encodeAudio1(acfg, total){\n"),
+    # the sound made by an AAC encoder comes out late: how late is measured on its pieces, then said in the file (porte.js: v2Late, v2OnTime)
+    ("  return { chunks: out, meta, aac, sr };\n", "  if (v2Job){ v2Job.late = aac ? await v2Late(out, sr, (p, n) => exportAudioData(sp, a0 + p, n), a1 - a0).catch(e => (diag('V2 : son pas mesuré, ' + (e && e.message || e)), null)) : null; if (aac) diag('V2 : le son sort de l’encodeur ' + (v2Job.late == null ? '? ms' : (v2Job.late / sr * 1000).toFixed(1) + ' ms') + ' trop tard'); }\n  return { chunks: out, meta, aac, sr };\n"),
+    # a pack of the V2 is made one video after the other: it counts as one export, as in the V1
+    ("function acctEvent(name, extra){ try {\n", "function acctEvent(name, extra){ try {\n  if (v2Job && v2Job.quiet && (name === 'export_start' || name === 'export_ok')) return;\n"),
+    # one visit, one number: the V2 has already counted its home with it
+    ("const VISIT_ID = HELP_SITE ? Array.from(", "const VISIT_ID = HELP_SITE ? (window.V2 && window.V2.vid) || Array.from("),
+    # the V2 counts its own home, before this program is there
+    ("function homeEv(name){\n", "function homeEv(name){\n  if (window.STALAK_V2) return;\n"),
+    # after a payment: the V2 thanks and makes the video again by itself
+    ("function proThanksMaybe(){\n", "function proThanksMaybe(){\n  if (v2Do('thanks')) return;\n"),
+    ("const projOpen = () => !!(S.song", "const projOpen = () => !window.STALAK_V2 && !!(S.song"),
+    # the projects saved online are opened by the V1 (with its cuts by hand…): its gallery is on its own page
+    ("  const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);\n", "  const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);\n  if (v === 'gallery' && window.STALAK_V2){ location.href = window.STALAK_V2.old + '#galerie'; return; }\n"),
+    # the language changed from the account page: the V2 behind it follows
+    ("  diag('langue : ' + LANG);\n  applyLang();\n};\n", "  diag('langue : ' + LANG);\n  applyLang(); v2Do('lang');\n};\n"),
+    # the help: what the person sees is the V2, and the guide of the server is the V2's (functions/_lib/help-guide.js)
+    ("function helpContext(maxShown = 2500, maxLog = 3000){\n", "function helpContext(maxShown = 2500, maxLog = 3000){\n  if (window.STALAK_V2) return v2Where(maxLog);\n"),
+    ("body: JSON.stringify({ lang: LANG === 'en' ? 'en' : 'fr', messages: help.turns.slice(-10), context: helpContext(1500, 1500) }) });", "body: JSON.stringify({ lang: LANG === 'en' ? 'en' : 'fr', ui: window.STALAK_V2 ? 'v2' : undefined, messages: help.turns.slice(-10), context: helpContext(1500, 1500) }) });"),
+]
+# only for the test address of a branch (STALAK_ABONNE=1 python3 build_site.py …), where signing in does not work: ?abonne shows the app as a Pro subscriber sees it
+ABONNE = [
+    ("const ACCT = window.StalakAccount || null;\n", "const ACCT = window.StalakAccount || null;\nconst V2_ABO = !!window.STALAK_V2 && /^(localhost|127\\.0\\.0\\.1)$|^claude-[\\w-]+\\.stalak-site\\.pages\\.dev$/.test(location.hostname) && /[?&]abonne\\b/.test(location.search);\n"),
+    ("function acctHas(feature){ return ", "function acctHas(feature){ if (V2_ABO && ['nowm', 'fx', 'text', 'filters', 'lyrics', 'clip', 'tiktok'].includes(feature)) return true; return "),
+    ("function acctPlan(){ return ", "function acctPlan(){ if (V2_ABO) return 'pro'; return "),
+]
+
+
+def patch(js, door, abonne=False):
+    for old, new in SWAPS + (ABONNE if abonne else []):
+        n = js.count(old)
+        assert n == 1, 'src/v2/porte.py: found ' + str(n) + ' times in src/app.js instead of once: ' + repr(old[:110])
+        js = js.replace(old, new)
+    end = js.rindex('applyLang();\n})();')
+    return js[:end] + door.rstrip() + '\n' + js[end:]

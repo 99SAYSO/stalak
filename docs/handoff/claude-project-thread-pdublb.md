@@ -1,0 +1,206 @@
+# La V2 de Stalak : la refonte dans la vraie app (29/12/2026)
+
+Statut : **sur l'adresse de test, son essai est attendu. Rien sur stalak.app sans son ok, et c'est le Chef de projet qui publie.** Le 29/12 à 18 h 45, après « ok nickel » sur la maquette, il choisit « Oui, construis-la » et écrit : « ça sera la V2 ».
+Adresse : https://claude-project-thread-pdublb.stalak-site.pages.dev/fr/ (anglais : `/` ; abonné : `?abonne` ; l'ancienne version : `/fr/v1/`). Migration : aucune. Fonctions du serveur : inchangées.
+
+## Comment c'est fait
+- **`src/app.js` n'est pas touché.** La V2 a son dossier, `src/v2/` : `page.html`, `app.css`, `app.js` et ses programmes, réunis par `fabrique.py`, que `build_site.py` appelle à la fin. `porte.py` met une porte (`porte.js`, `window.StalakV2`) dans une **copie** de `src/app.js`, par 25 remplacements exacts. Si un des textes cherchés change dans `src/app.js`, la fabrication s'arrête et dit lequel.
+- **`STALAK_V2=0 python3 build_site.py …` fabrique la V1 seule, identique à avant** (vérifié : seules les dates du jour changent). C'est aussi le site à prendre pour les essais automatiques `tests/ui`, qui attendent la V1 à la racine.
+- Commande complète (sans les options, les pages légales perdent l'adresse de contact) : `python3 build_site.py --domain stalak.app --email contact@stalak.app`, puis `node tools/publier-maquette.mjs`.
+- `/` et `/fr/` : la V2, 156 Ko au lieu de 375. `/v1/` et `/fr/v1/` : l'app d'avant, non indexée, liée depuis « Mon compte ». Titre, description, données structurées et texte de présentation gardés sur la nouvelle page d'accueil.
+- La V2 vit dans un Shadow DOM (`#v2`). Le programme de l'app se charge derrière, en silence, après le premier affichage : export (mémoire, reprises, qualité maximale), filtres, paroles, filigrane, compte, paiement, TikTok, compteurs. Mêmes noms de compteurs que la V1, pour comparer.
+
+## Ce qui marche en vrai
+- Export : images prises une par une dans les vraies vidéos, avec les effets et le ralenti. Contrôle image par image : 427 sur 427 à la bonne place, son calé à moins d'un millième de seconde.
+- Offre à 1 € partout où Pro est proposé, montants lus chez Paddle ou bouton sans prix. Payée depuis l'écran de fin : la même vidéo est refaite seule, une seule fois, sans filigrane et avec les effets.
+- « Mes snippets » gardés dans le téléphone (12 vidéos, le montage des 3 dernières reste modifiable). Page rechargée : l'écran de fin revient seul (décision du 23/12), un montage en cours demande « On reprend ton montage ? ».
+- 10 vidéos d'un coup (Creator Plus) : au moins 3 temps sur 10 montrent une autre prise que dans chacune des autres (règle du 7/12), comptées comme un seul export, un bouton « Enregistrer les 10 ».
+- Le son des vidéos exportées est remis exactement à l'heure des images (l'app d'avant : 48 ms de retard sur Mac, voir plus bas « À reprendre sur stalak.app », point 3).
+- **« Encoding error » sur Mac : cause trouvée et corrigée dans la V2** (point 4 plus bas). Dans son Chrome, version en ligne : 60 exports de suite, 60 réussis (sans la correction, au moins 12 se seraient arrêtés), et un pack de 10 complet en 19 s.
+- Fenêtre des cookies (`src/v2/cookies.js`, mêmes mots, mêmes deux boutons, `src/consent.js` inchangé) : à côté du téléphone sur ordinateur ; sur téléphone, seulement sur « Tu rappes sur quel son ? » et « Ta vidéo se prépare », jamais sur l'accueil ni sur un bouton.
+- Paroles collées ou automatiques, corrigées ligne par ligne, posées en bas de l'image. Formats 9:16, 4:5, 1:1.
+
+## Ce que la V2 n'a pas (l'ancienne version l'a encore)
+Clip de la chanson entière, coupes à la main, styles des paroles, galerie en ligne, choix du badge, « Meilleure prise auto », plans d'ambiance.
+
+## Avant de publier
+1. Son ok sur l'adresse de test, puis son choix : V2 pour tout le monde, ou pour la moitié des visiteurs. Lui rappeler sa décision du 7/12, « un seul écran pour tout le monde ».
+2. Retirer `?abonne` (dernier remplacement « V2_ABO » de `src/v2/porte.py`, sans effet sur stalak.app de toute façon).
+3. **Ne pas fusionner `site_src/maquette/` ni `public/maquette/` dans main.**
+4. Version suivante du fichier `VERSION`.
+5. Connexion et paiement ne marchent pas sur une adresse de test : à essayer une fois en vrai juste après la mise en ligne.
+6. Jamais essayé par Claude sur un vrai iPhone.
+
+---
+
+# Refonte proposée : la caméra devient l'accueil (maquette du 28/12/2026)
+
+Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 3 h 08 **il choisit l'accueil 1, « Plein écran »** et signale que ses vidéos ne se lancent pas toutes seules à l'arrivée : corrigé, à confirmer sur son iPhone. À 9 h 59 il garde cet accueil mais le trouve « pas assez beau ». La grotte de glace est refusée à 11 h 07. À 12 h 13 **il choisit « La banquise, mer de nuit »** sur image : construite dans la maquette, il l'essaie à 13 h 02 et donne 11 retours, tous repris le même jour (ci-dessous). À 14 h 54 l'import de ses playbacks est refusé : réparé, en ligne à 16 h 16. À 16 h 44 il aime beaucoup la version et envoie le lien à un ami ; seul point à retoucher, la page « Mes snippets ». À 16 h 53 **il choisit « Sur la corde »** sur image : construite et en ligne vers 17 h 25, son avis est attendu. Rien n'est changé sur stalak.app.
+Maquette : https://claude-project-thread-pdublb.stalak-site.pages.dev/maquette/ (sans filmer : `?m=demo` ; anglais : `?l=en` ; pour la montrer à quelqu'un qui ne connaît pas Stalak, sans l'onglet « Maquette » : `?test`)
+Planche avant / après : https://claude.ai/artifact/UG8MLfzX1PD9TNdHcRPn2Y (ses images datent d'avant le 29/12 à 13 h : à refaire quand il aura validé les nouveaux écrans, la maquette fait foi)
+Migration : aucune.
+
+**Ne pas fusionner `site_src/maquette/` ni `public/maquette/` dans main** : c'est une page d'essai, à part de l'app, non indexée.
+
+## Demande (28/12, 22 h 35)
+Refaire Stalak en entier d'après nos données et montrer une maquette. À la place de l'accueil et de « Créer mon snippet », on filme directement : en arrivant, la personne comprend qu'elle peut tourner ses vidéos. Raccourcir encore.
+
+## À reprendre sur stalak.app, même sans la refonte (trouvé le 29/12, rien n'y est changé)
+1. **Vidéo raccourcie sans être réencodée** (QuickTime, certaines applis) : le fichier garde des images cachées avant le début, et une « liste de montage » (`edts/elst`) qui dit de les sauter. L'aperçu les saute, la lecture image par image de `src/app.js` (`indexedSpec` + `FrameSource`) non : l'image prise pour l'export est celle de 1,4 s et 0,6 s plus tôt sur deux essais. **Les lèvres sortiraient en retard à l'export alors que l'aperçu est juste.** Mesuré avec le code de l'app, pas sur un export complet : à confirmer. Remède : la lecture de cette liste dans `site_src/maquette/lecteur.js` (`shown`, `start`, et `back` pour les temps sous zéro, que Safari perd).
+2. **Calage du son par le rythme** (`align` dans `src/app.js`) : sur une instrumentale qui tourne en boucle, une vidéo importée peut être posée une ou plusieurs mesures à côté, et la bonne place n'est pas toujours dans les choix proposés par le bouton ⇄. Mesuré avec le code de l'app sur trois instrumentales (« Emotions » et deux autres), extraits de 15 s pris n'importe où : bonne place 4 à 11 fois sur 24 selon le cas. Celui de `site_src/maquette/caler.js` : 16 fois sur 16 dans chaque cas (net, micro de téléphone, voix par-dessus, bruit, extrait de 6 s). Pas mesuré sur un son fini avec une voix, qui a plus de repères. Les prises filmées dans l'app ne sont pas touchées, leur place est connue.
+3. **Le son des vidéos exportées sort un peu après l'image** (trouvé le 29/12 au soir en exportant dans son Chrome, sur Mac : 48 ms). L'encodeur de son (AAC) commence toujours par un petit silence à lui (2 112 échantillons sur Mac) et le fichier ne le dit pas : les lecteurs le jouent. `src/app.js` ne s'en occupe pas (`encodeAudio`), les vidéos de stalak.app ont donc le même retard. **Corrigé dans la V2** : `v2Late` mesure le retard sur les morceaux de son du fichier, `v2OnTime` l'écrit dans l'en-tête (`edts/elst` et groupe `roll`), les images et le son ne sont pas touchés (`src/v2/porte.js`). Mesuré après correction : 0 échantillon d'écart dans Chrome sur son Mac, dans ffmpeg et dans WebKit. Pour la V1, les deux mêmes fonctions suffisent quand la vidéo est encodée en entier (`store.finish()`) ; pour les packs assemblés par morceaux (`fastStart: 'in-memory'`, pas de place gardée après l'en-tête), il faut en plus décaler les adresses (`stco`). Les iPhone sans encodeur de son (`recordAudio`) ne sont pas concernés.
+4. **« Encoding error » à l'export sur Mac** (la panne notée le 29/12 dans la conversation des effets, « 3 échecs sur 8, cause inconnue »). Cause : ce n'est pas l'image, c'est **l'encodeur de son**. De temps en temps, Chrome sur Mac refuse tout nouvel encodeur AAC (`AudioEncoder`) pendant une seconde, puis tout remarche. Mesuré dans son Chrome le 29/12 au soir : 4 000 encodeurs ouverts à la suite, 2 périodes de refus de 1,00 s chacune ; selon les moments, 2 exports sur 50, puis 12 sur 41, tombent dedans. Le nouvel essai automatique de `src/app.js` part une demi-seconde après, donc dans la même seconde de refus, et échoue aussi : la personne voit « L'export n'a pas marché ». Un pack s'arrête en route. **Corrigé dans la V2** : `v2Sound` (`src/v2/porte.js`) redemande le son seul, pendant 4 s au plus, pendant que les images continuent. Pour la V1, la même fonction autour de `encodeAudio` suffit (6 lignes, aucune autre retouche). Peu de monde touché sur stalak.app (peu d'exports sur Mac : une seule panne `ev_xf_why_aenc` comptée depuis le 2/12), mais c'est celle que le propriétaire rencontre.
+
+## Deux retours pendant son essai du 29/12, en ligne à 17 h 52 (commit f42012a)
+- **17 h 37 : « Mon fichier » doit ouvrir Fichiers directement**, sans le menu de l'iPhone (photothèque, prendre une photo, choisir un fichier). Cause : Safari traduit `accept="audio/*"` en « vidéo » (WebKit, bogue 242110, toujours ouvert) et ne saute le menu que si la liste ne contient ni image ni vidéo. La liste de `#fSong` nomme donc chaque sorte de son. **Ne jamais y remettre `audio/*` ni `audio/mp4`** (Apple range ce dernier avec les vidéos). Les autres appareils gardent l'ancienne liste, posée par `app.js`. À confirmer sur son iPhone ; si le menu revient, essayer sans `.m4a`. « Une vidéo de ma galerie » garde forcément le menu.
+- **17 h 42 : « j'appuie tout en bas sur terminer, ça fait rien. Ça freeze »**. Cause : la nouvelle page avec le programme de la version d'avant (le bouton « Terminé » n'existait plus dans la version en ligne). Refait à l'identique : erreur dans `lib()`, vidéo figée. Styles et programmes sont maintenant **dans** la page, avec `node tools/publier-maquette.mjs`, qui remplace la copie à la main de `site_src/maquette/` vers `public/maquette/`. La page arrive aussi plus vite (prête en 2,7 s au lieu de 4,1 s sur un réseau lent). L'app en ligne n'a pas ce défaut, ses fichiers portent leur version dans leur nom.
+- Sur stalak.app, le bouton du son accepte aussi les vidéos (`accept="audio/*,video/*,…"`) : le menu de l'iPhone y est donc normal. Pour l'enlever, il faudrait deux boutons comme ici.
+- Scripts : `melange.js` (nouvelle page, ancien programme), `appareils.js` (ce que « Mon fichier » demande sur chaque appareil), `arrivee.js` (vitesse d'arrivée).
+
+## « Mes snippets », son retour du 29/12, 16 h 44 : « on sait pas on est où, pourquoi tout est là-dedans ? »
+**Règle : cette page ne montre que ses vidéos.** Choix sur image à 16 h 53, « Sur la corde » (`/mnt/project-files/refonte-camera/mes-snippets-3-pages.jpg`, n° 2 ; page finie : `mes-snippets-corde.jpg`). Tout est dans `site_src/maquette/corde.css`, `#pLib`, `#pSn` et `#pAcc` de `index.html`, et le bloc « Mes snippets » de `app.js`.
+- **La corde** : deux vidéos par ligne, la dernière en premier avec « Nouveau » (une seule étiquette, retirée quand on quitte la page). Une ligne incomplète se finit par la place en pointillés de la prochaine. À partir de 3 vidéos la page glisse et la deuxième corde dépasse en bas. Celle que le lecteur tient en mémoire bouge, sans le son ; les autres sont des images.
+- **En grand** : la vidéo vient de la corde, joue avec son son, se poste, ou retourne à son montage (`put`, `load`). Tout ce qui fait un snippet est gardé avec lui (`snap`). Refermée, elle retourne à sa place.
+- **« Mon compte »** : formule et « Passer Pro », connexion, comment ça marche (à déplier), nous écrire, langue. Le pack de 10 reste après l'enregistrement et sur l'écran de fin.
+- **Sorties** : flèche seulement quand on vient du logo ; elle rend l'écran d'avant tel qu'il était, passage du son compris. La page est silencieuse, même ouverte depuis la caméra.
+- **Vérifié** : 390×844, 390×664, 375×553, 430×932, 820×1180, ordinateur, téléphone couché, mouvement réduit, moteur de Safari ; de 0 à 5 snippets, trois formats ; son parcours avec un son et des playbacks importés, caméra permise puis refusée, ancien snippet rouvert en 0,5 s ; dans son Chrome, 299 images en 5 s, la plus longue 18 ms. Jamais sur un vrai iPhone.
+- Scripts : `corde.js` à `corde5.js`, `corde-imp.js` (son parcours complet), `son-page.js` (ce qu'on entend sur chaque écran), dans `/mnt/project-files/refonte-camera/outils-essai/`.
+
+## Son retour du 29/12, 14 h 54 : « j'ai importé mes playbacks, ils me disent qu'il y a un problème »
+**Son parcours d'essai, toujours le même** : un son à lui, puis des playbacks déjà filmés sur ce son. À refaire avant chaque lien, avec l'habitude de l'iPhone simulée.
+- **Cause** : sur iPhone, une vidéo gardée en mémoire ne se dit jamais prête (`loadeddata`) tant qu'elle n'est pas jouée ; la page la refusait au bout de 9 s. Reproduit en simulant cette habitude ; son appareil n'est pas confirmé. Le fichier est maintenant lu directement (`importer.js`, `lecteur.js`).
+- **Lèvres** (`caler.js`, nouveau) : le son de la vidéo est posé sur le son onde contre onde, dans quatre morceaux de 3 s, avec une tolérance si la lecture d'origine était un peu trop rapide ou trop lente (0,025 %). Écart de 2 ms au plus dans tous les cas réalistes. Un autre morceau n'est jamais pris pour le bon. Si rien n'est sûr, l'ancien calage par le rythme sert de secours.
+- **Vidéos raccourcies** : la liste de montage du fichier est suivie, images identiques à l'original (Chromium et moteur de Safari).
+- **Effets** (`montage.js`) : un effet allumé se voit au moins une fois. Avant, avec les quatre effets, « Rejoue » manquait toujours sur 15 s à 120, 135 et 140 BPM.
+- **Message** : une vidéo vraiment illisible est nommée, les autres passent.
+- **Vérifié dans son Chrome** : trois vidéos HEVC 4K importées, lues en 0,52 s, montage à l'écran en 3 s, puis quatre effets ensemble : 1 376 images, 0 en retard, 0 sautée. Aussi essayés : 290 Mo, tournée sur le côté, très courte, WebM, MP4 en morceaux. Jamais sur un vrai iPhone.
+- **Piège** : 1 à 3 minutes après « success », Cloudflare sert encore un mélange d'anciens et de nouveaux fichiers. Relire chaque fichier plusieurs fois (`cache: 'reload'`) avant d'envoyer le lien.
+- Outils d'essai : `/mnt/project-files/refonte-camera/outils-essai/` (scripts seulement).
+
+## Ses 11 retours du 29/12, 13 h 02, et ce qui a été refait
+1. **Texte de l'accueil** « trop gras, on voit pas bien, on comprend pas ». Trois textes montrés en vidéo, **il choisit le 1 à 14 h 04 : « Filme-toi sur ton son. » / « On te fait le montage. »** DM Sans, vrais mots dans la page (plus d'image), un mot par demi-temps de la musique, puis un trait sous « montage ». Anglais : « Rap your song on camera. » / « We do the edit. »
+2. **Bouton jaune** : il saute sur le rythme, une lumière le traverse, le point rouge bat.
+3. **« La vidéo saccade grave quand on met des effets »** : la lecture est refaite, voir plus bas. **Règle : aucun bug au moment du montage.**
+4. **Prises** : le système plaît et reste. Le bouton pendant la 3e prise effaçait les prises ; corrigé, plus aucun appui ne perd quelque chose.
+5. **Écran de fin** : la barre passe toute seule sur la vidéo. À gauche, gratuit avec le filigrane ; à droite, Pro sans filigrane et avec les effets. Elle arrive côté Pro juste avant chaque effet, et on peut la tirer du doigt.
+6. **Page après l'enregistrement** : « C'est enregistré ! », la vidéo, TikTok, Instagram, Partager, puis « On en fait un deuxième ? » (d'autres coupes, un autre passage, 10 vidéos d'un coup).
+7. **Passage du son** : on glisse ; 30 s et 60 s marchent.
+8. **« Fais-le écouter à Stalak »** : retiré.
+9. **Paywall de la croix du filigrane** : sa vidéo en haut, quatre petits films de sa vidéo (sans filigrane, effets, paroles, filtres), un vrai avis, un bouton « Retirer pour 1 € », les conditions, « Garder le filigrane ».
+10. **Écran d'export** : voir 5.
+11. **Abonnements** : une case « Pro » à gauche de « Enregistrer ma vidéo » ; quand un effet ou un filtre Pro est posé, une bande « Tu essaies les effets Pro, Garder pour 1 € » ; « 10 vidéos d'un coup » pour Creator Plus. Rien ailleurs.
+
+**La lecture du montage** (`montage.js`, `lecteur.js`, `ralenti.js`, `visage.mjs`, commentés) :
+- Cause des saccades : trois balises vidéo recalées à chaque coupe et à chaque effet. Maintenant chaque prise est décodée image par image et les images sont prêtes une demi-seconde à l'avance ; la musique donne l'heure.
+- Les coupes sont calculées une fois, avec la place de chaque effet : ajouter ou enlever un effet ne déplace aucune coupe, et ne s'arrête pas de jouer.
+- Quatre effets, ceux de la branche `claude/project-thread-f0o8r9` : clignotement, replay, plan répété, ralenti (essai 8). Le plan répété garde le visage entier : trois fois si le visage est petit, deux fois s'il est plus près, sinon l'effet est grisé avant qu'on le touche.
+- Le ralenti n'est proposé que si la puce graphique suit (mesurée une fois, moins de 14 ms par image). Un téléphone qui ne sait pas décoder image par image garde l'ancienne lecture, avec le clignotement seulement.
+
+**Essayé** : tout le parcours au doigt avec les exemples et avec de vraies prises filmées par une fausse caméra, trois tailles de téléphone (375 × 553 à 390 × 844), ordinateur, anglais, sans décodeur, moteur de Safari. Dans son Chrome (Mac) : quatre effets ajoutés et enlevés pendant la lecture, 0 image en retard, aucune pause de plus de 24 ms. **Jamais sur un vrai iPhone.**
+
+**À reprendre dans l'app si la refonte est retenue** : l'aperçu de `src/app.js` alterne aussi des balises vidéo.
+
+## Son choix du 29/12, 12 h 13 : « La banquise, mer de nuit »
+Choisi sur image, après plusieurs essais montrés avant de construire (sa règle de 11 h 07, pour ne pas gaspiller de crédits) :
+- 11 h 07 : grotte de glace refusée, « ça fait trop ». Il veut moderne, des prises beaucoup plus petites, des bords droits sur les vidéos.
+- 11 h 24 : l'idée « Montage » (vidéo plein écran, fine bande de montage, titre, un bouton) lui plaît, mais « trop strict ». En fond, sa vidéo avec les effets.
+- 11 h 34 : « toujours trop carré, lisse, net ». Tout devient fait main : pellicule qui ondule, papier à grain, lettres irrégulières.
+- 11 h 50 : il aime la mascotte appuyée sur la pellicule, mais il faut garder le froid et la banquise.
+- 12 h 01 : il garde « La banquise », mais la vraie glace « casse notre DA ». **Règle : glace et neige toujours dessinées en cartoon, comme la mascotte.**
+
+Ce qui est construit (`site_src/maquette/`) :
+- **Image** : sa vidéo plein écran, la pellicule des trois prises posée sur une banquise en cartoon, la mascotte derrière, la mer bleu nuit, le titre, un seul bouton. Mêmes mots qu'avant.
+- **Ce qui bouge** : la pellicule défile avec la vidéo ; le cadre jaune saute à chaque coupe sur la prise à l'image et l'écrit (« Prise 2 ») ; la mascotte hoche la tête sur le temps ; la banquise flotte ; la neige tombe à côté du visage. Un appui sur la vidéo met le son.
+- **Film** `a/accueil.mp4` (2,3 Mo, 720×1088, 30 images par seconde, 8,8 s, trois mesures) tiré de `stalak-v3-916.mp4`, un seul effet, juste avant le drop. Sa vidéo n'a que deux lieux : les deux plans dehors sont nommés Prise 1 (de près) et Prise 3 (de loin), la voiture Prise 2.
+- **Dessins** : `a/mascotte.webp`, `a/bord.webp`, `a/banquise.webp`, `a/rides.webp`, `a/bouton.webp`, titres et mots du bouton en image (`a/titre-*.webp`, `a/go-*.webp`, lus par les lecteurs d'écran grâce à `#say`). La pellicule est une seule image (`a/bande.webp`) courbée sur l'onde de la glace par la page. Sources : `/mnt/project-files/refonte-camera/sources-cartoon/`.
+- **Poids à l'arrivée** : environ 340 Ko d'images. Les images des autres écrans se chargent après.
+- **Essayé** : huit tailles d'écran, français et anglais, moteur de Safari (lecture automatique permise puis interdite), son, sans décodeur, animations réduites, réseau lent (titre et bouton en 1 s, banquise en 2 s, pellicule en 5 s), appui fait trop tôt, parcours complet jusqu'à la vidéo prête (exemples et caméra simulée). Jamais sur un vrai iPhone.
+- Fichiers devenus inutiles, laissés en place : `a/glace.webp`, `a/mur.webp`, `a/cadre-*.webp`, `a/k1-3.jpg`, `a/still.jpg`.
+
+## Son avis du 29/12, 9 h 59 : on garde l'accueil 1, mais plus beau (décor refusé à 11 h 07)
+« On garde celui-ci mais tu peux pas l'améliorer encore ? Je trouve bien mais pas assez beau. » Même accueil (vidéo plein écran, titre, 3 prises, un bouton, mêmes mots), nouveau décor : on regarde la vidéo depuis l'intérieur d'une grotte de glace.
+- **Dessins** faits avec ChatGPT dans son Chrome, dans le trait de la mascotte, puis détourés : stalactites (`a/glace.webp`), mur de glace avec trois fenêtres (`a/mur.webp`), neige (`a/neige.webp`, reprise sur tous les écrans), tas de neige sur le bouton (`a/tas-g.webp`, `a/tas-d.webp`), cadres glace, jaune et rouge (`a/cadre-*.webp`). Originaux sur fond vert et recettes : `/mnt/project-files/refonte-camera/decor-glace/`.
+- **Titre** en capitales avec du relief, dessiné en SVG dans la page (fr et en). Contour noir fin, deux fois plus fin que celui des dessins, d'après sa règle du 29/12 à 9 h 55 (« le texte doit être ultra lisible »). La phrase reste lue par les lecteurs d'écran (`#say`).
+- **Film** `a/accueil.mp4` refait (3,1 Mo, 1040×1088 : la vidéo à gauche, les trois prises à droite) : plus net, couleurs plus chaudes pour le snippet, prises neutres pendant « Tu filmes ». La page recadre chaque plan pour que le visage reste au-dessus du titre.
+- **Mouvement** : à l'arrivée la glace descend et le mur monte de la neige ; la fenêtre de la prise à l'image devient jaune, rouge quand on filme ; en partant, le mur rentre dans la neige et le bouton devient le bouton rond.
+- **Première vue** écrite dans la page : image, titre et bouton sont là avant les programmes, et un appui fait trop tôt est gardé.
+- **Vidéos qui partent seules, renforcé** : un téléphone occupé peut mettre plus d'une seconde et demie à donner la première image. Avant, la page abandonnait et passait à la vidéo ordinaire, que l'iPhone refuse en économie d'énergie. Elle essaie maintenant les deux et garde ce qui démarre.
+- Essayé : 12 tailles d'écran, français et anglais, 15 cas de démarrage (vidéo refusée, sans décodeur, décodeur lent ou en panne, réseau lent, animations réduites), moteur de Safari, parcours complet. Jamais sur un vrai iPhone.
+
+## Son choix du 29/12, 3 h 08 : l'accueil 1, et ses vidéos partent seules
+« Le 1. Mais quand on arrive sur la page, les vidéos du menu se lancent pas toutes seules. » Les accueils 2 et 3 sont retirés de la maquette.
+
+Deux causes possibles sur iPhone, corrigées toutes les deux (on ne sait pas laquelle il a eue) :
+- La page attendait que la vidéo se dise prête avant de la lancer. Un iPhone ne le dit pas pour une vidéo gardée en mémoire (bug WebKit 270772, vu sur iOS 17.4).
+- En économie d'énergie, un iPhone refuse de lancer une vidéo sans un appui, même muette (bug WebKit 216887).
+
+Ce qui change dans la maquette (`site_src/maquette/app.js`, de `homeLoad` à `startEx`) :
+- L'accueil n'utilise plus une vidéo du navigateur. Un seul petit film (`a/accueil.mp4`, 10,7 s : le snippet puis le tournage) est décodé image par image (`VideoDecoder`) et dessiné dans la page, à l'arrivée, sans rien demander au téléphone. Il démarre avant la fin du téléchargement.
+- Si le téléphone ne sait pas le faire (avant iOS 16.4) : vidéo ordinaire, et si elle est refusée, une vraie image, puis la lecture au premier appui.
+- Un appui sur la vidéo met le son, un deuxième le coupe. Animations réduites : un seul tour, puis une image fixe.
+- Le premier appui de la visite prépare aussi les autres vidéos (caméra d'exemple, montage), pour qu'elles ne soient pas refusées ensuite.
+- Fichiers devenus inutiles, laissés en place : `a/home.mp4`, `a/home3.mp4`, `a/h1-3.jpg`, `a/b1-3.jpg`.
+
+**À savoir pour l'app en ligne** (lu dans `src/app.js` de main, lignes 14174 à 14193, pas vérifié sur un téléphone) : les 3 vidéos de l'accueil actuel sont lancées de la même façon, et rien n'est prévu si l'iPhone refuse. En économie d'énergie, elles restent donc sans doute figées sur leur image. L'app sait déjà décoder image par image (`FrameSource`), la même correction est possible.
+
+## Son avis du 29/12, 2 h 43 : un seul bouton sur l'accueil
+« Sur l'écran d'accueil il doit pas y avoir plusieurs boutons, il doit y avoir que le bouton pour commencer, pas d'autre choix. » **Règle retenue pour l'accueil.**
+- Il ne reste que « Filmer ma 1re prise », plus grand. Retirés : « J'ai déjà filmé », « Comment ça marche », l'icône du son, « Pro », l'étiquette « Fait avec Stalak », les cœurs, commentaires et partages. Les trois prises sont une seule bande de film, pour ne pas ressembler à des boutons.
+- « J'ai déjà filmé » est à l'étape d'après, à gauche du bouton rouge (et tout de suite si la caméra est refusée). À ne pas supprimer : à l'étape des prises, 179 visites sur 493 (36 %) importent des vidéos déjà faites, 314 ouvrent la caméra (compteurs du 14 au 28/12).
+- « Comment ça marche », Mes snippets, le compte, le pack et Stalak Pro s'ouvrent en touchant le logo. Un appui sur la vidéo met le son.
+- Conseil donné à ce moment : le 2, parce que sans « Comment ça marche » l'accueil doit tout expliquer seul. Il a choisi le 1.
+
+## Son avis du 29/12, 1 h 46, et ce qui a été refait
+1. **« J'aime toujours pas l'écran d'accueil, améliore-le. »** Le 2e accueil (trois petites cartes en cascade, puis la vidéo plein écran, bouton rond) est refusé. Trois accueils différents à choisir, même phrase et même gros bouton jaune « Filmer ma 1re prise » :
+   - **1, Plein écran** : la vidéo finie occupe l'écran. On voit « Tu filmes » pendant que les prises 1, 2, 3 se remplissent en bas, puis la prise à l'image s'allume à chaque coupe.
+   - **2, Avant, après (conseillé)** : à gauche les trois prises, une flèche, à droite « Ta vidéo ». La plus proche de l'accueil en ligne (validé le 7/12).
+   - **3, Trois bandes** : les trois prises l'une au-dessus de l'autre, sans ligne (comme l'effet « 1, 2, 3 » validé), puis la vidéo finie en grand.
+2. **« La lecture de la vidéo dans l'onglet montage bug. »** Cause : à chaque coupe, la vidéo qui revenait à l'écran montrait d'abord une vieille image d'elle-même (environ 0,2 s). Les prises jouent maintenant cachées et l'aperçu ne dessine que l'image du bon moment. À reprendre dans l'app si la lecture y saute aussi : `src/app.js` alterne également des balises vidéo.
+3. **« La page pour choisir si on exporte gratuitement ou en Pro, je l'aime pas. »** Page retirée : « Enregistrer ma vidéo » enregistre tout de suite. Une petite croix sur le filigrane, dans le montage, montre la vidéo sans filigrane et l'offre à 1 €. L'écran de fin garde son allure validée le 23/12, mais sa vraie vidéo y joue, plus grande, avec les deux boutons « Retirer pour 1 € » et « Enregistrer gratuitement ».
+   **Cela change sa décision du 28/12** (garder la question d'export simple). Compteurs du 14 au 28/12 : question vue 219 fois, 171 gratuit, 15 Pro, 33 partis sans choisir (15 %). L'offre à 1 € est touchée 14 fois sur 201 à cette question (7 %) et 12 fois sur 138 à l'écran de fin (8,7 %).
+
+## Son avis du 28/12, 23 h 46
+« Est-ce qu'un mec qui vient avec zéro connaissance, il va comprendre comment ça marche ? » **Règle retenue : l'accueil doit être compris par quelqu'un qui ne connaît rien à Stalak.**
+Ce qu'un inconnu ne pouvait pas deviner avant : la vidéo finie n'arrivait qu'après 4,6 s, le son n'était jamais cité, rien ne disait que c'est le même passage 3 fois, les cases numérotées étaient vides, « Exemple » avec un point rouge ressemblait à un enregistrement en cours.
+Gardé dans les trois accueils : dès la première image, trois prises nommées, la phrase « Rappe ton son 3 fois. On fait le montage. », un seul gros bouton.
+Vérifier avec de vraies personnes : montrer la page `?test` 5 secondes, la cacher, demander « ça sert à quoi ? tu fais quoi en premier ? ».
+
+## Les chiffres qui la justifient (compteurs D1, 14 au 28/12, par visite)
+- Accueil vu 1 229 → « Créer mon snippet » 719 → son mis 569 → 1re prise 465 → montage vu 389 → export lancé 172 → vidéo récupérée 149.
+- 4 visites sur 10 partent de l'accueil sans rien toucher. Depuis Instagram : 74 arrivées, 18 touchent le bouton, 2 vidéos.
+- Filmer dans Stalak finit plus souvent : 97 vidéos sur 284 (34 %), contre 31 sur 153 (20 %) avec des vidéos importées. C'est un lien, pas une preuve de cause.
+- Arrivée → premier montage : 3 min 01 (médiane).
+
+## Le parcours proposé
+Deux écrans, l'accueil puis la caméra, et la neige qui monte pour donner un choix puis redescend.
+1. Arrivée : les 3 prises et la vidéo montée, gros bouton jaune « Filmer ma 1re prise ». La caméra n'est demandée qu'après ce geste (d'après Google, une demande sans geste est acceptée 12 % du temps, 30 % après un geste).
+2. « Tu rappes sur quel son ? » : fichier, son d'une vidéo, ou le faire écouter. Stalak propose le passage (15 s), on le déplace du doigt.
+3. Un appui : 3 prises à la suite, comptées sur le beat, 5 s entre deux (refaire, pause).
+4. Le montage arrive tout seul. Outils à droite, « Effets » pour les abonnés (place prête pour la branche `claude/project-thread-f0o8r9`).
+5. « Enregistrer ma vidéo » en un appui, puis l'écran de fin avec sa vidéo qui joue, avec ou sans filigrane.
+Cas prévus : caméra refusée, ouverture dans Instagram, vidéos de la galerie, pas de fichier.
+
+Environ 11 touchers et 6 écrans aujourd'hui avant de voir son snippet, 5 touchers et 2 écrans dans la maquette.
+
+## Décisions passées que ça changerait (à faire valider)
+- Accueil actuel (deux prises → résultat, « Créer mon snippet ») remplacé par la caméra.
+- Écrans « son » et « passage » remplacés par une fiche et une bande.
+- Barre du bas et « + » supprimés : « Mes snippets », compte, aide et pack derrière le logo.
+- Outils de l'aperçu à droite de la vidéo.
+- Question d'export avant l'enregistrement retirée (il l'avait gardée le 28/12).
+Inchangés : prix, offre à 1 €, filigrane, gratuit, allure de l'écran de fin.
+
+## Ce qui est vrai, ce qui est simulé
+Vrai : caméra, enregistrement, calage, recherche du beat, passage proposé, montage, aperçu (fonctions copiées de `src/app.js` dans `engine.js`). Simulé : export, compte, paiement, paroles automatiques, filtres avancés.
+
+## Tests
+Parcours complet joué au doigt sous Chromium, avec les prises d'exemple et avec une caméra simulée ; vidéos de la galerie, caméra refusée, son à l'oreille ; neuf tailles de téléphone de 320 × 568 à 430 × 932, ordinateur ; FR et EN. Aucune erreur.
+Arrivée sur l'accueil (29/12, 3 h) :
+- Sous Chromium : lecture automatique refusée, vidéo qui ne se dit jamais prête, décodeur absent, en panne ou coupé en route, réseau lent (300 Ko/s : première image à 0,5 s), animations réduites. Le film part seul dans tous les cas, sauf un : décodeur absent et lecture refusée en même temps (anciens iPhone), où l'on voit une image jusqu'au premier appui.
+- Avec le moteur de Safari (WebKitGTK 2.52.6), lecture automatique interdite : le film part seul, un appui met le son, un deuxième le coupe. L'ancienne version, au même endroit, restait figée.
+- Sur l'adresse de test, dans son Chrome : le film part seul, sans aucun appui.
+
+Adresse de test ouverte dans son Chrome : elle n'envoie pas de morceaux de fichier (réponse 200 à une demande partielle), donc une vidéo lue directement ne peut pas avancer ni reculer ; les vidéos d'exemple sont téléchargées en entier puis jouées depuis la mémoire. **Pas testé sur un vrai iPhone.**
+
+## Si le propriétaire dit oui
+Le faire dans `src/` (accueil 1, avec le film décodé par la page), puis comparer avec l'accueil actuel : la moitié des visites sur chaque version, et on regarde la part qui arrive à la première prise et à la vidéo récupérée.

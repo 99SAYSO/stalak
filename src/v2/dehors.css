@@ -1,0 +1,18 @@
+/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
+html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
+/* the players of the takes that the export falls back on: laid out, or some phones give no picture */
+html.v2 #vpool{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;overflow:hidden;pointer-events:none;z-index:-1}
+html.v2 #v2about{position:fixed;inset:0;z-index:58;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff;color:#0a0d14;font:400 16px/1.5 "DM Sans",system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 0 env(safe-area-inset-bottom)}
+html.v2 #v2about[hidden]{display:none!important}
+html.v2 #v2about>h1{font:400 27px/1.15 "Lilita One",system-ui,sans-serif;margin:4px 72px 10px 20px;max-width:640px}
+html.v2 #v2about>h1+p{margin:0 20px 22px;max-width:640px}
+html.v2 .v2x{position:sticky;top:0;float:right;z-index:2;width:44px;height:44px;margin:0 14px 0 0;border:0;border-radius:50%;background:#0a0d14;color:#fff;padding:0;display:grid;place-items:center;cursor:pointer}
+html.v2 .v2x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+/* the cookie notice (src/consent.js). On a computer, beside the phone, never over it */
+html.v2 .st-cc{left:24px;right:auto;bottom:24px;width:min(380px,calc(50vw - 254px));transform:none}
+/* on a phone: a card in the free part of a calm page, out of sight the rest of the time (cookies.js says when and where) */
+@media not all and (min-width:1000px) and (min-height:560px){
+html.v2:not(.v2ck) .st-cc{left:12px;right:12px;top:var(--cct,12px);bottom:auto;width:auto;max-width:480px;margin:0 auto;padding:12px 14px 14px;font-size:13.5px;line-height:1.38;border-width:3px;border-radius:18px;box-shadow:0 4px 0 #0a0d14;animation:none;visibility:hidden!important;opacity:0;transform:translateY(10px)}
+html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:none;transition:opacity .18s ease,transform .24s cubic-bezier(.165,.84,.44,1)}
+html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
+}
