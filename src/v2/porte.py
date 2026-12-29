@@ -40,6 +40,8 @@ SWAPS = [
     ("const projOpen = () => !!(S.song", "const projOpen = () => !window.STALAK_V2 && !!(S.song"),
     # the projects saved online are opened by the V1 (with its cuts by hand…): its gallery is on its own page
     ("  const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);\n", "  const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);\n  if (v === 'gallery' && window.STALAK_V2){ location.href = window.STALAK_V2.old + '#galerie'; return; }\n"),
+    # a subscriber's own badge is chosen in the V1: the V2 does not show it nor can it take it off, so its videos never carry it (no watermark, as promised)
+    ("function badgeMine(){\n", "function badgeMine(){\n  if (window.STALAK_V2) return 'none';\n"),
     # the language changed from the account page: the V2 behind it follows
     ("  diag('langue : ' + LANG);\n  applyLang();\n};\n", "  diag('langue : ' + LANG);\n  applyLang(); v2Do('lang');\n};\n"),
     # the help: what the person sees is the V2, and the guide of the server is the V2's (functions/_lib/help-guide.js)
