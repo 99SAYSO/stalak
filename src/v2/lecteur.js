@@ -121,7 +121,8 @@ class Film {
         // too late for this one: straight to the pictures still to come, never a wrong one
         if (this.head >= this.m0 && m <= this.head){ stat.skip += this.head + 2 - m; m = this.head + 2; } await this.make(m); if (!this.alive) break; if (this.made - this.m0 >= FIRST - 1) this.go(true);
         if (performance.now() - t0 > 7){ await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); } } }
-    catch(e){ stat.fail++; console.warn('film', e && e.message); this.err = e; this.alive = false; this.go(false); if (Lecteur.onfail) Lecteur.onfail(e); } }
+    catch(e){ if (!this.alive) return this.go(false);   // (put away while it was waiting for a picture: nothing has failed)
+      stat.fail++; console.warn('film', e && e.message); this.err = e; this.alive = false; this.go(false); if (Lecteur.onfail) Lecteur.onfail(e); } }
   async make(m){ const pr = this.pr, i = m % pr.N, p = pr.time(i), k = pr.K[i], x = pr.X[i], T = this.takes[k], f = await this.hand(k).frameAt(clamp(T.at(p), 0, T.sp.end)); if (!this.alive) return;
     const s = { m, p, k, a: canvas(), b: null, o: null, n: 0, fy: 0, w: pr.V[i], fx: x, us: f ? f.timestamp : -1 }; if (s.w > 0 && !this.slowOn(m, i, x)) s.w = 0; if (f) paint(s.a.g, f, W, H, T.sp, T.mir);
     if (x){ if (x.k != null){ const C = this.takes[x.k], c = await this.hand(x.k).frameAt(clamp(C.at(p), 0, C.sp.end)); if (c && this.alive){ s.b = canvas(); paint(s.b.g, c, W, H, C.sp, C.mir); s.ub = c.timestamp; } }

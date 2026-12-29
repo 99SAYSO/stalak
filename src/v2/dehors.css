@@ -1,5 +1,7 @@
 /* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
+/* the players of the takes that the export falls back on: laid out, or some phones give no picture */
+html.v2 #vpool{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;overflow:hidden;pointer-events:none;z-index:-1}
 html.v2 #v2about{position:fixed;inset:0;z-index:58;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff;color:#0a0d14;font:400 16px/1.5 "DM Sans",system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 0 env(safe-area-inset-bottom)}
 html.v2 #v2about[hidden]{display:none!important}
 html.v2 #v2about>h1{font:400 27px/1.15 "Lilita One",system-ui,sans-serif;margin:4px 72px 10px 20px;max-width:640px}

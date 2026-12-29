@@ -9,8 +9,6 @@ const Offer = (() => {
     return p => { let x = 0; for (const [a, b] of W) for (const o of [-L, 0, L]){ const q = p + o; if (q > a - SW && q < b + SW) x = Math.max(x, q < a ? ease((q - a + SW) / SW) : q > b ? ease((b + SW - q) / SW) : 1); } return x; }; }
   // the watermark, where the export puts it
   function mark(g, w, h, k = 1){ if (!wm.naturalWidth) return; const s = w * .23 * k, z = s * wm.naturalHeight / wm.naturalWidth; g.save(); g.globalAlpha = .96; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = w * .012; g.drawImage(wm, w * .055, h * .8 - z / 2, s, z); g.restore(); }
-  // the two versions in one picture: the free one at the left of the bar, the Pro one at its right
-  function duo(g, w, h, s, x){ const X = Math.round(w * (1 - x)); if (X < w) Lecteur.draw(g, w, h, s, true); if (X > 0){ g.save(); g.beginPath(); g.rect(0, 0, X, h); g.clip(); Lecteur.draw(g, w, h, s, false); mark(g, w, h); g.restore(); } }
   // a piece of the picture around the face, to fill a little film
   function bust(g, w, h, im, n = 1, fy = .3){ const iw = im.width || im.naturalWidth, ih = im.height || im.naturalHeight, sw = iw * (n > 1 ? 1 : .86), sh = sw * h / w / n, x = (iw - sw) / 2, y = clamp(n > 1 ? ih * fy - sh * .54 : ih * .06, 0, ih - sh); for (let i = 0; i < n; i++) g.drawImage(im, x, y, sw, sh, 0, h * i / n, w, h / n + .5); }
   /* the four little films. t: seconds since the panel opened, beat: seconds, words: what is sung, fy: where the face is */
@@ -34,5 +32,7 @@ const Offer = (() => {
     { const x = g('pile'); bust(x, w, h, im, b < 1 ? 1 : b < 2 ? 2 : most, fy); }
     // it slows down, up to a white flash
     { const x = g('slow'), L = 3 * u, late = q < L ? q - Montage.slowT('glisse', L, q) : 0, k = late * 30, i = Math.floor(k), f = k - i; x.globalAlpha = 1; x.drawImage(old(i), 0, 0); if (f > .02){ x.globalAlpha = f; x.drawImage(old(i + 1), 0, 0); x.globalAlpha = 1; } white(x, q < L ? Math.max(0, 1 - (L - q) / .3) : Math.max(0, 1 - (q - L) / .4)); } }
-  return { path, duo, tiles, fxs, mark, ease };
+  // the badge that the person's free videos carry (porte.js, markAt)
+  const badge = src => { if (wm.src !== src) wm.src = src; };
+  return { path, tiles, fxs, mark, badge, ease };
 })();

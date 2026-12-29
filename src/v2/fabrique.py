@@ -15,7 +15,7 @@ import re
 import porte
 
 IMG = '/img/v2/'
-JS = ['engine', 'offre', 'montage', 'ralenti', 'lecteur', 'caler', 'importer', 'garde', 'app']
+JS = ['engine', 'offre', 'montage', 'ralenti', 'lecteur', 'caler', 'importer', 'garde', 'sortie', 'app']
 
 
 def ver(name, data):
@@ -39,11 +39,18 @@ def no_notes(t):
                    for i, x in enumerate(re.split(r'(<(?:script|style)\b[^>]*>.*?</(?:script|style)>)', t, flags=re.S)))
 
 
-# what is shown over the V2 (the V1's own pages and windows); the rest of the V1's page stays out of sight
-OVER = ['#acctPage', '#proThx', '#helpPanel', '#v2about', '.flurry', '.rot-ask', '.ck-bar', '.ck-dlg', '[data-over]']
+# what is shown over the V2: the account and its windows, the help, the cookie banner, the robot check of the sign-in, TikTok, Paddle. The rest of the V1's page stays out of sight
+OVER = ['#acctPage', '#proThx', '#helpPanel', '#v2about', '#vpool', '.rot-ask', '.st-cc', '.st-ts', '.ttk-layer', '.ttk-toast', 'iframe', '[class*=paddle]', '[style*=fixed]', '[data-over]']
+# the first screen in English (page.html holds it in French): there before any program
+HOME_EN = [
+    ('<div id="ttl"><p><s style="--i:0">Filme-toi</s> <s style="--i:1">sur</s> <s style="--i:2">ton</s> <s style="--i:3">son.</s></p><p><s style="--i:4">On</s> <s style="--i:5">te</s> <s style="--i:6">fait</s> <s style="--i:7">le</s> <s style="--i:8">montage.',
+     '<div id="ttl"><p><s style="--i:0">Rap</s> <s style="--i:1">your</s> <s style="--i:2">song</s> <s style="--i:3">on</s> <s style="--i:4">camera.</s></p><p><s style="--i:5">We</s> <s style="--i:6">do</s> <s style="--i:7">the</s> <s style="--i:8">edit.'),
+    ('<span data-t="go">Filmer ma 1re prise</span>', '<span data-t="go">Film my first take</span>'),
+    ('<span data-t="foot">4,7/5 · Gratuit · Sans inscription</span>', '<span data-t="foot">4.7/5 · Free · No signup</span>'),
+]
 
 
-def make(out, src, meta, PAGE, VENDOR, ASSETS, app_js, account_js, css, markup, page_v1, consent, fonts_v, note, icon, phone_mq, version, rot):
+def make(out, src, meta, PAGE, VENDOR, ASSETS, app_js, css, markup, consent, fonts_v, note, icon, phone_mq, version, rot):
     v2 = src / 'v2'; read = lambda n: (v2 / n).read_text(encoding='utf-8')
     # 1. the pictures, each with its version in its name
     (out / 'img' / 'v2').mkdir(parents=True, exist_ok=True); at = {}
@@ -69,15 +76,14 @@ def make(out, src, meta, PAGE, VENDOR, ASSETS, app_js, account_js, css, markup, 
         t = markup[lang]; P = PAGE[lang]
         # 4. what Google reads and the links to the other pages: in the page itself, opened by « À propos de Stalak »
         about = []
-        for mark in ('<section class="proof', '<div class="bands', '<section class="bands', '<div id="bands', '<section id="bands', '<footer id="siteFoot', '<footer '):
-            i = t.find(mark)
-            if i >= 0:
-                e = element(t, i); t = t[:i] + t[i + len(e):]
-                about.append(e)
-        assert len(about) >= 2, 'the reviews, the sections and the footer of the home: not found'
-        core = asset('core-' + lang + '.html', no_notes('<style>' + css + '</style>\n' + t + rot(lang)))
-        fr = lang == 'fr'
-        cfg = {'lang': lang, 'v': version, 'note': note, 'core': core, 'prog': [*VENDOR, prog], 'app': ['/assets/' + consent, '/assets/' + ASSETS['account'], app2, '/assets/' + ASSETS['tiktok']],
+        for mark in ('<section class="proof"', '<div class="bands"', '<footer class="ft"'):
+            assert t.count(mark) == 1, 'the home of the V1: ' + mark + ' found ' + str(t.count(mark)) + ' times'
+            i = t.index(mark); e = element(t, i); t = t[:i] + t[i + len(e):]; about.append(e)
+        core = asset('core-' + lang + '.txt', no_notes('<style>' + css + '</style>\n' + t + rot(lang)))
+        fr = lang == 'fr'; screen = body.replace('4,7/5', note['fr'])
+        if not fr:
+            for a, b in HOME_EN: assert screen.count(a) == 1, 'page.html: ' + a[:60]; screen = screen.replace(a, b.replace('4.7/5', note['en']))
+        cfg = {'lang': lang, 'v': version, 'note': note[lang], 'core': core, 'prog': [*VENDOR, prog], 'app': ['/assets/' + consent, '/assets/' + ASSETS['account'], app2, '/assets/' + ASSETS['tiktok']],
                'm2': '/assets/' + ASSETS['mobile2'], 'm4': '/assets/' + ASSETS['mobile4'], 'old': '/fr/v1/' if fr else '/v1/'}
         pre = ''.join('<link rel="preload" as="image" href="' + at[n] + '"' + p + '>' for n, p in
                       (('home.jpg', ' fetchpriority="high"'), ('bouton.webp', ' fetchpriority="high"'), ('go-' + lang + '.webp', ' fetchpriority="high"'), ('bande.webp', '')))
@@ -89,7 +95,7 @@ def make(out, src, meta, PAGE, VENDOR, ASSETS, app_js, account_js, css, markup, 
                 + '<style>' + light + hide + '</style>\n'
                 + '<script>window.STALAK_V2=' + json.dumps(cfg, ensure_ascii=False) + ';window.V2={homeV:fetch(' + json.dumps(at['accueil.mp4']) + ',{priority:"low"})};V2.homeV.catch(function(){});</script>\n')
         page = ('<!doctype html>\n<html lang="' + lang + '" class="v2">\n<head>\n' + head + '</head>\n<body>\n'
-                + '<div id="v2" lang="' + lang + '"><template shadowrootmode="open"><style>' + sheet + '</style>\n' + body + '</template></div>\n'
+                + '<div id="v2" lang="' + lang + '"><template shadowrootmode="open"><style>' + sheet + '</style>\n' + screen + '</template></div>\n'
                 + '<script>' + entry.strip() + '</script>\n'
                 + '<div id="v2about" hidden><button type="button" class="v2x" aria-label="' + ('Fermer' if fr else 'Close') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1>' + H.escape(P['title']) + '</h1><p>' + H.escape(P['ld']) + '</p>'
                 + ''.join(about) + '</div>\n<script>' + boot.strip() + '</script>\n</body>\n</html>\n')

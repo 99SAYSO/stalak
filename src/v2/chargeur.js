@@ -6,7 +6,7 @@
   function script(src) { return once(src, function () { return new Promise(function (ok, no) { var s = d.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('not loaded: ' + src)); }; d.body.appendChild(s); }); }); }
   function ahead(src) { var l = d.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = src; d.head.appendChild(l); }
   function page() { return once('page', function () { return fetch(C.core).then(function (r) { if (!r.ok) throw new Error('not loaded: ' + r.status); return r.text(); }).then(function (t) { var x = d.createElement('template'); x.innerHTML = t; d.body.appendChild(x.content); }); }); }
-  V.core = function () { return once('core', function () { C.app.forEach(ahead); return C.app.reduce(function (p, s) { return p.then(function () { return script(s); }); }, page()).then(function () { if (!window.StalakV2) throw new Error('no door'); return window.StalakV2; }); }); };
+  V.core = function () { return once('core', function () { C.app.forEach(ahead); return C.app.reduce(function (p, s) { return p.then(function () { return script(s); }); }, page()).then(function () { if (!window.StalakV2) throw new Error('no door'); V.got = 1; if (V.ready) V.ready(); return window.StalakV2; }); }); };
   V.up = Promise.all(C.prog.map(script)); V.up.catch(function (e) { console.warn(e && e.message); setTimeout(function () { C.prog.forEach(function (s) { script(s).catch(function () {}); }); }, 1500); });
   var soon = function () { V.core().catch(function (e) { console.warn(e && e.message); }); };
   V.up.then(function () { setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(soon, { timeout: 2000 }); }, 1200); });

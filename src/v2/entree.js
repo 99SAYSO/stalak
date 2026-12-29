@@ -2,7 +2,7 @@
 (function () {
   var V = window.V2, host = document.getElementById('v2'), R = host.shadowRoot;
   if (!R) { var t = host.querySelector('template'); R = host.attachShadow({ mode: 'open' }); R.appendChild(t.content); t.remove(); }   // a browser from before 2023
-  V.root = R; V.host = host; var app = R.getElementById('app'), go = R.getElementById('go');
+  V.root = R; V.host = host; V.vid = Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return b.toString(16).padStart(2, '0'); }).join(''); var app = R.getElementById('app'), go = R.getElementById('go');
   var img = function (src) { var i = new Image(); i.src = src; return i; }, up = function (k) { requestAnimationFrame(function () { requestAnimationFrame(function () { app.classList.remove(k); }); }); }, late = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var first = [img('a/bouton.webp'), host.lang === 'en' ? img('a/go-en.webp') : img('a/go-fr.webp')].map(function (i) { return i.decode().catch(function () {}); }).concat(document.fonts ? document.fonts.load('700 33px "DM Sans"').catch(function () {}) : []);
   Promise.race([late(1500), Promise.all(first)]).then(function () { up('pre'); }); late(6000).then(function () { up('cold'); });

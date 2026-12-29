@@ -27,6 +27,12 @@ SWAPS = [
     ("if (VOIT_SITE) setInterval(voitAsk, 700);", "if (VOIT_SITE && !window.STALAK_V2) setInterval(voitAsk, 700);"),
     # one visit, one number: the V2 has already counted its home with it
     ("const VISIT_ID = HELP_SITE ? Array.from(", "const VISIT_ID = HELP_SITE ? (window.V2 && window.V2.vid) || Array.from("),
+    # the V2 counts its own home, before this program is there
+    ("function homeEv(name){\n", "function homeEv(name){\n  if (window.STALAK_V2) return;\n"),
+    # on the test address of a branch, where signing in does not work: ?abonne shows the app as a Pro subscriber sees it (never on stalak.app)
+    ("const ACCT = window.StalakAccount || null;\n", "const ACCT = window.StalakAccount || null;\nconst V2_ABO = !!window.STALAK_V2 && /^(localhost|127\\.0\\.0\\.1)$|^claude-[\\w-]+\\.stalak-site\\.pages\\.dev$/.test(location.hostname) && /[?&]abonne\\b/.test(location.search);\n"),
+    ("function acctHas(feature){ return ", "function acctHas(feature){ if (V2_ABO && ['nowm', 'fx', 'text', 'filters', 'lyrics', 'clip', 'tiktok'].includes(feature)) return true; return "),
+    ("function acctPlan(){ return ", "function acctPlan(){ if (V2_ABO) return 'pro'; return "),
     # after a payment: the V2 thanks and makes the video again by itself
     ("function proThanksMaybe(){\n", "function proThanksMaybe(){\n  if (v2Do('thanks')) return;\n"),
 ]
