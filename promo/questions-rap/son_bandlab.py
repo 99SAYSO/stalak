@@ -190,5 +190,3 @@ class Piste:
         for i, k in enumerate(versions):
             self.S(clac + k * TEMPS, -20 + i, d=.24, de=500, vers=3200, sommet=.85)
             self.pose(clac + k * TEMPS, tic(2600), -17 + 2 * i)
-        for i in range(8):
-            self.pose(clac + 3.5 * TEMPS + .05 * i, plop(523 * [1, 1.26, 1.5, 2, 2.52, 3, 4, 5][i], .1), -26, .6 * np.sin(i * 2))
