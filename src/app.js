@@ -279,7 +279,7 @@ const I18N_EN = /*@EN*/{
   "broll.beaucoup": "A lot",
   "p4.fx": "Effects",
   "fxs.non": "Off", "fxs.oui": "On", "fxs.aria": "Snippet effects",
-  "fxs.hint": "The next shot blinks right before the drop, a moment replays, the same shot stacks up. Always on the bar.",
+  "fxs.hint": "The next shot blinks right before the drop, a shot slides into smooth slow motion and lands on a white flash, a moment replays, the same shot stacks up. Always on the bar.",
   "fxs.st.on": "Effects on, placed on the bars of your song.",
   "cmp.bfx": "No logo, with effects", "cmp.notefx": "Your edit: on the left as you exported it, on the right with Pro.",
   "fxl.aucun": "None",
@@ -1736,7 +1736,7 @@ const I18N_FR = /*@FR*/{
   "broll.st.n": "{n} plan d’ambiance dans le montage.",
   "broll.st.n_p": "{n} plans d’ambiance dans le montage.",
   "fxs.non": "Sans", "fxs.oui": "Avec", "fxs.aria": "Effets du snippet",
-  "fxs.hint": "Le plan suivant clignote juste avant le drop, un moment se rejoue, le même plan se répète. Toujours calé sur la mesure.",
+  "fxs.hint": "Le plan suivant clignote juste avant le drop, un plan glisse vers un ralenti fluide et finit en flash blanc, un moment se rejoue, le même plan se répète. Toujours calé sur la mesure.",
   "fxs.st.on": "Effets activés, calés sur les mesures de ton son.",
   "cmp.bfx": "Sans le logo, avec les effets", "cmp.notefx": "Ton montage, à gauche tel que tu l’as exporté, à droite avec Pro.",
   "fxl.st.none": "Aucun effet : que des coupes franches.",
@@ -4212,7 +4212,7 @@ function rebuild(newSeed){
    The preview and the export both draw from fxPlan / fxAt, so they show the same thing. Outside the effect windows each
    frame is exactly the frame planned before (a sung take always shows the picture of the song's time). A slow motion is
    only allowed on a b-roll shot or where nobody sings (see voiceFree); the take is back in time on the next shot.
-   TikTok / Reels have three effects of their own (snipBuild, below), for subscribers; without them fxPlan returns null and
+   TikTok / Reels have effects of their own (snipBuild, below), for subscribers; without them fxPlan returns null and
    nothing changes.
 
    Automatic placement (fxCands), from S.song.music = { sections, events, energy } (or musicFallback() when the music
@@ -4252,17 +4252,18 @@ const fxOn = () => isClip() && S.fxLevel !== 'aucun' && !!S.song;
 /* the effect controls are shown: a clip, effects not turned off */
 const fxUi = () => fxOn() && S.cuts.length > 0;
 /* ---- the effects of a snippet (28/12, chosen by the owner on 6 trial videos: docs/handoff/claude-project-thread-f0o8r9.md) ----
-   For subscribers (the « fx » right); a free snippet keeps its plain cuts. Three effects, never at random:
+   For subscribers (the « fx » right); a free snippet keeps its plain cuts. Never at random:
    - clin: the NEXT shot blinks over the one playing, 3 times, on the last beat before a cut, then the cut lands on it. Always at
      the end of the bar, right before the 1 (before the drop), and always with the shot that comes right after.
      3 times and no more: the usual limit for photosensitive viewers is 3 flashes a second (WCAG 2.3.1);
    - replay: the last moment is shown a second time, same size, same speed;
-   - pile: the same shot repeated 2 then 3 times, one above the other, no line between them, a step per beat.
+   - pile: the same shot repeated 2 then 3 times, one above the other, no line between them, a step per beat;
+   - glisse, lent: smooth slow motions that end in a white flash (see SLOW).
    One effect per bar AS IT IS FELT: a rap song is often counted at twice its tempo (157 for 78), so above 115 BPM a felt bar is two
    bars of the grid, and the music says where it starts (feltOne). u = an eighth of that bar.
    Where they go is worked out for everyone (S.fxAuto), and shown with the right only: a free video made
    again after paying is the same edit with its effects, and the end screen can show the difference (fxPeek). */
-const SNIP = ['clin', 'replay', 'pile'];
+const SNIP = ['clin', 'replay', 'pile', 'glisse', 'lent'];
 let fxPeek = false;
 const snipOn = () => !isClip() && !!S.song && (fxPeek || (S.fxSnip && can('fx')));
 /* the bars as they are felt; the analysis finds them (feltOne), the grid's own bars stand in until it is there */
@@ -4278,12 +4279,16 @@ function snipCut(cuts, t){ const out = snipCut1(cuts, t); return out && snipCalm
    beat or two earlier when it can */
 const snipBack = u => Math.ceil(1.02 / u) * u;
 function snipCalm(cuts, t){
-  const i = cuts.findIndex(c => Math.abs(c.t0 - t) < 0.02); if (i < 2) return cuts;
-  const A = cuts[i-1], P = cuts[i-2], u = feltBeats(spbNow()) * spbNow() / 8, a = t - snipBack(u); if (A.t0 <= a + 0.02 || A.locked || P.locked) return cuts;
+  const i = cuts.findIndex(c => Math.abs(c.t0 - t) < 0.02), u = feltBeats(spbNow()) * spbNow() / 8, a = t - snipBack(u); if (i < 2 || cuts[i-1].t0 <= a + 0.02) return cuts;
+  return snipEarly(cuts, i, t, a, t - 2.5 * snipBack(u)) || cuts;
+}
+/* the shot that ends at t (the one before cut i) starts at a instead, or takes the whole place of a short one before (not before lim) */
+function snipEarly(cuts, i, t, a, lim){
+  const A = cuts[i-1], P = cuts[i-2]; if (!P || A.locked || P.locked) return null;
   const out = cuts.slice(), has = x => A.take.kind === 'demo' || covers(A.take, x, t);
   // too little would be left of the shot before: it gives its place
-  if (a - P.t0 < 0.3){ if (P.t0 < t - 2.5 * snipBack(u) || !has(P.t0) || (i > 2 && cuts[i-3].take === A.take)) return cuts; out.splice(i - 2, 2, Object.assign({}, A, { t0: P.t0 })); return out; }
-  if (!has(a)) return cuts;
+  if (a - P.t0 < 0.3){ if (P.t0 < lim || !has(P.t0) || (i > 2 && cuts[i-3].take === A.take)) return null; out.splice(i - 2, 2, Object.assign({}, A, { t0: P.t0 })); return out; }
+  if (!has(a)) return null;
   out[i-2] = Object.assign({}, P, { t1: a }); out[i-1] = Object.assign({}, A, { t0: a }); return out;
 }
 /* the repeated shot stays on one take: as the edit is, else that take comes in a little earlier, else the one before stays until
@@ -4297,7 +4302,33 @@ function snipHold(cuts, t, p){
   return r;
 }
 // the edit with the cuts an effect needs
-const snipWith = (cuts, e) => e.type === 'clin' ? snipCut(cuts, e.t) : e.type === 'pile' ? snipHold(cuts, e.t, e.p) : cuts;
+const snipWith = (cuts, e) => e.type === 'clin' ? snipCut(cuts, e.t) : e.type === 'pile' ? snipHold(cuts, e.t, e.p) : SLOW.includes(e.type) ? snipSlow(cuts, e.type, e.t, e.p) : cuts;
+/* the slow motions (29/12, chosen by the owner on 8 trial videos, from a Reel made with Triller): a shot that starts at its normal speed
+   and slides little by little (glisse, never at once: « au fur et à mesure ça descend »), or a whole shot slowed down (lent). Both end
+   on a cut on the 1, in a white flash that hides the way back to the song's time. One of each at most, never two in a row: the
+   lips are late on the voice meanwhile. The pictures in between are made (SLO, further down). */
+const SLOW = ['glisse', 'lent'], WHITE_IN = 0.45, WHITE_OUT = 0.5, SLOW_K = { glisse: 0.35, lent: 0.4 };
+/* how far the take has gone, dt after the start of the slow motion */
+function sloT(it, dt){
+  const k = SLOW_K[it.type]; if (it.type === 'lent') return dt * k;
+  const R = 0.78 * (it.t - it.w0), q = Math.min(1, dt / R); return Math.min(dt, R) - (1 - k) * R * q*q*q*q * (q*q - 3*q + 2.5) + Math.max(0, dt - R) * k;
+}
+/* its shot: up to a cut on the 1; too short or too long, one take (its own first) holds the 6 or 4 eighths of a bar before t alone */
+function snipSlow(cuts, type, t, p){
+  const c = snipCut1(cuts, t); if (!c) return null; if (snipFit(type, t, p, c)) return c;
+  const i = c.findIndex(x => Math.abs(x.t0 - t) < 0.02); if (i < 1) return null;
+  let a = Math.max(S.segStart, t - (type === 'glisse' ? 6 : 4) * p.u), j = cutIdx(c, a + 1e-3); if (a - c[j].t0 < 0.4) a = c[j].t0; else j++;
+  if (c.slice(Math.max(0, j - 1), i + 1).some(x => x.locked)) return null;
+  const mine = c.slice(Math.min(j, i - 1), i).reverse(), list = mine.concat(readyTakes().filter(k => !mine.some(x => baseOf(x.take) === k)).map(take => ({ take })));
+  for (const x of list){
+    if (x.take.kind !== 'demo' && !covers(x.take, a, t)) continue;
+    const pv = c[j-1], out = c.slice(0, j); if (pv) out[j-1] = Object.assign({}, pv, { t1: a });
+    // the same take just before: one shot
+    if (pv && pv.take === x.take){ out[j-1] = Object.assign({}, pv, { t1: t }); } else out.push(Object.assign({}, x, { t0: a, t1: t }));
+    out.push(...c.slice(i)); if (snipFit(type, t, p, out)) return out;
+  }
+  return null;
+}
 function snipCut1(cuts, t){
   const i = cuts.findIndex(c => Math.abs(c.t0 - t) < Math.min(0.14, spbNow() * 0.35));
   if (i < 0){
@@ -4312,6 +4343,11 @@ function snipCut1(cuts, t){
 }
 /* does this effect fit right before t, in these shots? null, or what fxAt needs */
 function snipFit(type, t, p, cuts){
+  if (SLOW.includes(type)){
+    const i = cuts.findIndex(c => Math.abs(c.t0 - t) < 0.02), A = cuts[i-1], B = cuts[i], u = p.u; if (i < 1 || baseOf(A.take) === baseOf(B.take) || !sloCan()) return null;
+    const w0 = type === 'lent' ? A.t0 : Math.max(A.t0, t - 5.4 * u), L = t - w0; if (w0 < S.segStart - 0.02 || L < Math.max(0.8, (type === 'lent' ? 2.2 : 4) * u) || L > 6.2 * u) return null;
+    return A.take.kind === 'demo' || covers(A.take, w0, t) ? { w0, w1: Math.min(S.segEnd, t + WHITE_OUT), A, B: null } : null;
+  }
   const u = p.u, end = p.end || t, w0 = t - (type === 'clin' ? 2 * u : type === 'pile' ? 3 * u : p.len);
   if (w0 < S.segStart + 0.2) return null;
   if (type === 'clin'){
@@ -4353,15 +4389,16 @@ function snipBuild(cuts, seed){
   // the end of the passage, on a beat: the snippet can end on the repeated shot
   let last = F.at[0] + Math.floor((seg1 + 0.03 - F.at[0]) / (2 * u)) * 2 * u; last = Math.min(last, seg1);
   const spots = F.at.filter(t => t > seg0 + 0.3 && t < seg1 - 5 * u);
-  const len = u >= 0.33 ? u : 2 * u, turn = ['clin', 'replay', 'clin'];
-  const put = (type, t, end) => { const p = type === 'replay' ? { u, len } : end ? { u, end } : { u }, c = snipWith(cuts, { type, t, p }), f = c && snipFit(type, t, p, c); if (!f) return false;
+  const len = u >= 0.33 ? u : 2 * u, turn = [['glisse', 'clin', 'lent', 'replay'], ['clin', 'glisse', 'replay', 'lent'], ['clin', 'lent', 'clin', 'glisse']][Math.max(0, seed - 1) % 3];
+  const put = (type, t, end) => { if (SLOW.includes(type) && (out.some(e => e.type === type) || out.length && SLOW.includes(out[out.length-1].type))) return false;
+    const p = type === 'replay' ? { u, len } : end ? { u, end } : { u }, c = snipWith(cuts, { type, t, p }), f = c && snipFit(type, t, p, c); if (!f) return false;
     if (type === 'pile'){ if (out.some(e => e.type === 'pile')) return false; p.fy = f.fy; p.id = baseOf(f.A.take).id; } cuts = c; out.push({ t, type, p, tag: 'snippet' }); return true; };
   // (29/12, owner: « ne le mets pas forcément que à la fin ») the repeated shot: once in a snippet,
   // 2 edits out of 3 in the middle (never on the drop), else as an ending; Régénérer moves it
-  const free = spots.filter(t => !drop(t)), mid = seed % 3 && free.length ? free[seed % free.length] : null; let k = Math.max(0, seed - 1) % 3;
+  const free = spots.filter(t => !drop(t)), mid = seed % 3 && free.length ? free[seed % free.length] : null; let k = 0;
   for (const t of spots){
-    const first = drop(t) ? 'clin' : mid != null && t >= mid && !out.some(e => e.type === 'pile') ? 'pile' : turn[k % 3];
-    for (const type of [first, 'clin', 'replay']) if (put(type, t)){ k++; break; }
+    const first = drop(t) ? turn[0] : mid != null && t >= mid && !out.some(e => e.type === 'pile') ? 'pile' : turn[k % 4];
+    for (const type of [first, turn[k % 4], 'clin', 'replay']) if (put(type, t)){ if (type !== 'pile') k++; break; }
   }
   if (seg1 - last < 2.2 * u && !put('pile', last, seg1) && !(out.length && out[out.length-1].type === 'replay')) put('replay', last);
   return out;
@@ -4469,7 +4506,7 @@ function fxParams(e){
     case 'file': return { d: 0.16 };
     case 'rafale': return e.p && e.p.len ? e.p : { len: 2 * spb, accel: false };
     case 'ralenti': return { k: 0.5 };
-    case 'clin': case 'replay': case 'pile': return e.p;
+    case 'clin': case 'replay': case 'pile': case 'glisse': case 'lent': return e.p;
     default: return {};
   }
 }
@@ -4811,6 +4848,8 @@ function fxAt(P, x, tImg){
       case 'clin': { const on = Math.min(0.1, p.u * 0.3), blink = [0.5, 1, 1.5].slice(0, it.n).some(h => x >= it.t - h * p.u - 1e-4 && x < it.t - h * p.u + on), a = d.A, b = { cut: it.B, lt: localT(it.B, tImg) };
         if (blink){ d.A = b; d.also = a; } else d.also = b; break; }
       case 'replay': d.A = { cut: rc, lt: localT(rc, tImg) - p.len, back: p.len, it }; break;
+      case 'glisse': case 'lent': d.white = Math.max(d.white, u < 0 ? clamp01(1 + u / WHITE_IN) : clamp01(1 - u / WHITE_OUT));
+        if (u < 0) d.A = { cut: it.A, lt: it.w0 - it.A.take.offset + sloT(it, Math.max(0, tImg - it.w0)), slow: it }; break;
       case 'pile': d.split = x < it.t - 2 * p.u ? 2 : 3; d.fy = it.fy; break;
     }
   }
@@ -4823,6 +4862,8 @@ function fxImg(c, L, pic){
   const tk = L.cut.take;
   if (L.back && !pic && S.playing && !S.exporting){ const q = tapeAt(L); if (q){ c.drawImage(q, 0, 0, W, H); return; } }
   if (tk.kind === 'demo'){ drawDemo(c, tk, L.lt + tk.offset); return; }
+  // a slow motion: its picture is made, already framed (SLO)
+  const mk = pic ? pic.slo && pic.img : L.slow && !S.exporting && sloAt(L); if (mk){ c.drawImage(mk, 0, 0, W, H); return; }
   const mir = isMirror(tk);
   const fy = faceY(tk, fxLt(L));
   if (pic){ drawCover(c, pic.img, pic.w, pic.h, pic.rot, mir, fy); return; }
@@ -5021,7 +5062,7 @@ function renderFxBar(){
 /* the music analysis can arrive after the edit was made: the effects are placed again then (never while playing) */
 setInterval(() => {
   // a snippet: the cuts never move, only the places of its effects
-  pileLook();
+  pileLook(); sloLook();
   if (S.song && !isClip() && S.cuts.length && !S.playing && !S.exporting && !preparing && !tlDrag && (S.pileNew && !PILE.busy || S.song.music && S.song.music.ready && S.fxMusic !== S.song.music)){
     const faces = S.pileNew; S.pileNew = false;
     if (S.keepEdit) S.fxMusic = S.song.music; else if (faces && !demoOnly()){ const at = S.cursor; rebuild(false); if (S.step === 4) showFrame(at); } else { S.fxAuto = snipBuild(S.cuts, S.seed); S.fxVer++; if (S.step === 4 && snipOn()) showFrame(S.cursor); }
@@ -7072,6 +7113,23 @@ class FrameSource {
     this.lastUs = us; this.lastTs = pick.timestamp; this.lastPick = pick;
     return pick;
   }
+  /* the two pictures around t (slow motion): { a, b, s: how far t is from a to b }; b null at the very end of the take */
+  async pairAt(t){
+    const us = t * 1e6, q = this.queue; this.lastUs = null;
+    if (!this.canGo(us) || (this.dropTo != null && us < this.dropTo)) this.reset(us);
+    for (let idle = 0, seen = this.outN; ; ){
+      if (this.err) throw this.err;
+      if (this.outN !== seen){ seen = this.outN; idle = 0; } else if (++idle > 200) throw new Error('le décodeur ne répond plus');
+      while (q.length >= 2 && q[1].timestamp <= us) q.shift().close();
+      this.feed();
+      if (q.length >= 2 && q[q.length-1].timestamp > us || this.done) break;
+      if (this.next < this.samples.length && !this.samples[this.next].data && this.dec.decodeQueueSize + q.length < (this.depth || 8)){ await (this.pf || this.ensure(this.next)); continue; }
+      if (this.next >= this.samples.length && !this.flushed){ this.flushed = true; this.dec.flush().then(() => { this.done = true; this.wake(); }, () => { this.done = true; this.wake(); }); }
+      await this.wait();
+    }
+    if (!q.length) return null; const a = q[0], b = q[1] || null;
+    return { a, b, s: b ? Math.max(0, Math.min(1, (us - a.timestamp) / Math.max(1, b.timestamp - a.timestamp))) : 0 };
+  }
   /* keeps the decoder busy a few pictures ahead (8 at most decoded or being decoded, so a graphics chip's decoder never runs
      out of room), with the pictures already read from the file: playback never waits for a read */
   feed(){
@@ -7754,8 +7812,189 @@ async function pileLook(){
   finally { if (fs) fs.close(); E.end(); PILE.busy = false; }
   if (n){ S.pileNew = true; diag('effets : ' + n + ' images regardées pour le visage en ' + ((performance.now() - T0) / 1000).toFixed(1) + ' s'); }
 }
+/* ---- the smooth slow motion of a snippet (29/12, owner: « un ralenti fluide comme CapCut », trial n° 8) ----
+   A take has 30 pictures a second: slowed down, each one would stay on screen 2 or 3 times and it stutters. The pictures in between
+   are made instead: the movement between two pictures of the take is measured both ways (flowKit, on small grey copies, in a
+   worker), then both are moved to the moment asked for and blended by the graphics chip (SLO_FS).
+   The export makes them one by one (SloMaker). The preview gets them ready while nothing plays (sloLook); not ready, or a
+   device that cannot: the plain shot, never a picture that sticks. */
+function flowKit(){
+  /* a small grey picture, then half its size again and again, each with its slopes */
+  function pyr(G, w, h){
+    const P = [{ I: G, w, h }];
+    while (P.length < 5 && Math.min(P[P.length-1].w, P[P.length-1].h) >= 40){ const p = P[P.length-1], W2 = p.w >> 1, H2 = p.h >> 1, o = new Float32Array(W2 * H2);
+      for (let y=0; y<H2; y++) for (let x=0; x<W2; x++){ const i = 2*y*p.w + 2*x; o[y*W2+x] = (p.I[i] + p.I[i+1] + p.I[i+p.w] + p.I[i+p.w+1]) / 4; }
+      P.push({ I: o, w: W2, h: H2 }); }
+    for (const p of P){ const n = p.w * p.h, gx = p.gx = new Float32Array(n), gy = p.gy = new Float32Array(n), I = p.I;
+      for (let y=0; y<p.h; y++) for (let x=0; x<p.w; x++){ const i = y*p.w + x; gx[i] = (I[x < p.w-1 ? i+1 : i] - I[x ? i-1 : i]) / 2; gy[i] = (I[y < p.h-1 ? i+p.w : i] - I[y ? i-p.w : i]) / 2; } }
+    return P;
+  }
+  function flowBlur(F, w, h){   // a 7-tap bell, both ways, on the two parts of the movement
+    const K = [0.27, 0.216, 0.111, 0.037], T = new Float32Array(F.length);
+    for (let y=0; y<h; y++) for (let x=0; x<w; x++) for (let c=0; c<2; c++){ let s = K[0] * F[2*(y*w+x)+c]; for (let k=1; k<4; k++) s += K[k] * (F[2*(y*w+Math.max(0, x-k))+c] + F[2*(y*w+Math.min(w-1, x+k))+c]); T[2*(y*w+x)+c] = s; }
+    for (let y=0; y<h; y++) for (let x=0; x<w; x++) for (let c=0; c<2; c++){ let s = K[0] * T[2*(y*w+x)+c]; for (let k=1; k<4; k++) s += K[k] * (T[2*(Math.max(0, y-k)*w+x)+c] + T[2*(Math.min(h-1, y+k)*w+x)+c]); F[2*(y*w+x)+c] = s; }
+  }
+  /* for each pixel of a, where it is in b. Dense inverse search (Kroeger 2016): small squares are followed from the smallest copy up
+     to the largest, each from where the squares of the copy before had gone, then averaged by how well they match, and smoothed */
+  function flowOf(A, B, iters){
+    const S = 8, ST = 4; let F = null, fw = 0, fh = 0;
+    const T = new Float32Array(64), DX = new Float32Array(64), DY = new Float32Array(64);
+    for (let l=A.length-1; l>=0; l--){
+      const a = A[l], b = B[l], w = a.w, h = a.h, I = a.I, J = b.I, N = new Float32Array(2*w*h), WT = new Float32Array(w*h);
+      const nx = Math.floor((w - S) / ST) + 1, ny = Math.floor((h - S) / ST) + 1, U = new Float32Array(nx * ny), V = new Float32Array(nx * ny);
+      // how badly a square matches when it is moved by (u, v), and optionally the push to give it
+      let pu = 0, pv = 0;
+      const err = (x0, y0, u, v, mean) => {
+        let X = x0 + u, Y = y0 + v; X = X < 0 ? 0 : X > w - S - 1.001 ? w - S - 1.001 : X; Y = Y < 0 ? 0 : Y > h - S - 1.001 ? h - S - 1.001 : Y;
+        const ix = X | 0, iy = Y | 0, fx = X - ix, fy = Y - iy, k00 = (1-fx)*(1-fy), k10 = fx*(1-fy), k01 = (1-fx)*fy, k11 = fx*fy; let s = 0, m = 0, bx = 0, by = 0;
+        for (let y=0, k=0; y<S; y++){ let j = (iy + y) * w + ix; for (let x=0; x<S; x++, k++, j++){ const d = k00*J[j] + k10*J[j+1] + k01*J[j+w] + k11*J[j+w+1] - T[k]; m += d; s += d*d; bx += d * DX[k]; by += d * DY[k]; } }
+        m /= 64; pu = bx - m * mean[0]; pv = by - m * mean[1]; return s - 64 * m * m;
+      }, mean = [0, 0];
+      for (let q=0; q<ny; q++) for (let p=0; p<nx; p++){
+        const x0 = p * ST, y0 = q * ST; let hxx = 0, hyy = 0, hxy = 0, sx = 0, sy = 0;
+        for (let y=0, k=0; y<S; y++) for (let x=0; x<S; x++, k++){ const i = (y0+y)*w + x0 + x, gx = a.gx[i], gy = a.gy[i]; T[k] = I[i]; DX[k] = gx; DY[k] = gy; hxx += gx*gx; hyy += gy*gy; hxy += gx*gy; sx += gx; sy += gy; }
+        mean[0] = sx; mean[1] = sy; hxx -= sx*sx/64; hyy -= sy*sy/64; hxy -= sx*sy/64; hxx += 8; hyy += 8;
+        const det = hxx*hyy - hxy*hxy; let u = 0, v = 0;
+        if (F){ const cx = Math.min(fw-1, (x0 + 4) >> 1), cy = Math.min(fh-1, (y0 + 4) >> 1), i = 2*(cy*fw+cx); u = 2*F[i]; v = 2*F[i+1]; }
+        let best = err(x0, y0, u, v, mean), bu = u, bv = v, ppu = pu, ppv = pv;
+        // a neighbour already followed may know better
+        for (const i of [p ? q*nx+p-1 : -1, q ? (q-1)*nx+p : -1]) if (i >= 0){ const e = err(x0, y0, U[i], V[i], mean); if (e < best * 0.9){ best = e; bu = U[i]; bv = V[i]; ppu = pu; ppv = pv; } }
+        const u0 = bu, v0 = bv; u = bu; v = bv;
+        if (det > 1e-3 && best > 64) for (let it=0; it<iters; it++){
+          const du = (hyy*ppu - hxy*ppv) / det, dv = (hxx*ppv - hxy*ppu) / det; u -= du; v -= dv;
+          if (Math.abs(u-u0) > S || Math.abs(v-v0) > S) break;
+          const e = err(x0, y0, u, v, mean); ppu = pu; ppv = pv; if (e < best){ best = e; bu = u; bv = v; } else if (e > best * 1.3) break;
+          if (du*du + dv*dv < 0.0025) break;
+        }
+        U[q*nx+p] = bu; V[q*nx+p] = bv;
+      }
+      for (let q=0; q<ny; q++) for (let p=0; p<nx; p++){ const u = U[q*nx+p], v = V[q*nx+p], iu = Math.round(u), iv = Math.round(v), x0 = p*ST, y0 = q*ST;
+        for (let y=y0; y<y0+S; y++) for (let x=x0; x<x0+S; x++){ const i = y*w+x, X = Math.max(0, Math.min(w-1, x+iu)), Y = Math.max(0, Math.min(h-1, y+iv)), d = Math.abs(J[Y*w+X] - I[i]), k = 1 / Math.max(1, d); N[2*i] += k*u; N[2*i+1] += k*v; WT[i] += k; } }
+      for (let y=0; y<h; y++) for (let x=0; x<w; x++){ const i = y*w+x; if (WT[i] > 0){ N[2*i] /= WT[i]; N[2*i+1] /= WT[i]; } else { const j = Math.min(y, (ny-1)*ST+S-1)*w + Math.min(x, (nx-1)*ST+S-1); N[2*i] = N[2*j]; N[2*i+1] = N[2*j+1]; } }
+      flowBlur(N, w, h); F = N; fw = w; fh = h;
+    }
+    return F;
+  }
+  /* both ways, side by side: [to b x, y, to a x, y] per pixel, as parts of the picture */
+  return (a, b, w, h) => { const A = pyr(a, w, h), B = pyr(b, w, h), f = flowOf(A, B, 5), g = flowOf(B, A, 5), o = new Float32Array(4 * w * h);
+    for (let i=0; i<w*h; i++){ o[4*i] = f[2*i] / w; o[4*i+1] = f[2*i+1] / h; o[4*i+2] = g[2*i] / w; o[4*i+3] = g[2*i+1] / h; } return o; };
+}
+const SLO = { gl: null, no: false, w: null, wait: new Map(), id: 0, set: new Map(), busy: false, use: null, sm: null };
+const SLO_VS = '#version 300 es\nout vec2 p; void main(){ vec2 q = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); p = vec2(q.x, 1. - q.y); gl_Position = vec4(q * 2. - 1., 0., 1.); }';
+// where the two moved pictures disagree (a hand hidden, too fast), the nearest one in time wins: no double contour
+const SLO_FS = `#version 300 es
+precision highp float; precision highp sampler2D; in vec2 p; out vec4 o; uniform sampler2D A, B, F; uniform float s;
+void main(){ vec4 f = texture(F, p); vec2 a = p - (1. - s) * s * f.xy + s * s * f.zw, b = p + (1. - s) * (1. - s) * f.xy - s * (1. - s) * f.zw;
+  float e = 0.; for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++){ vec2 d = vec2(i, j) * vec2(.0075, .0042); e += dot(abs(textureLod(A, a + d, 1.).rgb - textureLod(B, b + d, 1.).rgb), vec3(85. / 9.)); }
+  float k = clamp((e - 14.) / 30., 0., 1.), w = mix(s, 1. / (1. + exp(-(s - .5) * 14.)), k);
+  o = vec4(mix(textureLod(A, a, 0.).rgb, textureLod(B, b, 0.).rgb, w), 1.); }`;
+/* the graphics chip: one canvas for the preview and the export. null: this device cannot (then no slow motion is placed) */
+function sloGl(){
+  if (SLO.gl || SLO.no) return SLO.gl;
+  try {
+    const cv = document.createElement('canvas'), gl = window.VideoDecoder && cv.getContext('webgl2', { alpha: false, antialias: false, depth: false }); if (!gl) throw new Error('pas de WebGL2');
+    const pr = gl.createProgram(); for (const [k, src] of [[gl.VERTEX_SHADER, SLO_VS], [gl.FRAGMENT_SHADER, SLO_FS]]){ const x = gl.createShader(k); gl.shaderSource(x, src); gl.compileShader(x); gl.attachShader(pr, x); }
+    gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('programme refusé');
+    gl.useProgram(pr); ['A', 'B', 'F'].forEach((n, i) => gl.uniform1i(gl.getUniformLocation(pr, n), i)); const s = gl.getUniformLocation(pr, 's');
+    const G = { cv, gl, s, lost: false }; cv.addEventListener('webglcontextlost', () => { G.lost = true; if (SLO.gl === G){ SLO.gl = null; SLO.set.clear(); SLO.lostN = (SLO.lostN || 0) + 1; if (SLO.lostN > 2) SLO.no = true; } });
+    SLO.gl = G;
+  } catch(e){ SLO.no = true; diag('effets : pas de ralenti fluide ici (' + (e && e.message || e) + ')'); }
+  return SLO.gl;
+}
+const sloCan = () => !!sloGl();
+function sloTex(G, img, fw, fh){
+  const gl = G.gl, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t);
+  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, fw ? gl.LINEAR : gl.LINEAR_MIPMAP_NEAREST);
+  if (fw) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, fw, fh, 0, gl.RGBA, gl.FLOAT, img); else { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D); }
+  return t;
+}
+function sloDraw(G, a, b, f, s, w, h){
+  const gl = G.gl; if (G.cv.width !== w || G.cv.height !== h){ G.cv.width = w; G.cv.height = h; } gl.viewport(0, 0, w, h);
+  [a, b, f].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.uniform1f(G.s, s); gl.drawArrays(gl.TRIANGLES, 0, 3); return G.cv;
+}
+/* the movement, in a worker (the page stays free); no worker here: on the page */
+let sloHere = null;
+function sloFlow(a, b, w, h){
+  if (SLO.w === null) try {
+    const u = URL.createObjectURL(new Blob(['const F = (' + flowKit + ')(); onmessage = e => { const d = e.data, r = F(d.a, d.b, d.w, d.h); postMessage({ id: d.id, r }, [r.buffer]); };'], { type: 'text/javascript' }));
+    const k = SLO.w = new Worker(u); k.onmessage = e => { const q = SLO.wait.get(e.data.id); SLO.wait.delete(e.data.id); if (q) q.ok(e.data.r); };
+    k.onerror = () => { SLO.w = false; for (const q of SLO.wait.values()) q.here(); SLO.wait.clear(); };
+  } catch(e){ SLO.w = false; }
+  const here = () => (sloHere = sloHere || flowKit())(a, b, w, h); if (!SLO.w) return Promise.resolve(here());
+  return new Promise(ok => { const id = ++SLO.id; SLO.wait.set(id, { ok, here: () => ok(here()) }); SLO.w.postMessage({ id, a, b, w, h }); });
+}
+/* one picture of a take as it covers the frame (w×h), its texture and its small grey copy */
+function sloShot(G, img, iw, ih, rot, tk, lt, w, h){
+  const m = SLO.sm = SLO.sm || { big: document.createElement('canvas'), sm: document.createElement('canvas') }, b = m.big, s = m.sm; if (b.width !== w || b.height !== h){ b.width = w; b.height = h; }
+  const c = b.getContext('2d'); c.setTransform(w / W, 0, 0, h / H, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, W, H); drawCover(c, img, iw, ih, rot, isMirror(tk), faceY(tk, lt));
+  const k = 320 / Math.max(W, H), gw = Math.round(W * k / 4) * 4, gh = Math.round(H * k / 4) * 4; if (s.width !== gw || s.height !== gh){ s.width = gw; s.height = gh; }
+  const x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, gw, gh); const d = x.getImageData(0, 0, gw, gh).data, g = new Float32Array(gw * gh);
+  for (let i=0; i<g.length; i++) g[i] = 0.299 * d[4*i] + 0.587 * d[4*i+1] + 0.114 * d[4*i+2];
+  return { ts: img.timestamp, tex: sloTex(G, b), g, gw, gh };
+}
+/* the export: the picture at any moment between two pictures of the take (pic: what the decoder gave, pic.two the pair) */
+class SloMaker {
+  constructor(){ this.a = this.b = this.f = null; this.G = sloGl(); this.n = 0; }
+  drop(t){ if (t && !this.G.lost) this.G.gl.deleteTexture(t.tex || t); }
+  async make(L, pic){
+    const G = this.G, two = pic.two; if (!G || G.lost || !two || !two.b || two.s < 0.02) return pic;
+    if (two.s > 0.98) return Object.assign({}, pic, { img: two.b });
+    const tk = L.cut.take, w = view.width, h = view.height, shot = f => sloShot(G, f, f.displayWidth, f.displayHeight, pic.rot, tk, f.timestamp / 1e6, w, h);
+    if (this.tk !== tk || !this.b || this.a.ts !== two.a.timestamp || this.b.ts !== two.b.timestamp){
+      const old = [this.a, this.b], keep = this.tk === tk && this.b && this.b.ts === two.a.timestamp ? this.b : null; this.a = keep || shot(two.a); this.b = shot(two.b); this.tk = tk;
+      for (const x of old) if (x !== keep) this.drop(x); this.drop(this.f); this.f = null;
+      this.f = sloTex(G, await sloFlow(this.a.g, this.b.g, this.a.gw, this.a.gh), this.a.gw, this.a.gh);
+    }
+    if (G.lost) return pic; this.n++;
+    return { img: sloDraw(G, this.a.tex, this.b.tex, this.f, two.s, w, h), w, h, rot: 0, slo: true };
+  }
+  close(){ if (this.G){ this.drop(this.a); this.drop(this.b); this.drop(this.f); } this.a = this.b = this.f = null; if (this.n) diag('effets : ' + this.n + ' images de ralenti créées'); }
+}
+/* ---- the preview: the pictures of each slow motion (small) and their movement, kept ready ---- */
+const sloKey = it => { const tk = it.A.take; return [baseOf(tk).id, it.type, (it.w0 - tk.offset).toFixed(3), (it.t - it.w0).toFixed(3), W, H, S.frame || '', isMirror(tk) ? 1 : 0].join('|'); };
+const sloItems = () => { const P = snipOn() && !fxPeek && !S.exporting ? fxPlan() : null; return P ? P.comp.filter(it => SLOW.includes(it.type) && it.A.take.kind === 'video') : []; };
+function sloFree(o){ const G = SLO.gl; if (G && !G.lost) for (const x of o.p){ G.gl.deleteTexture(x.tex); if (x.f) G.gl.deleteTexture(x.f); } }
+function sloClear(keep){ for (const [k, o] of SLO.set) if (!keep || !keep.has(k)){ sloFree(o); SLO.set.delete(k); } }
+/* the picture of a slow motion at its moment, or null */
+function sloAt(L){
+  const o = SLO.gl && SLO.set.get(sloKey(L.slow)); if (!o) return null;
+  const us = fxLt(L) * 1e6, p = o.p; let i = 0; while (i + 2 < p.length && p[i+1].ts <= us) i++;
+  return sloDraw(SLO.gl, p[i].tex, p[i+1].tex, p[i].f, clamp01((us - p[i].ts) / (p[i+1].ts - p[i].ts)), o.w, o.h);
+}
+/* while playing: used from its first picture on or not at all (it never comes in halfway) */
+function sloUse(it, x){ const u = SLO.use, key = sloKey(it); if (!u || u.key !== key || x < u.x - 0.01) SLO.use = { key, x, ok: SLO.set.has(key) }; else u.x = x; return SLO.use.ok && SLO.set.has(key); }
+const sloIdle = () => S.step === 4 && !preparing && !S.exporting && !tapping && !recStream && !liveRecent() && !PILE.busy && !S.pileNew && (!S.playing || !PHONE_DEV);
+async function sloLook(){
+  if (SLO.busy || !sloIdle()) return; const items = sloItems(); if (!items.length && !SLO.set.size) return;
+  const keys = new Set(items.map(sloKey)); if (!S.playing) sloClear(keys);
+  const it = items.find(i => !SLO.set.has(sloKey(i)) && baseOf(i.A.take).live); if (!it || !sloGl()) return;
+  SLO.busy = true; const T0 = performance.now(), key = sloKey(it), tk = it.A.take, sp = baseOf(tk).live.spec, G = SLO.gl, o = { p: [] }; let fs = null, ok = false;
+  const k = Math.min(1, (PHONE_DEV ? 640 : 960) / Math.max(W, H)); o.w = Math.round(W * k); o.h = Math.round(H * k);
+  try {
+    fs = new FrameSource(Object.assign({}, sp, { samples: sp.file ? sp.samples.map(x => Object.assign({}, x, { data: null })) : sp.samples }));
+    const a = it.w0 - tk.offset, end = a + sloT(it, it.t - it.w0); let prev = null, x = Math.max(0, a);
+    for (;;){
+      if (!sloIdle() || G.lost || !snipOn()) return;
+      const two = await fs.pairAt(x); if (!two) throw new Error('aucune image');
+      for (const f of prev ? [two.b] : [two.a, two.b]){
+        if (!f || prev && f.timestamp <= prev.ts) continue;
+        const q = sloShot(G, f, f.displayWidth, f.displayHeight, sp.rot || 0, tk, f.timestamp / 1e6, o.w, o.h); o.p.push(q);
+        if (prev){ prev.f = sloTex(G, await sloFlow(prev.g, q.g, q.gw, q.gh), q.gw, q.gh); prev.g = null; } prev = q;
+      }
+      if (!two.b || prev.ts >= end * 1e6) break;
+      // (a take filmed at 60 pictures a second: one out of two is enough here)
+      x = Math.max(prev.ts / 1e6 + 1e-4, prev.ts / 1e6 + 0.028 - 1 / Math.max(1, fs.fps));
+      if (S.playing) await sleep(20);
+    }
+    if (o.p.length < 3) throw new Error('trop court'); prev.g = null; SLO.set.set(key, o); ok = true;
+    diag('effets : ralenti préparé (' + o.p.length + ' images, ' + ((performance.now() - T0) / 1000).toFixed(1) + ' s)');
+    if (!S.playing && S.step === 4 && S.cursor >= it.w0 && S.cursor < it.t) showFrame(S.cursor);
+  } catch(e){ SLO.bad = (SLO.bad || 0) + 1; if (SLO.bad > 2) SLO.no = true; diag('effets : ralenti non préparé (' + (e && e.message || e) + ')'); }
+  finally { if (fs) fs.close(); if (!ok) sloFree(o); SLO.busy = false; }
+}
 /* before an export on a phone: the worker and its model (about 100 MB) are let go of, and loaded again if they are needed later */
-function voitRest(){ if (PILE.eng) PILE.eng.end(); const e = VOIT.eng; if (!e || !e.end || VOIT.st === 'load') return true; if (!e.idle()) return false; e.end(); VOIT.eng = null; return true; }
+function voitRest(){ if (PILE.eng) PILE.eng.end(); if (PHONE_DEV) sloClear(); if (SLO.busy) return false; const e = VOIT.eng; if (!e || !e.end || VOIT.st === 'load') return true; if (!e.idle()) return false; e.end(); VOIT.eng = null; return true; }
 async function voitRun(){
   if (VOIT.busy) return; VOIT.busy = true; const T0 = performance.now(); let seen = 0;
   try {
@@ -7974,13 +8213,16 @@ function loop(){
   // a clip with effects: the shots really drawn (bursts, slow motions) and the effects over them (see fxPlan)
   const P = fxPlan(), CU = P ? P.R : S.cuts, fd = P && !pre ? fxAt(P, tt, tt) : null;
   if (CU.length && fd){
-    const ci = cutIdx(CU, tt), cut = CU[ci], lay = [fd.A, fd.B].filter(Boolean);
+    const ci = cutIdx(CU, tt), cut = CU[ci], made = fd.A.slow && cut.take.kind === 'video' && sloUse(fd.A.slow, tt);
+    // a slow motion not ready yet: the plain shot, in time
+    if (fd.A.slow && !made && cut.take.kind === 'video') fd.A = { cut, lt: localT(cut, tt) };
+    const lay = [fd.A, fd.B].filter(L => L && !(made && L.slow));
     steerTakes(tt, cut.take, started);
     livePreheat(ci, tt, CU);
     // each picture of the frame is asked for a little ahead, as for a plain shot (asked after the preheat: it wins)
     if (fd.also) lay.unshift(fd.also);
     for (const L of lay){ const tk = L.cut.take; if (tk.kind === 'video' && tk.live) liveReq(tk, Math.max(0, Math.min(tk.duration - 0.02, localT(L.cut, tt + LIVE_LEAD + loopDt)))); }
-    const lost = L => { const tk = L.cut.take; if (tk.kind !== 'video' || L.back && tapeAt(L)) return false; if (tk.live) return !liveSrc(tk, fxLt(L), 0.12); const v = tk.el; return v.paused || v.seeking || v.readyState < 2; };
+    const lost = L => { const tk = L.cut.take; if (tk.kind !== 'video' || L.back && tapeAt(L) || made && L.slow) return false; if (tk.live) return !liveSrc(tk, fxLt(L), 0.12); const v = tk.el; return v.paused || v.seeking || v.readyState < 2; };
     // a snippet's effect whose picture is not there in time gives way to the plain shot: the picture never freezes for it
     if (fd.A.back && lost(fd.A)) fd.A = { cut, lt: localT(cut, tt) }; else if (fd.also && lost(fd.A)) fd.A = fd.also;
     const miss = [fd.A, fd.B].some(L => L && lost(L));
@@ -8910,16 +9152,16 @@ class RenderTakes {
   }
   /* the page was left since this round began: the round is over, it is not the take's fault */
   gone(){ return pageHidden() || pageLeft !== this.left; }
-  async frame(tk, lt){
+  async frame(tk, lt, slow){
     const s = this.open(tk);
     for (;;){
       try {
         if (s.warm){ await s.warm; s.warm = null; }
         const fs = await this.source(tk, s); if (!fs) return null;
-        const vf = await fs.frameAt(lt); if (!vf) throw new Error('décodeur : aucune image');
+        const two = slow ? await fs.pairAt(lt) : null, vf = slow ? two && two.a : await fs.frameAt(lt); if (!vf) throw new Error('décodeur : aucune image');
         if (!tk.framesOk){ tk.framesOk = true; diagT(tk, 'images : décodées une par une (' + fs.codec + ', ' + Math.round(fs.fps) + ' i/s, rotation ' + fs.rot + '°)'); }
         if (PHONE_DEV) elPark(tk);
-        return { img: vf, w: vf.displayWidth, h: vf.displayHeight, rot: fs.rot };
+        return { img: vf, w: vf.displayWidth, h: vf.displayHeight, rot: fs.rot, two };
       } catch(e){
         if (s.fs) s.fs.close(); s.fs = null; s.warm = null;
         if (this.gone() || S.cancel) throw e;
@@ -8996,7 +9238,7 @@ async function renderMp4(vcfg, acfg, onProg, cutsIn){
   let at = 0, slow = 0, made = false, tries = 0, lastAt = 0, again = 0, prep = 0, restarted = false;
   /* one round: the pictures from at to the end, or until something breaks */
   const round = async () => {
-    const src = new RenderTakes(need, { gentle, depth: PHONE_DEV ? 5 : 0 }), left = pageLeft; let err = null, piece = null, out = 0, venc = null;
+    const src = new RenderTakes(need, { gentle, depth: PHONE_DEV ? 5 : 0 }), left = pageLeft; let err = null, piece = null, out = 0, venc = null, slo = null;
     // the encoder's silence, counted in short steps (a phone asleep does not count)
     let hush = 0, seen = 0;
     const quietStep = ms => { if (out !== seen){ seen = out; hush = 0; } else if (!pageHidden()) hush += Math.min(ms, 100); if (hush > 12000) throw new Error('encodeur : plus de réponse'); };
@@ -9025,7 +9267,7 @@ async function renderMp4(vcfg, acfg, onProg, cutsIn){
             const pics = [null, null];
             for (let k=0; k<2; k++){
               const L = k ? fd.B : fd.A; if (!L || L.cut.take.kind !== 'video') continue;
-              pics[k] = await src.frame(baseOf(L.cut.take), fxLt(L));
+              pics[k] = await src.frame(baseOf(L.cut.take), fxLt(L), L.slow); if (L.slow && pics[k]) pics[k] = await (slo = slo || new SloMaker()).make(L, pics[k]);
               if (!pics[k]){ slow++; await reloadEl(L.cut.take); await seekTo(fullEl(L.cut.take), fxLt(L), true); }
             }
             drawComposite(g, fd, pics, false, t);
@@ -9049,7 +9291,7 @@ async function renderMp4(vcfg, acfg, onProg, cutsIn){
       if (err) throw err;
       commit();
     } catch(e){ throw (err && err.fresh ? err : e); }
-    finally { src.close(); try { if (venc) venc.close(); } catch(e){} err = err || new Error('fini'); }
+    finally { if (slo) slo.close(); src.close(); try { if (venc) venc.close(); } catch(e){} err = err || new Error('fini'); }
   };
   setRes(1);
   try {
@@ -9303,13 +9545,17 @@ function passOk(pic, tk, t, job){
 async function encodeFxStream(s, vcfg, job){
   const P = s.view.fxPlan, total = job.total, seg0 = S.segStart, dur = Math.round(1e6/OUT_FPS);
   // one decoder per shot source (a b-roll clip seen through two views has two), made when first needed
-  const srcs = new Map();
+  const srcs = new Map(); let slo = null;
   const srcOf = async tk => {
     if (srcs.has(tk)) return srcs.get(tk);
     let fs = null; const base = baseOf(tk);
     try { const d = await videoSpec(base); if (d){ fs = new FrameSource(d.file ? Object.assign({}, d, { samples: d.samples.map(x => Object.assign({}, x)) }) : d); fs.seqOnly = SEQ_DECODE; } }
     catch(e){ diagT(base, 'images : ' + (e && e.message || e) + ', lecteur vidéo utilisé'); }
     srcs.set(tk, fs); return fs;
+  };
+  const get = async (fs, L, lt) => {
+    const two = L.slow ? await fs.pairAt(lt) : null, vf = L.slow ? two && two.a : await fs.frameAt(lt); if (!vf) return null;
+    const pic = { img: vf, w: vf.displayWidth, h: vf.displayHeight, rot: fs.rot, two }; return two ? (slo = slo || new SloMaker()).make(L, pic) : pic;
   };
   s.chunks = new Array(total); s.order = []; s.meta = null;
   let err = null, lastKey = -1e9;
@@ -9329,12 +9575,12 @@ async function encodeFxStream(s, vcfg, job){
         const L = k ? d.B : d.A; if (!L || L.cut.take.kind !== 'video') continue;
         const tk = L.cut.take, lt = fxLt(L), fs = await srcOf(tk);
         if (fs){
-          try { const vf = await fs.frameAt(lt); if (vf) pics[k] = { img: vf, w: vf.displayWidth, h: vf.displayHeight, rot: fs.rot }; }
+          try { pics[k] = await get(fs, L, lt); }
           catch(e){
             fs.close(); srcs.delete(tk); const why = e && e.message || e;
             // started again once, like the shot streams; only then the video player
             let again = null;
-            if (!s.restarted){ s.restarted = true; await soloWait(s, job); try { again = await srcOf(tk); const vf = again && await again.frameAt(lt); if (vf) pics[k] = { img: vf, w: vf.displayWidth, h: vf.displayHeight, rot: again.rot }; } catch(e2){ if (again) again.close(); again = null; } }
+            if (!s.restarted){ s.restarted = true; await soloWait(s, job); try { again = await srcOf(tk); pics[k] = again && await get(again, L, lt); } catch(e2){ if (again) again.close(); again = null; } }
             if (!again){ srcs.set(tk, null); diagT(baseOf(tk), 'images (effets) : décodeur en échec (' + why + '), lecteur vidéo utilisé'); }
           }
         }
@@ -9350,7 +9596,7 @@ async function encodeFxStream(s, vcfg, job){
       if (performance.now() - job.yieldT > 60){ job.yieldT = performance.now(); job.prog(); await nextFrame(); }
     }
     await enc.flush(); if (err) throw err;
-  } finally { srcs.forEach(fs => fs && fs.close()); try { enc.close(); } catch(e){} }
+  } finally { if (slo) slo.close(); srcs.forEach(fs => fs && fs.close()); try { enc.close(); } catch(e){} }
 }
 /* one frame of the Stalak ending, in the encoder of the stream that carries it (its first frame is a key frame) */
 async function outroFrame(enc, f, job, errOf){
@@ -10262,7 +10508,7 @@ async function cmpMove(){
   if (isClip() || !S.fxAuto.length || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const blob = lastBlob, same = () => lastBlob === blob && !S.exporting && !S.playing && !$('#result').hidden;
   let P; fxPeek = true; try { P = fxPlan(); } finally { fxPeek = false; }
-  const ok = P ? P.comp : [], it = ok.find(e => e.type === 'clin') || ok.find(e => e.type === 'pile') || ok[0]; if (!it) return;
+  const ok = P ? P.comp : [], it = ok.find(e => e.type === 'clin') || ok.find(e => e.type === 'pile') || ok.find(e => e.type === 'replay') || ok[0]; if (!it) return;
   const a = Math.max(S.segStart, it.w0 - 0.6), b = Math.min(S.segEnd - 0.02, it.t + 0.8), w = 270, h = Math.round(w * H / W), step = 0.05, film = [];
   const big = document.createElement('canvas'); big.width = view.width; big.height = view.height; const bc = big.getContext('2d');
   const pic = async (d, t) => {
@@ -10273,7 +10519,7 @@ async function cmpMove(){
   for (let t = a; t < b; t += step){
     const x = t + 1e-3, cut = S.cuts[cutAt(x)], d = fxAt(P, x, x);
     const free = await pic({ A: { cut, lt: localT(cut, x) }, B: null, white: 0, black: 0, s: 1, dx: 0, dy: 0, blur: 0 }, x); if (!free) return;
-    const pro = d && (d.split || d.A.cut.take !== cut.take || d.A.back) ? await pic(d, x) : free; if (!pro) return;
+    const pro = d && (d.split || d.A.cut.take !== cut.take || d.A.back || d.A.slow || d.white) ? await pic(d, x) : free; if (!pro) return;
     film.push([free, pro]);
   }
   if (!same() || film.length < 8) return;
@@ -11805,7 +12051,7 @@ LE SITE, EN 4 ÉTAPES (onglets en haut : 1 Son, 2 Prises, 3 Paroles, 4 Montage)
 - Style : position (haut, milieu, bas), police, couleur, contour, taille S/M/L, apparition (mot par mot, phrase entière, karaoké, surlignage).
 4. Montage
 - Coupes : Auto, Sur les mots, Par mesure. Rythme : Posé, Normal, Nerveux. Ambiance (plans d'ambiance) : Aucun, Un peu, Beaucoup.
-- Effets d'un snippet (TikTok / Reels, avec Pro ou Creator Plus) : « Avec » ou « Sans », à l'étape Montage. Trois effets, calés sur la mesure : le plan suivant clignote juste avant le drop, un moment se rejoue, le même plan se répète 2 ou 3 fois l'un au-dessus de l'autre. Pas encore dans les packs.
+- Effets d'un snippet (TikTok / Reels, avec Pro ou Creator Plus) : « Avec » ou « Sans », à l'étape Montage. Calés sur la mesure : le plan suivant clignote juste avant le drop, un plan glisse petit à petit vers un ralenti fluide (ou passe tout au ralenti) et finit dans un flash blanc, un moment se rejoue, le même plan se répète 2 ou 3 fois l'un au-dessus de l'autre. Pas encore dans les packs.
 - Effets du Clip : Aucun, Sobre, Intense. Les ronds au-dessus des plans sont les effets : en toucher un pour le changer ou le supprimer, « + Effet » pour en ajouter. Effets : flash blanc, flash + zoom, zoom, secousse, noir, rafale, ralenti.
 - Format : en TikTok / Reels 9:16, 4:5 ou 1:1 ; en Clip 16:9 (ou 9:16). « Meilleure prise auto ». « ↻ Régénérer » donne un autre montage.
 - Toucher un plan : « Changer de prise », « Garder ce plan », « Exclure ce passage » ; « Ajouter un plan » coupe ce plan en deux sur le temps le plus proche de l'endroit touché, la deuxième moitié passe sur une autre prise.
@@ -11859,7 +12105,7 @@ THE SITE, IN 4 STEPS (tabs at the top: 1 Sound, 2 Takes, 3 Lyrics, 4 Edit)
 - Style: position (top, middle, bottom), font, color, outline, size S/M/L, reveal (word by word, whole line, karaoke, highlight).
 4. Edit
 - Cuts: Auto, On the words, Every bar. Pace: Chill, Normal, Punchy. B-roll: None, A little, A lot.
-- Effects of a snippet (TikTok / Reels, with Pro or Creator Plus): On or Off at the Edit step. Three effects, on the bars: the next shot blinks right before the drop, a moment replays, the same shot repeats 2 or 3 times, stacked. Not in packs yet.
+- Effects of a snippet (TikTok / Reels, with Pro or Creator Plus): On or Off at the Edit step. On the bars: the next shot blinks right before the drop, a shot slides little by little into smooth slow motion (or plays all in slow motion) and ends in a white flash, a moment replays, the same shot repeats 2 or 3 times, stacked. Not in packs yet.
 - Effects of a music video: None, Subtle, Intense. The dots above the shots are the effects: tap one to change or remove it, "+ Effect" to add one. Effects: white flash, flash + zoom, zoom, shake, black, burst, slow-mo.
 - Format: for TikTok / Reels 9:16, 4:5 or 1:1; for a music video 16:9 (or 9:16). "Auto best take". "↻ Shuffle" makes another edit.
 - Tapping a shot: "Swap take", "Keep this shot", "Exclude this part"; "Add a shot" splits the shot in two on the beat nearest to where you tapped, the second half uses another take.

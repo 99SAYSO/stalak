@@ -27,6 +27,16 @@ def edit(pg, site):
     ev(pg, "S.lyrics.mode = 'none', setFilter('none', true), rebuild(false)"); pg.wait_for_timeout(1500)
     if ev(pg, 'snipOn()'): pg.wait_for_function('() => __ev("PILE.st === \'no\' || !PILE.busy && !S.pileNew && !pileMissing().size")', timeout=120000); pg.wait_for_timeout(300)
 
+SLOJS = """sloItems().map(i => { const P = fxPlan(), v = [], w = []; for (let t = i.w0 + .001; t < i.t - .04; t += 1/30) v.push((fxAt(P, t + 1/30, t + 1/30).A.lt - fxAt(P, t, t).A.lt) * 30);
+    let fl = 0, was = 0; for (let t = i.w0; t < i.t + .6; t += 1/60){ const d = fxAt(P, t, t), x = d ? d.white : 0; w.push(x); if (x > .5 && was <= .5) fl++; was = x; }
+    return { type: i.type, v0: v[0], v1: v[v.length-1], down: v.every((x, k) => !k || x <= v[k-1] + 1e-6 && v[k-1] - x < .09), flash: fl, white: Math.max(...w), cut: S.cuts.some(c => Math.abs(c.t0 - i.t) < .02) }; })"""
+def moves(path, a, t):
+    """how much each picture of [a, t - .45 s] changes from the one before, and the light of the picture on the cut"""
+    import numpy as np
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', 'scale=270:480', '-pix_fmt', 'gray', '-f', 'rawvideo', '-'], capture_output=True).stdout
+    F = np.frombuffer(raw, np.uint8).reshape(-1, 480, 270).astype(np.float32); i, j = int(a * 30) + 2, int((t - .45) * 30) - 1; k = round(t * 30)
+    return [float(np.abs(F[x] - F[x-1]).mean()) for x in range(i, j)], float(max(F[x].mean() for x in (k - 1, k, k + 1)))
+
 if __name__ == '__main__':
   with sync_playwright() as PW:
     b = PW.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']); base, site = X.serve(); X.site, X.base = site, base
@@ -38,7 +48,7 @@ if __name__ == '__main__':
         ctx, pg, errs, events, st = X.page(b, size, lang, paid=True); edit(pg, site)
         items = ev(pg, "fxItems().map(i => [i.type, +i.t.toFixed(2), i.ok, i.why])"); cuts = ev(pg, "S.cuts.map(c => [+c.t0.toFixed(2), S.takes.indexOf(baseOf(c.take)) + 1])")
         print('   effets', items, '\n   plans', cuts, '\n   mesure', ev(pg, "(() => { const f = feltBars(); return [f.at.map(x => +x.toFixed(2)), f.u, S.song.bpm]; })()"), ev(pg, "fxMusic(musicNow()).ev.map(e => e.type + ' ' + e.t.toFixed(2) + ' ' + e.s.toFixed(2)).join(', ')"))
-        check(tag + ' : Pro : clignotement avant le drop (la basse entre à 3,06 s), et les trois effets', {'clin', 'replay', 'pile'} == {i[0] for i in items if i[2]} and any(i[0] == 'clin' and abs(i[1] - 3.06) < .05 for i in items), items)
+        check(tag + ' : Pro : clignotement ou ralenti avant le drop (la basse entre à 3,06 s), trois effets différents au moins, tous possibles', len({i[0] for i in items}) >= 3 and all(i[2] for i in items) and any(i[0] in ('clin', 'glisse') and abs(i[1] - 3.06) < .05 for i in items), items)
         check(tag + ' : clignotement : amène le plan qui suit, sur une coupe, 3 fois', ev(pg, """fxItems().filter(i => i.type === 'clin').every(i => { const n = S.cuts.find(c => Math.abs(c.t0 - i.t) < .02); if (!n || i.B.take !== n.take) return false;
             let k = 0, was = false; for (let t = i.w0 - .1; t < i.t - 1e-3; t += 1/60){ const d = fxAt(fxPlan(), t, t), on = !!d && d.A.cut.take === n.take; if (on && !was) k++; was = on; } return k === 3; })"""))
         check(tag + ' : jamais plus de 7 changements d’image par seconde (3 flashs et la coupe)', ev(pg, """(() => { const P = fxPlan(), ch = []; let was = null; for (let f = 0; f < (S.segEnd - S.segStart) * 30 - 1; f++){ const t = S.segStart + f / 30, d = fxAt(P, t + 1/60, t), k = baseOf((d ? d.A.cut : P.R[cutIdx(P.R, t + 1/60)]).take).id; if (was != null && k !== was) ch.push(t); was = k; } return Math.max(...ch.map(a => ch.filter(b => b >= a - 1e-6 && b < a + 1 - 1e-6).length)); })()""") <= 7)
@@ -49,22 +59,27 @@ if __name__ == '__main__':
             open(os.path.join(SHOTS, 'x'), 'w').close() if os.path.isdir(SHOTS) else os.makedirs(SHOTS)
             open('%s/%s-%s-%s.jpg' % (SHOTS, size, i[0], i[1]), 'wb').write(base64.b64decode(pg.evaluate("() => __ev(\"view.toDataURL('image/jpeg', .8)\")").split(',')[1]))
         # the repeated shot (29/12): once at most, not always at the end, the whole face in each band; no face, no repeated shot
-        S0 = ev(pg, 'S.seed'); where = []
+        S0 = ev(pg, 'S.seed'); where, order, bad, slo = [], [], [], []
         for sd in range(S0, S0 + 8):
             ev(pg, 'S.seed = %d, rebuild(false)' % sd); pg.wait_for_timeout(300)
             pg.wait_for_function('() => __ev("PILE.st === \'no\' || !PILE.busy && !S.pileNew && !pileMissing().size")', timeout=60000); pg.wait_for_timeout(200)
-            L = ev(pg, "fxItems().map(i => [i.type, +i.t.toFixed(2), i.ok, !!i.p.end])"); P = [i for i in L if i[0] == 'pile']; where.append((sd, [i[0] + (' fin' if i[3] else '') for i in L if i[2]], len(P)))
+            L = ev(pg, "fxItems().map(i => [i.type, +i.t.toFixed(2), i.ok, !!i.p.end])"); P = [i for i in L if i[0] == 'pile']; order.append([i[0] for i in L]); bad += [i for i in L if not i[2]]; slo += ev(pg, SLOJS); where.append((sd, [i[0] + (' fin' if i[3] else '') for i in L if i[2]], len(P)))
             if P and SHOTS and ph:
                 pg.evaluate("t => window.__p = __ev('showFrame(' + t + ')')", P[0][1] - 0.6 * ev(pg, 'feltBars().u')); pg.wait_for_timeout(500)
                 open('%s/visage-%d.jpg' % (SHOTS, sd), 'wb').write(base64.b64decode(pg.evaluate("() => __ev(\"view.toDataURL('image/jpeg', .8)\")").split(',')[1]))
         print('   plan répété', where, ev(pg, 'PILE.st'), ev(pg, "DIAG.filter(x => x.includes('visage')).slice(-3)"))
         check(tag + ' : plan répété : une fois au plus, ni toujours à la fin ni jamais', all(n <= 1 for _, _, n in where) and any('pile' in l for _, l, _ in where) and any('pile fin' in l for _, l, _ in where), where)
+        # the slow motions (29/12): one of each at most, never two in a row, up to a cut, the speed goes down little by little, one white flash
+        print('   ralentis', order, slo[:3])
+        SL = ('glisse', 'lent'); check(tag + ' : ralentis : un de chaque au plus, jamais deux de suite, les deux existent, rien d’impossible', all(o.count(k) <= 1 for o in order for k in SL) and not any(a in SL and b in SL for o in order for a, b in zip(o, o[1:])) and {k for o in order for k in o} >= set(SL) and any(not set(o) & set(SL) or 'clin' in o for o in order) and not bad, (order, bad))
+        check(tag + ' : ralentis : la vitesse part de la normale et descend petit à petit, un seul flash blanc, sur la coupe', slo and all(x['cut'] and x['down'] and x['flash'] == 1 and x['white'] > .98 and (abs(x['v0'] - (1 if x['type'] == 'glisse' else .4)) < .02) and x['v1'] < .42 for x in slo), slo)
         ev(pg, "S.takes.forEach(t => { const f = t.faces; t.faces0 = f; t.faces = f && Object.assign(f.map(x => x && Object.assign({}, x, { y: 0.93 })), { ar: f.ar }); }), rebuild(false)")
         check(tag + ' : visage au bord de l’image : pas de plan répété', ev(pg, "!fxItems().some(i => i.type === 'pile') && fxItems().length > 1"))
         ev(pg, "S.takes.forEach(t => { t.faces = t.faces0; }), S.seed = %d, rebuild(false)" % S0); pg.wait_for_timeout(300)
+        pg.wait_for_function('() => __ev("sloItems().every(i => SLO.set.has(sloKey(i)))")', timeout=60000)
         # playing: every effect is really drawn, the picture never freezes
-        ev(pg, """(() => { const o = drawComposite; window.__seen = {}; window.__late = 0; const f = fxAt; fxAt = (P, x, t) => { const d = f(P, x, t); if (d && S.playing) d.want = d.A.back ? 'replay' : d.split ? 'pile' + d.split : d.also ? (P.comp.some(i => i.type === 'clin' && d.A.cut === i.B) ? 'clin' : 'off') : '?'; return d; };
-            drawComposite = (c, d, p, ov, t) => { if (S.playing && d.want){ const got = d.A.back ? 'replay' : d.split ? d.want : d.A === d.also ? 'raté' : d.want; __seen[got] = (__seen[got] || 0) + 1; } return o(c, d, p, ov, t); }; })()""")
+        ev(pg, """(() => { const o = drawComposite; window.__seen = {}; window.__late = 0; const f = fxAt; fxAt = (P, x, t) => { const d = f(P, x, t); if (d && S.playing) d.want = d.A.slow ? d.A.slow.type : d.A.back ? 'replay' : d.split ? 'pile' + d.split : d.also ? (P.comp.some(i => i.type === 'clin' && d.A.cut === i.B) ? 'clin' : 'off') : '?'; return d; };
+            drawComposite = (c, d, p, ov, t) => { if (S.playing && d.want){ const got = /glisse|lent/.test(d.want) ? (d.A.slow ? d.want : 'raté') : d.A.back ? 'replay' : d.split ? d.want : d.A === d.also ? 'raté' : d.want; __seen[got] = (__seen[got] || 0) + 1; } return o(c, d, p, ov, t); }; })()""")
         ev(pg, "play(S.segStart)"); pg.wait_for_timeout(16000)
         seen = pg.evaluate('() => __seen'); print('   lecture', seen, ev(pg, "tape.n"))
         kinds = {i[0] for i in items if i[2]}
@@ -80,7 +95,11 @@ if __name__ == '__main__':
         out = '%s/export-pro-%s.mp4' % (SHOTS, size); open(out, 'wb').write(base64.b64decode(ev(pg, "new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(lastBlob); })")))
         n = int(subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', out], capture_output=True, text=True).stdout.strip().strip(','))
         want = ev(pg, 'Math.round((S.segEnd - S.segStart) * OUT_FPS)')
-        check(tag + ' : export Pro, toutes les images', n == want, (n, want)); check(tag + ' : Pro, pas de comparaison', not vis(pg, '#dvCmp')); check(tag + ' : aucune erreur (Pro)', not errs, errs); ctx.close()
+        check(tag + ' : export Pro, toutes les images', n == want, (n, want))
+        for i in [x for x in ev(pg, "S.lastEdits[0].fxp.items.filter(i => i.ok).map(i => [i.type, i.w0 - S.segStart, i.t - S.segStart])") if x[0] in ('glisse', 'lent')]:
+            st = moves(out, i[1], i[2]); check(tag + ' : export : le ralenti est fluide (aucune image tenue) et finit dans le blanc', len(st[0]) > 15 and min(st[0]) > .25 and st[1] > 245, (i, [round(x, 1) for x in st[0]], st[1]))
+        if any(i[0] in ('glisse', 'lent') for i in items): check(tag + ' : export : des images créées', ev(pg, "DIAG.some(x => /images de ralenti créées/.test(x))"))
+        check(tag + ' : Pro, pas de comparaison', not vis(pg, '#dvCmp')); check(tag + ' : aucune erreur (Pro)', not errs, errs); ctx.close()
         # ---- free
         ctx, pg, errs, events, st = X.page(b, size, lang); edit(pg, site)
         check(tag + ' : gratuit : que des coupes, le même montage, aucun visage regardé', ev(pg, '!S.takes.some(t => t.faces) && fxPlan() === null && S.fxAuto.length > 0 && !S.cuts.some(c => Math.abs(c.t0 - 3.06) < .03)'))
