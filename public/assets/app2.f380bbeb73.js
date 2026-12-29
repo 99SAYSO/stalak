@@ -174,7 +174,6 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catc
    stays in French: it is for the team. */
 /* the account client, loaded before this script on stalak.app only (not in the claude.ai page) */
 const ACCT = window.StalakAccount || null;
-const V2_ABO = !!window.STALAK_V2 && /^(localhost|127\.0\.0\.1)$|^claude-[\w-]+\.stalak-site\.pages\.dev$/.test(location.hostname) && /[?&]abonne\b/.test(location.search);
 /* (10/12, end of the free trial) on a mock-up only (*.pages.dev, never stalak.app): ?sansessai shows the app as it will be once
    the server offers no trial (Comptes' switch, /api/config → trial: null), before that switch is live */
 try { if (ACCT && ACCT.config && /\.pages\.dev$/.test(location.hostname) && /[?&]sansessai\b/.test(location.search)){
@@ -9932,8 +9931,8 @@ function apAuthDone(f){
   }
 }
 /* what the account's plan unlocks: the table is on the server (functions/_lib/entitlements.js, sent with /api/me) */
-function acctHas(feature){ if (V2_ABO && ['nowm', 'fx', 'text', 'filters', 'lyrics', 'clip', 'tiktok'].includes(feature)) return true; return !!(ACCT && ACCT.has(feature)); }
-function acctPlan(){ if (V2_ABO) return 'pro'; return (ACCT && ACCT.state.entitlements && ACCT.state.entitlements.plan) || 'free'; }
+function acctHas(feature){ return !!(ACCT && ACCT.has(feature)); }
+function acctPlan(){ return (ACCT && ACCT.state.entitlements && ACCT.state.entitlements.plan) || 'free'; }
 function acctPaid(){ return acctPlan() !== 'free'; }
 function acctPlanVars(){ return { plan: _t('pl.n.' + acctPlan()) }; }
 // older name, kept for the branches written before the 30/10 offer (app/filtres): Pro or Max

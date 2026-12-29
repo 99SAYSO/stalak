@@ -46,7 +46,7 @@
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-fr.27db7f2e5d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.199a570bcb.js">
+<link rel="preload" as="script" href="/assets/v2.4c74cc14df.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -66,7 +66,7 @@ html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "fr", "v": "v9", "note": "4,7/5", "core": "/assets/core-fr.ac4ddb9d3d.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.199a570bcb.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.e762032df9.js", "/assets/app2.9636dd8fe7.js", "/assets/tiktok.8ef3bc5ace.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.ba24bc8c5f.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "fr", "v": "v9", "note": "4,7/5", "core": "/assets/core-fr.ac4ddb9d3d.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.4c74cc14df.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.e762032df9.js", "/assets/app2.f380bbeb73.js", "/assets/tiktok.8ef3bc5ace.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.ba24bc8c5f.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="fr"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -531,10 +531,11 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .acc svg{width:25px;height:25px;color:var(--sky2);stroke-width:2.500}
 
 
-#toast{position:absolute;left:50%;top:calc(66px + var(--st));transform:translate(-50%,-10px);width:max-content;max-width:min(340px,88cqw);background:var(--ink);color:#fff;border-radius:16px;padding:11px 17px;font-size:15px;line-height:1.35;font-weight:700;text-align:center;opacity:0;visibility:hidden;transition:opacity var(--d2) ease,transform var(--d2) var(--out),visibility 0s var(--d2);pointer-events:none}
+#toast{position:absolute;left:50%;top:calc(66px + var(--st));transform:translate(-50%,-10px);width:max-content;max-width:min(340px,88cqw);background:var(--ink);color:#fff;border-radius:16px;padding:11px 17px;font-size:15px;line-height:1.35;font-weight:700;text-align:center;text-wrap:balance;opacity:0;visibility:hidden;transition:opacity var(--d2) ease,transform var(--d2) var(--out),visibility 0s var(--d2);pointer-events:none}
 #app.paged #toast{top:auto;bottom:calc(98px + var(--sb))}
 /* on the montage, the words are a label on the lower edge of the video: they never hide the effect */
 #app[data-s=pv]:not(.paged) #toast{left:var(--labx,50%);top:calc(var(--lab,300px) - 18px);max-width:min(340px,var(--labw,88cqw));padding:8px 15px;font-size:14.500px;border-radius:12px}
+#app.still,#app.still *{transition:none!important}   /* « back »: the phone has already slid the screen away (app.js, upOne) */
 #toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity var(--d2) ease,transform var(--d2) var(--out)}
 
 /* ---------- the mock-up's own tab (not part of the design) ---------- */
@@ -1226,7 +1227,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   V.root.addEventListener('click', soon, { once: true, capture: true });
   /* « À propos de Stalak » */
   var about = d.getElementById('v2about'); V.about = function () { soon(); about.hidden = false; about.scrollTop = 0; about.querySelector('.v2x').focus({ preventScroll: true }); };
-  about.querySelector('.v2x').addEventListener('click', function () { about.hidden = true; });
+  V.about.on = function () { return !about.hidden; }; V.about.off = function () { about.hidden = true; }; about.querySelector('.v2x').addEventListener('click', V.about.off);
+  // its link to the home: this very page. It is not loaded again, the app is under it with what is being made
+  about.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.host !== location.host || a.pathname !== location.pathname || a.hash || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); V.about.off(); if (V.home) V.home(); });
 })();</script>
 </body>
 </html>
