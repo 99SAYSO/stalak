@@ -2101,7 +2101,7 @@ function rebuild(newSeed){
   showFrame(S.cursor);
   if (S.click) buildClickWav();
   if (S.step === 4) renderLyState();
-  updateNav();
+  updateNav(); setTimeout(sloLook, 450);
 }
 
 /* ---------- effects and transitions (Clip only) ----------
@@ -2284,7 +2284,15 @@ function pileFace(tk, a, b){
   const mid = (top + bot) / 2, off = (ih - H) / 2, from = Math.max(0, Math.min(H - h, mid - off - h * PILE_AT));
   return top - off >= from + h * 0.04 && bot - off <= from + h * 0.99 ? mid / ih : null;
 }
+/* (29/12, owner: « je tombe sur aucun ralenti, c'est normal ? ») every edit gets a slow motion as soon as one fits somewhere: when the
+   turn of the effects gives none, it is put first on one of the bars, and the others come around it */
 function snipBuild(cuts, seed){
+  const L = snipTry(cuts, seed); if (!S.song || L.some(e => SLOW.includes(e.type)) || !sloCan()) return L;
+  const at = feltBars().at.filter(t => t > S.segStart + 0.3 && t < S.segEnd - 5 * feltBars().u), n = at.length;
+  for (let k=0; k<n; k++) for (const type of seed % 2 ? SLOW : ['lent', 'glisse']){ const M = snipTry(cuts, seed, { t: at[(k + seed) % n], type }); if (M.some(e => e.type === type)) return M; }
+  return L;
+}
+function snipTry(cuts, seed, want){
   const sg = S.song; S.fxMusic = sg && sg.music && sg.music.ready ? sg.music : null;
   if (!sg || !cuts.length || sg.beats.length < 5) return [];
   const F = feltBars(), u = F.u, seg0 = S.segStart, seg1 = S.segEnd, out = [], drop = t => F.back.some(x => Math.abs(x - t) < u);
@@ -2300,7 +2308,7 @@ function snipBuild(cuts, seed){
   const free = spots.filter(t => !drop(t)), mid = seed % 3 && free.length ? free[seed % free.length] : null; let k = 0;
   for (const t of spots){
     const first = drop(t) ? turn[0] : mid != null && t >= mid && !out.some(e => e.type === 'pile') ? 'pile' : turn[k % 4];
-    for (const type of [first, turn[k % 4], 'clin', 'replay']) if (put(type, t)){ if (type !== 'pile') k++; break; }
+    for (const type of [want && Math.abs(want.t - t) < 0.02 ? want.type : first, first, turn[k % 4], 'clin', 'replay']) if (put(type, t)){ if (type !== 'pile') k++; break; }
   }
   if (seg1 - last < 2.2 * u && !put('pile', last, seg1) && !(out.length && out[out.length-1].type === 'replay')) put('replay', last);
   return out;
@@ -5866,7 +5874,15 @@ function sloAt(L){
 }
 /* while playing: used from its first picture on or not at all (it never comes in halfway) */
 function sloUse(it, x){ const u = SLO.use, key = sloKey(it); if (!u || u.key !== key || x < u.x - 0.01) SLO.use = { key, x, ok: SLO.set.has(key) }; else u.x = x; return SLO.use.ok && SLO.set.has(key); }
-const sloIdle = () => S.step === 4 && !preparing && !S.exporting && !tapping && !recStream && !liveRecent() && !PILE.busy && !S.pileNew && (!S.playing || !PHONE_DEV);
+const sloIdle = () => S.step === 4 && !S.exporting && !tapping && !recStream && (SLO.hold || !preparing && (S.playing ? !PHONE_DEV : !liveRecent() && !PILE.busy && !S.pileNew));
+/* Lecture pressed right after a new edit: the song waits for the slow motions still ahead (all of them on a phone, which makes none while
+   it plays; the next one on a computer), 3 s at most (see play) */
+async function sloHold(from){
+  const todo = () => sloItems().filter(it => it.w0 >= from - 0.05 && baseOf(it.A.take).live && !SLO.set.has(sloKey(it))).slice(0, PHONE_DEV ? 9 : 1), sess = playSession, t0 = performance.now();
+  if (!sloCan()) return; SLO.hold = true;
+  try { const first = todo().map(sloKey); while (first.some(k => !SLO.set.has(k)) && todo().length && sess === playSession && S.playing && !SLO.no && performance.now() - t0 < 3000){ if (!SLO.busy) await sloLook(); await sleep(15); } }
+  finally { if (sess === playSession) SLO.hold = false; }
+}
 async function sloLook(){
   if (SLO.busy || !sloIdle()) return; const items = sloItems(); if (!items.length && !SLO.set.size) return;
   const keys = new Set(items.map(sloKey)); if (!S.playing) sloClear(keys);
@@ -5894,6 +5910,7 @@ async function sloLook(){
     if (!S.playing && S.step === 4 && S.cursor >= it.w0 && S.cursor < it.t) showFrame(S.cursor);
   } catch(e){ SLO.bad = (SLO.bad || 0) + 1; if (SLO.bad > 2) SLO.no = true; diag('effets : ralenti non préparé (' + (e && e.message || e) + ')'); }
   finally { if (fs) fs.close(); if (!ok) sloFree(o); SLO.busy = false; }
+  if (ok) setTimeout(sloLook, 0);   // the next one at once
 }
 /* before an export on a phone: the worker and its model (about 100 MB) are let go of, and loaded again if they are needed later */
 function voitRest(){ if (PILE.eng) PILE.eng.end(); if (PHONE_DEV) sloClear(); if (SLO.busy) return false; const e = VOIT.eng; if (!e || !e.end || VOIT.st === 'load') return true; if (!e.idle()) return false; e.end(); VOIT.eng = null; return true; }
@@ -6173,7 +6190,7 @@ function play(from, opts){
   if (!WA) try { player.currentTime = target; } catch(e){}
   clockPerf = false; S.mute = false; wa.ended = false; S.playing = true; cur = -1; endHook = opts && opts.onEnd;
   $('#playBtn').textContent = '■ Stop'; $('#songPlay').textContent = '■ Stop';
-  const sess = ++playSession; preparing = true; lastLoop = 0; frameN = 0;
+  const sess = ++playSession; preparing = true; lastLoop = 0; frameN = 0; SLO.use = null; SLO.hold = false;
   bb.trace = []; traceLeft = 110;
   bb.state = 'playing'; crumb('Lecture depuis ' + fmt(playFrom) + ' · étape ' + S.step + (tapping ? ' (Tap)' : '') + (S.safe ? ' · simplifiée' : '') + ' · ' + usedTakes().map(takeState).join(' | '), true);
   if (WA){ trace('son : Web Audio, contexte ' + waCtx().state); }
@@ -6208,7 +6225,8 @@ function play(from, opts){
   // while it plays (they are seen later)
   const firstTakes = new Set(); if (ci0 >= 0) for (let j = ci0; j < S.cuts.length && S.cuts[j].t0 < Math.max(S.segStart, playFrom) + 3; j++) firstTakes.add(S.cuts[j].take);
   const need = usedTakes().map((tk, i) => firstTakes.has(tk) || tk === onScr ? waits[i] : null).filter(Boolean);
-  const waitFirst = Math.max(waitCap, need.length ? 2500 : 0);
+  const slows = sloItems().some(it => it.w0 >= Math.max(S.segStart, playFrom) - 0.05 && !SLO.set.has(sloKey(it))); if (slows && S.step === 4) need.push(sloHold(Math.max(S.segStart, playFrom)));
+  const waitFirst = Math.max(waitCap, slows ? 3100 : need.length ? 2500 : 0);
   trace('attente des prises (' + need.length + ' pour le départ)');
   Promise.race([Promise.all(need.length ? need : waits), sleep(need.length ? waitFirst : waitCap)]).then(() => {
     if (sess !== playSession || !S.playing) return;
