@@ -1,7 +1,31 @@
 # La V2 de Stalak : la refonte dans la vraie app (29/12/2026)
 
-Statut : **sur l'adresse de test, son essai est attendu. Rien sur stalak.app sans son ok, et c'est le Chef de projet qui publie.** Le 29/12 à 18 h 45, après « ok nickel » sur la maquette, il choisit « Oui, construis-la » et écrit : « ça sera la V2 ».
-Adresse : https://claude-project-thread-pdublb.stalak-site.pages.dev/fr/ (anglais : `/` ; abonné : `?abonne` ; l'ancienne version : `/fr/v1/`). Migration : aucune. Fonctions du serveur : inchangées.
+Statut : **EN LIGNE sur stalak.app, pour tout le monde, depuis le 29/12 à 21 h 52** (« Mets en ligne » du propriétaire à 21 h 26), version `v9`. Petite correction à 22 h 04 (le badge, ci-dessous). `main` : `d844332` puis `0a588a2`. Migration : aucune. Fonctions du serveur : seule l'aide a changé (elle connaît les écrans de la V2), et le numéro de version.
+Adresse de test de la branche : https://claude-project-thread-pdublb.stalak-site.pages.dev/fr/ (maquette : `/maquette/?test`, prêtée à un ami du propriétaire, à garder).
+
+## Revenir en arrière
+- Le plus rapide : dans Cloudflare Pages, projet `stalak-site`, remettre le déploiement `94ba4a62` (code `a932c6c`). Quelques minutes.
+- Par le code : `STALAK_V2=0 python3 build_site.py --domain stalak.app --email contact@stalak.app`, puis publier : la V1 revient à l'adresse principale.
+- Dans les deux cas, les vidéos de « Mes snippets » restent dans les téléphones, mais l'ancienne version ne les montre pas. Comptes et abonnements : rien ne change.
+
+## Ce qui a été vérifié sur stalak.app (dans son Chrome, 29/12 au soir)
+- Fichiers identiques à ceux du dépôt ; `/` et `/fr/` en v9, `/v1/` et `/fr/v1/` en v8 et non indexées, `/maquette/` absente.
+- Parcours entier avec un son et trois prises importés, avec son compte : montage, effets, export (7 s), « C'est enregistré ! », « Mes snippets », page du compte, aide (elle répond avec les vrais noms des boutons).
+- En visiteur : vrais prix, page de connexion, offre à 1 €, fenêtre de paiement de Paddle ouverte puis fermée sans rien taper.
+- L'ancienne version et la galerie en ligne (`/v1/#galerie`).
+- **Trouvé là et corrigé** : le badge choisi dans l'ancienne version (`stalak:badge`) était posé sur les vidéos d'un abonné sans être montré avant, et la V2 n'a pas de quoi l'enlever. Dans la V2, plus jamais de badge (`badgeMine`, `src/v2/porte.py`).
+- **Jamais fait** : un vrai iPhone ; une vraie connexion et un vrai paiement par la V2 ; les paroles automatiques en ligne.
+
+## Comparer avec avant
+- Dans `visits`, la colonne `av` vaut `v9` pour la V2 et `v8` pour l'ancienne version et tout ce qui précède. Mêmes noms d'étapes que la V1, plus trois à elle : `take_cam_open`, `take_cam_denied`, `take_import`.
+- Avant, du 14 au 28/12 : accueil vu 1 229, bouton touché 719 (58 %), son mis 569 (46 %), 1re prise 465 (38 %), montage vu 389 (32 %), export réussi 172 (14 %), vidéo récupérée 149 (12 %).
+
+## Publier la suite
+1. `git worktree add --detach /tmp/rel origin/main`, puis dedans `git merge --no-ff --no-commit claude/project-thread-pdublb`.
+2. Vérifier que `site_src/maquette/`, `public/maquette/` et `tools/publier-maquette.mjs` restent absents de main.
+3. `python3 build_site.py --domain stalak.app --email contact@stalak.app`, puis `python3 build.py`, puis `git add -A public` (les conflits dans `public/` se règlent ainsi).
+4. `grep -c V2_ABO public/assets/app2.*.js` doit donner 0 : la vue abonné d'essai n'existe que si on fabrique avec `STALAK_ABONNE=1` (adresse de test).
+5. Tests du serveur, puis publier.
 
 ## Comment c'est fait
 - **`src/app.js` n'est pas touché.** La V2 a son dossier, `src/v2/` : `page.html`, `app.css`, `app.js` et ses programmes, réunis par `fabrique.py`, que `build_site.py` appelle à la fin. `porte.py` met une porte (`porte.js`, `window.StalakV2`) dans une **copie** de `src/app.js`, par 25 remplacements exacts. Si un des textes cherchés change dans `src/app.js`, la fabrication s'arrête et dit lequel.
@@ -22,14 +46,6 @@ Adresse : https://claude-project-thread-pdublb.stalak-site.pages.dev/fr/ (anglai
 
 ## Ce que la V2 n'a pas (l'ancienne version l'a encore)
 Clip de la chanson entière, coupes à la main, styles des paroles, galerie en ligne, choix du badge, « Meilleure prise auto », plans d'ambiance.
-
-## Avant de publier
-1. Son ok sur l'adresse de test, puis son choix : V2 pour tout le monde, ou pour la moitié des visiteurs. Lui rappeler sa décision du 7/12, « un seul écran pour tout le monde ».
-2. Retirer `?abonne` (dernier remplacement « V2_ABO » de `src/v2/porte.py`, sans effet sur stalak.app de toute façon).
-3. **Ne pas fusionner `site_src/maquette/` ni `public/maquette/` dans main.**
-4. Version suivante du fichier `VERSION`.
-5. Connexion et paiement ne marchent pas sur une adresse de test : à essayer une fois en vrai juste après la mise en ligne.
-6. Jamais essayé par Claude sur un vrai iPhone.
 
 ---
 
