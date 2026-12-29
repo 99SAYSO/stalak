@@ -10,7 +10,7 @@ sys.path.insert(0, str(ICI.parent / 'questions-rap'))
 from son_bandlab import A, B, H, Piste, SR, choc, eclats, froisse, papier, plop, souffle, tic, ting  # noqa: E402
 
 # Pour le n° 2, allonger d'abord la voix d'une seconde et demie de silence (ffmpeg -af apad=pad_dur=1.5).
-BPM = .38333
+BPM = 60 / 135        # la durée d'un temps : « Emotions », son choix du 29/12, est à 135 temps par minute
 
 
 def bulle(p, t, db=-15, grave=False):
@@ -77,8 +77,8 @@ def cale(p, a, b):
     for i in range(3): p.S(a + .1 + .09 * i, -25, d=.18, de=500, vers=2400); p.pose(b + .08 + .07 * i, plop([523, 659, 784][i], .14), -17)
 
 
-def coupes(p, a, b):
-    for i in range(8): p.pose(a + i * (b - a) / 7, choc(700 + 40 * i, 300, .05, .9), -20, .5 * np.sin(i * 2)); p.pose(a + i * (b - a) / 7, tic(2600), -28)
+def coupes(p, a, b, baisse=0):
+    for i in range(8): p.pose(a + i * (b - a) / 7, choc(700 + 40 * i, 300, .05, .9), -20 - baisse, .5 * np.sin(i * 2)); p.pose(a + i * (b - a) / 7, tic(2600), -28 - baisse)
 
 
 def debut(p, t):
@@ -101,7 +101,7 @@ def film2(p, w):
     prises(p, [w('three') - .06, w('three') + .12, w('takes') + .02])
     for i in range(3): p.S(w('drops') + .3 + .1 * i, -23, d=.25, de=600, vers=2600)
     p.pose(w('Stalak') + .04, choc(150, 44, .3, .3), -10); p.pose(w('Stalak') + .1, ting(2093, .6), -23)
-    cale(p, w('sync'), w('lips')); coupes(p, w('cut') + .02, w('beat') + .02); p.pose(w('beat') + .04, choc(130, 40, .3, .5), -12)
+    cale(p, w('sync'), w('lips')); coupes(p, w('cut') + .02, w('beat') + .02, 4); p.pose(w('beat') + .04, choc(130, 40, .3, .5), -12)
     melange(p, w('shuffle') + .06, w('brand') + .1); etiquette(p, w('new') + .04, -10); p.pose(w('same', 2) - .08, ting(1568, .4), -23)
     p.S(w('posts', 2), -22, d=.3, de=400, vers=2400)
     for i, t in enumerate([w('posts', 2) + .12, w('tomorrow') + .02] + [w('tomorrow') + .2 + .075 * k for k in range(5)]): p.pose(t, plop(440 * 1.122 ** i, .12), -17, -.5 + i / 6)
@@ -153,17 +153,12 @@ def main(n, voix, morceau, sortie):
         A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 112, 32.42, 3 * BPM, 81 * BPM, 84 * BPM
         A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 32), (56, 56), (84, 96)], [(12.5, 15), (36, 45.9), (59, 64.3)], film1
     elif n == '3':
-        A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 104, 38.78, 104 * BPM - 38.78, 100.8 * BPM, 101 * BPM
-        # Nouvelle musique (29/12) : le morceau se reconnaît à son nom de fichier ; tous à 156 temps par minute, premier coup à 0 s.
-        PLANS = {'le-rebond': [(0, 0), (64, 96)], 'a-rebond': [(0, 0), (64, 96)], 'b-coup-de-poing': [(0, 32), (64, 64)], 'c-soul': [(0, 0), (64, 64)]}
-        A.MORCEAUX, A.SANS_BASSE, dessine = PLANS.get(Path(morceau).stem, [(0, 32), (56, 88), (64, 96), (96, 96)]), [(38.8, 40.2), (61, 62.3)], film3
-        if Path(morceau).stem in PLANS:
-            A.DEBUT, A.MELODIE = 0., 10 ** (-14 / 20)
+        A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 90, 38.78, 90 * BPM - 38.78, 87 * BPM, 87.2 * BPM
+        A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 64), (56, 96)], [(33.5, 34.7), (52.7, 53.6)], film3   # le refrain part sur « So you put your song on stalak »
     else:
-        A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 52, 18.83, 1.1, 48.6 * BPM, 49 * BPM
-        A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 32), (28, 96)], [(6, 14.8), (26.5, 27.99)], film2
-        if Path(morceau).stem in ('le-rebond', 'a-rebond'):                     # « Le rebond », son choix du 29/12 pour toutes les vidéos
-            A.MORCEAUX, A.DEBUT, A.MELODIE = [(0, 0), (28, 96)], 0., 10 ** (-14 / 20)
+        A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 45, 18.83, 45 * BPM - 18.83, 41.9 * BPM, 42.25 * BPM
+        A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 64), (12, 96)], [(5.2, 12), (24.9, 25.99)], film2      # le refrain part avec le rappeur B
+    A.BPM, A.DEBUT, A.MELODIE = 135., .092, 10 ** (-14 / 20)
     A.FIN = A.BATTEMENTS * BPM
     decale = lambda v: v + A.PAUSE if v > A.T_PAUSE else v
     propre = lambda s: ''.join(c for c in s if c not in '“”.,?!:').lower()

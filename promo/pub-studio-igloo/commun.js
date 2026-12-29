@@ -1,5 +1,5 @@
 // Ce qui sert aux deux pubs : le temps, les mots de la voix, les textes, les vraies prises, les éléments d'écran de Stalak. Même temps, même image.
-export const W = 1080, H = 1920, IPS = 30, TEMPS = .38333, TAU = Math.PI * 2;
+export const W = 1080, H = 1920, IPS = 30, TEMPS = 60 / 135, TAU = Math.PI * 2;
 export const C = { encre: '#0a0d14', blanc: '#ffffff', jaune: '#ffd23f', rouge: '#ff4a57', vert: '#4fd67e', bleu: '#1f6fd6', nuit: '#0b1e52', glace: '#d6ecff', rose: '#ff8fc4' };
 export const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u)), lerp = (a, b, u) => a + (b - a) * u, inv = (t, a, b) => clamp((t - a) / (b - a));
 export const doux = u => u * u * (3 - 2 * u), sortie = u => 1 - (1 - u) ** 3, entree = u => u * u * u;
@@ -49,6 +49,8 @@ export async function creerCommun({ base, mots: brut, film = v => v }) {
   const va = (n, d) => { const k = Math.floor(n) % (2 * d - 2); return k < d ? k : 2 * d - 2 - k; }, num = i => String(i).padStart(4, '0');
   const PRISES = [['w/av/', 184, 44], ['w/av/', 93, 44], ['w/av/', 1, 44]];
   const prise = (i, t) => image(`${PRISES[i][0]}${num(PRISES[i][1] + va(Math.max(0, t * 30) + i * 7, PRISES[i][2]))}.jpg`);
+  // les deux montages coupent tous les 23 images (2 temps à 156) : cale() les étire de 16 % pour que chaque coupe tombe sur 2 temps du morceau à 135
+  const cale = (k, t, t0, plan = 0) => montage(k, plan * 23 / 30 + (t - Math.floor(t0 / TEMPS + .02) * TEMPS) * 23 / 60 / TEMPS + .002);
   const montage = (k, t) => image(`${k ? 'w/av/' : 'w/ap/'}${num(Math.max(0, Math.min(364, Math.round(t * 30))))}.jpg`);
   function telephone(x, o, X, Y, L, h, { ech = 1, rot = 0, label, trait = 10, voile = 0 } = {}) { if (ech <= 0) return; x.save(); x.translate(X, Y); x.rotate(rot); x.scale(ech, ech); cadre(x, -L / 2, -h / 2, L, h, L * .1, '#1b2233', trait, trait * .9); x.save(); x.beginPath(); x.roundRect(-L / 2 + trait / 2, -h / 2 + trait / 2, L - trait, h - trait, L * .08); x.clip(); couvre(x, o, -L / 2, -h / 2, L, h); if (voile) { x.fillStyle = `rgba(10,13,20,${voile})`; x.fillRect(-L / 2, -h / 2, L, h); } x.restore(); if (label) { const c = L * .15; etiquette(x, label, 0, h / 2 - c * .2, c, C.jaune, { rot: 0 }); } x.restore(); }
 
@@ -64,5 +66,5 @@ export async function creerCommun({ base, mots: brut, film = v => v }) {
   function coche(x, X, Y, r, ech = 1, fond = C.vert) { if (ech <= 0) return; x.save(); x.translate(X, Y); x.scale(ech, ech); x.fillStyle = fond; x.strokeStyle = C.encre; x.lineWidth = r * .2; x.beginPath(); x.arc(0, 0, r, 0, TAU); x.fill(); x.stroke(); x.strokeStyle = '#fff'; x.lineWidth = r * .26; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(-r * .42, r * .02); x.lineTo(-r * .1, r * .36); x.lineTo(r * .45, -r * .34); x.stroke(); x.restore(); }
   function doigt(x, X, Y, ech = 1, appui = 0) { if (ech <= 0) return; x.save(); x.translate(X, Y); x.scale(ech * (1 - .12 * appui), ech * (1 - .12 * appui)); if (appui > 0) { x.strokeStyle = `rgba(255,255,255,${.8 * (1 - appui)})`; x.lineWidth = 8; x.beginPath(); x.arc(0, 0, 40 + 70 * appui, 0, TAU); x.stroke(); } x.rotate(-.35); x.fillStyle = '#fff'; x.strokeStyle = C.encre; x.lineWidth = 9; x.lineJoin = 'round'; x.beginPath(); x.roundRect(-20, -6, 40, 120, 20); x.roundRect(-62, 84, 124, 96, 40); x.stroke(); x.fill(); x.fillStyle = '#fff'; x.fillRect(-16, 70, 32, 40); x.restore(); }
   const neige = (x, t, n, L, h, k = 1, a = .85) => { x.fillStyle = '#fff'; for (let i = 0; i < n; i++) { const v = .5 + hasard(i + 9) * .9, Y = ((hasard(i) * h + t * 105 * v * k) % (h + 40)) - 20, X = (hasard(i + 50) * L + 26 * Math.sin(t * 1.1 + i) + L) % L; x.globalAlpha = a * (.35 + .65 * hasard(i + 80)); x.beginPath(); x.arc(X, Y, 2 + 4.2 * hasard(i + 20) * k, 0, TAU); x.fill(); } x.globalAlpha = 1; };
-  return { mots, w, image, charge, texte, cadre, etiquette, bulle, couvre, sousTitres, prise, montage, telephone, bande, onde, bouton, melange, coche, doigt, neige };
+  return { mots, w, image, charge, texte, cadre, etiquette, bulle, couvre, sousTitres, prise, montage, cale, telephone, bande, onde, bouton, melange, coche, doigt, neige };
 }

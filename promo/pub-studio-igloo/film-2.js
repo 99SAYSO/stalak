@@ -3,7 +3,7 @@ import { creerCommun, W, H, C, TEMPS, TAU, clamp, lerp, inv, doux, sortie, entre
 import { creerChambres } from './chambres.js';
 import MOTS from './mots-2.json';
 
-const HA = 872, BANDE = 176, FIN = 52 * TEMPS;
+const HA = 872, BANDE = 176, FIN = 45 * TEMPS;
 export async function creer({ base }) {
   const o = await creerCommun({ base, mots: MOTS }), { w, texte, cadre, etiquette, coche, telephone, montage, prise } = o, ch = await creerChambres({ base });
   const fin = document.createElement('canvas'); fin.width = W; fin.height = H; const X0 = fin.getContext('2d');
@@ -30,7 +30,7 @@ export async function creer({ base }) {
   function fondB(x, t) { const g = x.createLinearGradient(0, 0, 0, HA); g.addColorStop(0, '#0e3f8f'); g.addColorStop(1, '#2b84ee'); x.fillStyle = g; x.fillRect(0, 0, W, HA); o.neige(x, t, 34, W, HA, .9, .7); }
   const LOGO = 'marque/photo-de-profil-reseaux-1080.png';
   const logo = (x, X, Y, d, ech = 1) => { const q = o.image(LOGO); if (!q.pret || ech <= 0) return; x.save(); x.translate(X, Y); x.scale(ech, ech); x.beginPath(); x.arc(0, 0, d / 2, 0, TAU); x.fillStyle = C.encre; x.fill(); x.beginPath(); x.arc(0, 0, d / 2 - 7, 0, TAU); x.clip(); x.drawImage(q, -d / 2, -d / 2, d, d); x.restore(); };
-  const D1 = 30 * TEMPS, D2 = 34 * TEMPS;                              // départ des deux vrais montages, pile sur un temps
+  const D1 = 26 * TEMPS, D2 = 29.35 * TEMPS;                              // départ des deux vrais montages, pile sur un temps
   function ecranB(x, t) {
     fondB(x, t); const bat = Math.exp(-(t % TEMPS) * 9);
     if (t < T.sync - .12) {                                            // les trois prises, puis elles tombent dans Stalak
@@ -45,7 +45,7 @@ export async function creer({ base }) {
       const v = t > T.levres ? .6 : .25; x.strokeStyle = C.jaune; x.lineWidth = 7; x.globalAlpha = u * v; for (const X of [300, 540, 780]) { x.beginPath(); x.moveTo(X, 110); x.lineTo(X, 830); x.stroke(); } x.globalAlpha = 1; if (t > T.levres) etiquette(x, 'LIPS SYNCED', 540, 226, 62, C.vert, { ech: claque(t, T.levres + .12), rot: -.03 }); return;
     }
     if (t < T.encore + .12) {                                          // à gauche le montage qui joue, à droite la bande et le bouton
-      const e = surgit(t, T.coupe - .1, .28), ap = T.clic + .06, change = inv(t, ap + .04, T.neuf + .1), neuf = t > (ap + T.neuf) / 2 + .1, tour = change > 0 && change < 1 ? change * 2 : 0, joue = t < D1 ? prise(0, t) : t < D2 ? montage(0, t - D1) : montage(1, t - D2);
+      const e = surgit(t, T.coupe - .1, .28), ap = T.clic + .06, change = inv(t, ap + .04, T.neuf + .1), neuf = t > (ap + T.neuf) / 2 + .1, tour = change > 0 && change < 1 ? change * 2 : 0, joue = t < D1 ? prise(0, t) : t < D2 ? o.cale(0, t, D1) : o.cale(1, t, D2);
       const coup = 1 + .035 * bat * (t > T.beat - .1 ? 1 : .3), y = clamp(change) > 0 && change < 1 ? Math.abs(Math.cos(change * Math.PI)) : 1; x.save(); x.translate(255, 436); x.scale(e * coup * Math.max(.03, y), e * coup); telephone(x, joue, 0, 0, 424, 760, { trait: 13, voile: t < T.beat - .15 ? .28 : 0 }); x.restore();
       if (t > T.beat - .1 && t < ap) etiquette(x, 'ON THE BEAT', 255, 110, 56, C.jaune, { ech: claque(t, T.beat + .04), rot: -.05 }); if (t > T.neuf + .1) etiquette(x, 'NEW EDIT', 255, 110, 72, C.vert, { ech: claque(t, w('new') + .04), rot: -.05 });
       const u = inv(t, T.coupe - .1, T.coupe + .12); x.save(); x.globalAlpha = u; texte(x, t > T.meme - .1 ? 'SAME SONG' : 'YOUR SONG', 520, 88, 50, { aligne: 'left', coul: t > T.meme - .1 ? C.jaune : C.glace, ech: t > T.meme - .1 ? 1 + .15 * Math.exp(-(t - T.meme + .1) * 10) : 1 }); o.onde(x, 520, 190, 510, 120, { n: 26, bat, coul: t > T.meme - .1 ? C.jaune : C.glace }); x.restore();
