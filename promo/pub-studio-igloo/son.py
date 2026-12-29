@@ -154,11 +154,11 @@ def main(n, voix, morceau, sortie):
         A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 32), (56, 56), (84, 96)], [(12.5, 15), (36, 45.9), (59, 64.3)], film1
     elif n == '3':
         A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 90, 38.78, 90 * BPM - 38.78, 87 * BPM, 87.2 * BPM
-        A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 64), (56, 96)], [(33.5, 34.7), (52.7, 53.6)], film3   # le refrain part sur « So you put your song on stalak »
+        A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 64), (56, 96)], [], film3   # le refrain part sur « So you put your song on stalak »
     else:
         A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 45, 18.83, 45 * BPM - 18.83, 41.9 * BPM, 42.25 * BPM
-        A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 64), (12, 96)], [(5.2, 12), (24.9, 25.99)], film2      # le refrain part avec le rappeur B
-    A.BPM, A.DEBUT, A.MELODIE = 135., .092, 10 ** (-14 / 20)
+        A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 64), (12, 96)], [], film2      # le refrain part avec le rappeur B
+    A.BPM, A.DEBUT = 135., .092
     A.FIN = A.BATTEMENTS * BPM
     decale = lambda v: v + A.PAUSE if v > A.T_PAUSE else v
     propre = lambda s: ''.join(c for c in s if c not in '“”.,?!:').lower()
@@ -170,7 +170,7 @@ def main(n, voix, morceau, sortie):
         p = Piste(nb)
         dessine(p, w)
         return p.son[:nb]
-    A.bruitages = bruitages
+    A.musique, A.bruitages = B.musique_a, bruitages          # le morceau seul, sans les silences des autres films
     A.main(voix, morceau, sortie)
 
 
