@@ -17,3 +17,7 @@ Demande : refaire instagram.com/reels/DhdV7x0TWTd (@sykehelpsartists) pour Stala
 Son avis de 12 h 15 : la version 1 ne bougeait pas assez. Voix, textes et image du haut inchangés ; tous les plans fixes remplacés dans `film-carti.js` (fonction `scene`) :
 bombe qui explose et fait voler Carti ; mascotte à lunettes devant un public qui s'en va ; Tommy qui tombe du ciel ; studio où les amis arrivent ; compteur à 9 500 000 ; bloc qui monte à la place 2 ; mascotte qui se filme puis 30 téléphones ; mascotte qui se sert de Stalak (lance le son, lance les prises, saute sur « Make the pack », remplit le mois) ; elle tape SNIPPET et envoie LINK.
 Aucune secousse de caméra. Bruitages recalés sur les actions dans `son-carti.py`. Livré : `carti-method-v3.mp4` ; versions 1 et 2 dans `ancienne-version/`.
+
+## Version 4 (29/12) : la pancarte du haut
+
+Son avis de 12 h 44 : le bandeau du haut « coupe trop ». Il est remplacé par une pancarte de glace en 3D suspendue à deux cordes (`pancarte` dans `film-carti.js`, réutilisable), avec le décor visible autour. Elle se retourne quand son image change. Livré : `carti-method-v4.mp4`.
