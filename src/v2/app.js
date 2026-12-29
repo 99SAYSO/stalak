@@ -1,0 +1,621 @@
+/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
+   It really films, really finds the beat and really cuts (engine.js is the app's own engine, copied).
+   Nothing is sent anywhere. Saving, paying and accounts are simulated, and say so. */
+(() => { 'use strict';
+const $ = (q, r) => (r || document).querySelector(q), $$ = (q, r) => [...(r || document).querySelectorAll(q)];
+const app = $('#app'), dock = $('#dock'), ex = $('#ex'), cam = $('#cam'), pv = $('#pv'), rec = $('#rec');
+const E = window.Engine, RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wait = ms => new Promise(r => setTimeout(r, ms)), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const QS = new URLSearchParams(location.search);
+const EX = '/demo/example/', abs = u => new URL(u, document.baseURI).href;
+// The test address sends a video whole or not at all (no partial downloads): read straight from it, a video cannot jump, and Safari may refuse to start it.
+// So every example video is downloaded first and played from memory.
+const mem = {}, whole = u => mem[u] || (mem[u] = fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); }).then(b => URL.createObjectURL(new Blob([b], { type: 'video/mp4' }))).catch(() => { delete mem[u]; return u; }));
+const takeUrl = i => EX + 'take' + i + '.mp4';
+
+/* ================= words ================= */
+const T = {
+fr: {
+  home: ['Filme-toi sur ton son.', 'On te fait le montage.', ''], ask: ['Touche « Autoriser »', '', 'Tes vidéos restent sur ton téléphone.'],
+  live: ['Choisis ton son,', 'et filme.', ''], ready: ['Ton son passe 3 fois.', 'Rappe dessus.', ''], ready2: ['Prise {n}.', 'Rappe-la en entier.', ''],
+  foot: '4,7/5 · Gratuit · Sans inscription', footReady: 'Un seul appui : 3 prises à la suite', footLive: 'Tes vidéos restent sur ton téléphone', footBetween: 'Ça repart tout seul', footPause: 'En pause. Touche le rond quand tu es prêt.', footRec: 'Ça s’arrête tout seul',
+  take: 'Prise {n} sur 3', left: '{s} s', ready0: 'Dans {s} s',
+  film: 'Filmer', filmN: 'Prise {n}', now: 'Prise {n}', stop: 'Arrêter',
+  gallery: 'J’ai déjà\nfilmé', how: 'Comment\nça marche', go: 'Filmer ma 1re prise', have: 'J’ai déjà filmé', howS: 'Comment ça marche', youF: 'Tu filmes', song: 'Mon son', redo: 'Refaire', pause: 'Pause', resume: 'Reprendre',
+  res: 'Ton snippet', resN: 'Voir à {n}',
+  tip2: 'Bien ! Prise 2 : viens plus près.', tip3: 'La dernière : tourne\u2060-\u2060toi, change de décor.', tipR: 'On la refait. Prêt ?', tipW: 'C’est dans la boîte ! Je monte ton snippet.', tipB: 'Touche une prise pour la refaire.', see: 'Voir mon snippet', all: 'Refaire les 3 prises', aTake: 'Refaire la prise {n}',
+  hwT: 'Comment ça marche', hw1: 'Choisis ton son', hw1s: 'Un fichier, ou le son d’une vidéo.', hw2: 'Rappe-le 3 fois', hw2s: 'Il passe, tu rappes face à la caméra. Change d’endroit à chaque fois.', hw3: 'On fait le montage', hw3s: 'Les coupes tombent pile sur le beat. Tu n’as plus qu’à poster.', hwGo: 'C’est parti',
+  sgT: 'Tu rappes sur quel son ?', sg1: 'Mon fichier', sg1s: 'MP3, WAV ou M4A', sg2: 'Une vidéo de ma galerie', sg2s: 'On garde juste le son', sg4: 'Essayer avec « neva die » de 99Sayso',
+  wBeat: 'Je trouve le beat…', wTakes: 'Je cale tes prises sur le son…', wTake: 'Vidéo {i} sur {n} : je la cale sur ton son…', wTake1: 'Je cale ta vidéo sur ton son…',
+  svPl: 'Puis 7,99 €/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
+  wdT: 'Paroles', wd1: 'Paroles automatiques', wd1s: 'Stalak écoute et les écrit pour toi', wd2: 'Je les écris', wd2s: 'Gratuit', wd0: 'Sans paroles',
+  lkT: 'Filtre', fxT: 'Effets', fxP: 'Posés pile sur le beat. Touche pour les voir sur ta vidéo.', fx1: 'Clignote', fx2: 'Rejoue', fx3: '1, 2, 3', fx4: 'Ralenti', tFxFace: 'Pour cet effet, il faut voir ton visage en entier.', tFxNo: 'Pas la place pour cet effet avec ces coupes. Essaie de remixer.', fmT: 'Format', clip: 'Clip',
+  nvT: 'Je n’arrive pas à lire cette vidéo', nvTn: 'Je n’arrive pas à lire ces vidéos', nvopen: '« {n} » ne s’ouvre pas. Si elle est dans iCloud, télécharge-la d’abord.', nvpic: '« {n} » : ses images ne se lisent pas ici. Enregistre-la en MP4 et réessaie.', nvshort: '« {n} » dure moins d’une seconde.', nvGo: 'Choisir une autre vidéo', nvFilm: 'Me filmer maintenant',
+  aVid: 'cette vidéo', oneT: 'Il m’en faut au moins une autre', oneP: 'Ta 1re vidéo est prête. Avec 2 ou 3 vidéos, le montage peut changer de plan sur le beat.',
+  tBad: '{x} vidéos laissées de côté : je n’arrive pas à les lire.', tOdd: 'Je ne reconnais pas ton son dans « {n} » : tes lèvres n’y seront pas calées.', tMute: '« {n} » n’a pas de son : tes lèvres n’y seront pas calées.', tOdds: 'Je ne reconnais pas ton son dans {x} vidéos : tes lèvres n’y seront pas calées.', tFar: '« {n} » montre un autre moment du son : elle n’est pas dans ce montage.', tMax: '5 vidéos maximum : j’ai pris les premières.', tMoved: 'J’ai pris le moment du son où l’on te voit.',
+  dnT: 'La caméra est bloquée', dnP: 'Pas grave : ton snippet marche aussi avec des vidéos déjà filmées.', dnGo: 'Choisir mes vidéos', dnRe: 'Réessayer la caméra', dnHow: 'Pour la rallumer : réglages du site dans ton navigateur, puis Caméra et Micro sur « Autoriser ».',
+  inT: 'Filme dans ton navigateur', in1: 'Touche ••• en haut à droite', in2: 'Choisis « Ouvrir dans le navigateur »',
+  bdT: 'Je coupe sur ton beat', flip: 'Retourner', tRemix: 'Remixer', tWords: 'Paroles', tLook: 'Filtres', n_clin: 'Clignotement', n_replay: 'Replay', n_pile: 'Plan répété', n_glisse: 'Ralenti', n_lent: 'Ralenti', tFx: 'Effets', tFormat: 'Format', tCuts: 'Coupes', pace: { pose: 'Posées', normal: 'Normales', nerveux: 'Nerveuses' },
+  save: 'Enregistrer ma vidéo', ioT: '« stalak.app » souhaite accéder à l’appareil photo et au micro', ioP: 'Fenêtre du téléphone. Ici, c’est un exemple : rien n’est allumé.', ioN: 'Refuser', ioY: 'Autoriser',
+  mkT: 'Ta vidéo se prépare', doT: 'Ta vidéo est prête', ofT: 'Poste-la', ofTb: 'sans filigrane', ofA: 'Gratuit', ofP: '7 jours de Pro compris', of1: 'Tous les filtres et effets', of2: 'Paroles automatiques', ofGo: 'Retirer pour 1 €', ofS: 'Enregistrer gratuitement', ofSs: 'avec le filigrane', ofPfx: 'Tes effets et 7 jours de Pro compris', ofPlk: 'Ton filtre et 7 jours de Pro compris', ofSsfx: 'avec le filigrane, sans les effets', ofSslk: 'avec le filigrane, sans le filtre',
+  ft1: 'Sans filigrane', ft2: 'Effets', ft3: 'Paroles', ft4: 'Filtres', avT: 'Les filtres premium et l’absence de watermark font toute la différence.', ofE: 'et', ofEb: 'avec les effets', edGo: 'La version Pro pour 1 €', okT: 'C’est enregistré !', okP: 'Ton snippet est dans ta galerie. Poste-le.', okS: 'Partager', nxT: 'On en fait un deuxième ?', nxP: 'Ton son est déjà là. Choisis la suite.', nx1: 'D’autres coupes', nx2: 'Un autre passage', nx3: '10 vidéos d’un coup', okE: 'Voir mes snippets', tryT: 'Tu essaies les effets Pro', tryG: 'Garder pour 1 €',
+  nwT: 'Ta vidéo sans filigrane', nwP: '7 jours de Pro compris : tous les filtres, les effets, les paroles automatiques.', nwK: 'Garder le filigrane', aNw: 'Retirer le filigrane', aEdit: 'Retour au montage',
+  lbT: 'Mes snippets', lbA: 'Mon compte', lbC: 'Compte', lbGo: 'Filmer un nouveau snippet', lbGo1: 'Filmer mon 1er snippet', lbN: 'Nouveau', lbNx: '\nTon prochain\nsnippet', lbN1: '\nTon premier\nsnippet', lbTod: 'Aujourd’hui', lbS: '{s} s', snE: 'Modifier le montage', acF: 'Ta formule', acP: 'Passer Pro', acL: 'Me connecter', acW: 'Nous écrire', acG: 'Langue', acGn: 'Français',
+  prT: 'Fais décoller', prTb: 'ton son', prM: 'Mensuel', prY: 'Annuel', prC: 'Packs de 10 vidéos · tout Pro', prP: 'Sans filigrane · filtres · effets · mode Clip', prMost: 'Le plus choisi', prGo: 'Prendre Pro', prK: 'Garder la version gratuite', prSame: 'Dans la maquette : cette page reste celle d’aujourd’hui, avec le mot « effets » en plus.', mo: 'par mois', per: '/mois', yr: '12 mois · {y}',
+  mk: 'Maquette', mkTt: 'La maquette', mkP: 'Tout marche pour de vrai : la caméra, le beat, les coupes. Seuls l’enregistrement final, le compte et le paiement sont simulés.', mReal: 'Avec ma caméra, pour de vrai', mDemo: 'Sans filmer, avec des prises d’exemple', mGo: 'Aller à un écran', mLang: 'English version', mAgain: 'Recommencer',
+  dkTag: 'Maquette du 29 décembre', dkT: 'La caméra, c’est l’accueil', dkP: 'Touche le bouton jaune et filme. Le montage se fait pour de vrai, sur ton beat.', dkQr: 'Ouvre-la sur ton téléphone, c’est là qu’elle prend son sens.', dk1: 'Touchers avant de voir son snippet', dk2: 'Écrans à traverser', dkN: 'Aujourd’hui barré, proposition à côté. Comptés pour quelqu’un qui arrive et filme.',
+  tSaved: 'Dans la vraie version, la vidéo part dans ta galerie.', tPay: 'Dans la vraie version, le paiement s’ouvre ici.', tPost: 'Dans la vraie version, {n} s’ouvre ici avec ta vidéo.', tPostS: 'le partage de ton téléphone', aDuo: 'Comparer la version gratuite et la version Pro', tClip: 'Clip 16:9 : réservé aux abonnés', tProLook: 'Filtre Pro : à essayer ici, à exporter avec l’abonnement', tFxOn: 'Regarde, c’est là', tNote: 'Page inchangée par rapport à aujourd’hui.', wHint: 'Glisse pour choisir ton passage', wAll: 'Ton son dure {s} s : il est pris en entier', tLen: 'Ton son dure {s} s', tSong: 'Je n’arrive pas à lire ce fichier. Essaie un MP3.', tRemixed: 'Nouveau montage', tWordsOn: 'Dans la vraie version, ce sont tes paroles.', tDemo: 'Mode exemple : ces prises sont celles de 99Sayso',
+  aSound: 'Son de l’exemple', aRec: 'Filmer', aStop: 'J’ai fini cette prise', aHold: 'Attendre', aPlay: 'Lecture ou pause', aWin: 'Passage du son', aBack: 'Retour à la caméra', aRet: 'Retour', aSnip: 'Revoir {n}', aMenu: 'Mes snippets et mon compte', aClose: 'Fermer',
+  scr: { home: 'Accueil', ask: 'Autorisation', song: 'Choix du son', ready: 'Prêt à filmer', rec: 'En train de filmer', between: 'Entre deux prises', build: 'Montage', pv: 'Aperçu', fx: 'Effets (Pro)', mark: 'Sans filigrane', done: 'Vidéo prête', ok: 'C’est enregistré', lib: 'Mes snippets', denied: 'Caméra refusée', insta: 'Ouvert dans Instagram' },
+  look: { none: 'Aucun', givre: 'Givre', film35: 'Film 35 mm', nb: 'Noir & blanc', golden: 'Golden hour', vhs: 'VHS', y2k: 'Y2K', nuit: 'Vision nocturne' }, words: ['neva', 'neva die', 'neva', 'neva die']
+},
+en: {
+  home: ['Rap your song on camera.', 'We do the edit.', ''], ask: ['Tap “Allow”', '', 'Your videos stay on your phone.'],
+  live: ['Pick your song,', 'then film.', ''], ready: ['Song plays 3 times.', 'Rap along.', ''], ready2: ['Take {n}.', 'Rap it all the way.', ''],
+  foot: '4.7/5 · Free · No signup', footReady: 'One tap: 3 takes in a row', footLive: 'Your videos stay on your phone', footBetween: 'It starts again by itself', footPause: 'Paused. Tap the button when you’re ready.', footRec: 'It stops by itself',
+  take: 'Take {n} of 3', left: '{s}s', ready0: 'In {s}s',
+  film: 'Film', filmN: 'Take {n}', now: 'Take {n}', stop: 'Stop',
+  gallery: 'I already\nfilmed', how: 'How it\nworks', go: 'Film my first take', have: 'I already filmed', howS: 'How it works', youF: 'You film', song: 'My song', redo: 'Redo', pause: 'Pause', resume: 'Resume',
+  res: 'Your snippet', resN: 'See with {n}',
+  tip2: 'Nice! Take 2: come closer.', tip3: 'Last one: turn around, new background.', tipR: 'Let’s redo it. Ready?', tipW: 'That’s a wrap! Editing your snippet.', tipB: 'Tap a take to film it again.', see: 'See my snippet', all: 'Film all 3 again', aTake: 'Film take {n} again',
+  hwT: 'How it works', hw1: 'Pick your song', hw1s: 'A file, or the sound of a video.', hw2: 'Rap it 3 times', hw2s: 'It plays, you rap to the camera. Switch spots each time.', hw3: 'We edit the video', hw3s: 'Every cut lands on the beat. All you do is post.', hwGo: 'Let’s go',
+  sgT: 'Which song are you rapping?', sg1: 'My file', sg1s: 'MP3, WAV or M4A', sg2: 'A video from my gallery', sg2s: 'We only keep its sound', sg4: 'Try it with “neva die” by 99Sayso',
+  wBeat: 'Finding the beat…', wTakes: 'Syncing your takes to the song…', wTake: 'Video {i} of {n}: syncing it to your song…', wTake1: 'Syncing your video to your song…',
+  svPl: 'Then $7.99/mo from {d}, unless you cancel. Cancel anytime.',
+  wdT: 'Lyrics', wd1: 'Auto lyrics', wd1s: 'Stalak listens and writes them for you', wd2: 'I’ll type them', wd2s: 'Free', wd0: 'No lyrics',
+  lkT: 'Filter', fxT: 'Effects', fxP: 'Placed right on the beat. Tap to see them on your video.', fx1: 'Blink', fx2: 'Replay', fx3: '1, 2, 3', fx4: 'Slow-mo', tFxFace: 'This one needs your whole face in the shot.', tFxNo: 'No room for this effect in this part. Try a remix.', fmT: 'Format', clip: 'Clip',
+  nvT: 'I can’t read this video', nvTn: 'I can’t read these videos', nvopen: '“{n}” won’t open. If it’s in iCloud, download it first.', nvpic: '“{n}”: its pictures can’t be read here. Save it as an MP4 and try again.', nvshort: '“{n}” is under a second long.', nvGo: 'Pick another video', nvFilm: 'Film myself now',
+  aVid: 'this video', oneT: 'I need at least one more', oneP: 'Your 1st video is ready. With 2 or 3 videos, the edit can cut on the beat.',
+  tBad: '{x} videos left out: I can’t read them.', tOdd: 'I can’t hear your song in “{n}”: your lips won’t be in sync there.', tMute: '“{n}” has no sound: your lips won’t be in sync there.', tOdds: 'I can’t hear your song in {x} videos: your lips won’t be in sync there.', tFar: '“{n}” shows another moment of the song: it isn’t in this edit.', tMax: '5 videos at most: I took the first ones.', tMoved: 'I picked the moment of the song where we see you.',
+  dnT: 'Your camera is blocked', dnP: 'No problem: your snippet also works with videos you already filmed.', dnGo: 'Pick my videos', dnRe: 'Try the camera again', dnHow: 'To turn it back on: site settings in your browser, then Camera and Microphone on “Allow”.',
+  inT: 'Film in your browser', in1: 'Tap ••• at the top right', in2: 'Choose “Open in browser”',
+  bdT: 'Cutting on your beat', flip: 'Flip', tRemix: 'Remix', tWords: 'Lyrics', tLook: 'Filters', n_clin: 'Blink', n_replay: 'Replay', n_pile: 'Repeated shot', n_glisse: 'Slow motion', n_lent: 'Slow motion', tFx: 'Effects', tFormat: 'Format', tCuts: 'Cuts', pace: { pose: 'Chill', normal: 'Normal', nerveux: 'Fast' },
+  save: 'Save my video', ioT: '“stalak.app” would like to access the camera and microphone', ioP: 'Your phone’s own window. This one is an example: nothing is turned on.', ioN: 'Don’t Allow', ioY: 'Allow',
+  mkT: 'Getting your video ready', doT: 'Your video is ready', ofT: 'Post it', ofTb: 'without the watermark', ofA: 'Free', ofP: '7 days of Pro included', of1: 'All filters and effects', of2: 'Auto lyrics', ofGo: 'Remove it for $1', ofS: 'Save for free', ofSs: 'with the watermark', ofPfx: 'Your effects and 7 days of Pro included', ofPlk: 'Your filter and 7 days of Pro included', ofSsfx: 'with the watermark, no effects', ofSslk: 'with the watermark, no filter',
+  ft1: 'No watermark', ft2: 'Effects', ft3: 'Lyrics', ft4: 'Filters', avT: 'The premium filters and no watermark make all the difference.', ofE: 'and', ofEb: 'with the effects', edGo: 'The Pro version for $1', okT: 'It’s saved!', okP: 'Your snippet is in your gallery. Post it.', okS: 'Share', nxT: 'Make a second one?', nxP: 'Your song is ready. Pick what’s next.', nx1: 'Other cuts', nx2: 'Another part', nx3: '10 videos at once', okE: 'See my snippets', tryT: 'You’re trying the Pro effects', tryG: 'Keep for $1',
+  nwT: 'Your video, no watermark', nwP: '7 days of Pro included: every filter, the effects, auto lyrics.', nwK: 'Keep the watermark', aNw: 'Remove the watermark', aEdit: 'Back to the edit',
+  lbT: 'My snippets', lbA: 'My account', lbC: 'Account', lbGo: 'Film a new snippet', lbGo1: 'Film my first snippet', lbN: 'New', lbNx: '\nYour next\nsnippet', lbN1: '\nYour first\nsnippet', lbTod: 'Today', lbS: '{s}s', snE: 'Change the edit', acF: 'Your plan', acP: 'Go Pro', acL: 'Log in', acW: 'Contact us', acG: 'Language', acGn: 'English',
+  prT: 'Make your song', prTb: 'take off', prM: 'Monthly', prY: 'Yearly', prC: 'Packs of 10 videos · everything in Pro', prP: 'No logo · filters · effects · Clip mode', prMost: 'Most popular', prGo: 'Get Pro', prK: 'Keep the free version', prSame: 'In this mock-up: the page stays as it is today, plus the word “effects”.', mo: 'a month', per: '/mo', yr: '12 mo · {y}',
+  mk: 'Mock-up', mkTt: 'The mock-up', mkP: 'It really works: the camera, the beat, the cuts. Only the final save, the account and the payment are simulated.', mReal: 'With my camera, for real', mDemo: 'Without filming, with example takes', mGo: 'Go to a screen', mLang: 'Version française', mAgain: 'Start over',
+  dkTag: 'Mock-up, December 29', dkT: 'The camera is the home screen', dkP: 'Tap the yellow button and film. The edit really happens, on your beat.', dkQr: 'Open it on your phone, that’s where it makes sense.', dk1: 'Taps before seeing the snippet', dk2: 'Screens to go through', dkN: 'Today crossed out, the proposal next to it. Counted for someone who arrives and films.',
+  tSaved: 'In the real version, the video goes to your gallery.', tPay: 'In the real version, checkout opens here.', tPost: 'In the real version, {n} opens here with your video.', tPostS: 'your phone’s share sheet', aDuo: 'Compare the free version and the Pro one', tClip: '16:9 Clip: subscribers only', tProLook: 'Pro filter: try it here, export it with a subscription', tFxOn: 'Watch, here it is', tNote: 'Same page as today.', wHint: 'Slide to pick your part', wAll: 'Your song is {s}s long: we use all of it', tLen: 'Your song is {s}s long', tSong: 'I can’t read this file. Try an MP3.', tRemixed: 'New edit', tWordsOn: 'In the real version, these are your lyrics.', tDemo: 'Example mode: these takes are 99Sayso’s',
+  aSound: 'Example sound', aRec: 'Film', aStop: 'I’m done with this take', aHold: 'Wait', aPlay: 'Play or pause', aWin: 'Part of the song', aBack: 'Back to the camera', aRet: 'Back', aSnip: 'Watch {n}', aMenu: 'My snippets and account', aClose: 'Close',
+  scr: { home: 'Home', ask: 'Permission', song: 'Song', ready: 'Ready to film', rec: 'Filming', between: 'Between takes', build: 'Editing', pv: 'Preview', fx: 'Effects (Pro)', mark: 'No watermark', done: 'Video ready', ok: 'It’s saved', lib: 'My snippets', denied: 'Camera denied', insta: 'Opened in Instagram' },
+  look: { none: 'None', givre: 'Frost', film35: '35 mm film', nb: 'Black & white', golden: 'Golden hour', vhs: 'VHS', y2k: 'Y2K', nuit: 'Night vision' }, words: ['neva', 'neva die', 'neva', 'neva die']
+} };
+for (const k in T.fr){ const f = v => typeof v === 'string' ? v.replace(/« /g, '«\u00a0').replace(/ (»|\?|!|:|€|%|·)/g, '\u00a0$1') : Array.isArray(v) ? v.map(f) : v; T.fr[k] = f(T.fr[k]); }
+const LOOKS = [['none', ''], ['givre', 'saturate(.78) brightness(1.08) contrast(1.02) hue-rotate(-8deg)'], ['film35', 'sepia(.24) saturate(1.15) contrast(1.1)'], ['nb', 'grayscale(1) contrast(1.14)'],
+  ['golden', 'sepia(.36) saturate(1.55) brightness(1.05)', 1], ['vhs', 'contrast(1.18) saturate(1.45) brightness(1.04) hue-rotate(6deg)', 1], ['y2k', 'saturate(1.7) contrast(1.12) hue-rotate(-14deg)', 1], ['nuit', 'grayscale(1) sepia(1) hue-rotate(62deg) saturate(3.4) brightness(.9) contrast(1.2)', 1]];
+const FMTS = [['9:16', 34, 60, ''], ['4:5', 44, 55, ''], ['1:1', 48, 48, ''], ['16:9', 60, 34, 'clip']];
+
+const S = { s: 'home', mode: QS.get('m') === 'demo' ? 'demo' : 'real', lang: QS.get('l') || (localStorage.getItem('mq-lang') || 'fr'), run: 0, stream: null, facing: 'user', song: null, len: 15, a: 0, b: 0,
+  takes: [], pend: [], timer: 3, fmt: '9:16', look: 'none', words: false, fx: new Set(), fxId: 0, seed: 7, edit: null, plan2: null, held: null, at: 0, pace: 'normal', plan: [], pan: null, made: [], beta: 0, paused: false, per: 'y' };
+if (!T[S.lang]) S.lang = 'fr';
+const t = (k, o) => { let s = T[S.lang][k]; if (s == null) s = k; if (o) for (const n in o) s = s.replace('{' + n + '}', o[n]); return s; };
+const fmtS = s => t('left', { s: Math.max(0, Math.ceil(s - .05)) });
+
+/* ================= painting ================= */
+function words(){
+  document.documentElement.lang = S.lang;
+  $$('[data-t]').forEach(e => { const k = e.dataset.t; let v = t(k); if (k === 'svPl'){ const d = new Date(Date.now() + 7 * 864e5); v = t(k, { d: d.toLocaleDateString(S.lang === 'fr' ? 'fr-FR' : 'en-US', { day: 'numeric', month: S.lang === 'fr' ? 'long' : 'short' }) }); } e.textContent = v; });
+  $$('[data-mode]').forEach(b => { const on = b.dataset.mode === S.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('#tmr').textContent = S.timer + ' s';
+  $('.win').setAttribute('aria-label', t('aWin')); $('#card').setAttribute('aria-label', t('aPlay')); $('#tapv').setAttribute('aria-label', t('aSound')); $('#tL').setAttribute('aria-label', t('aMenu')); $('.duo').setAttribute('aria-label', t('aDuo'));
+  $$('.rb.x').forEach(b => b.setAttribute('aria-label', t('aClose'))); $$('.lh .rb').forEach(b => b.setAttribute('aria-label', t('aRet'))); $('.snv').setAttribute('aria-label', t('aPlay'));
+  buildLists(); paint(true);
+}
+function buildLists(){
+  $$('.mk-list').forEach(l => { l.innerHTML = ''; for (const k in T[S.lang].scr){ const b = document.createElement('button'); b.type = 'button'; b.dataset.go = k; b.textContent = T[S.lang].scr[k]; b.classList.toggle('on', k === here()); l.append(b); } });
+  const lk = $('.looks'); lk.innerHTML = '';
+  for (const [id, f, pro] of LOOKS){ const b = document.createElement('button'); b.type = 'button'; b.dataset.look = id; b.className = id === S.look ? 'on' : ''; const i = document.createElement('i'); i.style.backgroundImage = `url("${abs((S.takes[1] || S.takes[0] || { thumb: 'a/t2.jpg' }).thumb)}")`; i.style.filter = f || 'none';
+    b.append(i); if (pro){ const e = document.createElement('em'); e.className = 'pro'; e.textContent = 'Pro'; b.append(e); } b.append(T[S.lang].look[id]); lk.append(b); }
+  const fm = $('.fmts'); fm.innerHTML = '';
+  for (const [id, w, h, k] of FMTS){ const b = document.createElement('button'); b.type = 'button'; b.dataset.fmt = id; b.className = id === S.fmt ? 'on' : ''; const i = document.createElement('i'); i.style.cssText = `width:${w}px;height:${h}px`; const s = document.createElement('small'); if (k) s.innerHTML = `<svg viewBox="0 0 24 24" class="crw"><use href="#i-crown"/></svg>Clip`; b.append(i, id, s); fm.append(b); }
+  const pc = $('.paces'); pc.innerHTML = ''; for (const [id, sh] of [['pose', [4, 3, 4]], ['normal', [3, 1.5, 1.5, 3, 1.5]], ['nerveux', [1.5, 1, 1, 2, 1, .8, 1.5, 1, 1]]]){ const b = document.createElement('button'); b.type = 'button'; b.dataset.pace = id; b.className = id === S.pace ? 'on' : ''; const i = document.createElement('i'); sh.forEach((w, k) => { const u = document.createElement('u'); u.style.cssText = `flex:${w} 0 0;background:var(--t${k % 3 + 1})`; i.append(u); }); b.append(i, T[S.lang].pace[id]); pc.append(b); }
+  $$('.eq').forEach(e => { if (!e.children.length) for (let i = 0; i < 19; i++){ const b = document.createElement('i'); b.style.animationDelay = -(i * 137 % 900) + 'ms'; b.style.animationDuration = 560 + (i * 211 % 520) + 'ms'; e.append(b); } });
+  $$('.pl .am').forEach(a => { const b = $('b', a); b.textContent = b.dataset[S.per] + t('per'); $('small', a).textContent = S.per === 'm' ? t('mo') : t('yr', { y: b.dataset.y === '$4.17' ? '$49.99' : '$99.99' }); });
+}
+const here = () => S.pan && ['song', 'fx', 'mark', 'denied', 'insta'].includes(S.pan) ? S.pan : S.s === 'live' ? 'song' : S.s === 'count' ? 'rec' : S.s === 'wrap' ? 'between' : $('#pDone').classList.contains('on') ? 'done' : $('#pOk').classList.contains('on') ? 'ok' : $('#pLib').classList.contains('on') ? 'lib' : S.s;
+let sayK = '';
+function say(k, o){
+  const box = $('#say'), id = k + JSON.stringify(o || 0) + S.lang; if (id === sayK) return; const first = !sayK; sayK = id;
+  const put = () => { const v = T[S.lang][k] || ['', '', '']; ['a', 'b', 'c'].forEach((c, i) => { $('.' + c, box).textContent = (v[i] || '').replace('{n}', o && o.n); }); box.dataset.k = k; box.classList.remove('off'); };
+  if (first) return put(); box.classList.add('off'); setTimeout(() => { if (sayK === id) put(); }, 170);
+}
+function chip(txt){ const c = $('#chip'); if (!txt) return c.classList.add('off'); const s = $('span', c); if (s.textContent !== txt) s.textContent = txt; c.classList.remove('off'); }
+function side(el, icon, color, txt, act, ok){ const i = $('.ic', el), u = $('use', el), h = '#i-' + icon; if (u.getAttribute('href') !== h) u.setAttribute('href', h); i.style.setProperty('--c', color); i.classList.toggle('ok', !!ok); const s = $('span', el); if (s.textContent !== txt) s.textContent = txt; el.dataset.a = act; }
+function slots(cur){
+  $$('.slot').forEach((e, i) => { const k = S.takes[i]; e.style.setProperty('--th', k ? `url("${abs(k.thumb)}")` : 'none'); e.classList.toggle('on', !!k); e.classList.toggle('cur', i === cur); e.disabled = S.s !== 'wrap'; e.setAttribute('aria-label', t('aTake', { n: i + 1 })); });
+  const r = $('.res'), n = S.takes.length; r.classList.toggle('on', S.s === 'between' && S.paused && n >= 2); $('b', r).textContent = t('resN', { n });
+}
+// the three takes, along the top of the screen: yellow once filmed, red while it films
+function bars(q){ const on = ['count', 'rec', 'between', 'wrap'].includes(S.s); $('#prog').classList.toggle('on', on && !(S.s === 'wrap' && !S.auto)); if (!on) return; $$('#prog i').forEach((e, i) => { const now = i === S.cur && S.s !== 'wrap', x = now ? (S.s === 'rec' ? q || 0 : 0) : S.takes[i] ? 1 : 0; e.classList.toggle('now', now); e.style.setProperty('--q', x.toFixed(4)); }); }
+function paint(){
+  const s = S.s, n = S.takes.length + 1;
+  if (T[S.lang][s]) say(s === 'ready' && n > 1 && n < 4 ? 'ready2' : s, { n });
+  $('#foot span:last-child').textContent = t({ ready: 'footReady', live: 'footLive', ask: 'footLive', rec: 'footRec', between: S.paused ? 'footPause' : 'footBetween' }[s] || 'foot');
+  if (s === 'between'){ side($('#bL'), 'redo', '#ffb9d6', t('redo'), 'redo'); side($('#bR'), S.paused ? 'play' : 'pause', '#a9d3ff', t(S.paused ? 'resume' : 'pause'), 'pause'); }
+  else { side($('#bL'), 'gallery', '#a9d3ff', t('gallery'), 'gallery'); if (s === 'home') side($('#bR'), 'help', '#fff', t('how'), 'how'); else side($('#bR'), 'note', '#d9c2ff', S.song ? S.song.name : t('song'), 'song', !!S.song); }
+  $('#recL').textContent = s === 'between' ? t('now', { n: Math.min(3, S.cur + 1) }) : t('film');
+  rec.setAttribute('aria-label', t(s === 'rec' ? 'aStop' : s === 'count' ? 'aHold' : 'aRec'));
+  slots(s === 'between' ? S.cur : s === 'live' ? S.takes.length : -1); bars();
+  if (!['rec', 'count'].includes(s)) chip('');
+  const tl = $('#tL span'); tl.textContent = S.made.length ? t('lbT') : 'Stalak'; $('#tL').dataset.a = s === 'pv' ? (S.pan ? 'unpan' : 'back') : 'menu'; $('#tL').setAttribute('aria-label', t(s === 'pv' ? 'aBack' : 'aMenu')); $('#nw').setAttribute('aria-label', t('aNw')); $('.bkk').setAttribute('aria-label', t('aEdit'));
+  $$('.mk-list button').forEach(b => b.classList.toggle('on', b.dataset.go === here()));
+}
+function go(s){ S.s = s; app.dataset.s = s; closePan(true); paint(); if (s === 'home') startEx(); else homeEnd(); snowRun(); }
+function openPan(k){
+  $$('.pan').forEach(p => p.classList.toggle('on', p.dataset.p === k)); const p = $(`.pan[data-p=${k}]`);
+  S.pan = app.dataset.p = k; dock.style.setProperty('--ph', p.offsetHeight + 'px'); app.classList.add('open'); app.classList.toggle('nowm', k === 'mark'); Two.t0 = performance.now(); fitPv(); if (k === 'fx') fits();
+  $$('video', p).forEach(v => { if (v.src) return v.play().catch(() => {}); whole(v.dataset.src).then(u => { v.src = u; if (S.pan === k) v.play().catch(() => {}); }); }); $$('.eq', p).forEach(e => e.classList.add('auto')); paint();
+}
+function closePan(quiet){ if (!S.pan) return; $$(`.pan[data-p=${S.pan}] video`).forEach(v => v.pause()); S.pan = null; delete app.dataset.p; app.classList.remove('open', 'nowm'); fitPv(); $$('.pan').forEach(p => p.classList.remove('on')); if (!quiet) paint(); }
+let toastT; function toast(m, ms){ const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms || 2600); }
+function page(id){ $$('.page').forEach(p => { p.classList.toggle('on', p.id === id); p.classList.remove('pre'); }); app.classList.toggle('paged', !!id); if (S.s === 'home' && HF.vid) id ? ex.pause() : homePlay(); snowRun(); paint(); }
+
+/* ================= the example on arrival ================= */
+let exRaf = 0; const scr = $('#scr'), sg = scr.getContext('2d', { alpha: false });
+// The finished video fills the screen. Under it, the same video as a strip of film lying on a floe: the clip on the screen is in colour, in a yellow frame that jumps to the next one at each cut.
+// N pictures, 30 a second: three bars of the song. cut: [first picture, the one after the last, take]; take 0: the short pictures of the effect, just before the drop. The last clip goes on after the loop
+const HM = { g: $('#hv').getContext('2d'), N: 263, i: 0, p: 0, cut: [[-32, 33, 1], [33, 44, 2], [44, 56, 2], [56, 122, 2], [122, 144, 1], [144, 165, 2], [165, 198, 3], [198, 214, 2], [214, 231, 0], [231, 296, 1]], drop: 214 };
+function homeShow(pic, i){ HM.g.drawImage(pic, 0, 0, 720, 1088); HM.i = i; }   // i: which picture it is
+
+// the grain of the paper, on the video and on the sea
+{ const c = document.createElement('canvas'), n = c.width = c.height = 220, g = c.getContext('2d'), D = g.createImageData(n, n), u = D.data; for (let i = 0; i < u.length; i += 4){ const v = Math.random() + Math.random() + Math.random() - 1.5; u[i] = u[i + 1] = u[i + 2] = v > 0 ? 255 : 0; u[i + 3] = Math.abs(v) * 30; } g.putImageData(D, 0, 0); document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()}) 0 0/147px`); }
+
+/* the strip. It is measured in the units of the drawing (390 wide): 2.5 for a picture, 64 high, and it lies along a curve */
+const SF = { c: $('#hf'), g: null, on: false, m: $('.m1 img'), Z: 2.5, q: 3, seg: [], d: Math.min(3, devicePixelRatio || 1), n: 0, ms: 0 };   // d: how finely it is drawn
+// where the film is, `a` units after the middle of the screen (following the curve), `d` under its middle line
+const node = (() => { const y = x => 369 - .045 * (x - 195) + 10 * Math.sin((x + 40) * .0169159), k = x => 1 + .06 * Math.sin((x - 60) * .0161107), T = [];
+  for (const w of [1, -1]) for (let x = 195, s = 0, n = 0; n <= 132;){ const m = y(x + .5) - y(x - .5); if (s >= n * 2){ T[132 + w * n] = [x, y(x), Math.atan(m), k(x)]; n++; } x += w * .25; s += .25 * Math.hypot(1, m) / k(x); }
+  return a => { const t = clamp(a / 2 + 132, 0, 263.99), i = t | 0, f = t - i, A = T[i], B = T[i + 1]; return A.map((v, j) => v + (B[j] - v) * f); }; })();
+const onFilm = (a, d) => { const [x, y, r, k] = node(a); return [x - Math.sin(r) * d * k, y + Math.cos(r) * d * k]; };
+const along = (P, a, b, d) => { const n = Math.max(1, Math.ceil(Math.abs(b - a) / 6)); for (let i = 0; i <= n; i++) P.lineTo(...onFilm(a + (b - a) * i / n, d)); };
+function filmSet(){ for (let a0 = -250; a0 < 250; a0 += 10){ const [x, y, r, k] = node(a0 + 5), c = Math.cos(r) * k, n = Math.sin(r) * k; SF.seg.push([a0, c, n, -n, c, x, y]); }
+  SF.edge = new Path2D(); along(SF.edge, -262, 262, -32); along(SF.edge, 262, -262, 32); SF.edge.closePath(); SF.g = SF.c.getContext('2d'); filmSize(); filmDraw(); }
+async function filmLoad(){ const im = window.bande || Object.assign(new Image(), { src: 'a/bande.webp' }); await im.decode(); const w = im.naturalWidth, h = im.naturalHeight, mk = () => { const c = document.createElement('canvas'); c.width = w + 60; c.height = h; return c; };
+  const a = mk(), b = mk(), g = a.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); g.drawImage(im, w, 0); SF.q = w / (HM.N * SF.Z);
+  // the takes that are not on the screen are printed in the blues of the ice
+  const D = g.getImageData(0, 0, w + 60, h), u = D.data, P = [0, .1, .42, .74, 1], Q = [[6, 7, 10], [7, 20, 58], [26, 92, 205], [180, 226, 252], [250, 252, 255]], L = Array.from({ length: 256 }, (_, i) => { const l = clamp((i / 255 - .46) * 1.35 + .46, .03, .95); let j = 0; while (l > P[j + 1]) j++; const f = (l - P[j]) / (P[j + 1] - P[j]); return Q[j].map((v, c) => .15 * l * 255 + .85 * (v + (Q[j + 1][c] - v) * f)); });
+  for (let i = 0; i < u.length; i += 4){ const l = L[(u[i] * 77 + u[i + 1] * 151 + u[i + 2] * 28) >> 8]; u[i] = l[0]; u[i + 1] = l[1]; u[i + 2] = l[2]; } b.getContext('2d').putImageData(D, 0, 0); SF.col = a; SF.blue = b; filmDraw(); }
+function filmSize(){ if (!SF.g) return; const w = SF.c.clientWidth; SF.on = w > 0; if (!w) return; SF.c.width = Math.round(w * SF.d); SF.c.height = Math.round(w * SF.d * 112 / 470); SF.s = SF.c.width / 470;
+  const h = SF.lum = SF.g.createLinearGradient(-40, 0, 430, 0); for (let i = 0; i <= 32; i++){ const x = -40 + 470 * i / 32, l = -.55 * Math.tan(node((x - 195) * 1.03)[2]) + .1 * Math.sin(x / 26); h.addColorStop(i / 32, l < 0 ? `rgba(0,0,0,${-l})` : `rgba(255,255,255,${l * .5})`); } }   // the light on the wave
+// a slow phone draws it a little less finely
+function filmPace(ms){ SF.ms += Math.min(ms, 200); if (++SF.n < 40) return; if (SF.ms > 40 * 25 && SF.d > 1){ SF.d = Math.max(1, SF.d - .75); filmSize(); } SF.n = SF.ms = 0; }
+function filmDraw(){ if (!SF.on || app.classList.contains('open')) return; const { g, s, q, Z } = SF, { N, p, i } = HM, px = p * Z, L = N * Z, set = (a, b, c, d, x, y) => g.setTransform(a * s, b * s, c * s, d * s, (x + 40) * s, (y - 317) * s);
+  const c = HM.cut.find(c => i >= c[0] && i < c[1]) || HM.cut[0]; let o = c[0] - p; if (o > N / 2) o -= N; else if (o < -N * .7) o += N; const a0 = o * Z, a1 = a0 + (c[1] - c[0]) * Z;
+  g.globalCompositeOperation = 'source-over'; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, SF.c.width, SF.c.height); if (!SF.col){ set(1, 0, 0, 1, 0, 0); g.fillStyle = '#06070a'; return g.fill(SF.edge); }
+  const put = (im, k, u, v) => g.drawImage(im, ((px + u) % L + L) % L * q, 0, (v - u) * q, 192, u - k - 5, -32.4, v - u, 64.8);
+  for (const [k, ...m] of SF.seg){ set(...m); const u = Math.max(k, a0), v = Math.min(k + 11.6, a1); if (u > k || v < k + 11.6) put(SF.blue, k, k, k + 11.6); if (v > u) put(SF.col, k, u, v); }
+  // its frame, and the name of the take stuck on the edge of the film
+  set(1, 0, 0, 1, 0, 0); const l = Math.max(a0, -258), r = Math.min(a1, 258); if (r > l){ g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 3; g.lineJoin = 'miter'; g.beginPath(); along(g, l, r, -22.6); along(g, r, l, 22.4); g.closePath(); g.stroke();
+    if (c[2]){ const w = t('filmN', { n: c[2] }); g.font = '850 11.5px "DM Sans",sans-serif'; const tw = g.measureText(w).width; g.beginPath(); along(g, l - 1.5, l + tw + 8, -31.4); along(g, l + tw + 9.5, l - 1.5, -18.8); g.closePath(); g.fill();
+      const [x, y, z, k] = node(l + 3.6 + tw / 2); set(Math.cos(z) * k, Math.sin(z) * k, -Math.sin(z) * k, Math.cos(z) * k, x, y); g.fillStyle = '#0a0d14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w, 0, -24.7); } }
+  set(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.fill(SF.edge); g.globalCompositeOperation = 'source-atop'; g.fillStyle = SF.lum; g.fillRect(-40, 317, 470, 112);
+  if (!RM){ const b = (p - 11.83) / 21.917; SF.m.style.transform = `translateY(${(1.35 + 1.35 * Math.cos(b * 2 * Math.PI)).toFixed(2)}%) rotate(${(1.3 * Math.cos(b * Math.PI)).toFixed(2)}deg)`; } }   // the head goes with the beat: the cuts do too
+
+// The page decodes this film itself and paints it, the way the app's export reads the videos. A <video> has to be let play: an iPhone saving its battery
+// refuses it until a tap, and an iPhone holding a film in memory does not say that it is ready before it plays (bugs.webkit.org 270772).
+// Painting is never refused, and it starts with the first pictures received, long before the whole film is there.
+// none: this browser cannot do it, a <video> is used. vid: the <video> is what is shown (none, or the sound is on)
+const HF = { b: null, n: 0, x: null, ok: false, dec: null, q: [], fed: 0, t: 0, top: -1, last: 0, at: 0, bad: 0, seen: false, try: false, none: !(window.VideoDecoder && window.EncodedVideoChunk), vid: false, p: -1 }, num = f => Math.round(f.timestamp * 3e-5);
+async function homeLoad(){ const r = await (window.homeV || fetch('a/accueil.mp4')).finally(() => { window.homeV = null; }); if (!r.ok) throw new Error('home ' + r.status); const rd = r.body && r.body.getReader && r.body.getReader(); HF.n = 0;
+  if (!rd){ HF.b = new Uint8Array(await r.arrayBuffer()); HF.n = HF.b.length; }
+  else { HF.b = new Uint8Array(+r.headers.get('content-length') || 3.4e6); for (;;){ const { done, value: v } = await rd.read(); if (done) break; if (HF.n + v.length > HF.b.length){ const o = HF.b; HF.b = new Uint8Array((HF.n + v.length) * 2); HF.b.set(o.subarray(0, HF.n)); } HF.b.set(v, HF.n); HF.n += v.length; } }
+  ex.loop = !RM; ex.src = URL.createObjectURL(new Blob([HF.b.subarray(0, HF.n)], { type: 'video/mp4' })); if (HF.vid) homePlay(); }
+// where every picture is in the film: this index is written first in the file
+function homeIndex(){ const u = HF.b, n = HF.n; if (!u || n < 16) return null; const d = new DataView(u.buffer), w = p => d.getUint32(p);
+  const box = (a, z, k) => { for (let e; a + 8 <= z; a = e){ e = a + w(a); if (String.fromCharCode(u[a + 4], u[a + 5], u[a + 6], u[a + 7]) === k) return e <= n ? [a + 8, e] : null; if (e <= a) return null; } return null; };
+  let b = box(0, n, 'moov'); if (!b) return null; for (const k of ['trak', 'mdia', 'minf', 'stbl']) b = box(...b, k);
+  const [sd, sz, sc, co, ss] = ['stsd', 'stsz', 'stsc', 'stco', 'stss'].map(k => box(...b, k)[0]), av = box(sd + 94, sd + 8 + w(sd + 8), 'avcC'), key = new Set(), s = []; for (let i = 0; i < w(ss + 4); i++) key.add(w(ss + 8 + 4 * i) - 1);
+  for (let c = 0, r = 0; c < w(co + 4); c++){ while (r + 1 < w(sc + 4) && w(sc + 8 + 12 * (r + 1)) <= c + 1) r++; let p = w(co + 8 + 4 * c); for (let j = w(sc + 12 + 12 * r); j--;){ const z = w(sz + 12 + 4 * s.length); s.push({ p, z, k: key.has(s.length) }); p += z; } }
+  return { s, cfg: { codec: 'avc1.' + [1, 2, 3].map(i => u[av[0] + i].toString(16).padStart(2, '0')).join(''), codedWidth: 720, codedHeight: 1088, description: u.slice(...av) } }; }
+function homeShut(){ const d = HF.dec; HF.dec = null; if (d && d.state !== 'closed') try { d.close(); } catch(e){} HF.q.forEach(f => f.close()); HF.q = []; }
+function homeOpen(now){ HF.fed = HF.t = 0; HF.top = -1; HF.at = now; const d = HF.dec = new VideoDecoder({ output(f){ if (HF.dec !== d) return f.close(); HF.q.push(f); HF.top = num(f); }, error(){ if (HF.dec === d) homeBad(); } }); d.configure(HF.x.cfg); }
+// a decoder can be taken back by the phone: another one is opened. After three, the <video>
+function homeBad(){ homeShut(); HF.at = performance.now(); if (++HF.bad > 2) HF.none = HF.vid = true; if (HF.vid || !HF.seen) homePlay(); }
+function homeTick(now){ exRaf = requestAnimationFrame(homeTick); filmPace(now - HF.last); let st = clamp((now - HF.last) * .03, 0, 4); HF.last = now; if (app.classList.contains('paged')){ HF.at = now; return; }
+  if (HF.vid){ if (ex.paused || ex.readyState < 2 || ex.seeking) return; const p = ex.pic == null ? ex.currentTime : ex.pic; if (p !== HF.p && Math.abs(p - ex.currentTime) < .3){ HF.p = p; homeShow(ex, Math.floor(p * 30 + .3) % HM.N); }
+    const d = ((ex.currentTime * 30 - HM.p) % HM.N + HM.N * 1.5) % HM.N - HM.N / 2; HM.p = (HM.p + (Math.abs(d) > 5 ? d : st + (d - st) * .12) + HM.N) % HM.N; return filmDraw(); }
+  if (!HF.x){ if (!(HF.x = homeIndex())) return; VideoDecoder.isConfigSupported(HF.x.cfg).then(r => r.supported, () => false).then(ok => { HF.ok = ok; if (!ok){ HF.none = HF.vid = true; homePlay(); } }); }
+  if (!HF.ok) return; if (!HF.dec){ if (HF.bad && now - HF.at < 250 * HF.bad) return; homeOpen(now); } const { s } = HF.x, N = s.length; let f = null, dry = false;
+  try { for (let n = 0; n < 12 && HF.dec.decodeQueueSize + HF.q.length < 8; n++){ const c = s[HF.fed % N]; if (c.p + c.z > HF.n){ dry = true; break; } HF.dec.decode(new EncodedVideoChunk({ type: c.k ? 'key' : 'delta', timestamp: Math.round(HF.fed / 3e-5), data: HF.b.subarray(c.p, c.p + c.z) })); HF.fed++; }
+    // the clock counts pictures, in even steps, and waits for one that is late instead of jumping over it
+    const r = st > .9 ? Math.round(st) : 1 / Math.round(1 / st); if (Math.abs(st - r) < r * .2) st = r; HF.t = Math.min(HF.t + st, HF.top + .99); while (HF.q.length && num(HF.q[0]) <= HF.t){ if (f) f.close(); f = HF.q.shift(); }
+    HM.p = HF.t % N; if (f){ const i = num(f); HF.seen = true; HF.at = now; homeShow(f, i % N); f.close(); if (RM && i >= N){ HM.p = 0; homeEnd(); } } filmDraw(); if (f) return;   // less motion asked for: once round, then still
+  } catch(e){ if (f) f.close(); return homeBad(); }
+  if (dry) HF.at = now; else if (now - HF.at > 1500){   // a busy phone can be slow to give the first picture: the <video> is tried meanwhile, and whichever moves first is shown
+    if (!HF.seen && !HF.try && ex.src){ HF.try = true; homePlay(); } if (HF.seen || now - HF.at > 6000) homeBad(); } }
+// a <video> refused until a tap: its first picture (home.jpg) stays there meanwhile
+function homePlay(){ if (S.s !== 'home' || !ex.src || document.hidden) return; ex.play().then(() => { if (HF.vid) return; if (S.s !== 'home' || HF.seen) return ex.pause(); HF.none = HF.vid = true; homeShut(); }, () => {}); }
+function homeEnd(){ cancelAnimationFrame(exRaf); homeShut(); ex.pause(); }
+function startEx(){ homeEnd(); ex.muted = true; HF.vid = HF.none; HF.last = HF.at = performance.now(); HM.g.clearRect(0, 0, 720, 1088); HM.i = HM.p = 0; filmDraw(); if (HF.vid) homePlay(); exRaf = requestAnimationFrame(homeTick); }
+
+/* ================= snow ================= */
+const beside = () => Math.random() < .86 ? (Math.random() * .29 + (Math.random() < .5 ? 0 : .71)) : Math.random();   // on the home, beside the face
+const snows = [$('#snow'), $('#hsn'), ...$$('.snowc')].map(c => ({ c, f: Array.from({ length: 34 }, () => { const z = Math.random() ** 2.2; if (c.id === 'hsn'){ const r = [1.2, 1.2, 1.2, 1.7, 1.7, 1.7, 2.3, 2.3, 3][Math.random() * 9 | 0]; return [beside(), Math.random(), r, .012 + r * .024, Math.random() * 6]; } return [Math.random(), Math.random(), 1.2 + Math.random() * 2.4, .03 + Math.random() * .05, Math.random() * 6]; }) }));
+let snowOn = 0;
+function snowRun(){ const vis = s => s.c.id === 'snow' ? ['build', 'pv', 'ask', 'wrap'].includes(S.s) : s.c.id === 'hsn' ? S.s === 'home' && !app.classList.contains('paged') : s.c.parentElement.classList.contains('on'); if (snowOn || !snows.some(vis)) return; snowOn = 1; let l = performance.now();
+  const f = n => { const dt = Math.min(.05, (n - l) / 1000); l = n; let any = 0; for (const s of snows){ if (!vis(s)) continue; any = 1; const c = s.c, d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d)){ c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.9)';
+      for (const p of s.f){ if (!RM){ p[1] += p[3] * dt * 1.5; p[4] += dt; if (p[1] > 1.02){ p[1] = -.02; p[0] = c.id === 'hsn' ? beside() : Math.random(); } } g.globalAlpha = c.id === 'hsn' ? .95 : .35 + p[2] / 6; g.beginPath(); g.arc(p[0] * w + Math.sin(p[4]) * 9, p[1] * h, p[2], 0, 7); g.fill(); } }
+    if (any && !RM) requestAnimationFrame(f); else snowOn = 0; }; requestAnimationFrame(f); }
+
+/* ================= sound ================= */
+let ac, master; const actx = () => { if (!ac){ ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.connect(ac.destination); } if (ac.state !== 'running') ac.resume().catch(() => {}); return ac; };
+const awake = async () => { actx(); for (let i = 0; i < 12 && ac.state !== 'running'; i++){ ac.resume().catch(() => {}); await wait(100); } };
+let cur = null;
+function stopSong(fade){ const c = cur; cur = null; if (!c) return; const n = ac.currentTime; c.g.gain.cancelScheduledValues(n); c.g.gain.setValueAtTime(c.g.gain.value, n); c.g.gain.linearRampToValueAtTime(0, n + (fade || .08)); setTimeout(() => { try { c.src.stop(); c.g.disconnect(); } catch(e){} }, (fade || .08) * 1000 + 60); }
+// plays the song from `from`; with loop, goes round [a,b]. pos() = where the song is right now
+function playSong(from, o = {}){ stopSong(); const c = actx(), src = c.createBufferSource(), g = c.createGain(); src.buffer = S.song.buf; const at = c.currentTime + (o.delay || .06), d = Math.max(0, -from), st = Math.max(0, from);
+  if (o.loop){ src.loop = true; src.loopStart = S.a; src.loopEnd = Math.min(S.b, S.song.dur); } g.gain.setValueAtTime(0, at + d); g.gain.linearRampToValueAtTime(o.gain == null ? 1 : o.gain, at + d + .04); src.connect(g); g.connect(master); src.start(at + d, st);
+  if (c.state !== 'running') awake(); const h = { src, g, t0: at, from, loop: !!o.loop, a: S.a, b: Math.min(S.b, S.song.dur), pos(late){ const p = from + (c.currentTime - (late || 0) - at); return h.loop && p > h.a ? h.a + (p - h.a) % (h.b - h.a) : p; }, raw(){ const o = clamp(c.outputLatency || 0, 0, .4); h.lag = h.lag == null ? o : h.lag + (o - h.lag) * .05; return from - S.a + c.currentTime - h.lag - at; }, round(){ const p = from + (c.currentTime - at); return p < h.a ? 0 : Math.floor((p - h.a) / (h.b - h.a)); } }; cur = h; return h; }
+const audioCam = on => { try { if (navigator.audioSession) navigator.audioSession.type = on ? 'auto' : 'playback'; } catch(e){} };
+
+// the example song is 8 bars long: it goes round 6 times, to be as long as a real song
+const LOOP = 32 * .38217, NEVA = { beat: .38217, bpm: 157, round: 6 };
+function rounds(buf, n){ const sr = buf.sampleRate, one = Math.min(buf.length, Math.round(LOOP * sr)), end = Math.round(.004 * sr), out = actx().createBuffer(buf.numberOfChannels, Math.round(LOOP * n * sr), sr);
+  for (let c = 0; c < buf.numberOfChannels; c++){ const d = buf.getChannelData(c).slice(0, one), o = out.getChannelData(c); for (let i = 1; i <= end; i++) d[one - i] *= i / end; for (let i = 0; i < n; i++) o.set(i < n - 1 ? d : d.subarray(0, Math.min(one, o.length - Math.round(i * LOOP * sr))), Math.round(i * LOOP * sr)); } return out; }
+async function loadSong(ab, name, known){
+  let buf = ab.getChannelData ? ab : await E.decode(ab); if (known) buf = rounds(buf, known.round); const mono = E.toMono(buf), an = E.analyse(mono, buf.sampleRate); let bt, bpm, down;
+  if (known){ const n = Math.floor(buf.duration / known.beat) + 1; bt = Array.from({ length: n }, (_, i) => i * known.beat); down = 0; bpm = known.bpm; }
+  else ({ beats: bt, down, bpm } = E.findBeats(an.on, buf.duration));
+  const beat = known ? known.beat : 60 / bpm, song = { buf, mono, sr: buf.sampleRate, an, dur: buf.duration, beats: bt, beat, bar: beat * 4, bpm, name, downs: bt.filter((_, i) => i >= down && (i - down) % 4 === 0) };
+  if (!song.downs.length) song.downs = [0]; S.song = song; S.takes = []; S.len = 15; WV.used = false; bestPart(); drawWave(); beatVar(); return song;
+}
+const beatVar = () => { const b = S.song.beat; document.documentElement.style.setProperty('--beat', (b > .45 ? b * 2 : b * 4).toFixed(3) + 's'); };
+const nBars = len => clamp(Math.round(len / S.song.bar), 1, Math.max(1, Math.floor((S.song.dur - S.song.downs[0] + .06) / S.song.bar)));
+// where a take starts in the song. free: nothing in its sound says so, it starts with the part
+const offOf = (k, a = S.a) => k.free ? a : k.off;
+// how many videos have a picture during each bar of a part, and which ones are seen in it
+function seenIn(a, n){ const bar = S.song.bar, near = Math.max(.06, bar * .035), who = new Set(), bars = new Array(n).fill(0); S.takes.forEach((k, j) => { for (let i = 0; i < n; i++){ const x = a + i * bar - offOf(k, a); if (k.loop || x >= -near && x + bar <= k.dur + near){ bars[i]++; who.add(j); } } }); return { bars, who, whole: bars.every(Boolean) }; }
+/* the part with the most energy, always starting on a bar. With videos already there, it is where they are: every bar has a picture, as many videos as possible are seen,
+   two at least, and the part is shorter when they are */
+function bestPart(){ const g = S.song, r = g.an.rms, nb = nBars(S.len), ps = new Float64Array(r.length + 1); for (let i = 0; i < r.length; i++) ps[i + 1] = ps[i] + r[i];
+  const force = (d, L) => { const i0 = Math.round(d * E.FPS), i1 = Math.min(r.length, Math.round((d + L) * E.FPS)), p0 = Math.max(0, i0 - Math.round(g.bar * E.FPS)); let v = (ps[i1] - ps[i0]) / Math.max(1, i1 - i0); if (i0 > p0) v += .35 * Math.max(0, (ps[Math.min(r.length, i0 + i0 - p0)] - 2 * ps[i0] + ps[p0]) / (i0 - p0)); return v; };
+  const best = (n, need) => { let bs = -1, ba = null; for (const d of g.downs){ if (d + n * g.bar > g.dur + .06) break; let v = force(d, n * g.bar); if (need){ const q = seenIn(d, n); if (!q.whole || q.who.size < need) continue; v += q.who.size * 10 + q.bars.reduce((a, b) => a + b, 0) / n * 3; } if (v > bs + 1e-4){ bs = v; ba = d; } } return ba; };
+  let n = nb, a = null; for (let need = Math.min(2, S.takes.length); need > 0 && a == null; need--) for (n = nb; n > 0 && a == null; n--) if ((a = best(n, need)) != null) break;
+  if (a == null){ n = nb; a = best(nb, 0); if (a == null) a = g.downs[0]; } S.a = a; S.b = Math.min(g.dur, a + n * g.bar); }
+
+/* the part of the song: the yellow frame stays in the middle, the song slides under the finger.
+   at: the moment of the song on the left edge of the frame; k: pixels for one second; amp: one bar of the drawing every 5 pixels */
+const WV = { c: $('#wave'), el: $('.wave'), amp: [], k: 1, w: 0, h: 0, d: 1, fw: 0, at: 0, drag: null, ani: 0, raf: 0, used: false };
+const mmss = s => Math.floor((s + .02) / 60) + ':' + String(Math.floor((s + .02) % 60)).padStart(2, '0');
+const slack = () => Math.max(0, S.song.dur - (S.b - S.a));
+// the nearest bar the part can start on
+function onBar(a, L){ const g = S.song; let best = g.downs[0]; for (const d of g.downs){ if (d + L > g.dur + .06) break; if (Math.abs(d - a) < Math.abs(best - a)) best = d; } return best; }
+function drawWave(){ const g = S.song; if (!g) return; const { c, el } = WV, w = WV.w = el.clientWidth || app.clientWidth - 32, h = WV.h = el.clientHeight || 46, d = WV.d = Math.min(3, devicePixelRatio || 1); c.width = Math.round(w * d); c.height = Math.round(h * d);
+  WV.fw = Math.round(w * .62); WV.k = WV.fw / (S.b - S.a); WV.at = S.a; el.style.setProperty('--fw', WV.fw + 'px');
+  const r = g.an.rms, dt = 5 / WV.k, n = Math.ceil(g.dur / dt); WV.amp = Array.from({ length: n }, (_, i) => { let m = 0; for (let k = Math.floor(i * dt * E.FPS), e = Math.max(k + 1, Math.floor((i + 1) * dt * E.FPS)); k < e && k < r.length; k++) m = Math.max(m, r[k]); return m; });
+  $$('.lens button').forEach(b => { const l = +b.dataset.len; b.classList.toggle('on', l === S.len); b.setAttribute('aria-pressed', l === S.len); if (l) b.setAttribute('aria-disabled', l > 15 && g.dur < l * .8); }); label(); paintWave(); }
+function label(a){ const e = $('.wl'), s = a == null ? S.a : a, move = slack() > S.song.bar * .5, hint = move && !WV.used, x = !move ? t('wAll', { s: Math.round(S.song.dur) }) : hint ? t('wHint') : mmss(s) + '  –  ' + mmss(s + S.b - S.a); if (e.textContent !== x) e.textContent = x; e.classList.toggle('hint', hint); WV.el.classList.toggle('hint', hint); WV.el.classList.toggle('all', !move);
+  WV.el.setAttribute('aria-valuemin', 0); WV.el.setAttribute('aria-valuemax', Math.round(slack())); WV.el.setAttribute('aria-valuenow', Math.round(s)); WV.el.setAttribute('aria-valuetext', mmss(s) + ' – ' + mmss(s + S.b - S.a)); }
+function paintWave(){ const { c, d, w, h, k, fw, amp } = WV, g = c.getContext('2d'), x0 = (w - fw) / 2, x1 = x0 + fw, o = x0 - WV.at * k, now = cur && cur.loop && !WV.drag ? cur.pos() : -1; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+  for (let j = Math.max(0, Math.floor(-o / 5) - 1); j < amp.length; j++){ const X = o + j * 5 + 1; if (X > w) break; const s = WV.at + (X + 1.5 - x0) / k, bh = Math.max(3, amp[j] * (h - 16)); g.fillStyle = X + 2 < x0 || X + 1 > x1 ? '#b3c7e1' : s <= now ? '#0a0d14' : '#1f6fd6'; g.beginPath(); if (g.roundRect) g.roundRect(X, (h - bh) / 2, 3, bh, 1.5); else g.rect(X, (h - bh) / 2, 3, bh); g.fill(); }
+  if (now >= WV.at){ g.fillStyle = '#ff3d46'; g.fillRect(clamp(x0 + (now - WV.at) * k, x0 + 3, x1 - 5), 3, 2.5, h - 6); } }
+// the wave goes to its place, and the song starts from there at once
+function slideTo(a){ const L = S.b - S.a, from = WV.at, t0 = performance.now(), ms = clamp(180 + Math.abs(a - from) * WV.k * .7, 180, 420); S.a = a; S.b = Math.min(S.song.dur, a + L); cancelAnimationFrame(WV.ani); label();
+  if (RM){ WV.at = a; paintWave(); } else { const f = n => { const q = Math.min(1, (n - t0) / ms); WV.at = a + (from - a) * Math.pow(1 - q, 3); if (q < 1) WV.ani = requestAnimationFrame(f); if (!cur) paintWave(); }; WV.ani = requestAnimationFrame(f); } loopReady(); }
+function setLen(l){ const g = S.song; if (l > 15 && g.dur < l * .8) return toast(t('tLen', { s: Math.round(g.dur) })); S.len = l; const L = nBars(l) * g.bar; S.a = onBar(S.a, L); S.b = Math.min(g.dur, S.a + L); drawWave(); loopReady(); }
+{ const el = WV.el; let v = 0, lx = 0, lt = 0;
+  el.addEventListener('pointerdown', e => { if (!S.song || S.s !== 'ready') return; const r = el.getBoundingClientRect(); cancelAnimationFrame(WV.ani); WV.drag = { x: e.clientX, a: WV.at, z: el.clientWidth / r.width, l: r.left, moved: false }; v = 0; lx = e.clientX; lt = e.timeStamp; try { el.setPointerCapture(e.pointerId); } catch(x){} });
+  el.addEventListener('pointermove', e => { const D = WV.drag; if (!D) return; const dx = (e.clientX - D.x) * D.z; if (!D.moved){ if (Math.abs(dx) < 4) return; D.moved = true; el.classList.add('held'); stopSong(.12); }
+    const m = slack(), a = D.a - dx / WV.k; WV.at = a < 0 ? a * .3 : a > m ? m + (a - m) * .3 : a; const dt = Math.max(1, e.timeStamp - lt); v += ((lx - e.clientX) * D.z / WV.k / dt - v) * .4; lx = e.clientX; lt = e.timeStamp; if (m > S.song.bar * .5) WV.used = true; label(onBar(WV.at, S.b - S.a)); paintWave(); });
+  const up = e => { const D = WV.drag; if (!D) return; WV.drag = null; el.classList.remove('held'); const L = S.b - S.a; if (D.moved){ if (e.timeStamp - lt > 90) v = 0; return slideTo(onBar(clamp(WV.at + v * 260, 0, slack()), L)); }
+    const x = (e.clientX - D.l) * D.z - WV.w / 2; if (e.type === 'pointerup' && Math.abs(x) > WV.fw / 2 && slack() > S.song.bar * .5){ WV.used = true; slideTo(onBar(clamp(S.a + x / WV.k, 0, slack()), L)); } };   // a tap beside the frame: the song comes there
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageDown: 8, PageUp: -8 }[e.key]; if (!k || !S.song || S.s !== 'ready') return; e.preventDefault(); WV.used = true; slideTo(onBar(clamp(S.a + k * S.song.bar, 0, slack()), S.b - S.a)); }); }
+function loopReady(){ if (S.s !== 'ready') return; const h = playSong(S.a, { loop: true, gain: .8 }); cancelAnimationFrame(WV.raf); const f = () => { if (cur !== h) return; if (!WV.drag) paintWave(); WV.raf = requestAnimationFrame(f); }; f(); }
+
+/* ================= camera ================= */
+const inApp = () => /Instagram|FBAN|FBAV|musical_ly|TikTok|Snapchat|Line\//i.test(navigator.userAgent);
+async function openStream(){ const v = { facingMode: S.facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, a = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+  let err; for (const c of [{ video: v, audio: a }, { video: { facingMode: S.facing }, audio: true }, { video: true, audio: true }]){ try { return await navigator.mediaDevices.getUserMedia(c); } catch(e){ err = e; if (/NotAllowed|Security/.test(e.name)) throw e; } } throw err; }
+function closeStream(){ if (S.stream) S.stream.getTracks().forEach(k => k.stop()); S.stream = null; }
+async function camOn(){ if (S.mode === 'demo'){ app.dataset.cam = 'back'; camDemo(S.takes.length); return; } audioCam(true); if (!S.stream) S.stream = await openStream(); app.dataset.cam = S.facing === 'user' ? 'front' : 'back'; camK = 0; cam.removeAttribute('src'); cam.srcObject = S.stream; cam.loop = false; await cam.play().catch(() => {}); app.classList.add('cam'); }
+const DEMO = [3, 2, 1]; let camK = 0;
+function camDemo(i){ const k = DEMO[Math.min(2, i)]; cam.srcObject = null; cam.muted = true; cam.loop = true; app.classList.add('cam'); DEMO.forEach(j => whole(takeUrl(j)));
+  if (camK === k){ cam.play().catch(() => {}); return; } camK = k; whole(takeUrl(k)).then(u => { if (camK !== k) return; cam.src = u; cam.play().catch(() => {}); }); }
+function camOff(){ app.classList.remove('cam'); setTimeout(() => { if (!app.classList.contains('cam')){ cam.pause(); closeStream(); audioCam(false); } }, 420); }
+async function askCam(){ actx(); if (S.stream) return camLive();
+  go('ask'); if (S.mode === 'demo'){ await wait(320); if (S.s === 'ask') $('#ios').classList.add('on'); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return camNo(); const run = ++S.run;
+  try { await camOn(); if (run !== S.run) return; camLive(); } catch(e){ if (run === S.run) camNo(); } }
+function camNo(){ go('live'); openPan(inApp() ? 'insta' : 'denied'); }
+function camLive(){ if (S.song){ go('ready'); loopReady(); } else { go('live'); openPan('song'); } }
+
+/* ================= song ================= */
+async function useSong(get, name, known){ $('#tWait').textContent = t('wBeat'); openPan('wait'); actx(); const t0 = performance.now();
+  try { const ab = await get(); await wait(30); await loadSong(ab, name, known); } catch(e){ console.warn('song', e); toast(t('tSong')); if (!S.song) return openPan('song'); }
+  const left = 900 - (performance.now() - t0); if (left > 0) await wait(left); if (S.pan !== 'wait') return; if (S.pend.length) return takeFiles(); afterSong(); }
+function afterSong(){ if (S.mode === 'demo' || S.stream){ go('ready'); loopReady(); camOn().catch(() => {}); } else if (S.takes.length >= 2) build(); else askCam(); }
+const demoSong = () => useSong(() => fetch(EX + 'song.mp3').then(r => r.arrayBuffer()), 'neva die', NEVA);
+
+/* ================= filming ================= */
+const MIME = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/mp4;codecs=vp9,opus', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+const buzz = x => { try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(x); } catch(e){} };
+const ring = p => rec.style.setProperty('--p', clamp(p * 100, 0, 100).toFixed(2));
+function shot(v, mir){ const c = document.createElement('canvas'); c.width = 180; c.height = 240; const g = c.getContext('2d'), vw = v.videoWidth, vh = v.videoHeight; if (!vw) return 'a/t1.jpg'; const k = Math.max(180 / vw, 240 / vh), w = 180 / k, h = 240 / k; if (mir){ g.translate(180, 0); g.scale(-1, 1); } try { g.drawImage(v, (vw - w) / 2, (vh - h) * .22, w, h, 0, 0, 180, 240); return c.toDataURL('image/jpeg', .8); } catch(e){ return 'a/t1.jpg'; } }
+/* one tap films the three takes, one after the other, and the edit starts by itself. A tap never loses anything:
+   during a take it says « this one is done », between two takes it goes at once, at the end it goes to the edit.
+   i: only this take, filmed again. how: 'hold' = it waits for a tap, 'redo' = this take is filmed again */
+async function session(i, how){ const run = ++S.run; S.only = i; if (i == null && S.takes.length > 2) return wrap();
+  for (;;){ const n = i == null ? S.takes.length : i; if (how != null && !await between(run, n, how)) return;
+    const r = await oneTake(run, n); if (run !== S.run || !r) return; how = r === 'again' ? 'redo' : ''; if (!how && (i != null || S.takes.length > 2)) break; }
+  wrap(run); }
+// they are all there. After filming, the edit starts by itself; coming back from the edit, nothing starts alone
+async function wrap(run){ S.auto = run != null; app.classList.toggle('auto', S.auto); $('#mas img').src = S.auto ? 'a/m-bravo.webp' : 'a/m-pointe.webp'; $('#mas .bub').textContent = t(S.auto ? 'tipW' : 'tipB'); go('wrap'); if (S.auto){ await wait(2100); if (run === S.run && S.s === 'wrap') build(); } }
+// not ready yet: it waits, the takes already filmed are kept
+function hold(){ $('#cd').innerHTML = ''; if (S.takes.length) return session(S.only, 'hold'); S.run++; stopSong(.15); go('ready'); setTimeout(loopReady, 260); if (S.mode === 'demo') camDemo(0); }
+async function oneTake(run, n){ const demo = S.mode === 'demo', g = S.song; S.cur = n; S.cut = false; stopSong(); go('count'); ring(0); chip(t('take', { n: n + 1 }));
+  if (demo) camDemo(n); else if (!S.stream) try { await camOn(); } catch(e){ camNo(); return false; }
+  const cd = $('#cd'), show = (x, ms, go_) => { cd.innerHTML = ''; const b = document.createElement('b'); b.textContent = x; if (go_) b.className = 'go'; b.style.setProperty('--cd', ms + 'ms'); cd.append(b); };
+  for (let i = S.timer; i > 3; i--){ show(i, 1000); await wait(1000); if (run !== S.run) return false; }
+  // the 3-2-1 falls on the beat, and the song already plays under it
+  let u = g.beat; while (u < .62) u *= 2; const lead = 3 * u, L = S.b - S.a; let mr = null, ch = [], recAt = 0;
+  if (!demo){ const mime = MIME.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)); mr = new MediaRecorder(S.stream, Object.assign({ videoBitsPerSecond: 8e6, audioBitsPerSecond: 192000, videoKeyFrameIntervalDuration: 1000 }, mime ? { mimeType: mime } : {})); mr.ondataavailable = e => e.data && e.data.size && ch.push(e.data); const st = new Promise(r => { mr.onstart = () => { recAt = performance.now(); r(); }; setTimeout(r, 900); }); mr.start(1000); await st; if (!recAt) recAt = performance.now(); }
+  const drop = () => { cd.innerHTML = ''; if (mr && mr.state !== 'inactive') try { mr.stop(); } catch(e){} }; await awake(); if (run !== S.run){ drop(); return false; }
+  const h = playSong(S.a - lead, { delay: .12 }), abort = () => { drop(); if (cur === h) stopSong(.15); return false; }; let last = 4; const offs = [];
+  while (true){ if (run !== S.run) return abort(); const p = h.pos() - S.a; offs.push(h.pos() - (performance.now() - recAt) / 1000); if (p >= -.02) break; const k = clamp(Math.ceil(-p / u), 1, 3); if (k !== last){ last = k; show(k, u * 1000); } await new Promise(r => requestAnimationFrame(r)); }
+  cd.innerHTML = ''; go('rec'); buzz(18);
+  if (demo){ cam.loop = false; cam.currentTime = DEMO[n] === 1 ? 0 : (S.a + LOOP) % LOOP; cam.play().catch(() => {}); }
+  // example mode: takes are shortened, so nobody has to wait
+  const real = demo ? Math.min(L, n < 2 ? 3.057 : 2.75) : Math.min(L, g.dur - S.a); let thumb = null, q = 0;
+  while (true){ if (run !== S.run) return abort(); const p = h.pos() - S.a; q = clamp(p / real, 0, 1); ring(q); bars(q); chip(t('take', { n: n + 1 }) + ' · ' + fmtS(L * (1 - q))); if (!thumb && q > .45) thumb = shot(cam, !demo && S.facing === 'user'); if (q >= 1 || S.cut) break; offs.length < 400 && offs.push(h.pos() - (performance.now() - recAt) / 1000); await new Promise(r => requestAnimationFrame(r)); }
+  // stopped by a tap: long enough, it is kept as it is; too short, the same take starts again
+  const lat = (ac.outputLatency || ac.baseLatency || 0); if (S.cut && q < .4 && L * q < 5){ abort(); return 'again'; } stopSong(.35); thumb = thumb || shot(cam, !demo && S.facing === 'user');
+  const k = demo ? demoTake(DEMO[n]) : { thumb, mir: S.facing === 'user', off: S.a, dur: L };
+  if (!demo){ if (!S.cut) await wait(140); const end = new Promise(r => { mr.onstop = r; setTimeout(r, 2500); }); mr.stop(); offs.sort((a, b) => a - b); const est = offs[offs.length >> 1] - lat; k.off = est; k.dur = (performance.now() - recAt) / 1000; k.ready = end.then(() => finish(k, new File(ch, 'take.' + (/mp4/.test(mr.mimeType) ? 'mp4' : 'webm'), { type: mr.mimeType.split(';')[0] }), est)); }
+  S.takes[n] = k; buzz([14, 50, 14]); fly(k.thumb, n); return true; }
+// what the app does after a take: right duration, then its own sound is lined up with the song
+async function finish(k, file, est){ let blob = file; try { const r = await E.remuxTake(file); if (r){ blob = new Blob([r.buf], { type: 'video/mp4' }); k.dur = r.dur; } } catch(e){} k.url = URL.createObjectURL(blob);
+  try { const buf = await E.decode(await file.arrayBuffer()); await wait(20); const g = S.song, m = E.toMono(buf), i0 = Math.max(0, Math.floor((est - 1.2) * g.sr)), i1 = Math.min(g.mono.length, Math.ceil((est + k.dur + 1.2) * g.sr)), al = E.align(E.analyse(g.mono.slice(i0, i1), g.sr), E.analyse(m, buf.sampleRate));
+    const c = (al.cands || [al.offset]).map(o => o + i0 / g.sr).sort((a, b) => Math.abs(a - est) - Math.abs(b - est))[0]; k.conf = al.conf; if (Math.abs(c - est) < .4 && al.conf > 6) k.off = c; } catch(e){ console.warn('align', e); } }
+function fly(url, i){ const r = app.getBoundingClientRect(), z = app.clientWidth / r.width, sl = $$('.slot')[i]; if (RM || !sl) return; const W = app.clientWidth, H = app.clientHeight, w = Math.min(W * .62, H * .42), h = w * 58 / 45, x = (W - w) / 2, y = H * .16; const f = document.createElement('div'); f.className = 'fly'; f.style.cssText = `width:${w}px;height:${h}px;background-image:url("${url}")`; app.append(f);
+  requestAnimationFrame(() => { const q = sl.getBoundingClientRect(), dy = parseFloat(getComputedStyle(dock).getPropertyValue('--x') || 0); const X = (q.left - r.left) * z, Y = (q.top - r.top) * z + dy, k = q.width * z / w; const an = f.animate([{ transform: `translate(${x}px,${y}px) scale(.94)`, opacity: 0 }, { transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1, offset: .2 }, { transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1, offset: .42, easing: 'cubic-bezier(.645,.045,.355,1)' }, { transform: `translate(${X}px,${Y}px) scale(${k})`, opacity: 1 }], { duration: 860, easing: 'cubic-bezier(.165,.84,.44,1)', fill: 'forwards' }); const e = $$('.slot')[i]; e.style.visibility = 'hidden'; an.onfinish = () => { e.style.visibility = ''; f.remove(); }; }); }
+// between two takes: one sentence, five seconds, and it goes again. how: 'hold' waits for a tap. true: it is still this session's turn
+async function between(run, n, how){ const redo = how === 'redo'; S.cur = n; S.paused = how === 'hold'; $('#mas img').src = redo || n < 2 ? 'a/m-pouce.webp' : 'a/m-bravo.webp'; $('#mas .bub').textContent = t(redo ? 'tipR' : n < 1 ? 'tipR' : n === 1 ? 'tip2' : 'tip3'); go('between'); if (S.mode === 'demo') setTimeout(() => { if (run === S.run) camDemo(n); }, 700);
+  S.now = false; let left = 5, l = performance.now(); const num = $('.num');
+  while (left > 0 && !S.now){ if (run !== S.run) return false; const p = performance.now(); if (!S.paused) left -= (p - l) / 1000; l = p; ring(1 - left / 5); const x = String(Math.ceil(left) || 1); if (num.textContent !== x) num.textContent = x; await new Promise(r => requestAnimationFrame(r)); } return run === S.run; }
+
+/* ================= videos already on the phone (importer.js reads them) ================= */
+const nick = n => { const x = (n || '').replace(/\.[^.]+$/, ''); return x.length > 20 ? x.slice(0, 18) + '…' : x || t('aVid'); };
+async function takeFiles(){ if (!S.song) return openPan('song'); const all = S.pend.splice(0), list = all.slice(0, Math.max(0, 5 - S.takes.length)), bad = [], say = x => { $('#tWait').textContent = x; }, news = []; say(t(all[0] === 'demo' ? 'wTakes' : 'wTake1')); openPan('wait'); await wait(60);
+  if (all[0] === 'demo'){ await wait(1200); demoTakes(); }
+  else for (let i = 0; i < list.length; i++){ if (list.length > 1) say(t('wTake', { i: i + 1, n: list.length })); try { S.takes.push(await Importer.take(list[i], S.song)); } catch(e){ console.warn('video', e); bad.push([nick(list[i].name), e.why || 'pic']); } await wait(0); }
+  const n = S.takes.length, real = all[0] !== 'demo'; if (n && real){ const mine = WV.used && [S.a, S.b]; Importer.agree(S.takes); bestPart();
+    // the part he chose himself stays, as long as the videos show it
+    if (mine){ const q = seenIn(mine[0], Math.max(1, Math.round((mine[1] - mine[0]) / S.song.bar))); if (q.whole && q.who.size >= Math.min(2, n)) [S.a, S.b] = mine; else if (Math.abs(S.a - mine[0]) > .1) news.push(t('tMoved')); } }
+  else if (n) bestPart(); drawWave();
+  if (real){ const odd = S.takes.filter(k => k.odd), who = n && seenIn(S.a, Math.max(1, Math.round((S.b - S.a) / S.song.bar))).who, far = S.takes.filter((k, i) => !k.free && !who.has(i));
+    if (odd.length) news.unshift(odd.length > 1 ? t('tOdds', { x: odd.length }) : t(odd[0].odd === 'none' ? 'tMute' : 'tOdd', { n: nick(odd[0].name) })); if (far.length && n > 1) news.unshift(t('tFar', { n: nick(far[0].name) })); if (all.length > list.length) news.push(t('tMax'));
+    if (bad.length && n) news.unshift(bad.length > 1 ? t('tBad', { x: bad.length }) : t('nv' + bad[0][1], { n: bad[0][0] })); }
+  tell(news); if (n >= 2) return build(); if (!n) return noVideo(t(bad.length > 1 ? 'nvTn' : 'nvT'), bad.slice(0, 3).map(([x, why]) => t('nv' + why, { n: x })).join(' ')); if (S.stream || S.mode === 'demo'){ go('ready'); loopReady(); } else noVideo(t('oneT'), t('oneP')); }
+// nothing to show yet: what happened, and the two ways to go on
+function noVideo(h, p){ $('#nvT').textContent = h; $('#nvP').textContent = p; if (S.s !== 'live') go('live'); openPan('novid'); }
+// what there is to say about the videos, one thing at a time
+async function tell(l){ for (const x of l.slice(0, 3)){ toast(x, 4400); await wait(4700); } }
+function demoTake(i){ const k = { n: i, off: 0, dur: i === 1 ? 2.87 : 12.23, loop: LOOP, thumb: 'a/t' + i + '.jpg', mir: false }; k.ready = whole(takeUrl(i)).then(u => { k.url = u; }); return k; }
+const demoTakes = () => { S.takes = DEMO.map(demoTake); };
+
+/* ================= the edit ================= */
+// where a take is, in its own file, at a moment of the song
+const inTake = (T_, s) => T_.loop ? ((s - T_.off) % T_.loop + T_.loop) % T_.loop : s - offOf(T_);
+// the four effects of the panel, and what they are made of in the edit
+const KIND = { clin: ['clin'], replay: ['replay'], pile: ['pile'], slow: ['glisse', 'lent'] };
+let OLD = false, faceRows = null;   // OLD: a take cannot be read picture by picture here, its <video> is used instead
+const canDo = () => OLD ? ['clin'] : window.Ralenti && Ralenti.warm(Lecteur.W, Lecteur.H) ? Montage.TYPES : Montage.TYPES.filter(k => !Montage.SPEED[k]);
+const forFilm = T_ => ({ id: T_.url, sp: T_.sp, mir: T_.mir, at: p => clamp(inTake(T_, S.a + p), 0, Math.max(0, T_.dur - .02)) });
+// a third of the frame, as a part of the height of a picture that fills a phone's screen: a repeated shot must hold the whole face in it
+const third = () => { const [w, h] = S.fmt.split(':').map(Number); return h / w * 9 / 16 / 3; };
+const rowsOf = T_ => (T_.n ? faceRows && faceRows[T_.n] : Lecteur.Faces.rows.get(T_.url)) || [];
+/* The cuts are worked out once, with the place of every effect in them: turning an effect on or off never moves a cut, and the free snippet and the Pro one
+   have the same cuts. S.edit: everything, S.plan: the shots, S.plan2: the shots with the effects chosen (all of them while none is: it is what the offers show) */
+function makePlan(){ const g = S.song, r = E.rng(S.seed), P = E.PACES[S.pace], L = S.b - S.a, nb = Math.max(1, Math.round(L / g.bar)), shots = [], can = canDo();
+  for (let i = 0; i < nb; i++){ const p = E.pickW(r, i % 4 === 3 ? P.last : P.bar); if (p.length === 1 && shots.length && shots[shots.length - 1] === 4 && g.bar < 1.7 && r() < P.hold) shots[shots.length - 1] = 8; else shots.push(...p); }
+  const loops = S.takes.some(T_ => T_.loop), R = S.a % LOOP, marks = []; if (loops) for (let m = LOOP - R; m < L; m += LOOP) marks.push(m);
+  const has = (k, a, b) => { const T_ = S.takes[k], x = inTake(T_, S.a + a + .06), y = inTake(T_, S.a + b - .06); return x >= 0 && y <= T_.dur && Math.abs(y - x - (b - a - .12)) < .01; };
+  const face = (k, a, b) => { if (OLD) return null; const T_ = S.takes[k], x = inTake(T_, S.a + a + 1e-3); return Montage.faceIn(rowsOf(T_), x, x + b - a, third()); };
+  S.edit = Montage.plan({ beat: g.beat, L, one: loops ? -R : 0, shots, marks, seed: S.seed, want: new Set(can), n: S.takes.length, has, face }); S.edit.can = can; S.fit = {}; S.plan = S.edit.cuts; dress(); }
+function dress(){ if (!S.edit) return; S.plan2 = Montage.dress(S.edit, S.fx.size ? [...S.fx].flatMap(k => KIND[k]).filter(k => S.edit.can.includes(k)) : S.edit.can); strip(); }
+// a repeated shot is only kept once its face has been looked at, in the take itself: this takes one or two tenths of a second
+const look = e => { const T_ = S.takes[e.k], x = inTake(T_, S.a + e.w0 + 1e-3); return Lecteur.Faces.find(forFilm(T_), x, x + e.t - e.w0); };
+async function settle(run){ for (let i = 0; i < 8 && S.plan2 && S.plan2.wait; i++){ await look(S.plan2.fx.find(e => e.wait)); if (run !== S.run || !S.edit) return; dress(); } }
+/* which effects have a place in these cuts: looked at when their panel opens, so that one that cannot be done is grey before anybody touches it.
+   S.fit: the first place of each, null when it has none */
+async function fits(){ const P = S.edit, F = S.fit; if (!P || OLD) return; for (const k in KIND){ if (k in F || !KIND[k].some(x => P.can.includes(x))) continue; let l = []; for (let i = 0; i < 12; i++){ l = Montage.dress(P, KIND[k].filter(x => P.can.includes(x))).fx.filter(e => KIND[k].includes(e.type)); const e = l.find(e => e.wait); if (!e) break; await look(e); if (P !== S.edit) return; } F[k] = l[0] || null; } fxBtns(); }
+// how high the face is on the picture shown now, or in this take
+const faceY = (k, p) => { const T_ = S.takes[k], R = T_ ? rowsOf(T_) : [], f = R[Math.round(inTake(T_, S.a + p) / .2)] || R.find(Boolean); return f ? f[1] + f[3] / 2 : .3; };
+// the timeline: one colour for each take, and in yellow the places of the effects that are on
+function strip(){ const tl = $('.tl'), L = S.edit.L; tl.innerHTML = ''; for (const c of S.plan){ const s = document.createElement('s'); s.className = 't' + c.k; s.style.flex = (c.b - c.a) + ' 0 0'; tl.append(s); }
+  if (S.fx.size) for (const e of S.plan2.fx) if (!e.wait){ const b = document.createElement('b'); b.style.left = ((e.w0 + e.t) / 2 / L * 100).toFixed(2) + '%'; tl.append(b); } tl.append(document.createElement('u')); }
+// opens the takes, works out the edit, and gets its first pictures ready
+async function prepare(run){ await Promise.all(S.takes.map(k => k.ready)); if (run !== S.run) return; if (S.takes.some(k => k.n) && !faceRows) faceRows = await fetch('a/visages.json').then(r => r.json()).catch(() => ({}));
+  { const g = S.song, e = Math.max(...S.takes.map(k => k.loop ? S.b : Math.min(S.b, offOf(k) + k.dur))); if (e < S.b - .25) S.b = S.a + Math.max(1, Math.floor((e - S.a) / g.bar + .03)) * g.bar;
+    // the part was moved to a moment nobody was filmed on: back to where the videos are
+    if (!seenIn(S.a, Math.max(1, Math.round((S.b - S.a) / g.bar))).whole){ const a = S.a; bestPart(); if (Math.abs(S.a - a) > .1){ drawWave(); toast(t('tMoved'), 4000); } } }
+  const sps = await Promise.all(S.takes.map(k => Lecteur.open(k.url))); if (run !== S.run) return; S.takes.forEach((k, i) => { k.sp = sps[i]; }); OLD = sps.some(x => !x); if (OLD) await loadVideos(); if (run !== S.run) return;
+  makePlan(); fxBtns(); if (!OLD){ await settle(run); if (run === S.run) await cue(0); } }
+async function build(){ const run = ++S.run; stopSong(.2); go('build'); $$('#jug i').forEach((e, i) => { const k = S.takes[i % S.takes.length]; e.style.backgroundImage = `url("${k.thumb}")`; }); const bar = $('#bld .bar i'); bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void bar.offsetWidth; bar.style.transition = 'transform 2100ms cubic-bezier(.3,.6,.4,1)'; bar.style.transform = 'scaleX(.92)';
+  camOff(); S.seed = 7; await Promise.all([wait(2100), prepare(run)]); if (run !== S.run) return; bar.style.transition = 'transform 220ms linear'; bar.style.transform = 'scaleX(1)'; await wait(240); if (run === S.run) preview(); }
+
+/* Playing the edit: one clock, the song. The pictures are ready before their turn (lecteur.js): here, one is only shown */
+let pvRaf = 0, ph = null, ck = 0, ckT = 0, pvId = 0, asked = null, seen = null; const endG = $('.duo canvas').getContext('2d'), onEnd = () => $('#pDone').classList.contains('on');
+const pro = () => S.fx.size > 0 || S.pan === 'mark';
+// gets the pictures of a place of the part ready; the ones on screen go on meanwhile
+function cue(at){ if (asked && asked.at === at && asked.P === S.plan2) return asked.film; asked = { at, P: S.plan2, film: Lecteur.cue(S.takes.map(forFilm), S.plan2, at) }; return asked.film; }
+function preview(){ go('pv'); app.classList.remove('paused'); setLook(); setFmt(); app.classList.toggle('words', S.words); trial(); playPv(0, undefined, true); }
+// opening: the screen has just come. Its first drawing can take a moment: the first picture is shown, and the song starts once it is really on screen
+const painted = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+async function playPv(at = 0, gain, opening){ const id = ++pvId; audioCam(false); actx(); let from = at;
+  if (OLD) vids.forEach(v => { v.dr = null; v.play().catch(() => {}); });
+  else { const f = Lecteur.film, held = !ph && f && f.alive && S.held === at; if (!held){ const n = await cue(at); asked = null; if (id !== pvId || !n) return; Lecteur.show(n); } S.held = null; if (opening){ const s = Lecteur.film.see(from); if (s){ Two.s = s; Two.p = from; showPv(true); offers(performance.now(), true); } await painted(); if (id !== pvId) return; } }
+  ph = playSong(S.a + from, { loop: true, gain }); ph.x0 = from; ck = from; ckT = 0; app.classList.remove('paused'); cancelAnimationFrame(pvRaf); pvRaf = requestAnimationFrame(tickPv); }
+function pausePv(){ pvId++; if (!ph) return; const L = S.b - S.a; S.at = ((ck % L) + L) % L; if (!OLD && Lecteur.film){ Lecteur.film.hold(ck); S.held = S.at; } ph = null; stopSong(); if (OLD) vids.forEach(v => v.pause()); cancelAnimationFrame(pvRaf); app.classList.add('paused'); }
+if (window.Lecteur) Lecteur.onfail = async () => { if (OLD || !S.edit) return; OLD = true; const run = S.run, on = !!ph; Lecteur.close(); await loadVideos(); if (run !== S.run) return; makePlan(); fxBtns(); if (on) playPv(clamp(ck % (S.b - S.a), 0, S.b - S.a)); };
+/* the place in the part, the turns of the song included. The song's own clock goes forward by small steps on some phones: the pictures follow it smoothly */
+function clock(ts){ const raw = Math.max(ph.x0, ph.raw()), dt = ckT ? Math.min(.25, (ts - ckT) / 1000) : 0; ckT = ts; const d = raw - ck - dt; ck = !dt || Math.abs(d) > .12 ? raw : Math.max(ck, ck + dt + d * .08); return ck; }
+function tickPv(ts){ if (!ph || S.s !== 'pv') return; pvRaf = requestAnimationFrame(tickPv); const L = S.b - S.a, x = clock(ts), p = x % L, s = OLD ? oldSee(p) : Lecteur.film.see(x); if (!s) return; Two.p = p; const fresh = OLD || Two.s !== s; Two.s = s; showPv(); offers(ts, fresh);
+  const u = $('.tl u'); u.style.transform = `translateX(${p / L * ($('.tl').clientWidth - 6)}px)`; if (S.words){ const w = T[S.lang].words, x = w[Math.floor(p / (S.song.beat * 4)) % w.length], e = $('#lyr'); if (e.textContent !== x) e.textContent = x; } }
+// the picture of the montage's screen: drawn when it changes, not at every refresh
+function showPv(force){ const s = Two.s, q = pro(); if (!s || onEnd() || !force && !OLD && seen && seen.s === s && seen.q === q) return; seen = { s, q }; Lecteur.draw(sg, scr.width, scr.height, s, q); }
+function remix(){ S.seed += 13; makePlan(); toast(t('tRemixed'), 1200); replan(0); }
+// the edit has changed: from the start, or from a place of the part
+async function replan(at){ const run = S.run; if (!OLD) await settle(run); if (run === S.run && S.s === 'pv') playPv(at); }
+/* an effect is turned on: its first place is played at once, one or two beats before it. Turned off, nothing stops: the next pictures simply come without it */
+async function setFx(k){ const on = !S.fx.has(k), run = S.run, id = ++S.fxId, no = () => toast(t(k === 'pile' ? 'tFxFace' : 'tFxNo'), 2600); if (on && S.fit && S.fit[k] === null) return no(); on ? S.fx.add(k) : S.fx.delete(k); fxBtns(); trial(); dress(); if (!on || OLD){ if (!OLD && Lecteur.film) Lecteur.film.change(S.plan2); if (!ph) showPv(true); if (on) playPv(0); return; }
+  await settle(run); if (run !== S.run || id !== S.fxId) return; const e = S.plan2.fx.find(e => KIND[k].includes(e.type)); if (!e){ S.fx.delete(k); S.fit[k] = null; fxBtns(); trial(); dress(); if (Lecteur.film) Lecteur.film.change(S.plan2); return no(); }
+  toast(t('tFxOn'), 1800); if (Montage.SPEED[e.type]) await Promise.race([Lecteur.slows(S.takes.map(forFilm), S.plan2), wait(3000)]); if (run !== S.run || id !== S.fxId || S.s !== 'pv') return; const b = S.song.beat; playPv(Math.max(0, Math.floor((e.w0 - 1) / b + .02) * b)); }
+// a Pro thing is on: a strip above the button says so, and what it costs to keep it
+let was1 = false; const trial = () => { const on = S.fx.size > 0 || LOOKS.find(l => l[0] === S.look)[2]; if (app.classList.toggle('trial', !!on) !== was1){ was1 = !!on; fitPv(); } };
+function setLook(){ const f = LOOKS.find(l => l[0] === S.look)[1] || 'none'; scr.style.filter = f; $$('.looks button').forEach(b => b.classList.toggle('on', b.dataset.look === S.look)); trial(); }
+// the snippet is always shown whole: it takes the room left above the snow, and shrinks when a panel rises
+function fitPv(){ if (S.s !== 'pv' && S.s !== 'build') return; const W = app.clientWidth, H = app.clientHeight, st = parseFloat(getComputedStyle(app).getPropertyValue('--stp')) || 0, [rw, rh] = S.fmt.split(':').map(Number), top = 12 + st, av = H - 137 - 34 - top - 5, w = Math.floor(Math.min(W - 14 - 86, av * rw / rh)), h = Math.floor(w * rh / rw); let x = 14, y = top + Math.max(0, Math.round((av - h) * .42)), k = 1; if (y < 62 && W - 86 - w >= 72) x = 72 + (W - 86 - w - 72) / 2; app.classList.toggle('over', y < 62 && x < 62);
+  if (S.pan){ const a2 = H - $(`.pan[data-p=${S.pan}]`).offsetHeight - 36 - top - 6; k = clamp(Math.min(a2 / h, (W - 148) / w), .2, 1); x = Math.round((W - w * k) / 2); y = top + Math.max(0, Math.round((a2 - h * k) / 2)); }
+  else if (app.classList.contains('trial')){ const a3 = av - 51; k = Math.min(1, a3 / h); x += (w - w * k) / 2; y = top + Math.max(0, Math.round((a3 - h * k) * .42)); }
+  app.style.setProperty('--lab', Math.round(y + h * k) + 'px'); app.style.setProperty('--labx', Math.round(x + w * k / 2) + 'px'); app.style.setProperty('--labw', Math.round(2 * Math.min(x + w * k / 2, W - x - w * k / 2) - 20) + 'px');
+  for (const { style: c } of [$('#card'), $('#nw')]){ c.setProperty('--cw', w + 'px'); c.setProperty('--ch', h + 'px'); c.setProperty('--cx', x + 'px'); c.setProperty('--cy', y + 'px'); c.setProperty('--ck', k.toFixed(4)); } const ch = Math.round(576 * rh / rw); if (scr.width !== 576 || scr.height !== ch){ scr.width = 576; scr.height = ch; showPv(true); } }
+function setFmt(){ fitPv(); $$('.fmts button').forEach(b => b.classList.toggle('on', b.dataset.fmt === S.fmt)); if (S.edit){ dress(); if (!OLD && Lecteur.film) Lecteur.film.change(S.plan2); } }
+
+/* The other way, for a take that cannot be read picture by picture (a file this phone does not decode, an old phone): one <video> for each take, under the page.
+   What they show is copied. A take keeps to the song by itself; it is only helped when it has really drifted, by a small steady change of speed */
+const mkv = () => { const v = document.createElement('video'); v.muted = v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; pv.append(v); fresh(v); return v; }, pool = []; let vids = [], air = -1, airAt = 0;
+async function loadVideos(){ air = -1; while (pool.length < S.takes.length) pool.push(mkv()); pool.forEach((v, i) => { v.pause(); v.pic = v.dr = null; v.playbackRate = 1; if (v.src && i >= S.takes.length){ v.removeAttribute('src'); v.load(); } }); vids = S.takes.map((k, i) => { pool[i].src = k.url; return pool[i]; });
+  await Promise.all(vids.map((v, i) => new Promise(r => { const f = () => { v.onloadedmetadata = null; v.currentTime = start(i); v.onseeked = r; }; v.onloadedmetadata = f; v.onerror = r; setTimeout(r, 2500); }))); }
+const start = i => clamp(inTake(S.takes[i], S.a), 0, Math.max(0, S.takes[i].dur - .1));
+function fresh(v){ if (!v.requestVideoFrameCallback) return; const f = (n, m) => { v.pic = m.mediaTime; v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); }
+function follow(v, want){ const d = v.currentTime - want; if (Math.abs(d) > .3){ if (!v.seeking){ v.currentTime = want + .04; v.dr = null; if (v.playbackRate !== 1) v.playbackRate = 1; } return; }
+  v.dr = v.dr == null ? d : v.dr + (d - v.dr) * .1; const r = v.playbackRate; if (r === 1){ if (Math.abs(v.dr) > .025) v.playbackRate = v.dr > 0 ? .95 : 1.05; } else if (Math.abs(v.dr) < .005 || (v.dr > 0) === (r > 1)) v.playbackRate = 1; }
+const was = { a: null, b: null }, copy = (k, v, mir) => { const c = was[k] = was[k] || Lecteur.canvas(); if (v && v.readyState > 1 && v.videoWidth) Lecteur.paint(c.g, v, c.width, c.height, { w: v.videoWidth, h: v.videoHeight, rot: 0 }, mir); return c; };
+function oldSee(p){ const L = S.b - S.a, P = S.plan2, o = Montage.at(P, p), last = o.i === P.cuts.length - 1, c = P.cuts[o.i];
+  vids.forEach((v, k) => { const T_ = S.takes[k], at = inTake(T_, S.a + p);
+    if (last && k !== c.k && p > c.a + .06){ if (L - p < .045){ if (v.paused) v.play().catch(() => {}); return; } if (!v.paused) v.pause(); if (Math.abs(v.currentTime - start(k)) > .02 && !v.seeking) v.currentTime = start(k); v.dr = null; return; }   // waiting at its start for the next round
+    if (at < 0 || at >= T_.dur - .03){ if (!v.paused) v.pause(); const w = clamp(at, 0, Math.max(0, T_.dur - .05)); if (Math.abs(v.currentTime - w) > .08 && !v.seeking) v.currentTime = w; return; }
+    if (v.paused) v.play().catch(() => {}); follow(v, at + .025); });
+  let k = o.k; const now = performance.now(); if (k !== air){ const v = vids[k], x = inTake(S.takes[k], S.a + p), late = v && (v.seeking || v.readyState < 2 || (v.pic != null && Math.abs(v.pic - x) > .15 && x < S.takes[k].dur - .1)); if (late && vids[air] && now - airAt < 260) k = air; else { air = k; airAt = now; } } else airAt = now;
+  const s = { m: -1, p, k, a: copy('a', vids[k], S.takes[k].mir), b: null, o: null, n: 0, fy: 0, w: 0 }; if (o.fx && o.fx.k != null) s.b = copy('b', vids[o.fx.k], S.takes[o.fx.k].mir); return s; }
+
+/* ================= export (simulated), end, library ================= */
+async function exportIt(){ const run = ++S.run; pausePv(); app.classList.remove('paused'); if (!OLD) cue(0); page('pMake'); $('#pDone').classList.add('pre'); const b = $('#pMake .bar i'), pc = $('#pMake .pct'), t0 = performance.now(); while (true){ if (run !== S.run) return; const q = Math.min(1, (performance.now() - t0) / 2600), e = 1 - Math.pow(1 - q, 1.7); b.style.transform = `scaleX(${e})`; pc.textContent = Math.round(e * 100) + (S.lang === 'fr' ? ' %' : '%'); if (q >= 1) break; await new Promise(r => requestAnimationFrame(r)); }
+  done(); }
+// the two versions of the snippet at this moment, as the player has them: a, the free one, b, the Pro one
+const Two = { s: null, p: 0, x: 0, bar: null, free: 0, t0: 0 }, okG = $('.okt canvas').getContext('2d'), phG = $$('.crd canvas').map(c => c.getContext('2d')), tiles = $$('.ft canvas'), fxT = {}; $$('[data-fx]').forEach(b => { fxT[b.dataset.fx] = $('canvas', b); });
+function setX(x){ if (x === Two.x) return; Two.x = x; const e = $('#pDone'); e.style.setProperty('--x', x.toFixed(4)); $('.duo').setAttribute('aria-valuenow', Math.round(x * 100)); }
+// everything that shows an offer is drawn here, once for each new picture
+function offers(now, fresh){ const { s, p } = Two; if (!s) return; if (S.pan === 'fx' && fresh) Offer.fxs(fxT, now / 1000, S.song ? S.song.beat : .5, s, S.takes.map(k => k.pic || (k.pic = Object.assign(new Image(), { src: k.thumb }))), faceY(s.k, s.p), S.fit && S.fit.pile ? S.fit.pile.most : 3);
+  if (S.pan === 'mark' && fresh) Offer.tiles(tiles, (now - Two.t0) / 1000, S.song ? S.song.beat : .5, s.a, T[S.lang].words, faceY(s.k, s.p));
+  if (fresh) shelf();
+  if (!onEnd()) return; const c = endG.canvas, x = Two.x; if (Two.bar && now > Two.free){ const z = Two.bar(p); if (Two.free && Math.abs(z - x) > .02) setX(x + (z - x) * .16); else { Two.free = 0; setX(z); } } if (!fresh && x === Two.x) return; Offer.duo(endG, c.width, c.height, s, Two.x); phG.forEach(g => { const w = g.canvas.width, h = g.canvas.height, iw = c.width, z = iw * h / w; g.drawImage(c, 0, c.height * .06, iw, z, 0, 0, w, h); });
+  const e = S.plan2 && S.plan2.fx.find(e => !e.wait && p >= e.w0 - .02 && p < e.t + (e.type === 'clin' || e.type === 'replay' ? .55 : .3)), k = $('.stk'), on = !!e && Two.x > .9; if (on !== k.classList.contains('on')){ if (on){ k.textContent = t('n_' + e.type); k.classList.toggle('l', !!(Two.k = !Two.k)); } k.classList.toggle('on', on); } }
+// the video that has just been made plays on the end screen, with its song: free on one side of the bar, Pro on the other
+function done(){ const [w, h] = S.fmt.split(':').map(Number), c = endG.canvas, fx = !!(S.plan2 && S.plan2.fx.length); c.height = Math.round(c.width * h / w); c.style.filter = scr.style.filter; $('.duo').style.setProperty('--ar', (w / h).toFixed(4)); $('#pDone').style.setProperty('--ar', (w / h).toFixed(4)); $('#pDone [data-k=fx]').hidden = !fx; const s = $('#pDone [data-t^=ofSs]'); s.dataset.t = fx ? 'ofSsfx' : 'ofSs'; s.textContent = t(s.dataset.t);
+  Two.bar = S.plan2 ? Offer.path(S.plan2) : null; Two.x = -1; setX(0); Two.free = 0; page('pDone'); playPv(0, undefined, true); }
+// the snippet as it is saved: the free one, its watermark on it
+const freeDraw = g => { const c = g.canvas; if (Two.s) Lecteur.draw(g, c.width, c.height, Two.s, false); Offer.mark(g, c.width, c.height); };
+const isOn = id => $('#' + id).classList.contains('on'), sized = (c, m) => { const [w, h] = m.fmt.split(':').map(Number); c.height = Math.round(c.width * h / w); c.style.filter = m.tint; return c; };
+const fade = v => { const n = ac.currentTime, g = ph.g.gain; g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); g.linearRampToValueAtTime(v, n + .3); }, hush = () => fade(0);
+// saved: it joins the others. This page says where it is, how to post it, and what the next one can be
+function saved(){ if (isOn('pOk')) return; told(); const m = S.mine = snap(), c = document.createElement('canvas'); c.width = 432; m.fresh = true; m.g = sized(c, m).getContext('2d'); S.made.unshift(m); sized(okG.canvas, m); page('pOk'); freeDraw(okG); freeDraw(m.g); if (ph) hush(); else playPv(S.at, 0); }
+
+/* ================= « Mes snippets »: the videos hang on a line, and nothing else is there (corde.css) =================
+   Everything a snippet is made of is kept with it, so that it can be played again, and its edit changed. S.mine: the one the player holds, S.see: the one shown big,
+   S.came: the screen the page was opened from, as it was (none after a save: what comes next is the yellow button) */
+const KEEP = ['song', 'len', 'a', 'b', 'seed', 'pace', 'fmt', 'look', 'words'], snG = $('.snv canvas').getContext('2d');
+const snap = () => { const m = { takes: [...S.takes], fx: [...S.fx], used: WV.used, tint: scr.style.filter || 'none' }; for (const k of KEEP) m[k] = S[k]; return m; };
+// the player is given what a snippet is made of, or what was there before one was opened
+function put(m){ const run = ++S.run; pausePv(); app.classList.remove('paused'); Lecteur.close(); for (const k of KEEP) S[k] = m[k]; S.takes = [...m.takes]; S.fx = new Set(m.fx); S.edit = S.plan2 = Two.s = S.mine = S.held = seen = null; S.at = 0; fxBtns(); app.classList.toggle('words', S.words); if (S.song){ beatVar(); WV.used = m.used; drawWave(); } return run; }
+async function load(m){ if (S.stream || app.classList.contains('cam')) camOff(); const run = put(m); if (S.s !== 'pv') go('pv'); setLook(); setFmt(); await prepare(run); if (run !== S.run) return false; S.mine = m; return true; }
+// a new picture is there: it goes on the screen that shows the snippet
+function shelf(){ if (isOn('pOk')) return freeDraw(okG); if (!S.mine) return; if (isOn('pLib')) freeDraw(S.mine.g); else if (isOn('pSn') && S.see === S.mine) freeDraw(snG); }
+// where something is on the page. A video goes from one screen to the next by itself: one sees where it went
+const spot = e => { const a = app.getBoundingClientRect(), r = e.getBoundingClientRect(), z = app.clientWidth / a.width; return { x: ((r.left + r.right) / 2 - a.left) * z, y: (r.top - a.top) * z, w: e.offsetWidth }; };
+function travel(e, a, ms){ if (RM || !e || !a || !a.w) return; const b = spot(e); if (b.w) e.animate([{ transform: `translate(${a.x - b.x}px,${a.y - b.y}px) scale(${a.w / b.w})` }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.3,1.120,.4,1)' }); }
+
+const PEG = k => `<svg class="pg ${k}" viewBox="0 0 18 42"><path d="M3.500 2.500h11l1.500 17-2.200 3 1.700 17h-4.500L9 29.500 7 39.500H2.500l1.700-17-2.200-3z" fill="#ffc36b" stroke="#0a0d14" stroke-width="2.800"/><path d="M4 18.500h10" stroke="#0a0d14" stroke-width="3.200"/></svg>`;
+// the line. What is past its two ends is seen on a wide window only
+const LINE = '<svg viewBox="-45 0 480 70" aria-hidden="true">' + ['#0a0d14" stroke-width="9.500', '#f6eedd" stroke-width="4.600', '#c2a67c" stroke-dasharray="2.500 9" stroke-width="4.600'].map(c => `<path d="M-525 -5.900Q-285 55.600 -45 -1.200Q195 55.600 435 -5.900Q675 55.600 915 -1.200" stroke="${c}"/>`).join('') + '</svg>';
+function hung(m, i, solo){ const b = document.createElement('button'), s = document.createElement('span'); b.type = 'button'; b.className = 'ce' + (i % 2 ? ' r' : ''); b.style.setProperty('--i', i); s.className = 'hg' + (m && m.fmt !== '9:16' ? ' w' : ''); s.innerHTML = PEG('p1') + PEG('p2'); b.append(s);
+  if (!m){ const n = document.createElement('span'); n.className = 'nx0'; n.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>'; n.append(t(solo ? 'lbN1' : 'lbNx').trim()); s.prepend(n); b.dataset.a = 'lib-film'; return b; }
+  const name = document.createElement('b'), when = document.createElement('small'); name.textContent = m.song.name; when.textContent = t('lbTod') + ' · ' + t('lbS', { s: Math.round(m.b - m.a) }); s.prepend(m.g.canvas); if (m.fresh){ const e = document.createElement('em'); e.textContent = t('lbN'); s.append(e); } b.append(name, when); b.m = m; b.dataset.a = 'snip'; b.setAttribute('aria-label', t('aSnip', { n: m.song.name })); return b; }
+// two on each line, the last one first. The place of the next one closes the line when it is alone on it
+function hang(){ const L = $('.cor'), p = $('#pLib'), y = L.scrollTop, l = [...S.made], n = l.length, solo = !n; if (n % 2 || solo) l.push(null); L.textContent = ''; p.classList.toggle('two', n === 2); p.classList.toggle('many', n > 2); p.classList.toggle('bk', !!S.came); $('.gob span').textContent = t(solo ? 'lbGo1' : 'lbGo');
+  for (let i = 0; i < l.length; i += 2){ const r = document.createElement('div'); r.className = 'ln' + (i % 4 ? ' b' : '') + (solo ? ' solo' : ''); r.innerHTML = LINE; l.slice(i, i + 2).forEach((m, j) => r.append(hung(m, i + j, solo))); L.append(r); } L.scrollTop = y; }
+const told = () => S.made.forEach(m => { m.fresh = false; });   // « Nouveau » is for the last one, and until the page is left
+const place = m => { const b = $$('.cor .ce').find(b => b.m === m); return b && $('.hg', b); };
+function lib(came, from){ S.came = came; hang(); $('.cor').scrollTop = 0; page('pLib'); if (from) travel(place(S.mine), from, 620); if (S.mine){ freeDraw(S.mine.g); ph ? hush() : playPv(S.at || 0, 0); } }
+// a tap on a video: it comes forward, with its song
+async function snip(m, e){ const from = spot(e); S.see = m; m.fresh = false; sized(snG.canvas, m); snG.drawImage(m.g.canvas, 0, 0, snG.canvas.width, snG.canvas.height); const [w, h] = m.fmt.split(':'); $('.snv').style.setProperty('--ar', (w / h).toFixed(4)); $('#pSn h2').textContent = m.song.name; $('#pSn .lh p').textContent = t('lbTod') + ' · ' + t('lbS', { s: Math.round(m.b - m.a) }); actx(); page('pSn'); travel($('.snv>span'), from, 440);
+  if (S.mine === m) return ph ? fade(1) : playPv(S.at || 0); if (await load(m)) playPv(0, isOn('pLib') ? 0 : 1); }
+function unsee(){ const m = S.see, from = spot($('.snv>span')); if (S.mine === m) freeDraw(m.g); hang(); page('pLib'); travel(place(m), from, 480); if (S.mine) ph ? hush() : playPv(S.at || 0, 0); }
+// out of the page, by its arrow: the screen it was opened from is still there, or comes back as it was if a snippet has been played
+async function leave(){ const c = S.came; told(); page(''); if (!c || S.s === c.s) return loopReady(); put(c.st); if (c.s === 'wrap') return wrap(); if (c.s === 'home' || !S.song || S.mode !== 'demo' && !c.live) return go('home'); go('ready'); await camOn().catch(() => {}); loopReady(); }
+async function again(){ pausePv(); app.classList.remove('paused', 'trial'); Lecteur.close(); S.mine = null; $('#toast').classList.remove('on'); S.takes = []; S.edit = S.plan2 = Two.s = null; S.fx.clear(); S.look = 'none'; S.words = false; app.classList.remove('words', 'fx'); fxBtns(); page(''); if (S.song){ if (S.mode === 'demo' || S.stream){ go('ready'); await camOn().catch(() => {}); loopReady(); } else askCam(); } else go('home'); }
+const fxBtns = () => $$('[data-fx]').forEach(b => { b.setAttribute('aria-pressed', S.fx.has(b.dataset.fx)); b.setAttribute('aria-disabled', !!S.fit && S.fit[b.dataset.fx] === null); b.hidden = !!S.edit && !KIND[b.dataset.fx].some(k => S.edit.can.includes(k)); });
+
+/* ================= the mock-up's own controls ================= */
+function reset(){ S.run++; pvId++; stopSong(); ph = null; cancelAnimationFrame(pvRaf); Lecteur.close(); S.edit = S.plan2 = Two.s = S.mine = null; $('#ios').classList.remove('on'); $('#cd').innerHTML = ''; page(''); closeStream(); app.classList.remove('cam', 'words', 'paused', 'nowm', 'trial'); S.takes = []; S.song = null; S.pend = []; S.look = 'none'; S.fmt = '9:16'; S.words = false; S.fx.clear(); S.timer = 3; fxBtns(); $('#tmr').textContent = '3 s'; }
+async function jump(k){ reset(); S.mode = 'demo'; $$('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === 'demo')); if (k === 'home') return go('home'); if (k === 'ask') return askCam(); if (k === 'denied' || k === 'insta'){ go('live'); return openPan(k); } if (k === 'song'){ camDemo(0); go('live'); return openPan('song'); } if (k === 'lib' && S.made.length){ go('home'); return ACT.menu(); }
+  const run = S.run; await loadSong(await fetch(EX + 'song.mp3').then(r => r.arrayBuffer()), 'neva die', NEVA); if (run !== S.run) return; actx();
+  if (k === 'ready'){ camDemo(0); go('ready'); return loopReady(); } if (k === 'rec'){ camDemo(0); return session(); } if (k === 'between'){ demoTakes(); S.takes.length = 1; return session(null, ''); }
+  demoTakes(); if (k === 'build') return build(); S.seed = 7; if (k === 'fx') S.fx = new Set(['clin', 'replay', 'pile']); await prepare(run); if (run !== S.run) return; if (k === 'pv') return preview(); if (k === 'fx'){ fxBtns(); preview(); return openPan('fx'); } if (k === 'mark'){ preview(); return openPan('mark'); } go('pv'); setLook(); setFmt(); if (k === 'done') return done(); await playPv(0, 0, true); saved(); if (k === 'lib') lib(null); }
+
+const ACT = {
+  menu(){ if (S.s === 'ready') stopSong(.25); lib({ s: S.s, st: snap(), live: !!S.stream }); }, back(){ pausePv(); app.classList.remove('paused'); if (S.takes.length > 2) return wrap(); if (S.mode === 'demo' || S.stream){ go('ready'); camOn().then(loopReady).catch(() => {}); } else askCam(); }, all(){ S.takes = []; if (S.mode === 'demo' || S.stream) session(); else askCam(); }, async take(e){ const i = $$('.slot').indexOf(e); if (S.mode !== 'demo' && !S.stream) try { await camOn(); } catch(x){ return camNo(); } session(i, 'redo'); },
+  pro(){ S.back = ($('.page.on') || {}).id || ''; page('pPro'); }, 'pro-close'(){ page(S.back || ''); S.back = ''; },
+  song(){ if (S.s === 'home'){ actx(); go('live'); } openPan('song'); }, 'song-file'(){ actx(); if (S.mode === 'demo') demoSong(); else $('#fSong').click(); }, 'song-video'(){ actx(); if (S.mode === 'demo') demoSong(); else $('#fSongV').click(); }, 'song-demo': demoSong,
+  how(){ openPan('how'); }, start(){ actx(); closePan(true); askCam(); },
+  gallery(){ actx(); if (S.mode === 'demo'){ S.pend = ['demo']; if (S.song) takeFiles(); else { if (S.s === 'home') go('live'); openPan('song'); } } else $('#fTakes').click(); }, retry(){ closePan(true); askCam(); },
+  redo(){ if (S.only == null) S.takes.pop(); session(S.only, 'redo'); }, pause(){ S.paused = !S.paused; paint(); }, build(){ if (S.takes.length >= 2) build(); },
+  async flip(){ if (S.mode === 'demo') return toast(t('tDemo')); S.facing = S.facing === 'user' ? 'environment' : 'user'; app.classList.remove('cam'); await wait(200); closeStream(); try { await camOn(); } catch(e){ S.facing = 'user'; camOn().catch(() => {}); } }, timer(e){ S.timer = S.timer === 3 ? 10 : 3; $('#tmr').textContent = S.timer + ' s'; e.classList.toggle('act', S.timer === 10); },
+  remix, unpan(){ $('#tapv').click(); }, 'pan-cuts'(){ buildLists(); openPan('cuts'); }, 'pan-words'(){ openPan('words'); }, 'pan-look'(){ buildLists(); openPan('look'); }, 'pan-fx'(){ openPan('fx'); }, 'pan-format'(){ openPan('format'); },
+  'words-auto'(){ words1(true); }, 'words-type'(){ words1(true); }, 'words-off'(){ words1(false); },
+  save(){ exportIt(); }, 'pan-mark'(){ openPan('mark'); }, buy(){ toast(t('tPay')); }, saved, 'done-back'(){ page(''); playPv(0); }, again,
+  post(e){ toast(t('tPost', { n: e.classList.contains('tk') ? 'TikTok' : e.classList.contains('ig') ? 'Instagram' : t('tPostS') })); }, 'nx-cuts'(){ S.mine = null; page(''); remix(); }, 'nx-part': again, 'ok-end'(){ lib(null, spot(okG.canvas)); },
+  'lib-back': leave, 'lib-film'(){ const c = S.came; told(); if (!c || c.s === 'pv' || c.s === 'home' && S.song) return again(); leave(); if (S.s === 'home') askCam(); }, snip(e){ snip(e.m, $('.hg', e)); }, 'sn-back': unsee, 'sn-play'(){ if (S.mine === S.see) ph ? pausePv() : playPv(S.at || 0); },
+  'sn-edit'(){ page(''); const go_ = S.mine === S.see; S.mine = null; if (go_){ showPv(true); ph ? fade(1) : playPv(S.at || 0); } }, note(){ toast(t('tNote')); },
+  acc(){ page('pAcc'); }, 'acc-back'(){ hang(); page('pLib'); }, 'acc-how'(e){ e.setAttribute('aria-expanded', e.getAttribute('aria-expanded') !== 'true'); },
+  mk(){ const p = $('#mkp'); p.hidden = !p.hidden; if (!p.hidden) buildLists(); }, lang(){ S.lang = S.lang === 'fr' ? 'en' : 'fr'; try { localStorage.setItem('mq-lang', S.lang); } catch(e){} sayK = ''; words(); }, restart(){ const m = S.mode; reset(); S.made = []; S.mode = m; $('#mkp').hidden = true; go('home'); words(); },
+  'ios-yes'(){ $('#ios').classList.remove('on'); camOn(); camLive(); }, 'ios-no'(){ $('#ios').classList.remove('on'); camNo(); }
+};
+function words1(on){ S.words = on; app.classList.toggle('words', on); closePan(); if (on) toast(t('tWordsOn')); }
+rec.addEventListener('click', () => { actx(); const s = S.s; if (s === 'rec'){ S.cut = true; return; } if (s === 'count') return hold(); if (s === 'between'){ S.now = true; S.paused = false; return; } if (s === 'wrap') return build(); if (s === 'home' || s === 'ask') return askCam(); if (!S.song) return openPan('song'); if (s === 'live' && !S.stream && S.mode !== 'demo') return askCam(); session(); });
+app.parentElement.parentElement.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b === rec) return; const d = b.dataset;
+  if (d.go){ $('#mkp').hidden = true; jump(d.go); return; } if (d.mode){ S.mode = d.mode; $('#mkp').hidden = true; const m = d.mode; reset(); S.mode = m; go('home'); words(); return; }
+  if (d.len){ if (d.len === 'clip'){ toast(t('tClip')); S.back = ''; return page('pPro'); } return setLen(+d.len); }
+  if (d.look){ S.look = d.look; setLook(); if (LOOKS.find(l => l[0] === d.look)[2]) toast(t('tProLook')); return; } if (d.fmt){ if (d.fmt === '16:9'){ toast(t('tClip')); return page('pPro'); } S.fmt = d.fmt; setFmt(); return; }
+  if (d.fx) return setFx(d.fx);
+  if (d.pace){ S.pace = d.pace; $$('.paces button').forEach(x => x.classList.toggle('on', x === b)); makePlan(); replan(0); return; }
+  if (d.per){ S.per = d.per; $$('.sw button').forEach(x => x.classList.toggle('on', x === b)); buildLists(); return; } if (d.pl){ $$('.pl').forEach(x => x.classList.toggle('on', x === b)); return; }
+  if (d.a && ACT[d.a]) ACT[d.a](b); });
+// no sound button: a tap on the example turns its song on, another turns it off
+function homeSound(){ if (!ex.src) return; if (HF.vid && !ex.paused && !ex.muted){ ex.muted = true; return; } ex.muted = false; HF.p = -1; ex.currentTime = HM.drop / 30 + .001; ex.play().then(() => { if (S.s !== 'home') return ex.pause(); HF.vid = true; homeShut(); cancelAnimationFrame(exRaf); homeTick(performance.now()); }, () => { ex.muted = true; }); }
+$('#tapv').addEventListener('click', () => { if (S.pan){ const need = S.pan === 'song' && !S.song; if (S.pan === 'wait') return; closePan(); if (need && S.s === 'live' && !S.stream && S.mode !== 'demo') go('home'); return; } if (S.s === 'home') homeSound(); });
+$('#card').addEventListener('click', () => { if (S.pan) return $('#tapv').click(); ph ? pausePv() : playPv(S.at || 0); });
+$('.tl').addEventListener('click', () => ACT['pan-cuts']());
+{ const d = $('.duo'); let on = false; const at = e => { const r = d.getBoundingClientRect(); Two.free = Infinity; setX(clamp(1 - (e.clientX - r.left) / r.width, 0, 1)); if (Two.s) offers(performance.now(), true); }, off = () => { if (on){ on = false; Two.free = performance.now() + 2200; } };
+  d.addEventListener('pointerdown', e => { on = true; try { d.setPointerCapture(e.pointerId); } catch(x){} at(e); }); d.addEventListener('pointermove', e => { if (on) at(e); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(k, off);
+  d.addEventListener('keydown', e => { const s = { ArrowLeft: .1, ArrowRight: -.1 }[e.key]; if (!s) return; e.preventDefault(); Two.free = performance.now() + 4000; setX(clamp(Math.round((Two.x + s) * 10) / 10, 0, 1)); if (Two.s) offers(performance.now(), true); }); }
+// « Mon fichier »: on an iPhone or an iPad the page's own list opens Files at once (never "audio/mp4" in it either, its kind is a video one there). The other devices take any sound
+if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) $('#fSong').accept = 'audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg';
+$('#fSong').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => Importer.song(f), f.name.replace(/\.[^.]+$/, '').slice(0, 24)); });
+$('#fSongV').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => Importer.song(f), t('song')); });
+$('#fTakes').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (!f.length) return; S.pend = f; if (S.s === 'home') go('live'); takeFiles(); });
+$('#mkp').addEventListener('click', e => { if (e.target.id === 'mkp') $('#mkp').hidden = true; });
+document.addEventListener('visibilitychange', () => { if (document.hidden){ if (S.s === 'pv' && ph) pausePv(); if (S.s === 'rec' || S.s === 'count') hold(); if (cur) stopSong(); if (S.s === 'home') homeEnd(); } else { if (S.s === 'home') startEx(); if (S.s === 'ready' && !app.classList.contains('paged')) loopReady(); if (onEnd()) playPv(0, 0); else if (isOn('pOk') || isOn('pLib') && S.mine) playPv(S.at || 0, 0); if (S.stream) cam.play().catch(() => {}); } });
+const zoom = () => document.documentElement.style.setProperty('--z', Math.min(1, (innerHeight - 40) / 836).toFixed(4)); zoom();
+addEventListener('resize', () => { zoom(); filmSize(); filmDraw(); if (S.song) drawWave(); if (S.pan){ const p = $(`.pan[data-p=${S.pan}]`); dock.style.setProperty('--ph', p.offsetHeight + 'px'); } if (S.s === 'pv') setFmt(); });
+window.MQ = { S, HF, jump, go, page, done, saved, T, Two, offers, setX, setFx, setFmt, openPan, pausePv, playPv, pos: () => ck, old: () => OLD };
+if (QS.has('test')) document.body.classList.add('test'); // to show it to someone who has never seen Stalak: only the app
+addEventListener('pageshow', e => { if (e.persisted && S.s === 'home') startEx(); });
+// an iPhone saving its battery lets a <video> play only once a tap has touched that very player: the first tap does it for all of them, the montage's too
+addEventListener('click', () => { $$('video').forEach(v => { if (!v.src && !v.srcObject) v.load(); }); if ((HF.vid || !HF.seen) && ex.paused) homePlay(); }, { capture: true, once: true });
+words(); go('home'); fresh(ex); homeLoad().catch(() => wait(1500).then(homeLoad)).catch(() => {});
+// the floe comes up once its pieces are ready (its film can still be black); then what the other screens need is fetched
+filmSet(); const pel = filmLoad().catch(() => {}), up = () => requestAnimationFrame(() => requestAnimationFrame(() => app.classList.remove('cold')));
+Promise.all($$('#raft img').map(i => i.decode().catch(() => {}))).then(() => Promise.race([pel, wait(250)])).then(up); pel.then(() => $$('img[data-src]').forEach(i => { i.src = i.dataset.src; }));
+if (document.fonts) document.fonts.load('850 11.5px "DM Sans"').then(filmDraw, () => {});
+$('#go').removeEventListener('click', window.early);
+if (QS.get('s')) jump(QS.get('s'));
+else if (window.tapped) ACT.start(); // touched before the script was there
+// a camera already allowed on a past visit: straight to it, no question asked
+else if (S.mode === 'real' && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'camera' }).then(p => { if (p.state === 'granted' && S.s === 'home') S.granted = true; }).catch(() => {});
+})();
