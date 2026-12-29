@@ -2089,7 +2089,7 @@ function rebuild(newSeed){
   { let cuts = segClamp(generate(S.seed, true));
     if (isClip()){ const r = fxBuild(cuts, S.seed); cuts = r.cuts; S.fxAuto = r.auto; }
     // (a subscriber sees the cut of each blinking on the timeline too; a free edit is left as it is)
-    else { S.fxAuto = snipBuild(cuts, S.seed); if (snipOn()) for (const e of S.fxAuto) if (e.type === 'clin') cuts = snipCut(cuts, e.t) || cuts; }
+    else { S.fxAuto = snipBuild(cuts, S.seed); if (snipOn()) for (const e of S.fxAuto) cuts = snipWith(cuts, e) || cuts; }
     S.cuts = cuts; S.fxVer++; }
   S.sel = -1; S.genWords = wordsKey();
   renderTakes(); renderWave(); renderTimeline(); renderCutBar(); renderFxBar(); songMeta(); renderLines();
@@ -2188,6 +2188,18 @@ function snipCalm(cuts, t){
   if (!has(a)) return cuts;
   out[i-2] = Object.assign({}, P, { t1: a }); out[i-1] = Object.assign({}, A, { t0: a }); return out;
 }
+/* the repeated shot stays on one take: as the edit is, else that take comes in a little earlier, else the one before stays until
+   the end of the effect; the first of these where the whole face is seen (null: none) */
+function snipHold(cuts, t, p){
+  const end = p.end || t, w0 = t - 3 * p.u; if (snipFit('pile', t, p, cuts)) return cuts;
+  const j = cutIdx(cuts, end - 0.03), ok = c => snipFit('pile', t, p, c) ? c : null, has = (c, a, b) => c.take.kind === 'demo' || covers(c.take, a, b), B = cuts[j], A = cuts[j-1];
+  if (!A || !B || A.locked || B.locked || A.take === B.take || B.t0 <= w0 || A.t0 > w0 - 0.3) return null;
+  let r = null; if (has(B, w0, B.t1)){ const c = cuts.slice(); c[j-1] = Object.assign({}, A, { t1: w0 }); c[j] = Object.assign({}, B, { t0: w0 }); r = ok(c); }
+  if (!r && has(A, A.t0, end) && (B.t1 - end > 0.4 || B.t1 - end < 0.03 && end >= S.segEnd - 0.03)){ const c = cuts.slice(); c[j-1] = Object.assign({}, A, { t1: end }); if (B.t1 - end > 0.4) c[j] = Object.assign({}, B, { t0: end }); else c.splice(j, 1); r = ok(c); }
+  return r;
+}
+// the edit with the cuts an effect needs
+const snipWith = (cuts, e) => e.type === 'clin' ? snipCut(cuts, e.t) : e.type === 'pile' ? snipHold(cuts, e.t, e.p) : cuts;
 function snipCut1(cuts, t){
   const i = cuts.findIndex(c => Math.abs(c.t0 - t) < Math.min(0.14, spbNow() * 0.35));
   if (i < 0){
@@ -2215,24 +2227,45 @@ function snipFit(type, t, p, cuts){
   // the other two stay inside one shot (a shot that came in a hair later is fine: it is the same take that is read)
   const from = type === 'replay' ? t - 2 * p.len : w0, c = cuts[cutIdx(cuts, end - 0.03)];
   if (from < S.segStart - 0.02 || !c || c.t0 > from + 0.3 * u || c.t1 < end - 0.02 || !(c.take.kind === 'demo' || covers(c.take, from, end))) return null;
-  if (type === 'pile' && H < W * 1.2) return null;
-  return { w0, w1: end, A: c, B: null };
+  if (type !== 'pile') return { w0, w1: end, A: c, B: null };
+  if (H < W * 1.2) return null;
+  // the whole face in each band, seen on the pictures themselves; not looked at (a project opened again): as it was placed
+  let fy = pileFace(c.take, w0 - c.take.offset, end - c.take.offset);
+  if (fy === undefined && p.fy != null && (S.keepEdit || p.id === baseOf(c.take).id)) fy = p.fy;
+  return fy == null ? null : { w0, w1: end, A: c, B: null, fy };
+}
+/* (29/12, owner: « on voit que le haut de mon crâne sur les 3 plans ») the height of the face for the repeated shot between two
+   times of a take: null = it does not fit whole in a band all along (then no repeated shot there), undefined = not looked at yet */
+const PSTEP = 0.2, PILE_AT = 0.56;
+const pileIdx = (tk, a, b) => { const o = [], n = Math.floor(Math.max(0, tk.duration - 0.05) / PSTEP); for (let i = Math.max(0, Math.floor(a / PSTEP)); i <= Math.min(n, Math.ceil(b / PSTEP)); i++) o.push(i); return o; };
+function pileFace(tk, a, b){
+  const t = baseOf(tk); if (t.kind !== 'video') return null;
+  const idx = pileIdx(t, a, b), V = t.faces; if (!V || idx.some(i => V[i] === undefined)) return undefined;
+  const got = idx.map(i => V[i]).filter(f => f && f.sc >= 0.5); if (got.length < 2 || got.length < idx.length - 1) return null;
+  // the picture covers the frame: how high it is there, and what is cut on its sides
+  const ih = Math.max(H, W / V.ar), iw = ih * V.ar, h = H / 3, top = Math.min(...got.map(f => f.y)) * ih, bot = Math.max(...got.map(f => f.y + f.h)) * ih;
+  if (got.some(f => { const x = W / 2 + (f.x + f.w / 2 - 0.5) * iw; return x < W * 0.22 || x > W * 0.78; })) return null;
+  const mid = (top + bot) / 2, off = (ih - H) / 2, from = Math.max(0, Math.min(H - h, mid - off - h * PILE_AT));
+  return top - off >= from + h * 0.04 && bot - off <= from + h * 0.99 ? mid / ih : null;
 }
 function snipBuild(cuts, seed){
   const sg = S.song; S.fxMusic = sg && sg.music && sg.music.ready ? sg.music : null;
   if (!sg || !cuts.length || sg.beats.length < 5) return [];
   const F = feltBars(), u = F.u, seg0 = S.segStart, seg1 = S.segEnd, out = [], drop = t => F.back.some(x => Math.abs(x - t) < u);
-  // the end of the passage, on a beat: the snippet ends on the repeated shot
+  // the end of the passage, on a beat: the snippet can end on the repeated shot
   let last = F.at[0] + Math.floor((seg1 + 0.03 - F.at[0]) / (2 * u)) * 2 * u; last = Math.min(last, seg1);
   const spots = F.at.filter(t => t > seg0 + 0.3 && t < seg1 - 5 * u);
-  const len = u >= 0.33 ? u : 2 * u, turn = ['clin', 'replay', 'clin', 'pile'];
-  const put = (type, t, end) => { const p = type === 'replay' ? { u, len } : end ? { u, end } : { u }, c = type === 'clin' ? snipCut(cuts, t) : cuts; if (!c || !snipFit(type, t, p, c)) return false; cuts = c; out.push({ t, type, p, tag: 'snippet' }); return true; };
-  let k = Math.max(0, seed - 1) % 4;
+  const len = u >= 0.33 ? u : 2 * u, turn = ['clin', 'replay', 'clin'];
+  const put = (type, t, end) => { const p = type === 'replay' ? { u, len } : end ? { u, end } : { u }, c = snipWith(cuts, { type, t, p }), f = c && snipFit(type, t, p, c); if (!f) return false;
+    if (type === 'pile'){ if (out.some(e => e.type === 'pile')) return false; p.fy = f.fy; p.id = baseOf(f.A.take).id; } cuts = c; out.push({ t, type, p, tag: 'snippet' }); return true; };
+  // (29/12, owner: « ne le mets pas forcément que à la fin ») the repeated shot: once in a snippet,
+  // 2 edits out of 3 in the middle (never on the drop), else as an ending; Régénérer moves it
+  const free = spots.filter(t => !drop(t)), mid = seed % 3 && free.length ? free[seed % free.length] : null; let k = Math.max(0, seed - 1) % 3;
   for (const t of spots){
-    const first = drop(t) ? 'clin' : turn[k % 4];
-    for (const type of [first, 'clin', 'replay', 'pile']) if (put(type, t)){ k++; break; }
+    const first = drop(t) ? 'clin' : mid != null && t >= mid && !out.some(e => e.type === 'pile') ? 'pile' : turn[k % 3];
+    for (const type of [first, 'clin', 'replay']) if (put(type, t)){ k++; break; }
   }
-  if (seg1 - last < 2.2 * u) put('pile', last, seg1) || put('replay', last);
+  if (seg1 - last < 2.2 * u && !put('pile', last, seg1) && !(out.length && out[out.length-1].type === 'replay')) put('replay', last);
   return out;
 }
 function spbNow(){ const bt = S.song.beats; return bt.length > 1 ? bt[1] - bt[0] : 60 / S.song.bpm; }
@@ -2552,7 +2585,7 @@ function fxResolve(cuts, list, mm){
   const items = list.map(e => ({ e, t: e.t, type: e.type, p: fxParams(e), ok: true, why: '', user: !!e.user, w0: e.t, w1: e.t }));
   const bad = (it, why) => { it.ok = false; it.why = why; };   // why: a key, said with _t('why.' + why)
   const seg0 = S.segStart, seg1 = S.segEnd;
-  for (const it of items) if (it.type === 'clin') R = snipCut(R, it.t) || R;
+  for (const it of items) if (SNIP.includes(it.type)) R = snipWith(R, it) || R;
   for (const it of items){ if (it.t < seg0 - 0.02 || it.t > seg1 + 0.02) bad(it, 'out'); }
   // slow motion: from its spot to the end of its shot
   for (const it of items.filter(x => x.ok && x.type === 'ralenti').sort((a, b) => a.t - b.t)){
@@ -2680,9 +2713,7 @@ function fxAt(P, x, tImg){
       case 'clin': { const on = Math.min(0.1, p.u * 0.3), blink = [0.5, 1, 1.5].slice(0, it.n).some(h => x >= it.t - h * p.u - 1e-4 && x < it.t - h * p.u + on), a = d.A, b = { cut: it.B, lt: localT(it.B, tImg) };
         if (blink){ d.A = b; d.also = a; } else d.also = b; break; }
       case 'replay': d.A = { cut: rc, lt: localT(rc, tImg) - p.len, back: p.len, it }; break;
-      case 'pile': d.split = x < it.t - 2 * p.u ? 2 : 3; 
-        // the takes are still being looked at when an export starts early: its framing is the last one shown, and stays the same to its end
-        if (!S.exporting || it.fy == null) it.fy = fxFace(rc.take, localT(rc, it.w0)); d.fy = it.fy; break;
+      case 'pile': d.split = x < it.t - 2 * p.u ? 2 : 3; d.fy = it.fy; break;
     }
   }
   return d;
@@ -2730,13 +2761,11 @@ function fxPicH(L, pic){
   if (rot % 180) [w, h] = [h, w];
   return w && h ? h * Math.max(W / w, H / h) : H;
 }
-/* the face, for a band that shows little else: a hand raised under it pulls the measure down, so never lower than usual */
-function fxFace(tk, lt){ const q = baseOf(tk).qual, y = faceY(tk, lt); return q && q.fyMed === q.fyMed && q.fyMed ? Math.min(y, q.fyMed) : y; }
 /* the same picture d.split times, one above the other: each band shows the face, nothing is drawn between them */
 function fxSplit(c, L, pic, d){
   const n = d.split, ih = fxPicH(L, pic), face = H / 2 + (d.fy - 0.5) * ih, r = i => Math.round(H * i / n);
   for (let i=0; i<n; i++){
-    const y0 = r(i), h = r(i + 1) - y0, from = Math.round(Math.max(0, Math.min(H - h, face - h * 0.62)));
+    const y0 = r(i), h = r(i + 1) - y0, from = Math.round(Math.max(0, Math.min(H - h, face - h * PILE_AT)));
     c.save(); c.beginPath(); c.rect(0, y0, W, h); c.clip(); c.translate(0, y0 - from); fxImg(c, L, pic); c.restore();
   }
 }
@@ -2894,8 +2923,10 @@ function renderFxBar(){
 /* the music analysis can arrive after the edit was made: the effects are placed again then (never while playing) */
 setInterval(() => {
   // a snippet: the cuts never move, only the places of its effects
-  if (S.song && !isClip() && S.cuts.length && !S.playing && !S.exporting && !preparing && !tlDrag && S.song.music && S.song.music.ready && S.fxMusic !== S.song.music){
-    if (S.keepEdit) S.fxMusic = S.song.music; else { S.fxAuto = snipBuild(S.cuts, S.seed); S.fxVer++; if (S.step === 4 && snipOn()) showFrame(S.cursor); }
+  pileLook();
+  if (S.song && !isClip() && S.cuts.length && !S.playing && !S.exporting && !preparing && !tlDrag && (S.pileNew && !PILE.busy || S.song.music && S.song.music.ready && S.fxMusic !== S.song.music)){
+    const faces = S.pileNew; S.pileNew = false;
+    if (S.keepEdit) S.fxMusic = S.song.music; else if (faces && !demoOnly()){ const at = S.cursor; rebuild(false); if (S.step === 4) showFrame(at); } else { S.fxAuto = snipBuild(S.cuts, S.seed); S.fxVer++; if (S.step === 4 && snipOn()) showFrame(S.cursor); }
   }
   const sg = S.song; if (!sg || !isClip() || S.fxLevel === 'aucun' || S.playing || S.exporting || preparing || S.step < 3 || !S.cuts.length) return;
   const m = sg.music && sg.music.ready ? sg.music : null;
@@ -5581,8 +5612,52 @@ async function voitEngine(){
   const m = await import(VDIR + '/look.mjs'); await m.init(base);
   return VOIT.eng = { how: 'dans la page', look: async (cv, first) => m.look(cv, first) };
 }
+/* ---- where the face is, for the repeated shot of a snippet (pileFace) ----
+   For a subscriber with the effects on only: nothing is downloaded otherwise. The few pictures where that effect could come are
+   looked at while nothing plays, then the effects are placed again. Anything fails: the other effects, never a badly framed one. */
+const PILE = { st: '', eng: null, busy: false };
+function pileEngine(){
+  const w = new Worker(VDIR + '/face.mjs', { type: 'module' }), wait = new Map(); let id = 0;
+  const fail = m => { for (const p of wait.values()) p.no(new Error(m)); wait.clear(); };
+  w.onmessage = e => { const p = wait.get(e.data.id); if (!p) return; wait.delete(e.data.id); e.data.ok ? p.ok(e.data.r) : p.no(new Error(e.data.err)); };
+  w.onerror = e => fail(e.message || 'worker');
+  const call = (m, tr) => new Promise((ok, no) => { const k = ++id; wait.set(k, { ok, no }); w.postMessage(Object.assign({ id: k }, m), tr || []); });
+  const E = { ready: call({ base: location.origin + VDIR }), look: async cv => { const img = await createImageBitmap(cv); return call({ img }, [img]); }, end: () => { w.terminate(); if (PILE.eng === E) PILE.eng = null; fail('arrêt'); } };
+  E.ready.catch(() => {}); return PILE.eng = E;
+}
+/* the pictures still to look at: every place of the edit where the repeated shot could come */
+function pileMissing(){
+  const m = new Map(); if (!VOIT_SITE || PILE.st === 'no' || !snipOn() || fxPeek || !S.cuts.length || S.keepEdit || H < W * 1.2 || S.song.beats.length < 5) return m;
+  const F = feltBars(), u = F.u, seg0 = S.segStart, seg1 = S.segEnd;
+  const win = F.at.filter(t => t > seg0 + 0.3 && t < seg1 - 5 * u).map(t => [t - 3 * u, t]); { const last = Math.min(seg1, F.at[0] + Math.floor((seg1 + 0.03 - F.at[0]) / (2 * u)) * 2 * u); win.push([last - 3 * u, seg1]); }
+  for (const [a, b] of win) for (const c of S.cuts){ if (c.t1 <= a - 3 * u || c.t0 >= b + u || !covers(c.take, a, b)) continue; const t = baseOf(c.take); if (t.kind !== 'video') continue;
+    for (const i of pileIdx(t, a - c.take.offset, b - c.take.offset)) if (!t.faces || t.faces[i] === undefined){ if (!m.has(t)) m.set(t, new Set()); m.get(t).add(i); } }
+  return m;
+}
+const pileFree = () => qualIdle() && !qualBusy && !VOIT.busy && S.step === 4;
+async function pileLook(){
+  if (PILE.busy || !pileFree()) return; const M = pileMissing(), tk = [...M.keys()].find(t => t.live); if (!tk) return;
+  PILE.busy = true; let fs = null, n = 0; const T0 = performance.now(), E = pileEngine();
+  try {
+    await E.ready;
+    for (const [t, set] of M){
+      if (!t.live) continue; const sp = t.live.spec, rot = sp.rot || 0, side = rot % 180 !== 0, cw = (side ? sp.vH : sp.vW) || 360, ch = (side ? sp.vW : sp.vH) || 640, k = Math.min(1, 640 / Math.max(cw, ch)), w = Math.round(cw * k), h = Math.round(ch * k);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d');
+      for (const i of [...set].sort((a, b) => a - b)){
+        if (!pileFree() || !S.takes.includes(t) || !t.live) throw new Error('arrêt');
+        if (!fs) fs = new FrameSource(Object.assign({}, sp, { samples: sp.file ? sp.samples.map(x => Object.assign({}, x, { data: null })) : sp.samples }));
+        const f = await fs.frameAt(i * PSTEP); let r = null;
+        if (f){ if (rot){ const sw = side ? h : w, sh = side ? w : h; c.save(); c.translate(w/2, h/2); c.rotate(rot * Math.PI / 180); c.drawImage(f, -sw/2, -sh/2, sw, sh); c.restore(); } else c.drawImage(f, 0, 0, w, h); r = await E.look(cv); }
+        if (!t.faces){ t.faces = []; t.faces.ar = cw / ch; } t.faces[i] = r; n++;
+      }
+      if (fs){ fs.close(); fs = null; }
+    }
+  } catch(e){ const m = e && e.message || String(e); if (m !== 'arrêt'){ PILE.st = 'no'; diag('effets : visage non repéré ici (' + m + '), pas de plan répété'); } }
+  finally { if (fs) fs.close(); E.end(); PILE.busy = false; }
+  if (n){ S.pileNew = true; diag('effets : ' + n + ' images regardées pour le visage en ' + ((performance.now() - T0) / 1000).toFixed(1) + ' s'); }
+}
 /* before an export on a phone: the worker and its model (about 100 MB) are let go of, and loaded again if they are needed later */
-function voitRest(){ const e = VOIT.eng; if (!e || !e.end || VOIT.st === 'load') return true; if (!e.idle()) return false; e.end(); VOIT.eng = null; return true; }
+function voitRest(){ if (PILE.eng) PILE.eng.end(); const e = VOIT.eng; if (!e || !e.end || VOIT.st === 'load') return true; if (!e.idle()) return false; e.end(); VOIT.eng = null; return true; }
 async function voitRun(){
   if (VOIT.busy) return; VOIT.busy = true; const T0 = performance.now(); let seen = 0;
   try {
