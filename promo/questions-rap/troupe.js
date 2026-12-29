@@ -4,7 +4,7 @@ import { W, H, TAU, C, toile, THREE, V, rng, O, suite, applique, clamp, lerp, in
 import { lamp, toon, put, telephone } from '../../tools/mascotte3d/decors.js';
 import * as N from '../../tools/mascotte3d/personnages.js';
 
-export function creerTroupe(o, base = '') {
+export function creerTroupe(o, base = '', DEMO = false) {   // DEMO : la démo Stalak montre sa vidéo du 29/12 à la place de celle de Flexx
   const { sc, font, cam, x, TEMPS, TM, w, cligne, temps, pouls, rebond, cles, secousses, surEcran, calme, relief, scintilles, main, mine, texte } = o;
 
   /* ---------- Lil Puddle ---------- */
@@ -43,9 +43,9 @@ export function creerTroupe(o, base = '') {
   const rangs = (n, large, z0, dz, dx) => Array.from({ length: n }, (_, i) => { const r = Math.floor(i / large), c = i % large, h = rng(i * 13 + 5); return { x: (c - (large - 1) / 2) * dx + (r % 2 ? dx * .5 : 0) + (h() - .5) * .7, z: z0 - r * dz + (h() - .5) * .6, k: h(), q: h() }; });
 
   /* ---------- le passage Stalak : trois vraies prises, un « clac », le vrai montage calé sur le rythme ---------- */
-  const vues = {}, attente = []; const clip = i => { const n = String(Math.max(0, Math.min(380, Math.round(i)))).padStart(4, '0'), im = vues[n] ??= (() => { const o = new Image(); o.src = `${base}flexx/f${n}.jpg`; attente.push(o.decode()); return o; })(); return im.complete && im.naturalWidth ? im : null; };
+  const vues = {}, attente = []; const clip = i => { const n = String(Math.max(0, Math.min(DEMO ? 449 : 380, Math.round(i)))).padStart(4, '0'), im = vues[n] ??= (() => { const o = new Image(); o.src = `${base}${DEMO ? 'demo' : 'flexx'}/f${n}.jpg`; attente.push(o.decode()); return o; })(); return im.complete && im.naturalWidth ? im : null; };
   // Les 3 vraies prises de Flexx : première image et nombre d'images. De loin, de près, veste ouverte.
-  const PRISES = [[124, 94], [221, 158], [74, 46]], prise = (k, t) => { const [a, n] = PRISES[k], i = Math.floor(Math.max(0, t) * 30) % (2 * n - 2); return clip(a + (i < n ? i : 2 * n - 2 - i)); };
+  const PRISES = DEMO ? [[372, 63], [198, 63], [132, 47]] : [[124, 94], [221, 158], [74, 46]], prise = (k, t) => { const [a, n] = PRISES[k], i = Math.floor(Math.max(0, t) * 30) % (2 * n - 2); return clip(a + (i < n ? i : 2 * n - 2 - i)); };
   const ecran = (w0 = 404, h0 = 720) => { const c = toile(w0, h0), tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; const k = c.getContext('2d'); tx.peint = (im, plus) => { if (im) { const s = Math.max(w0 / im.width, h0 / im.height), a = w0 / s, b = h0 / s; k.drawImage(im, (im.width - a) / 2, (im.height - b) * .35, a, b, 0, 0, w0, h0); } plus?.(k); tx.needsUpdate = true; }; return tx; };
   const logo = new Image(); logo.src = base + 'marque/logo-mascotte-plat-S.png'; attente.push(logo.decode());
   const coeur = (r, i = 0) => { const s = new THREE.Shape(); s.moveTo(0, -.95 * r); s.bezierCurveTo(-1.5 * r, .1 * r, -.95 * r, 1.05 * r, 0, .42 * r); s.bezierCurveTo(.95 * r, 1.05 * r, 1.5 * r, .1 * r, 0, -.95 * r); const e = new THREE.ExtrudeGeometry(s, { depth: .3 * r, bevelEnabled: true, bevelSize: .1 * r, bevelThickness: .1 * r, bevelSegments: 3, curveSegments: 20 }), q = new THREE.Group(); O.net(put(q, e, toon(0xff3b5c, 0xff3b5c, .5), [0, 0, -.15 * r], { piece: 'coeur' + i }), 1); return calme(q); };
@@ -55,9 +55,10 @@ export function creerTroupe(o, base = '') {
   /** Les trois téléphones, le grand téléphone et le montage. tF : arrivée des 3 prises ; CLAC : le moment du montage (sur un temps) ; tN : à chaque nouvelle version, un nouveau montage ; coeurs : quand ils s'envolent.
    *  Rend (t, { X, Y, ppu }) => pose tout à l'image ; montage(t) rend l'image du montage. */
   const passageStalak = (g, { tF, CLAC, tN = [], coeurs = Infinity, fin = Infinity }) => {
-    const tx = [0, 1, 2].map(() => ecran()), tels = tx.map(e => calme(telephone(e, { w: 3.6, h: 6.07 }))), gx = ecran(), grand = calme(telephone(gx, { w: 3.6, h: 6.07 })), ecl = Array.from({ length: 8 }, () => { const e = calme(O.eclat(1, 0xfff3b0)); e.children[0].userData.fin = .5; g.add(e); return e; }), co = coeurs < 1e6 ? Array.from({ length: 13 }, (_, i) => { const c = coeur(1, i); g.add(c); return c; }) : []; g.add(...tels, grand);
+    const tx = [0, 1, 2].map(() => ecran()), tels = tx.map(e => calme(telephone(e, { w: 3.6, h: 6.07 }))), gx = DEMO ? ecran(606, 1080) : ecran(), grand = calme(telephone(gx, { w: 3.6, h: 6.07 })), ecl = Array.from({ length: 8 }, () => { const e = calme(O.eclat(1, 0xfff3b0)); e.children[0].userData.fin = .5; g.add(e); return e; }), co = coeurs < 1e6 ? Array.from({ length: 13 }, (_, i) => { const c = coeur(1, i); g.add(c); return c; }) : []; g.add(...tels, grand);
     const TX = [188, 540, 892], TY = [664, 644, 664], ORDRES = [[1, 0, 2, 1, 2, 0], [2, 1, 0, 2, 0, 1], [0, 2, 1, 0, 1, 2]];
-    const montage = t => { const b = Math.max(0, Math.floor((t - CLAC) / (TM ?? TEMPS) + 1e-4)), v = tN.filter(a => t >= a).length; return prise(ORDRES[v % 3][b % 6], t - CLAC + b * .31 + v * .77 + .4); }; // une prise différente à chaque temps, comme le mode rapide de l'app
+    // Sa vidéo du 29/12 (« demo ») est déjà montée par Stalak : on la joue telle quelle, son effet tombe sur le 2e temps après le clap.
+    const montage = t => { if (DEMO) return clip(180 + (t - CLAC - 2 * (TM ?? TEMPS)) * 30); const b = Math.max(0, Math.floor((t - CLAC) / (TM ?? TEMPS) + 1e-4)), v = tN.filter(a => t >= a).length; return prise(ORDRES[v % 3][b % 6], t - CLAC + b * .31 + v * .77 + .4); }; // une prise différente à chaque temps, comme le mode rapide de l'app
     return Object.assign((t, { X = 620, Y = 850, ppu = 172, D = 11 } = {}) => { const c = entree(inv(t, CLAC - .2, CLAC)), apres = t >= CLAC;
       tels.forEach((o, i) => { const u = elan(inv(t, tF[i] - .1, tF[i] + .14)); o.visible = t > tF[i] - .1 && !apres; if (!o.visible) return; tx[i].peint(prise(i, t - tF[i]), numero(i, t)); surEcran(o, lerp(TX[i], X, c), lerp(TY[i], Y - 20, c), 12 - i * .3, lerp(92, 150, c) * u * (1 + .1 * Math.exp(-Math.max(0, t - tF[i]) * 9)), { rz: [.05, 0, -.05][i] * (1 - c) + .015 * Math.sin(t * 3 + i), ry: [.16, 0, -.16][i] * (1 - c) }); });
       grand.visible = apres && t < fin; if (grand.visible) { gx.peint(montage(t)); const neuf = [CLAC, ...tN].reduce((s, a) => s + (t >= a ? .1 * Math.exp(-(t - a) * 10) : 0), 0); surEcran(grand, X, Y, D, ppu * (1 + .055 * pouls(t) + neuf), { ry: -.1 + .05 * Math.sin(t * 2.4), rz: .02 * (temps(t) % 2 ? 1 : -1) }); }

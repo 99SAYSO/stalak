@@ -24,14 +24,10 @@ def bruitages(p):
     def etoiles(t, db=-22):
         pose(t, eclats(9, .45, f=[1568, 2093, 2637, 3136]), db)
 
-    # 1. Son nom, puis un mot, un coup.
+    # 1. Le titre et la photo sont déjà là ; la courbe tombe.
     pose(0, choc(140, 42, .34, .2), -13)
-    coup(.52, -13, .2)
-    passe(w(1, 1) - .05)
-    for i, k in enumerate((1, 3, 4)):
-        coup(w(1, k) + .02, -16, .2 * (i % 3 - 1))
+    pose(.05, glisse(1100, 220, .8), -26)
     lourd(w(1, 5), -8)
-    coup(w(1, 6), -15)
     passe(w(1, 8) - .05)
     coup(w(1, 9), -12, .2)
     # 2. Les trois cases.

@@ -37,7 +37,7 @@ while i < len(mal):
         j += 1
     if j - i >= 3:
         k = i + int((reste - voix)[i:j + 1].argmax())
-        mot = [m for t, m in mots if t <= i / 100 + .03][-1]
+        mot = ([m for t, m in mots if t <= i / 100 + .03] or [mots[0][1]])[-1]
         cause = 'bruitage' if force['bruitages'][k] > force['musique'][k] else 'musique'
         print(f'  {i / 100:.2f} à {j / 100:.2f} s, « {mot} » : {(voix - reste)[k]:.0f} dB ({cause})')
     i = j + 1
