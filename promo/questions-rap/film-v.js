@@ -3,9 +3,9 @@
 import { creerOutils, W, H, C, V, rng, O, suite, applique, clamp, lerp, inv, doux, sortie, entree, elan } from './outils-film.js';
 import { creerTroupe } from './troupe.js';
 import { creerSerie } from './serie-bandlab.js';
-import { chargePhotos } from './photos.js';
 import { telephone } from '../../tools/mascotte3d/decors.js';
 import * as S from '../../tools/mascotte3d/objets-solde.js';
+import { kodakBlack, travisScott } from '../../tools/mascotte3d/rappeurs.js';
 import * as U from '../../tools/mascotte3d/objets-setup.js';
 import * as K from '../../tools/mascotte3d/objets-ticket.js';
 import * as G from '../../tools/mascotte3d/objets-auto.js';
@@ -30,10 +30,8 @@ const ecranVues = () => U.ecranVif((x, L, H) => { degrade(x, L, H, '#8a4dff', '#
 export async function creerFilm({ base = '', T, q = 1 }) {
   const o = await creerOutils({ base, T, q, images: IMAGES, battements: BATTEMENTS, pause: { plan: 8, mot: 'beat.' } }), { sc, font, FIN, TP, TEMPS, w, cligne, pouls, cles, surEcran, px, calme, mine, source, bandeau, sousTitres, plan, relief, compteur } = o;
   const tr = creerTroupe(o, base), { LP, joue, devant, etoiles, rayons, voile, tape, nom, flash, prise, ecran } = tr, se = creerSerie(o, tr), { titre, affiche, lampe, pt, p, portrait } = se;
-  const PH = await chargePhotos(base, ['kodak-black', 'travis-scott']);
   const sol = l => sc.lieu(l).sol, IG = sol('iglooStudio'), BL = sol('banquise:libre'), MG = sol('montagne'), MN = sol('montagne:nuit');
   const fixe = v => cles(0, {}, [[0, v]]);
-  const photo = (g, qui) => { const q = calme(PH[qui]()); g.add(q); return (t, { X = 540, Y = 960, larg = 900, D = 14, rz = 0, vu = true } = {}) => { q.visible = vu; if (vu) surEcran(q, X, Y, D, larg, { rz: rz + .006 * Math.sin(t * 2.4), ry: .03 * Math.sin(t * 1.9) }); }; };
   // La ligne du classement : « US CHART  #? », puis « #2 » à la fin.
   const classement = (g, b = '#?', coul = '#e0202f') => { const q = devant(calme(U.bande('US CHART', b, coul))); g.add(q); return (t, t0, { X = 540, Y = 350, larg = 880, D = 11 } = {}) => { q.visible = t > t0 - .1; if (q.visible) surEcran(q, X, Y, D, larg / q.w * tape(t, t0, .12, 1.3), { rz: -.025, ry: .05 * Math.sin(t * 2.4), rx: -.05 }); }; };
   const TAG = { Y: 1590, larg: 520 };
@@ -95,16 +93,18 @@ export async function creerFilm({ base = '', T, q = 1 }) {
     return t => ({ vide: true, calque: rayons(t, '#8a4dff', '#6a2fe0', 540, 900), m: { x: -2.4, z: 1, s: .84, sol: MN, ry: .2 }, vue: cles(t, {}, [[T4B, pt([0, MN + 5, 0], 80, 1060)], [T4B, pt([0, MN + 5, 0], 86, 1060), TP[4] - T4B]]), regle: m => { applique(m, danse(t)); mine(m, 'rire', t); }, avant: () => { danseurs(g, t, MN); a(t, w(4, 5), { Y: 350, larg: 800 }); c(t, w(4, 7), TAG); } });
   });
 
-  /* ---------- 5. Kodak Black et Travis Scott, qui dansent sur une prod ---------- */
+  /* ---------- 5. Kodak Black et Travis Scott en 3D, qui dansent sur une prod ---------- */
+  const KB = kodakBlack(), TS = travisScott(), rap = (g, p, t, place, po, mine, v = 0) => { joue(g, p, place, po, mine, v, cligne(t, p === KB ? .2 : .5)); p.sway(t, 1.6); };
+  const FIER = { right: [.75, .5, 1.5, 0, .5], left: [.75, .5, 1.5, 0, .5] }, SALUT = { right: [2.3, .5, .4, 0, .2], left: [.7, .3, 1.4, 0, .2] };
   const T5B = w(5, 5) - .05;
-  plan('montagne:nuit', TP[4], T5B, g => {
-    const k = photo(g, 'kodak-black'), s = photo(g, 'travis-scott'), n1 = nom(g, ['KODAK', 'BLACK'], ['blanc', 'jaune'], 900), n2 = nom(g, ['TRAVIS', 'SCOTT'], ['blanc', 'jaune'], 900), c = classement(g), t2 = w(5, 3); lampe(g);
-    return t => { const u = doux(inv(t, t2 - .2, t2 + .12)); return { vide: true, seul: true, m: {}, calque: rayons(t, '#e0202f', '#a8101f', 540, 900), vignette: .14, vue: fixe(pt([0, MN + 5, 0], 80, 1000)),
-      avant: () => { k(t, { X: lerp(540, 290, u), Y: lerp(1210, 1240, u), larg: lerp(1060, 860, u) * (1 + .05 * inv(t, TP[4], T5B)), D: 14.4, rz: -.03 }); s(t, { X: lerp(1700, 780, u), Y: 1270, larg: 960 * (1 + .04 * inv(t, t2, T5B)), D: 13.8, rz: .03, vu: u > 0 }); n1(t, [w(5, 0) + .04, w(5, 1)], 335, 12.4); n2(t, [t2, w(5, 4)], 500, 12.2); c(9, 0, TAG); } }; };
+  plan('montagne', TP[4], T5B, g => {
+    const n1 = nom(g, ['KODAK', 'BLACK'], ['blanc', 'jaune'], 900), n2 = nom(g, ['TRAVIS', 'SCOTT'], ['blanc', 'jaune'], 900), c = classement(g), t2 = w(5, 3); lampe(g);
+    return t => { const u = doux(inv(t, t2 - .22, t2 + .12)), a = elan(inv(t, TP[4] - .1, TP[4] + .2)); return { vide: true, seul: true, m: {}, calque: rayons(t, '#e0202f', '#a8101f', 540, 900), vignette: .14, vue: cles(t, {}, [[TP[4], pt([0, MG + 5.4, 0], 74, 1060)], [TP[4], pt([0, MG + 5.4, 0], 78, 1060), T5B - TP[4]]]),
+      avant: () => { rap(g, KB, t, { x: lerp(0, -3.1, u), y: MG + .12 * pouls(t), z: 1, s: lerp(1.0, .86, u) * lerp(.8, 1, a), ry: .15 * u }, suite(t, [[-9, ['repos', { ...FIER, tilt: .05 * Math.sin(t * 5) }]], p(w(5, 1), { ...SALUT, nod: -.05 }, .2), p(t2, { ...FIER, turn: .35 }, .25)]), t < t2 ? 'cool' : 'rire'); rap(g, TS, t, { x: lerp(11, 3.1, u), y: MG + .12 * pouls(t), z: 1, s: .86, ry: -.15 }, suite(t, [[-9, ['repos', { ...FIER }]], p(w(5, 4), { right: FIER.right, left: [2.3, .5, .4, 0, .2], nod: -.05 }, .2)]), 'cool'); TS.root.visible = u > 0; n1(t, [w(5, 0) + .04, w(5, 1)], 335, 12.4); n2(t, [t2, w(5, 4)], 500, 12.2); c(9, 0, TAG); } }; };
   });
   plan('foire', T5B, TP[5], g => {
-    const n = nom(g, ['JUST', 'A BEAT'], ['blanc', 'jaune'], 940), c = classement(g), S0 = sol('foire'); lampe(g);
-    return t => ({ vide: true, calque: voile(.45, 760), m: { x: -2.4, z: 1, s: .84, sol: S0, ry: .2, y: .2 * pouls(t) }, vue: cles(t, {}, [[T5B, pt([0, S0 + 5, 0], 88, 1060, { az: .08 })], [T5B, pt([0, S0 + 5, 0], 80, 1060, { az: -.04 }), TP[5] - T5B]]), regle: m => { applique(m, danse(t, 1)); mine(m, 'rire', t); }, avant: () => { joue(g, LP, { x: 2.4, y: S0 + .2 * pouls(t), z: 1, s: .86, ry: -.2 }, danse(t), 'cool', .3, cligne(t, .3)); n(t, [w(5, 5), w(5, 9)], 340, 12); c(9, 0, TAG); } });
+    const n = nom(g, ['JUST', 'A BEAT'], ['blanc', 'jaune'], 940), c = classement(g), S0 = sol('foire'); lampe(g, 90, 0xfff0dc, [0, 11, 14]);
+    return t => ({ vide: true, calque: voile(.45, 760), m: { x: 0, z: 2.4, s: .56, sol: S0, y: .2 * pouls(t) }, vue: cles(t, {}, [[T5B, pt([0, S0 + 5, 0], 82, 1060, { az: .08 })], [T5B, pt([0, S0 + 5, 0], 76, 1060, { az: -.04 }), TP[5] - T5B]]), regle: m => { applique(m, danse(t, 1)); mine(m, 'rire', t); }, avant: () => { rap(g, KB, t, { x: -3.4, y: S0 + .2 * pouls(t), z: 0, s: .86, ry: .2 }, danse(t), 'rire'); rap(g, TS, t, { x: 3.4, y: S0 + .2 * pouls(t), z: 0, s: .86, ry: -.2 }, danse(t, 1), 'cool'); n(t, [w(5, 5), w(5, 9)], 340, 12); c(9, 0, TAG); } });
   });
 
   /* ---------- 6. Dans leurs voitures ; et le son n'est même pas sorti ---------- */
@@ -130,8 +130,8 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   /* ---------- 8. Toi, t'as pas Travis Scott. Étape 2 : trois prises, puis Stalak ---------- */
   const T8B = w(8, 5) - .05, T8C = w(8, 8) - .05, T8 = [T8C, w(8, 9) + .08, w(8, 10), w(8, 12) - .05], CLAC = 51 * TEMPS;
   plan('montagne', TP[7], T8B, g => {
-    const s = photo(g, 'travis-scott'), n0 = titre(g, 'NO TRAVIS?', 'blanc'), tT = w(8, 3), tS = w(8, 4) + .02; lampe(g);
-    return t => { const u = doux(inv(t, tS, tS + .3)); return { vide: true, calque: rayons(t, '#1f8bff', '#0f5fd0', 540, 900), m: { x: -2.3, z: 1, s: .84, sol: MG, ry: .3 }, vue: fixe(pt([0, MG + 5.2, 0], 88, 1060)), regle: m => { applique(m, suite(t, [[-9, ['repos', { ...BRAS.montre, turn: .3 }]], p(tS, { ...BRAS.ouverts, tilt: .12, turn: .1 }, .2)])); m.sway(t + 22, 1.5); mine(m, t < tS ? 'malicieux' : 'parle', t); }, avant: () => { s(t, { X: lerp(790, 1750, u), Y: 1170, larg: 760, D: 11, rz: .03 - .3 * u, vu: u < 1 }); n0(t, tT, { Y: 345, larg: 900, D: 10.5 }); } }; };
+    const n0 = titre(g, 'NO TRAVIS?', 'blanc'), tT = w(8, 3), tS = w(8, 4) + .02; lampe(g);
+    return t => { const u = doux(inv(t, tS, tS + .3)); return { vide: true, calque: rayons(t, '#1f8bff', '#0f5fd0', 540, 900), m: { x: -2.3, z: 1, s: .84, sol: MG, ry: .3 }, vue: fixe(pt([0, MG + 5.2, 0], 88, 1060)), regle: m => { applique(m, suite(t, [[-9, ['repos', { ...BRAS.montre, turn: .3 }]], p(tS, { ...BRAS.ouverts, tilt: .12, turn: .1 }, .2)])); m.sway(t + 22, 1.5); mine(m, t < tS ? 'malicieux' : 'parle', t); }, avant: () => { rap(g, TS, t, { x: lerp(2.9, 13, u), y: MG + .5 * Math.abs(Math.sin(u * 9)), z: .6, s: .86, ry: lerp(-.25, 1.3, u) }, suite(0, [[-9, ['repos', u > 0 ? { right: [.9, .9 * Math.sin(u * 14), .5, 0, .6], left: [.9, -.9 * Math.sin(u * 14), .5, 0, .6] } : FIER]]]), 'cool'); TS.root.visible = u < 1; n0(t, tT, { Y: 345, larg: 900, D: 10.5 }); } }; };
   });
   etape('banquise:libre', T8B, T8C, 2, w(8, 7), '#19b5c9', '#1290a5');
   se.troisPrises(T8, ['montagne', 'foire', 'banquise:libre']); se.montage(T8[3], TP[8], { clac: CLAC, nom: w(8, 12), neufs: [1, 3] });
@@ -178,10 +178,11 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- 13. La réponse : numéro 2 du pays ---------- */
-  plan('montagne:nuit', TP[12], TP[13], g => {
-    const k = photo(g, 'kodak-black'), s = photo(g, 'travis-scott'), c0 = classement(g), c1 = classement(g, '#2', '#1f9a4a'), num = devant(calme(relief('#2', { teinte: 'jaune', neige: true, fin: 2.2, prof: .5 }))), q = devant(calme(relief('#?', { teinte: 'blanc', neige: true, fin: 2.2, prof: .5 }))), t2 = w(13, 6), et = etoiles(g, 8, 1); g.add(num, q); lampe(g);
-    return t => { const av = t < t2, c = av ? ['#e0202f', '#a8101f'] : ['#ffb81c', '#ff9500'], z = inv(t, TP[12], t2); return { vide: true, seul: true, m: {}, calque: rayons(t, ...c, 540, 900), vignette: .14, vue: fixe(pt([0, MN + 5, 0], 80, 1000)),
-      avant: () => { const e = 1 + .05 * inv(t, TP[12], TP[13]); k(t, { X: 280, Y: 1300, larg: 860 * e, D: 14.6, rz: -.03 }); s(t, { X: 780, Y: 1320, larg: 960 * e, D: 14, rz: .03 }); q.visible = av; if (av) surEcran(q, 540, 480, 12, (430 + 60 * z) / q.larg * tape(t, TP[12] + .08, .1, 1.5), { rz: .04 * Math.sin(t * 6) }); num.visible = t > t2 - .04; if (num.visible) surEcran(num, 540, 480, 12, 600 / num.larg * tape(t, t2, .06, 1.6), { rz: -.04, ry: .1 * Math.sin(t * 3) }); c0(av ? 9 : -9, 0, TAG); c1(av ? -9 : t, t2, { ...TAG, larg: 620 }); et(t, [[-3.6, MN + 9.2, 4], [3.6, MN + 9.2, 4], [-3.4, MN + 6.8, 4], [3.5, MN + 6.8, 4]], !av); }, dessus: () => flash(t, t2, .5, .08) }; };
+  plan('montagne', TP[12], TP[13], g => {
+    const c0 = classement(g), c1 = classement(g, '#2', '#1f9a4a'), num = devant(calme(relief('#2', { teinte: 'jaune', neige: true, fin: 2.2, prof: .5 }))), q = devant(calme(relief('#?', { teinte: 'blanc', neige: true, fin: 2.2, prof: .5 }))), t2 = w(13, 6), et = etoiles(g, 8, 1); g.add(num, q); lampe(g);
+    return t => { const av = t < t2, c = av ? ['#e0202f', '#a8101f'] : ['#ffb81c', '#ff9500'], z = inv(t, TP[12], t2); const joie = av ? { ...FIER, tilt: .06 * Math.sin(t * 5) } : { ...BRAS.joie, nod: -.08 }, saut = av ? 0 : .5 * Math.abs(Math.sin((t - t2) * Math.PI / TEMPS)); return { vide: true, m: { x: 0, z: 2.4, s: .5, sol: MG, y: saut }, calque: rayons(t, ...c, 540, 900), vignette: .14, vue: cles(t, {}, [[TP[12], pt([0, MG + 5, 0], 74, 1130)], [TP[12], pt([0, MG + 5, 0], 78, 1130), TP[13] - TP[12]]]),
+      regle: m => { applique(m, suite(t, [[-9, ['repos', { ...BRAS.ouverts }]], p(t2 - .06, { ...BRAS.joie }, .12)])); mine(m, av ? 'surpris' : 'rire', t); },
+      avant: () => { rap(g, KB, t, { x: -3.2, y: MG + saut * .7, z: 0, s: .84, ry: .15 }, suite(0, [[-9, ['repos', joie]]]), av ? 'cool' : 'rire'); rap(g, TS, t, { x: 3.2, y: MG + saut * .7, z: 0, s: .84, ry: -.15 }, suite(0, [[-9, ['repos', joie]]]), av ? 'cool' : 'rire'); q.visible = av; if (av) surEcran(q, 540, 480, 12, (430 + 60 * z) / q.larg * tape(t, TP[12] + .08, .1, 1.5), { rz: .04 * Math.sin(t * 6) }); num.visible = t > t2 - .04; if (num.visible) surEcran(num, 540, 480, 12, 600 / num.larg * tape(t, t2, .06, 1.6), { rz: -.04, ry: .1 * Math.sin(t * 3) }); c0(av ? 9 : -9, 0, TAG); c1(av ? -9 : t, t2, { ...TAG, larg: 620 }); et(t, [[-3.7, MG + 12.6, 2], [3.7, MG + 12.6, 2], [-3.9, MG + 10.6, 2], [3.9, MG + 10.6, 2]], !av); }, dessus: () => flash(t, t2, .5, .08) }; };
   });
 
   /* ---------- 14. Encore une fois : on revient à la première image ---------- */
