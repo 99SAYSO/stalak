@@ -19,3 +19,6 @@ Version 2 (29/12, 10 h 45) :
 
 Version 3 (29/12, 11 h 40), sa remarque : « trop d'effets sur l'extrait, choisis un moment plus chill ».
 - L'extrait montré va de l'image 396 à la fin de sa vidéo (13,2 à 15 s) : visage visible, une seule coupe (image 436), sur le temps `clac + 3`. Plus de cœurs ni de battement du téléphone.
+
+Version 4 (29/12, midi), zones du reel qu'il a envoyé (« Tiens pour le spacing des vidéos ») : titres 225 à 480, yeux vers 655, sous-titres à 1050, pancarte à 1405, textes entre X 150 et 930, rien d'important sous 1600.
+- `film-v.js` : dernier argument de `plan(…)` = de combien l'image monte ; `YT(t)` = hauteur des titres, plus bas quand l'étiquette STEP est là. `sousTitres(…, { X, Y, larg })`, `bandeau(…, Y)`, `troisPrises(…, true)` et `montage(…, { z: true })` : sans eux, les anciens films ne changent pas.
