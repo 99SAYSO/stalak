@@ -19,6 +19,12 @@ def grille(film):
     return json.loads(re.search(r'GRILLE = \{ bpm: 135, departs: (\[\[.+?\]\]) \}', (ICI / f'film-{film}.js').read_text())[1])
 
 
+def reperes(film):
+    """La durée du film et l'instant où le refrain retombe (BEAT), écrits dans film-<film>.js par change-voix.py."""
+    js = (ICI / f'film-{film}.js').read_text()
+    return int(re.search(r'IMAGES = (\d+)', js)[1]) / 30, float(re.search(r'BEAT = ([\d.]+);', js)[1])
+
+
 def musique(film, morceaux, lire, couverts=()):
     """Rend la fonction musique(fichier, n) attendue par son-a.py.
 

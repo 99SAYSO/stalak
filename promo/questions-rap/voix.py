@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Règle une voix ElevenLabs sur le débit des vidéos rap qui marchent, sans changer son timbre.
 
-  python3 -I promo/questions-rap/voix.py entree.mp3 sortie.mp3 [--mots mots.json] [--debit 3.7] [--blanc 90] [--ecart 0.07] [--ton 0]
+  python3 -I promo/questions-rap/voix.py entree.mp3 sortie.mp3 [--mots mots.json] [--debit 3.7] [--blanc 90] [--ecart 0.07] [--ton 0] [--seuil -36]
 
 1. raccourcit les silences entre les phrases à `--blanc` millièmes de seconde (le début et la fin aussi) ;
 2. si `--mots` est donné, accélère ou ralentit très légèrement (`--ecart`, 7 % au plus sauf demande) pour tomber sur `--debit` mots par seconde ;
@@ -44,11 +44,11 @@ def silences(x, pas=240, fenetre=480, seuil_db=-36, mini=0.05):
     return [(a, b) for a, b in trouves if b - a >= mini]
 
 
-def resserre(x, blanc):
-    """Garde `blanc` secondes de chaque silence. Renvoie le son et la table [ancien début, ancienne fin, nouveau début]."""
+def resserre(x, blanc, seuil=-36):
+    """Garde `blanc` secondes de chaque silence (`seuil` : à combien de décibels sous les moments forts commence un silence). Renvoie le son et la table [ancien début, ancienne fin, nouveau début]."""
     duree = len(x) / SR
     garde, t = [], 0.0
-    for a, b in silences(x):
+    for a, b in silences(x, seuil_db=seuil):
         if a <= 0.001:                      # avant le premier mot : la voix part tout de suite
             t = max(0.0, b - 0.012)
         elif b >= duree - 0.001:            # après le dernier mot
@@ -100,9 +100,10 @@ def main():
     p.add_argument("--blanc", type=float, default=90, help="silence gardé entre deux phrases, en millièmes de seconde")
     p.add_argument("--ecart", type=float, default=ECART_MAX, help="changement de vitesse permis au plus (0.07 = 7 %%)")
     p.add_argument("--ton", type=float, default=0, help="demi-tons à ajouter pour retrouver la hauteur moyenne des autres vidéos")
+    p.add_argument("--seuil", type=float, default=-36, help="à combien de décibels sous les moments forts commence un silence ; -42 garde les fins de mots soufflées (« fame », « SAINT »)")
     o = p.parse_args()
 
-    x, table = resserre(lire(o.entree), o.blanc / 1000)
+    x, table = resserre(lire(o.entree), o.blanc / 1000, o.seuil)
     duree, tempo, dits = len(x) / SR, 1.0, []
     if o.mots:
         # les indications entre crochets ne sont pas dites

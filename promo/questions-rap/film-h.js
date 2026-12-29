@@ -10,9 +10,11 @@ import * as G from '../../tools/mascotte3d/objets-argent.js';
 import * as M from '../../tools/mascotte3d/objets-manager.js';
 
 export { W, H };
-export const IPS = 30, IMAGES = 1408;
+export const IPS = 30, IMAGES = 1410;
 // « Emotions » : à partir de telle seconde, tel instant joue tel temps du morceau (outils-film.js) ; son-h.py pose la musique sur cette grille.
-export const GRILLE = { bpm: 135, departs: [[0, 3.315, 352], [12.73, 14.2, 128], [19.978, 24.198, 96], [29.24, 35.3, 256], [37.5, 39.411, 192], [41.99, 50.2483, 352]] };
+export const GRILLE = { bpm: 135, departs: [[0, 3.312, 352], [12.786, 14.345, 128], [20.14, 24.588, 96], [29.5828, 35.8328, 256], [37.8118, 40.0948, 192], [42.7058, 50.312, 352]] };
+// Le refrain retombe à la fin du mot « beat ». Ces trois lignes sont réécrites par change-voix.py quand la voix change ; tout le reste suit les mots.
+export const BEAT = 24.5880;
 
 export async function creerFilm({ base = '', T, q = 1 }) {
   const o = await creerOutils({ base, T, q, images: IMAGES, grille: GRILLE, pause: { plan: 8, mot: 'beat.' } }), { sc, font, cam, x, FIN, TP, w, cligne, battement, frappe, temps, pouls, rebond, cles, surEcran, px, calme, pose, relief, main, mine, atteint, source, bandeau, sousTitres, plan, compagne, devantTout } = o;
@@ -169,7 +171,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- 8. Puddle filme trois prises, stalak.app les coupe sur le beat, et le téléphone se remet à sonner ---------- */
-  const T8 = [TP[7], 21.5313, 21.9758, w(8, 5) - .05], T8B = T8[3], micMain = devant(M.micro(.95));
+  const T8 = [TP[7], BEAT - 6 * o.TEMPS, BEAT - 5 * o.TEMPS, w(8, 5)], T8B = T8[3], micMain = devant(M.micro(.95));
   // Le viseur du téléphone qui filme : quatre coins, le point rouge, le temps qui défile.
   const viseur = (t, t0, n) => { const k = 1 + .05 * Math.exp(-(t - t0) * 10); x.save(); x.translate(540, 858); x.scale(k, k); x.lineCap = x.lineJoin = 'round'; for (const [c, l] of [['#0a0d14', 20], ['#ffffff', 10]]) { x.strokeStyle = c; x.lineWidth = l; for (const a of [-1, 1]) for (const b of [-1, 1]) { x.beginPath(); x.moveTo(a * 380, b * 640 - b * 100); x.lineTo(a * 380, b * 640); x.lineTo(a * 380 - a * 100, b * 640); x.stroke(); } } x.fillStyle = '#0a0d14'; x.beginPath(); x.roundRect(-335, 524, 226, 78, 39); x.fill(); if ((t - t0) % .5 < .34) { x.fillStyle = '#ff3b4a'; x.beginPath(); x.arc(-292, 563, 20, 0, TAU); x.fill(); } x.fillStyle = '#fff'; x.font = '400 50px "Lilita One"'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('REC', -256, 566); x.restore(); };
   // Puddle tient le micro sous sa bouche, de sa main droite.
@@ -182,7 +184,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
         compagne(t, { x: [-3.2, 3.3, -3.2][i], y: 1.1 + 1.5 * Math.abs(Math.sin((t - T8[i] + .12) / (T8[i + 1] - T8[i]) * Math.PI)), z: -.6, s: .38, ry: i === 1 ? -.25 : .25, rz: [-.1, -.1, -.08][i] }, ['danseA', 'large', 'danseB'][i], 'rire'); /* elle saute derrière lui, pour être sur la prise */ }, dessus: () => { viseur(t, T8[i], i); if (i) flash(t, T8[i], .6, .07); } }; };
   }));
   plan('iglooStudio', T8B, TP[8], g => {
-    const tF = [T8B + .08, T8B + .2, T8B + .32], CLAC = 23.4202, tN = [24.198, 25.0869], ps = passageStalak(g, { tF, CLAC, tN }), tL = w(8, 6), SU = { x: 0, z: 1.2, s: .85, sol: IG }, APP = [['show', 24.6424, 236, 640, .08], ['club', 25.0869, 844, 560, -.08], ['label', 25.5313, 826, 1430, -.06]].map(([k, a, X, Y, rz]) => [geant(g, k), a, X, Y, rz]); devant(ps.grand); ps.tels.forEach(devant); ps.coeurs.forEach(devant); lamp(g, 0xfff0dc, 34, [0, 10, 12], 26);
+    const tF = [T8B + .08, T8B + .2, T8B + .32], CLAC = BEAT - 1.75 * o.TEMPS, tN = [BEAT, BEAT + 2 * o.TEMPS], ps = passageStalak(g, { tF, CLAC, tN }), tL = w(8, 6), SU = { x: 0, z: 1.2, s: .85, sol: IG }, APP = [['show', BEAT + o.TEMPS, 236, 640, .08], ['club', BEAT + 2 * o.TEMPS, 844, 560, -.08], ['label', BEAT + 3 * o.TEMPS, 826, 1430, -.06]].map(([k, a, X, Y, rz]) => [geant(g, k), a, X, Y, rz]); devant(ps.grand); ps.tels.forEach(devant); ps.coeurs.forEach(devant); lamp(g, 0xfff0dc, 34, [0, 10, 12], 26);
     return t => { const apres = t >= CLAC, coin = sortie(inv(t, CLAC - .2, CLAC + .06)); // coin : elle file en bas à gauche, devant le grand téléphone
       return { halo: .32, vide: true, m: { ...SU, y: apres ? rebond(t, 0, .8) : 0 }, vue: cles(t, SU, [[T8B, { fov: 38, el: .02, X: 540, tete: 384, h: 960 }], [T8B, { tete: 378, h: 996 }, .4]]),
         regle: m => { applique(m, suite(t, [[-9, 'large'], [tL - .08, 'crie', .14], [CLAC - .05, 'danseA', .12], ...[1, 2, 3, 4, 5, 6].map(i => [frappe(CLAC, i) - .06, i % 2 ? 'danseB' : 'danseA', .14])])); m.sway(t + 22, 2); mine(m, apres ? 'rire' : 'fier', t); },

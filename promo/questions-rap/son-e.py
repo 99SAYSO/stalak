@@ -21,24 +21,25 @@ SR, choc, ting, eclats, souffle, plop, tic, papier, froisse, glisse, bruit, ramp
 glace, vent, ronfle, boing, pas = B.glace, B.vent, G.ronfle, G.boing, G.pas
 
 T = json.loads((ICI / 'temps-e.json').read_text())
-FIN = 1222 / 30                                    # comme dans film-e.js
+FIN, BEAT = E.reperes('e')                         # écrits dans film-e.js
+TM = E.T
 A.T, A.FIN = T, FIN
 i_fin = max(i for i, m in enumerate(T['mots']) if m[0] == 'time.' and m[3] == 5)
 A.T_PAUSE, A.PAUSE = T['mots'][i_fin][2] - .02, FIN - T['duree']
-CLAC = 18.147                                      # le clap, le mot « cuts » et le refrain tombent ensemble
-A.CLAC = A.BEAT = 19.48                            # la voix se tait : le beat monte, pile sur un temps
-# (début, fin, instant, temps du morceau à cet instant) : la question puis « SAINT KID did » ; juillet et septembre ; les trois prises ;
-# le clap ; l'avalanche ; « MILLION » ; la fin, qui ramène au début
-MORCEAUX = [(0, 4.93, 3.019, 352), (6.199, 14.46, 6.199, 82), (15.036, 17.88, 15.036, 337), (18.147, 24.48, 18.147, 96),
-            (26.864, 29.53, 29.53, 352), (29.53, 36.06, 29.53, 256), (36.06, FIN, FIN + 3.019, 352)]
-COUVERTS = [23.34, 23.73, 24.38, 30.44]
-
+CLAC = BEAT                                        # le clap, le mot « cuts » et le refrain tombent ensemble
+A.CLAC = A.BEAT = BEAT + 3 * TM                    # la voix se tait : le beat monte, pile sur un temps
 MOTS = {p: [A.film(m[1]) for m in T['mots'] if m[3] == p] for p in range(1, 13)}
 PLANS = [A.film(v) for v in T['plans']] + [FIN]
 w = lambda plan, i: MOTS[plan][i]
 A.MOTS, A.PLANS, A.w = MOTS, PLANS, w
 A.lire = B.lire_a
 T2B, NOIR, T8C = w(2, 7) - .05, w(7, 4) + .1, w(8, 5) - .06
+# (début, fin, instant, temps du morceau à cet instant) : la question puis « SAINT KID did » ; juillet et septembre, le refrain sur « ONE week » ;
+# les trois prises ; le clap ; l'avalanche ; « MILLION » ; la fin, qui ramène au début
+SAINT, SEMAINE, MILLION = w(2, 0), w(4, 7), w(8, 6)
+MORCEAUX = [(0, T2B, SAINT, 352), (SEMAINE - 14 * TM, w(5, 0), SEMAINE, 96), (CLAC - 7 * TM, w(5, 13) - .08, CLAC - 7 * TM, 337), (CLAC, w(6, 11), CLAC, 96),
+            (MILLION - 6 * TM, MILLION, MILLION, 352), (MILLION, w(11, 0), MILLION, 256), (w(11, 0), FIN, FIN + SAINT, 352)]
+COUVERTS = [w(4, 7) + .28, w(4, 8) + .35, w(5, 19) + .05, w(6, 10) + .28]
 
 
 # ---------- les bruitages en plus ----------
@@ -171,7 +172,7 @@ def bruitages(n):
     coup(w(4, 12), -9)
     pose(w(4, 12) + .03, ting(2637, .6), -20, .3)
     # 5. La même chanson, un décor par demi-temps ; ses trois prises, le clap, puis une vidéo neuve tous les deux temps.
-    for i, a in enumerate((PLANS[4], 15.036, 15.258, 15.48)):
+    for i, a in enumerate((PLANS[4], CLAC - 7 * TM, CLAC - 6.5 * TM, CLAC - 6 * TM)):
         pose(a, choc(150 + 8 * i, 46, .24, .4), -13)
         S(a, -24, d=.16, de=700, vers=3000)
         pose(a, tic(2400 + 200 * i), -21)
@@ -181,7 +182,7 @@ def bruitages(n):
     pose(w(5, 10), eclats(4, .16, f=[2093, 2637, 3136, 4186]), -21)
     S(CLAC, -25, d=.26, de=400, vers=3000, sommet=.9)
     pose(CLAC, A.claquoir(), -8)
-    for i, a in enumerate((19.036, 19.925, 20.592)):
+    for i, a in enumerate((CLAC + 2 * TM, CLAC + 4 * TM, CLAC + 5.5 * TM)):
         S(a, -20 + i, d=.24, de=500, vers=3200, sommet=.85)
         pose(a, tic(2600), -17 + 2 * i)
         pose(a + .02, ting([2093, 2637, 3136][i], .5), -24, .4)

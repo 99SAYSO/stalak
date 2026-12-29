@@ -21,18 +21,13 @@ SR, choc, ting, eclats, souffle, plop, tic, papier, froisse, caisse, glisse, bru
 vent, boing, crisse, explose, cliquetis = B.vent, G.boing, G.crisse, G.explose, G.cliquetis
 
 T = json.loads((ICI / 'temps-h.json').read_text())
-FIN = 1408 / 30                                    # comme dans film-h.js
+FIN, BEAT = E.reperes('h')                         # écrits dans film-h.js
+TM = E.T
 A.T, A.FIN = T, FIN
 i_fin = next(i for i, m in enumerate(T['mots']) if m[0] == 'beat.' and m[3] == 8)
 A.T_PAUSE, A.PAUSE = T['mots'][i_fin][2] - .02, FIN - T['duree']
-A.CLAC = CLAC = 23.4202                            # le clap ; puis la voix seule jusqu'à la fin du mot « beat », où le refrain tombe
-A.BEAT = 24.198
-# (début, fin, instant, temps du morceau à cet instant) : la question ; Lil Puddle, jusqu'à « whoa » ; « No » ; les trois prises ; « beat » ;
-# le label, jusqu'au coffre ; les vingt pour cent ; « TWENTY » ; le label et l'argent, jusqu'à « YEARS » ; la fin, qui ramène au début
-MORCEAUX = [(0, 2.46, 3.315, 352), (3.315, 12.73, 3.315, 352), (14.2, 19.978, 14.2, 128), (20.643, 23.31, 20.643, 336), (24.198, 26.68, 24.198, 96),
-            (27.309, 29.24, 27.309, 103), (31.078, 35.3, 35.3, 352), (35.3, 36.91, 35.3, 256), (38.078, 41.99, 39.411, 192), (42.693, FIN, FIN + 3.315, 352)]
-COUVERTS = [11.38]
-
+A.CLAC = CLAC = BEAT - 1.75 * TM                   # le clap ; puis la voix seule jusqu'à la fin du mot « beat », où le refrain tombe
+A.BEAT = BEAT
 MOTS = {p: [A.film(m[1]) for m in T['mots'] if m[3] == p] for p in range(1, 16)}
 PLANS = [A.film(v) for v in T['plans']] + [FIN]
 w = lambda plan, i: MOTS[plan][i]
@@ -40,8 +35,14 @@ A.MOTS, A.PLANS, A.w = MOTS, PLANS, w
 A.lire = B.lire_a
 # Les coupes à l'intérieur des scènes, comme dans film-h.js.
 T4B, T5B, T6B, T6C, T7B = w(4, 3) - .06, w(5, 4) - .04, w(6, 4) - .05, w(6, 7) - .05, w(7, 8) - .06
-T8B, T9B, T9C, T10B, T11B = w(8, 5) - .05, w(9, 8) - .06, w(9, 14) - .05, w(10, 4) - .05, w(11, 6) - .06
+T8B, T9B, T9C, T10B, T11B = w(8, 5), w(9, 8) - .06, w(9, 14) - .05, w(10, 4) - .05, w(11, 6) - .06
 T12B, T13B = w(12, 8) - .05, w(13, 7) - .05
+# (début, fin, instant, temps du morceau à cet instant) : la question ; Lil Puddle, jusqu'à « whoa » ; « No » ; les trois prises ; « beat » ;
+# le label, jusqu'au coffre ; les vingt pour cent ; « TWENTY » ; le label et l'argent, jusqu'à « YEARS » ; la fin, qui ramène au début
+LIL, STOP, NON, VINGT, PERD = w(3, 0), w(5, 5) - .03, w(6, 3), w(11, 8), w(13, 0)
+MORCEAUX = [(0, w(2, 1) - .04, LIL, 352), (LIL, STOP, LIL, 352), (NON, w(7, 10) - .03, NON, 128), (BEAT - 8 * TM, w(8, 9) - .08, BEAT - 8 * TM, 336), (BEAT, w(9, 4) - .02, BEAT, 96),
+            (BEAT + 7 * TM, w(9, 15) - .03, BEAT + 7 * TM, 103), (VINGT - 9.5 * TM, VINGT, VINGT, 352), (VINGT, w(12, 3) + .05, VINGT, 256), (PERD - 3 * TM, w(13, 11) - .06, PERD, 192), (w(14, 0), FIN, FIN + LIL, 352)]
+COUVERTS = [w(4, 0) + .04, w(5, 2) + .1, w(11, 6) + .64]
 
 
 # ---------- les bruitages en plus ----------
@@ -217,7 +218,7 @@ def bruitages(n):
     pose(w(5, 3) + .02, ting(2637, .6), -25)
     S(T5B, -23, d=.22, de=500, vers=2400)
     pose(T5B + .14, choc(200, 82, .13, .3), -13)
-    pose(12.63, disque(.2), -15)
+    pose(STOP - .1, disque(.2), -15)
     for i, db in ((5, -12), (6, -11), (7, -8)):
         coup(w(5, i), db, [-.3, .3, 0][i - 5])
     # 6. Le chapeau tombe sur sa tête, puis à la poubelle ; l'étiquette double ; le contrat se déroule sous la loupe.
@@ -256,7 +257,7 @@ def bruitages(n):
     coup(tb, -7)
     pose(tb + .04, eclats(16, .6, f=[1047, 1319, 1568, 2093, 2637]), -20)
     # 8. Ses trois prises, un décor à la fois ; le clap ; une vidéo neuve tous les deux temps ; le téléphone sonne.
-    for i, a in enumerate((PLANS[7], 21.5313, 21.9758)):
+    for i, a in enumerate((PLANS[7], BEAT - 6 * TM, BEAT - 5 * TM)):
         pose(a, choc(150 + 8 * i, 46, .24, .4), -13)
         S(a, -24, d=.16, de=700, vers=3000)
         pose(a, tic(2400 + 200 * i), -21)
@@ -265,10 +266,10 @@ def bruitages(n):
     pose(w(8, 6), eclats(4, .16, f=[2093, 2637, 3136, 4186]), -23)
     S(CLAC, -25, d=.24, de=400, vers=3000, sommet=.9)
     pose(CLAC, A.claquoir(), -8)
-    for i, a in enumerate((24.198, 25.0869)):
+    for i, a in enumerate((BEAT, BEAT + 2 * TM)):
         S(a, -20 + i, d=.24, de=500, vers=3200, sommet=.85)
         pose(a, tic(2600), -17 + 2 * i)
-    for i, a in enumerate((24.6424, 25.0869, 25.5313)):
+    for i, a in enumerate((BEAT + TM, BEAT + 2 * TM, BEAT + 3 * TM)):
         pose(a, plop([392, 494, 587][i], .16), -15, [-.6, .6, .5][i])
         pose(a + .03, sonne(.34, [1400, 1560, 1760][i], [22, 21, 19][i]), -21, [-.6, .6, .5][i])
     # 9. « MANAGER » ; le label s'écrase ; il paie, il prend la musique, et le coffre claque.

@@ -9,9 +9,11 @@ import * as G from '../../tools/mascotte3d/objets-argent.js';
 import { saintKid } from '../../tools/mascotte3d/artistes.js';
 
 export { W, H };
-export const IPS = 30, IMAGES = 1222;
+export const IPS = 30, IMAGES = 1245;
 // « Emotions » : à partir de telle seconde, tel instant joue tel temps du morceau (outils-film.js) ; son-e.py pose la musique sur cette grille.
-export const GRILLE = { bpm: 135, departs: [[0, 3.019, 352], [5.5, 6.199, 82], [14.46, 18.147, 96], [24.48, 29.53, 256]] };
+export const GRILLE = { bpm: 135, departs: [[0, 2.973, 352], [5.374, 12.865, 96], [15.095, 18.9877, 96], [25.4932, 30.6952, 256]] };
+// Le refrain retombe avec le clap, trois temps avant que la voix se taise. Ces trois lignes sont réécrites par change-voix.py quand la voix change ; tout le reste suit les mots.
+export const BEAT = 18.9877;
 
 export async function creerFilm({ base = '', T, q = 1 }) {
   const o = await creerOutils({ base, T, q, images: IMAGES, grille: GRILLE, pause: { plan: 5, mot: 'time.' } }), { sc, font, cam, x, FIN, TP, TEMPS, w, parle, cligne, temps, pouls, rebond, cles, surEcran, px, calme, pose, relief, compteur, pixel, main, mine, bandeau, sousTitres, plan, compagne, avec, devantTout } = o;
@@ -114,7 +116,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   }));
 
   /* ---------- 5. La même chanson, une nouvelle vidéo : la boule ne bouge pas, tout le reste change. Trois prises, stalak.app, un nouveau montage à chaque fois ---------- */
-  const T5 = [TP[4], 15.036, 15.258, 15.48, w(5, 4) - .03], CLAC = 18.147, NEUFS = [19.036, 19.925, 20.592], tF5 = [w(5, 7), w(5, 7) + .2, w(5, 8)];
+  const CLAC = BEAT, T5 = [TP[4], CLAC - 7 * TEMPS, CLAC - 6.5 * TEMPS, CLAC - 6 * TEMPS, w(5, 4) - .03], NEUFS = [2, 4, 5.5].map(n => CLAC + n * TEMPS), tF5 = [w(5, 7), w(5, 7) + .2, w(5, 8)];
   const LIEUX5 = [['montagne', ['repos', { right: [.6, 1.0, -.2, 0, .75], left: [.6, 1.0, -.2, 0, .75] }], 'fier'], ['club', 'crie', 'rire'], ['mer', 'danseB', 'rire'], ['foire', 'danseA', 'rire']];
   LIEUX5.forEach(([lieu, po, mi], i) => plan(lieu, T5[i], T5[i + 1], g => {
     const n1 = nom(g, ['SAME', 'SONG'], 'blanc', 600), n2 = nom(g, ['NEW', 'VIDEO'], 'jaune', 640), et = etoiles(g, 6, .9), S5 = { x: 0, z: 1.2, s: .85, sol: sc.lieu(lieu).sol }, M5 = { x: 3.35, y: 2.2, z: 2.0, s: .4, ry: -.2 }; butte(g, M5.x, M5.y, M5.z, S5.sol, 1.45); lamp(g, 0xfff0dc, lieu === 'club' ? 60 : 34, [0, 11, 13], 26);

@@ -23,12 +23,13 @@ import scripts  # noqa: E402
 SR, IPS = 48000, 30
 
 
-def coupure(x, mots, i):
-    """La fin du mot i et le début du suivant, posés de part et d'autre du moment le plus calme entre les deux."""
+def coupure(x, mots, i, cale=False):
+    """La fin du mot i et le début du suivant, posés de part et d'autre du moment le plus calme entre les deux.
+    cale : les débuts des mots sont sûrs (cale-mots.py) ; sinon, ceux d'ElevenLabs peuvent se tromper d'un dixième de seconde."""
     e = np.sqrt(np.convolve(x ** 2, np.ones(720) / 720, "same"))
     a = int((mots[i][1] - .02) * SR)
-    a += int(e[a:int((mots[i][2] + .09) * SR)].argmax())                    # le plus fort du mot
-    b = int((mots[i + 1][1] + .12) * SR)
+    a += int(e[a:int((mots[i + 1][1] - .04 if cale else mots[i][2] + .09) * SR)].argmax())   # le plus fort du mot
+    b = int((mots[i + 1][1] + (.02 if cale else .12)) * SR)
     c = (a + int(e[a:b].argmin())) / SR
     mots[i][2], mots[i + 1][1] = round(c + .02, 3), round(c + .015, 3)
     mots[i + 1][2] = max(mots[i + 1][2], round(c + .1, 3))
@@ -48,7 +49,7 @@ def main():
     brut = subprocess.run(["ffmpeg", "-v", "error", "-i", voix, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     x = np.frombuffer(brut, np.float32).astype(np.float64)
     if pause:
-        coupure(x, mots, next(i for i, m in enumerate(mots) if m[3] == int(pause[0]) and m[0] == pause[1]))
+        coupure(x, mots, next(i for i, m in enumerate(mots) if m[3] == int(pause[0]) and m[0] == pause[1]), v.get("cale"))
     debuts = [0.0] + [next(m[1] for m in mots if m[3] == p) for p in range(2, len(plans) + 1)]
     n = int(np.ceil(len(x) / SR * IPS))
     niveau = [np.sqrt(np.mean(x[max(0, i * SR // IPS - 1200):i * SR // IPS + 1200] ** 2) + 1e-12) for i in range(n)]

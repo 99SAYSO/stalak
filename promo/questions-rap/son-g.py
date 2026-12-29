@@ -23,23 +23,25 @@ SR, choc, ting, eclats, souffle, plop, tic, papier, froisse, caisse, glisse, bru
 glace, vent = B.glace, B.vent
 
 T = json.loads((ICI / 'temps-g.json').read_text())
-FIN = 1303 / 30                                    # comme dans film-g.js
+FIN, BEAT = E.reperes('g')                         # écrits dans film-g.js
+TM = E.T
 A.T, A.FIN = T, FIN
 i_beat = next(i for i, m in enumerate(T['mots']) if m[0] == 'beat.' and m[3] == 6)
 A.T_PAUSE, A.PAUSE = T['mots'][i_beat][2] - .02, FIN - T['duree']
-A.CLAC = CLAC = 23.4622                            # le clap ; puis la voix seule jusqu'au mot « beat », où le refrain tombe
-A.BEAT = 24.24
-# (début, fin, instant, temps du morceau à cet instant) : la question puis Houston ; New York ; Joe Budden ; les trois prises ;
-# « beat » ; la montée du wagon ; « album » ; avant le décollage ; la fin, qui ramène au début
-MORCEAUX = [(0, 8.65, 3.575, 352), (9.072, 13.5, 12.183, 96), (14.605, 18.1, 14.605, 128), (20.24, 23.31, 20.24, 335), (24.24, 26.01, 24.24, 96),
-            (26.597, 28.375, 28.375, 352), (28.375, 34.153, 28.375, 256), (34.153, 37.65, 37.264, 352), (37.95, FIN, FIN + 3.575, 352)]
-COUVERTS = []
-
+A.CLAC = CLAC = BEAT - 1.75 * TM                   # le clap ; puis la voix seule jusqu'au mot « beat », où le refrain tombe
+A.BEAT = BEAT
 MOTS = {p: [A.film(m[1]) for m in T['mots'] if m[3] == p] for p in range(1, 13)}
 PLANS = [A.film(v) for v in T['plans']] + [FIN]
 w = lambda plan, i: MOTS[plan][i]
 A.MOTS, A.PLANS, A.w = MOTS, PLANS, w
 A.lire = B.lire_a
+# (début, fin, instant, temps du morceau à cet instant) : la question puis Houston ; New York ; Joe Budden ; les trois prises ;
+# « beat » ; la montée du wagon ; « album » ; la photo, puis le décollage ; la fin, qui ramène au début
+HOUSTON, LOUE, JOE, ALBUM, GAZ = w(2, 0), w(3, 14) + .04, w(4, 4) + .02, w(7, 9), w(10, 12)
+PHOTO = GAZ - 6 * TM                               # la musique s'arrête sur un temps juste avant la photo, et repart avec elle
+MORCEAUX = [(0, w(2, 19) + .035, HOUSTON, 352), (LOUE - 7 * TM, w(4, 0) - .28, LOUE, 96), (JOE, w(5, 5) - .06, JOE, 128), (BEAT - 9 * TM, w(6, 13) - .08, BEAT - 9 * TM, 335),
+            (BEAT, w(7, 0) - .02, BEAT, 96), (ALBUM - 4 * TM, ALBUM, ALBUM, 352), (ALBUM, ALBUM + int((PHOTO - .1 - ALBUM) / TM) * TM, ALBUM, 256), (PHOTO, w(11, 0), GAZ, 352), (w(11, 2), FIN, FIN + HOUSTON, 352)]
+COUVERTS = []
 
 
 # ---------- les bruitages en plus ----------
@@ -279,9 +281,9 @@ def bruitages(n):
     pose(w(6, 10), eclats(4, .16, f=[2093, 2637, 3136, 4186]), -21)
     S(CLAC, -25, d=.26, de=400, vers=3000, sommet=.9)
     pose(CLAC, A.claquoir(), -8)
-    S(25.1289, -21, d=.24, de=500, vers=3000)
+    S(BEAT + 2 * TM, -21, d=.24, de=500, vers=3000)
     for i in range(12):
-        pose(25.1289 + .028 * i, plop(660 + 55 * i, .07), -26, .8 * np.sin(i * 2.3))
+        pose(BEAT + 2 * TM + .028 * i, plop(660 + 55 * i, .07), -26, .8 * np.sin(i * 2.3))
     # 7. Elle dort encore ; dix mois de calendrier ; la chaîne du wagon, le sommet, la descente.
     nuit(PLANS[6], w(7, 5), -28)
     pose(PLANS[6] + .02, ronfle(.55), -23, -.2)

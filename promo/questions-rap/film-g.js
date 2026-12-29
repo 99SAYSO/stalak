@@ -9,9 +9,11 @@ import * as G from '../../tools/mascotte3d/objets-auto.js';
 import { donToliver, joeBudden, travis, cafeGlace } from '../../tools/mascotte3d/artistes.js';
 
 export { W, H };
-export const IPS = 30, IMAGES = 1303;
+export const IPS = 30, IMAGES = 1319;
 // « Emotions » : à partir de telle seconde, tel instant joue tel temps du morceau (outils-film.js) ; son-g.py pose la musique sur cette grille.
-export const GRILLE = { bpm: 135, departs: [[0, 3.575, 352], [8.65, 12.183, 96], [13.5, 14.605, 128], [18.1, 24.24, 96], [26.01, 28.375, 256], [37.65, 47.0083, 352]] };
+export const GRILLE = { bpm: 135, departs: [[0, 3.57, 352], [8.802, 12.359, 96], [13.534, 14.763, 128], [18.322, 24.667, 96], [26.4248, 29.0018, 256], [35.0161, 37.7328, 352], [38.3518, 47.5367, 352]] };
+// Le refrain retombe à la fin du mot « beat ». Ces trois lignes sont réécrites par change-voix.py quand la voix change ; tout le reste suit les mots.
+export const BEAT = 24.6670;
 
 export async function creerFilm({ base = '', T, q = 1 }) {
   const o = await creerOutils({ base, T, q, images: IMAGES, grille: GRILLE, pause: { plan: 6, mot: 'beat.' } }), { sc, font, cam, x, FIN, TP, w, parle, cligne, frappe, temps, pouls, rebond, cles, surEcran, px, calme, pose, relief, compteur, claque, scintilles, main, porte, mine, compagne, avec, ou, atteint, devantTout, texte, bandeau, sousTitres, plan } = o;
@@ -209,7 +211,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
           const P0 = px(m.body.localToWorld(V(0, 2, 1))); ph.forEach((q, i) => { const [a, X, Y, rz] = PH[i], u = inv(t, a - .1, a + .14), e = elan(u); q.visible = u > 0; if (!q.visible) return; tx[i].peint(tr.prise([0, 2, 2, 0][i], t - a + i * .3)); surEcran(q, lerp(P0[0], X, e), lerp(P0[1], Y, e) - 160 * Math.sin(u * 3.14), 13 - i * .3, 47 * e * (1 + .06 * pouls(t)), { rz: rz * e + 2.2 * (1 - e) * (X > 540 ? 1 : -1), ry: .1 * Math.sin(t * 3 + i) }); }); et(t, [[-3.6, IG + 10, 4], [3.6, IG + 10.4, 4], [-3.8, IG + 6, 5], [3.8, IG + 6.2, 5]], t > T6A + .1); } }; };
   });
   plan('iglooStudio', T6B, TP[6], g => {
-    const tF = [w(6, 8), w(6, 8) + .2, w(6, 9)], CLAC = 23.4622, tN = [24.24], V1 = 25.1289, V2 = 25.5733, ps = passageStalak(g, { tF, CLAC, tN }), tL = w(6, 10), SU = { x: 0, z: 1.2, s: .85, sol: IG }, mc = toile(540, 960), mx = mc.getContext('2d'), mt = new THREE.CanvasTexture(mc); mt.colorSpace = THREE.SRGBColorSpace; devant(ps.grand); ps.tels.forEach(devant); ps.coeurs.forEach(devant); lamp(g, 0xfff0dc, 34, [0, 10, 12], 26);
+    const tF = [w(6, 8), w(6, 8) + .2, w(6, 9)], CLAC = BEAT - 1.75 * o.TEMPS, tN = [BEAT], V1 = BEAT + 2 * o.TEMPS, V2 = BEAT + 3 * o.TEMPS, ps = passageStalak(g, { tF, CLAC, tN }), tL = w(6, 10), SU = { x: 0, z: 1.2, s: .85, sol: IG }, mc = toile(540, 960), mx = mc.getContext('2d'), mt = new THREE.CanvasTexture(mc); mt.colorSpace = THREE.SRGBColorSpace; devant(ps.grand); ps.tels.forEach(devant); ps.coeurs.forEach(devant); lamp(g, 0xfff0dc, 34, [0, 10, 12], 26);
     // Le même snippet sur des dizaines de téléphones : un mur dessiné derrière elle, qui s'allume en vague depuis le grand téléphone.
     const mur = t => { const u = t - V1 + .08; if (u <= 0) return null; mx.setTransform(1, 0, 0, 1, 0, 0); mx.clearRect(0, 0, 540, 960); mx.save(); mx.beginPath(); mx.arc(320, 430, 1100 * sortie(inv(t, V1 - .08, V1 + .22)), 0, TAU); mx.clip(); mx.fillStyle = '#1f6fd6'; mx.fillRect(0, 0, 540, 960); mx.fillStyle = '#195cb6'; for (let i = 0; i < 12; i++) { const b = i / 12 * TAU + t * .5; mx.beginPath(); mx.moveTo(320, 430); mx.arc(320, 430, 1200, b, b + TAU / 24); mx.fill(); }
       const im = [0, 1, 2].map(i => ps.montage(t + i * o.TEMPS)); /* un temps d'écart : les téléphones ne montrent pas tous la même image */ for (let l = 0; l < 7; l++) for (let c = 0; c < 7; c++) { const X = 540 * (c + .5) / 7 + (l % 2 ? 14 : -14), Y = 232 + l * 122, d = Math.hypot(X - 320, Y - 430), a = V1 - .02 + d * .00115, e = elan(inv(t, a, a + .16)) * (1 + .07 * pouls(t)); if (e < .05) continue; const q = im[(l * 2 + c) % 3], w0 = 60 * e, h0 = 106 * e; mx.save(); mx.translate(X, Y + 5 * Math.sin(t * 5 + l + c * 2)); mx.rotate(.07 * Math.sin(l * 3 + c * 5 + t * 2)); mx.fillStyle = '#0a0d14'; mx.beginPath(); mx.roundRect(-w0 / 2 - 5, -h0 / 2 - 5, w0 + 10, h0 + 10, 11); mx.fill(); if (q) { const k = Math.max(w0 / q.width, h0 / q.height), A1 = w0 / k, B1 = h0 / k; mx.beginPath(); mx.roundRect(-w0 / 2, -h0 / 2, w0, h0, 7); mx.clip(); mx.drawImage(q, (q.width - A1) / 2, (q.height - B1) * .35, A1, B1, -w0 / 2, -h0 / 2, w0, h0); } mx.restore(); } mx.restore(); mt.needsUpdate = true; return mt; };
@@ -316,7 +318,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- 11. Elle retombe au même endroit, il tend le CD à celui qui regarde, puis se rendort sous la neige ---------- */
-  const T12 = 47.0083 - 14 * o.TEMPS; // la coupe vers l'appel tombe sur un temps, juste avant « Comment »
+  const T12 = FIN + w(2, 0) - 14 * o.TEMPS; // la coupe vers l'appel tombe sur un temps, juste avant « Comment »
   plan(RUE, TP[10], T12, g => {
     const tF = w(11, 2), tY = w(11, 4), tU = w(11, 7), tE = w(11, 8), tP = w(11, 10), zz = lesZ(g), pf = bouffee(g, 22), pf2 = bouffee(g, 16), et = etoiles(g, 6, .8), pl = A.disque(1.02, 'play', .1); g.add(pl); lamp(g, 0xffd9a0, 11, [-.6, 7.0, 6.4], 14);
     return t => { const u = t - T12, souffle = .5 - .5 * Math.cos(u * 2.6 + 1.9), c = inv(t, TP[10] - .06, tF), v = t - tF, ec = v > 0 ? .2 * Math.exp(-v * 8) * Math.cos(v * 26) : 0, tombe = 26 * (1 - c * c), sort = elan(inv(t, tY - .1, tY + .14)) * (1 - doux(inv(t, tE + .1, tE + .38))), nei = doux(inv(t, tU + .1, tP + .1)), dodo = inv(t, tE + .16, tE + .44), tourne = doux(inv(t, tU - .04, tU + .2));
