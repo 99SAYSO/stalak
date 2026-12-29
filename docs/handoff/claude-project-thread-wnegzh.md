@@ -15,3 +15,8 @@ Rien ne touche l'app : seulement `promo/questions-rap/`, `tools/mascotte3d/` et 
 
 ## Règles à garder
 Dire « BandLab's free studio », jamais « BandLab is closing ». Le logo de BandLab est toujours gelé ou fissuré (demande du propriétaire, 29/12). « One star » = Halsey, sans la nommer. La mention « 30 at once: Creator Plus plan » reste à l'écran. À poster avant le 21/01/2027.
+
+## Version 2 (29/12, vers 12 h 10) : la place de chaque élément
+Demande du propriétaire : ses mesures de placement (mémoire `/spacing-reels.md`). Titres de Y 225 à 412, yeux à 655, sous-titres à 1050, objets de 1158 à 1480, compteur « OUT » à 1535. Voix et son inchangés.
+Réutilisable par les autres films, sans rien changer à leurs réglages : `sousTitres(…, { Y, X, large })`, `se.montage({ place: true })`, `se.appel(…, { place: true })` ; dans `film-ferme.js`, `phrase()` et `yeux()`. Contrôle : `verifs/gabarit.sh`.
+Fichiers : `/mnt/project-files/bandlab/video-bandlab-ferme-v2/`. La version 1 n'est plus à poster.
