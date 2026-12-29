@@ -73,3 +73,5 @@ Avant (mesuré le 27/12) :
 | 26/12 | 44 | 5 |
 
 Les lignes de `visits` sont effacées après 90 jours : le tableau ci-dessus reste la référence.
+
+Visites venues d'Instagram (`v.source = 'ig'`, même calcul), mesurées le 29/12 à midi : 99 visites et 0 vidéo finie du 01/12 au 26/12, puis 31 visites et 2 vidéos finies depuis le 27/12 (États-Unis, une sur iPhone, une sur Android). Le chemin depuis Instagram marche donc : le commentaire « panneau » n'attend plus l'essai sur iPhone.
