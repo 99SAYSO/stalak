@@ -48,12 +48,12 @@ export async function creerCommun({ base, mots: brut, film = v => v }) {
   /* ---------- les vraies prises, et les deux vrais montages faits par Stalak ---------- */
   const va = (n, d) => { const k = Math.floor(n) % (2 * d - 2); return k < d ? k : 2 * d - 2 - k; }, num = i => String(i).padStart(4, '0');
   // L'exemple de Stalak est sa vidéo du 29/12 (exemples-stalak/stalak-v3-916.mp4) : w/nv/ = les 450 images, w/np/ = les mêmes, recadrées sur lui.
-  const PRISES = [131, 200, 378], JOURS = [131, 200, 44, 378, 88, 305, 215], D = 40;
+  const PRISES = [131, 200, 378], JOURS = [131, 200, 44, 378, 88, 305, 22], D = 40;
   const prise = (i, t) => image(`w/np/${num(PRISES[i] + va(Math.max(0, t * 30) + i * 7, D))}.jpg`);
-  const jour = (i, t) => image(`w/np/${num(JOURS[i] + va(Math.max(0, t * 30), i === 5 ? 32 : D))}.jpg`);
+  const jour = (i, t) => image(`w/np/${num(JOURS[i] + va(Math.max(0, t * 30), i === 5 ? 32 : i === 6 ? 20 : D))}.jpg`);
   // Le montage à partir de deux endroits. Son morceau a un temps de 0,3626 s : cale() l'étire pour que ses coupes tombent sur les temps du nôtre.
-  // k = 1 part du temps 15 : la prise suivante clignote, puis prend la place au temps 18, le début d'une mesure.
-  const DEPART = [2, 15], BATTE = .3626 * 30, nv = f => image(`w/nv/${num(clamp(Math.floor(f + .5), 0, 449))}.jpg`);
+  // k = 1 part du temps 9 : un passage calme, coupe franche au temps 12, aucun clignotement, pas de doigt d'honneur (il y en a un, images 262 à 280) (sa demande du 29/12, 11 h 31).
+  const DEPART = [2, 9], BATTE = .3626 * 30, nv = f => image(`w/nv/${num(clamp(Math.floor(f + .5), 0, 449))}.jpg`);
   const cale = (k, t, t0, plan = 0) => nv((DEPART[k] + plan * 2 + t / TEMPS - Math.floor(t0 / TEMPS + .02)) * BATTE);
   const montage = (k, t) => nv(DEPART[k] * BATTE + t * 30);
   function telephone(x, o, X, Y, L, h, { ech = 1, rot = 0, label, trait = 10, voile = 0 } = {}) { if (ech <= 0) return; x.save(); x.translate(X, Y); x.rotate(rot); x.scale(ech, ech); cadre(x, -L / 2, -h / 2, L, h, L * .1, '#1b2233', trait, trait * .9); x.save(); x.beginPath(); x.roundRect(-L / 2 + trait / 2, -h / 2 + trait / 2, L - trait, h - trait, L * .08); x.clip(); couvre(x, o, -L / 2, -h / 2, L, h); if (voile) { x.fillStyle = `rgba(10,13,20,${voile})`; x.fillRect(-L / 2, -h / 2, L, h); } x.restore(); if (label) { const c = L * .15; etiquette(x, label, 0, h / 2 - c * .2, c, C.jaune, { rot: 0 }); } x.restore(); }
