@@ -92,7 +92,7 @@ def bruitages(p):
     # 9. Pas d'équipe ; trois prises, le clap, le montage.
     passe(PLANS[8] - .05)
     coup(PLANS[8] + .2, -13)
-    p.prises([w(9, 7) - .04, w(9, 7) + .2, w(9, 7) + .45], F.CLAC, F.TM, w(9, 10) - .03, versions=(2, 4))
+    p.prises([w(9, 7) - .04, w(9, 7) + .2, w(9, 7) + .45], F.CLAC, F.TM, w(9, 10) - .03, versions=(), coeurs=False)
     # 10. Le décollage, Drake, l'or.
     passe(PLANS[9] - .05)
     coup(w(10, 1), -14, -.2)

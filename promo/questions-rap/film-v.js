@@ -155,7 +155,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
       regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [.7, 1.25, .0, 0, .05, 1], left: [1.7, 1.1, .1, 0, .1], nod: -.04 }]], p(tC - .1, { right: [.95, -.15, -1.3, 0, .35], left: [1.7, 1.1, .1, 0, .1], nod: -.06 }, .2)])); m.sway(t + 22, 2); mine(m, 'crie', t); }, avant: m => { rap(g, t, { x: -2.5, z: 0, s: .78, ry: .15, sol: BL }, [[-9, ['repos', CALME]], p(tC, { ...CALME, right: [.4, .1, .1, 0, .3], left: [1.0, 1.1, .3, 0, .3, 1], tilt: .06 }, .25)], 'cool'); FREE.peint(t); if (telF.parent !== g) g.add(telF); telF.visible = true; enMain(m, 1, telF, { k: -1, s: .42, ry: -.12, rz: -.06, dx: .25, dy: 1.2, dz: .5 }); n(t, TP[8] + .2, { Y: 345, larg: 940 }); } });
   });
   se.troisPrises(T9, ['banquise:libre', 'foire', 'montagne']);
-  se.montage(T9[3], TP[9], { clac: CLAC, nom: w(9, 10), neufs: [2, 4], coeurs: 1.5 });
+  se.montage(T9[3], TP[9], { clac: CLAC, nom: w(9, 10), neufs: [], coeurs: Infinity });
 
   /* ---------- 10. Un freestyle décolle, Drake poste le remix, disque d'or ---------- */
   const tO = w(10, 8), T10B = w(10, 9) - .05, T10C = w(10, 13) - .05;
