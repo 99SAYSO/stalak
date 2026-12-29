@@ -146,7 +146,7 @@ let toastT; function toast(m, ms){ const e = $('#toast'); e.textContent = m; e.c
 function page(id){ $$('.page').forEach(p => p.classList.toggle('on', p.id === id)); app.classList.toggle('paged', !!id); snowRun(); paint(); }
 
 /* ================= the example on arrival ================= */
-let exRaf = 0; const FX = { c: $('#fxc'), hist: [], w: 360, h: 640 };
+let exRaf = 0; const FX = { hist: [], free: [], w: 360, h: 640 }, scr = $('#scr'), sg = scr.getContext('2d', { alpha: false });
 // One video, one clock. First the three takes at the same moment of the song (tiled 2 x 2, each drawn in its own card),
 // then the snippet the app's engine cuts from them. The cards cover the tiles, gather on the last beats, and open on the snippet.
 const TRI = { el: $('#tri'), cv: $$('#tri .tk canvas'), join: 2.62, tiles: 2.93, clip: 3.067, back: 8.96 };
@@ -172,7 +172,7 @@ function stopSong(fade){ const c = cur; cur = null; if (!c) return; const n = ac
 // plays the song from `from`; with loop, goes round [a,b]. pos() = where the song is right now
 function playSong(from, o = {}){ stopSong(); const c = actx(), src = c.createBufferSource(), g = c.createGain(); src.buffer = S.song.buf; const at = c.currentTime + (o.delay || .06), d = Math.max(0, -from), st = Math.max(0, from);
   if (o.loop){ src.loop = true; src.loopStart = S.a; src.loopEnd = Math.min(S.b, S.song.dur); } g.gain.setValueAtTime(0, at + d); g.gain.linearRampToValueAtTime(o.gain == null ? 1 : o.gain, at + d + .04); src.connect(g); g.connect(master); src.start(at + d, st);
-  if (c.state !== 'running') awake(); const h = { src, g, t0: at, from, loop: !!o.loop, a: S.a, b: Math.min(S.b, S.song.dur), pos(){ const p = from + (c.currentTime - at); return h.loop && p > h.a ? h.a + (p - h.a) % (h.b - h.a) : p; }, round(){ const p = from + (c.currentTime - at); return p < h.a ? 0 : Math.floor((p - h.a) / (h.b - h.a)); } }; cur = h; return h; }
+  if (c.state !== 'running') awake(); const h = { src, g, t0: at, from, loop: !!o.loop, a: S.a, b: Math.min(S.b, S.song.dur), pos(late){ const p = from + (c.currentTime - (late || 0) - at); return h.loop && p > h.a ? h.a + (p - h.a) % (h.b - h.a) : p; }, seen(){ const o = clamp(c.outputLatency || 0, 0, .4); h.lag = h.lag == null ? o : h.lag + (o - h.lag) * .05; return h.pos(h.lag); }, round(){ const p = from + (c.currentTime - at); return p < h.a ? 0 : Math.floor((p - h.a) / (h.b - h.a)); } }; cur = h; return h; }
 const audioCam = on => { try { if (navigator.audioSession) navigator.audioSession.type = on ? 'auto' : 'playback'; } catch(e){} };
 
 async function loadSong(ab, name, known){
@@ -286,37 +286,49 @@ function makePlan(){ const g = S.song, r = E.rng(S.seed), P = E.PACES[S.pace], L
 function strip(){ const tl = $('.tl'); tl.innerHTML = ''; for (const c of S.plan){ const s = document.createElement('s'); s.className = 't' + c.k; s.style.flex = (c.b - c.a) + ' 0 0'; tl.append(s); } tl.append(document.createElement('u')); }
 async function build(){ const run = ++S.run; stopSong(.2); go('build'); $$('#jug i').forEach((e, i) => { const k = S.takes[i % S.takes.length]; e.style.backgroundImage = `url("${k.thumb}")`; }); const bar = $('#bld .bar i'); bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void bar.offsetWidth; bar.style.transition = 'transform 2100ms cubic-bezier(.3,.6,.4,1)'; bar.style.transform = 'scaleX(.92)';
   camOff(); await Promise.all([wait(2100), Promise.all(S.takes.map(k => k.ready))]); if (run !== S.run) return; bar.style.transition = 'transform 220ms linear'; bar.style.transform = 'scaleX(1)'; S.seed = 7; makePlan(); await loadVideos(); await wait(240); if (run === S.run) preview(); }
-let vids = [];
-async function loadVideos(){ await Promise.all(S.takes.map(k => k.ready)); vids.forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); pv.innerHTML = ''; vids = S.takes.map(k => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = k.url; v.classList.toggle('mir', !!k.mir); pv.append(v); return v; });
-  await Promise.all(vids.map((v, i) => new Promise(r => { const f = () => { v.currentTime = clamp(S.a - S.takes[i].off, 0, Math.max(0, S.takes[i].dur - .1)); v.onseeked = r; }; if (v.readyState >= 1) f(); else v.onloadedmetadata = f; v.onerror = r; setTimeout(r, 4000); }))); }
+// Playing the edit: one clock, the song; one picture, a canvas. The takes play underneath, never shown themselves:
+// a <video> that comes back on screen first shows an old picture of itself (0.2 s old in Chrome), and that was a flash at every cut.
+let vids = [], air = -1, airAt = 0;
+async function loadVideos(){ await Promise.all(S.takes.map(k => k.ready)); vids.forEach(v => { v.dead = 1; v.pause(); v.removeAttribute('src'); v.load(); }); pv.innerHTML = ''; air = -1; vids = S.takes.map(k => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = k.url; pv.append(v); fresh(v); return v; });
+  await Promise.all(vids.map((v, i) => new Promise(r => { const f = () => { v.currentTime = cue(i); v.onseeked = r; }; if (v.readyState >= 1) f(); else v.onloadedmetadata = f; v.onerror = r; setTimeout(r, 4000); }))); }
+const cue = i => clamp(S.a - S.takes[i].off, 0, Math.max(0, S.takes[i].dur - .1));
+// asked for every picture, the browser keeps a hidden take up to date
+function fresh(v){ if (!v.requestVideoFrameCallback) return; const f = (n, m) => { v.pic = m.mediaTime; if (!v.dead) v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); }
 let pvRaf = 0, ph = null;
-function preview(){ go('pv'); app.classList.remove('paused'); setLook(); setFmt(); app.classList.toggle('words', S.words); playPv(0); }
-function playPv(at){ audioCam(false); ph = playSong(S.a + at, { loop: true }); vids.forEach(v => v.play().catch(() => {})); app.classList.remove('paused'); cancelAnimationFrame(pvRaf); tickPv(); }
+function preview(){ go('pv'); app.classList.remove('paused'); setLook(); setFmt(); app.classList.toggle('words', S.words); if (vids[S.plan[0].k]) frame(vids[S.plan[0].k], S.takes[S.plan[0].k].mir); playPv(0); }
+function playPv(at){ audioCam(false); ph = playSong(S.a + at, { loop: true }); vids.forEach(v => { v.dr = null; v.play().catch(() => {}); }); app.classList.remove('paused'); cancelAnimationFrame(pvRaf); tickPv(); }
 function pausePv(){ if (!ph) return; S.at = ph.pos() - S.a; ph = null; stopSong(); vids.forEach(v => v.pause()); cancelAnimationFrame(pvRaf); app.classList.add('paused'); }
-// one clock, the song. Every take follows it; a cut only changes which one is visible.
-
-function tickPv(){ if (!ph || S.s !== 'pv') return; pvRaf = requestAnimationFrame(tickPv); const p = ph.pos() - S.a, L = S.b - S.a, P = S.plan; let i = P.findIndex(c => p >= c.a && p < c.b); if (i < 0) i = p < 0 ? 0 : P.length - 1; const c = P[i], lastC = i === P.length - 1; let vis = c.k, mode = fxAt(p, i);
-  vids.forEach((v, k) => { const T_ = S.takes[k]; let want = S.a + p - T_.off, run = want >= 0 && want < T_.dur - .03; if (lastC && k !== c.k && p > c.a + .06){ want = clamp(S.a - T_.off, 0, T_.dur); run = false; } if (!run){ if (!v.paused) v.pause(); want = clamp(want, 0, Math.max(0, T_.dur - .05)); if (Math.abs(v.currentTime - want) > .08 && !v.seeking) v.currentTime = want; return; }
-    if (v.paused) v.play().catch(() => {}); const d = v.currentTime - want; if (Math.abs(d) > .28){ if (!v.seeking){ v.currentTime = want + .05; v.playbackRate = 1; } } else { const rt = clamp(1 - d * .9, .88, 1.12); if (Math.abs(v.playbackRate - rt) > .012) v.playbackRate = Math.abs(d) < .018 ? 1 : rt; } });
-  if (mode && mode.blink != null) vis = mode.blink; vids.forEach((v, k) => { const on = k === vis; if (v.classList.contains('on') !== on) v.classList.toggle('on', on); });
-  drawFx(p, c, mode); const u = $('.tl u'); u.style.transform = `translateX(${clamp(p / L, 0, 1) * ($('.tl').clientWidth - 6)}px)`; if (S.words){ const w = T[S.lang].words, x = w[Math.floor(p / (S.song.beat * 4)) % w.length]; const e = $('#lyr'); if (e.textContent !== x) e.textContent = x; } }
+// A take keeps to the song by itself. It is only helped when it has really drifted: a small steady change of speed, never a jump on screen.
+function follow(v, want){ const d = v.currentTime - want; if (Math.abs(d) > .3){ if (!v.seeking){ v.currentTime = want + .04; v.dr = null; if (v.playbackRate !== 1) v.playbackRate = 1; } return; }
+  v.dr = v.dr == null ? d : v.dr + (d - v.dr) * .1; const r = v.playbackRate; if (r === 1){ if (Math.abs(v.dr) > .025) v.playbackRate = v.dr > 0 ? .95 : 1.05; } else if (Math.abs(v.dr) < .005 || (v.dr > 0) === (r > 1)) v.playbackRate = 1; }
+function tickPv(){ if (!ph || S.s !== 'pv') return; pvRaf = requestAnimationFrame(tickPv); const p = ph.seen() - S.a, L = S.b - S.a, P = S.plan; let i = P.findIndex(c => p >= c.a && p < c.b); if (i < 0) i = p < 0 ? 0 : P.length - 1; const c = P[i], lastC = i === P.length - 1, mode = fxAt(p, i);
+  vids.forEach((v, k) => { const T_ = S.takes[k], at = S.a + p - T_.off;
+    if (lastC && k !== c.k && p > c.a + .06){ if (L - p < .045){ if (v.paused) v.play().catch(() => {}); return; } if (!v.paused) v.pause(); if (Math.abs(v.currentTime - cue(k)) > .02 && !v.seeking) v.currentTime = cue(k); v.dr = null; return; }   // waiting at its start for the next round
+    if (at < 0 || at >= T_.dur - .03){ if (!v.paused) v.pause(); const w = clamp(at, 0, Math.max(0, T_.dur - .05)); if (Math.abs(v.currentTime - w) > .08 && !v.seeking) v.currentTime = w; return; }
+    if (v.paused) v.play().catch(() => {}); follow(v, at + .025); });   // drawn, then shown at the next refresh: a little ahead
+  let k = mode && mode.blink != null ? mode.blink : c.k; const now = performance.now();
+  if (k !== air){ const v = vids[k], late = v && (v.seeking || v.readyState < 2 || (v.pic != null && Math.abs(v.pic - (S.a + p - S.takes[k].off)) > .15 && S.a + p - S.takes[k].off < S.takes[k].dur - .1)); if (late && vids[air] && now - airAt < 260) k = air; else { air = k; airAt = now; } } else airAt = now;
+  drawPv(p, k, mode); const u = $('.tl u'); u.style.transform = `translateX(${clamp(p / L, 0, 1) * ($('.tl').clientWidth - 6)}px)`; if (S.words){ const w = T[S.lang].words, x = w[Math.floor(p / (S.song.beat * 4)) % w.length]; const e = $('#lyr'); if (e.textContent !== x) e.textContent = x; } }
 /* effects of test 6 (approved 28/12): the next take blinks 3 times right before the drop, the last beat replays once, the same shot stacks 1, 2, 3 */
 function fxAt(p, i){ if (!S.fx.size) return null; let B = S.song.beat; if (B > .46) B /= 2; const bar = 8 * B, L = S.b - S.a, j = Math.floor(p / bar) + 1, cut = Math.min(L, j * bar), left = (cut - p) / B, nD = Math.round(L / bar), have = [...S.fx]; if (j > nD) return null;
   let kind; if (j === nD) kind = S.fx.has('stack') ? 'stack' : have[(j - 1) % have.length]; else { const h = have.filter(x => x !== 'stack'); const o = h.length ? ['blink', 'replay'].filter(x => S.fx.has(x)) : ['stack']; kind = o[(j - 1) % o.length]; }
   if (kind === 'blink' && left <= 1.5 && j < nD){ const n = S.plan.find(c => cut >= c.a - .02 && cut < c.b - .02); for (const h of [1.5, 1, .5]){ const d = (h - left) * B; if (d >= 0 && d < .1 && n) return { blink: n.k === S.plan[i].k ? S.plan[(i + 1) % S.plan.length].k : n.k }; } }
   if (kind === 'replay'){ if (left <= 2 && left > 1) return { grab: 1 }; if (left <= 1) return { replay: (1 - left) * B }; }
   if (kind === 'stack' && left <= 4) return { stack: Math.min(3, Math.floor(4 - left) + 1) }; return null; }
-function drawFx(p, c, m){ const show = !!(m && (m.stack > 1 || m.replay != null)), v = vids[c.k], g = FX.c.getContext('2d'), W = FX.w, H = FX.h; if (FX.c.height !== H) FX.c.height = H; if (m && m.grab && v){ const o = FX.free && FX.free.pop() || document.createElement('canvas'); o.width = W; o.height = H; cover(o.getContext('2d'), v, S.takes[c.k].mir, W, H); FX.hist.push([p, o]); if (FX.hist.length > 40) FX.hist.shift(); }
-  else if (!m || m.replay == null) if (FX.hist.length){ FX.free = FX.hist.map(x => x[1]); FX.hist = []; }
-  if (show){ if (m.replay != null && FX.hist.length){ const t0 = FX.hist[0][0]; let f = FX.hist[0]; for (const x of FX.hist) if (x[0] - t0 <= m.replay) f = x; g.drawImage(f[1], 0, 0); } else if (m.stack){ const n = m.stack; if (!FX.o) FX.o = document.createElement('canvas'); if (FX.o.height !== H || FX.o.width !== W){ FX.o.width = W; FX.o.height = H; } cover(FX.o.getContext('2d'), v, S.takes[c.k].mir, W, H); const h = H / n; for (let k = 0; k < n; k++) g.drawImage(FX.o, 0, H * .11, W, h, 0, k * h, W, h); } else return app.classList.remove('fxnow'); }
-  app.classList.toggle('fxnow', show); }
-function cover(g, v, mir, W, H){ const vw = v.videoWidth, vh = v.videoHeight; if (!vw) return; const A = W / H, k = Math.max(A / vw, 1 / vh), w = A / k, h = 1 / k; g.save(); if (mir){ g.translate(W, 0); g.scale(-1, 1); } try { g.drawImage(v, (vw - w) / 2, (vh - h) * .22, w, h, 0, 0, W, H); } catch(e){} g.restore(); }
+function drawPv(p, k, m){ const v = vids[k]; if (!v) return; const mir = S.takes[k].mir;
+  if (m && m.grab){ const o = FX.free.pop() || document.createElement('canvas'); if (o.width !== FX.w || o.height !== FX.h){ o.width = FX.w; o.height = FX.h; } crop(o.getContext('2d'), v, mir, 0, 0, FX.w, FX.h); FX.hist.push([p, o]); if (FX.hist.length > 40) FX.free.push(FX.hist.shift()[1]); }
+  if (m && m.replay != null && FX.hist.length){ const t0 = FX.hist[0][0]; let f = FX.hist[0]; for (const x of FX.hist) if (x[0] - t0 <= m.replay) f = x; sg.drawImage(f[1], 0, 0, scr.width, scr.height); return; }
+  if (!(m && m.grab) && FX.hist.length){ FX.free.push(...FX.hist.map(x => x[1])); FX.hist = []; }
+  frame(v, mir, m && m.stack); }
+// the take as it is, or the same shot 2 or 3 times, one above the other
+function frame(v, mir, n){ const W = scr.width, H = scr.height; if (!(n > 1)) return crop(sg, v, mir, 0, 0, W, H); const h = H / n; for (let j = 0; j < n; j++) crop(sg, v, mir, 0, j * h, W, h, H); }
+function crop(g, v, mir, X, Y, W, H, full){ const vw = v.videoWidth, vh = v.videoHeight, F = full || H; if (!vw || v.readyState < 2) return; const A = W / F, q = Math.max(A / vw, 1 / vh), w = A / q, h = 1 / q; g.save(); if (mir){ g.translate(2 * X + W, 0); g.scale(-1, 1); } try { g.drawImage(v, (vw - w) / 2, (vh - h) * .22 + (full ? h * .11 : 0), w, h * H / F, X, Y, W, H); } catch(e){} g.restore(); }
 function remix(){ S.seed += 13; makePlan(); toast(t('tRemixed'), 1200); playPv(0); }
-function setLook(){ const f = LOOKS.find(l => l[0] === S.look)[1] || 'none'; pv.style.filter = f; FX.c.style.filter = f; $$('.looks button').forEach(b => b.classList.toggle('on', b.dataset.look === S.look)); }
+function setLook(){ const f = LOOKS.find(l => l[0] === S.look)[1] || 'none'; scr.style.filter = f; $$('.looks button').forEach(b => b.classList.toggle('on', b.dataset.look === S.look)); }
 // the snippet is always shown whole: it takes the room left above the snow, and shrinks when a panel rises
 function fitPv(){ if (S.s !== 'pv' && S.s !== 'build') return; const W = app.clientWidth, H = app.clientHeight, st = parseFloat(getComputedStyle(app).getPropertyValue('--stp')) || 0, [rw, rh] = S.fmt.split(':').map(Number), top = 12 + st, av = H - 137 - 34 - top - 5, w = Math.floor(Math.min(W - 14 - 86, av * rw / rh)), h = Math.floor(w * rh / rw); let x = 14, y = top + Math.max(0, Math.round((av - h) * .42)), k = 1;
   if (S.pan){ const a2 = H - $(`.pan[data-p=${S.pan}]`).offsetHeight - 36 - top - 6; k = clamp(a2 / h, .2, 1); x = Math.round((W - w * k) / 2); y = top + Math.max(0, Math.round((a2 - h * k) / 2)); }
-  const c = $('#card').style; c.setProperty('--cw', w + 'px'); c.setProperty('--ch', h + 'px'); c.setProperty('--cx', x + 'px'); c.setProperty('--cy', y + 'px'); c.setProperty('--ck', k.toFixed(4)); FX.w = 360; FX.h = Math.round(360 * rh / rw); }
+  const c = $('#card').style; c.setProperty('--cw', w + 'px'); c.setProperty('--ch', h + 'px'); c.setProperty('--cx', x + 'px'); c.setProperty('--cy', y + 'px'); c.setProperty('--ck', k.toFixed(4)); FX.w = 360; FX.h = Math.round(360 * rh / rw); const ch = Math.round(576 * rh / rw); if (scr.width !== 576 || scr.height !== ch){ scr.width = 576; scr.height = ch; if (air >= 0 && vids[air] && S.takes[air]) frame(vids[air], S.takes[air].mir); } }
 function setFmt(){ fitPv(); $$('.fmts button').forEach(b => b.classList.toggle('on', b.dataset.fmt === S.fmt)); }
 
 /* ================= export (simulated), end, library ================= */
@@ -329,7 +341,7 @@ async function again(){ $('#toast').classList.remove('on'); S.takes = []; S.fx.c
 const fxBtns = () => $$('[data-fx]').forEach(b => b.setAttribute('aria-pressed', S.fx.has(b.dataset.fx)));
 
 /* ================= the mock-up's own controls ================= */
-function reset(){ S.run++; stopSong(); ph = null; cancelAnimationFrame(pvRaf); $('#ios').classList.remove('on'); $('#cd').innerHTML = ''; page(''); closeStream(); app.classList.remove('cam', 'words', 'paused', 'fxnow', 'lite', 'nowm'); S.takes = []; S.song = null; S.pend = []; S.look = 'none'; S.fmt = '9:16'; S.words = false; S.fx.clear(); S.timer = 3; fxBtns(); $('#tmr').textContent = '3 s'; }
+function reset(){ S.run++; stopSong(); ph = null; cancelAnimationFrame(pvRaf); $('#ios').classList.remove('on'); $('#cd').innerHTML = ''; page(''); closeStream(); app.classList.remove('cam', 'words', 'paused', 'lite', 'nowm'); S.takes = []; S.song = null; S.pend = []; S.look = 'none'; S.fmt = '9:16'; S.words = false; S.fx.clear(); S.timer = 3; fxBtns(); $('#tmr').textContent = '3 s'; }
 async function jump(k){ reset(); S.mode = 'demo'; $$('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === 'demo')); if (k === 'home') return go('home'); if (k === 'ask') return askCam(); if (k === 'denied' || k === 'insta'){ go('live'); return openPan(k); } if (k === 'song'){ camDemo(0); go('live'); return openPan('song'); } if (k === 'lib'){ go('home'); return lib(); }
   const run = S.run; await loadSong(await fetch(EX + 'song.mp3').then(r => r.arrayBuffer()), 'neva die', { beat: .38217, bpm: 157 }); if (run !== S.run) return; actx();
   if (k === 'ready'){ camDemo(0); go('ready'); return loopReady(); } if (k === 'rec'){ camDemo(0); return session(); } if (k === 'between'){ demoTakes(); S.takes.length = 1; camDemo(1); const r2 = ++S.run; await between(r2); if (r2 === S.run) session(); return; }
