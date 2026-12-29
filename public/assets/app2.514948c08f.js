@@ -11890,7 +11890,7 @@ const langPick = e => {
     }
   } catch(err){}
   diag('langue : ' + LANG);
-  applyLang();
+  applyLang(); v2Do('lang');
 };
 // (one listener for the page: the footer's switch is written again with the footer when the language changes)
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.langsw button[data-lang]')) langPick(e); });
@@ -12526,7 +12526,7 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
     /* ---- the counters: the same names as the V1, so that the two can be compared ---- */
     ev, step(n, x){ if (sent.has(n)) return; sent.add(n); if (n === 'step_preview'){ const s = performance.now() / 1000; x = { cat: s < 30 ? 's30' : s < 60 ? 's60' : s < 120 ? 's120' : s < 300 ? 's300' : 'slong', ms: Math.round(s * 1000) }; } ev(n, x); },
     diag: x => diag(x), log: () => DIAG.slice(), t: (k, v) => _t(k, v),
-    lang(l){ if (l === LANG) return; LANG = l; store.set('stalak:lang', l); applyLang(); },
+    lang(l){ if (!l || l === LANG) return LANG; LANG = l; store.set('stalak:lang', l); applyLang(); },
   };
 })();
 applyLang();
