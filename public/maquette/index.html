@@ -24,10 +24,8 @@
 <g id="i-note"><path d="M9.2 17.6V5.8l10-2v11.6"/><circle cx="6.6" cy="17.6" r="2.7"/><circle cx="16.6" cy="15.4" r="2.7"/></g>
 <g id="i-file"><path d="M3.5 7.2c0-1.2.9-2.1 2.1-2.1h3.6l2.2 2.4h7c1.2 0 2.1.9 2.1 2.1v7.8c0 1.2-.9 2.1-2.1 2.1H5.6c-1.2 0-2.1-.9-2.1-2.1z"/></g>
 <g id="i-clip"><rect x="3.2" y="5" width="17.6" height="14" rx="3.2"/><path d="M10 9.2l5 2.8-5 2.8z"/></g>
-<g id="i-ear"><path d="M4 10.2v3.6h3.2l4.3 3.6V6.6L7.2 10.2z"/><path d="M15 9.2a4 4 0 010 5.6M17.8 6.6a7.8 7.8 0 010 10.8"/></g>
 <g id="i-flip"><path d="M4 11a8 8 0 0113.7-5.2L20 8"/><path d="M20 3.6V8h-4.4"/><path d="M20 13a8 8 0 01-13.7 5.2L4 16"/><path d="M4 20.4V16h4.4"/></g>
 <g id="i-timer"><circle cx="12" cy="13.4" r="7.4"/><path d="M12 9.4v4l2.6 1.8M9.6 2.8h4.8"/></g>
-<g id="i-bolt"><path d="M13 2.8L5.6 13.4h5.2L10 21.2l8-11h-5.4z"/></g>
 <g id="i-remix"><path d="M3.6 7.4h3.2c4.8 0 5.6 9.2 10.4 9.2h3"/><path d="M3.6 16.6h3.2c1.8 0 3-1.3 4-3M13.4 10.2c1-1.6 2.1-2.8 3.8-2.8h3"/><path d="M17.8 4.6l2.8 2.8-2.8 2.8M17.8 13.8l2.8 2.8-2.8 2.8"/></g>
 <g id="i-cut"><circle cx="6" cy="6.400" r="2.700"/><circle cx="6" cy="17.600" r="2.700"/><path d="M8.300 8l11.700 8.600M8.300 16L20 7.400"/></g>
 <g id="i-words"><path d="M4 5h16v11H12l-4.4 3.8V16H4z"/><path d="M8 9.2h8M8 12.2h5"/></g>
@@ -120,15 +118,7 @@
       <h2 id="tSong" data-t="sgT"></h2>
       <button type="button" class="opt" data-a="song-file"><i class="ic" style="--c:#a9d3ff"><svg viewBox="0 0 24 24"><use href="#i-file"/></svg></i><span><b data-t="sg1"></b><small data-t="sg1s"></small></span></button>
       <button type="button" class="opt" data-a="song-video"><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></i><span><b data-t="sg2"></b><small data-t="sg2s"></small></span></button>
-      <button type="button" class="opt" data-a="song-ear"><i class="ic" style="--c:#ffe28a"><svg viewBox="0 0 24 24"><use href="#i-ear"/></svg></i><span><b data-t="sg3"></b><small data-t="sg3s"></small></span></button>
       <button type="button" class="lnk" data-a="song-demo" data-t="sg4"></button>
-    </section>
-
-    <section class="pan" data-p="ear" aria-labelledby="tEar">
-      <h2 id="tEar" data-t="erT"></h2>
-      <div class="eq" aria-hidden="true"></div>
-      <p class="pp" data-t="erP"></p>
-      <button type="button" class="btn" data-a="ear-stop" data-t="cancel"></button>
     </section>
 
     <section class="pan" data-p="wait" aria-live="polite">
@@ -185,10 +175,11 @@
 
   <!-- Fixed under the thumb: these controls never move, the snow moves behind them -->
   <div id="ctl" class="hz">
-    <div class="up" id="uSlots"><div class="slots"><i class="slot"><b>1</b></i><i class="slot"><b>2</b></i><i class="slot"><b>3</b></i></div><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-go"/></svg><button type="button" class="res" data-a="build"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg><b></b></button></div>
+    <div class="up" id="uSlots"><div class="slots"><button type="button" class="slot" data-a="take"><b>1</b></button><button type="button" class="slot" data-a="take"><b>2</b></button><button type="button" class="slot" data-a="take"><b>3</b></button></div><button type="button" class="res" data-a="build"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg><b></b></button></div>
     <div class="up" id="uPart">
       <div class="lens" role="group"><button type="button" data-len="15">15 s</button><button type="button" data-len="30">30 s</button><button type="button" data-len="60">60 s</button><button type="button" data-len="clip"><span data-t="clip"></span> <svg viewBox="0 0 24 24" class="crw"><use href="#i-crown"/></svg></button></div>
-      <div class="wave"><canvas id="wave"></canvas><div class="win" role="slider" tabindex="0" aria-label=""><i></i></div></div>
+      <div class="wave" role="slider" tabindex="0" aria-label=""><canvas id="wave"></canvas><i class="win"></i></div>
+      <p class="wl"></p>
     </div>
     <div class="up" id="uTime"><div class="tl" role="button" tabindex="0" aria-label="Coupes"></div></div>
     <div class="row">
@@ -197,12 +188,15 @@
       <button type="button" class="side" id="bR"><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></i><span></span></button>
     </div>
     <button type="button" id="go" data-a="start"><img class="bt" src="a/bouton.webp" alt=""><img class="hl" src="a/tas-g.webp" alt=""><img class="hr" src="a/tas-d.webp" alt=""><i></i><b></b><span data-t="go">Filmer ma 1re prise</span></button>
+    <button type="button" id="see" class="btn y big" data-a="build" data-t="see"></button>
+    <button type="button" id="all" class="lnk" data-a="all" data-t="all"></button>
     <button type="button" id="save" class="btn y big" data-a="save"><span data-t="save"></span></button>
     <p id="foot"><span class="st" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.800l2.800 5.900 6.400.8-4.700 4.400 1.200 6.400L12 17.200l-5.700 3.100 1.200-6.400L2.800 9.500l6.400-.8z"/></svg></span><span data-t="foot">4,7/5 · Gratuit · Sans inscription</span></p>
   </div>
 
   <header id="top" class="hz">
     <button type="button" id="tL" data-a="menu"><img src="a/logo.webp" alt="" width="44" height="44"><i class="bk"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></i><span>Stalak</span></button>
+    <div id="prog" aria-hidden="true"><i></i><i></i><i></i></div>
     <p id="chip" class="off" aria-live="polite"><i></i><span></span></p>
   </header>
 
@@ -219,7 +213,6 @@
     <div class="rl" data-r="cam">
       <button type="button" data-a="flip"><i class="ic" style="--c:#fff"><svg viewBox="0 0 24 24"><use href="#i-flip"/></svg></i><span data-t="flip"></span></button>
       <button type="button" data-a="timer"><i class="ic" style="--c:#fff"><svg viewBox="0 0 24 24"><use href="#i-timer"/></svg></i><span id="tmr"></span></button>
-      <button type="button" data-a="light"><i class="ic" style="--c:#fff"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></i><span data-t="light"></span></button>
     </div>
     <div class="rl" data-r="pv">
       <button type="button" data-a="remix"><i class="ic" style="--c:#a9d3ff"><svg viewBox="0 0 24 24"><use href="#i-remix"/></svg></i><span data-t="tRemix"></span></button>
@@ -230,8 +223,6 @@
       <button type="button" data-a="pan-format"><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-format"/></svg></i><span data-t="tFormat"></span></button>
     </div>
   </nav>
-
-  <div id="lite" aria-hidden="true"></div>
 
   <!-- Demo mode only: stands for the phone's own window -->
   <div id="ios" role="dialog" aria-modal="true"><div><b data-t="ioT"></b><p data-t="ioP"></p><p class="bt"><button type="button" data-a="ios-no" data-t="ioN"></button><button type="button" data-a="ios-yes" data-t="ioY"></button></p></div></div>

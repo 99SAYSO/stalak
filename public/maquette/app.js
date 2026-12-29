@@ -18,22 +18,21 @@ const T = {
 fr: {
   home: ['Rappe ton son 3 fois.', 'On fait le montage.', ''], ask: ['Touche « Autoriser »', '', 'Tes vidéos restent sur ton téléphone.'],
   live: ['Choisis ton son,', 'et filme.', ''], ready: ['Ton son passe 3 fois.', 'Rappe dessus.', ''], ready2: ['Prise {n}.', 'Rappe-la en entier.', ''],
-  foot: '4,7/5 · Gratuit · Sans inscription', footReady: 'Un seul appui : 3 prises à la suite', footLive: 'Tes vidéos restent sur ton téléphone', footBetween: 'Touche le rond pour filmer tout de suite', footPause: 'En pause. Touche le rond quand tu es prêt.',
+  foot: '4,7/5 · Gratuit · Sans inscription', footReady: 'Un seul appui : 3 prises à la suite', footLive: 'Tes vidéos restent sur ton téléphone', footBetween: 'Ça repart tout seul', footPause: 'En pause. Touche le rond quand tu es prêt.', footRec: 'Ça s’arrête tout seul',
   take: 'Prise {n} sur 3', left: '{s} s', ready0: 'Dans {s} s',
   film: 'Filmer', filmN: 'Prise {n}', now: 'Prise {n}', stop: 'Arrêter',
   gallery: 'J’ai déjà\nfilmé', how: 'Comment\nça marche', go: 'Filmer ma 1re prise', have: 'J’ai déjà filmé', howS: 'Comment ça marche', youF: 'Tu filmes', song: 'Mon son', redo: 'Refaire', pause: 'Pause', resume: 'Reprendre',
   res: 'Ton snippet', resN: 'Voir à {n}',
-  tip2: 'Bien ! Prise 2 : viens plus près.', tip3: 'La dernière : tourne\u2060-\u2060toi, change de décor.', tipR: 'On la refait. Prêt ?',
-  hwT: 'Comment ça marche', hw1: 'Choisis ton son', hw1s: 'Un fichier, une vidéo, ou tu le fais écouter.', hw2: 'Rappe-le 3 fois', hw2s: 'Il passe, tu rappes face à la caméra. Change d’endroit à chaque fois.', hw3: 'On fait le montage', hw3s: 'Les coupes tombent pile sur le beat. Tu n’as plus qu’à poster.', hwGo: 'C’est parti',
-  sgT: 'Tu rappes sur quel son ?', sg1: 'Mon fichier', sg1s: 'MP3, WAV ou M4A', sg2: 'Une vidéo de ma galerie', sg2s: 'On garde juste le son', sg3: 'Fais-le écouter à Stalak', sg3s: 'Enceinte, voiture, autre téléphone', sg4: 'Essayer avec « neva die » de 99Sayso',
-  erT: 'J’écoute ton son…', erP: 'Approche ton téléphone de la musique. 15 secondes suffisent.', cancel: 'Annuler',
+  tip2: 'Bien ! Prise 2 : viens plus près.', tip3: 'La dernière : tourne\u2060-\u2060toi, change de décor.', tipR: 'On la refait. Prêt ?', tipW: 'C’est dans la boîte ! Je monte ton snippet.', tipB: 'Touche une prise pour la refaire.', see: 'Voir mon snippet', all: 'Refaire les 3 prises', aTake: 'Refaire la prise {n}',
+  hwT: 'Comment ça marche', hw1: 'Choisis ton son', hw1s: 'Un fichier, ou le son d’une vidéo.', hw2: 'Rappe-le 3 fois', hw2s: 'Il passe, tu rappes face à la caméra. Change d’endroit à chaque fois.', hw3: 'On fait le montage', hw3s: 'Les coupes tombent pile sur le beat. Tu n’as plus qu’à poster.', hwGo: 'C’est parti',
+  sgT: 'Tu rappes sur quel son ?', sg1: 'Mon fichier', sg1s: 'MP3, WAV ou M4A', sg2: 'Une vidéo de ma galerie', sg2s: 'On garde juste le son', sg4: 'Essayer avec « neva die » de 99Sayso',
   wBeat: 'Je trouve le beat…', wTakes: 'Je cale tes prises sur le son…',
   svPl: 'Puis 7,99 €/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
   wdT: 'Paroles', wd1: 'Paroles automatiques', wd1s: 'Stalak écoute et les écrit pour toi', wd2: 'Je les écris', wd2s: 'Gratuit', wd0: 'Sans paroles',
   lkT: 'Filtre', fxT: 'Effets', fxP: 'Posés pile avant le drop, jamais au hasard. Touche pour les voir sur tes prises.', fx1: 'Clignote', fx2: 'Rejoue', fx3: '1, 2, 3', fmT: 'Format', clip: 'Clip',
   dnT: 'La caméra est bloquée', dnP: 'Pas grave : ton snippet marche aussi avec des vidéos déjà filmées.', dnGo: 'Choisir mes vidéos', dnRe: 'Réessayer la caméra', dnHow: 'Pour la rallumer : réglages du site dans ton navigateur, puis Caméra et Micro sur « Autoriser ».',
   inT: 'Filme dans ton navigateur', in1: 'Touche ••• en haut à droite', in2: 'Choisis « Ouvrir dans le navigateur »',
-  bdT: 'Je coupe sur ton beat', flip: 'Retourner', light: 'Lumière', tRemix: 'Remixer', tWords: 'Paroles', tLook: 'Filtres', tFx: 'Effets', tFormat: 'Format', tCuts: 'Coupes', pace: { pose: 'Posées', normal: 'Normales', nerveux: 'Nerveuses' },
+  bdT: 'Je coupe sur ton beat', flip: 'Retourner', tRemix: 'Remixer', tWords: 'Paroles', tLook: 'Filtres', tFx: 'Effets', tFormat: 'Format', tCuts: 'Coupes', pace: { pose: 'Posées', normal: 'Normales', nerveux: 'Nerveuses' },
   save: 'Enregistrer ma vidéo', ioT: '« stalak.app » souhaite accéder à l’appareil photo et au micro', ioP: 'Fenêtre du téléphone. Ici, c’est un exemple : rien n’est allumé.', ioN: 'Refuser', ioY: 'Autoriser',
   mkT: 'Ta vidéo se prépare', doT: 'Ta vidéo est prête', ofT: 'Poste-la', ofTb: 'sans filigrane', ofA: 'Avec', ofB: 'Sans', ofP: '7 jours de Pro compris', of1: 'Tous les filtres et effets', of2: 'Paroles automatiques', ofGo: 'Retirer pour 1 €', ofS: 'Enregistrer gratuitement', ofSs: 'avec le filigrane', ofPfx: 'Tes effets et 7 jours de Pro compris', ofPlk: 'Ton filtre et 7 jours de Pro compris', ofSsfx: 'avec le filigrane, sans les effets', ofSslk: 'avec le filigrane, sans le filtre',
   nwT: 'Ta vidéo sans filigrane', nwP: '7 jours de Pro compris : tous les filtres, les effets, les paroles automatiques.', nwK: 'Garder le filigrane', aNw: 'Retirer le filigrane', aEdit: 'Retour au montage',
@@ -42,30 +41,29 @@ fr: {
   prT: 'Fais décoller', prTb: 'ton son', prM: 'Mensuel', prY: 'Annuel', prC: 'Packs de 10 vidéos · tout Pro', prP: 'Sans filigrane · filtres · effets · mode Clip', prMost: 'Le plus choisi', prGo: 'Prendre Pro', prK: 'Garder la version gratuite', prSame: 'Dans la maquette : cette page reste celle d’aujourd’hui, avec le mot « effets » en plus.', mo: 'par mois', per: '/mois', yr: '12 mois · {y}',
   mk: 'Maquette', mkTt: 'La maquette', mkP: 'Tout marche pour de vrai : la caméra, le beat, les coupes. Seuls l’enregistrement final, le compte et le paiement sont simulés.', mReal: 'Avec ma caméra, pour de vrai', mDemo: 'Sans filmer, avec des prises d’exemple', mGo: 'Aller à un écran', mLang: 'English version', mAgain: 'Recommencer',
   dkTag: 'Maquette du 29 décembre', dkT: 'La caméra, c’est l’accueil', dkP: 'Touche le bouton jaune et filme. Le montage se fait pour de vrai, sur ton beat.', dkQr: 'Ouvre-la sur ton téléphone, c’est là qu’elle prend son sens.', dk1: 'Touchers avant de voir son snippet', dk2: 'Écrans à traverser', dkN: 'Aujourd’hui barré, proposition à côté. Comptés pour quelqu’un qui arrive et filme.',
-  tSaved: 'Dans la vraie version, la vidéo part dans ta galerie.', tPay: 'Dans la vraie version, le paiement s’ouvre ici.', tClip: 'Clip 16:9 : réservé aux abonnés', tProLook: 'Filtre Pro : à essayer ici, à exporter avec l’abonnement', tFxOn: 'Regarde juste avant le drop', tNote: 'Page inchangée par rapport à aujourd’hui.', tStop: 'Prise annulée. Ton son est toujours là.', tShort: 'Vidéo trop courte ou illisible, je la laisse de côté.', tSong: 'Je n’arrive pas à lire ce fichier. Essaie un MP3.', tMic: 'Je n’ai rien entendu. Monte le son et réessaie.', tRemixed: 'Nouveau montage', tWordsOn: 'Dans la vraie version, ce sont tes paroles.', tDemo: 'Mode exemple : ces prises sont celles de 99Sayso', tFlash: 'Lumière autour de l’écran',
-  aSound: 'Son de l’exemple', aRec: 'Filmer', aStop: 'Arrêter la prise', aPlay: 'Lecture ou pause', aWin: 'Passage du son', aBack: 'Retour à la caméra', aMenu: 'Mes snippets et mon compte', aClose: 'Fermer',
+  tSaved: 'Dans la vraie version, la vidéo part dans ta galerie.', tPay: 'Dans la vraie version, le paiement s’ouvre ici.', tClip: 'Clip 16:9 : réservé aux abonnés', tProLook: 'Filtre Pro : à essayer ici, à exporter avec l’abonnement', tFxOn: 'Regarde juste avant le drop', tNote: 'Page inchangée par rapport à aujourd’hui.', wHint: 'Glisse pour choisir ton passage', wAll: 'Ton son dure {s} s : il est pris en entier', tLen: 'Ton son dure {s} s', tShort: 'Vidéo trop courte ou illisible, je la laisse de côté.', tSong: 'Je n’arrive pas à lire ce fichier. Essaie un MP3.', tRemixed: 'Nouveau montage', tWordsOn: 'Dans la vraie version, ce sont tes paroles.', tDemo: 'Mode exemple : ces prises sont celles de 99Sayso',
+  aSound: 'Son de l’exemple', aRec: 'Filmer', aStop: 'J’ai fini cette prise', aHold: 'Attendre', aPlay: 'Lecture ou pause', aWin: 'Passage du son', aBack: 'Retour à la caméra', aMenu: 'Mes snippets et mon compte', aClose: 'Fermer',
   scr: { home: 'Accueil', ask: 'Autorisation', song: 'Choix du son', ready: 'Prêt à filmer', rec: 'En train de filmer', between: 'Entre deux prises', build: 'Montage', pv: 'Aperçu', fx: 'Effets (Pro)', mark: 'Sans filigrane', done: 'Vidéo prête', lib: 'Mes snippets', denied: 'Caméra refusée', insta: 'Ouvert dans Instagram' },
   look: { none: 'Aucun', givre: 'Givre', film35: 'Film 35 mm', nb: 'Noir & blanc', golden: 'Golden hour', vhs: 'VHS', y2k: 'Y2K', nuit: 'Vision nocturne' }, words: ['neva', 'neva die', 'neva', 'neva die']
 },
 en: {
   home: ['Rap your song 3 times.', 'We edit the video.', ''], ask: ['Tap “Allow”', '', 'Your videos stay on your phone.'],
   live: ['Pick your song,', 'then film.', ''], ready: ['Song plays 3 times.', 'Rap along.', ''], ready2: ['Take {n}.', 'Rap it all the way.', ''],
-  foot: '4.7/5 · Free · No signup', footReady: 'One tap: 3 takes in a row', footLive: 'Your videos stay on your phone', footBetween: 'Tap the button to film right now', footPause: 'Paused. Tap the button when you’re ready.',
+  foot: '4.7/5 · Free · No signup', footReady: 'One tap: 3 takes in a row', footLive: 'Your videos stay on your phone', footBetween: 'It starts again by itself', footPause: 'Paused. Tap the button when you’re ready.', footRec: 'It stops by itself',
   take: 'Take {n} of 3', left: '{s}s', ready0: 'In {s}s',
   film: 'Film', filmN: 'Take {n}', now: 'Take {n}', stop: 'Stop',
   gallery: 'I already\nfilmed', how: 'How it\nworks', go: 'Film my first take', have: 'I already filmed', howS: 'How it works', youF: 'You film', song: 'My song', redo: 'Redo', pause: 'Pause', resume: 'Resume',
   res: 'Your snippet', resN: 'See with {n}',
-  tip2: 'Nice! Take 2: come closer.', tip3: 'Last one: turn around, new background.', tipR: 'Let’s redo it. Ready?',
-  hwT: 'How it works', hw1: 'Pick your song', hw1s: 'A file, a video, or play it out loud.', hw2: 'Rap it 3 times', hw2s: 'It plays, you rap to the camera. Switch spots each time.', hw3: 'We edit the video', hw3s: 'Every cut lands on the beat. All you do is post.', hwGo: 'Let’s go',
-  sgT: 'Which song are you rapping?', sg1: 'My file', sg1s: 'MP3, WAV or M4A', sg2: 'A video from my gallery', sg2s: 'We only keep its sound', sg3: 'Play it for Stalak', sg3s: 'Speaker, car, another phone', sg4: 'Try it with “neva die” by 99Sayso',
-  erT: 'Listening to your song…', erP: 'Hold your phone near the music. 15 seconds is enough.', cancel: 'Cancel',
+  tip2: 'Nice! Take 2: come closer.', tip3: 'Last one: turn around, new background.', tipR: 'Let’s redo it. Ready?', tipW: 'That’s a wrap! Editing your snippet.', tipB: 'Tap a take to film it again.', see: 'See my snippet', all: 'Film all 3 again', aTake: 'Film take {n} again',
+  hwT: 'How it works', hw1: 'Pick your song', hw1s: 'A file, or the sound of a video.', hw2: 'Rap it 3 times', hw2s: 'It plays, you rap to the camera. Switch spots each time.', hw3: 'We edit the video', hw3s: 'Every cut lands on the beat. All you do is post.', hwGo: 'Let’s go',
+  sgT: 'Which song are you rapping?', sg1: 'My file', sg1s: 'MP3, WAV or M4A', sg2: 'A video from my gallery', sg2s: 'We only keep its sound', sg4: 'Try it with “neva die” by 99Sayso',
   wBeat: 'Finding the beat…', wTakes: 'Syncing your takes to the song…',
   svPl: 'Then $7.99/mo from {d}, unless you cancel. Cancel anytime.',
   wdT: 'Lyrics', wd1: 'Auto lyrics', wd1s: 'Stalak listens and writes them for you', wd2: 'I’ll type them', wd2s: 'Free', wd0: 'No lyrics',
   lkT: 'Filter', fxT: 'Effects', fxP: 'Placed right before the drop, never at random. Tap to see them on your takes.', fx1: 'Blink', fx2: 'Replay', fx3: '1, 2, 3', fmT: 'Format', clip: 'Clip',
   dnT: 'Your camera is blocked', dnP: 'No problem: your snippet also works with videos you already filmed.', dnGo: 'Pick my videos', dnRe: 'Try the camera again', dnHow: 'To turn it back on: site settings in your browser, then Camera and Microphone on “Allow”.',
   inT: 'Film in your browser', in1: 'Tap ••• at the top right', in2: 'Choose “Open in browser”',
-  bdT: 'Cutting on your beat', flip: 'Flip', light: 'Light', tRemix: 'Remix', tWords: 'Lyrics', tLook: 'Filters', tFx: 'Effects', tFormat: 'Format', tCuts: 'Cuts', pace: { pose: 'Chill', normal: 'Normal', nerveux: 'Fast' },
+  bdT: 'Cutting on your beat', flip: 'Flip', tRemix: 'Remix', tWords: 'Lyrics', tLook: 'Filters', tFx: 'Effects', tFormat: 'Format', tCuts: 'Cuts', pace: { pose: 'Chill', normal: 'Normal', nerveux: 'Fast' },
   save: 'Save my video', ioT: '“stalak.app” would like to access the camera and microphone', ioP: 'Your phone’s own window. This one is an example: nothing is turned on.', ioN: 'Don’t Allow', ioY: 'Allow',
   mkT: 'Getting your video ready', doT: 'Your video is ready', ofT: 'Post it', ofTb: 'without the watermark', ofA: 'With', ofB: 'Without', ofP: '7 days of Pro included', of1: 'All filters and effects', of2: 'Auto lyrics', ofGo: 'Remove it for $1', ofS: 'Save for free', ofSs: 'with the watermark', ofPfx: 'Your effects and 7 days of Pro included', ofPlk: 'Your filter and 7 days of Pro included', ofSsfx: 'with the watermark, no effects', ofSslk: 'with the watermark, no filter',
   nwT: 'Your video, no watermark', nwP: '7 days of Pro included: every filter, the effects, auto lyrics.', nwK: 'Keep the watermark', aNw: 'Remove the watermark', aEdit: 'Back to the edit',
@@ -74,8 +72,8 @@ en: {
   prT: 'Make your song', prTb: 'take off', prM: 'Monthly', prY: 'Yearly', prC: 'Packs of 10 videos · everything in Pro', prP: 'No logo · filters · effects · Clip mode', prMost: 'Most popular', prGo: 'Get Pro', prK: 'Keep the free version', prSame: 'In this mock-up: the page stays as it is today, plus the word “effects”.', mo: 'a month', per: '/mo', yr: '12 mo · {y}',
   mk: 'Mock-up', mkTt: 'The mock-up', mkP: 'It really works: the camera, the beat, the cuts. Only the final save, the account and the payment are simulated.', mReal: 'With my camera, for real', mDemo: 'Without filming, with example takes', mGo: 'Go to a screen', mLang: 'Version française', mAgain: 'Start over',
   dkTag: 'Mock-up, December 29', dkT: 'The camera is the home screen', dkP: 'Tap the yellow button and film. The edit really happens, on your beat.', dkQr: 'Open it on your phone, that’s where it makes sense.', dk1: 'Taps before seeing the snippet', dk2: 'Screens to go through', dkN: 'Today crossed out, the proposal next to it. Counted for someone who arrives and films.',
-  tSaved: 'In the real version, the video goes to your gallery.', tPay: 'In the real version, checkout opens here.', tClip: '16:9 Clip: subscribers only', tProLook: 'Pro filter: try it here, export it with a subscription', tFxOn: 'Watch right before the drop', tNote: 'Same page as today.', tStop: 'Take canceled. Your song is still here.', tShort: 'Video too short or unreadable, leaving it out.', tSong: 'I can’t read this file. Try an MP3.', tMic: 'I couldn’t hear anything. Turn it up and try again.', tRemixed: 'New edit', tWordsOn: 'In the real version, these are your lyrics.', tDemo: 'Example mode: these takes are 99Sayso’s', tFlash: 'Light around the screen',
-  aSound: 'Example sound', aRec: 'Film', aStop: 'Stop the take', aPlay: 'Play or pause', aWin: 'Part of the song', aBack: 'Back to the camera', aMenu: 'My snippets and account', aClose: 'Close',
+  tSaved: 'In the real version, the video goes to your gallery.', tPay: 'In the real version, checkout opens here.', tClip: '16:9 Clip: subscribers only', tProLook: 'Pro filter: try it here, export it with a subscription', tFxOn: 'Watch right before the drop', tNote: 'Same page as today.', wHint: 'Slide to pick your part', wAll: 'Your song is {s}s long: we use all of it', tLen: 'Your song is {s}s long', tShort: 'Video too short or unreadable, leaving it out.', tSong: 'I can’t read this file. Try an MP3.', tRemixed: 'New edit', tWordsOn: 'In the real version, these are your lyrics.', tDemo: 'Example mode: these takes are 99Sayso’s',
+  aSound: 'Example sound', aRec: 'Film', aStop: 'I’m done with this take', aHold: 'Wait', aPlay: 'Play or pause', aWin: 'Part of the song', aBack: 'Back to the camera', aMenu: 'My snippets and account', aClose: 'Close',
   scr: { home: 'Home', ask: 'Permission', song: 'Song', ready: 'Ready to film', rec: 'Filming', between: 'Between takes', build: 'Editing', pv: 'Preview', fx: 'Effects (Pro)', mark: 'No watermark', done: 'Video ready', lib: 'My snippets', denied: 'Camera denied', insta: 'Opened in Instagram' },
   look: { none: 'None', givre: 'Frost', film35: '35 mm film', nb: 'Black & white', golden: 'Golden hour', vhs: 'VHS', y2k: 'Y2K', nuit: 'Night vision' }, words: ['neva', 'neva die', 'neva', 'neva die']
 } };
@@ -111,7 +109,7 @@ function buildLists(){
   $$('.eq').forEach(e => { if (!e.children.length) for (let i = 0; i < 19; i++){ const b = document.createElement('i'); b.style.animationDelay = -(i * 137 % 900) + 'ms'; b.style.animationDuration = 560 + (i * 211 % 520) + 'ms'; e.append(b); } });
   $$('.pl .am').forEach(a => { const b = $('b', a); b.textContent = b.dataset[S.per] + t('per'); $('small', a).textContent = S.per === 'm' ? t('mo') : t('yr', { y: b.dataset.y === '$4.17' ? '$49.99' : '$99.99' }); });
 }
-const here = () => S.pan && ['song', 'fx', 'mark', 'denied', 'insta'].includes(S.pan) ? S.pan : S.s === 'live' ? 'song' : S.s === 'count' ? 'rec' : $('#pDone').classList.contains('on') ? 'done' : $('#pLib').classList.contains('on') ? 'lib' : S.s;
+const here = () => S.pan && ['song', 'fx', 'mark', 'denied', 'insta'].includes(S.pan) ? S.pan : S.s === 'live' ? 'song' : S.s === 'count' ? 'rec' : S.s === 'wrap' ? 'between' : $('#pDone').classList.contains('on') ? 'done' : $('#pLib').classList.contains('on') ? 'lib' : S.s;
 let sayK = '';
 function say(k, o){
   const box = $('#say'), id = k + JSON.stringify(o || 0) + S.lang; if (id === sayK) return; const first = !sayK; sayK = id;
@@ -121,19 +119,21 @@ function say(k, o){
 function chip(txt){ const c = $('#chip'); if (!txt) return c.classList.add('off'); const s = $('span', c); if (s.textContent !== txt) s.textContent = txt; c.classList.remove('off'); }
 function side(el, icon, color, txt, act, ok){ const i = $('.ic', el), u = $('use', el), h = '#i-' + icon; if (u.getAttribute('href') !== h) u.setAttribute('href', h); i.style.setProperty('--c', color); i.classList.toggle('ok', !!ok); const s = $('span', el); if (s.textContent !== txt) s.textContent = txt; el.dataset.a = act; }
 function slots(cur){
-  $$('.slot').forEach((e, i) => { const k = S.takes[i]; e.style.setProperty('--th', k ? `url("${abs(k.thumb)}")` : 'none'); e.classList.toggle('on', !!k); e.classList.toggle('cur', i === cur); });
-  const r = $('.res'), n = S.takes.length, on = S.s === 'between' && n >= 2; r.classList.toggle('on', on); $('b', r).textContent = on ? t('resN', { n }) : t('res');
+  $$('.slot').forEach((e, i) => { const k = S.takes[i]; e.style.setProperty('--th', k ? `url("${abs(k.thumb)}")` : 'none'); e.classList.toggle('on', !!k); e.classList.toggle('cur', i === cur); e.disabled = S.s !== 'wrap'; e.setAttribute('aria-label', t('aTake', { n: i + 1 })); });
+  const r = $('.res'), n = S.takes.length; r.classList.toggle('on', S.s === 'between' && S.paused && n >= 2); $('b', r).textContent = t('resN', { n });
 }
+// the three takes, along the top of the screen: yellow once filmed, red while it films
+function bars(q){ const on = ['count', 'rec', 'between', 'wrap'].includes(S.s); $('#prog').classList.toggle('on', on && !(S.s === 'wrap' && !S.auto)); if (!on) return; $$('#prog i').forEach((e, i) => { const now = i === S.cur && S.s !== 'wrap', x = now ? (S.s === 'rec' ? q || 0 : 0) : S.takes[i] ? 1 : 0; e.classList.toggle('now', now); e.style.setProperty('--q', x.toFixed(4)); }); }
 function paint(){
   const s = S.s, n = S.takes.length + 1;
   if (T[S.lang][s]) say(s === 'ready' && n > 1 && n < 4 ? 'ready2' : s, { n });
-  $('#foot span:last-child').textContent = t({ ready: 'footReady', live: 'footLive', ask: 'footLive', between: S.paused ? 'footPause' : 'footBetween' }[s] || 'foot');
+  $('#foot span:last-child').textContent = t({ ready: 'footReady', live: 'footLive', ask: 'footLive', rec: 'footRec', between: S.paused ? 'footPause' : 'footBetween' }[s] || 'foot');
   if (s === 'between'){ side($('#bL'), 'redo', '#ffb9d6', t('redo'), 'redo'); side($('#bR'), S.paused ? 'play' : 'pause', '#a9d3ff', t(S.paused ? 'resume' : 'pause'), 'pause'); }
   else { side($('#bL'), 'gallery', '#a9d3ff', t('gallery'), 'gallery'); if (s === 'home') side($('#bR'), 'help', '#fff', t('how'), 'how'); else side($('#bR'), 'note', '#d9c2ff', S.song ? S.song.name : t('song'), 'song', !!S.song); }
-  $('#recL').textContent = s === 'between' ? t('now', { n: Math.min(3, n) }) : t('film');
-  rec.setAttribute('aria-label', t(s === 'rec' || s === 'count' ? 'aStop' : 'aRec'));
-  if (s !== 'home') slots(['live', 'between'].includes(s) ? S.takes.length : -1); else $('.res b').textContent = t('res');
-  if (!['rec', 'count', 'between'].includes(s)) chip('');
+  $('#recL').textContent = s === 'between' ? t('now', { n: Math.min(3, S.cur + 1) }) : t('film');
+  rec.setAttribute('aria-label', t(s === 'rec' ? 'aStop' : s === 'count' ? 'aHold' : 'aRec'));
+  slots(s === 'between' ? S.cur : s === 'live' ? S.takes.length : -1); bars();
+  if (!['rec', 'count'].includes(s)) chip('');
   const tl = $('#tL span'); tl.textContent = S.made.length ? t('lbT') : 'Stalak'; $('#tL').dataset.a = s === 'pv' ? (S.pan ? 'unpan' : 'back') : 'menu'; $('#tL').setAttribute('aria-label', t(s === 'pv' ? 'aBack' : 'aMenu')); $('#nw').setAttribute('aria-label', t('aNw')); $('.bkk').setAttribute('aria-label', t('aEdit'));
   $$('.mk-list button').forEach(b => b.classList.toggle('on', b.dataset.go === here()));
 }
@@ -141,7 +141,7 @@ function go(s){ S.s = s; app.dataset.s = s; closePan(true); paint(); if (s === '
 function openPan(k){
   $$('.pan').forEach(p => p.classList.toggle('on', p.dataset.p === k)); const p = $(`.pan[data-p=${k}]`);
   S.pan = k; dock.style.setProperty('--ph', p.offsetHeight + 'px'); app.classList.add('open'); app.classList.toggle('nowm', k === 'mark'); fitPv();
-  $$('video', p).forEach(v => { if (v.src) return v.play().catch(() => {}); whole(v.dataset.src).then(u => { v.src = u; if (S.pan === k) v.play().catch(() => {}); }); }); $$('.eq', p).forEach(e => e.classList.toggle('auto', k !== 'ear' || S.mode === 'demo')); paint();
+  $$('video', p).forEach(v => { if (v.src) return v.play().catch(() => {}); whole(v.dataset.src).then(u => { v.src = u; if (S.pan === k) v.play().catch(() => {}); }); }); $$('.eq', p).forEach(e => e.classList.add('auto')); paint();
 }
 function closePan(quiet){ if (!S.pan) return; $$(`.pan[data-p=${S.pan}] video`).forEach(v => v.pause()); S.pan = null; app.classList.remove('open', 'nowm'); fitPv(); $$('.pan').forEach(p => p.classList.remove('on')); if (!quiet) paint(); }
 let toastT; function toast(m, ms){ const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms || 2600); }
@@ -229,7 +229,7 @@ function startEx(){ homeEnd(); ex.muted = true; HF.vid = HF.none; HF.last = HF.a
 const beside = () => Math.random() < .86 ? (Math.random() * .29 + (Math.random() < .5 ? 0 : .71)) : Math.random();   // on the home, beside the face
 const snows = [$('#snow'), $('#hsn'), ...$$('.snowc')].map(c => ({ c, f: Array.from({ length: 34 }, () => { const z = Math.random() ** 2.2; if (c.id === 'hsn'){ const r = [1.2, 1.2, 1.2, 1.7, 1.7, 1.7, 2.3, 2.3, 3][Math.random() * 9 | 0]; return [beside(), Math.random(), r, .012 + r * .024, Math.random() * 6]; } return [Math.random(), Math.random(), 1.2 + Math.random() * 2.4, .03 + Math.random() * .05, Math.random() * 6]; }) }));
 let snowOn = 0;
-function snowRun(){ const vis = s => s.c.id === 'snow' ? ['build', 'pv', 'ask'].includes(S.s) : s.c.id === 'hsn' ? S.s === 'home' && !app.classList.contains('paged') : s.c.parentElement.classList.contains('on'); if (snowOn || !snows.some(vis)) return; snowOn = 1; let l = performance.now();
+function snowRun(){ const vis = s => s.c.id === 'snow' ? ['build', 'pv', 'ask', 'wrap'].includes(S.s) : s.c.id === 'hsn' ? S.s === 'home' && !app.classList.contains('paged') : s.c.parentElement.classList.contains('on'); if (snowOn || !snows.some(vis)) return; snowOn = 1; let l = performance.now();
   const f = n => { const dt = Math.min(.05, (n - l) / 1000); l = n; let any = 0; for (const s of snows){ if (!vis(s)) continue; any = 1; const c = s.c, d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d)){ c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.9)';
       for (const p of s.f){ if (!RM){ p[1] += p[3] * dt * 1.5; p[4] += dt; if (p[1] > 1.02){ p[1] = -.02; p[0] = c.id === 'hsn' ? beside() : Math.random(); } } g.globalAlpha = c.id === 'hsn' ? .95 : .35 + p[2] / 6; g.beginPath(); g.arc(p[0] * w + Math.sin(p[4]) * 9, p[1] * h, p[2], 0, 7); g.fill(); } }
     if (any && !RM) requestAnimationFrame(f); else snowOn = 0; }; requestAnimationFrame(f); }
@@ -245,30 +245,52 @@ function playSong(from, o = {}){ stopSong(); const c = actx(), src = c.createBuf
   if (c.state !== 'running') awake(); const h = { src, g, t0: at, from, loop: !!o.loop, a: S.a, b: Math.min(S.b, S.song.dur), pos(late){ const p = from + (c.currentTime - (late || 0) - at); return h.loop && p > h.a ? h.a + (p - h.a) % (h.b - h.a) : p; }, seen(){ const o = clamp(c.outputLatency || 0, 0, .4); h.lag = h.lag == null ? o : h.lag + (o - h.lag) * .05; return h.pos(h.lag); }, round(){ const p = from + (c.currentTime - at); return p < h.a ? 0 : Math.floor((p - h.a) / (h.b - h.a)); } }; cur = h; return h; }
 const audioCam = on => { try { if (navigator.audioSession) navigator.audioSession.type = on ? 'auto' : 'playback'; } catch(e){} };
 
+// the example song is 8 bars long: it goes round 6 times, to be as long as a real song
+const LOOP = 32 * .38217, NEVA = { beat: .38217, bpm: 157, round: 6 };
+function rounds(buf, n){ const sr = buf.sampleRate, one = Math.min(buf.length, Math.round(LOOP * sr)), end = Math.round(.004 * sr), out = actx().createBuffer(buf.numberOfChannels, Math.round(LOOP * n * sr), sr);
+  for (let c = 0; c < buf.numberOfChannels; c++){ const d = buf.getChannelData(c).slice(0, one), o = out.getChannelData(c); for (let i = 1; i <= end; i++) d[one - i] *= i / end; for (let i = 0; i < n; i++) o.set(i < n - 1 ? d : d.subarray(0, Math.min(one, o.length - Math.round(i * LOOP * sr))), Math.round(i * LOOP * sr)); } return out; }
 async function loadSong(ab, name, known){
-  const buf = await E.decode(ab), mono = E.toMono(buf), an = E.analyse(mono, buf.sampleRate); let bt, bpm, down;
+  let buf = await E.decode(ab); if (known) buf = rounds(buf, known.round); const mono = E.toMono(buf), an = E.analyse(mono, buf.sampleRate); let bt, bpm, down;
   if (known){ const n = Math.floor(buf.duration / known.beat) + 1; bt = Array.from({ length: n }, (_, i) => i * known.beat); down = 0; bpm = known.bpm; }
   else ({ beats: bt, down, bpm } = E.findBeats(an.on, buf.duration));
-  const beat = 60 / bpm, song = { buf, mono, sr: buf.sampleRate, an, dur: buf.duration, beats: bt, beat, bar: beat * 4, bpm, name, downs: bt.filter((_, i) => i >= down && (i - down) % 4 === 0) };
-  if (!song.downs.length) song.downs = [0]; S.song = song; S.len = 15; bestPart(); drawWave(); document.documentElement.style.setProperty('--beat', (beat > .45 ? beat * 2 : beat * 4).toFixed(3) + 's'); return song;
+  const beat = known ? known.beat : 60 / bpm, song = { buf, mono, sr: buf.sampleRate, an, dur: buf.duration, beats: bt, beat, bar: beat * 4, bpm, name, downs: bt.filter((_, i) => i >= down && (i - down) % 4 === 0) };
+  if (!song.downs.length) song.downs = [0]; S.song = song; S.len = 15; WV.used = false; bestPart(); drawWave(); document.documentElement.style.setProperty('--beat', (beat > .45 ? beat * 2 : beat * 4).toFixed(3) + 's'); return song;
 }
 const nBars = len => clamp(Math.round(len / S.song.bar), 1, Math.max(1, Math.floor((S.song.dur - S.song.downs[0] + .06) / S.song.bar)));
 // the part with the most energy, always starting on a bar
 function bestPart(){ const g = S.song, L = nBars(S.len) * g.bar, r = g.an.rms, ps = new Float64Array(r.length + 1); for (let i = 0; i < r.length; i++) ps[i + 1] = ps[i] + r[i]; let bs = -1, ba = g.downs[0];
-  for (const d of g.downs){ if (d + L > g.dur + .06) break; const i0 = Math.round(d * E.FPS), i1 = Math.min(r.length, Math.round((d + L) * E.FPS)); let v = (ps[i1] - ps[i0]) / Math.max(1, i1 - i0); const p0 = Math.max(0, i0 - Math.round(g.bar * E.FPS)); if (i0 > p0) v += .35 * Math.max(0, (ps[Math.min(r.length, i0 + i0 - p0)] - 2 * ps[i0] + ps[p0]) / (i0 - p0)); if (S.takes.length) v += S.takes.filter(k => k.off <= d + .1 && k.off + k.dur >= d + L - .3).length * 10; if (v > bs){ bs = v; ba = d; } }
+  for (const d of g.downs){ if (d + L > g.dur + .06) break; const i0 = Math.round(d * E.FPS), i1 = Math.min(r.length, Math.round((d + L) * E.FPS)); let v = (ps[i1] - ps[i0]) / Math.max(1, i1 - i0); const p0 = Math.max(0, i0 - Math.round(g.bar * E.FPS)); if (i0 > p0) v += .35 * Math.max(0, (ps[Math.min(r.length, i0 + i0 - p0)] - 2 * ps[i0] + ps[p0]) / (i0 - p0)); if (S.takes.length) v += S.takes.filter(k => !k.loop && k.off <= d + .1 && k.off + k.dur >= d + L - .3).length * 10; if (v > bs + 1e-4){ bs = v; ba = d; } }
   S.a = ba; S.b = Math.min(g.dur, ba + L); }
-function drawWave(){ const c = $('#wave'), g = S.song; if (!g) return; const w = c.clientWidth || app.clientWidth - 32, h = c.clientHeight || 43, d = Math.min(2, devicePixelRatio || 1); c.width = w * d; c.height = h * d; const x = c.getContext('2d'); x.scale(d, d); x.clearRect(0, 0, w, h); const n = Math.floor(w / 5), r = g.an.rms;
-  for (let i = 0; i < n; i++){ const a = Math.floor(i / n * r.length), b = Math.max(a + 1, Math.floor((i + 1) / n * r.length)); let m = 0; for (let k = a; k < b; k++) m = Math.max(m, r[k]); const bh = Math.max(3, m * (h - 12)); x.fillStyle = '#5f86bd'; x.beginPath(); if (x.roundRect) x.roundRect(i * 5 + 1, (h - bh) / 2, 3, bh, 1.5); else x.rect(i * 5 + 1, (h - bh) / 2, 3, bh); x.fill(); }
-  placeWin(); $$('.lens button').forEach(b => { const l = +b.dataset.len; b.classList.toggle('on', l === S.len); if (l) b.disabled = l > 15 && g.dur < l * .8; }); }
-function placeWin(){ const g = S.song; if (!g) return; const w = $('.wave').clientWidth || app.clientWidth - 32, e = $('.win'), ww = Math.max(30, (S.b - S.a) / g.dur * w), x = clamp(S.a / g.dur * w, 0, w - ww); e.style.width = ww + 'px'; e.style.transform = `translateX(${x}px)`; e._w = ww; }
-{ const wv = $('.wave'); let dr = null;
-  const snap = x => { const g = S.song, L = S.b - S.a, a = clamp(x / wv.clientWidth * g.dur, 0, Math.max(0, g.dur - L)); let best = g.downs[0]; for (const d of g.downs){ if (d + L > g.dur + .06) break; if (Math.abs(d - a) < Math.abs(best - a)) best = d; } if (best !== S.a){ S.a = best; S.b = Math.min(g.dur, best + L); placeWin(); return true; } };
-  wv.addEventListener('pointerdown', e => { if (!S.song) return; const r = wv.getBoundingClientRect(), k = wv.clientWidth / r.width, x = (e.clientX - r.left) * k, wx = S.a / S.song.dur * wv.clientWidth, ww = $('.win')._w; dr = { off: x >= wx && x <= wx + ww ? x - wx : ww / 2, r, k }; wv.setPointerCapture(e.pointerId); if (snap(x - dr.off)) dr.ch = 1; });
-  wv.addEventListener('pointermove', e => { if (dr && snap((e.clientX - dr.r.left) * dr.k - dr.off)) dr.ch = 1; });
-  const up = () => { if (dr && dr.ch && S.s === 'ready') loopReady(); dr = null; }; wv.addEventListener('pointerup', up); wv.addEventListener('pointercancel', up);
-  $('.win').addEventListener('keydown', e => { const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (k && S.song){ snap((S.a + k * S.song.bar) / S.song.dur * wv.clientWidth); loopReady(); } }); }
-let headRaf = 0;
-function loopReady(){ if (S.s !== 'ready') return; const h = playSong(S.a, { loop: true, gain: .8 }), i = $('.win i'); cancelAnimationFrame(headRaf); const f = () => { if (cur !== h) return; i.style.transform = `translateX(${(h.pos() - S.a) / (S.b - S.a) * ($('.win')._w - 6)}px)`; headRaf = requestAnimationFrame(f); }; f(); }
+
+/* the part of the song: the yellow frame stays in the middle, the song slides under the finger.
+   at: the moment of the song on the left edge of the frame; k: pixels for one second; amp: one bar of the drawing every 5 pixels */
+const WV = { c: $('#wave'), el: $('.wave'), amp: [], k: 1, w: 0, h: 0, d: 1, fw: 0, at: 0, drag: null, ani: 0, raf: 0, used: false };
+const mmss = s => Math.floor((s + .02) / 60) + ':' + String(Math.floor((s + .02) % 60)).padStart(2, '0');
+const slack = () => Math.max(0, S.song.dur - (S.b - S.a));
+// the nearest bar the part can start on
+function onBar(a, L){ const g = S.song; let best = g.downs[0]; for (const d of g.downs){ if (d + L > g.dur + .06) break; if (Math.abs(d - a) < Math.abs(best - a)) best = d; } return best; }
+function drawWave(){ const g = S.song; if (!g) return; const { c, el } = WV, w = WV.w = el.clientWidth || app.clientWidth - 32, h = WV.h = el.clientHeight || 46, d = WV.d = Math.min(3, devicePixelRatio || 1); c.width = Math.round(w * d); c.height = Math.round(h * d);
+  WV.fw = Math.round(w * .62); WV.k = WV.fw / (S.b - S.a); WV.at = S.a; el.style.setProperty('--fw', WV.fw + 'px');
+  const r = g.an.rms, dt = 5 / WV.k, n = Math.ceil(g.dur / dt); WV.amp = Array.from({ length: n }, (_, i) => { let m = 0; for (let k = Math.floor(i * dt * E.FPS), e = Math.max(k + 1, Math.floor((i + 1) * dt * E.FPS)); k < e && k < r.length; k++) m = Math.max(m, r[k]); return m; });
+  $$('.lens button').forEach(b => { const l = +b.dataset.len; b.classList.toggle('on', l === S.len); b.setAttribute('aria-pressed', l === S.len); if (l) b.setAttribute('aria-disabled', l > 15 && g.dur < l * .8); }); label(); paintWave(); }
+function label(a){ const e = $('.wl'), s = a == null ? S.a : a, move = slack() > S.song.bar * .5, hint = move && !WV.used, x = !move ? t('wAll', { s: Math.round(S.song.dur) }) : hint ? t('wHint') : mmss(s) + '  –  ' + mmss(s + S.b - S.a); if (e.textContent !== x) e.textContent = x; e.classList.toggle('hint', hint); WV.el.classList.toggle('hint', hint); WV.el.classList.toggle('all', !move);
+  WV.el.setAttribute('aria-valuemin', 0); WV.el.setAttribute('aria-valuemax', Math.round(slack())); WV.el.setAttribute('aria-valuenow', Math.round(s)); WV.el.setAttribute('aria-valuetext', mmss(s) + ' – ' + mmss(s + S.b - S.a)); }
+function paintWave(){ const { c, d, w, h, k, fw, amp } = WV, g = c.getContext('2d'), x0 = (w - fw) / 2, x1 = x0 + fw, o = x0 - WV.at * k, now = cur && cur.loop && !WV.drag ? cur.pos() : -1; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+  for (let j = Math.max(0, Math.floor(-o / 5) - 1); j < amp.length; j++){ const X = o + j * 5 + 1; if (X > w) break; const s = WV.at + (X + 1.5 - x0) / k, bh = Math.max(3, amp[j] * (h - 16)); g.fillStyle = X + 2 < x0 || X + 1 > x1 ? '#b3c7e1' : s <= now ? '#0a0d14' : '#1f6fd6'; g.beginPath(); if (g.roundRect) g.roundRect(X, (h - bh) / 2, 3, bh, 1.5); else g.rect(X, (h - bh) / 2, 3, bh); g.fill(); }
+  if (now >= WV.at){ g.fillStyle = '#ff3d46'; g.fillRect(clamp(x0 + (now - WV.at) * k, x0 + 3, x1 - 5), 3, 2.5, h - 6); } }
+// the wave goes to its place, and the song starts from there at once
+function slideTo(a){ const L = S.b - S.a, from = WV.at, t0 = performance.now(), ms = clamp(180 + Math.abs(a - from) * WV.k * .7, 180, 420); S.a = a; S.b = Math.min(S.song.dur, a + L); cancelAnimationFrame(WV.ani); label();
+  if (RM){ WV.at = a; paintWave(); } else { const f = n => { const q = Math.min(1, (n - t0) / ms); WV.at = a + (from - a) * Math.pow(1 - q, 3); if (q < 1) WV.ani = requestAnimationFrame(f); if (!cur) paintWave(); }; WV.ani = requestAnimationFrame(f); } loopReady(); }
+function setLen(l){ const g = S.song; if (l > 15 && g.dur < l * .8) return toast(t('tLen', { s: Math.round(g.dur) })); S.len = l; const L = nBars(l) * g.bar; S.a = onBar(S.a, L); S.b = Math.min(g.dur, S.a + L); drawWave(); loopReady(); }
+{ const el = WV.el; let v = 0, lx = 0, lt = 0;
+  el.addEventListener('pointerdown', e => { if (!S.song || S.s !== 'ready') return; const r = el.getBoundingClientRect(); cancelAnimationFrame(WV.ani); WV.drag = { x: e.clientX, a: WV.at, z: el.clientWidth / r.width, l: r.left, moved: false }; v = 0; lx = e.clientX; lt = e.timeStamp; try { el.setPointerCapture(e.pointerId); } catch(x){} });
+  el.addEventListener('pointermove', e => { const D = WV.drag; if (!D) return; const dx = (e.clientX - D.x) * D.z; if (!D.moved){ if (Math.abs(dx) < 4) return; D.moved = true; el.classList.add('held'); stopSong(.12); }
+    const m = slack(), a = D.a - dx / WV.k; WV.at = a < 0 ? a * .3 : a > m ? m + (a - m) * .3 : a; const dt = Math.max(1, e.timeStamp - lt); v += ((lx - e.clientX) * D.z / WV.k / dt - v) * .4; lx = e.clientX; lt = e.timeStamp; if (m > S.song.bar * .5) WV.used = true; label(onBar(WV.at, S.b - S.a)); paintWave(); });
+  const up = e => { const D = WV.drag; if (!D) return; WV.drag = null; el.classList.remove('held'); const L = S.b - S.a; if (D.moved){ if (e.timeStamp - lt > 90) v = 0; return slideTo(onBar(clamp(WV.at + v * 260, 0, slack()), L)); }
+    const x = (e.clientX - D.l) * D.z - WV.w / 2; if (e.type === 'pointerup' && Math.abs(x) > WV.fw / 2 && slack() > S.song.bar * .5){ WV.used = true; slideTo(onBar(clamp(S.a + x / WV.k, 0, slack()), L)); } };   // a tap beside the frame: the song comes there
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageDown: 8, PageUp: -8 }[e.key]; if (!k || !S.song || S.s !== 'ready') return; e.preventDefault(); WV.used = true; slideTo(onBar(clamp(S.a + k * S.song.bar, 0, slack()), S.b - S.a)); }); }
+function loopReady(){ if (S.s !== 'ready') return; const h = playSong(S.a, { loop: true, gain: .8 }); cancelAnimationFrame(WV.raf); const f = () => { if (cur !== h) return; if (!WV.drag) paintWave(); WV.raf = requestAnimationFrame(f); }; f(); }
 
 /* ================= camera ================= */
 const inApp = () => /Instagram|FBAN|FBAV|musical_ly|TikTok|Snapchat|Line\//i.test(navigator.userAgent);
@@ -289,54 +311,57 @@ function camLive(){ if (S.song){ go('ready'); loopReady(); } else { go('live'); 
 
 /* ================= song ================= */
 async function useSong(get, name, known){ $('#tWait').textContent = t('wBeat'); openPan('wait'); actx(); const t0 = performance.now();
-  try { const ab = await get(); await wait(30); await loadSong(ab, name, known); } catch(e){ console.warn('song', e); toast(t('tSong')); if (!S.song) return openPan('song'); }
+  try { const ab = await get(); await wait(30); await loadSong(ab, name, known); if (!S.pend.length) S.takes = []; } catch(e){ console.warn('song', e); toast(t('tSong')); if (!S.song) return openPan('song'); }
   const left = 900 - (performance.now() - t0); if (left > 0) await wait(left); if (S.pan !== 'wait') return; if (S.pend.length) return takeFiles(); afterSong(); }
 function afterSong(){ if (S.mode === 'demo' || S.stream){ go('ready'); loopReady(); camOn().catch(() => {}); } else if (S.takes.length >= 2) build(); else askCam(); }
-const demoSong = () => useSong(() => fetch(EX + 'song.mp3').then(r => r.arrayBuffer()), 'neva die', { beat: .38217, bpm: 157 });
-async function ear(){ openPan('ear'); const run = ++S.run, bars = $$('.pan[data-p=ear] .eq i');
-  if (S.mode === 'demo'){ await wait(3000); if (run === S.run && S.pan === 'ear') demoSong(); return; }
-  try { if (!S.stream){ await camOn(); } if (run !== S.run) return; const c = actx(), st = new MediaStream(S.stream.getAudioTracks()), sn = c.createMediaStreamSource(st), an = c.createAnalyser(); an.fftSize = 256; sn.connect(an); const d = new Uint8Array(an.frequencyBinCount);
-    const mr = new MediaRecorder(st), ch = []; mr.ondataavailable = e => e.data.size && ch.push(e.data); const done = new Promise(r => mr.onstop = r); mr.start(); const t0 = performance.now(); let mx = 0;
-    await new Promise(r => { const f = () => { an.getByteFrequencyData(d); bars.forEach((b, i) => { const v = d[2 + i * 3] / 255; mx = Math.max(mx, v); b.style.transform = `scaleY(${.12 + v * .88})`; }); if (run !== S.run || performance.now() - t0 > 16000) return r(); requestAnimationFrame(f); }; f(); });
-    mr.stop(); sn.disconnect(); await done; if (run !== S.run) return; if (mx < .12){ toast(t('tMic')); return openPan('song'); } const bl = new Blob(ch, { type: mr.mimeType }); useSong(() => bl.arrayBuffer(), t('song')); } catch(e){ toast(t('tMic')); openPan('song'); } }
+const demoSong = () => useSong(() => fetch(EX + 'song.mp3').then(r => r.arrayBuffer()), 'neva die', NEVA);
 
 /* ================= filming ================= */
 const MIME = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/mp4;codecs=vp9,opus', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
 const buzz = x => { try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(x); } catch(e){} };
 const ring = p => rec.style.setProperty('--p', clamp(p * 100, 0, 100).toFixed(2));
 function shot(v, mir){ const c = document.createElement('canvas'); c.width = 180; c.height = 240; const g = c.getContext('2d'), vw = v.videoWidth, vh = v.videoHeight; if (!vw) return 'a/t1.jpg'; const k = Math.max(180 / vw, 240 / vh), w = 180 / k, h = 240 / k; if (mir){ g.translate(180, 0); g.scale(-1, 1); } try { g.drawImage(v, (vw - w) / 2, (vh - h) * .22, w, h, 0, 0, 180, 240); return c.toDataURL('image/jpeg', .8); } catch(e){ return 'a/t1.jpg'; } }
-async function session(){ const run = ++S.run; S.paused = false; if (S.takes.length >= 3) S.takes = [];
-  while (S.takes.length < 3){ const ok = await oneTake(run); if (run !== S.run || !ok) return; if (S.takes.length < 3){ await between(run); if (run !== S.run) return; } }
-  await wait(560); if (run === S.run) build(); }
-async function oneTake(run){ const n = S.takes.length, demo = S.mode === 'demo', g = S.song; stopSong(); go('count'); ring(0); chip(t('take', { n: n + 1 }));
+/* one tap films the three takes, one after the other, and the edit starts by itself. A tap never loses anything:
+   during a take it says « this one is done », between two takes it goes at once, at the end it goes to the edit.
+   i: only this take, filmed again. how: 'hold' = it waits for a tap, 'redo' = this take is filmed again */
+async function session(i, how){ const run = ++S.run; S.only = i; if (i == null && S.takes.length > 2) return wrap();
+  for (;;){ const n = i == null ? S.takes.length : i; if (how != null && !await between(run, n, how)) return;
+    const r = await oneTake(run, n); if (run !== S.run || !r) return; how = r === 'again' ? 'redo' : ''; if (!how && (i != null || S.takes.length > 2)) break; }
+  wrap(run); }
+// they are all there. After filming, the edit starts by itself; coming back from the edit, nothing starts alone
+async function wrap(run){ S.auto = run != null; app.classList.toggle('auto', S.auto); $('#mas img').src = S.auto ? 'a/m-bravo.webp' : 'a/m-pointe.webp'; $('#mas .bub').textContent = t(S.auto ? 'tipW' : 'tipB'); go('wrap'); if (S.auto){ await wait(2100); if (run === S.run && S.s === 'wrap') build(); } }
+// not ready yet: it waits, the takes already filmed are kept
+function hold(){ $('#cd').innerHTML = ''; if (S.takes.length) return session(S.only, 'hold'); S.run++; stopSong(.15); go('ready'); setTimeout(loopReady, 260); if (S.mode === 'demo') camDemo(0); }
+async function oneTake(run, n){ const demo = S.mode === 'demo', g = S.song; S.cur = n; S.cut = false; stopSong(); go('count'); ring(0); chip(t('take', { n: n + 1 }));
   if (demo) camDemo(n); else if (!S.stream) try { await camOn(); } catch(e){ camNo(); return false; }
   const cd = $('#cd'), show = (x, ms, go_) => { cd.innerHTML = ''; const b = document.createElement('b'); b.textContent = x; if (go_) b.className = 'go'; b.style.setProperty('--cd', ms + 'ms'); cd.append(b); };
   for (let i = S.timer; i > 3; i--){ show(i, 1000); await wait(1000); if (run !== S.run) return false; }
   // the 3-2-1 falls on the beat, and the song already plays under it
   let u = g.beat; while (u < .62) u *= 2; const lead = 3 * u, L = S.b - S.a; let mr = null, ch = [], recAt = 0;
   if (!demo){ const mime = MIME.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)); mr = new MediaRecorder(S.stream, Object.assign({ videoBitsPerSecond: 8e6, audioBitsPerSecond: 192000, videoKeyFrameIntervalDuration: 1000 }, mime ? { mimeType: mime } : {})); mr.ondataavailable = e => e.data && e.data.size && ch.push(e.data); const st = new Promise(r => { mr.onstart = () => { recAt = performance.now(); r(); }; setTimeout(r, 900); }); mr.start(1000); await st; if (!recAt) recAt = performance.now(); }
-  await awake(); if (run !== S.run) return false; const h = playSong(S.a - lead, { delay: .12 }), abort = () => { cd.innerHTML = ''; if (mr && mr.state !== 'inactive') try { mr.stop(); } catch(e){} if (cur === h) stopSong(.15); return false; }; let last = 4; const offs = [];
+  const drop = () => { cd.innerHTML = ''; if (mr && mr.state !== 'inactive') try { mr.stop(); } catch(e){} }; await awake(); if (run !== S.run){ drop(); return false; }
+  const h = playSong(S.a - lead, { delay: .12 }), abort = () => { drop(); if (cur === h) stopSong(.15); return false; }; let last = 4; const offs = [];
   while (true){ if (run !== S.run) return abort(); const p = h.pos() - S.a; offs.push(h.pos() - (performance.now() - recAt) / 1000); if (p >= -.02) break; const k = clamp(Math.ceil(-p / u), 1, 3); if (k !== last){ last = k; show(k, u * 1000); } await new Promise(r => requestAnimationFrame(r)); }
   cd.innerHTML = ''; go('rec'); buzz(18);
-  if (demo){ cam.loop = false; cam.currentTime = Math.max(0, h.pos()); cam.play().catch(() => {}); }
+  if (demo){ cam.loop = false; cam.currentTime = DEMO[n] === 1 ? 0 : (S.a + LOOP) % LOOP; cam.play().catch(() => {}); }
   // example mode: takes are shortened, so nobody has to wait
-  const real = demo ? Math.min(L, n < 2 ? 3.057 : 2.75) : Math.min(L, g.dur - S.a); let thumb = null;
-  while (true){ if (run !== S.run) return abort(); const p = h.pos() - S.a, q = clamp(p / real, 0, 1); ring(q); chip(t('take', { n: n + 1 }) + ' · ' + fmtS(L * (1 - q))); if (!thumb && q > .45) thumb = shot(cam, !demo && S.facing === 'user'); if (q >= 1) break; offs.length < 400 && offs.push(h.pos() - (performance.now() - recAt) / 1000); await new Promise(r => requestAnimationFrame(r)); }
-  const lat = (ac.outputLatency || ac.baseLatency || 0); stopSong(.35); thumb = thumb || shot(cam, !demo && S.facing === 'user');
+  const real = demo ? Math.min(L, n < 2 ? 3.057 : 2.75) : Math.min(L, g.dur - S.a); let thumb = null, q = 0;
+  while (true){ if (run !== S.run) return abort(); const p = h.pos() - S.a; q = clamp(p / real, 0, 1); ring(q); bars(q); chip(t('take', { n: n + 1 }) + ' · ' + fmtS(L * (1 - q))); if (!thumb && q > .45) thumb = shot(cam, !demo && S.facing === 'user'); if (q >= 1 || S.cut) break; offs.length < 400 && offs.push(h.pos() - (performance.now() - recAt) / 1000); await new Promise(r => requestAnimationFrame(r)); }
+  // stopped by a tap: long enough, it is kept as it is; too short, the same take starts again
+  const lat = (ac.outputLatency || ac.baseLatency || 0); if (S.cut && q < .4 && L * q < 5){ abort(); return 'again'; } stopSong(.35); thumb = thumb || shot(cam, !demo && S.facing === 'user');
   const k = demo ? demoTake(DEMO[n]) : { thumb, mir: S.facing === 'user', off: S.a, dur: L };
-  if (!demo){ await wait(140); const end = new Promise(r => { mr.onstop = r; setTimeout(r, 2500); }); mr.stop(); offs.sort((a, b) => a - b); const est = offs[offs.length >> 1] - lat; k.off = est; k.dur = (performance.now() - recAt) / 1000; k.ready = end.then(() => finish(k, new File(ch, 'take.' + (/mp4/.test(mr.mimeType) ? 'mp4' : 'webm'), { type: mr.mimeType.split(';')[0] }), est)); }
-  S.takes.push(k); buzz([14, 50, 14]); fly(k.thumb, n); return true; }
+  if (!demo){ if (!S.cut) await wait(140); const end = new Promise(r => { mr.onstop = r; setTimeout(r, 2500); }); mr.stop(); offs.sort((a, b) => a - b); const est = offs[offs.length >> 1] - lat; k.off = est; k.dur = (performance.now() - recAt) / 1000; k.ready = end.then(() => finish(k, new File(ch, 'take.' + (/mp4/.test(mr.mimeType) ? 'mp4' : 'webm'), { type: mr.mimeType.split(';')[0] }), est)); }
+  S.takes[n] = k; buzz([14, 50, 14]); fly(k.thumb, n); return true; }
 // what the app does after a take: right duration, then its own sound is lined up with the song
 async function finish(k, file, est){ let blob = file; try { const r = await E.remuxTake(file); if (r){ blob = new Blob([r.buf], { type: 'video/mp4' }); k.dur = r.dur; } } catch(e){} k.url = URL.createObjectURL(blob);
   try { const buf = await E.decode(await file.arrayBuffer()); await wait(20); const g = S.song, m = E.toMono(buf), i0 = Math.max(0, Math.floor((est - 1.2) * g.sr)), i1 = Math.min(g.mono.length, Math.ceil((est + k.dur + 1.2) * g.sr)), al = E.align(E.analyse(g.mono.slice(i0, i1), g.sr), E.analyse(m, buf.sampleRate));
     const c = (al.cands || [al.offset]).map(o => o + i0 / g.sr).sort((a, b) => Math.abs(a - est) - Math.abs(b - est))[0]; k.conf = al.conf; if (Math.abs(c - est) < .4 && al.conf > 6) k.off = c; } catch(e){ console.warn('align', e); } }
 function fly(url, i){ const r = app.getBoundingClientRect(), z = app.clientWidth / r.width, sl = $$('.slot')[i]; if (RM || !sl) return; const W = app.clientWidth, H = app.clientHeight, w = Math.min(W * .62, H * .42), h = w * 58 / 45, x = (W - w) / 2, y = H * .16; const f = document.createElement('div'); f.className = 'fly'; f.style.cssText = `width:${w}px;height:${h}px;background-image:url("${url}")`; app.append(f);
   requestAnimationFrame(() => { const q = sl.getBoundingClientRect(), dy = parseFloat(getComputedStyle(dock).getPropertyValue('--x') || 0); const X = (q.left - r.left) * z, Y = (q.top - r.top) * z + dy, k = q.width * z / w; const an = f.animate([{ transform: `translate(${x}px,${y}px) scale(.94)`, opacity: 0 }, { transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1, offset: .2 }, { transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1, offset: .42, easing: 'cubic-bezier(.645,.045,.355,1)' }, { transform: `translate(${X}px,${Y}px) scale(${k})`, opacity: 1 }], { duration: 860, easing: 'cubic-bezier(.165,.84,.44,1)', fill: 'forwards' }); const e = $$('.slot')[i]; e.style.visibility = 'hidden'; an.onfinish = () => { e.style.visibility = ''; f.remove(); }; }); }
-async function between(run, redo){ go('between'); const n = S.takes.length; S.paused = false; $('#mas img').src = redo ? 'a/m-pouce.webp' : n === 1 ? 'a/m-pouce.webp' : 'a/m-bravo.webp'; $('#mas .bub').textContent = t(redo ? 'tipR' : n === 1 ? 'tip2' : 'tip3'); chip(''); if (S.mode === 'demo') setTimeout(() => { if (run === S.run) camDemo(n); }, 700);
+// between two takes: one sentence, five seconds, and it goes again. how: 'hold' waits for a tap. true: it is still this session's turn
+async function between(run, n, how){ const redo = how === 'redo'; S.cur = n; S.paused = how === 'hold'; $('#mas img').src = redo || n < 2 ? 'a/m-pouce.webp' : 'a/m-bravo.webp'; $('#mas .bub').textContent = t(redo ? 'tipR' : n < 1 ? 'tipR' : n === 1 ? 'tip2' : 'tip3'); go('between'); if (S.mode === 'demo') setTimeout(() => { if (run === S.run) camDemo(n); }, 700);
   S.now = false; let left = 5, l = performance.now(); const num = $('.num');
-  while (left > 0 && !S.now){ if (run !== S.run) return; const p = performance.now(); if (!S.paused) left -= (p - l) / 1000; l = p; ring(1 - left / 5); const x = String(Math.ceil(left) || 1); if (num.textContent !== x) num.textContent = x; await new Promise(r => requestAnimationFrame(r)); } }
-async function redo(){ const run = ++S.run; S.takes.pop(); slots(S.takes.length); await between(run, true); if (run === S.run) session(); }
-function stopTake(){ S.run++; $('#cd').innerHTML = ''; toast(t('tStop')); go('ready'); setTimeout(loopReady, 260); if (S.mode === 'demo') camDemo(S.takes.length); }
+  while (left > 0 && !S.now){ if (run !== S.run) return false; const p = performance.now(); if (!S.paused) left -= (p - l) / 1000; l = p; ring(1 - left / 5); const x = String(Math.ceil(left) || 1); if (num.textContent !== x) num.textContent = x; await new Promise(r => requestAnimationFrame(r)); } return run === S.run; }
 
 /* ================= videos already on the phone ================= */
 async function takeFiles(){ if (!S.song){ openPan('song'); return; } $('#tWait').textContent = t('wTakes'); openPan('wait'); await wait(60); const files = S.pend.splice(0); let bad = 0;
@@ -344,25 +369,28 @@ async function takeFiles(){ if (!S.song){ openPan('song'); return; } $('#tWait')
   else for (const f of files.slice(0, 5 - S.takes.length)){ try { const url = URL.createObjectURL(f), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url; await new Promise((r, j) => { v.onloadeddata = r; v.onerror = j; setTimeout(j, 9000); }); const dur = v.duration; if (dur > 1) { v.currentTime = Math.min(1, dur / 2); await new Promise(r => { v.onseeked = r; setTimeout(r, 1500); }); } const thumb = shot(v, false); let off = S.a, conf = 0;
       try { const buf = await E.decode(await f.arrayBuffer()), al = E.align(S.song.an, E.analyse(E.toMono(buf), buf.sampleRate)); off = al.offset; conf = al.conf; } catch(e){ console.warn('no sound', e); } S.takes.push({ url, off, dur, conf, thumb, mir: false, ready: Promise.resolve() }); } catch(e){ bad++; } }
   if (bad) toast(t('tShort')); if (S.takes.length) bestPart(); drawWave(); if (S.takes.length >= 2) build(); else if (S.stream || S.mode === 'demo') { go('ready'); loopReady(); } else if (S.takes.length) askCam(); else openPan('denied'); }
-function demoTake(i){ const k = { off: 0, dur: i === 1 ? 2.87 : 12.26, thumb: 'a/t' + i + '.jpg', mir: false }; k.ready = whole(takeUrl(i)).then(u => { k.url = u; }); return k; }
+function demoTake(i){ const k = { off: 0, dur: i === 1 ? 2.87 : 12.23, loop: LOOP, thumb: 'a/t' + i + '.jpg', mir: false }; k.ready = whole(takeUrl(i)).then(u => { k.url = u; }); return k; }
 const demoTakes = () => { S.takes = DEMO.map(demoTake); };
 
 /* ================= the edit ================= */
+// where a take is, in its own file, at a moment of the song
+const inTake = (T_, s) => T_.loop ? ((s - T_.off) % T_.loop + T_.loop) % T_.loop : s - T_.off;
 function makePlan(){ const g = S.song, r = E.rng(S.seed), P = E.PACES[S.pace], L = S.b - S.a, nb = Math.max(1, Math.round(L / g.bar)), beats = [];
   for (let i = 0; i < nb; i++){ const p = E.pickW(r, i % 4 === 3 ? P.last : P.bar); if (p.length === 1 && beats.length && beats[beats.length - 1] === 4 && g.bar < 1.7 && r() < P.hold) beats[beats.length - 1] = 8; else beats.push(...p); }
-  const out = [], use = S.takes.map(() => 0); let x = 0, prev = -1; const covers = (k, a, b) => S.takes[k].off <= S.a + a + .06 && S.takes[k].off + S.takes[k].dur >= S.a + b - .06, N = beats.length;
+  if (S.takes.some(T_ => T_.loop)){ const R = 32, r0 = Math.round(S.a / g.beat) % R; let x = 0; for (let i = 0; i < beats.length; x += beats[i++]){ const c = R - (r0 + x) % R; if (c < beats[i]) beats.splice(i, 1, c, beats[i] - c); } }
+  const out = [], use = S.takes.map(() => 0); let x = 0, prev = -1; const covers = (k, a, b) => { const T_ = S.takes[k], x = inTake(T_, S.a + a + .06), y = inTake(T_, S.a + b - .06); return x >= 0 && y <= T_.dur && Math.abs(y - x - (b - a - .12)) < .01; }, N = beats.length;
   beats.forEach((n, i) => { const a = x, b = i === N - 1 ? L : Math.min(L, x + n * g.beat); x = b; if (b - a < .05) return; let c = S.takes.map((_, k) => k).filter(k => k !== prev && covers(k, a, b) && !(i === N - 1 && out[0] && N > 2 && S.takes.length > 2 && k === out[0].k)); if (!c.length) c = S.takes.map((_, k) => k).filter(k => k !== prev && covers(k, a, b)); if (!c.length) c = S.takes.map((_, k) => k).filter(k => covers(k, a, b)); if (!c.length) c = S.takes.map((_, k) => k).sort((p, q) => Math.min(S.takes[q].off + S.takes[q].dur, S.a + b) - Math.max(S.takes[q].off, S.a + a) - Math.min(S.takes[p].off + S.takes[p].dur, S.a + b) + Math.max(S.takes[p].off, S.a + a)).slice(0, 1);
-    const sh = c.filter(k => !use[k] && S.takes[k].off + S.takes[k].dur < S.a + b + 2 * g.bar); if (sh.length && b < L - .1) c = sh; const mn = Math.min(...c.map(k => use[k])); c = c.filter(k => use[k] <= mn + (r() < .25 ? 1 : 0)); const k = c[Math.floor(r() * c.length)]; use[k]++; if (out.length && out[out.length - 1].k === k) out[out.length - 1].b = b; else out.push({ a, b, k }); prev = k; }); S.plan = out; strip(); }
+    const sh = c.filter(k => !use[k] && !S.takes[k].loop && S.takes[k].off + S.takes[k].dur < S.a + b + 2 * g.bar); if (sh.length && b < L - .1) c = sh; const mn = Math.min(...c.map(k => use[k])); c = c.filter(k => use[k] <= mn + (r() < .25 ? 1 : 0)); const k = c[Math.floor(r() * c.length)]; use[k]++; if (out.length && out[out.length - 1].k === k) out[out.length - 1].b = b; else out.push({ a, b, k }); prev = k; }); S.plan = out; strip(); }
 function strip(){ const tl = $('.tl'); tl.innerHTML = ''; for (const c of S.plan){ const s = document.createElement('s'); s.className = 't' + c.k; s.style.flex = (c.b - c.a) + ' 0 0'; tl.append(s); } tl.append(document.createElement('u')); }
 async function build(){ const run = ++S.run; stopSong(.2); go('build'); $$('#jug i').forEach((e, i) => { const k = S.takes[i % S.takes.length]; e.style.backgroundImage = `url("${k.thumb}")`; }); const bar = $('#bld .bar i'); bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void bar.offsetWidth; bar.style.transition = 'transform 2100ms cubic-bezier(.3,.6,.4,1)'; bar.style.transform = 'scaleX(.92)';
-  camOff(); await Promise.all([wait(2100), loadVideos()]); if (run !== S.run) return; bar.style.transition = 'transform 220ms linear'; bar.style.transform = 'scaleX(1)'; S.seed = 7; makePlan(); await wait(240); if (run === S.run) preview(); }
+  camOff(); await Promise.all([wait(2100), loadVideos()]); if (run !== S.run) return; bar.style.transition = 'transform 220ms linear'; bar.style.transform = 'scaleX(1)'; S.seed = 7; { const g = S.song, e = Math.max(...S.takes.map(k => k.loop ? S.b : Math.min(S.b, k.off + k.dur))); if (e < S.b - .25) S.b = S.a + Math.max(1, Math.floor((e - S.a) / g.bar + .03)) * g.bar; } makePlan(); await wait(240); if (run === S.run) preview(); }
 // Playing the edit: one clock, the song; one picture, a canvas. The takes play underneath, never shown themselves:
 // a <video> that comes back on screen first shows an old picture of itself (0.2 s old in Chrome), and that was a flash at every cut.
 const mkv = () => { const v = document.createElement('video'); v.muted = v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; pv.append(v); fresh(v); return v; }, pool = [mkv(), mkv(), mkv()];
 let vids = [], air = -1, airAt = 0;
 async function loadVideos(){ await Promise.all(S.takes.map(k => k.ready)); air = -1; while (pool.length < S.takes.length) pool.push(mkv()); pool.forEach((v, i) => { v.pause(); v.pic = v.dr = null; v.playbackRate = 1; if (v.src && i >= S.takes.length){ v.removeAttribute('src'); v.load(); } }); vids = S.takes.map((k, i) => { pool[i].src = k.url; return pool[i]; });
   await Promise.all(vids.map((v, i) => new Promise(r => { const f = () => { v.onloadedmetadata = null; v.currentTime = cue(i); v.onseeked = r; }; v.onloadedmetadata = f; v.onerror = r; setTimeout(r, 2500); }))); }
-const cue = i => clamp(S.a - S.takes[i].off, 0, Math.max(0, S.takes[i].dur - .1));
+const cue = i => clamp(inTake(S.takes[i], S.a), 0, Math.max(0, S.takes[i].dur - .1));
 // asked for every picture, the browser keeps a hidden take up to date
 function fresh(v){ if (!v.requestVideoFrameCallback) return; const f = (n, m) => { v.pic = m.mediaTime; v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); }
 let pvRaf = 0, ph = null; const endG = $('.cmp canvas').getContext('2d'), onEnd = () => $('#pDone').classList.contains('on');
@@ -373,12 +401,12 @@ function pausePv(){ if (!ph) return; S.at = ph.pos() - S.a; ph = null; stopSong(
 function follow(v, want){ const d = v.currentTime - want; if (Math.abs(d) > .3){ if (!v.seeking){ v.currentTime = want + .04; v.dr = null; if (v.playbackRate !== 1) v.playbackRate = 1; } return; }
   v.dr = v.dr == null ? d : v.dr + (d - v.dr) * .1; const r = v.playbackRate; if (r === 1){ if (Math.abs(v.dr) > .025) v.playbackRate = v.dr > 0 ? .95 : 1.05; } else if (Math.abs(v.dr) < .005 || (v.dr > 0) === (r > 1)) v.playbackRate = 1; }
 function tickPv(){ if (!ph || S.s !== 'pv') return; pvRaf = requestAnimationFrame(tickPv); const p = ph.seen() - S.a, L = S.b - S.a, P = S.plan; let i = P.findIndex(c => p >= c.a && p < c.b); if (i < 0) i = p < 0 ? 0 : P.length - 1; const c = P[i], lastC = i === P.length - 1, mode = fxAt(p, i);
-  vids.forEach((v, k) => { const T_ = S.takes[k], at = S.a + p - T_.off;
+  vids.forEach((v, k) => { const T_ = S.takes[k], at = inTake(T_, S.a + p);
     if (lastC && k !== c.k && p > c.a + .06){ if (L - p < .045){ if (v.paused) v.play().catch(() => {}); return; } if (!v.paused) v.pause(); if (Math.abs(v.currentTime - cue(k)) > .02 && !v.seeking) v.currentTime = cue(k); v.dr = null; return; }   // waiting at its start for the next round
     if (at < 0 || at >= T_.dur - .03){ if (!v.paused) v.pause(); const w = clamp(at, 0, Math.max(0, T_.dur - .05)); if (Math.abs(v.currentTime - w) > .08 && !v.seeking) v.currentTime = w; return; }
     if (v.paused) v.play().catch(() => {}); follow(v, at + .025); });   // drawn, then shown at the next refresh: a little ahead
   let k = mode && mode.blink != null ? mode.blink : c.k; const now = performance.now();
-  if (k !== air){ const v = vids[k], late = v && (v.seeking || v.readyState < 2 || (v.pic != null && Math.abs(v.pic - (S.a + p - S.takes[k].off)) > .15 && S.a + p - S.takes[k].off < S.takes[k].dur - .1)); if (late && vids[air] && now - airAt < 260) k = air; else { air = k; airAt = now; } } else airAt = now;
+  if (k !== air){ const v = vids[k], late = v && (v.seeking || v.readyState < 2 || (v.pic != null && Math.abs(v.pic - inTake(S.takes[k], S.a + p)) > .15 && inTake(S.takes[k], S.a + p) < S.takes[k].dur - .1)); if (late && vids[air] && now - airAt < 260) k = air; else { air = k; airAt = now; } } else airAt = now;
   drawPv(p, k, mode); if (onEnd()) endDraw(); const u = $('.tl u'); u.style.transform = `translateX(${clamp(p / L, 0, 1) * ($('.tl').clientWidth - 6)}px)`; if (S.words){ const w = T[S.lang].words, x = w[Math.floor(p / (S.song.beat * 4)) % w.length]; const e = $('#lyr'); if (e.textContent !== x) e.textContent = x; } }
 /* effects of test 6 (approved 28/12): the next take blinks 3 times right before the drop, the last beat replays once, the same shot stacks 1, 2, 3 */
 function fxAt(p, i){ if (!S.fx.size) return null; let B = S.song.beat; if (B > .46) B /= 2; const bar = 8 * B, L = S.b - S.a, j = Math.floor(p / bar) + 1, cut = Math.min(L, j * bar), left = (cut - p) / B, nD = Math.round(L / bar), have = [...S.fx]; if (j > nD) return null;
@@ -415,21 +443,20 @@ async function again(){ $('#toast').classList.remove('on'); S.takes = []; S.fx.c
 const fxBtns = () => $$('[data-fx]').forEach(b => b.setAttribute('aria-pressed', S.fx.has(b.dataset.fx)));
 
 /* ================= the mock-up's own controls ================= */
-function reset(){ S.run++; stopSong(); ph = null; cancelAnimationFrame(pvRaf); $('#ios').classList.remove('on'); $('#cd').innerHTML = ''; page(''); closeStream(); app.classList.remove('cam', 'words', 'paused', 'lite', 'nowm'); S.takes = []; S.song = null; S.pend = []; S.look = 'none'; S.fmt = '9:16'; S.words = false; S.fx.clear(); S.timer = 3; fxBtns(); $('#tmr').textContent = '3 s'; }
+function reset(){ S.run++; stopSong(); ph = null; cancelAnimationFrame(pvRaf); $('#ios').classList.remove('on'); $('#cd').innerHTML = ''; page(''); closeStream(); app.classList.remove('cam', 'words', 'paused', 'nowm'); S.takes = []; S.song = null; S.pend = []; S.look = 'none'; S.fmt = '9:16'; S.words = false; S.fx.clear(); S.timer = 3; fxBtns(); $('#tmr').textContent = '3 s'; }
 async function jump(k){ reset(); S.mode = 'demo'; $$('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === 'demo')); if (k === 'home') return go('home'); if (k === 'ask') return askCam(); if (k === 'denied' || k === 'insta'){ go('live'); return openPan(k); } if (k === 'song'){ camDemo(0); go('live'); return openPan('song'); } if (k === 'lib'){ go('home'); return lib(); }
-  const run = S.run; await loadSong(await fetch(EX + 'song.mp3').then(r => r.arrayBuffer()), 'neva die', { beat: .38217, bpm: 157 }); if (run !== S.run) return; actx();
-  if (k === 'ready'){ camDemo(0); go('ready'); return loopReady(); } if (k === 'rec'){ camDemo(0); return session(); } if (k === 'between'){ demoTakes(); S.takes.length = 1; camDemo(1); const r2 = ++S.run; await between(r2); if (r2 === S.run) session(); return; }
+  const run = S.run; await loadSong(await fetch(EX + 'song.mp3').then(r => r.arrayBuffer()), 'neva die', NEVA); if (run !== S.run) return; actx();
+  if (k === 'ready'){ camDemo(0); go('ready'); return loopReady(); } if (k === 'rec'){ camDemo(0); return session(); } if (k === 'between'){ demoTakes(); S.takes.length = 1; return session(null, ''); }
   demoTakes(); if (k === 'build') return build(); S.seed = 7; makePlan(); await loadVideos(); if (run !== S.run) return; if (k === 'pv') return preview(); if (k === 'fx'){ S.fx = new Set(['blink', 'replay', 'stack']); fxBtns(); preview(); return openPan('fx'); } if (k === 'mark'){ preview(); return openPan('mark'); } if (k === 'done'){ go('pv'); S.made = [{ thumb: 'a/t2.jpg', name: 'neva die', n: 3 }]; return done(); } }
 
 const ACT = {
-  menu(){ lib(); }, back(){ pausePv(); app.classList.remove('paused'); S.takes.length = Math.min(S.takes.length, 3); if (S.mode === 'demo' || S.stream){ go('ready'); camOn().then(loopReady).catch(() => {}); } else askCam(); },
+  menu(){ lib(); }, back(){ pausePv(); app.classList.remove('paused'); if (S.takes.length > 2) return wrap(); if (S.mode === 'demo' || S.stream){ go('ready'); camOn().then(loopReady).catch(() => {}); } else askCam(); }, all(){ S.takes = []; if (S.mode === 'demo' || S.stream) session(); else askCam(); }, async take(e){ const i = $$('.slot').indexOf(e); if (S.mode !== 'demo' && !S.stream) try { await camOn(); } catch(x){ return camNo(); } session(i, 'redo'); },
   pro(){ page('pPro'); }, 'pro-close'(){ page(S.back || ''); S.back = ''; },
-  song(){ if (S.s === 'home'){ actx(); go('live'); } openPan('song'); }, 'song-file'(){ actx(); if (S.mode === 'demo') demoSong(); else $('#fSong').click(); }, 'song-video'(){ actx(); if (S.mode === 'demo') demoSong(); else $('#fSongV').click(); }, 'song-ear': ear, 'song-demo': demoSong, 'ear-stop'(){ S.run++; openPan('song'); },
+  song(){ if (S.s === 'home'){ actx(); go('live'); } openPan('song'); }, 'song-file'(){ actx(); if (S.mode === 'demo') demoSong(); else $('#fSong').click(); }, 'song-video'(){ actx(); if (S.mode === 'demo') demoSong(); else $('#fSongV').click(); }, 'song-demo': demoSong,
   how(){ openPan('how'); }, start(){ actx(); closePan(true); askCam(); },
   gallery(){ actx(); if (S.mode === 'demo'){ S.pend = ['demo']; if (S.song) takeFiles(); else { if (S.s === 'home') go('live'); openPan('song'); } } else $('#fTakes').click(); }, retry(){ closePan(true); askCam(); },
-  redo, pause(){ S.paused = !S.paused; paint(); }, build(){ if (S.takes.length >= 2) build(); },
+  redo(){ if (S.only == null) S.takes.pop(); session(S.only, 'redo'); }, pause(){ S.paused = !S.paused; paint(); }, build(){ if (S.takes.length >= 2) build(); },
   async flip(){ if (S.mode === 'demo') return toast(t('tDemo')); S.facing = S.facing === 'user' ? 'environment' : 'user'; app.classList.remove('cam'); await wait(200); closeStream(); try { await camOn(); } catch(e){ S.facing = 'user'; camOn().catch(() => {}); } }, timer(e){ S.timer = S.timer === 3 ? 10 : 3; $('#tmr').textContent = S.timer + ' s'; e.classList.toggle('act', S.timer === 10); },
-  light(e){ const on = app.classList.toggle('lite'); e.classList.toggle('act', on); const k = S.stream && S.stream.getVideoTracks()[0]; if (k && S.facing !== 'user') try { k.applyConstraints({ advanced: [{ torch: on }] }); app.classList.remove('lite'); } catch(x){} },
   remix, unpan(){ $('#tapv').click(); }, 'pan-cuts'(){ buildLists(); openPan('cuts'); }, 'pan-words'(){ openPan('words'); }, 'pan-look'(){ buildLists(); openPan('look'); }, 'pan-fx'(){ openPan('fx'); }, 'pan-format'(){ openPan('format'); },
   'words-auto'(){ words1(true); }, 'words-type'(){ words1(true); }, 'words-off'(){ words1(false); },
   save(){ exportIt(); }, 'pan-mark'(){ openPan('mark'); }, buy(){ toast(t('tPay')); }, saved(){ pausePv(); app.classList.remove('paused'); toast(t('tSaved'), 3200); lib(); }, 'done-back'(){ S.made.shift(); page(''); playPv(0); }, again,
@@ -438,10 +465,10 @@ const ACT = {
   'ios-yes'(){ $('#ios').classList.remove('on'); camOn(); camLive(); }, 'ios-no'(){ $('#ios').classList.remove('on'); camNo(); }
 };
 function words1(on){ S.words = on; app.classList.toggle('words', on); closePan(); if (on) toast(t('tWordsOn')); }
-rec.addEventListener('click', () => { actx(); const s = S.s; if (s === 'rec' || s === 'count') return stopTake(); if (s === 'between'){ S.now = true; S.paused = false; return; } if (s === 'home' || s === 'ask') return askCam(); if (!S.song) return openPan('song'); if (s === 'live' && !S.stream && S.mode !== 'demo') return askCam(); session(); });
+rec.addEventListener('click', () => { actx(); const s = S.s; if (s === 'rec'){ S.cut = true; return; } if (s === 'count') return hold(); if (s === 'between'){ S.now = true; S.paused = false; return; } if (s === 'wrap') return build(); if (s === 'home' || s === 'ask') return askCam(); if (!S.song) return openPan('song'); if (s === 'live' && !S.stream && S.mode !== 'demo') return askCam(); session(); });
 app.parentElement.parentElement.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b === rec) return; const d = b.dataset;
   if (d.go){ $('#mkp').hidden = true; jump(d.go); return; } if (d.mode){ S.mode = d.mode; $('#mkp').hidden = true; const m = d.mode; reset(); S.mode = m; go('home'); words(); return; }
-  if (d.len){ if (d.len === 'clip'){ toast(t('tClip')); S.back = ''; return page('pPro'); } S.len = +d.len; const a = S.a; bestPart(); if (a + (S.b - S.a) <= S.song.dur + .06 && S.len !== 15){ const L = S.b - S.a; S.a = a; S.b = a + L; } drawWave(); return loopReady(); }
+  if (d.len){ if (d.len === 'clip'){ toast(t('tClip')); S.back = ''; return page('pPro'); } return setLen(+d.len); }
   if (d.look){ S.look = d.look; setLook(); if (LOOKS.find(l => l[0] === d.look)[2]) toast(t('tProLook')); return; } if (d.fmt){ if (d.fmt === '16:9'){ toast(t('tClip')); return page('pPro'); } S.fmt = d.fmt; setFmt(); return; }
   if (d.fx){ S.fx.has(d.fx) ? S.fx.delete(d.fx) : S.fx.add(d.fx); fxBtns(); if (S.fx.has(d.fx)){ toast(t('tFxOn'), 1800); playPv(0); } return; }
   if (d.pace){ S.pace = d.pace; $$('.paces button').forEach(x => x.classList.toggle('on', x === b)); makePlan(); playPv(0); return; }
@@ -449,14 +476,14 @@ app.parentElement.parentElement.addEventListener('click', e => { const b = e.tar
   if (d.a && ACT[d.a]) ACT[d.a](b); });
 // no sound button: a tap on the example turns its song on, another turns it off
 function homeSound(){ if (!ex.src) return; if (HF.vid && !ex.paused && !ex.muted){ ex.muted = true; return; } ex.muted = false; HF.p = -1; ex.currentTime = HM.drop / 30 + .001; ex.play().then(() => { if (S.s !== 'home') return ex.pause(); HF.vid = true; homeShut(); cancelAnimationFrame(exRaf); homeTick(performance.now()); }, () => { ex.muted = true; }); }
-$('#tapv').addEventListener('click', () => { if (S.pan){ const need = S.pan === 'song' && !S.song; if (S.pan === 'wait' || S.pan === 'ear') return; closePan(); if (need && S.s === 'live' && !S.stream && S.mode !== 'demo') go('home'); return; } if (S.s === 'home') homeSound(); });
+$('#tapv').addEventListener('click', () => { if (S.pan){ const need = S.pan === 'song' && !S.song; if (S.pan === 'wait') return; closePan(); if (need && S.s === 'live' && !S.stream && S.mode !== 'demo') go('home'); return; } if (S.s === 'home') homeSound(); });
 $('#card').addEventListener('click', () => { if (S.pan) return $('#tapv').click(); ph ? pausePv() : playPv(S.at || 0); });
 $('.tl').addEventListener('click', () => ACT['pan-cuts']());
 $('#fSong').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => f.arrayBuffer(), f.name.replace(/\.[^.]+$/, '').slice(0, 24)); });
 $('#fSongV').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => f.arrayBuffer(), t('song')); });
 $('#fTakes').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (!f.length) return; S.pend = f; if (S.s === 'home') go('live'); takeFiles(); });
 $('#mkp').addEventListener('click', e => { if (e.target.id === 'mkp') $('#mkp').hidden = true; });
-document.addEventListener('visibilitychange', () => { if (document.hidden){ if (S.s === 'pv' && ph) pausePv(); if (S.s === 'rec' || S.s === 'count') stopTake(); if (cur) stopSong(); if (S.s === 'home') homeEnd(); } else { if (S.s === 'home') startEx(); if (S.s === 'ready') loopReady(); if (onEnd()) playPv(0, 0); if (S.stream) cam.play().catch(() => {}); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden){ if (S.s === 'pv' && ph) pausePv(); if (S.s === 'rec' || S.s === 'count') hold(); if (cur) stopSong(); if (S.s === 'home') homeEnd(); } else { if (S.s === 'home') startEx(); if (S.s === 'ready') loopReady(); if (onEnd()) playPv(0, 0); if (S.stream) cam.play().catch(() => {}); } });
 const zoom = () => document.documentElement.style.setProperty('--z', Math.min(1, (innerHeight - 40) / 836).toFixed(4)); zoom();
 addEventListener('resize', () => { zoom(); filmSize(); filmDraw(); if (S.song) drawWave(); if (S.pan){ const p = $(`.pan[data-p=${S.pan}]`); dock.style.setProperty('--ph', p.offsetHeight + 'px'); } if (S.s === 'pv') setFmt(); });
 window.MQ = { S, HF, jump, go, page, done, T };
