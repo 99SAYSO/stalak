@@ -3952,6 +3952,7 @@ async function badgeClaim(){
 }
 // the subscriber's choice ('none' or a badge of the collection), kept on this device for the next edit
 function badgeMine(){
+  if (window.STALAK_V2) return 'none';
   if (S.badge === undefined){ let v = null; try { v = localStorage.getItem(BADGE_KEY); } catch(e){} S.badge = v || 'none'; }
   return S.badge === 'none' || badgeOwned().includes(S.badge) ? S.badge : 'none';
 }
