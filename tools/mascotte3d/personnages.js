@@ -142,6 +142,7 @@ export function lilPuddle(font) {
     nez.position.set(0, E.lunettes ? -.44 : -.26, R.tete * .9); nez.rotation.set(E.lunettes ? .12 : -.1, .62, 0, 'YXZ'); cap.visible = E.casquette; cap.position.set(0, R.tete * .47, -.08); cap.rotation.set(-.15, .5, -.1, 'YXZ'); lun.visible = E.lunettes; lun.position.set(0, R.tete * .12, R.tete * 1.04); lun.scale.setScalar(1.2);
     flaque.visible = E.fonte > .02; mare.scale.set(...[.25 + .75 * Math.min(1, E.fonte * 1.1)].flatMap(k => [k, 1, k])); for (const o of [...yeux.map(q => q.g), nezF, capF, chF, medF, brasF.sh, manche, levre]) o.visible = E.fonte >= .98; return api;
   }
+  tete.userData.yeux = [0, .24, 1.7]; // le milieu des yeux, dans le repère de la tête
   const api = {
     root, tout, base, haut, torse, cou, head: tete, arms: bras, chaine: ch, medaillon: med, lunettes: lun, casquette: cap, nez, flaque, yeux, brasFlaque: brasF, etat, E,
     visage(nom = 'cool', parle = 0, cligne = 0) {
@@ -205,6 +206,7 @@ export function misterTwenty(font) {
   const haut = noeud(crane, 0, -.2, .93), bas = noeud(crane, 0, -.3, .88), bec = (L, r, f) => { const g = sausage([V(0, 0, -.1), V(0, .03, L * .45), V(.02, -.05, L)], r, r * .2, 26, 20, 1); g.scale(1.25, f, 1); return g; }; pose(haut, bec(.78, .24, .82), orange, 'becH', .85); pose(bas, bec(.52, .19, .6), toon(0xf08410), 'becB', .85);
   for (const [a, b, c, q] of [[-.1, .3, .62, .2], [.12, .22, .74, .22], [.3, .02, .6, .18], [-.28, .1, .5, .16]]) pose(crane, sausage([V(a * .5, .84, b), V(a * .7 - .06, .98 + c * .28, b + .12), V(a * 1.2 + .1, 1.0 + c * .5, b - .12), V(a * 1.6 + .34, .98 + c * .42, b - .42)], q * .72, q * .3, 22, 14), noir, 'meche' + a, .8);
   let sac = null; const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
+  tete.userData.yeux = [0, 1.78, 2];
   const api = {
     root, corps, cou, head: tete, arms: bras, pattes, badge: bad, bec: bas,
     // Il porte un objet par sa poignée (o.poignee) : l'objet pend toujours droit, quel que soit le bras. cote : -1 sa droite, 1 sa gauche.
@@ -260,6 +262,7 @@ export function patron(font, { plaque = 'LABEL' } = {}) {
   // la chaîne et sa plaque
   const ch = chaine({ maillons: 30, gros: .2, long: .42 }), pl = noeud(corps); corps.add(ch); ch.traverse(q => { if (q.isMesh) q.userData.perso = true; }); { const B = (x, y) => sur(x, y, .4), cote = s => [V(s * 1.5, 6.15, .5), B(s * 1.55, 5.3), B(s * 1.15, 4.3), B(s * .62, 3.62)]; ch.suit(new THREE.CatmullRomCurve3([...cote(-1), B(0, 3.42), ...cote(1).reverse()], false, 'centripetal'), p => V(p.x * .4, .15, 1).normalize()); }
   const m = mot(font, plaque, { corps: 1.05, teinte: 'rouge', prof: .1, fin: .55 }), L = m.userData.larg + .75; pose(pl, rbox(L, 1.5, .4, .22), or(), 'plaque', .9, true); pose(pl, rbox(L - .3, 1.2, .1, .14), toon(0xfff3c4, 0xffe28a, .3), 'fondplaque', .45, true).position.z = .2; m.position.set(0, -.38, .34); pl.add(m); pl.position.copy(sur(0, 2.75, .55)); pl.rotation.x = -.02;
+  tete.userData.yeux = [0, 2.35, 2.2];
   const api = {
     root, corps, cou, head: tete, arms: bras, plaque: pl, machoire,
     visage(nom = 'sur', parle = 0, cligne = 0) {

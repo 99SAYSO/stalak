@@ -136,6 +136,7 @@ export function artiste(o) {
   o.coiffe({ pose, crane, tete, corps, RT, FT, locks, peauM });
 
   const S = { w: .125, coul: '#17100c', y: .2, L: 1, ...o.sourcil }, ouvreK = o.ouvre ?? 1;
+  tete.userData.yeux = [0, 1.65, 1.95]; // le milieu des yeux, dans le repère de la tête
   const api = {
     root, corps, body: corps, cou, neck: cou, head: tete, arms: bras, jambes, legs: jambes, locks, crane,
     onBody: (x, y, k = 0) => sur(x, y - .15, k + .2),

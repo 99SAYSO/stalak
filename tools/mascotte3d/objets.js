@@ -71,7 +71,7 @@ export function mot(font, texte, { corps = 2, teinte = 'blanc', prof = .26, neig
     if (neige) for (const s of formes) for (const run of dessus(s.getPoints(14), corps)) { const q = calotte(run.map(([x, y]) => [x - w / 2, y]), corps, r, prof); if (q) net(put(l, q, lettreMat, [0, 0, 0], { piece: id + 'n' }), fin * .62); }
     l.position.x = X + w / 2; l.userData.w = w; g.add(l); g.lettres.push(l); X += w + corps * serre;
   }
-  g.children.forEach(l => { l.position.x -= X / 2; }); g.userData.larg = X; return g;
+  g.children.forEach(l => { l.position.x -= X / 2; }); g.userData.larg = X; g.userData.mot = texte; return g;
 }
 // Les bords du dessus d'une lettre : suites de points dont le côté regarde vers le haut.
 function dessus(pts, corps) {

@@ -279,8 +279,6 @@ def bruitages(n):
     pose(w(6, 10), eclats(4, .16, f=[2093, 2637, 3136, 4186]), -21)
     S(CLAC, -25, d=.26, de=400, vers=3000, sommet=.9)
     pose(CLAC, A.claquoir(), -8)
-    for i in range(6):
-        pose(24.6844 + .05 * i, plop(523 * [1, 1.26, 1.5, 2, 2.52, 3][i], .1), -27, .5 * np.sin(i * 2))
     S(25.1289, -21, d=.24, de=500, vers=3000)
     for i in range(12):
         pose(25.1289 + .028 * i, plop(660 + 55 * i, .07), -26, .8 * np.sin(i * 2.3))

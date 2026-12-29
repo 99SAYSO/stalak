@@ -8,6 +8,9 @@ import { V, rng } from '../../tools/mascotte3d/decors.js';
 import * as O from '../../tools/mascotte3d/objets.js';
 
 export const W = 1080, H = 1920, IPS = 30, TAU = Math.PI * 2, C = { encre: '#0a0d14', blanc: '#ffffff', jaune: '#ffd23f', rouge: '#ff4a57', vert: '#58e08a', bleu: '#1f6fd6' };
+// Où va chaque chose à l'image, en pixels (sa règle du 29/12/2026, 11 h 49, mesurée sur le reel qu'il a envoyé : /mnt/project-files/gabarit-reels) :
+// rien à lire ni à regarder à gauche de G, à droite de D, au-dessus de HAUT, sous BAS ; la petite question à QUESTION, le titre au-dessus de la tête (TITRE), les yeux à YEUX, ce que dit la voix à SOUS, l'objet du bas à OBJET ; LARGE : la largeur d'un titre.
+export const PLACE = { G: 150, D: 930, HAUT: 210, BAS: 1600, QUESTION: 250, TITRE: 362, YEUX: 655, SOUS: 1050, OBJET: 1320, LARGE: 750 };
 export const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
 /** T : les minutages de la voix { duree, plans, mots, bouche } ; images : nombre d'images du film ; battements : temps musicaux dans tout le film ;
@@ -32,9 +35,10 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
   /* ---------- la caméra se règle à l'image ---------- */
   // Une vue : le point visé, sa place à l'image (X, Y) et la distance. Deux façons de la donner, en pixels :
   //   un personnage entier { x, y, z, s, tete (haut), h (hauteur), X (milieu), taille (sa hauteur en unités) } ; ou un point du décor { viser: [x, y, z], ppu (pixels par unité), X, Y }.
-  function vue({ viser, ppu, x: mx = 0, y = 0, z = 0, s = .85, sol = 0, fov = 40, az = 0, el = 0, X = 540, Y = 900, tete = 400, h = 1250, roulis = 0, taille = 11.45 }) {
-    const f = 2 * Math.tan(fov * Math.PI / 360), Hm = taille * s; if (viser) return { x: viser[0], y: viser[1], z: viser[2], d: H / (ppu * f), X, Y, fov, az, el, roulis };
-    return { x: mx, y: sol + y + Hm / 2, z, d: Hm * Math.cos(el) / (h / H * f), X, Y: tete + h / 2, fov, az, el, roulis };
+  //   monte : tout le décor remonte d'autant de pixels, pour amener les yeux à PLACE.YEUX (verifs/place.py les mesure).
+  function vue({ viser, ppu, x: mx = 0, y = 0, z = 0, s = .85, sol = 0, fov = 40, az = 0, el = 0, X = 540, Y = 900, tete = 400, h = 1250, roulis = 0, taille = 11.45, monte = 0 }) {
+    const f = 2 * Math.tan(fov * Math.PI / 360), Hm = taille * s; if (viser) return { x: viser[0], y: viser[1], z: viser[2], d: H / (ppu * f), X, Y: Y - monte, fov, az, el, roulis };
+    return { x: mx, y: sol + y + Hm / 2, z, d: Hm * Math.cos(el) / (h / H * f), X, Y: tete - monte + h / 2, fov, az, el, roulis };
   }
   const camera = v => ({ pos: [v.x + v.d * Math.sin(v.az) * Math.cos(v.el), v.y + v.d * Math.sin(v.el), v.z + v.d * Math.cos(v.az) * Math.cos(v.el)], vise: [v.x, v.y, v.z], fov: v.fov, roulis: v.roulis, decale: [(540 - v.X) / W, (960 - v.Y) / H] });
   // cles(t, réglages communs, [[temps, réglages, durée, courbe], …]) : la distance varie de façon régulière à l'œil (en logarithme)
@@ -47,6 +51,9 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
   const pixel = D => 2 * D * Math.tan(cam.fov * Math.PI / 360) / H, dec = [0, 0], tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler();
   const point = (X, Y, D) => { const e = pixel(D); return V((X + dec[0] * W - 540) * e, (960 - Y - dec[1] * H) * e, -D).applyMatrix4(cam.matrixWorld); };
   function surEcran(o, X, Y, D, ppu, { rx = 0, ry = 0, rz = 0, ex = 1, ey = 1 } = {}) { const k = ppu * pixel(D); o.position.copy(point(X, Y, D)); o.quaternion.copy(cam.quaternion).multiply(tmpQ.setFromEuler(tmpE.set(rx, ry, rz))); o.scale.set(k * ex, k * ey, k); if (!(ppu > .01)) o.visible = false; return o; }
+  // Un personnage posé sur l'image, face à nous, pieds en (X, Y), h : sa hauteur en pixels ; k : de 0 (sa place dans le décor) à 1 (devant tout, à la distance D). À appeler dans « avant » : la mascotte passe ainsi devant un grand téléphone.
+  const ombres = (m, oui) => { if ((m.ombreOn ?? true) === oui) return; m.ombreOn = oui; m.root.traverse(o => { if (o.isMesh) { o.userData.cs ??= o.castShadow; o.castShadow = oui && o.userData.cs; } }); }; // tout près de la caméra, son ombre tomberait n'importe où sur le sol
+  let cadre = {}; const devantTout = (m, X, Y, h, { D = 8.6, k = 1, taille = 11.45, rx = 0, ry = 0, rz = 0, trait = .5 } = {}) => { const r = m.root; if (k <= 0) return m; ombres(m, k < .3); const d0 = cam.position.distanceTo(r.position); cadre.foyer = d0 - 1.5; /* le trait maigrit avec elle, même si elle vient tout près */ if (m === sc.mascotte('dessin')) epais(Math.exp(lerp(0, Math.log(trait * D / d0), k))); const P = r.position.clone(), Q = r.quaternion.clone(), s = r.scale.x; surEcran(r, X, Y, D, h / taille, { rx, ry, rz }); r.position.lerp(P, 1 - k); r.quaternion.slerp(Q, 1 - k); r.scale.setScalar(Math.exp(lerp(Math.log(s), Math.log(r.scale.x), k))); r.updateMatrixWorld(true); return m; };
   const px = v => { const p = v.clone().project(cam); return [(p.x + 1) * 540, (1 - p.y) * 960]; };
 
   /* ---------- objets partagés ---------- */
@@ -100,13 +107,13 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
   // Une source ou une précision, en petit, dans une bulle sombre.
   const source = (s, Y, a = 1) => { if (a <= 0) return; x.save(); x.globalAlpha = a; x.font = '700 31px "DM Sans"'; const L = x.measureText(s).width + 44; x.beginPath(); x.roundRect(540 - L / 2, Y - 26, L, 52, 26); x.fillStyle = 'rgba(10,13,20,.82)'; x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 540, Y + 2); x.restore(); };
   // La question, en petit, tout en haut, de la fin de l'accroche jusqu'à la solution.
-  const bandeau = (s, a) => { if (a <= 0) return; const Y = lerp(120, 196, sortie(a)); x.save(); x.globalAlpha = Math.min(1, a * 2); x.font = '400 42px "Lilita One"'; const L = x.measureText(s).width + 64; x.beginPath(); x.roundRect(540 - L / 2, Y - 35, L, 72, 36); x.fillStyle = C.encre; x.fill(); x.beginPath(); x.roundRect(540 - L / 2 + 6, Y - 29, L - 12, 60, 30); x.fillStyle = C.bleu; x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 540, Y + 3); x.restore(); };
+  const bandeau = (s, a) => { if (a <= 0) return; const Y = lerp(PLACE.QUESTION - 60, PLACE.QUESTION, sortie(a)); x.save(); x.globalAlpha = Math.min(1, a * 2); x.font = '400 42px "Lilita One"'; const k = Math.min(1, 706 / x.measureText(s).width); x.font = `400 ${42 * k}px "Lilita One"`; const L = x.measureText(s).width + 64; x.beginPath(); x.roundRect(540 - L / 2, Y - 35, L, 72, 36); x.fillStyle = C.encre; x.fill(); x.beginPath(); x.roundRect(540 - L / 2 + 6, Y - 29, L - 12, 60, 30); x.fillStyle = C.bleu; x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 540, Y + 3); x.restore(); };
   // Sous-titres : decoupe = { plan: 'une ligne|la suivante' } ; forts = les mots en jaune ; « stalak dot app » s'écrit stalak.app. Une ligne qui commence par ~ n'est pas dessinée : ses mots sont déjà en énorme à l'image.
   function sousTitres(decoupe, forts) {
     const F = new Set(forts), lignes = [];
     for (const p in decoupe) { const l = mots.filter(m => m.plan === +p); let i = 0; for (const ligne of decoupe[p].split('|')) { const cache = ligne[0] === '~', s = cache ? ligne.slice(1) : ligne, k = s.split(' ').length, q = l.slice(i, i + k); if (q.map(m => m.mot).join(' ') !== s) throw new Error(`sous-titre du plan ${p} : « ${s} » au lieu de « ${q.map(m => m.mot).join(' ')} »`); i += k; const d = q.findIndex((m, j) => m.mot === 'stalak' && q[j + 1]?.mot === 'dot'); lignes.push({ a: q[0].a, cache, mots: d < 0 ? q : [...q.slice(0, d), { mot: 'stalak.app', a: q[d].a, b: q[d + 2].b }, ...q.slice(d + 3)] }); } if (i !== l.length) throw new Error('il manque des mots dans les sous-titres du plan ' + p); }
-    lignes.sort((a, b) => a.a - b.a); lignes.forEach((l, i) => { l.b = Math.min(lignes[i + 1]?.a ?? FIN, l.mots.at(-1).b + .5); });
-    const dessine = t => { const l = lignes.find(o => t >= o.a - 1e-4 && t < o.b); if (!l || l.cache) return; const corps = 96; x.font = `400 ${corps}px "Lilita One"`; const e = x.measureText(' ').width * 1.75, L = l.mots.map(m => x.measureText(m.mot).width), tot = L.reduce((a, b) => a + b, 0) + e * (L.length - 1), k = Math.min(1, 850 / tot); let X = 510 - tot * k / 2; l.mots.forEach((m, i) => { const larg = L[i] * k; if (t >= m.a - 1e-4) { const u = t - m.a, z = 1 + .22 * Math.exp(-u * 16); texte(m.mot, X + larg / 2, 1424, corps * k, { coul: F.has(m.mot) ? C.jaune : C.blanc, ech: z, lueur: .36 }); } X += larg + e * k; }); };
+    lignes.sort((a, b) => a.a - b.a); lignes.forEach((l, i) => { const s = lignes[i + 1]; l.b = Math.min(s ? s.a - (/^comment$/i.test(s.mots[0].mot) ? .12 : 0) : FIN, l.mots.at(-1).b + .5); }); // le titre COMMENT arrive à la place des sous-titres : la ligne d'avant s'en va juste avant lui
+    const dessine = t => { const l = lignes.find(o => t >= o.a - 1e-4 && t < o.b); if (!l || l.cache) return; const corps = 96; x.font = `400 ${corps}px "Lilita One"`; const e = x.measureText(' ').width * 1.75, L = l.mots.map(m => x.measureText(m.mot).width), tot = L.reduce((a, b) => a + b, 0) + e * (L.length - 1), k = Math.min(1, PLACE.LARGE / tot); let X = 540 - tot * k / 2; l.mots.forEach((m, i) => { const larg = L[i] * k; if (t >= m.a - 1e-4) { const u = t - m.a, z = 1 + .22 * Math.exp(-u * 16); texte(m.mot, X + larg / 2, PLACE.SOUS, corps * k, { coul: F.has(m.mot) ? C.jaune : C.blanc, ech: z, lueur: .36 }); } X += larg + e * k; }); };
     dessine.lignes = lignes; return dessine;
   }
 
@@ -122,10 +129,10 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
   function image(t0, { nu = false, dessus, option } = {}) {
     const t = ((t0 % FIN) + FIN) % FIN, p = plans.find(p => t >= p.de && t < p.a) || plans[0], S0 = S(p.lieu), M = sc.mascotte('dessin');
     if (actif !== p) { if (actif) actif.g.visible = false; const l = []; for (const q of [M.root, ...acteurs]) q.traverse(o => { if (o.userData.porte) l.push(o); }); l.forEach(o => o.removeFromParent()); } if (!p.f) { S0.add(p.g); p.f = p.monte(p.g) || (() => ({})); } p.g.visible = true; actif = p;
-    const v = vueDouce(p, t, option || {}), r = p.f(t, option || {}), l = sc.lieu(p.lieu), c = camera(v); dec[0] = c.decale[0]; dec[1] = c.decale[1]; l.g?.meubles?.forEach(o => { o.visible = !r.vide; }); epais(1); M.root.visible = !r.seul && !r.acteur; if (r.acteur) { const q = r.acteur.root; acteurs.add(q); if (q.parent !== p.g) p.g.add(q); q.visible = !r.seul; } for (const q of r.acteur ? [M, r.acteur] : [M]) for (const c of [-1, 1]) q.arms[c].sh.scale.set(1, q === (r.acteur ?? M) ? r.allonge ?? 1 : 1, 1); // allonge : les bras s'étirent un peu, comme dans un dessin animé
+    const v = vueDouce(p, t, option || {}), r = p.f(t, option || {}), l = sc.lieu(p.lieu), c = cadre = camera(v); dec[0] = c.decale[0]; dec[1] = c.decale[1]; l.g?.meubles?.forEach(o => { o.visible = !r.vide; }); epais(1); ombres(M, true); M.root.visible = !r.seul && !r.acteur; if (r.acteur) { const q = r.acteur.root; acteurs.add(q); if (q.parent !== p.g) p.g.add(q); q.visible = !r.seul; } for (const q of r.acteur ? [M, r.acteur] : [M]) for (const c of [-1, 1]) q.arms[c].sh.scale.set(1, q === (r.acteur ?? M) ? r.allonge ?? 1 : 1, 1); // allonge : les bras s'étirent un peu, comme dans un dessin animé
     sc.plan({ lieu: p.lieu, cam: c, acteur: r.acteur, m: r.m || {}, regle: r.regle || (() => {}), avant: r.avant, t: (r.horloge ?? t) + 22, calque: r.calque, trait: r.trait, halo: r.halo ?? .45, vignette: r.vignette ?? .25 }); M.root.visible = true;
     x.imageSmoothingQuality = 'high'; x.drawImage(gl, 0, 0, W, H); if (!nu) { r.dessus?.(x); dessus?.(t); } return fin;
   }
-  return { gl, sc, font, cam, fin, x, FIN, PAUSE, tPause, mots, TP, TEMPS, w, voix, parle, cligne, battement, frappe, temps, pouls, rebond, vue, camera, cles, secousse, secousses, pixel, point, surEcran, px, calme, pose, relief, compteur, claque, scintilles, main, monde, porte, mine, compagne, avec, ou, atteint, texte, source, bandeau, sousTitres, plans, plan, S, image };
+  return { gl, sc, font, cam, fin, x, FIN, PAUSE, tPause, mots, TP, TEMPS, w, voix, parle, cligne, battement, frappe, temps, pouls, rebond, vue, camera, cles, secousse, secousses, pixel, point, surEcran, devantTout, px, calme, pose, relief, compteur, claque, scintilles, main, monde, porte, mine, compagne, avec, ou, atteint, texte, source, bandeau, sousTitres, plans, plan, S, image };
 }
 export { THREE, V, rng, O, suite, applique, clamp, lerp, inv, doux, sortie, entree, elan };

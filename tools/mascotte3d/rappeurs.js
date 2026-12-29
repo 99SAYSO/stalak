@@ -85,6 +85,7 @@ export function rappeur(o) {
   for (const s of [-1, 1]) pose(crane, ball(V(s * .88, -.1, -.02), .19, .62, 1.1, .8, 18), peauM, 'tete');
   o.coiffe({ pose, crane, tete, corps, sur, RT, locks, peauM });
 
+  tete.userData.yeux = [0, 1.65, 1.95]; // le milieu des yeux, dans le repère de la tête
   const api = {
     root, corps, cou, head: tete, arms: bras, jambes, locks,
     visage(nom = 'cool', parle = 0, cligne = 0) {

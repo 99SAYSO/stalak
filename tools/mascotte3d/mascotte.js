@@ -312,6 +312,7 @@ export function createMascot({ style = 'dessin', aa, faceSize = 1024 } = {}) {
     locks.push({ g, len: o.y - lisse[n].y, x: o.x });
   });
 
+  head.userData.yeux = [0, 1.94, 2]; // le milieu des yeux, dans le repère de la tête : sert à les placer à l'image (verifs/place.py)
   const api = {
     root, body, head, neck, arms, legs, locks, mats, faceMat, onBody, // onBody(x, y, dessus) : un point sur la parka, pour y poser une chaîne
     face(name, talk, blink) { drawFace(ctx, faceSize, typeof name === 'string' ? EXPR[name] : name, talk, blink); tex.needsUpdate = true; },

@@ -14,6 +14,11 @@ Ce qui le fait flopper, donc à éviter : le ton d'école, l'ouverture administr
 Depuis le 28/12 (ses 3 premiers reels rap, courbes lues seconde par seconde) : Stalak passe au milieu, en 3 secondes, dit par
 l'histoire, et la plus grosse révélation arrive après lui. À la fin, il ne restait qu'une personne sur trois ou quatre.
 
+Depuis le 29/12 (ses messages de 9 h 55, 9 h 57, 10 h 04, 10 h 06, 10 h 32 et 11 h 31), pour toutes les vidéos : l'artiste dont on
+parle est fait en 3D d'après ses photos, et on le suit du début à la fin avec la mascotte (sauf dans le passage Stalak et dans
+l'appel de la fin) ; contour noir des écritures bien plus fin ; pour montrer Stalak, un moment calme de sa vidéo stalak-v3-916 ;
+la vidéo finit par « Comment SNIPPET, and I'll send you the link », et la légende commence par la même phrase, avec « in DM ».
+
 Les minutages sont calculés : le nombre de mots divisé par DEBIT, la vitesse mesurée sur la plus vue des 8 vidéos rap
 étudiées le 24/12 (3,6 M de vues ; les 8 vont de 2,8 à 4,6 mots par seconde). La vraie voix (ElevenLabs, voir voix.py)
 les remplace.
@@ -47,6 +52,12 @@ POURQUOI CE SUJET : {pourquoi}
 À SAVOIR : {savoir}
 DÉCORS : la mascotte 3D et les 3 décors sont déjà validés, """ + MASCOTTE + """. Nouveau, à te montrer en image avant de fabriquer : {nouveau}."""
 
+# Une vidéo déjà fabriquée : il n'y a plus d'image à lui montrer avant.
+PIED_FAIT = """
+POURQUOI CE SUJET : {pourquoi}
+À SAVOIR : {savoir}
+PERSONNAGES ET DÉCORS : tout est déjà fabriqué, en 3D : {nouveau}."""
+
 # Depuis le 28/12, 12 h 52 (« je veux des sujets de vidéos qui ont déjà fait leurs preuves ») : on part d'une vidéo qui a percé,
 # on garde sa question, son ordre, son rythme et sa façon de finir. Chaque plan dit ce que l'originale raconte à ce moment-là.
 # Les phrases restent les nôtres : le texte d'un autre créateur n'est ni recopié ni traduit ligne à ligne.
@@ -55,8 +66,9 @@ LA VIDÉO QUI A DÉJÀ PERCÉ : {originale}.
 CE QU'ON GARDE D'ELLE : {garde}.
 CE QUI EST À NOUS : {anous}.
 PERSONNAGES : {personnages}.
-LA QUESTION : en très gros dès la toute première image. Ensuite elle reste en petit, tout en haut.
-SOUS-TITRES : du début à la fin, mot par mot, pile quand elle parle. Le mot fort en jaune.
+LA QUESTION : en très gros, mot par mot, avec la voix, dès la première seconde. Ensuite elle reste en petit, tout en haut, jusqu'au passage Stalak.
+SOUS-TITRES : du début à la fin, mot par mot, pile quand elle parle. Le mot fort en jaune. Contour noir fin sur toutes les écritures.
+LA FIN : « Comment SNIPPET, and I'll send you the link », dit par la voix et écrit à l'écran (ta règle du 29/12).
 DYNAMISME : une nouvelle image toutes les 1,5 à 2 secondes. Un seul fil du début à la fin : {forme}.
 CE QUE LE RAPPEUR APPREND : {lecon}
 OÙ EST STALAK : {stalak}
@@ -202,12 +214,12 @@ VIDEOS = {
         "tour": 2,
         "date": "2026-12-31",
         "heure": "18 h 00",
-        "enAttente": "Refait le 29/12 : ton son « emotions » avec le mélange que tu as validé, le titre mot par mot, plus de vibrations de caméra. À poster par toi : jeudi 31 décembre à 18 h à Paris, midi à New York.",
+        "enAttente": "Refait le 29/12 avec tes nouvelles règles : la mascotte dans chaque scène, contour des écritures bien plus fin, chaque élément à sa place (ton spacing), ton snippet à la place de fflex (quelques coupes normales sur le beat, puis l'effet qui clignote), et la fin « Comment SNIPPET ». À poster par toi : jeudi 31 décembre à 18 h à Paris, midi à New York.",
         "majLe": "2026-12-28T12:25:00Z",
         "originale": "« À quoi sert un manager ? » de Tonton du rap, une des 4 vidéos que tu m'as envoyées le 24/12 : 190 000 vues sur TikTok, sa plus vue là-bas, et 83 500 sur Instagram (relevé le 24/12) https://www.tiktok.com/@tonton.du.rap",
         "garde": "tout son déroulé, dans le même ordre : la question, la réponse en trois mots, un rappeur dont le son décolle, un club, un label et une marque qui appellent en même temps, lui qui dit oui à tout, le manager qui freine et qui trie, le planning, la différence avec le label, la commission, le petit concert puis le gros, et la chute sur ce que le manager risque",
         "anous": "les phrases, les règles et les prix des États-Unis (15 à 20 % au lieu de 10 à 15 %), nos personnages, et « vingt pour cent de zéro, c'est zéro »",
-        "personnages": f"{LIL_PUDDLE} ; {MISTER_TWENTY} (déjà vus dans la vidéo du disque d'or)",
+        "personnages": f"{LIL_PUDDLE} ; {MISTER_TWENTY} (déjà vus dans la vidéo du disque d'or) ; la mascotte, toute petite, les accompagne dans chaque scène et réagit. Aucun vrai rappeur n'est cité dans cette vidéo, donc aucun à faire en 3D",
         "forme": "le téléphone qui n'arrête pas de sonner",
         "lecon": "un manager fait tout sauf la musique : il trie, il négocie, il organise, contre 15 à 20 % de ce que tu gagnes. S'il n'y a rien à gagner, il ne vient pas.",
         "stalak": "4 secondes, au milieu : pendant que le manager travaille, le rappeur fait du bruit. L'argent, ce que tout le monde attend, arrive après.",
@@ -233,7 +245,7 @@ VIDEOS = {
             ("Un planning en glace se remplit : « MON studio », « WED interview », « SAT show ». Lil Puddle attend, les bras ballants.",
              "He books the studio, the interview, the show. Puddle's only job? Make noise.", "Il réserve le studio, l'interview, le concert. Le seul boulot de Puddle ? Faire du bruit.",
              "il fait le planning, avec le studio, l'interview et le concert"),
-            ("Lil Puddle se filme : trois vraies prises se collent, clac, en un vrai montage Stalak, qui change d'image sur chaque temps. Le logo et « stalak.app » arrivent. Tous les téléphones se remettent à sonner.",
+            ("Lil Puddle se filme : trois prises de ton snippet se collent, clac, en un vrai montage Stalak : quelques coupes normales sur le beat, puis l'effet qui clignote. Le logo et « stalak.app » arrivent, puis des téléphones se remettent à sonner autour.",
              "So Puddle films three takes, and stalak.app cuts them on the beat.", "Alors Puddle filme trois prises, et stalak.app les monte sur le rythme.",
              "rien, c'est notre passage"),
             ("Le morse du label pousse Mister Twenty hors de l'image, paie le studio avec une liasse et enferme la chanson dans un coffre.",
@@ -251,9 +263,12 @@ VIDEOS = {
             ("Le morse perd un billet, il hausse les épaules. Mister Twenty, lui, vieillit d'un coup devant un calendrier qui défile : barbe blanche, canne.",
              "A label can lose money on you. A manager can lose YEARS.", "Avec toi, un label peut perdre de l'argent. Un manager peut perdre des ANNÉES.",
              "le producteur mise son argent, le manager mise son temps"),
-            ("Tous les téléphones s'entassent sur la mascotte : c'est exactement la première image, la vidéo boucle et la question repart mot par mot.",
-             "So before you go look for one, ask yourself…", "Alors avant d'en chercher un, demande-toi…",
-             "il finit sur « abonne-toi » ; nous, on retombe sur la question"),
+            ("Igloo. Tous les téléphones retombent du plafond sur la mascotte, un par un, jusqu'à la recouvrir : on ne voit plus que sa tête.",
+             "So before you go look for one,", "Alors avant d'en chercher un,",
+             "il finit sur « abonne-toi » ; nous, sur « commente SNIPPET »"),
+            ("La mascotte, seule au milieu des téléphones. « COMMENT », une bulle où SNIPPET s'écrit tout seul, puis « I'LL SEND YOU THE LINK » sur un panneau bleu nuit.",
+             "comment SNIPPET, and I'll send you the LINK.", "commente SNIPPET, et je t'envoie le LIEN.",
+             "rien, c'est ta règle du 29/12 : toutes les vidéos finissent comme ça"),
         ],
         "hooks": [
             ("WHAT DOES A RAP MANAGER ACTUALLY DO?", True, "ACTUALLY DO", "What does a rap manager actually do?",
@@ -263,11 +278,12 @@ VIDEOS = {
             ("DO YOU NEED A MANAGER TO BLOW UP?", False, "NEED", "Do you even NEED a manager to blow up?",
              "Parle direct au rappeur qui en cherche un, et fait débattre en commentaire. « Il te FAUT un manager pour percer ? »"),
         ],
-        "legende": "Everything… except rap. Do you have a manager, or is it still you? #musicmanager #rapper #musicbusiness #independentartist #hiphop",
+        "legende": "Comment SNIPPET and I'll send you the link in DM\n\nEverything… except rap. Do you have a manager, or is it still you? #musicmanager #rapper #musicbusiness #independentartist #hiphop",
         "motsCles": ["what does a music manager do", "rap manager percentage", "how to get a manager as a rapper", "independent artist", "music business"],
         "pourquoi": "chez Tonton du rap, c'est la vidéo la plus vue sur TikTok : 190 000 vues, plus 83 500 sur Instagram (relevé le 24/12). Et elle suit ta vidéo du disque d'or, avec les mêmes personnages, 24 heures après.",
         "savoir": "les écoutes et les prix des concerts sont un exemple, et c'est écrit à l'écran. Aux États-Unis, un manager prend en général 15 à 20 %. Un label qui paie la musique et en devient propriétaire, c'est le contrat classique : il en existe d'autres.",
-        "nouveau": "la montagne de téléphones, le planning en glace, la scène qui grandit (Lil Puddle, Mister Twenty et le morse existent déjà)",
+        "fait": True,
+        "nouveau": "la montagne de téléphones, le planning en glace, la scène qui grandit, avec Lil Puddle, Mister Twenty, le morse et la mascotte",
         "sources": [
             "Un manager prend en général 15 à 20 % : Sonicbids https://blog.sonicbids.com/understanding-artist-management-agreements-part-3-how-are-managers-paid-and-how-much ; 10 à 20 %, et la liste de ce qu'il fait : Splice https://splice.com/blog/?p=7727",
             "Le déroulé de la vidéo d'origine : relevé image par image sur le fichier envoyé par le propriétaire le 24/12.",
@@ -341,49 +357,52 @@ VIDEOS = {
         "tour": 3,
         "date": "2027-01-01",
         "heure": "3 h 00",
-        "enAttente": "Refait le 29/12 : ton son « emotions » avec le mélange que tu as validé, le titre mot par mot, plus de vibrations de caméra, plus aucune source à l'écran. À poster par toi : vendredi 1er janvier à 3 h du matin à Paris, jeudi 21 h à New York.",
+        "enAttente": "Refait le 29/12 avec tes nouvelles règles : SAINT KID en personnage 3D, suivi du début à la fin avec la mascotte, contour des écritures bien plus fin, chaque élément à sa place (ton spacing), ton snippet à la place de fflex (quelques coupes normales sur le beat, puis l'effet qui clignote), et la fin « Comment SNIPPET ». À poster par toi : vendredi 1er janvier à 3 h du matin à Paris, jeudi 21 h à New York.",
         "majLe": "2026-12-28T12:25:00Z",
         "originale": "@katoproducer sur TikTok, « Would you post your song 470 times? », 795 528 vues https://www.tiktok.com/@katoproducer/video/7716594839218867487 ; la même histoire chez @channing.mitzell, 504 867 vues https://www.tiktok.com/@channing.mitzell/video/7710024296353074446 (relevé le 28/12)",
         "garde": "sa question mot pour mot, et le même ordre : juillet et ses 26 posts, septembre et ses 109 posts, octobre et ses 470 posts, le post à 7 millions, celui à 2 millions trois jours après, puis la leçon",
         "anous": "les phrases, la boule de neige qui est la chanson, et une durée deux à trois fois plus courte (la sienne fait 2 min 25)",
-        "personnages": "Lil Puddle, le bonhomme de neige rappeur, qui abandonne à la place de tout le monde. SAINT KID est vrai : on dit son nom, on ne le dessine pas",
+        "personnages": "SAINT KID en 3D, d'après ses photos, suivi du début à la fin avec sa boule de neige ; la mascotte, toute petite, toujours à côté de lui ; Lil Puddle, le bonhomme de neige rappeur, qui abandonne à la place de tout le monde. SAINT KID n'est ni dans le passage Stalak ni dans l'appel de la fin : on ne fait jamais croire qu'il utilise l'appli",
         "forme": "la boule de neige, qui est la chanson",
         "lecon": "des posts sans vues ne veulent pas dire que la chanson est mauvaise. On garde la chanson, on change la vidéo.",
         "stalak": "4 secondes, au milieu, comme l'outil de la mascotte (« Me? »). On ne dit jamais que SAINT KID a utilisé Stalak. Les 7 millions arrivent après.",
         "plans": [
-            ("Montagne, la nuit. Un mur géant de 470 téléphones, tous avec la même note de musique. La question arrive mot par mot, avec la voix, et « 470 » défile en énorme jusqu'au bon nombre. La mascotte, toute petite devant, se retourne d'un coup vers toi, une boule de neige à la main avec la même note dedans.",
+            ("Montagne, la nuit. Un mur géant de 470 téléphones, tous avec la même note de musique. SAINT KID est devant, en 3D, sa boule de neige à la main avec la même note dedans, la mascotte sur une butte à côté de lui. La question arrive mot par mot, avec la voix, et « 470 » défile jusqu'au bon nombre.",
              "Would you post your song… four hundred and seventy times?!", "Tu posterais ta chanson… quatre cent soixante-dix fois ?!",
              "le titre de sa vidéo, la même question"),
-            ("Le mur s'éteint d'un coup. Derrière, des milliers de sièges en glace, tous vides.",
+            ("« SAINT KID » arrive en énorme. « MONTH 1 », « MONTH 2 », « MONTH 3 » se collent, le mur s'éteint d'un coup. Derrière lui, des milliers de sièges en glace, tous vides.",
              "SAINT KID did. And for three months… almost nobody cared.", "SAINT KID l'a fait. Et pendant trois mois… presque tout le monde s'en fichait.",
              "il a posté le même morceau 470 fois avant que ça prenne"),
-            ("« JULY ». La mascotte lance la même boule en rafale sur un téléphone géant en glace. Compteur « POSTS 26 », et sous chaque impact un minuscule « 204 views ».",
+            ("« JULY ». Il lance la même boule en rafale sur un téléphone géant, le compteur monte à 26 posts. Puis il regarde l'écran à la loupe : « 204 VIEWS ».",
              "July. First week, he posts it twenty-six times. About two hundred views each.", "Juillet. La première semaine, il la poste vingt-six fois. À peu près deux cents vues à chaque fois.",
              "juillet, première semaine, 26 posts à 204 vues en moyenne"),
-            ("« SEPTEMBER ». La mascotte devient une machine à lancer. Le compteur claque à chaque impact jusqu'à 109, une horloge tourne comme une folle.",
+            ("« SEPTEMBER ». Il tire ses boules au canon, le compteur claque jusqu'à 109 posts. Les boules s'empilent sur les sept jours de la semaine, puis « 15 A DAY! ».",
              "September. A hundred and nine posts… in ONE week. That's fifteen a day!", "Septembre. Cent neuf posts… en UNE semaine. Ça fait quinze par jour !",
              "septembre, 109 posts en une semaine, plus de 15 par jour"),
-            ("La boule reste au milieu et le décor change d'un coup derrière elle : igloo, banquise, montagne. Elle se casse en trois téléphones : trois vraies prises. Clac : un vrai montage Stalak sort, puis un autre, puis un autre. Le logo et « stalak.app » arrivent.",
+            ("« SAME SONG, NEW VIDEO » : le décor change d'un coup derrière lui. Puis la mascotte est seule (« Me? ») : trois prises de ton snippet, « stalak.app », et « VIDEO 1 » à « VIDEO 4 » s'enchaînent, avec quelques coupes normales sur le beat, puis l'effet qui clignote.",
              "Same song, new video. Me? I film three takes, and stalak.app cuts me a new one every time.", "Même chanson, nouvelle vidéo. Moi ? Je filme trois prises, et stalak.app m'en monte une nouvelle à chaque fois.",
              "il ne se répète pas, il cherche une autre accroche, un autre passage (lui le dit à la fin)"),
-            ("« OCTOBER ». Le compteur claque sur 470. Les sièges sont toujours vides, sauf un : un bonhomme de neige qui dort.",
+            ("« OCTOBER », « RELEASE WEEK ». Il saute sur la neige, le compteur file de 109 à 470 posts et le mur se rallume. Puis « NO HIT » : il est assis dans la salle vide, à côté d'un bonhomme de neige qui dort.",
              "October. Release week. He's at four hundred and seventy… and still no hit.", "Octobre. La semaine de la sortie. Il en est à quatre cent soixante-dix… et toujours rien.",
              "octobre, semaine de la sortie, 470 posts"),
-            ("Igloo. Lil Puddle, la main sur l'interrupteur : il éteint tout. Noir.",
+            ("Igloo. Lil Puddle, la main sur l'interrupteur : il éteint tout. Dans le noir, on ne voit plus que des yeux.",
              "This is where everybody quits.", "C'est là que tout le monde arrête.",
              "chez Channing Mitzell, un mot à ceux qui ont abandonné après 10, 20 ou 30 posts"),
-            ("Dans le noir, une seule boule tombe du ciel. Silence… et toute la montagne descend. Le compteur de vues s'affole jusqu'à 7,000,000.",
+            ("Un projecteur s'allume sur SAINT KID. « NOVEMBER », « ONE POST » : il lance une seule boule. Toute la montagne descend et le compteur s'affole jusqu'à 7,000,000 VIEWS.",
              "He doesn't. November… ONE post. SEVEN MILLION views.", "Pas lui. Novembre… UN post. SEPT MILLIONS de vues.",
              "un post à 7,2 millions de vues"),
-            ("Une deuxième boule tombe à côté : « +2,000,000 ». La mascotte surfe sur l'avalanche.",
+            ("Le calendrier passe de NOV 6 à NOV 8 pendant qu'il surfe sur l'avalanche avec la mascotte : « 2,000,000 MORE! ».",
              "Three days later? Two million more.", "Trois jours plus tard ? Deux millions de plus.",
              "trois jours après, un autre à 2,1 millions"),
-            ("Elle ouvre la boule : dedans, la même note qu'au début. Les sièges se remplissent de bonshommes de neige, téléphones allumés.",
+            ("Fond jaune, « SAME SONG! » : il ouvre la boule, dedans, la même note qu'au début. La salle est pleine de bonshommes de neige. « ONE MORE POST ».",
              "And it's the SAME song! He didn't need a new one. He needed one more post.", "Et c'est la MÊME chanson ! Il n'avait pas besoin d'une nouvelle. Il avait besoin d'un post de plus.",
              "toi, tu en as marre de ta chanson, mais le reste du monde ne l'a pas encore entendue"),
-            ("Lil Puddle rallume la lumière et ramasse sa boule. La mascotte la lui prend des mains, le mur de 470 téléphones se rallume derrière elle : c'est exactement la première image, la vidéo boucle et la question repart mot par mot.",
-             "So before you give up on yours, ask yourself…", "Alors avant d'abandonner la tienne, demande-toi…",
-             "il finit sur « abonne-toi » ; nous, on retombe sur la question"),
+            ("Le noir de Lil Puddle, puis la lumière revient : SAINT KID lui rend sa boule.",
+             "So before you give up on yours,", "Alors avant d'abandonner la tienne,",
+             "il finit sur « abonne-toi » ; nous, sur « commente SNIPPET »"),
+            ("La mascotte, seule devant le mur qui se rallume. « COMMENT », une bulle où SNIPPET s'écrit tout seul, puis « I'LL SEND YOU THE LINK » sur un panneau bleu nuit.",
+             "comment SNIPPET, and I'll send you the LINK.", "commente SNIPPET, et je t'envoie le LIEN.",
+             "rien, c'est ta règle du 29/12 : toutes les vidéos finissent comme ça"),
         ],
         "hooks": [
             ("WOULD YOU POST YOUR SONG 470 TIMES?", True, "470 TIMES", "Would you post your song… four hundred and seventy times?!",
@@ -393,11 +412,12 @@ VIDEOS = {
             ("WHEN DO YOU GIVE UP ON A SONG?", False, "GIVE UP", "When do you give up on a song?",
              "Parle directement à celui qui vient de sortir un son. « À partir de quand tu abandonnes une chanson ? »"),
         ],
-        "legende": "470 posts. One song. Would you have quit? #musicmarketing #rapper #independentartist #newmusic #hiphop\n\nPost count: Channing Mitzell",
+        "legende": "Comment SNIPPET and I'll send you the link in DM\n\n470 posts. One song. Would you have quit? #musicmarketing #rapper #independentartist #newmusic #hiphop\n\nPost count: Channing Mitzell",
         "motsCles": ["how many times to post a song", "promote a song on TikTok", "song promotion", "saint kid best side", "independent artist"],
         "pourquoi": "les deux vidéos qui racontent cette histoire ont fait 795 528 et 504 867 vues en moins de six semaines (relevé le 28/12). C'est aussi le sujet le plus proche de Stalak : une chanson, plein de vidéos.",
         "savoir": "les vues par post sont montées un peu avant la sortie (3 200 en moyenne au mieux), donc la voix dit « still no hit » et pas « toujours deux cents vues ». Le post à 7 millions était un simple diaporama de 2 images, pas un montage : la voix dit « one post », jamais « one video ». SAINT KID chante, il ne rappe pas : la voix ne dit donc pas « rapper ».",
-        "nouveau": "le mur de 470 téléphones, la salle aux sièges vides, l'interrupteur (3 scènes sont déjà dessinées)",
+        "fait": True,
+        "nouveau": "SAINT KID, le mur de 470 téléphones, la salle aux sièges vides, l'avalanche, l'interrupteur",
         "sources": [
             "SAINT KID, « Best Side » : 26 posts à 204 vues de moyenne la 1re semaine, 109 posts la semaine du 28/09, 470 posts avant la semaine de sortie (12/10/2026), un post à 7,2 millions de vues le 5/11, un autre à 2,1 millions trois jours après. Comptage semaine par semaine de Channing Mitzell (TikTok, 19/11/2026) https://www.tiktok.com/@channing.mitzell/video/7710024296353074446 ; étude de cas Redlist https://www.redlist.com/viral-tiktok-song-case-study-saint-kid ; Kato On The Track (TikTok, 7/12/2026) https://www.tiktok.com/@katoproducer/video/7716594839218867487",
             "Stalak : « Shuffle » donne un nouveau montage à chaque fois avec les mêmes prises (src/app.js et site_src/llms.txt, relus le 24/12).",
@@ -409,49 +429,52 @@ VIDEOS = {
         "slot": 1,
         "date": "2027-01-01",
         "heure": "1 h 00",
-        "enAttente": "Refait le 29/12 : ton son « emotions » avec le mélange que tu as validé, le titre mot par mot, plus de vibrations de caméra, plus aucune source à l'écran. À poster par toi : vendredi 1er janvier à 1 h du matin à Paris, jeudi 19 h à New York.",
+        "enAttente": "Refait le 29/12 avec tes nouvelles règles : Don Toliver en personnage 3D, suivi du début à la fin avec la mascotte, contour des écritures bien plus fin, chaque élément à sa place (ton spacing), ton snippet à la place de fflex (quelques coupes normales sur le beat, puis l'effet qui clignote), et la fin « Comment SNIPPET ». À poster par toi : vendredi 1er janvier à 1 h du matin à Paris, jeudi 19 h à New York.",
         "majLe": "2026-12-28T12:25:00Z",
         "originale": "@rising.charts sur TikTok, 903 925 vues https://www.tiktok.com/@rising.charts/video/7696242427669122334 ; la même histoire chez @Kurrco sur X, 836 625 vues https://x.com/Kurrco/status/2104973564021481944 ; et chez @bars sur TikTok, 523 702 vues https://www.tiktok.com/@bars/video/7709261486354418975 (relevé le 28/12)",
         "garde": "la même histoire, dans le même ordre (les boîtes de Houston, New York, le CD, la nuit dehors, Joe Budden, Travis Scott, aujourd'hui), le même « avant la gloire », et la même question posée au public à la fin. Du reel sur Che (181 456 vues) : la question bizarre sur un rappeur dès la première seconde, et un seul objet du début à la fin",
         "anous": "les phrases, les chiffres revérifiés, la voiture qui se transforme, et la chute sur l'essence",
-        "personnages": "la mascotte joue le rôle de Don Toliver. Don Toliver, Joe Budden et Travis Scott sont vrais : on dit leur nom, on ne les dessine pas",
+        "personnages": "Don Toliver en 3D, d'après ses photos (en 2017, puis en 2026), suivi du début à la fin ; la mascotte, toute petite, toujours à côté de lui ; Joe Budden et Travis Scott en 3D aussi, quand on parle d'eux. Aucun d'eux n'est dans le passage Stalak ni dans l'appel de la fin : on ne fait jamais croire qu'ils utilisent l'appli",
         "forme": "la voiture, qui devient un hôtel, puis un wagon de montagnes russes, puis une fusée",
         "lecon": "avant d'être connu, il faut mettre sa musique dans les mains des gens, un par un. Hier c'était un CD, aujourd'hui c'est un snippet.",
         "stalak": "4 secondes, au milieu, juste après la phrase de Joe Budden : « arrête de distribuer des CD ». On ne dit jamais que Don Toliver a utilisé Stalak. Les deux révélations (Travis Scott, puis les deux albums numéro 1) arrivent après.",
         "plans": [
-            ("New York en glace, la nuit, sous la neige. Une petite voiture seule, à moitié recouverte. La question arrive mot par mot, avec la voix, et remplit l'écran. Derrière la vitre embuée, la mascotte dort, la joue écrasée contre le carreau, un CD serré dans les bras. Elle ouvre un œil.",
+            ("New York en glace, la nuit. Une petite voiture rouge sous la neige. Don Toliver, en 3D, dort à la vitre, une bulle au nez, son CD « DEMO » contre lui. La mascotte est assise sur le capot. La question arrive mot par mot, avec la voix.",
              "Why did Don Toliver sleep in a car… just to hand out a CD?", "Pourquoi Don Toliver a dormi dans une voiture… juste pour donner un CD ?",
              "avant la gloire, Don Toliver fait tout ce qu'il peut pour qu'on écoute sa musique"),
-            ("La voiture recule à toute vitesse, le décor devient Houston : un néon « CLUB », une horloge « 2:00 AM ». La mascotte court derrière un pingouin DJ, son CD à bout de bras. La porte lui claque au nez.",
+            ("« HOUSTON ». Devant un club, les vendredis défilent et l'horloge passe de 11:00 PM à 2:00 AM. La neige s'entasse sur sa tête, puis il court derrière un bonhomme de neige DJ, son CD à la main.",
              "Before the fame, he's in Houston clubs every week, till two in the morning, chasing DJs to play his song.", "Avant la gloire, il est dans les boîtes de Houston chaque semaine, jusqu'à deux heures du matin, à courir après les DJ pour qu'ils passent son morceau.",
              "il fait les boîtes de Houston et supplie les DJ de passer sa musique"),
-            ("Une tirelire en glace éclate. La route défile, un panneau « NEW YORK ». La pancarte de la voiture passe de « RENTAL » à « HOTEL », un bonnet de nuit tombe sur la tête de la mascotte.",
+            ("Une tirelire. Puis il traverse la carte des États-Unis, debout sur son CD, de Houston à New York. La pancarte de la voiture passe de « RENTAL » à « HOTEL », une étoile sur cinq, et il enfile son bonnet de nuit.",
              "Then he saves up, goes all the way to New York, rents a car… and that's also his hotel.", "Ensuite il économise, il va jusqu'à New York, il loue une voiture… et c'est aussi son hôtel.",
              "il va à New York juste pour distribuer ses CD, et il dort sur place"),
-            ("Un réveil saute : « 6:00 AM ». Une main gantée passe devant la vitre. La mascotte jaillit de la voiture et lui tend le CD.",
+            ("Un réveil saute : « 6:00 AM ». Joe Budden passe à pied, casquette NYC, café glacé à la main. Don sort par la vitre et lui tend le CD.",
              "Six in the morning, Joe Budden walks by. Don hands him the CD.", "Six heures du matin, Joe Budden passe. Don lui tend le CD.",
              "il réussit à en donner un à Joe Budden"),
-            ("La main prend le CD, puis tamponne « NO MORE CDs » sur la pile. La pile s'écroule.",
+            ("Fond rouge, « STOP HANDING CDS OUT! ». Joe garde le CD et montre la pile, qui s'envole.",
              "Joe takes it, and says: stop handing CDs out!", "Joe le prend, et lui dit : arrête de distribuer des CD !",
              "Joe ne l'a sûrement jamais écouté"),
-            ("Un CD de la pile s'ouvre comme un téléphone : trois vraies prises dedans. Clac : un vrai montage Stalak, qui change d'image sur chaque temps. Le logo et « stalak.app » arrivent, et le snippet s'envole vers cent téléphones.",
+            ("La mascotte jaillit seule d'une montagne de CD : les CD deviennent des téléphones. Trois prises de ton snippet, « stalak.app », et le montage : quelques coupes normales sur le beat, puis l'effet qui clignote. Puis un mur entier de téléphones.",
              "And he's right! Today you hand out snippets. Three takes, stalak.app cuts them on the beat.", "Et il a raison ! Aujourd'hui, tu distribues des snippets. Trois prises, stalak.app les monte sur le rythme.",
              "rien, c'est notre passage"),
-            ("Retour à la voiture. Dix pages de calendrier s'arrachent. La voiture grimpe sur des rails : c'est devenu un wagon de montagnes russes, au-dessus d'une fête foraine en glace.",
+            ("Retour à la voiture : le calendrier s'arrache d'octobre 2017 au 3 août 2018. La voiture grimpe sur des montagnes russes, « TRAVIS SCOTT » saute à bord, ils passent sous l'arche « ASTROWORLD ».",
              "But Don? Ten months later… he's on Travis Scott's album.", "Et Don ? Dix mois plus tard… il est sur l'album de Travis Scott.",
              "environ un an plus tard, il entre en contact avec Travis Scott"),
-            ("Le wagon plonge et traverse un énorme contrat en papier : « SIGNED ».",
+            ("« AUG 6 ». Travis signe un contrat géant, « RECORD DEAL », avec un crayon. La voiture passe à travers : « SIGNED! ».",
              "Three days after that, Travis signs him.", "Trois jours après, Travis le signe.",
              "et Travis le signe"),
-            ("Le wagon atterrit sur une marche « #1 ». Boum : une deuxième marche « #1 » pousse à côté.",
+            ("« 2026 ». La voiture atterrit dans la neige, Don debout sur le toit : « #1 » et « #1 », puis les pochettes « OCTANE » et « NITROUS ».",
              "And this year? TWO number one albums. Octane… and Nitrous.", "Et cette année ? DEUX albums numéro un. Octane… et Nitrous.",
              "aujourd'hui, c'est un des plus gros artistes, et il a peut-être fait l'album de l'année"),
-            ("La marche devient une pompe à essence. L'aiguille monte jusqu'au rouge, la petite voiture crache des flammes et part comme une fusée.",
+            ("Une photo « NEW YORK, 2017 » : lui qui dort dans la voiture. Puis une station-service : deux pompes, « OCTANE » et « NITROUS », les aiguilles montent jusqu'au rouge et la voiture part comme une fusée.",
              "He slept in the car. Now he names his albums after the gas.", "Il dormait dans la voiture. Maintenant il donne à ses albums des noms d'essence.",
              "tout ce travail a payé"),
-            ("Elle passe la tête par la vitre et te tend son CD, droit dans la caméra. La voiture freine, la neige retombe dessus : c'est exactement la première image, la vidéo boucle et la question repart mot par mot.",
+            ("La voiture retombe à New York. Il te tend son CD, qui devient un bouton play, puis la neige retombe : c'est la première image.",
              "So how far would YOU go, for one person to press play?", "Alors toi, tu irais jusqu'où pour qu'une seule personne appuie sur play ?",
              "sous la vidéo, la question au public : tu te battrais autant pour ton rêve ?"),
+            ("La mascotte, seule sur le capot. « COMMENT », une bulle où SNIPPET s'écrit tout seul, puis « I'LL SEND YOU THE LINK » sur un panneau bleu nuit.",
+             "Comment SNIPPET, and I'll send you the LINK.", "Commente SNIPPET, et je t'envoie le LIEN.",
+             "rien, c'est ta règle du 29/12 : toutes les vidéos finissent comme ça"),
         ],
         "hooks": [
             ("WHY DID DON TOLIVER SLEEP IN A CAR?", True, "IN A CAR", "Why did Don Toliver sleep in a car… just to hand out a CD?",
@@ -461,11 +484,12 @@ VIDEOS = {
             ("HE LIVED IN A RENTAL. THEN TWO #1 ALBUMS?!", False, "TWO #1", "From a rental car… to TWO number one albums?!",
              "Le grand écart d'abord, comme chez @bars. « D'une voiture de location… à DEUX albums numéro un ?! »"),
         ],
-        "legende": "He slept in a rental car just to hand out a CD. Would you? #dontoliver #travisscott #rapper #hiphop #independentartist",
+        "legende": "Comment SNIPPET and I'll send you the link in DM\n\nHe slept in a rental car just to hand out a CD. Would you? #dontoliver #travisscott #rapper #hiphop #independentartist",
         "motsCles": ["don toliver before the fame", "don toliver joe budden cd", "how don toliver blew up", "octane nitrous album", "rappers before they were famous"],
         "pourquoi": "c'est l'histoire « avant la gloire » la mieux prouvée que j'ai trouvée : quatre vidéos de trois comptes, entre 373 000 et 904 000 vues, toutes depuis fin septembre (relevé le 28/12). Et il vient de sortir son deuxième album numéro 1 de l'année, donc on le cherche en ce moment.",
-        "savoir": "la vidéo d'origine dit aussi qu'il conduisait un Uber en faisant écouter ses sons aux passagers : je n'ai trouvé aucune source sérieuse, je l'ai laissé de côté. La phrase de Joe Budden est vraie, dite sur la vidéo de 2017. Si un jour tu en fais une publicité payante, il faudra une version sans les vrais noms.",
-        "nouveau": "la rue de New York en glace, la petite voiture (enneigée, hôtel, wagon, fusée), le CD, la pompe à essence",
+        "savoir": "la vidéo d'origine dit aussi qu'il conduisait un Uber en faisant écouter ses sons aux passagers : je n'ai trouvé aucune source sérieuse, je l'ai laissé de côté. La phrase de Joe Budden est vraie, dite sur la vidéo de 2017. Pas de publicité payante avec cette version : il faudrait l'accord des artistes, ou une version sans leurs noms ni leurs personnages.",
+        "fait": True,
+        "nouveau": "Don Toliver, Joe Budden, Travis Scott, la rue de New York en glace, la petite voiture (enneigée, hôtel, wagon, fusée), le CD, la pompe à essence",
         "sources": [
             "New York, la voiture de location où ils ont dormi, et Joe Budden qui prend le CD en disant « stop handing CDs out » : HotNewHipHop (3/03/2023) https://www.hotnewhiphop.com/640400-don-toliver-remembers-joe-buddens-support-before-the-fame ; vidéo du 29/09/2017, 6 h du matin : Kurrco (X, 29/09/2026) https://x.com/Kurrco/status/2104973564021481944",
             "Les boîtes de Houston jusqu'à 2 h, les DJ, l'argent mis de côté pour le voyage : Complex (2020) https://www.complex.com/music/don-toliver-cactus-jack-interview-heaven-or-hell",
@@ -623,7 +647,7 @@ def minutages(plans):
 
 def fiche(cle, v):
     codes, duree = minutages(v["plans"])
-    tete, pied = (TETE_O, PIED) if "originale" in v else (TETE, PIED) if "personnages" in v else (TETE_A, PIED_A)
+    tete, pied = (TETE_O, PIED_FAIT if v.get("fait") else PIED) if "originale" in v else (TETE, PIED) if "personnages" in v else (TETE_A, PIED_A)
     lignes = [tete.format(duree=duree, **{c: v.get(c) for c in ("originale", "garde", "anous", "personnages", "forme", "lecon", "stalak")})]
     for tc, (image, voix, fr, *eux) in zip(codes, v["plans"]):
         lignes.append(f"{tc} · {image}\n" + "".join(f"L'ORIGINALE, à ce moment : {e}{'' if e.endswith('?') else '.'}\n" for e in eux) + f"VOIX : « {voix} »\n({fr})\n")

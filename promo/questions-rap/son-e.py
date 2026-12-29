@@ -185,8 +185,6 @@ def bruitages(n):
         S(a, -20 + i, d=.24, de=500, vers=3200, sommet=.85)
         pose(a, tic(2600), -17 + 2 * i)
         pose(a + .02, ting([2093, 2637, 3136][i], .5), -24, .4)
-    for i in range(8):
-        pose(20.369 + .05 * i, plop(523 * [1, 1.26, 1.5, 2, 2.52, 3, 4, 5][i], .1), -26, .6 * np.sin(i * 2))
     # 6. Octobre : elle atterrit, la semaine de la sortie, le compteur grimpe à 470… et un bonhomme dort dans la salle.
     tp = PLANS[5] + .3
     pose(PLANS[5] - .05, glisse(1100, 300, .35), -23)
