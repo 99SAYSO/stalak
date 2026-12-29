@@ -209,10 +209,8 @@ html[lang=en] #app[data-h="2"] .hz{--ts:35px}
 /* ---------- panels: what rises with the snow ---------- */
 .pan{position:absolute;left:0;right:0;top:0;padding:14px 18px calc(20px + var(--sb));display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity var(--d1) ease,transform var(--d3) var(--out),visibility 0s var(--d2)}
 .pan.on{opacity:1;visibility:visible;transform:none;transition:opacity var(--d3) ease 90ms,transform var(--d4) var(--out) 60ms}
-.pan h2{font-size:27px;line-height:1.1;margin:2px 0 4px;display:flex;align-items:center;gap:10px;text-wrap:balance}
-.pan[data-p=mark] h2{justify-content:center;text-align:center}
-.pan[data-p=mark] .pp{text-align:center;text-wrap:balance}
-.pp{font-size:16px;line-height:1.4;color:var(--soft);font-weight:600}
+.pan h2{font-size:27px;line-height:1.1;margin:2px 0 4px;display:flex;align-items:center;justify-content:center;text-align:center;gap:10px;text-wrap:balance}
+.pp{font-size:16px;line-height:1.4;color:var(--soft);font-weight:600;text-align:center;text-wrap:balance}
 .fine{font-size:12.5px;line-height:1.4;color:var(--soft);font-weight:600;text-align:center;text-wrap:balance}
 .ic{--c:var(--ice2);flex:none;width:48px;height:48px;border-radius:16px;background:var(--c);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:grid;place-items:center;position:relative}
 .ic svg{width:27px;height:27px}

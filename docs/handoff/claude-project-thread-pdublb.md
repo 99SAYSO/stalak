@@ -1,7 +1,7 @@
 # Refonte proposée : la caméra devient l'accueil (maquette du 28/12/2026)
 
-Statut : EN COURS. 1er avis du propriétaire le 28/12 à 23 h 46 : il aime beaucoup la version, les animations et le montage, mais doute de l'accueil. Accueil refait le 29/12, son avis est attendu. Rien n'est changé sur stalak.app.
-Maquette : https://claude-project-thread-pdublb.stalak-site.pages.dev/maquette/ (sans filmer : `?m=demo` ; anglais : `?l=en` ; pour la montrer à quelqu'un qui ne connaît pas Stalak, sans l'onglet « Maquette » : `?test`)
+Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 1 h 46 il refuse le 2e accueil et la page « gratuit ou Pro », et signale un bug de lecture : les trois points sont refaits le 29/12, il doit choisir entre 3 accueils. Rien n'est changé sur stalak.app.
+Maquette : https://claude-project-thread-pdublb.stalak-site.pages.dev/maquette/ (sans filmer : `?m=demo` ; anglais : `?l=en` ; pour la montrer à quelqu'un qui ne connaît pas Stalak, sans l'onglet « Maquette » : `?test` ; les trois accueils : `?h=1`, `?h=2`, `?h=3`, ou l'onglet « Maquette »)
 Planche avant / après : https://claude.ai/artifact/UG8MLfzX1PD9TNdHcRPn2Y
 Migration : aucune.
 
@@ -10,10 +10,19 @@ Migration : aucune.
 ## Demande (28/12, 22 h 35)
 Refaire Stalak en entier d'après nos données et montrer une maquette. À la place de l'accueil et de « Créer mon snippet », on filme directement : en arrivant, la personne comprend qu'elle peut tourner ses vidéos. Raccourcir encore.
 
-## Son avis du 28/12, 23 h 46, et ce qui a été refait
+## Son avis du 29/12, 1 h 46, et ce qui a été refait
+1. **« J'aime toujours pas l'écran d'accueil, améliore-le. »** Le 2e accueil (trois petites cartes en cascade, puis la vidéo plein écran, bouton rond) est refusé. Trois accueils différents à choisir, même phrase et même gros bouton jaune « Filmer ma 1re prise » :
+   - **1, Plein écran (conseillé)** : la vidéo finie occupe l'écran. On voit « Tu filmes » pendant que les prises 1, 2, 3 se remplissent en bas, puis « Fait avec Stalak » : la carte de la prise à l'image s'allume à chaque coupe.
+   - **2, Avant, après** : à gauche les trois prises, une flèche, à droite la vidéo montée. La plus proche de l'accueil en ligne (validé le 7/12).
+   - **3, Trois bandes** : les trois prises l'une au-dessus de l'autre, sans ligne (comme l'effet « 1, 2, 3 » validé), puis la vidéo finie en grand.
+2. **« La lecture de la vidéo dans l'onglet montage bug. »** Cause : à chaque coupe, la vidéo qui revenait à l'écran montrait d'abord une vieille image d'elle-même (environ 0,2 s). Les prises jouent maintenant cachées et l'aperçu ne dessine que l'image du bon moment. À reprendre dans l'app si la lecture y saute aussi : `src/app.js` alterne également des balises vidéo.
+3. **« La page pour choisir si on exporte gratuitement ou en Pro, je l'aime pas. »** Page retirée : « Enregistrer ma vidéo » enregistre tout de suite. Une petite croix sur le filigrane, dans le montage, montre la vidéo sans filigrane et l'offre à 1 €. L'écran de fin garde son allure validée le 23/12, mais sa vraie vidéo y joue, plus grande, avec les deux boutons « Retirer pour 1 € » et « Enregistrer gratuitement ».
+   **Cela change sa décision du 28/12** (garder la question d'export simple). Compteurs du 14 au 28/12 : question vue 219 fois, 171 gratuit, 15 Pro, 33 partis sans choisir (15 %). L'offre à 1 € est touchée 14 fois sur 201 à cette question (7 %) et 12 fois sur 138 à l'écran de fin (8,7 %).
+
+## Son avis du 28/12, 23 h 46
 « Est-ce qu'un mec qui vient avec zéro connaissance, il va comprendre comment ça marche ? » **Règle retenue : l'accueil doit être compris par quelqu'un qui ne connaît rien à Stalak.**
 Ce qu'un inconnu ne pouvait pas deviner avant : la vidéo finie n'arrivait qu'après 4,6 s, le son n'était jamais cité, rien ne disait que c'est le même passage 3 fois, les cases numérotées étaient vides, « Exemple » avec un point rouge ressemblait à un enregistrement en cours.
-Maintenant : dès la première image, trois vidéos nommées Prise 1, Prise 2, Prise 3, la phrase « Rappe ton son 3 fois. On fait le montage. » et un seul bouton rouge « Filmer ». Au bout de 3 s, les prises se rangent et deviennent la vidéo montée, « Fait avec Stalak ». Les cases et le bouton du son ont quitté l'accueil. « Comment ça marche » : 3 étapes pour qui hésite. « J'ai déjà filmé » pour les vidéos déjà prêtes. Même logique que l'accueil actuel validé (deux prises → le résultat), mais en mouvement.
+Gardé dans les trois accueils : dès la première image, trois prises nommées, la phrase « Rappe ton son 3 fois. On fait le montage. », un seul gros bouton. « Comment ça marche » (3 étapes) et « J'ai déjà filmé » en dessous.
 Vérifier avec de vraies personnes : montrer la page `?test` 5 secondes, la cacher, demander « ça sert à quoi ? tu fais quoi en premier ? ».
 
 ## Les chiffres qui la justifient (compteurs D1, 14 au 28/12, par visite)
@@ -24,11 +33,11 @@ Vérifier avec de vraies personnes : montrer la page `?test` 5 secondes, la cach
 
 ## Le parcours proposé
 Deux écrans, l'accueil puis la caméra, et la neige qui monte pour donner un choix puis redescend.
-1. Arrivée : les 3 prises, puis la vidéo montée, gros bouton rouge « Filmer ». La caméra n'est demandée qu'après ce geste (d'après Google, une demande sans geste est acceptée 12 % du temps, 30 % après un geste).
+1. Arrivée : les 3 prises et la vidéo montée, gros bouton jaune « Filmer ma 1re prise ». La caméra n'est demandée qu'après ce geste (d'après Google, une demande sans geste est acceptée 12 % du temps, 30 % après un geste).
 2. « Tu rappes sur quel son ? » : fichier, son d'une vidéo, ou le faire écouter. Stalak propose le passage (15 s), on le déplace du doigt.
 3. Un appui : 3 prises à la suite, comptées sur le beat, 5 s entre deux (refaire, pause).
 4. Le montage arrive tout seul. Outils à droite, « Effets » pour les abonnés (place prête pour la branche `claude/project-thread-f0o8r9`).
-5. Question d'export simple (deux offres), écran de fin inchangé.
+5. « Enregistrer ma vidéo » en un appui, puis l'écran de fin avec sa vidéo qui joue, avec ou sans filigrane.
 Cas prévus : caméra refusée, ouverture dans Instagram, vidéos de la galerie, pas de fichier.
 
 Environ 11 touchers et 6 écrans aujourd'hui avant de voir son snippet, 5 touchers et 2 écrans dans la maquette.
@@ -38,13 +47,14 @@ Environ 11 touchers et 6 écrans aujourd'hui avant de voir son snippet, 5 touche
 - Écrans « son » et « passage » remplacés par une fiche et une bande.
 - Barre du bas et « + » supprimés : « Mes snippets », compte, aide et pack derrière le logo.
 - Outils de l'aperçu à droite de la vidéo.
-Inchangés : prix, offre à 1 €, filigrane, gratuit, question d'export simple.
+- Question d'export avant l'enregistrement retirée (il l'avait gardée le 28/12).
+Inchangés : prix, offre à 1 €, filigrane, gratuit, allure de l'écran de fin.
 
 ## Ce qui est vrai, ce qui est simulé
 Vrai : caméra, enregistrement, calage, recherche du beat, passage proposé, montage, aperçu (fonctions copiées de `src/app.js` dans `engine.js`). Simulé : export, compte, paiement, paroles automatiques, filtres avancés.
 
 ## Tests
-Parcours complet joué au doigt sous Chromium, avec les prises d'exemple et avec une caméra simulée ; vidéos de la galerie, caméra refusée, son à l'oreille ; 375 × 553 à 412 × 785, 390 × 844, ordinateur ; FR et EN. Aucune erreur. Adresse de test ouverte dans son Chrome : elle n'envoie pas de morceaux de fichier (réponse 200 à une demande partielle), donc une vidéo lue directement ne peut pas avancer ni reculer ; les vidéos d'exemple sont téléchargées en entier puis jouées depuis la mémoire. **Pas testé sur un vrai iPhone.**
+Parcours complet joué au doigt sous Chromium, avec les prises d'exemple et avec une caméra simulée ; vidéos de la galerie, caméra refusée, son à l'oreille ; 375 × 553 à 412 × 785, 390 × 844, ordinateur ; FR et EN. Lecture automatique refusée (économie de batterie) et animations réduites : l'accueil reste complet. Aucune erreur. Adresse de test ouverte dans son Chrome : elle n'envoie pas de morceaux de fichier (réponse 200 à une demande partielle), donc une vidéo lue directement ne peut pas avancer ni reculer ; les vidéos d'exemple sont téléchargées en entier puis jouées depuis la mémoire. **Pas testé sur un vrai iPhone.**
 
 ## Si le propriétaire dit oui
 Le faire dans `src/`, puis comparer avec l'accueil actuel : la moitié des visites sur chaque version, et on regarde la part qui arrive à la première prise et à la vidéo récupérée.
