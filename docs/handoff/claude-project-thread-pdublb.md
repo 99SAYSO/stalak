@@ -1,6 +1,6 @@
 # Refonte proposée : la caméra devient l'accueil (maquette du 28/12/2026)
 
-Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 3 h 08 **il choisit l'accueil 1, « Plein écran »** et signale que ses vidéos ne se lancent pas toutes seules à l'arrivée : corrigé, à confirmer sur son iPhone. À 9 h 59 il garde cet accueil mais le trouve « pas assez beau ». La grotte de glace est refusée à 11 h 07. À 12 h 13 **il choisit « La banquise, mer de nuit »** sur image : construite dans la maquette, il l'essaie à 13 h 02 et donne 11 retours, tous repris le même jour (ci-dessous). Son avis sur cette version est attendu. Rien n'est changé sur stalak.app.
+Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 3 h 08 **il choisit l'accueil 1, « Plein écran »** et signale que ses vidéos ne se lancent pas toutes seules à l'arrivée : corrigé, à confirmer sur son iPhone. À 9 h 59 il garde cet accueil mais le trouve « pas assez beau ». La grotte de glace est refusée à 11 h 07. À 12 h 13 **il choisit « La banquise, mer de nuit »** sur image : construite dans la maquette, il l'essaie à 13 h 02 et donne 11 retours, tous repris le même jour (ci-dessous). À 14 h 54 l'import de ses playbacks est refusé : réparé, en ligne à 16 h 16. Son avis sur cette version est attendu. Rien n'est changé sur stalak.app.
 Maquette : https://claude-project-thread-pdublb.stalak-site.pages.dev/maquette/ (sans filmer : `?m=demo` ; anglais : `?l=en` ; pour la montrer à quelqu'un qui ne connaît pas Stalak, sans l'onglet « Maquette » : `?test`)
 Planche avant / après : https://claude.ai/artifact/UG8MLfzX1PD9TNdHcRPn2Y (ses images datent d'avant le 29/12 à 13 h : à refaire quand il aura validé les nouveaux écrans, la maquette fait foi)
 Migration : aucune.
@@ -9,6 +9,21 @@ Migration : aucune.
 
 ## Demande (28/12, 22 h 35)
 Refaire Stalak en entier d'après nos données et montrer une maquette. À la place de l'accueil et de « Créer mon snippet », on filme directement : en arrivant, la personne comprend qu'elle peut tourner ses vidéos. Raccourcir encore.
+
+## À reprendre sur stalak.app, même sans la refonte (trouvé le 29/12, rien n'y est changé)
+1. **Vidéo raccourcie sans être réencodée** (QuickTime, certaines applis) : le fichier garde des images cachées avant le début, et une « liste de montage » (`edts/elst`) qui dit de les sauter. L'aperçu les saute, la lecture image par image de `src/app.js` (`indexedSpec` + `FrameSource`) non : l'image prise pour l'export est celle de 1,4 s et 0,6 s plus tôt sur deux essais. **Les lèvres sortiraient en retard à l'export alors que l'aperçu est juste.** Mesuré avec le code de l'app, pas sur un export complet : à confirmer. Remède : la lecture de cette liste dans `site_src/maquette/lecteur.js` (`shown`, `start`, et `back` pour les temps sous zéro, que Safari perd).
+2. **Calage du son par le rythme** (`align` dans `src/app.js`) : sur une instrumentale qui tourne en boucle, une vidéo importée peut être posée une ou plusieurs mesures à côté, et la bonne place n'est pas toujours dans les choix proposés par le bouton ⇄. Mesuré avec le code de l'app sur trois instrumentales (« Emotions » et deux autres), extraits de 15 s pris n'importe où : bonne place 4 à 11 fois sur 24 selon le cas. Celui de `site_src/maquette/caler.js` : 16 fois sur 16 dans chaque cas (net, micro de téléphone, voix par-dessus, bruit, extrait de 6 s). Pas mesuré sur un son fini avec une voix, qui a plus de repères. Les prises filmées dans l'app ne sont pas touchées, leur place est connue.
+
+## Son retour du 29/12, 14 h 54 : « j'ai importé mes playbacks, ils me disent qu'il y a un problème »
+**Son parcours d'essai, toujours le même** : un son à lui, puis des playbacks déjà filmés sur ce son. À refaire avant chaque lien, avec l'habitude de l'iPhone simulée.
+- **Cause** : sur iPhone, une vidéo gardée en mémoire ne se dit jamais prête (`loadeddata`) tant qu'elle n'est pas jouée ; la page la refusait au bout de 9 s. Reproduit en simulant cette habitude ; son appareil n'est pas confirmé. Le fichier est maintenant lu directement (`importer.js`, `lecteur.js`).
+- **Lèvres** (`caler.js`, nouveau) : le son de la vidéo est posé sur le son onde contre onde, dans quatre morceaux de 3 s, avec une tolérance si la lecture d'origine était un peu trop rapide ou trop lente (0,025 %). Écart de 2 ms au plus dans tous les cas réalistes. Un autre morceau n'est jamais pris pour le bon. Si rien n'est sûr, l'ancien calage par le rythme sert de secours.
+- **Vidéos raccourcies** : la liste de montage du fichier est suivie, images identiques à l'original (Chromium et moteur de Safari).
+- **Effets** (`montage.js`) : un effet allumé se voit au moins une fois. Avant, avec les quatre effets, « Rejoue » manquait toujours sur 15 s à 120, 135 et 140 BPM.
+- **Message** : une vidéo vraiment illisible est nommée, les autres passent.
+- **Vérifié dans son Chrome** : trois vidéos HEVC 4K importées, lues en 0,52 s, montage à l'écran en 3 s, puis quatre effets ensemble : 1 376 images, 0 en retard, 0 sautée. Aussi essayés : 290 Mo, tournée sur le côté, très courte, WebM, MP4 en morceaux. Jamais sur un vrai iPhone.
+- **Piège** : 1 à 3 minutes après « success », Cloudflare sert encore un mélange d'anciens et de nouveaux fichiers. Relire chaque fichier plusieurs fois (`cache: 'reload'`) avant d'envoyer le lien.
+- Outils d'essai : `/mnt/project-files/refonte-camera/outils-essai/` (scripts seulement).
 
 ## Ses 11 retours du 29/12, 13 h 02, et ce qui a été refait
 1. **Texte de l'accueil** « trop gras, on voit pas bien, on comprend pas ». Trois textes montrés en vidéo, **il choisit le 1 à 14 h 04 : « Filme-toi sur ton son. » / « On te fait le montage. »** DM Sans, vrais mots dans la page (plus d'image), un mot par demi-temps de la musique, puis un trait sous « montage ». Anglais : « Rap your song on camera. » / « We do the edit. »
