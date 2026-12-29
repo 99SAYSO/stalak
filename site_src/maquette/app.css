@@ -20,7 +20,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 :focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:14px}
 
 #phone{position:fixed;inset:0}
-#app{position:absolute;inset:0;overflow:hidden;background:var(--bg);container-type:size;isolation:isolate}
+#app{position:absolute;inset:0;overflow:hidden;overflow:clip;background:var(--bg);container-type:size;isolation:isolate}   /* clip: nothing can scroll it, not even what reads the page aloud */
 .desk{display:none}
 
 /* ---------- viewfinder ---------- */
@@ -463,21 +463,10 @@ html[lang=en] #go b{left:calc(var(--u)*105.200);width:calc(var(--u)*194.330);hei
 .pct{position:relative;color:#fff;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(10,13,20,.6)}
 
 .lh{display:flex;align-items:center;gap:14px;position:relative}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;position:relative}
-.grid.none{display:block}
-.emp{border:3.5px dashed rgba(255,255,255,.8);border-radius:26px;background:rgba(10,13,20,.16);padding:22px 20px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;color:#fff;font:400 21px/1.2 'Lilita One',sans-serif;text-align:center;text-shadow:0 1px 4px rgba(10,13,20,.5)}
-.emp img{height:clamp(120px,24cqh,190px);width:auto}
-.cell{text-align:left;color:#fff;font-size:14px;font-weight:700;line-height:1.3;text-shadow:0 1px 3px rgba(10,13,20,.6)}
-.cell i{display:block;aspect-ratio:1/1.18;border:3.500px solid var(--ink);border-radius:20px;background:var(--ice) center 45%/cover;box-shadow:0 4px 0 var(--ink);margin-bottom:10px;position:relative}
-.cell.no i{border-style:dashed;border-color:rgba(255,255,255,.75);background:rgba(10,13,20,.16);box-shadow:none;display:grid;place-items:center}
-.cell.no i svg{width:46px;height:46px;color:#fff}
-.cell b{display:block;font:400 18px/1.15 'Lilita One',sans-serif}
 .acc{display:flex;flex-direction:column;background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:0 4px 0 var(--ink);overflow:hidden;position:relative}
 .acc button{display:flex;align-items:center;gap:13px;min-height:54px;padding:0 16px;font-size:16px;font-weight:700;text-align:left}
 .acc button+button{border-top:2.500px solid var(--ice)}
 .acc svg{width:25px;height:25px;color:var(--sky2);stroke-width:2.500}
-#pLib .sc{padding-bottom:calc(112px + var(--sb));-webkit-mask:linear-gradient(#000 calc(100% - 118px),transparent calc(100% - 88px));mask:linear-gradient(#000 calc(100% - 118px),transparent calc(100% - 88px))}
-.flt{position:absolute;left:18px;right:18px;bottom:calc(20px + var(--sb));width:auto!important}
 
 #pPro{background:#0a1c4a}
 .stage{position:absolute;left:0;right:0;top:0;height:min(39cqh,330px);background:url(/decors/scene-salle.webp) 50% 40%/cover;-webkit-mask:linear-gradient(#000 62%,rgba(0,0,0,.2) 86%,transparent);mask:linear-gradient(#000 62%,rgba(0,0,0,.2) 86%,transparent)}

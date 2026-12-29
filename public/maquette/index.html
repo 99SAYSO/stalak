@@ -12,7 +12,7 @@
   ['go-' + d.lang].forEach(function (n) { var k = document.createElement('link'); k.rel = 'preload'; k.as = 'image'; k.href = 'a/' + n + '.webp'; k.setAttribute('fetchpriority', 'high'); document.head.appendChild(k); }); })(document.documentElement, new URLSearchParams(location.search));</script>
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="offre.css">
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="offre.css"><link rel="stylesheet" href="corde.css">
 <link rel="preload" as="image" href="a/home.jpg" fetchpriority="high"><link rel="preload" as="image" href="a/bouton.webp" fetchpriority="high"><link rel="preload" as="image" href="a/bande.webp">
 <link rel="preload" as="script" href="engine.js"><link rel="preload" as="script" href="app.js">
 <script>window.homeV = fetch('a/accueil.mp4', { priority: 'low' }); homeV.catch(() => {});</script>
@@ -33,6 +33,8 @@
 <g id="i-fx"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.6 15.6l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></g>
 <g id="i-format"><rect x="6.4" y="3" width="11.2" height="18" rx="2.6"/><path d="M10.4 18h3.2"/></g>
 <g id="i-back"><path d="M14.6 5l-7 7 7 7"/></g>
+<g id="i-next"><path d="M9.400 5l7 7-7 7"/></g>
+<g id="i-globe"><circle cx="12" cy="12" r="8.600"/><path d="M3.400 12h17.200M12 3.400c2.700 2.400 3.900 5.300 3.900 8.600s-1.200 6.200-3.900 8.600c-2.700-2.400-3.900-5.300-3.900-8.600s1.200-6.200 3.900-8.600z"/></g>
 <g id="i-close"><path d="M6 6l12 12M18 6L6 18"/></g>
 <g id="i-check"><path d="M5 12.6l4.6 4.6L19.4 7"/></g>
 <g id="i-go"><path d="M4.6 12h14M13 6.4l5.6 5.6-5.6 5.6"/></g>
@@ -273,13 +275,34 @@
     </div>
   </section>
 
-  <section class="page" id="pLib"><canvas class="snowc"></canvas>
+  <!-- « Mes snippets »: the person's videos on a line, the place of the next one, one button. Nothing else (corde.css) -->
+  <section class="page flat hz" id="pLib"><canvas class="snowc"></canvas>
+    <div class="cor"></div>
+    <div class="qu" aria-hidden="true"><i class="se"></i><i class="mh"><img data-src="a/mascotte.webp" alt=""></i><img class="gi" data-src="a/glacon.webp" alt="" width="1410" height="283"><img class="gg" data-src="a/gant1.webp" alt=""><img class="gg d" data-src="a/gant2.webp" alt=""></div>
+    <div class="lh"><button type="button" class="rb" data-a="lib-back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button><h2 data-t="lbT"></h2><button type="button" class="me" data-a="acc"><img data-src="a/logo.webp" alt=""><span data-t="lbC"></span></button></div>
+    <button type="button" class="gob" data-a="lib-film"><img data-src="a/tas-g.webp" alt=""><img data-src="a/tas-d.webp" alt=""><i></i><span></span></button>
+  </section>
+
+  <!-- One of them, big, with its song -->
+  <section class="page flat" id="pSn"><canvas class="snowc"></canvas>
+    <div class="lh"><button type="button" class="rb" data-a="sn-back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button><div><h2></h2><p></p></div></div>
+    <button type="button" class="snv" data-a="sn-play"><span><canvas width="576" height="1024"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></i></span></button>
+    <div class="snb"><div class="shr"><button type="button" class="tk" data-a="post"><i><svg viewBox="0 0 24 24"><path d="M14.200 3.500v11.300a3.700 3.700 0 11-3.700-3.700"/><path d="M14.200 3.500c.3 2.800 2.100 4.700 5 5"/></svg></i>TikTok</button><button type="button" class="ig" data-a="post"><i><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.700"/><path d="M16.400 7.600h.01"/></svg></i>Instagram</button><button type="button" data-a="post"><i><svg viewBox="0 0 24 24"><use href="#i-share"/></svg></i><span data-t="okS"></span></button></div><button type="button" class="btn" data-a="sn-edit"><svg viewBox="0 0 24 24"><use href="#i-cut"/></svg><span data-t="snE"></span></button></div>
+  </section>
+
+  <!-- The account, on its own page -->
+  <section class="page" id="pAcc"><canvas class="snowc"></canvas>
     <div class="sc">
-      <div class="lh"><button type="button" class="rb" data-a="lib-close"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button><h2 data-t="lbT"></h2></div>
-      <div class="grid"></div>
-      <div class="acc"><button type="button" data-a="note"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span data-t="lbP"></span></button><button type="button" data-a="note"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg><span data-t="lbA"></span></button><button type="button" data-a="lib-how"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg><span data-t="howS"></span></button><button type="button" data-a="pro"><svg viewBox="0 0 24 24"><use href="#i-flake"/></svg><span>Stalak Pro</span></button></div>
+      <div class="lh"><button type="button" class="rb" data-a="acc-back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button><h2 data-t="lbA"></h2></div>
+      <div class="who"><img data-src="a/logo.webp" alt=""><p><b data-t="ofA"></b><span data-t="acF"></span></p><button type="button" data-a="pro" data-t="acP"></button></div>
+      <div class="acc">
+        <button type="button" data-a="note"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg><span data-t="acL"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
+        <button type="button" data-a="acc-how" aria-expanded="false" aria-controls="stp"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg><span data-t="howS"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
+        <div class="stp" id="stp"><ol class="how"><li><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></i><span><b data-t="hw1"></b><small data-t="hw1s"></small></span></li><li><i class="ic" style="--c:#ffb9b9"><svg viewBox="0 0 24 24"><use href="#i-rec"/></svg></i><span><b data-t="hw2"></b><small data-t="hw2s"></small></span></li><li><i class="ic" style="--c:#a8efc4"><svg viewBox="0 0 24 24"><use href="#i-cut"/></svg></i><span><b data-t="hw3"></b><small data-t="hw3s"></small></span></li></ol></div>
+        <button type="button" data-a="note"><svg viewBox="0 0 24 24"><use href="#i-words"/></svg><span data-t="acW"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
+        <button type="button" data-a="lang"><svg viewBox="0 0 24 24"><use href="#i-globe"/></svg><span data-t="acG"></span><small data-t="acGn"></small></button>
+      </div>
     </div>
-    <button type="button" class="btn y big flt" data-a="lib-film"><span data-t="lbGo"></span></button>
   </section>
 
   <section class="page" id="pPro">

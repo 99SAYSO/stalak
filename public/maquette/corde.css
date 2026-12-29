@@ -1,0 +1,137 @@
+/* « Mes snippets », after the drawing chosen by the owner on 29/12 (« Sur la corde »). He had said of the page before: « on sait pas on est où […] pourquoi tout est là-dedans ? ».
+   So: his videos hang on a line over the floe, the place of the next one is ready, one button. The account has a page of its own, and a video opens big.
+   Sizes are in --u, one unit of the drawing (390 wide), as on the home */
+.page.flat{transform:none}   /* what moves is the video, from one screen to the next */
+
+#pLib{--tp:calc(clamp(var(--u)*74,11.6cqh,var(--u)*98) + var(--st));--ft:calc(min(var(--u)*222,9.600cqh + var(--u)*141) + var(--sb));
+  --gp:calc(var(--u)*85);--vh:min(var(--u)*297,100cqh - var(--tp) - var(--ft) - var(--gp));--vw:calc(var(--vh)*.5625);
+  --re:calc(100cqh - var(--tp) - var(--ft) - var(--gp) - var(--vh));--mw:clamp(var(--u)*90,var(--u)*93 + var(--re)*1.1,var(--u)*132)}   /* --re: the room that is left. The mascot is as big as it lets it be */
+#pLib.two{--gp:calc(var(--u)*97);--mw:min(var(--u)*132,var(--u)*40 + var(--re)*1.1)}   /* the name of the second one is over the mascot: it never hides it */
+#pLib.many{--gp:calc(var(--u)*152);--ft:calc(var(--u)*166 + var(--sb))}   /* more than one line: the second one shows its top */
+#pLib .lh{position:absolute;left:0;right:0;top:0;height:0;display:block}
+#pLib .lh>*{position:absolute}
+#pLib h2{left:calc(var(--u)*20);top:calc(var(--u)*15 + var(--st));font-size:calc(var(--u)*33)}
+#pLib .rb{display:none;left:calc(var(--u)*16);top:calc(var(--u)*13 + var(--st))}
+#pLib.bk .rb{display:grid}
+#pLib.bk h2{left:calc(var(--u)*16 + 58px);top:calc(var(--u)*13 + 9px + var(--st));font-size:calc(var(--u)*25.500)}
+.me{right:calc(var(--u)*16);top:calc(var(--u)*13 + var(--st));height:46px;padding:0 14px 0 6px;border:3px solid var(--ink);border-radius:24px;background:#fff;box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;transition:transform var(--d1) var(--out),box-shadow var(--d1) var(--out)}
+.me img{width:32px;height:32px;border-radius:50%;border:2px solid var(--ink)}
+.me:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+
+.cor{position:absolute;inset:0;padding:var(--tp) 0 calc(var(--ft) + var(--u)*16);overflow:hidden}
+.cor{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;--mk:linear-gradient(transparent calc(var(--tp) - var(--u)*18),#000 calc(var(--tp) - var(--u)*4))}
+.many .cor{overflow:hidden auto;-webkit-mask:var(--mk);mask:var(--mk)}
+.cor::-webkit-scrollbar{display:none}
+.ln{position:relative;height:calc(var(--vh) + var(--u)*85)}   /* 21 over the videos for the line, 64 under them for the name */
+.ln+.ln{margin-top:calc(var(--u)*12)}
+.ln>svg{position:absolute;left:50%;top:0;width:calc(var(--u)*480);height:calc(var(--u)*70);margin-left:calc(var(--u)*-240);overflow:visible;stroke-linecap:butt}
+.ln.b>svg{transform:scaleX(-1)}
+.ce{--x:-90;--r:1.200deg;position:absolute;top:calc(var(--u)*21);left:calc(50% + var(--u)*var(--x) - var(--vw)/2);width:var(--vw);text-align:left;color:#fff}
+.ce.r{--x:90;--r:-1.200deg;top:calc(var(--u)*23)}
+.b .ce{--r:.5deg}.b .ce.r{--r:-1.600deg}   /* never toward each other: they would touch when they swing */
+.solo .ce{--x:0;--r:-.8deg;top:calc(var(--u)*29)}
+/* what hangs: it swings a little, like something held by two pegs */
+.hg{position:relative;display:block;transform-origin:50% 0;rotate:var(--r);animation:arr 1100ms cubic-bezier(.3,0,.3,1) calc(var(--i)*70ms) both,bal 5.2s ease-in-out calc(1100ms + var(--i)*70ms) infinite}
+.ce.r .hg{animation-duration:1100ms,6.1s}
+@keyframes arr{0%{rotate:calc(var(--r) + 5deg)}26%{rotate:calc(var(--r) - 3.200deg)}52%{rotate:calc(var(--r) + 1.800deg)}76%{rotate:calc(var(--r) - .7deg)}100%{rotate:var(--r)}}
+@keyframes bal{0%,100%{rotate:var(--r)}25%{rotate:calc(var(--r) + .75deg)}75%{rotate:calc(var(--r) - .75deg)}}
+.hg canvas{display:block;width:100%;height:auto;border:calc(var(--u)*3.500) solid var(--ink);border-radius:calc(var(--u)*3);background:var(--ink);box-shadow:0 calc(var(--u)*5) 0 rgba(10,13,20,.95),0 calc(var(--u)*14) calc(var(--u)*26) rgba(4,14,44,.38)}
+.hg svg.pg{position:absolute;top:calc(var(--u)*-14);left:calc(15.500% - var(--u)*9.500);width:calc(var(--u)*19);height:calc(var(--u)*44);rotate:1deg;animation:pg 240ms cubic-bezier(.3,1.500,.5,1) calc(var(--pd,120ms) + var(--i)*70ms) both}
+.hg svg.p2{left:calc(85% - var(--u)*9.500);rotate:-1deg;animation-delay:calc(var(--pd,120ms) + 70ms + var(--i)*70ms)}
+.ce.r .p2,.solo .p2{top:calc(var(--u)*-18)}
+@keyframes pg{0%{opacity:0;transform:translateY(calc(var(--u)*-16))}55%{opacity:1}100%{opacity:1;transform:none}}
+.hg em{position:absolute;left:calc(var(--u)*-4);bottom:calc(var(--u)*-9);padding:calc(var(--u)*6) calc(var(--u)*11) calc(var(--u)*7);background:var(--y);border:calc(var(--u)*3) solid var(--ink);border-radius:calc(var(--u)*9);box-shadow:0 calc(var(--u)*2) 0 var(--ink);color:var(--ink);font:400 calc(var(--u)*16)/1 'Lilita One',sans-serif;rotate:-6deg;animation:nv 460ms cubic-bezier(.2,1.8,.4,1) 760ms both}
+/* on a square one the watermark is in that corner: the word takes the other one */
+.hg.w em{left:auto;right:calc(var(--u)*-4)}
+@keyframes nv{0%{scale:0}100%{scale:1}}
+.ce b,.ce small{display:block;width:max(100% - var(--u)*5,var(--u)*148);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:calc(var(--u)*5);text-shadow:0 1px 3px rgba(10,13,20,.55)}
+.ce b{margin-top:calc(var(--u)*21);font:400 calc(var(--u)*19)/1.200 'Lilita One',sans-serif;letter-spacing:.2px}
+.ce small{font-size:max(13px,calc(var(--u)*14));font-weight:700;line-height:1.300}
+.ce:active .hg canvas,.ce:active .nx0{scale:.98}
+.nx0{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*10);height:var(--vh);border:calc(var(--u)*3.500) dashed rgba(255,255,255,.88);border-radius:calc(var(--u)*3);background:rgba(10,22,66,.22);text-align:center;font:400 calc(var(--u)*18)/1.200 'Lilita One',sans-serif;text-shadow:0 1px 4px rgba(10,13,20,.45);white-space:pre-line}
+.nx0 svg{width:calc(var(--u)*40);height:calc(var(--u)*40);stroke-width:3}
+
+/* the floe, and the mascot that looks at the videos over its edge: its gloves are in front of the ice */
+.qu{position:absolute;left:0;right:0;bottom:0;height:var(--ft);pointer-events:none}
+.qu>*{position:absolute;display:block}
+.qu .se{left:0;right:0;top:calc(var(--u)*62);bottom:0;background:#07153a}
+.gi{left:50%;top:0;width:max(calc(var(--u)*470),100%);height:auto;transform:translateX(-50%)}
+.mh{left:calc(50% + var(--u)*99 - var(--mw)/2);width:var(--mw);bottom:calc(100% - var(--u)*34);height:calc(var(--mw)*.9);overflow:hidden}
+.mh img{position:absolute;left:0;bottom:calc(var(--u)*34 - var(--mw)*.1);width:100%;animation:mh 700ms cubic-bezier(.3,1.350,.5,1) 420ms both,bob 4.400s ease-in-out 1.200s infinite}
+@keyframes mh{0%{transform:translateY(100%)}100%{transform:none}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 calc(var(--u)*2.600)}}
+.gg{top:calc(var(--mw)*-.03);width:calc(var(--mw)*.28);left:calc(50% + var(--u)*99 - var(--mw)*.47);animation:gg 260ms cubic-bezier(.3,1.500,.5,1) 380ms both}
+.gg.d{left:calc(50% + var(--u)*99 + var(--mw)*.205)}
+@keyframes gg{0%{opacity:0;transform:translateY(60%)}100%{opacity:1;transform:none}}
+.many .mh,.many .gg{display:none}
+@container (min-aspect-ratio:390/736){.two .mh,.two .gg{display:none}}
+/* the button: the one of the home, with live words. It hops on the first beat of every bar */
+.gob{position:absolute;left:calc(50% - var(--u)*177);width:calc(var(--u)*354);bottom:calc(var(--u)*26 + var(--sb));height:calc(var(--u)*68);border:calc(var(--u)*3.500) solid var(--ink);border-radius:calc(var(--u)*20);background:#ffd025;box-shadow:inset 0 calc(var(--u)*3) 0 #fff08a,inset 0 calc(var(--u)*-4) 0 #ff9a0a,0 calc(var(--u)*5) 0 var(--ink);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*11);font:400 calc(var(--u)*23)/1 'Lilita One',sans-serif;white-space:nowrap}
+.gob i{position:relative;width:calc(var(--u)*21);height:calc(var(--u)*21);border-radius:50%;background:var(--red);border:calc(var(--u)*2.500) solid var(--ink)}
+.gob i::after{content:"";position:absolute;inset:calc(var(--u)*-3);border-radius:50%;border:calc(var(--u)*2.200) solid var(--red);opacity:0}
+.gob img{position:absolute;top:calc(var(--u)*-15.500);left:calc(var(--u)*-12.500);width:calc(var(--u)*88)}
+.gob img+img{left:auto;right:calc(var(--u)*-12.500)}
+#pLib.on .gob{animation:hop var(--bar) linear 900ms infinite}
+#pLib.on .gob:active{animation-play-state:paused}
+#pLib.on .gob img{animation:hp var(--bar) linear 900ms infinite}
+#pLib.on .gob i{animation:rec calc(var(--bar)/4) cubic-bezier(.2,.7,.3,1) 900ms infinite}
+#pLib.on .gob i::after{animation:rcr calc(var(--bar)/2) ease-out 900ms infinite}
+
+/* one snippet, big: it plays with its song. To post it, or to go back to its edit */
+#pSn{--fb:calc(170px + var(--sb))}
+#pSn .lh{position:absolute;left:18px;right:18px;top:calc(13px + var(--st))}
+#pSn .lh div{min-width:0}
+#pSn h2{font-size:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 3px 5px;margin:-6px -3px -3px}
+#pSn .lh p{color:#fff;font-size:14px;font-weight:700;line-height:1.300;text-shadow:0 1px 3px rgba(8,26,76,.6)}
+.snv{position:absolute;left:0;right:0;top:calc(76px + var(--st));bottom:var(--fb);display:grid;place-items:center}
+.snv>span{position:relative;display:block;height:min(100cqh - 76px - var(--st) - var(--fb),(100cqw - 36px)/var(--ar));aspect-ratio:var(--ar);transform-origin:50% 0}
+.snv canvas{display:block;width:100%;height:100%;border:4px solid var(--ink);border-radius:3px;background:var(--ink);box-shadow:0 5px 0 rgba(10,13,20,.95),0 16px 34px rgba(4,14,44,.4)}
+.snv i{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px;border-radius:50%;background:rgba(10,13,20,.66);display:grid;place-items:center;color:#fff;opacity:0;transform:scale(.8);transition:opacity var(--d2) ease,transform var(--d2) var(--out)}
+.snv i svg{width:38px;height:38px;fill:currentColor;margin-left:5px}
+#app.paused .snv i{opacity:1;transform:none}
+.snb{position:absolute;left:18px;right:18px;bottom:calc(20px + var(--sb));display:flex;flex-direction:column;gap:14px;max-width:460px;margin:0 auto}
+.snb .shr{margin:0}
+.snb .btn{flex-direction:row;gap:10px;min-height:52px}
+.snb .btn svg{width:24px;height:24px;stroke-width:2.500}
+
+/* the account: what was mixed with the videos before */
+#pAcc .lh{min-height:46px}
+.who{position:relative;display:flex;align-items:center;gap:13px;min-height:88px;padding:0 14px;background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:0 4px 0 var(--ink)}
+.who img{width:54px;height:54px;border-radius:50%;border:2.500px solid var(--ink)}
+.who p{flex:1;min-width:0;font-size:14px;line-height:1.300;color:var(--soft);font-weight:700}
+.who p b{display:block;font:400 21px/1.150 'Lilita One',sans-serif;color:var(--ink)}
+.who button{min-height:46px;padding:0 15px;border:3px solid var(--ink);border-radius:15px;background:#ffd025;box-shadow:inset 0 2px 0 #fff08a,inset 0 -3px 0 #ff9a0a,0 3px 0 var(--ink);font:400 17px/1 'Lilita One',sans-serif}
+.acc .ch{margin-left:auto;width:19px;height:19px;color:#8fa3c4;transition:rotate var(--d3) var(--out)}
+.acc small{margin-left:auto;font-size:14px;color:var(--soft)}
+.acc [aria-expanded=true] .ch{rotate:90deg}
+.acc .stp{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--d4) var(--move),visibility 0s var(--d4)}
+.acc [aria-expanded=true]+.stp{grid-template-rows:1fr;visibility:inherit;transition:grid-template-rows var(--d4) var(--move)}
+.acc .stp+button{border-top:2.500px solid var(--ice)}
+.stp>ol{overflow:hidden;min-height:0;padding:0 16px;gap:14px}
+.stp li{gap:13px}
+.stp li:first-child{padding-top:2px}
+.stp li:last-child{padding-bottom:18px}
+.stp b{display:block;font-size:16px;font-weight:800}
+.stp small{display:block;margin:0;font-size:14px;line-height:1.350;font-weight:600}
+.stp .ic svg{color:var(--ink)}
+
+/* a phone on its side, a very low window: the line and the button, no floe, and the page slides */
+@container (min-aspect-ratio:1/1) or (max-height:430px){
+  #pLib,#pLib.two,#pLib.many{--tp:calc(var(--u)*72);--ft:calc(var(--u)*104);--vh:max(var(--u)*176,100cqh - var(--tp) - var(--ft) - var(--u)*85)}
+  #pLib .cor{overflow:hidden auto;-webkit-mask:var(--mk);mask:var(--mk)}
+  .qu>:not(.se){display:none}
+  .qu .se{top:0;background:linear-gradient(180deg,rgba(7,21,58,0),#07153a 44%)}
+}
+@container (min-aspect-ratio:23/10){   /* wide enough: the line on one side, the button on the other */
+  #pLib,#pLib.two,#pLib.many{--ft:calc(var(--u)*12);--vh:max(var(--u)*150,100cqh - var(--tp) - var(--ft) - var(--u)*101)}
+  #pLib .cor{padding-right:calc(var(--u)*370)}
+  #pLib .gob{left:auto;right:calc(var(--u)*28)}
+  .qu{display:none}
+}
+@container (max-height:740px){#pSn{--fb:calc(146px + var(--sb))}.snb{bottom:calc(14px + var(--sb));gap:11px}.snb .btn{min-height:48px}.snv{top:calc(70px + var(--st))}}
+@container (min-aspect-ratio:3/2){
+  #pSn .lh,.snb{left:calc(50% + 6px)}
+  .snb{margin:0}
+  .snv{top:14px;bottom:18px;left:18px;right:calc(50% + 12px)}
+  .snv>span{height:min(100cqh - 32px,(50cqw - 40px)/var(--ar))}
+}
