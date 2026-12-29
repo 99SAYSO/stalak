@@ -332,7 +332,8 @@
     </div>
   </section>
 
-  <input type="file" id="fSong" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg" hidden>
+  <!-- Each kind of song by its name, no "audio/*": an iPhone takes it for video and brings its menu up (photos, camera) instead of opening Files. app.js widens the list on the other devices -->
+  <input type="file" id="fSong" accept=".mp3,.wav,.m4a,.aac,.flac,.aif,.aiff,audio/mpeg,audio/wav,audio/x-m4a,audio/aac,audio/flac,audio/aiff" hidden>
   <input type="file" id="fSongV" accept="video/*" hidden>
   <input type="file" id="fTakes" accept="video/*" multiple hidden>
 </div>
