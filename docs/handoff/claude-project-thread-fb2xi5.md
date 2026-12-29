@@ -40,7 +40,7 @@ Statut au 29/12, 3 h 10 : cinq vidéos faites. Deux sont en ligne : « Are rappe
 - Dans chaque dossier : la HD à poster, une version légère, `couverture.jpg`, `legende.txt` et la voix (`voix-entiere-D.mp3`, à ne pas refaire). Contrôle de qualité : « PRÊTE » pour les trois.
 - Chaque chiffre à l'écran a sa source dans la fiche du Studio, jamais à l'image (sa règle du 28/12, 22 h 29) ; un crédit obligatoire va dans la légende (SAINT KID : « Post count: Channing Mitzell »). Un montant inventé porte « example ».
 - Versions d'avant, à ne plus poster : `ancienne-musique/` dans chaque dossier.
-- Personnages de rue et foule : `troupe.js`, `accessoires.js`. `film-f.js` et `objets-ring.js` : début du script Triller, en réserve, pas fini.
+- Personnages de rue et foule : `troupe.js`, `accessoires.js`. `film-f.js` et `objets-ring.js` : début du script Triller, en réserve, pas fini. `temps-f.json` contient des temps estimés, pas ceux d'une vraie voix : à refaire quand la voix existera.
 - Pour une nouvelle vidéo : partir de `film-h.js` et `son-h.py`, les plus récents.
 
 ## Relire une vidéo : les outils de `promo/questions-rap/verifs/`
