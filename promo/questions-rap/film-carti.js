@@ -1,6 +1,6 @@
 // Vidéo « Do NOT use the Carti method » (29/12/2026), d'après un reel de @sykehelpsartists : une image collée en haut dès la première image, la mascotte face caméra
 // avec un petit micro à la main, puis une démonstration en plein écran. Mêmes plans, nos personnages, nos mots, le vrai Stalak.
-// La voix commande tout : temps-carti.json (minutages provisoires tant que le script n'est pas validé).
+// La voix commande tout : temps-carti.json.
 import { creerOutils, W, H, TAU, C, toile, THREE, V, O, suite, applique, lerp, inv, doux, sortie, entree, elan } from './outils-film.js';
 import { creerTroupe } from './troupe.js';
 import { creerSerie } from './serie-bandlab.js';
@@ -8,17 +8,17 @@ import { rappeur } from '../../tools/mascotte3d/rappeurs-cites.js';
 import { put, toon, telephone } from '../../tools/mascotte3d/decors.js';
 
 export { W, H };
-export const IPS = 30, IMAGES = 1120, BATTEMENTS = 84; // 135 temps par minute
+export const IPS = 30, IMAGES = 1080, BATTEMENTS = 81; // 135 temps par minute
 const HB = 640; // hauteur de l'image du haut
 
 export async function creerFilm({ base = '', T, q = 1 }) {
-  const o = await creerOutils({ base, T, q, images: IMAGES, battements: BATTEMENTS }), { sc, font, x, FIN, TP, TEMPS, w, mots, cligne, cles, calme, mine, main, porte, plan, texte, sousTitres, surEcran, pouls } = o;
+  const o = await creerOutils({ base, T, q, images: IMAGES, battements: BATTEMENTS, pause: { plan: 9, mot: 'different.' } }), { sc, font, x, FIN, TP, TEMPS, w, mots, cligne, cles, calme, mine, main, porte, plan, texte, sousTitres, surEcran, pouls } = o;
   const tr = creerTroupe(o, base), { devant, nom, flash, signature, passageStalak, rayons } = tr, { titre, pt } = creerSerie(o, tr);
   const charge = async n => { const i = new Image(); i.src = base + n; await i.decode(); return i; };
-  const [nb, s17, c24, tom, eSon, ePrises, ePack] = await Promise.all(['photos/carti-2017-nb.jpg', 'photos/carti-scene-2017.jpg', 'photos/carti-2024.jpg', 'photos/tommy-richman.jpg', 'aide/en-song.jpg', 'aide/en-takes.jpg', 'aide/en-pack.jpg'].map(charge));
-  const ex = await Promise.all(Array.from({ length: 30 }, (_, i) => charge(`exemple/f${String(4 + i * 15).padStart(4, '0')}.jpg`)));
+  const [nb, s17, c24, tom, eSon, ePrises, eMontage, ePack] = await Promise.all(['photos/carti-2017-nb.jpg', 'photos/carti-scene-2017.jpg', 'photos/carti-2024.jpg', 'photos/tommy-richman.jpg', 'ecrans/son.jpg', 'ecrans/prises.jpg', 'ecrans/montage.jpg', 'ecrans/pack.png'].map(charge));
+  const ex = await Promise.all(Array.from({ length: 30 }, (_, i) => charge(`exemple/f${String(i === 18 ? 300 : i === 26 ? 379 : 4 + i * 15).padStart(4, '0')}.jpg`)));
   // Ses passages calmes, sans effet (sa remarque du 29/12, 11 h 31) : une seule prise par téléphone, à vitesse normale.
-  const suiteEx = (a, n) => Promise.all(Array.from({ length: n }, (_, i) => charge(`exemple/f${String(a + i).padStart(4, '0')}.jpg`))), CALME = await Promise.all([suiteEx(374, 50), suiteEx(206, 50), suiteEx(308, 24)]);
+  const suiteEx = (a, n) => Promise.all(Array.from({ length: n }, (_, i) => charge(`exemple/f${String(a + i).padStart(4, '0')}.jpg`))), CALME = await Promise.all([suiteEx(285, 67), suiteEx(206, 35), suiteEx(306, 31).then(l => l.reverse())]);
   const calmeA = (k, t) => { const l = CALME[k], n = l.length, i = Math.max(0, Math.floor(t * (k === 2 ? 15 : 30))) % (2 * n - 2); return l[i < n ? i : 2 * n - 2 - i]; };
   const m = (p, s, n = 0) => { const l = mots.filter(k => k.plan === p && k.mot.replace(/[“”]/g, '').toLowerCase().startsWith(s.toLowerCase())); if (!l[n]) throw new Error(`pas de « ${s} » dans le plan ${p}`); return l[n].a; };
 
@@ -34,7 +34,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   // La méthode Tommy : sa vraie photo à gauche, ses vrais chiffres à droite, quand la voix les dit.
   const hautTommy = t => cadre(() => { const g = x.createLinearGradient(0, 0, 0, HB); g.addColorStop(0, '#f2603a'); g.addColorStop(1, '#8e1f2c'); x.fillStyle = g; x.fillRect(0, 0, W, HB); const u = elan(inv(t, TP[2] - .02, TP[2] + .2)); x.save(); x.translate(300, 330); x.rotate(-.03); x.scale(u, u); x.fillStyle = C.encre; x.fillRect(-262, -272, 524, 544); x.fillStyle = '#fff'; x.fillRect(-254, -264, 508, 528); case_(x, tom, -238, -248, 476, 496, { z: 1 + .02 * (t - TP[2]) }); x.restore();
     const dit = (s, Y, c, coul, a) => { if (t > a - .06) texte(s, 805, Y, c, { coul, trait: .07, ech: elan(inv(t, a - .06, a + .16)) }); }; const a9 = m(5, 'NINE'), a2 = m(5, 'TWO');
-    if (t < a9 - .06) { dit('TOMMY', 270, 130, C.blanc, m(3, 'Tommy')); dit('RICHMAN', 400, 112, C.jaune, m(3, 'Richman')); } else { dit('9.5M', 205, 176, C.jaune, a9); dit('VIEWS', 330, 88, C.blanc, a9 + .1); dit('#2 HOT 100', 480, 92, C.blanc, a2); } });
+    const a1 = m(4, 'One'), aO = m(4, 'OUT'), aS = m(4, 'studio'); if (t < a1 - .06) { dit('TOMMY', 270, 130, C.blanc, m(3, 'Tommy')); dit('RICHMAN', 395, 98, C.jaune, m(3, 'Richman')); } else if (t < a9 - .06) { dit('1 SNIPPET', 200, 104, C.jaune, a1); dit('IN THE STUDIO', 325, 68, C.blanc, aS); dit('NOT OUT YET', 450, 78, C.blanc, aO); } else { dit('9.5M', 205, 176, C.jaune, a9); dit('VIEWS', 330, 88, C.blanc, a9 + .1); dit('#2 HOT 100', 475, 80, C.blanc, a2); } });
   // Trente snippets : un mur d'images tirées de sa vidéo d'exemple.
   const hautMur = t => cadre(() => { x.fillStyle = C.encre; x.fillRect(0, 0, W, HB); const L = 216, h = 384, a = m(6, 'THIRTY'); for (let i = 0; i < 15; i++) { const c = i % 5, l = Math.floor(i / 5), Y = l * h - ((t * 60) % h) - 60; case_(x, ex[(i * 7) % 30], c * L + 3, Y, L - 6, h - 6); } x.fillStyle = 'rgba(8,12,24,.45)'; x.fillRect(0, 0, W, HB); if (t > a - .06) { texte('30', 540, 250, 300, { coul: C.jaune, trait: .06, ech: elan(inv(t, a - .06, a + .2)) }); texte('SNIPPETS', 540, 480, 140, { trait: .07, ech: elan(inv(t, a + .1, a + .3)) }); } });
 
@@ -52,7 +52,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
     const inv_ = qui && R[qui]; if (inv_) { g.add(inv_); }
     return t => ({ vide: false, halo: .3, vignette: .18, m: { x: qui ? -1.5 : 0, z: 3, s: .9, sol: 0 }, vue: cles(t, {}, [[0, pt([0, 8.2, 3], 124, 1215, { fov: 34, el: .01 })], [de, pt([0, 8.2, 3], 131, 1215, { fov: 34, el: .01 }), a - de, u => u]]),
       regle: q => { applique(q, face(t, jeu)); q.sway(t + 22, 1.4); mine(q, typeof visage === 'function' ? visage(t) : visage, t); porte(q.arms[1].hand, mic); tientMic(q); },
-      avant: () => { if (!inv_) return; const z = inv_.userData.api, u = elan(inv(t, de - .02, de + .24)); inv_.visible = true; inv_.position.set(2.75, -.2 - 4 * (1 - u), .6); inv_.rotation.y = -.2; inv_.scale.setScalar(.9); z.pose({ ...(qui === 'carti' ? { right: [.12, 1.15, -.75, 0, .9], left: [.12, 1.05, -.75, 0, .9], turn: .35, tilt: -.08, nod: .06 } : { right: [1.9, .55, .7, 0, .3, 1], left: [.5, .3, .2, 0, .5], tilt: .1 * Math.sin(t * Math.PI / TEMPS), nod: .05 }), y: inv_.position.y }); z.visage(qui === 'carti' ? 'sur' : 'rire', 0, cligne(t + 1)); z.sway(t, 1.2); },
+      avant: () => { if (!inv_) return; const z = inv_.userData.api, u = de ? elan(inv(t, de - .02, de + .24)) : 1; inv_.visible = true; inv_.position.set(2.75, -.2 - 4 * (1 - u), .6); inv_.rotation.y = -.2; inv_.scale.setScalar(.9); z.pose({ ...(qui === 'carti' ? { right: [.12, 1.15, -.75, 0, .9], left: [.12, 1.05, -.75, 0, .9], turn: .35, tilt: -.08, nod: .06 } : { right: [1.9, .55, .7, 0, .3, 1], left: [.5, .3, .2, 0, .5], tilt: .1 * Math.sin(t * Math.PI / TEMPS), nod: .05 }), y: inv_.position.y }); z.visage(qui === 'carti' ? 'sur' : 'rire', 0, cligne(t + 1)); z.sway(t, 1.2); },
       dessus: () => { haut(t); if (sub) legende(t); } });
   });
   parle(0, TP[2], { qui: 'carti', haut: hautCarti, visage: t => t > TP[1] ? 'malicieux' : 'crie', jeu: [[-9, NON], [m(1, 'Carti'), POINTE, .3], [m(1, 'blow'), OUVRE, .3], [TP[1], NON, .3], [m(2, 'nobody'), OUVRE, .35]] });
@@ -62,13 +62,17 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   /* ---------- la démonstration : le vrai Stalak, tenu devant nous ---------- */
   const texEcran = () => { const c = toile(600, 1012), tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.k = c.getContext('2d'); return tx; };
   const boite = (s, Y) => { const L = s.split('|'); x.font = '700 58px "DM Sans"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; L.forEach((l, i) => { const g = x.measureText(l).width + 56; x.beginPath(); x.roundRect(540 - g / 2, Y - 46 + i * 84, g, 92, 20); x.fill(); }); x.fillStyle = C.encre; L.forEach((l, i) => x.fillText(l, 540, Y + 3 + i * 84)); };
-  const demo = (n, im, lignes, doigt, res = Infinity) => plan('iglooStudio', TP[n - 1], TP[n], g => { const tx = texEcran(), tel = devant(calme(telephone(tx, { w: 3.6, h: 6.07 }))), cotes = res < 1e6 ? [0, 1].map(() => { const e = texEcran(), c = devant(calme(telephone(e, { w: 3.6, h: 6.07 }))); c.userData.e = e; g.add(c); return c; }) : []; g.add(tel);
+  // Les vrais écrans de Stalak (captures du 29/12 : téléphone ; la case du pack vient de la version ordinateur, là où le bouton s'appelle « Make the pack »).
+  const dansTel = (k, im) => { k.fillStyle = '#0b2a66'; k.fillRect(0, 0, 600, 1012); k.drawImage(im, 0, 12, 600, 600 * im.height / im.width); };
+  const touche = (k, X, Y, c, R = 90) => { if (c <= 0 || c >= 1) return; k.fillStyle = `rgba(255,210,63,${.45 * (1 - c)})`; k.beginPath(); k.arc(X, Y, 26 + R * c, 0, TAU); k.fill(); k.strokeStyle = `rgba(255,210,63,${1 - c * c})`; k.lineWidth = 14; k.beginPath(); k.arc(X, Y, 26 + R * c, 0, TAU); k.stroke(); };
+  const demo = (n, lignes, ecran, plus = null, res = Infinity) => plan('iglooStudio', TP[n - 1], TP[n], g => { const tx = texEcran(), tel = devant(calme(telephone(tx, { w: 3.6, h: 6.07 }))), cotes = res < 1e6 ? [0, 1].map(() => { const e = texEcran(), c = devant(calme(telephone(e, { w: 3.6, h: 6.07 }))); c.userData.e = e; g.add(c); return c; }) : []; g.add(tel);
     return t => ({ seul: true, vide: true, vignette: .3, calque: rayons(t, '#1f8bff', '#0f5fd0', 540, 860), vue: cles(t, {}, [[0, pt([0, 8, 0], 100, 960)]]),
-      avant: () => { const u = inv(t, TP[n - 1], TP[n]); case_(tx.k, im, 0, 0, 600, 1012, { fy: lerp(.2, .8, doux(u)) }); const [X, Y] = doigt, c = inv(t, lerp(TP[n - 1], TP[n], .55), lerp(TP[n - 1], TP[n], .75)); if (c > 0 && c < 1) { tx.k.strokeStyle = `rgba(255,210,63,${1 - c})`; tx.k.lineWidth = 16; tx.k.beginPath(); tx.k.arc(X, Y, 40 + 90 * c, 0, TAU); tx.k.stroke(); } if (t >= res) case_(tx.k, calmeA(0, t - res), 0, 0, 600, 1012); cotes.forEach((c, i) => { const v = elan(inv(t, res - .02, res + .24)); c.visible = v > .02; case_(c.userData.e.k, calmeA(1 + i, t - res), 0, 0, 600, 1012); c.userData.e.needsUpdate = true; surEcran(c, 540 + (i ? 1 : -1) * 345 * v, 870, 13, 104 * v + 1, { rz: (i ? -1 : 1) * .1 }); }); tx.needsUpdate = true; tel.visible = true; surEcran(tel, 540, 845, 10, (res < 1e6 ? 176 - 46 * elan(inv(t, res - .02, res + .24)) : 176) * (1 + .04 * u), { rz: -.025 + .015 * Math.sin(t * 1.4), ry: .1 * Math.sin(t * 1.1) }); },
-      dessus: () => { if (n === 7) signature(t, m(7, 'stalak'), TP[7], 150); boite(lignes, 1440); } }); });
-  demo(7, eSon, 'drop your song in and|pick the best part', [300, 420]);
-  demo(8, ePrises, 'add 2 or 3 takes, they sync|and cut on the beat by themselves', [300, 420]);
-  demo(9, ePack, 'one click, 30 edits,|every one cut different', [280, 640], m(9, 'THIRTY') - .05);
+      avant: () => { const u = inv(t, TP[n - 1], TP[n]); if (t >= res) case_(tx.k, calmeA(0, t - res), 0, 0, 600, 1012); else ecran(tx.k, t); cotes.forEach((c, i) => { const v = elan(inv(t, res - .02, res + .24)); c.visible = v > .02; case_(c.userData.e.k, calmeA(1 + i, t - res), 0, 0, 600, 1012); c.userData.e.needsUpdate = true; surEcran(c, 540 + (i ? 1 : -1) * 345 * v, 870, 13, 104 * v + 1, { rz: (i ? -1 : 1) * .1 }); }); tx.needsUpdate = true; tel.visible = true; surEcran(tel, 540, 845, 10, (res < 1e6 ? 176 - 46 * elan(inv(t, res - .02, res + .24)) : 176) * (1 + .04 * u), { rz: -.025 + .015 * Math.sin(t * 1.4), ry: .1 * Math.sin(t * 1.1) }); },
+      dessus: () => { plus?.(t); boite(lignes, 1440); } }); });
+  demo(7, 'drop your song in and|pick the best part', (k, t) => { dansTel(k, eSon); touche(k, 300, 12 + 505, inv(t, m(7, 'pick'), m(7, 'pick') + .6)); }, t => t < TP[7] - .07 && signature(t, m(7, 'stalak'), TP[7], 150));
+  const aC = m(8, 'cuts'), a9 = m(9, 'hit'), aP = m(9, 'pack'), a30 = m(9, 'THIRTY') - .05;
+  demo(8, 'add 2 or 3 takes, they sync|and cut on the beat by themselves', (k, t) => { if (t < aC) { dansTel(k, ePrises); [m(8, 'two'), m(8, 'three'), m(8, 'takes')].forEach((a, i) => touche(k, 118 + 177 * i, 12 + 450, inv(t, a, a + .5))); } else { dansTel(k, eMontage); const v = doux(inv(t, aC + .1, TP[8])); k.fillStyle = '#ffd23f'; k.fillRect(48 + 500 * v, 12 + 640, 8, 96); } });
+  demo(9, 'one click, 30 edits,|every one cut different', (k, t) => dansTel(k, eMontage), t => { const v = elan(inv(t, a9 - .06, a9 + .2)) * (1 - inv(t, a30 - .04, a30 + .1)); if (v <= .3) return; const L = 1000, h = L * ePack.height / ePack.width, p = 1 - .03 * Math.sin(Math.PI * inv(t, aP, aP + .25)); x.save(); x.translate(540, 900); x.scale(v * p, v * p); x.fillStyle = C.encre; x.beginPath(); x.roundRect(-L / 2 - 12, -h / 2 - 12, L + 24, h + 36, 46); x.fill(); x.beginPath(); x.roundRect(-L / 2, -h / 2, L, h, 36); x.clip(); x.fillStyle = '#fff'; x.fillRect(-L / 2, -h / 2, L, h); x.drawImage(ePack, -L / 2, -h / 2, L, h); touche(x, 30, 0, inv(t, aP, aP + .5), 130); x.restore(); }, a30);
   // Un mois de publications : trente cases, un snippet par jour.
   plan('iglooStudio', TP[9], TP[10], () => t => ({ seul: true, vide: true, calque: rayons(t, '#1f8bff', '#0f5fd0', 540, 860), vue: cles(t, {}, [[0, pt([0, 8, 0], 100, 960)]]), dessus: () => {
     const L = 172, h = 206, X0 = 540 - 3 * L; x.fillStyle = C.encre; x.beginPath(); x.roundRect(X0 - 22, 268, 6 * L + 44, 5 * h + 44, 40); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(X0 - 14, 276, 6 * L + 28, 5 * h + 28, 34); x.fill();

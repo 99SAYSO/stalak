@@ -1,10 +1,13 @@
 # Reel « Do NOT use the Carti method » (29/12/2026)
 
-Demande : refaire instagram.com/reels/DhdV7x0TWTd (@sykehelpsartists) pour Stalak, image collée en haut dès le hook.
+Demande : refaire instagram.com/reels/DhdV7x0TWTd (@sykehelpsartists) pour Stalak, image collée en haut dès le hook. Script et images validés le 29/12 à 11 h 35.
 
-- Film : `promo/questions-rap/film-carti.js`, minutages provisoires `temps-carti.json` (à remplacer par ceux de la voix).
-- Images fixes : `promo/questions-rap/verifs/vue.sh carti 0.6,6.5,21.5 /tmp/vue.jpg 480`. Il faut les images de sa vidéo d'exemple dans `/tmp/film/exemple` (commande en tête de `rendu-film.mjs`).
+- Film : `promo/questions-rap/film-carti.js` (1 080 images, 36 s), son : `son-carti.py`, minutages : `temps-carti.json`, écrans de l'appli : `ecrans-carti/`.
+- Voix : une seule prise, faite, à ne pas refaire (`/mnt/project-files/reel-carti/video/voix-entiere-D.mp3`).
+- Refaire les minutages : `python3 -I temps.py rap-20-carti-method <voix.mp3> temps-carti.json 9:different.`
+- Images : `verifs/rendre.sh carti <dossier> 1080`, ou un passage avec `rendu-film.mjs <dossier> --film carti --de i --a j`. Il faut les images de sa vidéo d'exemple dans `/tmp/film/exemple` (commande en tête de `rendu-film.mjs`).
+- Export : `promo/questions-rap/export.sh <images> <son-final.wav> <sortie.mp4>`.
+- Exemple Stalak : images 285 à 351, 206 à 240 et 306 à 336 de sa vidéo, sans effet. Éviter 382 à 423 : vu petit, le geste ressemble à un doigt d'honneur.
+- « Make the pack » n'existe que sur ordinateur ; sur téléphone le bouton dit « Make my 30 videos ».
 - Tommy Richman en 3D : `tools/mascotte3d/rappeurs-cites.js`, réutilisable.
-- État : script et images envoyés, son accord attendu. Rien de payant n'a été fait (ni voix, ni couverture).
-- Ensuite : voix en une seule prise, `son-carti.py`, captures fraîches de l'appli (« 30 videos » choisi dans le pack), rendu, contrôles, couverture avec ChatGPT, légende.
-- Pas publié, rien dans le site ne change.
+- Livraison : `/mnt/project-files/reel-carti/video/`. Pas publié, rien dans le site ne change.

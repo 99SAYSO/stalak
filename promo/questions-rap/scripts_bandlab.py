@@ -213,6 +213,23 @@ BLOW_UP = dict(cle="rap-16-how-to-blow-up", plans=[
 ])
 
 
+# Hors série : le reel « Do NOT use the Carti method », validé le 29/12/2026. D'après @sykehelpsartists, https://www.instagram.com/reels/DhdV7x0TWTd.
+# Traduction et tableau des questions : https://claude.ai/artifact/PULqYuLpVfaS9p7RdwE4vV
+CARTI = dict(cle="rap-20-carti-method", plans=[
+  ("", "Do NOT use the Carti method to blow up.", ""),
+  ("", "You can't play MYSTERIOUS when nobody knows your name yet.", ""),
+  ("", "Use the Tommy Richman method.", ""),
+  ("", "One snippet, just him and his friends in the studio, playing a song that wasn't even OUT.", ""),
+  ("", "NINE million views in under a week. Then it dropped, straight to number TWO.", ""),
+  ("", "So film yourself rapping your song. Here's how you get THIRTY snippets out of it TODAY.", ""),
+  ("", "First, drop your song in stalak.app and pick the best part.", ""),
+  ("", "Add two or three takes. Your lips sync and the cuts land on the beat, automatically.", ""),
+  ("", "Then hit “Make the pack”. One click, THIRTY edits, every one cut different.", ""),
+  ("", "Post one a day. That's a whole MONTH.", ""),
+  ("", "Comment “SNIPPET”, and I'll send you the LINK.", ""),
+])
+
+
 if __name__ == "__main__":
     for ordre, v in enumerate(V, 1):
         f = fiche(v, ordre)
