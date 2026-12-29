@@ -1393,8 +1393,8 @@ function camOff(){ app.classList.remove('cam'); setTimeout(() => { if (!app.clas
 async function askCam(){ actx(); if (S.stream) return camLive();
   go('ask'); if (S.mode === 'demo'){ await wait(320); if (S.s === 'ask'){ camOn(); camLive(); } return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return camNo(); const run = ++S.run;
-  try { await camOn(); if (run !== S.run) return; camLive(); } catch(e){ if (run === S.run) camNo(); } }
-function camNo(){ go('live'); openPan(inApp() ? 'insta' : 'denied'); }
+  try { await camOn(); count('take_cam_open'); if (run !== S.run) return; camLive(); } catch(e){ if (run === S.run) camNo(); } }
+function camNo(){ count('take_cam_denied'); go('live'); openPan(inApp() ? 'insta' : 'denied'); }
 function camLive(){ if (S.song){ go('ready'); loopReady(); } else { go('live'); openPan('song'); } }
 
 /* ================= song ================= */
@@ -1424,6 +1424,7 @@ async function oneTake(run, n){ const demo = S.mode === 'demo', g = S.song; S.cu
   if (demo) camDemo(n); else if (!S.stream) try { await camOn(); } catch(e){ camNo(); return false; }
   const cd = $('#cd'), show = (x, ms, go_) => { cd.innerHTML = ''; const b = document.createElement('b'); b.textContent = x; if (go_) b.className = 'go'; b.style.setProperty('--cd', ms + 'ms'); cd.append(b); };
   for (let i = S.timer; i > 3; i--){ show(i, 1000); await wait(1000); if (run !== S.run) return false; }
+  if (!demo) count('step_passage');
   // the 3-2-1 falls on the beat, and the song already plays under it
   let u = g.beat; while (u < .62) u *= 2; const lead = 3 * u, L = S.b - S.a; let mr = null, ch = [], recAt = 0;
   if (!demo){ const mime = MIME.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)); mr = new MediaRecorder(S.stream, Object.assign({ videoBitsPerSecond: 8e6, audioBitsPerSecond: 192000, videoKeyFrameIntervalDuration: 1000 }, mime ? { mimeType: mime } : {})); mr.ondataavailable = e => e.data && e.data.size && ch.push(e.data); const st = new Promise(r => { mr.onstart = () => { recAt = performance.now(); r(); }; setTimeout(r, 900); }); mr.start(1000); await st; if (!recAt) recAt = performance.now(); }
@@ -1463,7 +1464,7 @@ async function takeFiles(){ if (!S.song) return openPan('song'); const all = S.p
   if (real){ const odd = S.takes.filter(k => k.odd), who = n && seenIn(S.a, Math.max(1, Math.round((S.b - S.a) / S.song.bar))).who, far = S.takes.filter((k, i) => !k.free && !who.has(i));
     if (odd.length) news.unshift(odd.length > 1 ? t('tOdds', { x: odd.length }) : t(odd[0].odd === 'none' ? 'tMute' : 'tOdd', { n: nick(odd[0].name) })); if (far.length && n > 1) news.unshift(t('tFar', { n: nick(far[0].name) })); if (all.length > list.length) news.push(t('tMax'));
     if (bad.length && n) news.unshift(bad.length > 1 ? t('tBad', { x: bad.length }) : t('nv' + bad[0][1], { n: bad[0][0] })); }
-  if (real && n) count('step_take1'); if (real && n > 2) count('step_take3'); tell(news); if (n >= 2) return build(); if (!n) return noVideo(t(bad.length > 1 ? 'nvTn' : 'nvT'), bad.slice(0, 3).map(([x, why]) => t('nv' + why, { n: x })).join(' ')); if (S.stream || S.mode === 'demo'){ go('ready'); loopReady(); } else noVideo(t('oneT'), t('oneP')); }
+  if (real && n) ['step_passage', 'take_import', 'step_take1'].forEach(x => count(x)); if (real && n > 2) count('step_take3'); tell(news); if (n >= 2) return build(); if (!n) return noVideo(t(bad.length > 1 ? 'nvTn' : 'nvT'), bad.slice(0, 3).map(([x, why]) => t('nv' + why, { n: x })).join(' ')); if (S.stream || S.mode === 'demo'){ go('ready'); loopReady(); } else noVideo(t('oneT'), t('oneP')); }
 // nothing to show yet: what happened, and the two ways to go on
 function noVideo(h, p){ $('#nvT').textContent = h; $('#nvP').textContent = p; if (S.s !== 'live') go('live'); openPan('novid'); }
 // what there is to say about the videos, one thing at a time
@@ -1582,7 +1583,10 @@ let D = null, looks = [], later = []; const door = () => D ? Promise.resolve(D) 
 const can = f => !!D && D.can(f), proLook = id => { const l = looks.find(l => l.id === id); return !!l && !l.free; }, FMT = { '9:16': '916', '4:5': '45', '1:1': '11', '16:9': '169' };
 // the steps, counted with the names of the V1 (never for the example song)
 const count = (n, x) => { if (S.quiet || S.song && S.song.demo || S.mode === 'demo') return; D ? D.step(n, x) : later.push([n, x]); };
-function wired(){ looks = D.looks(); if (S.lang !== CFG.lang) D.lang(S.lang); D.hear({ unsaved: () => S.takes.some(k => k.own) && S.kept !== S.takes && !(dr && drS === drSig()), thanks: () => !!S.edit && S.s === 'pv', back }); D.change(sync); window.addEventListener('stalak:purchase', () => { if (S.bought) return; S.bought = S.edit && !S.song.demo ? 1 : 2; if (S.bought === 1) D.ev('paid_proj'); }); later.splice(0).forEach(a => D.step(...a)); tune(); if (S.words) D.words.put(S.lyr); sync(); if (S.s === 'pv' && Two.s) showPv(true); if (S.pan === 'look'){ lookRow(); fitPan(); } for (const ms of [2500, 7000]) setTimeout(prices, ms); }
+function wired(){ looks = D.looks(); if (S.lang !== CFG.lang) D.lang(S.lang); D.hear({ unsaved: () => S.takes.some(k => k.own) && S.kept !== S.takes && !(dr && drS === drSig()), thanks: () => !!S.edit && S.s === 'pv', back, where }); D.change(sync); window.addEventListener('stalak:purchase', () => { if (S.bought) return; S.bought = S.edit && !S.song.demo ? 1 : 2; if (S.bought === 1) D.ev('paid_proj'); }); later.splice(0).forEach(a => D.step(...a)); tune(); if (S.words) D.words.put(S.lyr); sync(); if (S.s === 'pv' && Two.s) showPv(true); if (S.pan === 'look'){ lookRow(); fitPan(); } for (const ms of [2500, 7000]) setTimeout(prices, ms); }
+// what the help is told of this screen (never a name nor a word of the song)
+const where = () => '- Écran sous l’aide : ' + ({ home: 'l’accueil', ask: 'la caméra est demandée', live: 'la caméra, sans son', ready: 'la caméra, avant une prise', count: 'le compte à rebours', rec: 'une prise en cours', between: 'entre deux prises', wrap: 'les prises sont faites', build: 'le montage se fait', pv: 'le montage' }[S.s] || S.s)
+  + '\n- Son : ' + (S.song ? 'choisi' + (S.song.demo ? ' (exemple)' : '') : 'pas encore') + ' · prises : ' + S.takes.length + ' · vidéos dans Mes snippets : ' + S.made.length + ' · format : ' + S.fmt + ' · effets : ' + (S.fx.size || 'aucun') + '\n- Dernier message à l’écran : ' + ($('#toast').textContent || 'aucun') + '\n';
 // signed in, paid, stopped: the page follows
 function sync(){ if (!D) return; const was = S.sub; S.sub = D.can('nowm'); app.classList.toggle('sub', S.sub); me(); prices(); if (was === S.sub) return; if (S.sub && S.edit && S.s === 'pv') return paid(); trial(); mk0 = '-'; if (Two.s && S.s === 'pv') showPv(true); }
 /* paid, or signed in with a plan, while a snippet is there: it loses its watermark and has the effects it was shown with. From the end screen, a video that has the watermark
@@ -1731,7 +1735,7 @@ const ACT = {
   gallery(){ actx(); if (S.mode === 'demo'){ S.pend = ['demo']; if (S.song) takeFiles(); else { if (S.s === 'home') go('live'); openPan('song'); } } else $('#fTakes').click(); }, retry(){ closePan(true); askCam(); },
   redo(){ if (S.only == null) S.takes.pop(); session(S.only, 'redo'); }, pause(){ S.paused = !S.paused; paint(); }, build(){ if (S.takes.length >= 2) build(); },
   async flip(){ if (S.mode === 'demo') return toast(t('tDemo')); S.facing = S.facing === 'user' ? 'environment' : 'user'; app.classList.remove('cam'); await wait(200); closeStream(); try { await camOn(); } catch(e){ S.facing = 'user'; camOn().catch(() => {}); } }, timer(e){ S.timer = S.timer === 3 ? 10 : 3; $('#tmr').textContent = S.timer + ' s'; e.classList.toggle('act', S.timer === 10); },
-  remix, unpan(){ $('#tapv').click(); }, 'pan-cuts'(){ buildLists(); openPan('cuts'); }, 'pan-words'(){ if (S.words){ lines(); openPan('lines'); } else openPan('words'); }, 'pan-look'(){ lookRow(); openPan('look'); door().catch(() => toast(t('tNet'))); }, 'pan-fx'(){ openPan('fx'); }, 'pan-format'(){ openPan('format'); },
+  remix, unpan(){ $('#tapv').click(); }, 'pan-cuts'(){ buildLists(); openPan('cuts'); }, 'pan-words'(){ count('step_lyrics'); if (S.words){ lines(); openPan('lines'); } else openPan('words'); }, 'pan-look'(){ lookRow(); openPan('look'); door().catch(() => toast(t('tNet'))); }, 'pan-fx'(){ openPan('fx'); }, 'pan-format'(){ openPan('format'); },
   'words-auto'(){ put1(true); }, 'words-type'(){ openPan('paste'); if (!HAND) $('#wdA').focus({ preventScroll: true }); }, 'words-put'(){ put1(false); }, 'words-off'(){ words1(false); closePan(); },
   save(){ exportIt(); }, stop(){ if (D) D.cancel(); }, 'pan-mark'(){ openPan('mark'); offered(true); }, async buy(){ const w = isOn('pDone') ? 'done' : 'ask'; pausePv(); try { await door(); if (D.offer()) D.offerEv('go', w); D.buy('nowm'); } catch(e){ toast(t('tNet')); } }, keep: saveIt, 'done-back'(){ page(''); playPv(0); }, again, pack: packIt,
   clip(){ location.href = CFG.old; },

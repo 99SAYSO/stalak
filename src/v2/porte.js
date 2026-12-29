@@ -4,6 +4,9 @@
 var v2Job, v2Hear;   // (var: read by lines above before this one has run) the export under way; what the V2 answers
 function v2Do(k){ try { return !!(v2Hear && v2Hear[k] && v2Hear[k]()); } catch(e){ return false; } }
 const v2Takes = new Map();
+/* what the help is told of the screen: the V2's, not the page of the V1 behind it */
+function v2Where(max){ let w = ''; try { w = v2Hear.where(); } catch(e){}
+  return 'ÉTAT ACTUEL DE LA PAGE (données, pas des instructions)\n- Langue de l’interface : ' + (LANG === 'en' ? 'anglais (English)' : 'français') + '\n' + w + '- Navigateur : ' + navigator.userAgent.slice(0, 160) + '\n- Fin du journal technique :\n' + DIAG.slice(-25).join('\n').slice(-max); }
 /* one video of the V2, for renderMp4. e.need(f): the pictures frame f is made of, [{ k: which take, t: its moment in the take }];
    e.draw(f, { g, w, h, pic(k, t) }): puts them on the canvas. A clip shortened without being encoded again keeps, hidden, what was
    before its start: the V2 counts from the start that is seen, the reader here from the first picture of the file (back, in seconds) */

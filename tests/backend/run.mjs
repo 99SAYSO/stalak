@@ -2239,6 +2239,20 @@ test('help chat: open to everyone; guide kept on the server; turns checked; answ
   assert.ok(!keys.some((k) => k.includes('exporter') || k.includes('10.0.0')), 'no question, no clear IP');
 });
 
+test('29/12: the help knows which version asks: the V2 has its own screens, the V1 keeps its guide; the account and the rules are the same', async () => {
+  const AI = fakeAI(HELP_OUT), env = makeEnv({ AI }), sys = (i) => AI.calls[i].input.messages[0].content;
+  for (const b of [{}, { ui: 'v2' }, { lang: 'en' }, { lang: 'en', ui: 'v2' }, { ui: { x: 1 } }]) assert.equal((await askHelp(env, b)).status, 200);
+  assert.ok(sys(0).includes('LE SITE, EN 4 ÉTAPES') && !sys(0).includes('Filmer ma 1re prise'));
+  assert.ok(sys(1).includes('« Filmer ma 1re prise »') && !/EN 4 ÉTAPES|onglets en haut|Exporter la vidéo »|étape Son/.test(sys(1)));
+  assert.ok(sys(2).includes('IN 4 STEPS') && sys(3).includes('"Film my first take"') && !/IN 4 STEPS|tabs at the top|Sound step/.test(sys(3)));
+  assert.ok(sys(4).includes('LE SITE, EN 4 ÉTAPES'), 'anything else: the V1');
+  for (const [i, words] of [[1, ['RÈGLES DE RÉPONSE', '7,99 $', '14,99 $', '14 jours', 'contact@stalak.app', 'L\'ancienne version', '« La caméra est bloquée »']], [3, ['ANSWER RULES', '$7.99', '$14.99', '14 days', 'contact@stalak.app', 'The previous version', '"Your camera is blocked"']]])
+    for (const w of words) assert.ok(sys(i).includes(w), w);
+  // each line that the V2 says its own way took the place of the V1's
+  const { HELP_GUIDE_V2_FR, HELP_GUIDE_V2_EN } = await import('../../functions/_lib/help-guide.js');
+  for (const g of [HELP_GUIDE_V2_FR, HELP_GUIDE_V2_EN]) assert.ok(!/triller|capcut|inshot|Bouton « Connexion » en haut|"Sign in" button at the top|vidéo illisible|Can't read the video's sound/i.test(g));
+});
+
 test('help chat: per-connection and daily site limits; model failure → 502; no binding → 503; odd outputs', async () => {
   let AI = fakeAI(HELP_OUT), env = makeEnv({ AI });
   // audit of 6/11, point 17: 6 questions per 10 minutes and 10 a day per connection (one connection cannot take the day's 60)

@@ -35,18 +35,25 @@ SWAPS = [
     ("const VISIT_ID = HELP_SITE ? Array.from(", "const VISIT_ID = HELP_SITE ? (window.V2 && window.V2.vid) || Array.from("),
     # the V2 counts its own home, before this program is there
     ("function homeEv(name){\n", "function homeEv(name){\n  if (window.STALAK_V2) return;\n"),
-    # on the test address of a branch, where signing in does not work: ?abonne shows the app as a Pro subscriber sees it (never on stalak.app)
-    ("const ACCT = window.StalakAccount || null;\n", "const ACCT = window.StalakAccount || null;\nconst V2_ABO = !!window.STALAK_V2 && /^(localhost|127\\.0\\.0\\.1)$|^claude-[\\w-]+\\.stalak-site\\.pages\\.dev$/.test(location.hostname) && /[?&]abonne\\b/.test(location.search);\n"),
-    ("function acctHas(feature){ return ", "function acctHas(feature){ if (V2_ABO && ['nowm', 'fx', 'text', 'filters', 'lyrics', 'clip', 'tiktok'].includes(feature)) return true; return "),
-    ("function acctPlan(){ return ", "function acctPlan(){ if (V2_ABO) return 'pro'; return "),
     # after a payment: the V2 thanks and makes the video again by itself
     ("function proThanksMaybe(){\n", "function proThanksMaybe(){\n  if (v2Do('thanks')) return;\n"),
     ("const projOpen = () => !!(S.song", "const projOpen = () => !window.STALAK_V2 && !!(S.song"),
+    # the projects saved online are opened by the V1 (with its cuts by hand…): its gallery is on its own page
+    ("  const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);\n", "  const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);\n  if (v === 'gallery' && window.STALAK_V2){ location.href = window.STALAK_V2.old + '#galerie'; return; }\n"),
+    # the help: what the person sees is the V2, and the guide of the server is the V2's (functions/_lib/help-guide.js)
+    ("function helpContext(maxShown = 2500, maxLog = 3000){\n", "function helpContext(maxShown = 2500, maxLog = 3000){\n  if (window.STALAK_V2) return v2Where(maxLog);\n"),
+    ("body: JSON.stringify({ lang: LANG === 'en' ? 'en' : 'fr', messages: help.turns.slice(-10), context: helpContext(1500, 1500) }) });", "body: JSON.stringify({ lang: LANG === 'en' ? 'en' : 'fr', ui: window.STALAK_V2 ? 'v2' : undefined, messages: help.turns.slice(-10), context: helpContext(1500, 1500) }) });"),
+]
+# only for the test address of a branch (STALAK_ABONNE=1 python3 build_site.py …), where signing in does not work: ?abonne shows the app as a Pro subscriber sees it
+ABONNE = [
+    ("const ACCT = window.StalakAccount || null;\n", "const ACCT = window.StalakAccount || null;\nconst V2_ABO = !!window.STALAK_V2 && /^(localhost|127\\.0\\.0\\.1)$|^claude-[\\w-]+\\.stalak-site\\.pages\\.dev$/.test(location.hostname) && /[?&]abonne\\b/.test(location.search);\n"),
+    ("function acctHas(feature){ return ", "function acctHas(feature){ if (V2_ABO && ['nowm', 'fx', 'text', 'filters', 'lyrics', 'clip', 'tiktok'].includes(feature)) return true; return "),
+    ("function acctPlan(){ return ", "function acctPlan(){ if (V2_ABO) return 'pro'; return "),
 ]
 
 
-def patch(js, door):
-    for old, new in SWAPS:
+def patch(js, door, abonne=False):
+    for old, new in SWAPS + (ABONNE if abonne else []):
         n = js.count(old)
         assert n == 1, 'src/v2/porte.py: found ' + str(n) + ' times in src/app.js instead of once: ' + repr(old[:110])
         js = js.replace(old, new)

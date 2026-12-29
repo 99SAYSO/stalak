@@ -11,10 +11,12 @@ STALAK_V2=0 python3 build_site.py: only the V1, as before. Otherwise / and /fr/ 
 import hashlib
 import html as H
 import json
+import os
 import re
 import porte
 
 IMG = '/img/v2/'
+LAST_V1 = 'v8'   # the version (functions/_lib/releases.js) that the pages /v1/ count their visits with: the two can be told apart
 JS = ['engine', 'offre', 'montage', 'ralenti', 'lecteur', 'caler', 'importer', 'garde', 'sortie', 'app', 'cookies']
 
 
@@ -39,8 +41,8 @@ def no_notes(t):
                    for i, x in enumerate(re.split(r'(<(?:script|style)\b[^>]*>.*?</(?:script|style)>)', t, flags=re.S)))
 
 
-# what is shown over the V2: the account and its windows, the help, the cookie banner, the robot check of the sign-in, TikTok, Paddle. The rest of the V1's page stays out of sight
-OVER = ['#acctPage', '#proThx', '#helpPanel', '#v2about', '#vpool', '.rot-ask', '.st-cc', '.st-ts', '.ttk-layer', '.ttk-toast', 'iframe', '[class*=paddle]', '[style*=fixed]', '[data-over]']
+# what is shown over the V2: the account and its windows (#homeAsk: its « are you sure? »), the help, the cookie banner, the robot check of the sign-in, TikTok, Paddle. The rest of the V1's page stays out of sight
+OVER = ['#acctPage', '#homeAsk', '#proThx', '#helpPanel', '#v2about', '#vpool', '.rot-ask', '.st-cc', '.st-ts', '.ttk-layer', '.ttk-toast', 'iframe', '[class*=paddle]', '[style*=fixed]', '[data-over]']
 # the first screen in English (page.html holds it in French): there before any program
 HOME_EN = [
     ('<div id="ttl"><p><s style="--i:0">Filme-toi</s> <s style="--i:1">sur</s> <s style="--i:2">ton</s> <s style="--i:3">son.</s></p><p><s style="--i:4">On</s> <s style="--i:5">te</s> <s style="--i:6">fait</s> <s style="--i:7">le</s> <s style="--i:8">montage.',
@@ -68,7 +70,8 @@ def make(out, src, meta, PAGE, VENDOR, ASSETS, app_js, css, markup, consent, fon
     assert js.count("'visage.mjs'") == 1; js = js.replace("'visage.mjs'", json.dumps(face))
     prog = asset('v2.js', paths(js, 'v2.js'))
     # 3. the V1's program with the door of the V2 inside
-    app2 = asset('app2.js', phone_mq.rewrite(porte.patch(app_js, read('porte.js'))))
+    # STALAK_ABONNE=1: for the test address of a branch, with ?abonne to see the app as a subscriber does. Never on main
+    app2 = asset('app2.js', phone_mq.rewrite(porte.patch(app_js, read('porte.js'), os.environ.get('STALAK_ABONNE') == '1')))
     sheet = paths(read('app.css'), 'app.css'); body = no_notes(paths(read('page.html'), 'page.html'))
     entry = paths(read('entree.js'), 'entree.js'); light = read('dehors.css'); boot = read('chargeur.js')
     hide = 'html.v2 body>*:not(#v2)' + ''.join(':not(' + s + ')' for s in OVER) + '{display:none!important}'
@@ -103,6 +106,7 @@ def make(out, src, meta, PAGE, VENDOR, ASSETS, app_js, css, markup, consent, fon
         # the V1, kept as « l'ancienne version », out of Google
         old = (d / 'index.html').read_text(encoding='utf-8')
         (d / 'v1').mkdir(exist_ok=True)
-        (d / 'v1' / 'index.html').write_text(old.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex,nofollow">', 1), encoding='utf-8')
+        av = '<meta name="stalak-version" content="%s">'; assert old.count(av % version) == 1, 'the version of the page'
+        (d / 'v1' / 'index.html').write_text(old.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex,nofollow">', 1).replace(av % version, av % LAST_V1), encoding='utf-8')
         (d / 'index.html').write_text(no_notes(page), encoding='utf-8')
     return at

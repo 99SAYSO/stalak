@@ -12,6 +12,7 @@ export const RELEASES = [
   { v: 'v6', name: 'v0.6', d: '2026-12-02', title: 'Exports corrigés', notes: 'Exports iPhone et Android, test A/B de l’accueil, e-mails d’essai' },
   { v: 'v7', name: 'v0.7', d: '2026-12-03', title: 'Badges à collectionner', notes: 'Badges du filigrane, drops à l’export, formules et pages légales' },
   { v: 'v8', name: 'v1', d: '2026-12-08', title: 'Stalak v1 officielle (Sprint conversion)', notes: 'Accueil unique, parcours en 3 étapes, synchro et aperçu automatiques, écran Free / Pro, récapitulatif avant paiement, secours 720p, pack de 30, correctif des exports ratés' },
+  { v: 'v9', name: 'v2', d: '2026-12-29', title: 'La V2 : la caméra est l’accueil', notes: 'On filme dès l’arrivée, montage refait avec effets, écran de fin et « Mes snippets » ; l’ancienne version reste à /v1/' },
 ];
 
 // the version live on a day ('YYYY-MM-DD')
