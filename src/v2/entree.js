@@ -3,6 +3,10 @@
   var V = window.V2, host = document.getElementById('v2'), R = host.shadowRoot;
   if (!R) { var t = host.querySelector('template'); R = host.attachShadow({ mode: 'open' }); R.appendChild(t.content); t.remove(); }   // a browser from before 2023
   V.root = R; V.host = host; V.vid = Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return b.toString(16).padStart(2, '0'); }).join(''); var app = R.getElementById('app'), go = R.getElementById('go');
+  /* this tab held an edit when the page went. V.back 1: it comes back by itself, the home does not show in between (its end screen was there, or the browser dropped the page, or came back to it).
+     2: the home asks (app.js) */
+  var k = '', nv = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null; try { k = sessionStorage.getItem('stalak:v2') || ''; } catch (e) {}
+  if (k) V.back = /\|[01]\|e$/.test(k) || /\|[01]$/.test(k) && (document.wasDiscarded || nv && nv.type === 'back_forward') ? 1 : 2; if (V.back === 1) { app.classList.add('paged', 'bk'); R.getElementById('pMake').classList.add('on'); }
   var img = function (src) { var i = new Image(); i.src = src; return i; }, up = function (k) { requestAnimationFrame(function () { requestAnimationFrame(function () { app.classList.remove(k); }); }); }, late = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var first = [img('a/bouton.webp'), host.lang === 'en' ? img('a/go-en.webp') : img('a/go-fr.webp')].map(function (i) { return i.decode().catch(function () {}); }).concat(document.fonts ? document.fonts.load('700 33px "DM Sans"').catch(function () {}) : []);
   Promise.race([late(1500), Promise.all(first)]).then(function () { up('pre'); }); late(6000).then(function () { up('cold'); });

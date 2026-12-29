@@ -25,7 +25,7 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
   const VID = VISIT_ID, sent = new Set(), ev = (n, x) => acctEvent(n, VID ? Object.assign({ vid: VID }, x) : x);
   const user = () => ACCT && ACCT.state.user, shown = el => !!el && !el.hidden;
   // the V2 under a page of the account, a window or a payment is out of reach of the keyboard
-  { const host = document.getElementById('v2'), over = ['acctPage', 'proThx', 'helpPanel', 'v2about'].map(i => document.getElementById(i)).filter(Boolean), look = () => { const on = over.some(shown); if (host.inert !== on) host.inert = on; };
+  { const host = document.getElementById('v2'), over = ['acctPage', 'proThx', 'helpPanel', 'v2about'].map(i => document.getElementById(i)).filter(Boolean), look = () => { const on = over.some(shown); if (host.inert === on) return; host.inert = on; if (!on) v2Do('back'); };
     const mo = new MutationObserver(look); over.forEach(o => mo.observe(o, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] })); }
   let endOf = null, thumbRun = null;
   /* the export: one job at a time. job = { list: [{ cuts, need, draw }], on(p) }. Gives { ok, blob, name, wm, cat } once it is over, retries included */
@@ -81,7 +81,7 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
       some(){ const w = S.lyrics.mode === 'none' ? [] : timedLines().filter(l => l.end > S.segStart && l.t < S.segEnd).flatMap(l => l.text.split(/\s+/)).filter(Boolean).slice(0, 8); return w.length ? w : null; },
       keep: () => ({ mode: S.lyrics.mode, lines: S.lyrics.lines.map(l => Object.assign({}, l)) }), put(o){ S.lyrics.mode = o ? o.mode : 'none'; S.lyrics.lines = o ? o.lines.map(l => Object.assign({}, l)) : []; } },
     /* ---- the account and the plans ---- */
-    can: f => can(f), get user(){ return user() || null; }, get paid(){ return !!ACCT && acctPaid(); }, plan: () => acctPlan(), get checkout(){ return !!(ACCT && ACCT.checkoutOpen); },
+    can: f => can(f), get user(){ return user() || null; }, get paid(){ return !!ACCT && acctPaid(); }, plan: () => acctPlan(), me: () => ACCT ? ACCT.me() : Promise.resolve(null), get checkout(){ return !!(ACCT && ACCT.checkoutOpen); },
     account(){ acctOpen(); }, plans(why, from){ if (why) lockOpen(why, why); else apGo('pro', { from: from || 'menu' }); }, gallery(){ apGo('gallery'); }, help(){ helpOpen(true); },
     change(f){ if (ACCT) ACCT.onChange(() => setTimeout(f, 0)); document.addEventListener('stalak:plans', f); window.addEventListener('stalak:purchase', () => setTimeout(f, 0)); },
     /* the 1 euro week: its amounts come from Paddle, or nothing (never a guessed amount next to a payment button) */

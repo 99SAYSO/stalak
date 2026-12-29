@@ -827,3 +827,5 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 /* « Version française », for a French phone on the English home */
 #frl{position:absolute;right:14px;top:calc(12px + var(--st));min-height:44px;padding:0 12px;border-radius:14px;background:rgba(10,13,20,.5);color:#fff;font-size:14px;font-weight:700;opacity:0;visibility:hidden}
 #app[data-s=home]:not(.open):not(.paged) #frl:not([hidden]){opacity:1;visibility:visible}
+/* an edit that comes back after the page has been loaded again: no bar, nothing to press */
+#app.bk #pMake .bar,#app.bk #pMake .pct,#app.bk #pMake .pp,#app.bk #pMake .lnk{display:none}

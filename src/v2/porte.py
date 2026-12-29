@@ -35,6 +35,7 @@ SWAPS = [
     ("function acctPlan(){ return ", "function acctPlan(){ if (V2_ABO) return 'pro'; return "),
     # after a payment: the V2 thanks and makes the video again by itself
     ("function proThanksMaybe(){\n", "function proThanksMaybe(){\n  if (v2Do('thanks')) return;\n"),
+    ("const projOpen = () => !!(S.song", "const projOpen = () => !window.STALAK_V2 && !!(S.song"),
 ]
 
 
