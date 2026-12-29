@@ -5,7 +5,7 @@ import { lamp, toon, put, telephone } from '../../tools/mascotte3d/decors.js';
 import * as N from '../../tools/mascotte3d/personnages.js';
 
 export function creerTroupe(o, base = '') {
-  const { sc, font, cam, x, TEMPS, w, cligne, temps, pouls, rebond, cles, secousses, surEcran, calme, relief, scintilles, main, mine, texte } = o;
+  const { sc, font, cam, x, TEMPS, TM, w, cligne, temps, pouls, rebond, cles, secousses, surEcran, calme, relief, scintilles, main, mine, texte } = o;
 
   /* ---------- Lil Puddle ---------- */
   const LP = N.lilPuddle(font), NEUF = { base: 1, torse: 1, tete: 1, gonfle: 0, fonte: 0, lunettes: false, casquette: true, collier: true };
@@ -57,7 +57,7 @@ export function creerTroupe(o, base = '') {
   const passageStalak = (g, { tF, CLAC, tN = [], coeurs = Infinity, fin = Infinity }) => {
     const tx = [0, 1, 2].map(() => ecran()), tels = tx.map(e => calme(telephone(e, { w: 3.6, h: 6.07 }))), gx = ecran(), grand = calme(telephone(gx, { w: 3.6, h: 6.07 })), ecl = Array.from({ length: 8 }, () => { const e = calme(O.eclat(1, 0xfff3b0)); e.children[0].userData.fin = .5; g.add(e); return e; }), co = coeurs < 1e6 ? Array.from({ length: 13 }, (_, i) => { const c = coeur(1, i); g.add(c); return c; }) : []; g.add(...tels, grand);
     const TX = [188, 540, 892], TY = [664, 644, 664], ORDRES = [[1, 0, 2, 1, 2, 0], [2, 1, 0, 2, 0, 1], [0, 2, 1, 0, 1, 2]];
-    const montage = t => { const b = Math.max(0, Math.floor((t - CLAC) / TEMPS + 1e-4)), v = tN.filter(a => t >= a).length; return prise(ORDRES[v % 3][b % 6], t - CLAC + b * .31 + v * .77 + .4); }; // une prise différente à chaque temps, comme le mode rapide de l'app
+    const montage = t => { const b = Math.max(0, Math.floor((t - CLAC) / (TM ?? TEMPS) + 1e-4)), v = tN.filter(a => t >= a).length; return prise(ORDRES[v % 3][b % 6], t - CLAC + b * .31 + v * .77 + .4); }; // une prise différente à chaque temps, comme le mode rapide de l'app
     return Object.assign((t, { X = 620, Y = 850, ppu = 172, D = 11 } = {}) => { const c = entree(inv(t, CLAC - .2, CLAC)), apres = t >= CLAC;
       tels.forEach((o, i) => { const u = elan(inv(t, tF[i] - .1, tF[i] + .14)); o.visible = t > tF[i] - .1 && !apres; if (!o.visible) return; tx[i].peint(prise(i, t - tF[i]), numero(i, t)); surEcran(o, lerp(TX[i], X, c), lerp(TY[i], Y - 20, c), 12 - i * .3, lerp(92, 150, c) * u * (1 + .1 * Math.exp(-Math.max(0, t - tF[i]) * 9)), { rz: [.05, 0, -.05][i] * (1 - c) + .015 * Math.sin(t * 3 + i), ry: [.16, 0, -.16][i] * (1 - c) }); });
       grand.visible = apres && t < fin; if (grand.visible) { gx.peint(montage(t)); const neuf = [CLAC, ...tN].reduce((s, a) => s + (t >= a ? .1 * Math.exp(-(t - a) * 10) : 0), 0); surEcran(grand, X, Y, D, ppu * (1 + .055 * pouls(t) + neuf), { ry: -.1 + .05 * Math.sin(t * 2.4), rz: .02 * (temps(t) % 2 ? 1 : -1) }); }
