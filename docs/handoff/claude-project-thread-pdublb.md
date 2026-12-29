@@ -1,6 +1,6 @@
 # Refonte proposée : la caméra devient l'accueil (maquette du 28/12/2026)
 
-Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 3 h 08 **il choisit l'accueil 1, « Plein écran »** et signale que ses vidéos ne se lancent pas toutes seules à l'arrivée : corrigé, à confirmer sur son iPhone. Rien n'est changé sur stalak.app.
+Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 3 h 08 **il choisit l'accueil 1, « Plein écran »** et signale que ses vidéos ne se lancent pas toutes seules à l'arrivée : corrigé, à confirmer sur son iPhone. À 9 h 59 il garde cet accueil mais le trouve « pas assez beau » : refait dans un décor de glace, son avis est attendu. Rien n'est changé sur stalak.app.
 Maquette : https://claude-project-thread-pdublb.stalak-site.pages.dev/maquette/ (sans filmer : `?m=demo` ; anglais : `?l=en` ; pour la montrer à quelqu'un qui ne connaît pas Stalak, sans l'onglet « Maquette » : `?test`)
 Planche avant / après : https://claude.ai/artifact/UG8MLfzX1PD9TNdHcRPn2Y
 Migration : aucune.
@@ -10,6 +10,16 @@ Migration : aucune.
 ## Demande (28/12, 22 h 35)
 Refaire Stalak en entier d'après nos données et montrer une maquette. À la place de l'accueil et de « Créer mon snippet », on filme directement : en arrivant, la personne comprend qu'elle peut tourner ses vidéos. Raccourcir encore.
 
+## Son avis du 29/12, 9 h 59 : on garde l'accueil 1, mais plus beau
+« On garde celui-ci mais tu peux pas l'améliorer encore ? Je trouve bien mais pas assez beau. » Même accueil (vidéo plein écran, titre, 3 prises, un bouton, mêmes mots), nouveau décor : on regarde la vidéo depuis l'intérieur d'une grotte de glace.
+- **Dessins** faits avec ChatGPT dans son Chrome, dans le trait de la mascotte, puis détourés : stalactites (`a/glace.webp`), mur de glace avec trois fenêtres (`a/mur.webp`), neige (`a/neige.webp`, reprise sur tous les écrans), tas de neige sur le bouton (`a/tas-g.webp`, `a/tas-d.webp`), cadres glace, jaune et rouge (`a/cadre-*.webp`). Originaux sur fond vert et recettes : `/mnt/project-files/refonte-camera/decor-glace/`.
+- **Titre** en capitales avec du relief, dessiné en SVG dans la page (fr et en). La phrase reste lue par les lecteurs d'écran (`#say`).
+- **Film** `a/accueil.mp4` refait (3,1 Mo, 1040×1088 : la vidéo à gauche, les trois prises à droite) : plus net, couleurs plus chaudes pour le snippet, prises neutres pendant « Tu filmes ». La page recadre chaque plan pour que le visage reste au-dessus du titre.
+- **Mouvement** : à l'arrivée la glace descend et le mur monte de la neige ; la fenêtre de la prise à l'image devient jaune, rouge quand on filme ; en partant, le mur rentre dans la neige et le bouton devient le bouton rond.
+- **Première vue** écrite dans la page : image, titre et bouton sont là avant les programmes, et un appui fait trop tôt est gardé.
+- **Vidéos qui partent seules, renforcé** : un téléphone occupé peut mettre plus d'une seconde et demie à donner la première image. Avant, la page abandonnait et passait à la vidéo ordinaire, que l'iPhone refuse en économie d'énergie. Elle essaie maintenant les deux et garde ce qui démarre.
+- Essayé : 12 tailles d'écran, français et anglais, 15 cas de démarrage (vidéo refusée, sans décodeur, décodeur lent ou en panne, réseau lent, animations réduites), moteur de Safari, parcours complet. Jamais sur un vrai iPhone.
+
 ## Son choix du 29/12, 3 h 08 : l'accueil 1, et ses vidéos partent seules
 « Le 1. Mais quand on arrive sur la page, les vidéos du menu se lancent pas toutes seules. » Les accueils 2 et 3 sont retirés de la maquette.
 
@@ -18,7 +28,7 @@ Deux causes possibles sur iPhone, corrigées toutes les deux (on ne sait pas laq
 - En économie d'énergie, un iPhone refuse de lancer une vidéo sans un appui, même muette (bug WebKit 216887).
 
 Ce qui change dans la maquette (`site_src/maquette/app.js`, de `homeLoad` à `startEx`) :
-- L'accueil n'utilise plus une vidéo du navigateur. Un seul petit film (`a/accueil.mp4`, 2,6 Mo, 10,7 s : le snippet puis le tournage) est décodé image par image (`VideoDecoder`) et dessiné dans la page, à l'arrivée, sans rien demander au téléphone. Il démarre avant la fin du téléchargement.
+- L'accueil n'utilise plus une vidéo du navigateur. Un seul petit film (`a/accueil.mp4`, 10,7 s : le snippet puis le tournage) est décodé image par image (`VideoDecoder`) et dessiné dans la page, à l'arrivée, sans rien demander au téléphone. Il démarre avant la fin du téléchargement.
 - Si le téléphone ne sait pas le faire (avant iOS 16.4) : vidéo ordinaire, et si elle est refusée, une vraie image, puis la lecture au premier appui.
 - Un appui sur la vidéo met le son, un deuxième le coupe. Animations réduites : un seul tour, puis une image fixe.
 - Le premier appui de la visite prépare aussi les autres vidéos (caméra d'exemple, montage), pour qu'elles ne soient pas refusées ensuite.
