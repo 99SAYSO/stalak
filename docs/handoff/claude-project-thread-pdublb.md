@@ -3,6 +3,18 @@
 Statut : **EN LIGNE sur stalak.app, pour tout le monde, depuis le 29/12 à 21 h 52** (« Mets en ligne » du propriétaire à 21 h 26), version `v9`. Petite correction à 22 h 04 (le badge, ci-dessous). `main` : `d844332` puis `0a588a2`. Migration : aucune. Fonctions du serveur : seule l'aide a changé (elle connaît les écrans de la V2), et le numéro de version.
 Adresse de test de la branche : https://claude-project-thread-pdublb.stalak-site.pages.dev/fr/ (maquette : `/maquette/?test`, prêtée à un ami du propriétaire, à garder).
 
+## Prêt, PAS ENCORE PUBLIÉ : le geste « retour » (30/12, 0 h 20)
+- **Le défaut** : la V2 n'avait aucune étape dans l'historique du navigateur. Glisser depuis le bord (iPhone), le bouton retour (Android) ou la flèche du navigateur quittait le site, ou le rechargeait, un montage en main. Trouvé dans les premières visites : un iPhone en France a chargé la page trois fois en dix secondes (la cause exacte de cette visite-là n'est pas prouvée, le défaut l'est).
+- **La correction** (branche, commit `dc436d7`) : `src/v2/retour.js` pose une étape par écran, seulement pendant que la personne touche la page (Safari et Chrome sautent les étapes posées toutes seules). « Retour » fait ce que fait la flèche ou la croix de l'écran (`upOne` dans `src/v2/app.js`). Le montage en cours part dans « Mes snippets », « À finir » ; les prises attendent le bouton. Pendant un export, une fabrication ou un paiement, « retour » ne coupe rien. Les pages de la V1 (compte, aide) gardent leurs propres étapes. Les compteurs de Cloudflare et de Google ne voient pas ces étapes : un écran n'est pas une page.
+- Aussi : le lien « Stalak » en bas de « À propos » ferme la page au lieu de tout recharger.
+- **Essayé** : 33 contrôles du geste par langue et taille (téléphone, ordinateur), le tournage, le rechargement, le moteur de Safari (WebKitGTK), puis tout le reste (compte, Google, aide, paiement, pack, export, 177 essais du serveur). Pas sur un vrai iPhone.
+- **Pour publier** : la recette « Publier la suite » plus bas. Aucune migration. La publication attend le oui du propriétaire (carte posée dans la conversation le 30/12 à 0 h 20).
+
+## Le premier soir (29/12, de 22 h 08 à 23 h 43, Paris)
+- 11 visites, toutes sur iPhone : bouton 7, caméra ouverte 7 fois sur 7, son 3, prises 3, montage 4, 3 exports par 2 personnes, 0 raté.
+- **Un visiteur aux États-Unis a tout fait sur un vrai iPhone** : filmer, exporter, se connecter avec Google, payer 1 €, revoir sa vidéo refaite sans filigrane, paroles automatiques.
+- À surveiller : entre la caméra et le son (7 puis 3), le navigateur intégré d'Instagram. Trop peu de visites pour comparer avec avant.
+
 ## Revenir en arrière
 - Le plus rapide : dans Cloudflare Pages, projet `stalak-site`, remettre le déploiement `94ba4a62` (code `a932c6c`). Quelques minutes.
 - Par le code : `STALAK_V2=0 python3 build_site.py --domain stalak.app --email contact@stalak.app`, puis publier : la V1 revient à l'adresse principale.
@@ -14,7 +26,7 @@ Adresse de test de la branche : https://claude-project-thread-pdublb.stalak-site
 - En visiteur : vrais prix, page de connexion, offre à 1 €, fenêtre de paiement de Paddle ouverte puis fermée sans rien taper.
 - L'ancienne version et la galerie en ligne (`/v1/#galerie`).
 - **Trouvé là et corrigé** : le badge choisi dans l'ancienne version (`stalak:badge`) était posé sur les vidéos d'un abonné sans être montré avant, et la V2 n'a pas de quoi l'enlever. Dans la V2, plus jamais de badge (`badgeMine`, `src/v2/porte.py`).
-- **Jamais fait** : un vrai iPhone ; une vraie connexion et un vrai paiement par la V2 ; les paroles automatiques en ligne.
+- **Jamais fait par Claude** : un vrai iPhone, une vraie connexion, un vrai paiement, les paroles automatiques en ligne. Un visiteur les a faits le 29/12 au soir, sans erreur (« Le premier soir », ci-dessus).
 
 ## Comparer avec avant
 - Dans `visits`, la colonne `av` vaut `v9` pour la V2 et `v8` pour l'ancienne version et tout ce qui précède. Mêmes noms d'étapes que la V1, plus trois à elle : `take_cam_open`, `take_cam_denied`, `take_import`.
