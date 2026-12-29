@@ -34,3 +34,7 @@ Branche `claude/project-thread-f0o8r9`. Maquette : https://claude-project-thread
 - Une main très rapide ou qui passe devant le visage reste un peu floue pendant le ralenti.
 - Pas encore dans les packs, ni dans l'export en temps réel des vieux navigateurs.
 - Pas essayé sur un vrai iPhone.
+
+## Vu dans le vrai Chrome du propriétaire (MacBook Air, 29/12, 12 h 30)
+- Aperçu : 60 images par seconde, aucune figée pendant le ralenti, blanc total à 3,08 s ; ralenti préparé en 0,7 s. Export de 12 s avec effets : 1,8 à 2,0 s, comme sans effets.
+- **À corriger à part, déjà là sans ce travail** : l'encodeur vidéo s'arrête souvent (« export : Encoding error »). L'appli réessaie seule et réussit le plus souvent, sinon « L'export n'a pas marché ». Compté : 9 erreurs et 1 échec sur 7 exports sans effets, 14 erreurs et 0 échec sur 7 avec effets ; sur la maquette `claude-project-thread-0e4074` (sans ce travail), 7 erreurs et 3 échecs sur 8. Pas mesuré sur stalak.app. Cause pas trouvée (encodeur du Mac occupé, ou réglage).
