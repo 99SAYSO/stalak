@@ -11,3 +11,9 @@ Demande : refaire instagram.com/reels/DhdV7x0TWTd (@sykehelpsartists) pour Stala
 - « Make the pack » n'existe que sur ordinateur ; sur téléphone le bouton dit « Make my 30 videos ».
 - Tommy Richman en 3D : `tools/mascotte3d/rappeurs-cites.js`, réutilisable.
 - Livraison : `/mnt/project-files/reel-carti/video/`. Pas publié, rien dans le site ne change.
+
+## Version 3 (29/12, 12 h 45) : une action 3D par phrase
+
+Son avis de 12 h 15 : la version 1 ne bougeait pas assez. Voix, textes et image du haut inchangés ; tous les plans fixes remplacés dans `film-carti.js` (fonction `scene`) :
+bombe qui explose et fait voler Carti ; mascotte à lunettes devant un public qui s'en va ; Tommy qui tombe du ciel ; studio où les amis arrivent ; compteur à 9 500 000 ; bloc qui monte à la place 2 ; mascotte qui se filme puis 30 téléphones ; mascotte qui se sert de Stalak (lance le son, lance les prises, saute sur « Make the pack », remplit le mois) ; elle tape SNIPPET et envoie LINK.
+Aucune secousse de caméra. Bruitages recalés sur les actions dans `son-carti.py`. Livré : `carti-method-v3.mp4` ; versions 1 et 2 dans `ancienne-version/`.

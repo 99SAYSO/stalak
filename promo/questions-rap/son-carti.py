@@ -28,18 +28,30 @@ def bruitages(p):
     # 1 et 2. Le hook, puis « mysterious ».
     pose(0, choc(140, 42, .34, .2), -14)
     lourd(w(1, 1) + .02, -11)
-    coup(w(1, 7) + .02, -15)
+    lourd(w(1, 7) + .06, -10)                             # la bombe saute, Carti s'envole
+    pose(w(1, 7) + .12, glisse(300, 1300, .5), -27, .3)
     pose(w(2, 3) + .05, glisse(420, 220, .4), -27)
+    for i in range(4):                                   # les points d'interrogation
+        pose(w(2, 5) + .08 * i, plop([392, 440, 370, 415][i], .14), -26, .5 * (-1) ** i)
+    pose(w(2, 7) + .1, glisse(500, 250, .5), -30)
     # 3 à 5. Tommy : la photo tombe, puis les chiffres.
     passe(PLANS[2] - .05)
     pose(PLANS[2], papier(.2), -23, -.3)
     coup(w(3, 2) + .02, -15, .2)
     coup(w(3, 3) + .02, -13, .2)
+    pose(w(3, 2) - .3, glisse(1200, 300, .34), -28, .2)  # il tombe du ciel
+    pose(w(3, 4) + .02, papier(.12), -17)                # ils se tapent dans la main
+    for i in range(3):                                   # les amis arrivent en sautant
+        pose(w(4, 6) - .1 + .12 * i, plop([523, 659, 784][i], .13), -23, .5 * [-1, 1, 0][i])
+    coup(w(4, 16) + .02, -15)
     p.compte(PLANS[4] - .3, w(5, 0), 900, 2600, 10, -31)
     lourd(w(5, 0) + .02, -10, .2)
     pose(w(5, 0) + .04, ting(1568, .6), -22, .2)
-    coup(w(5, 11) + .02, -11, .2)
-    pose(w(5, 11) + .04, ting(1760, .5), -23, .2)
+    coup(w(5, 13) + .02, -11, .2)
+    pose(w(5, 13) + .04, ting(1760, .5), -23, .2)
+    pose(w(5, 9) - .3, glisse(1300, 400, .34), -28)      # le son tombe, puis le bloc monte
+    coup(w(5, 9) + .07, -12)
+    pose(w(5, 10) - .05, glisse(260, 1100, .8), -26)
     # 6. Trente.
     passe(PLANS[5] - .05)
     lourd(w(6, 10) + .02, -10)
@@ -47,14 +59,18 @@ def bruitages(p):
         pose(w(6, 11) + .06 * i, plop([523, 587, 659, 784, 880, 988][i], .1), -26, .5 * (i % 3 - 1))
     # 7 à 9. La démonstration.
     passe(PLANS[6] - .05)
-    pose(w(7, 5), plop(880, .16), -21)
+    S(w(7, 1), -26, d=.3, de=500, vers=2400)             # la boule vole jusque dans le téléphone
+    pose(w(7, 4) + .05, plop(880, .16), -19)
+    pose(w(7, 4) + .07, ting(1568, .4), -27)
     touche(w(7, 9))
     passe(PLANS[7] - .05)
-    for i in (1, 3, 4):
-        touche(w(8, i))
+    for i in (1, 3, 4):                                  # chaque prise part de sa main et se range
+        S(w(8, i), -28, d=.2, de=600, vers=2200)
+        touche(w(8, i) + .36)
     S(w(8, 10), -24, d=.2, de=600, vers=3000)
     pose(w(8, 10), tic(2600), -20)
-    pose(w(9, 1), plop(659, .14), -21)
+    pose(w(9, 1), glisse(300, 700, .25), -26)            # elle saute sur le bouton
+    coup(w(9, 4) + .02, -11)
     touche(w(9, 4))
     lourd(w(9, 7) + .0, -11)
     for i in range(3):
@@ -68,7 +84,8 @@ def bruitages(p):
     passe(PLANS[10] - .05)
     for i in range(7):
         pose(w(11, 1) - .1 + .086 * i, tic(1900 + 90 * (i % 3)), -23)
-    coup(w(11, 4) + .02, -15)
+    S(w(11, 4), -24, d=.3, de=500, vers=2600)            # le lien part vers nous
+    coup(w(11, 4) + .4, -14)
 
 
 F.lance(bruitages, sys.argv[1:4] if __name__ == '__main__' else None)
