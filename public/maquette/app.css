@@ -506,7 +506,7 @@ html[lang=en] #go b{left:calc(var(--u)*105.200);width:calc(var(--u)*194.330);hei
 #toast{position:absolute;left:50%;top:calc(66px + var(--st));transform:translate(-50%,-10px);width:max-content;max-width:min(340px,88cqw);background:var(--ink);color:#fff;border-radius:16px;padding:11px 17px;font-size:15px;line-height:1.35;font-weight:700;text-align:center;opacity:0;visibility:hidden;transition:opacity var(--d2) ease,transform var(--d2) var(--out),visibility 0s var(--d2);pointer-events:none}
 #app.paged #toast{top:auto;bottom:calc(98px + var(--sb))}
 /* on the montage, the words are a label on the lower edge of the video: they never hide the effect */
-#app[data-s=pv]:not(.paged) #toast{left:var(--labx,50%);top:calc(var(--lab,300px) - 18px);padding:8px 15px;font-size:14.500px;border-radius:12px}
+#app[data-s=pv]:not(.paged) #toast{left:var(--labx,50%);top:calc(var(--lab,300px) - 18px);max-width:min(340px,var(--labw,88cqw));padding:8px 15px;font-size:14.500px;border-radius:12px}
 #toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity var(--d2) ease,transform var(--d2) var(--out)}
 
 /* ---------- the mock-up's own tab (not part of the design) ---------- */

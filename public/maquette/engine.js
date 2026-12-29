@@ -14,6 +14,8 @@ const PACES = {
   normal:  { hold:.28, bar:[[[4],.72],[[2,2],.28]],                             last:[[[2,2],.5],[[4],.3],[[3,1],.2]] },
   nerveux: { hold:.08, bar:[[[2,2],.5],[[1,1,2],.2],[[2,1,1],.15],[[4],.15]],    last:[[[1,1,1,1],.4],[[2,1,1],.3],[[2,2],.3]] }
 };
+const withTimeout = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(what + ' trop long')), ms))]);
+const BAND_SAME = 0.21, BLACK_MIN = 0.3;
 function decoder(){ return decCtx || (decCtx = new OfflineAudioContext(1, 1, 44100)); }
 function decode(ab){ return new Promise((res, rej) => { try { const p = decoder().decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); } catch(e){ rej(e); } }); }
 function toMono(buf){ const n = buf.length, c = buf.numberOfChannels, out = new Float32Array(n); for (let ch=0; ch<c; ch++){ const d = buf.getChannelData(ch); for (let i=0;i<n;i++) out[i] += d[i]/c; } return out; }
@@ -312,6 +314,85 @@ function findAsc(bytes){
   return null;
 }
 function makeAsc(ot, fi, cc){ return new Uint8Array([(ot << 3) | (fi >> 1), ((fi & 1) << 7) | (cc << 3)]); }
+async function readMp4Indexed(file){
+  if (!window.MP4Box || !isMp4Like(file)) return null;
+  let idx = null; try { idx = await readIndex(file); } catch(e){ return null; }
+  if (!idx) return null;
+  const info = idx.info, vt = info.videoTracks[0], at = pickAudio(info);
+  const out = { vt, at, vS: [], aS: [], rot: 0, aPriming: 0, info, how: 'index' };
+  try {
+    if (vt){
+      const trak = idx.mp4.getTrackById(vt.id), e = trak.mdia.minf.stbl.stsd.entries[0];
+      out.vW = (e && e.width) || vt.video.width; out.vH = (e && e.height) || vt.video.height;
+      const m = (trak.tkhd && trak.tkhd.matrix) || vt.matrix || [65536,0,0,0,65536,0];
+      const rot = Math.round(Math.atan2(m[1], m[0]) * 180 / Math.PI); out.rot = ((Math.round(rot/90)*90) % 360 + 360) % 360;
+      out.vDur = vt.duration && vt.timescale ? vt.duration / vt.timescale : 0;
+    }
+    if (at){
+      const trak = idx.mp4.getTrackById(at.id);
+      out.asc = findAsc(new Uint8Array(idx.buf, trak.start, trak.size));
+      const el = trak.edts && trak.edts.elst && trak.edts.elst.entries, first = el && el.find(x => x.media_time >= 0);
+      out.aPriming = first ? first.media_time / trak.mdia.mdhd.timescale : 0;
+      const sm = trak.samples || [];
+      out.aS = sm.map(x => ({ offset: x.offset, size: x.size, cts: x.cts, dts: x.dts, duration: x.duration, timescale: x.timescale, is_sync: x.is_sync, data: null }));
+      // samples stored back to back are read in one go; a few reads run at the same time
+      const runs = []; let cur = null;
+      for (const x of out.aS){ if (cur && x.offset === cur.end && cur.end - cur.start < 4e6){ cur.items.push(x); cur.end += x.size; } else { cur = { start: x.offset, end: x.offset + x.size, items: [x] }; runs.push(cur); } }
+      for (let i = 0; i < runs.length; i += 24){
+        await Promise.all(runs.slice(i, i + 24).map(async r => {
+          const b = new Uint8Array(await file.slice(r.start, r.end).arrayBuffer());
+          for (const x of r.items) x.data = b.subarray(x.offset - r.start, x.offset - r.start + x.size);
+        }));
+      }
+    }
+  } catch(e){ diag('lecture MP4 (index) : ' + (e && e.message)); return null; }
+  return out;
+}
+async function readIndex(file){
+  const boxes = []; let pos = 0, guard = 0;
+  while (pos + 8 <= file.size && guard++ < 5000){
+    const h = new DataView(await file.slice(pos, pos + 16).arrayBuffer());
+    let size = h.getUint32(0); const type = String.fromCharCode(h.getUint8(4), h.getUint8(5), h.getUint8(6), h.getUint8(7));
+    if (size === 1) size = Number(h.getBigUint64(8)); else if (size === 0) size = file.size - pos;
+    if (size < 8) break;
+    boxes.push({ type, pos, size }); pos += size;
+  }
+  const keep = boxes.filter(x => x.type === 'ftyp' || x.type === 'moov');
+  if (!keep.some(x => x.type === 'moov')) return null;
+  const parts = await Promise.all(keep.map(x => file.slice(x.pos, x.pos + x.size).arrayBuffer()));
+  const u = new Uint8Array(parts.reduce((a, q) => a + q.byteLength, 0)); let o = 0; for (const q of parts){ u.set(new Uint8Array(q), o); o += q.byteLength; }
+  const buf = u.buffer; buf.fileStart = 0;
+  const mp4 = MP4Box.createFile(); let info = null; mp4.onError = () => {}; mp4.onReady = i => { info = i; };
+  try { mp4.appendBuffer(buf); mp4.flush(); } catch(e){ return null; }
+  return info ? { mp4, info, buf } : null;
+}
+async function indexedSpec(file){
+  if (!window.MP4Box || !isMp4Like(file)) return null;
+  let idx = null; try { idx = await readIndex(file); } catch(e){}
+  if (!idx || !idx.info.videoTracks[0]) return null;
+  const vt = idx.info.videoTracks[0], trak = idx.mp4.getTrackById(vt.id), all = trak.samples;
+  if (!all || !all.length) return null;
+  const e = trak.mdia.minf.stbl.stsd.entries[0], box = e && (e.avcC || e.hvcC || e.av1C);
+  const desc = box && box.start != null ? new Uint8Array(idx.buf, box.start + box.hdr_size, box.size - box.hdr_size).slice() : null;
+  let codec = vt.codec; if (codec.startsWith('vp08')) codec = 'vp8';
+  const config = { codec, codedWidth: (e && e.width) || vt.video.width, codedHeight: (e && e.height) || vt.video.height }; if (desc) config.description = desc;
+  const m = (trak.tkhd && trak.tkhd.matrix) || [65536,0,0,0,65536,0];
+  const rr = Math.round(Math.atan2(m[1], m[0]) * 180 / Math.PI), rot = ((Math.round(rr/90)*90) % 360 + 360) % 360;
+  const samples = all.map(x => ({ offset: x.offset, size: x.size, cts: x.cts, dts: x.dts, duration: x.duration, timescale: x.timescale, is_sync: x.is_sync, data: null }));
+  let minCts = Infinity; for (const x of samples) minCts = Math.min(minCts, x.cts);
+  const ts = samples[0].timescale, fps = samples.length / ((samples[samples.length-1].dts - samples[0].dts + samples[0].duration) / ts);
+  return { samples, config, rot, minCts, fps, codec, file, vW: config.codedWidth, vH: config.codedHeight, how: 'index' };
+}
+async function fullSpec(file){
+  if (file.size > 150*1024*1024) return null; // never load a big file whole in memory
+  const r = await readMp4(file, { video: true });
+  if (!r || !r.vt || !r.vS.length) return null;
+  let codec = r.vt.codec; if (codec.startsWith('vp08')) codec = 'vp8';
+  const config = { codec, codedWidth: r.vW, codedHeight: r.vH }; if (r.vDesc) config.description = r.vDesc;
+  let minCts = Infinity; for (const x of r.vS) minCts = Math.min(minCts, x.cts);
+  const ts = r.vS[0].timescale, fps = r.vS.length / ((r.vS[r.vS.length-1].dts - r.vS[0].dts + r.vS[0].duration) / ts);
+  return { samples: r.vS, config, rot: r.rot, minCts, fps, codec, vW: r.vW, vH: r.vH, how: 'fichier entier' };
+}
 async function remuxTake(file){
   const T0 = performance.now();
   if (!window.Mp4Muxer || !window.MP4Box || !isMp4Like(file)) return null;
@@ -360,5 +441,5 @@ async function remuxTake(file){
   return { buf, dur };
 }
 function rng(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; }
-window.Engine = { FPS, decode, toMono, analyse, findBeats, align, readMp4, trackAudio, remuxTake, isMp4Like, rng, pickW, PACES };
+window.Engine = { FPS, BAND_SAME, decode, toMono, analyse, findBeats, align, readMp4, readMp4Indexed, indexedSpec, fullSpec, trackAudio, remuxTake, isMp4Like, withTimeout, rng, pickW, PACES };
 })();

@@ -14,16 +14,28 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), stat = { made: 0, late: 
 /* ---------------- a take ---------------- */
 // the file of a take, opened once: its pictures (still compressed), and where the decoder can start. null when this phone cannot read it picture by picture
 const files = new Map();
-function open(url){ if (!files.has(url)) files.set(url, look(url).catch(e => { console.warn('take', e && e.message); return null; })); return files.get(url); }
-async function look(url){ if (!window.VideoDecoder) return null; for (let i = 0; i < 60 && !window.MP4Box; i++) await new Promise(r => setTimeout(r, 100));
-  const b = await (await fetch(url)).blob(); if (b.size > 150e6) return null; const r = await window.Engine.readMp4(b, { video: true }); if (!r || !r.vt || !r.vS.length) return null;
-  let codec = r.vt.codec; if (codec.startsWith('vp08')) codec = 'vp8'; const config = { codec, codedWidth: r.vW, codedHeight: r.vH }; if (r.vDesc) config.description = r.vDesc;
-  if (!await VideoDecoder.isConfigSupported(config).then(x => x.supported, () => false)) return null;
-  const s = r.vS, z = s[s.length - 1], ts = s[0].timescale; let min = Infinity, max = 0; for (const x of s){ min = Math.min(min, x.cts); max = Math.max(max, x.cts); } const keys = []; s.forEach((x, i) => { if (x.is_sync) keys.push(i); }); if (!keys.length) keys.push(0);
-  return { samples: s, config, min, keys, keyTs: keys.map(i => (s[i].cts - min) * 1e6 / ts), fps: clamp(s.length / ((z.dts - s[0].dts + z.duration) / ts) || 30, 5, 240), end: (max - min) / ts, w: r.vW, h: r.vH, rot: r.rot || 0, straight: false }; }
+// file: the video itself when the page has it (one of the phone's own), else it is found again through its address
+function open(url, file){ if (!files.has(url)) files.set(url, look(url, file).catch(e => { console.warn('take', e && e.message); return null; })); return files.get(url); }
+// its pictures cannot be used here after all: the page's own player will show it
+const forget = url => files.set(url, Promise.resolve(null));
+async function look(url, file){ if (!window.VideoDecoder) return null; for (let i = 0; i < 60 && !window.MP4Box; i++) await new Promise(r => setTimeout(r, 100));
+  const E = window.Engine, b = file || await (await fetch(url)).blob(), r = await E.indexedSpec(b) || await E.fullSpec(b); if (!r) return null;
+  if (!await VideoDecoder.isConfigSupported(r.config).then(x => x.supported, () => false)) return null;
+  const s = r.samples, ts = s[0].timescale, min = r.minCts; let max = 0; for (const x of s) max = Math.max(max, x.cts); const keys = []; s.forEach((x, i) => { if (x.is_sync) keys.push(i); }); if (!keys.length) keys.push(0);
+  if (r.file) pieces(b, s);
+  return { samples: s, config: r.config, min, keys, keyTs: keys.map(i => (s[i].cts - min) * 1e6 / ts), fps: clamp(r.fps || 30, 5, 240), end: (max - min) / ts, w: r.vW, h: r.vH, rot: r.rot || 0, straight: false }; }
+
+/* A whole song filmed in 4K weighs more than what a phone can hold: only the index of the file is read at first, and the pictures' bytes are read by pieces of
+   about a second, just before they are needed. The ones used longest ago are let go of first */
+const MEM = SMALL ? 9e7 : 28e7, kept = new Set(); let held = 0, tick = 0;
+function pieces(file, s){ let p = null; s.forEach((x, i) => { const lo = x.offset, hi = x.offset + x.size; if (!p || i - p.i >= 45 || Math.max(p.hi, hi) - Math.min(p.lo, lo) > 12e6) p = { file, s, i, n: 0, lo, hi, on: null, at: 0 }; p.n++; p.lo = Math.min(p.lo, lo); p.hi = Math.max(p.hi, hi); x.p = p; }); }
+const drop = p => { held -= p.hi - p.lo; kept.delete(p); p.on = null; for (let i = p.i; i < p.i + p.n; i++) p.s[i].data = null; };
+function load(p){ return p.on = p.on || window.Engine.withTimeout(p.file.slice(p.lo, p.hi).arrayBuffer(), 20000, 'file').then(b => { const u = new Uint8Array(b); if (u.length < p.hi - p.lo) throw new Error('file cut short');
+    for (let i = p.i; i < p.i + p.n; i++){ const x = p.s[i]; x.data = u.subarray(x.offset - p.lo, x.offset - p.lo + x.size); } p.at = ++tick; held += u.length; kept.add(p);
+    if (held > MEM) for (const o of [...kept].sort((a, b) => a.at - b.at)){ if (o === p || held <= MEM * .8) break; drop(o); } }).catch(e => { p.on = null; throw e; }); }
 
 class Reader {
-  constructor(sp){ this.sp = sp; this.q = []; this.d = null; this.next = 0; this.fed = -Infinity; this.w = []; this.err = null; this.out = 0; this.to = null; this.on = false; this.lastUs = null; this.run = 0; this.tries = 0; }
+  constructor(sp){ this.sp = sp; this.q = []; this.d = null; this.next = 0; this.fed = -Infinity; this.w = []; this.io = null; this.err = null; this.out = 0; this.to = null; this.on = false; this.lastUs = null; this.run = 0; this.tries = 0; }
   ts(x){ return (x.cts - this.sp.min) * 1e6 / x.timescale; }
   key(us){ const K = this.sp.keyTs; let lo = 0, hi = K.length - 1; if (us < K[0]) return 0; while (lo < hi){ const m = (lo + hi + 1) >> 1; if (K[m] <= us) lo = m; else hi = m - 1; } return lo; }
   make(){ const d = this.d = new VideoDecoder({
@@ -35,19 +47,21 @@ class Reader {
   shut(){ const d = this.d; this.d = null; if (d) try { d.close(); } catch(e){} }
   empty(){ for (const f of this.q) f.close(); this.q.length = 0; }
   // starts again from the key picture before us
-  reset(us){ this.empty(); this.to = null; this.err = null; this.run++; this.flushed = this.done = false; this.lastUs = null;
+  reset(us){ this.empty(); this.to = null; this.io = null; this.err = null; this.run++; this.flushed = this.done = false; this.lastUs = null;
     if (this.d && this.d.state === 'configured') try { this.d.reset(); this.d.configure(this.sp.config); } catch(e){ this.shut(); this.make(); } else { this.shut(); this.make(); }
     // pictures written after a key picture but shown before it cannot be decoded from there (an iPhone's own videos): they are left out
     const k = this.sp.straight ? 0 : this.sp.keys[this.key(us)]; this.next = k; this.fed = -Infinity; this.lead = this.sp.samples[k].cts; this.on = true; }
   // can the decoder simply go on to us, or is it cheaper to start again?
   can(us){ const q = this.q, half = .5e6 / this.sp.fps; if (!this.on || !this.d || this.err || this.to != null && us < this.to) return false; if (q.length ? us < q[0].timestamp - half : us < this.fed - 2e6) return false; return this.sp.straight || this.sp.keys[this.key(us)] < this.next + 4; }
   feed(){ const s = this.sp.samples, q = this.q, d = this.d; if (!d || d.state !== 'configured' || this.err) return;
-    while (this.next < s.length && d.decodeQueueSize + q.length < DEPTH){ const x = s[this.next++]; if (x.cts < this.lead) continue; const t = this.ts(x); try { d.decode(new EncodedVideoChunk({ type: x.is_sync ? 'key' : 'delta', timestamp: t, duration: x.duration * 1e6 / x.timescale, data: x.data })); } catch(e){ this.err = e; return; } this.fed = Math.max(this.fed, t); } }
+    while (this.next < s.length && d.decodeQueueSize + q.length < DEPTH){ const x = s[this.next], p = x.p; if (!x.data){ this.fetch(p); return; } if (p){ p.at = ++tick; const z = s[p.i + p.n]; if (z && !z.p.on) load(z.p).catch(() => {}); } this.next++; if (x.cts < this.lead) continue; const t = this.ts(x); try { d.decode(new EncodedVideoChunk({ type: x.is_sync ? 'key' : 'delta', timestamp: t, duration: x.duration * 1e6 / x.timescale, data: x.data })); } catch(e){ this.err = e; return; } this.fed = Math.max(this.fed, t); } }
+  // the bytes of the next pictures are not there yet: it goes on by itself once they are
+  fetch(p){ if (this.io === p) return; this.io = p; const end = e => { if (this.io !== p) return; this.io = null; if (e) this.err = e; this.feed(); this.wake(); }; load(p).then(() => end(), end); }
   // waits until the pictures needed are out of the decoder. enough(): are they there? tidy(): lets go of those of before
   async until(us, tidy, enough){ if (!this.can(us)) this.reset(us); const q = this.q;
     for (let idle = 0, seen = this.out; ; ){
       if (this.err){ if (++this.tries > 3) throw this.err; if (this.tries === 2) this.sp.straight = true; await new Promise(r => setTimeout(r, 20)); this.shut(); this.reset(us); continue; }
-      if (this.out !== seen){ seen = this.out; idle = 0; } else if (++idle > 200) throw new Error('the decoder no longer answers');
+      if (this.out !== seen || this.io){ seen = this.out; idle = 0; } else if (++idle > 200) throw new Error('the decoder no longer answers');
       tidy(); this.feed(); if (enough() || this.done) break;
       if (this.next >= this.sp.samples.length && !this.flushed){ this.flushed = true; const run = this.run, end = () => { if (run === this.run){ this.done = true; this.wake(); } }; this.d.flush().then(end, end); }
       await this.wait(); }
@@ -63,7 +77,7 @@ class Reader {
   // off screen until t: gets there now, so that the picture is ready when its turn comes
   aim(t){ const us = t * 1e6; if (!this.can(us)) this.reset(us); const to = this.to = us - 1.5e6 / this.sp.fps, q = this.q; while (q.length && q[0].timestamp < to) q.shift().close(); this.lastUs = null; this.feed(); }
   // not seen for a while: nothing is kept
-  rest(){ if (!this.d) return; this.run++; this.on = false; this.empty(); this.shut(); this.lastUs = null; }
+  rest(){ if (!this.d) return; this.io = null; this.run++; this.on = false; this.empty(); this.shut(); this.lastUs = null; }
   close(){ this.rest(); }
 }
 // a picture of a take as it fills the frame: upright, the right way round, a little above the middle
@@ -146,7 +160,7 @@ const Faces = (() => { let wk = null, id = 0; const asks = new Map(), rows = new
 /* ---------------- what the page uses ---------------- */
 let film = null, next = null;
 const Lecteur = {
-  FPS, W, H, stat, open, Reader, Faces, draw, paint, canvas, onfail: null, get film(){ return film; },
+  FPS, W, H, stat, open, forget, Reader, Faces, draw, paint, canvas, onfail: null, get film(){ return film; },
   // gets a film ready from a place of the part, while the one on screen goes on with the pictures it has. true when it can start
   async cue(takes, P, from){ const last = next || film, f = next = new Film(takes, P, from, last); const ok = await f.ready; return next === f && ok ? f : null; },
   // the film got ready becomes the one on screen
