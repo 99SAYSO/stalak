@@ -14,6 +14,9 @@ const TURN = [['glisse', 'clin', 'lent', 'replay'], ['clin', 'glisse', 'replay',
 function rng(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; }
 // an eighth of a bar as it is felt: above 115 BPM a rap song is counted twice too fast, a felt bar is two bars of the grid
 const eighth = beat => beat < 60 / 115 ? beat : beat / 2;
+/* the effects of a list, from the k-th on, those not seen yet first: every effect turned on must be seen at least once. The two slow motions count as one,
+   it is one button. done: the effects already placed */
+const kind = t => SPEED[t] ? 'slow' : t, turn = (list, k, done) => { const seen = new Set(done.map(e => kind(e.type))); return list.map((_, j) => list[(k + j) % list.length]).sort((p, q) => seen.has(kind(p)) - seen.has(kind(q))); };
 // how far the take has gone, d after the start of a slow motion of length len
 function slowT(type, len, d){ const k = SPEED[type]; if (type === 'lent') return d * k; const R = .78 * len, q = Math.min(1, d / R); return Math.min(d, R) - (1 - k) * R * q * q * q * q * (q * q - 3 * q + 2.5) + Math.max(0, d - R) * k; }
 
@@ -29,10 +32,10 @@ function plan({ beat, L, one = 0, shots, marks = [], seed = 7, want, n, has, fac
   // where they come: the first beat of each felt bar, one per bar at most; the last one can end the part
   const f0 = ((one % bar) + bar) % bar, spots = []; for (let t = f0; t < L - 5 * u; t += bar) if (t > 3.2 * u) spots.push(t);
   const W = new Set(want), tn = TURN[Math.abs(seed) % 3].filter(k => W.has(k)), end = f0 + Math.floor((L + .03 - f0) / (2 * u)) * 2 * u, last = Math.min(L, end), todo = [];
-  if (W.size){ let k = 0, pile = !W.has('pile'); const step = W.size === 1 && spots.length > 2 ? 2 : 1, mid = !pile && spots.length ? (tn.length ? seed % 3 ? spots[1 + seed % Math.max(1, spots.length - 1)] || spots[0] : null : spots[0]) : null;
+  if (W.size){ let k = 0, pile = !W.has('pile'); const step = W.size === 1 && spots.length > 2 ? 2 : 1, few = new Set(W.size ? [...W].map(kind) : []).size > spots.length && L - last < 2.2 * u, mid = !pile && !few && spots.length ? (tn.length ? seed % 3 ? spots[1 + seed % Math.max(1, spots.length - 1)] || spots[0] : null : spots[0]) : null;
     spots.forEach((t, i) => { if (i % step) return; const prev = todo[todo.length - 1]; let type = null;
       if (mid != null && !pile && t >= mid - EPS){ type = 'pile'; pile = true; }
-      else for (let j = 0; j < tn.length; j++){ const c = tn[(k + j) % tn.length]; if (SPEED[c] && (todo.some(e => e.type === c) || prev && SPEED[prev.type]) || prev && tn.length > 2 && prev.type === c) continue; if (HOLD[c] > t + EPS) continue; type = c; k += j + 1; break; }
+      else for (const c of turn(tn, k, todo)){ if (SPEED[c] && (todo.some(e => e.type === c) || prev && SPEED[prev.type]) || prev && tn.length > 2 && prev.type === c) continue; if (HOLD[c] > t + EPS) continue; type = c; k = tn.indexOf(c) + 1; break; }
       if (type) todo.push({ type, t }); });
     if (L - last < 2.2 * u && (!pile || W.size === 1 && W.has('pile') && last - (todo.length ? todo[todo.length - 1].t : 0) > bar)) todo.push({ type: 'pile', t: last, end: true }); }
   // the shots they need: one shot before the first beat, a cut on it, nothing right after
@@ -64,7 +67,7 @@ function holds({ u, len, L, has, face }, pts, ks, e, type){
 function dress(P, want){
   const W = new Set(want), pts = P.cuts.map(c => c.a), ks = P.cuts.map(c => c.k), tn = TURN[Math.abs(P.seed) % 3].filter(k => W.has(k)), fx = []; let k = 0, pile = 0, left = -9; const alone = W.size === 1;
   const first = P.spots.findIndex(e => W.has(e.type));
-  P.spots.forEach((e, i) => { if (alone && P.spots.length > 2 && (left === i - 1 || i + 1 === first)) return; const l = fx.length && left === i - 1 ? fx[fx.length - 1].type : '', order = W.has(e.type) ? [e.type] : []; tn.forEach((_, j) => order.push(tn[(k + j) % tn.length])); if (W.has('pile') && (alone || !pile)) order.push('pile');
+  P.spots.forEach((e, i) => { if (alone && P.spots.length > 2 && (left === i - 1 || i + 1 === first)) return; const l = fx.length && left === i - 1 ? fx[fx.length - 1].type : '', mine = W.has(e.type) ? [e.type] : [], order = turn(mine.concat(turn(tn, k, []), W.has('pile') && (alone || !pile) ? ['pile'] : []), 0, alone ? [] : fx);
     for (const type of order){ if (SPEED[type] && (SPEED[l] || fx.some(f => f.type === type)) || type === 'pile' && pile && !alone || type === l && tn.length > 1) continue; const f = holds(P.env, pts, ks, e, type); if (!f) continue; if (type === 'pile') pile++; else k = tn.indexOf(type) + 1; left = i; fx.push(f); return; } });
   return Object.assign({}, P, { fx, wait: fx.some(e => e.wait) });
 }
