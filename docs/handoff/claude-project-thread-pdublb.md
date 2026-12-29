@@ -2,7 +2,7 @@
 
 Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 3 h 08 **il choisit l'accueil 1, « Plein écran »** et signale que ses vidéos ne se lancent pas toutes seules à l'arrivée : corrigé, à confirmer sur son iPhone. À 9 h 59 il garde cet accueil mais le trouve « pas assez beau ». La grotte de glace est refusée à 11 h 07. À 12 h 13 **il choisit « La banquise, mer de nuit »** sur image : construite dans la maquette, il l'essaie à 13 h 02 et donne 11 retours, tous repris le même jour (ci-dessous). Son avis sur cette version est attendu. Rien n'est changé sur stalak.app.
 Maquette : https://claude-project-thread-pdublb.stalak-site.pages.dev/maquette/ (sans filmer : `?m=demo` ; anglais : `?l=en` ; pour la montrer à quelqu'un qui ne connaît pas Stalak, sans l'onglet « Maquette » : `?test`)
-Planche avant / après : https://claude.ai/artifact/UG8MLfzX1PD9TNdHcRPn2Y
+Planche avant / après : https://claude.ai/artifact/UG8MLfzX1PD9TNdHcRPn2Y (ses images datent d'avant le 29/12 à 13 h : à refaire quand il aura validé les nouveaux écrans, la maquette fait foi)
 Migration : aucune.
 
 **Ne pas fusionner `site_src/maquette/` ni `public/maquette/` dans main** : c'est une page d'essai, à part de l'app, non indexée.
