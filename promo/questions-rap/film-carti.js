@@ -18,8 +18,8 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   const charge = async n => { const i = new Image(); i.src = base + n; await i.decode(); return i; };
   const [nb, s17, c24, tom, eSon, ePrises, eMontage, ePack] = await Promise.all(['photos/carti-2017-nb.jpg', 'photos/carti-scene-2017.jpg', 'photos/carti-2024.jpg', 'photos/tommy-richman.jpg', 'ecrans/son.jpg', 'ecrans/prises.jpg', 'ecrans/montage.jpg', 'ecrans/pack.png'].map(charge));
   const ex = await Promise.all(Array.from({ length: 30 }, (_, i) => charge(`exemple/f${String(i === 18 ? 300 : i === 26 ? 379 : 4 + i * 15).padStart(4, '0')}.jpg`)));
-  // Ses passages calmes, sans effet (sa remarque du 29/12, 11 h 31) : une seule prise par téléphone, à vitesse normale.
-  const suiteEx = (a, n) => Promise.all(Array.from({ length: n }, (_, i) => charge(`exemple/f${String(a + i).padStart(4, '0')}.jpg`))), CALME = await Promise.all([suiteEx(285, 67), suiteEx(206, 35), suiteEx(306, 31).then(l => l.reverse())]);
+  // Des coupures normales, puis des effets (sa précision du 29/12, 12 h 11) : au milieu, deux coupures simples puis l'alternance rapide (354 à 371) ; à gauche, l'effet passe au tout début. Jamais les deux en même temps.
+  const suiteEx = (a, n) => Promise.all(Array.from({ length: n }, (_, i) => charge(`exemple/f${String(a + i).padStart(4, '0')}.jpg`))), CALME = await Promise.all([suiteEx(285, 98), suiteEx(178, 63), suiteEx(306, 31).then(l => l.reverse())]);
   const calmeA = (k, t) => { const l = CALME[k], n = l.length, i = Math.max(0, Math.floor(t * (k === 2 ? 15 : 30))) % (2 * n - 2); return l[i < n ? i : 2 * n - 2 - i]; };
   const m = (p, s, n = 0) => { const l = mots.filter(k => k.plan === p && k.mot.replace(/[“”]/g, '').toLowerCase().startsWith(s.toLowerCase())); if (!l[n]) throw new Error(`pas de « ${s} » dans le plan ${p}`); return l[n].a; };
 
