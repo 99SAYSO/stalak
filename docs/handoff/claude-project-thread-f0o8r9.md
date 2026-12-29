@@ -20,7 +20,7 @@ Branche `claude/project-thread-f0o8r9`. Maquette : https://claude-project-thread
 - Épilepsie : 3 flashs par seconde au plus (repère WCAG 2.3.1), contrôlé par le test. Ne pas augmenter.
 
 ## Tests
-- `python3 tests/ui/effets_snippet_ui.py public/` : 48/48 le 29/12 (`844` ou `ordinateur` en 3e argument pour une moitié ; iPhone FR, ordinateur EN, gratuit et Pro, lecture, export, comparaison).
+- `python3 tests/ui/effets_snippet_ui.py public/` : 52/52 le 29/12 (`844` ou `ordinateur` en 3e argument pour une moitié ; iPhone FR, ordinateur EN, gratuit et Pro, lecture, export, comparaison).
 - Aussi : backend 176/176, export_long 47/47, refonte_mobile3 95/95 (mis à jour pour le bouton), refonte_mobile4 77/77, fin_export_belle 55/55, clip1 95/95 ; deuxieme_snippet bon le 28/12, 69/72 le 29/12 (une vignette dessinée trop tard sur une machine lente, pareil sans les changements du 29/12).
 - `fin_export_ui` : 94/98, les 4 mêmes échecs sans ces changements (comparaison avec / sans logo, seuil de l'image).
 
@@ -30,7 +30,8 @@ Branche `claude/project-thread-f0o8r9`. Maquette : https://claude-project-thread
 ## Limites
 - Navigateur sans worker de module ni OffscreenCanvas (iPhone avant iOS 16.4) : pas de plan répété, les deux autres effets seulement.
 - Repérage pas fini au moment de l'export : pas de plan répété dans cet export.
-- Ralenti pas encore préparé quand on lance la lecture (2 à 7 s après le montage), ou pas de WebGL2 : l'aperçu montre le plan normal et le flash. Sans WebGL2 ou sans décodeur d'images, aucun ralenti n'est placé.
+- 29/12, 14 h 28, il ne tombait sur aucun ralenti : (1) `snipBuild` en met maintenant un dans chaque montage où un plan le permet (27 sur 27 avec l'exemple, 3 rythmes) ; (2) Lecture attend que le ralenti soit prêt (`sloHold`, 3 s au plus ; 1 à 1,7 s sur son Mac juste après un remix). Au-delà de 3 s, ou sans WebGL2 : le plan normal et le flash.
+- Un remix lancé pendant la lecture reprend là où elle en était : un ralenti placé plus tôt ne se voit pas (comportement d'avant, non changé).
 - Une main très rapide ou qui passe devant le visage reste un peu floue pendant le ralenti.
 - Pas encore dans les packs, ni dans l'export en temps réel des vieux navigateurs.
 - Pas essayé sur un vrai iPhone.
