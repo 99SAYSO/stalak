@@ -19,6 +19,14 @@ function v2Edit(e){
       g.setTransform(RES, 0, 0, RES, 0, 0); g.globalAlpha = 1; filtPass(g, t); drawLyrics(g, t); if (wmShow()) wmDraw(g, t, W, H);
     } };
 }
+/* ---- the sound's encoder that says no for a moment. Now and then Chrome on a Mac refuses every new AAC encoder for one second (« Encoding error. » at its very first piece),
+   then all is well again: measured on 29/12, 1.00 s each time, about one export out of twenty. The whole export stopped there, and its second go, half a second later, fell in
+   the same second. The sound alone is now asked for again, while the pictures go on being made: nobody sees anything ---- */
+async function v2Sound(make, rec){
+  const t0 = performance.now();
+  for (let n = 1; ; n++) try { const a = await make(); if (n > 1) diag('V2 : son encodé au ' + n + 'e essai, après ' + Math.round(performance.now() - t0) + ' ms'); return a; }
+    catch(e){ if (rec || S.cancel || pageHidden() || performance.now() - t0 > 4000) throw e; await sleep(Math.min(250, 40 * n)); }
+}
 /* ---- the sound on time with the lips. An AAC encoder starts with a silence of its own (2 112 samples in Chrome on a Mac: 48 ms). The file did not say it, so the players
    played it and the voice came late on the lips. How late is measured on the very pieces that go in the file (each browser has its own), and said in the file the way every
    player reads it: an edit list (where the sound really starts, and where it stops: with the pictures) and its « roll » group. Only the head of the file changes, in the
