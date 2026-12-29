@@ -93,7 +93,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   /* ---------- 8. UN snippet basique, enterré sous 100 000 sons ---------- */
   const eBas = F.ecranBasique(), telV = telephone(eBas, { w: 4.6, h: 8 }), ava = F.avalanche(280, { rx: 7.6, ry: 10.6, z0: 1.4 }), t1 = w(8, 1), tH = w(8, 4), tJ = w(8, 10);
   plan('montagne:nuit', TP[7], TP[8], g => {
-    const a = phrase(g, [['1 BASIC', 'blanc', 540, 330, 620, t1], ['SNIPPET?', 'jaune', 540, 500, 700, w(8, 3)]], tH - .05), b = phrase(g, [['100,000', 'jaune', 540, 340, 860, tH], ['SONGS', 'blanc', 330, 535, 400, w(8, 7)], ['A DAY', 'rouge', 760, 535, 380, tJ]]); devant(telV); g.add(telV, ava); lampe(g, 60, 0xffffff, [0, 14, 13]);
+    const a = phrase(g, [['1 BASIC', 'blanc', 540, 330, 620, t1], ['SNIPPET?', 'jaune', 540, 500, 700, w(8, 3)]], tH - .05), b = phrase(g, [['100,000', 'jaune', 540, 340, 860, tH], ['SONGS', 'blanc', 285, 535, 350, w(8, 7)], ['A DAY', 'rouge', 755, 535, 370, tJ]]); devant(telV); g.add(telV, ava); lampe(g, 60, 0xffffff, [0, 14, 13]);
     return t => { const k = inv(t, tH - .3, tJ + .1), s = inv(t, tH, tJ); return { vide: true, seul: true, m: {}, calque: rayons(t, '#2a4fb8', '#1c3a92', 540, 1000), vignette: .24, vue: cles(t, {}, [[TP[7], pt([0, MN + 5, 0], 112, 1080, { az: .1 })], [tH - .1, pt([0, MN + 5.6, 0], 84, 1110, { az: -.05 }), 1.3, doux]]),
       avant: () => { ava.visible = k > 0; ava.position.set(0, MN, 0); ava.pleut(k); eBas.peint(ex[1], '12'); telV.position.set(0, MN + 4.9 - 1.6 * s, .4); telV.rotation.set(0, .3 * Math.sin(t * 2), -.1 * s); a(t); b(t); } }; };
   });

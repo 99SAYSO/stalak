@@ -20,8 +20,9 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scripts  # noqa: E402
 import scripts_bandlab  # noqa: E402
+import scripts_ferme  # noqa: E402
 
-PLANS = {**{c: v["plans"] for c, v in scripts.VIDEOS.items()}, **{v["cle"]: v["plans"] for v in scripts_bandlab.V}}
+PLANS = {**{c: v["plans"] for c, v in scripts.VIDEOS.items()}, **{v["cle"]: v["plans"] for v in scripts_bandlab.V}, "rap-16-bandlab-shutting-down": scripts_ferme.PLANS}
 
 SR, IPS = 48000, 30
 
