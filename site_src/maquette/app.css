@@ -27,7 +27,6 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #vf{position:absolute;inset:0;overflow:hidden;background:#0a0d14 url(a/home.jpg) 50% 22%/cover}
 #vf video,#pv video,#scr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
 #vf #ex{--h:max(100cqh,177.78cqw);inset:auto;height:var(--h);width:calc(var(--h)*.89583);left:calc(50% - var(--h)*.28125);top:calc((100cqh - var(--h))*.22);object-fit:fill}
-#app[data-h="3"] #vf #ex{width:calc(var(--h)*1.125)}
 #cam{opacity:0;transform:scaleX(-1);transition:opacity var(--d5) ease}
 #app[data-cam=back] #cam{transform:none}
 #app.cam #cam{opacity:1}
@@ -53,7 +52,6 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .hz{--gb:44px;--gh:72px;--top2:calc(var(--gb) + var(--gh));--ts:clamp(28px,10cqw,41px);--cs:calc((100cqw - 60px)/3)}
 #hm{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--d3) ease,visibility 0s var(--d3)}
 #app[data-s=home] #hm{opacity:1;visibility:visible;transition:opacity var(--d3) ease}
-#hm .snowc,#hm .aw{display:none}
 .mv{position:absolute;inset:0;overflow:hidden;background:#0a0d14 url(a/home.jpg) 50% 22%/cover}
 .mv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
 .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,13,20,.56) 0,rgba(10,13,20,0) 120px),linear-gradient(0deg,rgba(10,13,20,.6) 0,rgba(10,13,20,.5) 44%,rgba(10,13,20,0) 64%)}
@@ -62,7 +60,6 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #hst{position:absolute;left:0;right:0;top:calc(70px + var(--st));display:flex;justify-content:center;align-items:center;gap:9px;color:#fff;font:400 23px/1 'Lilita One',sans-serif;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;opacity:0;transition:opacity var(--d1) ease}
 #hst i{width:15px;height:15px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--ink);animation:blk 1.200s steps(1) infinite}
 #hst.rec{opacity:1}
-.yv{display:none}
 #tks{isolation:isolate;position:absolute;left:16px;right:16px;bottom:calc(var(--top2) + 20px + var(--sb));display:flex;justify-content:center;gap:14px;opacity:0;visibility:hidden;transform:translateY(10px);pointer-events:none;transition:opacity var(--d1) ease,transform var(--d3) var(--out),visibility 0s var(--d2)}
 #app[data-s=home]:not(.open) #tks{opacity:1;visibility:visible;transform:none;transition:opacity var(--d3) ease,transform var(--d4) var(--out)}
 .tk{position:relative;flex:none;width:var(--cs);height:var(--cs);border:3.5px solid #fff;border-radius:20px;background:#fff var(--k) center/cover;box-shadow:0 0 0 2.5px var(--ink);transition:transform 160ms var(--out),box-shadow 120ms ease}
@@ -88,8 +85,6 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app:not([data-h="3"]) .tk.no{background:#eef7ff}
 #app[data-h="1"] .k1{border-radius:18px 0 0 18px}
 #app[data-h="1"] .k3{border-radius:0 18px 18px 0}
-#app[data-h="2"] .k1{border-radius:18px 18px 0 0}
-#app[data-h="2"] .k3{border-radius:0 0 18px 18px}
 #app[data-s=home][data-h="1"]:not(.open) #dock{--dh:calc(var(--top2) + var(--cs)*.4 + var(--sb))}
 #app[data-h="1"] #say[data-k=home]{left:14px;right:14px;text-align:center;bottom:calc(100% + var(--cs)*.6 + 40px)}
 
@@ -98,42 +93,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app[data-h="1"]:not([data-ex=m]) #say[data-k=home] .b{color:#fff}
 #app[data-s=home][data-h="1"]:not([data-ex=m]):not(.open) .brk{opacity:1;--bb:calc(var(--top2) + var(--cs) + var(--ts)*2.15 + 58px)}
 
-/* 2: before, after. The three takes, an arrow, the finished video in its light */
-#app[data-h="2"] .hz{--ts:min(10cqw,39px);--ga:46px;--at:calc(76px + var(--ts)*2.5 + 16px + var(--st));--ab:calc(var(--top2) + 60px + var(--sb));--ww:calc((100cqw - 28px - var(--ga))*.735);--rh:min(calc(100cqh - var(--at) - var(--ab)),calc(var(--ww)*16/9));--rw:calc(var(--rh)*9/16);--cs:min(calc((var(--rh) - 57px)/3),calc(100cqw - 28px - var(--ga) - var(--rw)));--gx:calc((100cqw - var(--cs) - var(--ga) - var(--rw))/2);--ry:calc(var(--at) + (100cqh - var(--at) - var(--ab) - var(--rh))/2)}
-#app[data-s=home][data-h="2"]:not(.open) #dock{--dh:calc(var(--top2) + 14px + var(--sb))}
-#app[data-h="2"] #hm{background:var(--bg)}
-#app[data-h="2"] #hm .snowc,#app[data-h="2"] #hm .aw{display:block}
-#app[data-h="2"] .mv{inset:auto;left:calc(var(--gx) + var(--cs) + var(--ga));top:var(--ry);width:var(--rw);height:var(--rh);border:4px solid var(--ink);border-radius:26px;box-shadow:0 6px 0 var(--ink),0 0 0 3px #fff,0 0 20px 7px rgba(255,210,63,.75);animation:glow 1.528s ease-in-out infinite alternate}
-@keyframes glow{from{box-shadow:0 6px 0 var(--ink),0 0 0 3px #fff,0 0 16px 5px rgba(255,210,63,.55)}to{box-shadow:0 6px 0 var(--ink),0 0 0 3px #fff,0 0 24px 9px rgba(255,210,63,.95)}}
-#app[data-h="2"] .sh{background:linear-gradient(0deg,rgba(10,13,20,.5) 0,rgba(10,13,20,0) 34%)}
-#app[data-h="2"] .yv{display:block;position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font:400 27px/1.1 'Lilita One',sans-serif;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
-#hm .aw{position:absolute;left:calc(var(--gx) + var(--cs) + 5px);top:calc(var(--ry) + var(--rh)/2 - 15px);width:33px;height:30px;fill:var(--y);stroke:var(--ink);stroke-width:5.5;animation:push .764s ease-in-out infinite alternate}
-@keyframes push{to{transform:translateX(5px)}}
-#app[data-h="2"] #tks{left:var(--gx);right:auto;bottom:auto;top:var(--ry);height:var(--rh);width:var(--cs);flex-direction:column}
-#app[data-h="2"] .tk{width:auto;height:auto}
-#app[data-h="2"] #say[data-k=home]{left:10px;right:10px;text-align:center;bottom:auto;top:calc(var(--top2) + 14px + var(--sb) - 100cqh + 86px + var(--st));rotate:-1.2deg}
-#app[data-h="2"] #say[data-k=home] .b{font-size:calc(var(--ts)*1.16)}
 
-/* 3: three bands, the same moment of the song in three places, then the finished video */
-#app[data-h="3"] .hz{--ts:clamp(28px,9.7cqw,40px)}
-#app[data-s=home][data-h="3"]:not(.open) #dock{--dh:calc(var(--top2) + var(--ts)*2.12 + 42px + var(--sb))}
-#app[data-h="3"] #tks{left:0;right:0;top:0;bottom:calc(var(--top2) + var(--ts)*2.12 + 42px - 8px + var(--sb));flex-direction:column;gap:0;transform:none}
-#app[data-h="3"] .tk{width:100%;height:auto;flex:1;border:0;border-radius:0;box-shadow:none;overflow:hidden;transition:transform 240ms var(--move),opacity 120ms ease 120ms}
-#app[data-h="3"] .k1{--k:url(a/b1.jpg);flex:1.24}
-#app[data-h="3"] .k2{--k:url(a/b2.jpg)}
-#app[data-h="3"] .k3{--k:url(a/b3.jpg)}
-#app[data-h="3"] .tk canvas{border-radius:0;object-fit:cover;object-position:50% 30%}
-#app[data-h="3"] .tk b{left:16px;right:auto;bottom:12px;font-size:23px;-webkit-text-stroke-width:6px}
-#app[data-h="3"] .k3 b{bottom:42px}
-#app[data-h="3"] .k1.gone{transform:translateX(-100%)}
-#app[data-h="3"] .k2.gone{transform:translateX(100%)}
-#app[data-h="3"] .k3.gone{transform:translateX(-100%)}
-#app[data-h="3"] .sh{background:linear-gradient(180deg,rgba(10,13,20,.5) 0,rgba(10,13,20,0) 120px)}
-#app[data-h="3"] #say[data-k=home]{z-index:2;left:14px;right:14px;text-align:center;bottom:auto;top:17px}
-#app[data-h="3"] #say[data-k=home] .a,#app[data-h="3"] #say[data-k=home] .b{color:var(--ink);-webkit-text-stroke:0;text-shadow:none}
-#app[data-h="3"] #say[data-k=home] .b{color:var(--sky2)}
-#app[data-h="3"]:not([data-ex=m]) #say[data-k=home] .a{color:var(--sky2)}
-#app[data-h="3"]:not([data-ex=m]) #say[data-k=home] .b{color:var(--ink)}
 #cd{position:absolute;left:0;right:0;top:calc(50cqh - 150px);height:180px;pointer-events:none}
 #cd b{position:absolute;inset:0;display:grid;place-items:center;font:400 168px/1 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:14px var(--ink);paint-order:stroke fill;text-shadow:0 8px 0 var(--ink);animation:cdn var(--cd,700ms) var(--out) both}
 #cd b.go{color:var(--y)}
@@ -491,7 +451,6 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 /* ---------- the mock-up's own tab (not part of the design) ---------- */
 #mk{position:absolute;left:0;top:calc(20cqh + 6px);writing-mode:vertical-rl;transform:rotate(180deg);background:#fff;color:var(--ink);font-size:12.500px;font-weight:800;padding:11px 4px;border-radius:11px 0 0 11px;border:2.500px solid var(--ink);border-right:0;opacity:.94;transition:opacity var(--d2) ease}
 #app[data-s=home] #mk{top:calc(118px + var(--st))}
-#app[data-s=home][data-h="2"] #mk{top:calc(5px + var(--st));font-size:11px;padding:8px 3px}
 .test #mk,.test .desk{display:none!important}
 #mk::after{content:"";position:absolute;inset:-4px -10px -4px -14px}
 #app[data-s=rec] #mk,#app[data-s=count] #mk,#app[data-s=ask] #mk,#app.paged #mk,#app.open #mk{opacity:0;pointer-events:none}
@@ -506,26 +465,15 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .mk-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mk-list button{min-height:44px;border-radius:12px;background:var(--frost);border:2px solid #b7cbe4;padding:6px 11px;font-size:14px;font-weight:700;text-align:left;line-height:1.2;transition:background-color var(--d2) ease,border-color var(--d2) ease}
 .mk-list .on{background:var(--ice2);border-color:var(--ink)}
-.hmv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.hmv button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13.5px;font-weight:800;line-height:1.2;text-align:center;position:relative}
-.hmv img{display:block;width:100%;aspect-ratio:390/664;object-fit:cover;border:3px solid var(--ink);border-radius:16px;background:var(--ice)}
-.hmv b{position:absolute;left:-5px;top:-7px;width:29px;height:29px;border-radius:50%;background:#fff;border:3px solid var(--ink);display:grid;place-items:center;font:400 17px/1 'Lilita One',sans-serif;color:var(--ink)}
-.hmv .on img{box-shadow:0 0 0 4px var(--sky)}
-.hmv .on b{background:var(--y)}
 .mk-ft{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .mk-ft button{min-height:46px;border-radius:12px;border:2.500px solid var(--ink);font-size:15px;font-weight:700;background:#fff}
 
 /* ---------- the English title is longer ---------- */
 html[lang=en] #app[data-h="1"] .hz{--ts:clamp(28px,9.2cqw,38px)}
-html[lang=en] #app[data-h="2"] .hz{--ts:min(9.2cqw,36px)}
-html[lang=en] #app[data-h="3"] .hz{--ts:clamp(28px,9.2cqw,38px)}
 
 /* ---------- small phones ---------- */
 @container (max-height:700px){
   #app[data-h="1"] .hz{--cs:98px;--ts:min(9.4cqw,36px)}
-  #app[data-h="2"] .hz{--ts:min(9.4cqw,36px);--at:calc(76px + var(--ts)*2.5 + 5px + var(--st));--ab:calc(var(--top2) + 56px + var(--sb))}
-  #app[data-h="2"] #say[data-k=home]{top:calc(var(--top2) + 14px + var(--sb) - 100cqh + 76px + var(--st))}
-  #app[data-h="3"] .hz{--ts:min(9cqw,34px)}
   .of ul{display:none}
   .cmp{--H:clamp(130px,calc(100cqh - 416px),350px)}
 }
@@ -538,8 +486,6 @@ html[lang=en] #app[data-h="3"] .hz{--ts:clamp(28px,9.2cqw,38px)}
   #app[data-h="1"] .hz{--cs:84px;--ts:32px}
   html[lang=en] #app[data-h] .hz{--ts:min(8.8cqw,32px)}
   #app[data-h="1"] #say[data-k=home]{bottom:calc(100% + var(--cs)*.6 + 33px)}
-  #app[data-h="2"] .hz{--ts:31px}
-  #app[data-h="3"] .hz{--ts:30px}
   #say .a,#say .b{font-size:29px}
   #say{bottom:calc(100% + 36px)}
   #dock{--dh:calc(212px + var(--sb))}
@@ -591,8 +537,6 @@ html[lang=en] #app[data-h="3"] .hz{--ts:clamp(28px,9.2cqw,38px)}
   .dk-tag{align-self:flex-start;background:var(--ink);color:#fff;border-radius:9px;padding:5px 11px;font-size:13px;font-weight:800}
   .desk h1{color:#fff;font-size:38px;line-height:1.06;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink);text-wrap:balance}
   .desk h2{font-size:18px;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;margin-top:4px}
-  .desk .hmv button{color:#fff;-webkit-text-stroke:3.500px var(--ink);paint-order:stroke fill}
-  .desk .hmv b{-webkit-text-stroke:0}
   .dk-p{color:#fff;font-size:16px;line-height:1.45;font-weight:600;text-shadow:0 1px 4px rgba(5,18,50,.6)}
   .qr{background:#fff;border:3.500px solid var(--ink);border-radius:24px;box-shadow:0 5px 0 var(--ink);padding:18px;display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center}
   .qr p{font-size:15.500px;line-height:1.35;font-weight:700}
@@ -617,11 +561,9 @@ html[lang=en] #app[data-h="3"] .hz{--ts:clamp(28px,9.2cqw,38px)}
 }
 @media (min-width:1000px) and (min-height:560px) and (max-height:810px){
   .desk .dk-tag{display:none}
-  .desk .hmv img{aspect-ratio:390/470;object-position:top}
 }
 @media (min-width:1000px) and (min-height:560px) and (max-height:700px){
   .desk h1{font-size:25px}
-  .desk .hmv img{aspect-ratio:390/360}
   .mk-list button{min-height:32px;font-size:13px}
 }
 

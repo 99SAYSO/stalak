@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.ico">
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="a/home.mp4" as="fetch" crossorigin>
+<script>window.homeV = fetch('a/accueil.mp4'); homeV.catch(() => {});</script>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -56,8 +56,6 @@
   <p class="dk-tag" data-t="dkTag"></p>
   <h1 data-t="dkT"></h1>
   <p class="dk-p" data-t="dkP"></p>
-  <h2 data-t="hmT"></h2>
-  <div class="hmv" role="group"></div>
   <div class="dk-mode" role="group">
     <button type="button" data-mode="real" data-t="mReal"></button>
     <button type="button" data-mode="demo" data-t="mDemo"></button>
@@ -67,14 +65,13 @@
 </aside>
 
 <main id="phone">
-<div id="app" data-s="home">
+<div id="app" data-s="home" data-h="1">
 
   <div id="vf">
     <video id="ex" muted loop playsinline preload="auto" aria-hidden="true"></video>
     <!-- On arrival: the video made with Stalak, and the three takes it is cut from (#tks, above the snow) -->
-    <div id="hm" class="hz" aria-hidden="true"><canvas class="snowc"></canvas>
-      <div class="mv"><canvas id="hv" width="540" height="960"></canvas><i class="sh"></i><b class="yv" data-t="yourV"></b></div>
-      <svg class="aw" viewBox="0 0 60 52"><path d="M5 18.500h23V5.500L55 26 28 46.500v-13H5z"/></svg>
+    <div id="hm" class="hz" aria-hidden="true">
+      <div class="mv"><canvas id="hv" width="540" height="960"></canvas><i class="sh"></i></div>
       <p id="hst"><i></i><span></span></p>
     </div>
     <video id="cam" muted autoplay playsinline aria-hidden="true"></video>
@@ -268,7 +265,6 @@
   <section id="mkp" aria-labelledby="mkT" hidden>
     <div class="in"><button type="button" class="rb x" data-a="mk"><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
       <h2 id="mkT" data-t="mkTt"></h2><p data-t="mkP"></p>
-      <h3 data-t="hmT"></h3><div class="hmv" role="group"></div>
       <div class="dk-mode" role="group"><button type="button" data-mode="real" data-t="mReal"></button><button type="button" data-mode="demo" data-t="mDemo"></button></div>
       <h3 data-t="mGo"></h3><div class="mk-list"></div>
       <div class="mk-ft"><button type="button" data-a="lang" data-t="mLang"></button><button type="button" data-a="restart" data-t="mAgain"></button></div>
