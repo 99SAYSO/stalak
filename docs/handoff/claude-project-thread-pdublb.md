@@ -1,7 +1,7 @@
 # Refonte proposée : la caméra devient l'accueil (maquette du 28/12/2026)
 
-Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 1 h 46 il refuse le 2e accueil et la page « gratuit ou Pro », et signale un bug de lecture : les trois points sont refaits le 29/12. À 2 h 43 il demande un seul bouton sur l'accueil : fait sur les 3 accueils, il doit en choisir un. Rien n'est changé sur stalak.app.
-Maquette : https://claude-project-thread-pdublb.stalak-site.pages.dev/maquette/ (sans filmer : `?m=demo` ; anglais : `?l=en` ; pour la montrer à quelqu'un qui ne connaît pas Stalak, sans l'onglet « Maquette » : `?test` ; les trois accueils : `?h=1`, `?h=2`, `?h=3`, ou l'onglet « Maquette »)
+Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 3 h 08 **il choisit l'accueil 1, « Plein écran »** et signale que ses vidéos ne se lancent pas toutes seules à l'arrivée : corrigé, à confirmer sur son iPhone. Rien n'est changé sur stalak.app.
+Maquette : https://claude-project-thread-pdublb.stalak-site.pages.dev/maquette/ (sans filmer : `?m=demo` ; anglais : `?l=en` ; pour la montrer à quelqu'un qui ne connaît pas Stalak, sans l'onglet « Maquette » : `?test`)
 Planche avant / après : https://claude.ai/artifact/UG8MLfzX1PD9TNdHcRPn2Y
 Migration : aucune.
 
@@ -10,12 +10,28 @@ Migration : aucune.
 ## Demande (28/12, 22 h 35)
 Refaire Stalak en entier d'après nos données et montrer une maquette. À la place de l'accueil et de « Créer mon snippet », on filme directement : en arrivant, la personne comprend qu'elle peut tourner ses vidéos. Raccourcir encore.
 
+## Son choix du 29/12, 3 h 08 : l'accueil 1, et ses vidéos partent seules
+« Le 1. Mais quand on arrive sur la page, les vidéos du menu se lancent pas toutes seules. » Les accueils 2 et 3 sont retirés de la maquette.
+
+Deux causes possibles sur iPhone, corrigées toutes les deux (on ne sait pas laquelle il a eue) :
+- La page attendait que la vidéo se dise prête avant de la lancer. Un iPhone ne le dit pas pour une vidéo gardée en mémoire (bug WebKit 270772, vu sur iOS 17.4).
+- En économie d'énergie, un iPhone refuse de lancer une vidéo sans un appui, même muette (bug WebKit 216887).
+
+Ce qui change dans la maquette (`site_src/maquette/app.js`, de `homeLoad` à `startEx`) :
+- L'accueil n'utilise plus une vidéo du navigateur. Un seul petit film (`a/accueil.mp4`, 2,6 Mo, 10,7 s : le snippet puis le tournage) est décodé image par image (`VideoDecoder`) et dessiné dans la page, à l'arrivée, sans rien demander au téléphone. Il démarre avant la fin du téléchargement.
+- Si le téléphone ne sait pas le faire (avant iOS 16.4) : vidéo ordinaire, et si elle est refusée, une vraie image, puis la lecture au premier appui.
+- Un appui sur la vidéo met le son, un deuxième le coupe. Animations réduites : un seul tour, puis une image fixe.
+- Le premier appui de la visite prépare aussi les autres vidéos (caméra d'exemple, montage), pour qu'elles ne soient pas refusées ensuite.
+- Fichiers devenus inutiles, laissés en place : `a/home.mp4`, `a/home3.mp4`, `a/h1-3.jpg`, `a/b1-3.jpg`.
+
+**À savoir pour l'app en ligne** (lu dans `src/app.js` de main, lignes 14174 à 14193, pas vérifié sur un téléphone) : les 3 vidéos de l'accueil actuel sont lancées de la même façon, et rien n'est prévu si l'iPhone refuse. En économie d'énergie, elles restent donc sans doute figées sur leur image. L'app sait déjà décoder image par image (`FrameSource`), la même correction est possible.
+
 ## Son avis du 29/12, 2 h 43 : un seul bouton sur l'accueil
 « Sur l'écran d'accueil il doit pas y avoir plusieurs boutons, il doit y avoir que le bouton pour commencer, pas d'autre choix. » **Règle retenue pour l'accueil.**
 - Il ne reste que « Filmer ma 1re prise », plus grand. Retirés : « J'ai déjà filmé », « Comment ça marche », l'icône du son, « Pro », l'étiquette « Fait avec Stalak », les cœurs, commentaires et partages. Les trois prises sont une seule bande de film, pour ne pas ressembler à des boutons.
 - « J'ai déjà filmé » est à l'étape d'après, à gauche du bouton rouge (et tout de suite si la caméra est refusée). À ne pas supprimer : à l'étape des prises, 179 visites sur 493 (36 %) importent des vidéos déjà faites, 314 ouvrent la caméra (compteurs du 14 au 28/12).
 - « Comment ça marche », Mes snippets, le compte, le pack et Stalak Pro s'ouvrent en touchant le logo. Un appui sur la vidéo met le son.
-- Conseil changé : **le 2**. Sans « Comment ça marche », l'accueil doit tout expliquer seul, et c'est le seul où l'on voit d'un coup les 3 prises, la flèche et « Ta vidéo ». C'est lui qui s'ouvre par défaut.
+- Conseil donné à ce moment : le 2, parce que sans « Comment ça marche » l'accueil doit tout expliquer seul. Il a choisi le 1.
 
 ## Son avis du 29/12, 1 h 46, et ce qui a été refait
 1. **« J'aime toujours pas l'écran d'accueil, améliore-le. »** Le 2e accueil (trois petites cartes en cascade, puis la vidéo plein écran, bouton rond) est refusé. Trois accueils différents à choisir, même phrase et même gros bouton jaune « Filmer ma 1re prise » :
@@ -61,7 +77,13 @@ Inchangés : prix, offre à 1 €, filigrane, gratuit, allure de l'écran de fin
 Vrai : caméra, enregistrement, calage, recherche du beat, passage proposé, montage, aperçu (fonctions copiées de `src/app.js` dans `engine.js`). Simulé : export, compte, paiement, paroles automatiques, filtres avancés.
 
 ## Tests
-Parcours complet joué au doigt sous Chromium, avec les prises d'exemple et avec une caméra simulée ; vidéos de la galerie, caméra refusée, son à l'oreille ; neuf tailles de téléphone de 320 × 568 à 430 × 932, ordinateur ; FR et EN. Lecture automatique refusée (économie de batterie) et animations réduites : l'accueil reste complet. Aucune erreur. Adresse de test ouverte dans son Chrome : elle n'envoie pas de morceaux de fichier (réponse 200 à une demande partielle), donc une vidéo lue directement ne peut pas avancer ni reculer ; les vidéos d'exemple sont téléchargées en entier puis jouées depuis la mémoire. **Pas testé sur un vrai iPhone.**
+Parcours complet joué au doigt sous Chromium, avec les prises d'exemple et avec une caméra simulée ; vidéos de la galerie, caméra refusée, son à l'oreille ; neuf tailles de téléphone de 320 × 568 à 430 × 932, ordinateur ; FR et EN. Aucune erreur.
+Arrivée sur l'accueil (29/12, 3 h) :
+- Sous Chromium : lecture automatique refusée, vidéo qui ne se dit jamais prête, décodeur absent, en panne ou coupé en route, réseau lent (300 Ko/s : première image à 0,5 s), animations réduites. Le film part seul dans tous les cas, sauf un : décodeur absent et lecture refusée en même temps (anciens iPhone), où l'on voit une image jusqu'au premier appui.
+- Avec le moteur de Safari (WebKitGTK 2.52.6), lecture automatique interdite : le film part seul, un appui met le son, un deuxième le coupe. L'ancienne version, au même endroit, restait figée.
+- Sur l'adresse de test, dans son Chrome : le film part seul, sans aucun appui.
+
+Adresse de test ouverte dans son Chrome : elle n'envoie pas de morceaux de fichier (réponse 200 à une demande partielle), donc une vidéo lue directement ne peut pas avancer ni reculer ; les vidéos d'exemple sont téléchargées en entier puis jouées depuis la mémoire. **Pas testé sur un vrai iPhone.**
 
 ## Si le propriétaire dit oui
-Le faire dans `src/`, puis comparer avec l'accueil actuel : la moitié des visites sur chaque version, et on regarde la part qui arrive à la première prise et à la vidéo récupérée.
+Le faire dans `src/` (accueil 1, avec le film décodé par la page), puis comparer avec l'accueil actuel : la moitié des visites sur chaque version, et on regarde la part qui arrive à la première prise et à la vidéo récupérée.
