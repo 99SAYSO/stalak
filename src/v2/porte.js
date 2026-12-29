@@ -19,6 +19,40 @@ function v2Edit(e){
       g.setTransform(RES, 0, 0, RES, 0, 0); g.globalAlpha = 1; filtPass(g, t); drawLyrics(g, t); if (wmShow()) wmDraw(g, t, W, H);
     } };
 }
+/* ---- the sound on time with the lips. An AAC encoder starts with a silence of its own (2 112 samples in Chrome on a Mac: 48 ms). The file did not say it, so the players
+   played it and the voice came late on the lips. How late is measured on the very pieces that go in the file (each browser has its own), and said in the file the way every
+   player reads it: an edit list (where the sound really starts, and where it stops: with the pictures) and its « roll » group. Only the head of the file changes, in the
+   room the file keeps for it: neither the pictures nor the sound are touched ---- */
+async function v2Late(chunks, sr, src, total){
+  chunks.forEach((c, i) => { c.ts = Math.round(i * 1024 / sr * 1e6); c.dur = Math.round(1024 / sr * 1e6); });   // one piece, 1 024 samples: a browser may give the same moment to several
+  const R = 6000, W = 12288, pos = us => Math.round(us * sr / 1e6), mono = (d, n) => { const m = new Float32Array(n); for (let i = 0; i < n; i++) m[i] = d[i] + d[n + i]; return m; };
+  // where the sound is strong, in the first seconds
+  let at = -1, top = 0; for (let p = R + 2048; p + W + R < Math.min(total, sr * 14); p += W >> 1){ const m = mono(src(p, W), W); let e = 0; for (let i = 0; i < W; i += 3) e += m[i] * m[i]; if (e > top){ top = e; at = p; } }
+  if (at < 0 || top < 1) return null; const ref = mono(src(at, W), W), from = at - R, len = W + 2 * R, x = new Float32Array(len); let bad = null;
+  const dec = new AudioDecoder({ output: a => { const n = a.numberOfFrames, l = new Float32Array(n), r = new Float32Array(n), o = pos(a.timestamp) - from; a.copyTo(l, { planeIndex: 0, format: 'f32-planar' }); if (a.numberOfChannels > 1) a.copyTo(r, { planeIndex: 1, format: 'f32-planar' }); a.close(); for (let i = Math.max(0, -o); i < n && o + i < len; i++) x[o + i] = l[i] + r[i]; }, error: e => { bad = e; } });
+  dec.configure({ codec: 'mp4a.40.2', sampleRate: sr, numberOfChannels: 2, description: makeAsc(2, AAC_FREQ.indexOf(sr), 2) });
+  for (const c of chunks){ const p = pos(c.ts); if (p > from - 4096 && p < from + len) dec.decode(new EncodedAudioChunk({ type: 'key', timestamp: c.ts, duration: c.dur || undefined, data: c.data })); } await dec.flush(); dec.close(); if (bad) throw bad;
+  // the two sounds one against the other: roughly, then to the sample
+  const like = (k, s) => { let q = 0, xx = 1e-9, rr = 1e-9; for (let i = 0; i < W; i += s){ const a = x[R + k + i], b = ref[i]; q += a * b; xx += a * a; rr += b * b; } return q / Math.sqrt(xx * rr); };
+  let b = -1, k0 = 0; for (let k = -R; k <= R; k += 2){ const q = like(k, 11); if (q > b){ b = q; k0 = k; } } b = -1; let k1 = k0; for (let k = Math.max(-R, k0 - 6); k <= Math.min(R, k0 + 6); k++){ const q = like(k, 1); if (q > b){ b = q; k1 = k; } }
+  return b > .9 ? k1 : null;
+}
+async function v2OnTime(blob, late){
+  if (!late) return blob; const h = new Uint8Array(await blob.slice(0, Math.min(blob.size, 2 << 20)).arrayBuffer()), dv = new DataView(h.buffer), name = a => String.fromCharCode(h[a + 4], h[a + 5], h[a + 6], h[a + 7]);
+  const kids = (a, b) => { const l = []; while (a + 8 <= b){ const n = dv.getUint32(a); if (n < 8) break; l.push({ t: name(a), a, n, b: a + n }); a += n; } return l; }, in_ = (x, t) => kids(x.a + 8, x.b).find(y => y.t === t);
+  const top = kids(0, h.length), moov = top.find(x => x.t === 'moov'), free = moov && top.find(x => x.a === moov.b); if (!free || free.t !== 'free') return blob;
+  const mvhd = in_(moov, 'mvhd'), traks = kids(moov.a + 8, moov.b).filter(x => x.t === 'trak').map(k => { const mdia = in_(k, 'mdia'), hd = in_(mdia, 'hdlr'), md = in_(mdia, 'mdhd'); return { k, mdia, md, kind: String.fromCharCode(...h.slice(hd.a + 16, hd.a + 20)), tkhd: in_(k, 'tkhd'), edts: in_(k, 'edts') }; });
+  const s = traks.find(x => x.kind === 'soun'), v = traks.find(x => x.kind === 'vide'); if (!s || !v || s.edts || [mvhd, s.md, v.md, s.tkhd].some(x => h[x.a + 8] !== 0)) return blob;   // (version 0: 32-bit times)
+  const minf = in_(s.mdia, 'minf'), stbl = in_(minf, 'stbl'), count = dv.getUint32(in_(stbl, 'stsz').a + 16), ts = dv.getUint32(mvhd.a + 20), secs = x => dv.getUint32(x.a + 24) / dv.getUint32(x.a + 20), pics = Math.round(secs(v.md) * ts), sr = dv.getUint32(s.md.a + 20);
+  // too late: its start is skipped. Too early (a browser that lost the first pieces): a silence goes before it
+  const gap = late < 0 ? Math.round(-late / sr * ts) : 0, skip = Math.max(0, late), dur = Math.min(Math.floor((dv.getUint32(s.md.a + 24) - skip) / sr * ts), pics - gap); if (!(dur > 0)) return blob;
+  const box = (t, ...w) => { const n = 8 + w.reduce((q, [b]) => q + b, 0), d = new DataView(new ArrayBuffer(n)); d.setUint32(0, n); [...t].forEach((c, i) => d.setUint8(4 + i, c.charCodeAt(0))); let o = 8; for (const [b, x] of w){ b === 4 ? d.setUint32(o, x) : d.setInt16(o, x); o += b; } return new Uint8Array(d.buffer); }, ROLL = 0x726f6c6c;
+  const elst = box('elst', [4, 0], [4, gap ? 2 : 1], ...(gap ? [[4, gap], [4, 0xffffffff], [4, 0x10000]] : []), [4, dur], [4, skip], [4, 0x10000]), edts = new Uint8Array(8 + elst.length); new DataView(edts.buffer).setUint32(0, edts.length); edts.set([101, 100, 116, 115], 4); edts.set(elst, 8);
+  const sgpd = box('sgpd', [4, 0x1000000], [4, ROLL], [4, 2], [4, 1], [2, -1]), sbgp = box('sbgp', [4, 0], [4, ROLL], [4, 1], [4, count], [4, 1]), G = sgpd.length + sbgp.length, ADD = edts.length + G; if (free.n < ADD + 8 || moov.b + ADD + 8 > h.length) return blob;
+  const grow = (x, n) => dv.setUint32(x.a, x.n + n); grow(moov, ADD); grow(s.k, ADD); grow(s.mdia, G); grow(minf, G); grow(stbl, G); dv.setUint32(s.tkhd.a + 28, gap + dur); dv.setUint32(mvhd.a + 24, Math.max(gap + dur, pics));
+  const fr = new Uint8Array(8); new DataView(fr.buffer).setUint32(0, free.n - ADD); fr.set([102, 114, 101, 101], 4);
+  return new Blob([h.slice(0, s.tkhd.b), edts, h.slice(s.tkhd.b, stbl.b), sgpd, sbgp, h.slice(stbl.b, moov.b), fr, blob.slice(moov.b + ADD + 8)], { type: blob.type });
+}
 if (window.STALAK_V2) window.StalakV2 = (() => {
   S.lyrics.style.pos = 'bot';                               // the words are low on the picture, never over the face
   S.noTiles = true; S.segUser = true;                       // each video is drawn whole, from the edit it is given
@@ -39,6 +73,7 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
     let idle = 0; const look = setInterval(() => { if (S.exporting || S.resumeF || exportGate) idle = 0; else if (++idle > 6) endOf({ ok: false }); }, 500);
     exportOne().catch(e => { diag('V2 : ' + (e && e.message || e)); });
     const r = await over, cat = job.cat; clearInterval(look); v2Job = null; endOf = null;
+    if (r.ok && job.late) try { const b = await v2OnTime(lastBlob, job.late); diag('V2 : son ' + (b === lastBlob ? 'laissé tel quel' : 'remis à l’heure')); lastBlob = b; } catch(e){ diag('V2 : son, ' + (e && e.message || e)); }
     return r.ok ? { ok: true, blob: lastBlob, name: lastName, wm: !!S.lastWm } : { ok: false, cat: r.cat || cat || (S.cancel ? 'cancel' : 'refused') };
   }
   return {

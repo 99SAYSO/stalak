@@ -25,6 +25,8 @@ SWAPS = [
     ("function asOn(){ return !!CL", "function asOn(){ return !window.STALAK_V2 && !!CL"),
     ("\n  lpOffer();\n", "\n  if (!window.STALAK_V2) lpOffer();\n"),
     ("if (VOIT_SITE) setInterval(voitAsk, 700);", "if (VOIT_SITE && !window.STALAK_V2) setInterval(voitAsk, 700);"),
+    # the sound made by an AAC encoder comes out late: how late is measured on its pieces, then said in the file (porte.js: v2Late, v2OnTime)
+    ("  return { chunks: out, meta, aac, sr };\n", "  if (v2Job){ v2Job.late = aac ? await v2Late(out, sr, (p, n) => exportAudioData(sp, a0 + p, n), a1 - a0).catch(e => (diag('V2 : son pas mesuré, ' + (e && e.message || e)), null)) : null; if (aac) diag('V2 : le son sort de l’encodeur ' + (v2Job.late == null ? '? ms' : (v2Job.late / sr * 1000).toFixed(1) + ' ms') + ' trop tard'); }\n  return { chunks: out, meta, aac, sr };\n"),
     # a pack of the V2 is made one video after the other: it counts as one export, as in the V1
     ("function acctEvent(name, extra){ try {\n", "function acctEvent(name, extra){ try {\n  if (v2Job && v2Job.quiet && (name === 'export_start' || name === 'export_ok')) return;\n"),
     # one visit, one number: the V2 has already counted its home with it

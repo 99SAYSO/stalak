@@ -2,6 +2,8 @@
 (function () {
   var V = window.V2, host = document.getElementById('v2'), R = host.shadowRoot;
   if (!R) { var t = host.querySelector('template'); R = host.attachShadow({ mode: 'open' }); R.appendChild(t.content); t.remove(); }   // a browser from before 2023
+  /* a picture that came damaged or not at all (a weak network, a new version being put online): asked for again, up to three times, the last ones past what the browser had kept */
+  R.addEventListener('error', function (e) { var i = e.target, n; if (i.tagName !== 'IMG' || !i.getAttribute('src') || (n = i.again = (i.again || 0) + 1) > 3) return; var s = i.getAttribute('src').split('?again')[0]; setTimeout(function () { i.src = n > 1 ? s + '?again' + n : s; }, 500 * n); }, true);
   V.root = R; V.host = host; V.vid = Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return b.toString(16).padStart(2, '0'); }).join(''); var app = R.getElementById('app'), go = R.getElementById('go');
   /* this tab held an edit when the page went. V.back 1: it comes back by itself, the home does not show in between (its end screen was there, or the browser dropped the page, or came back to it).
      2: the home asks (app.js) */

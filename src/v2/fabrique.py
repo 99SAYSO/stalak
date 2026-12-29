@@ -15,7 +15,7 @@ import re
 import porte
 
 IMG = '/img/v2/'
-JS = ['engine', 'offre', 'montage', 'ralenti', 'lecteur', 'caler', 'importer', 'garde', 'sortie', 'app']
+JS = ['engine', 'offre', 'montage', 'ralenti', 'lecteur', 'caler', 'importer', 'garde', 'sortie', 'app', 'cookies']
 
 
 def ver(name, data):

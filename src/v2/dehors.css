@@ -8,3 +8,11 @@ html.v2 #v2about>h1{font:400 27px/1.15 "Lilita One",system-ui,sans-serif;margin:
 html.v2 #v2about>h1+p{margin:0 20px 22px;max-width:640px}
 html.v2 .v2x{position:sticky;top:0;float:right;z-index:2;width:44px;height:44px;margin:0 14px 0 0;border:0;border-radius:50%;background:#0a0d14;color:#fff;padding:0;display:grid;place-items:center;cursor:pointer}
 html.v2 .v2x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+/* the cookie notice (src/consent.js). On a computer, beside the phone, never over it */
+html.v2 .st-cc{left:24px;right:auto;bottom:24px;width:min(380px,calc(50vw - 254px));transform:none}
+/* on a phone: a card in the free part of a calm page, out of sight the rest of the time (cookies.js says when and where) */
+@media not all and (min-width:1000px) and (min-height:560px){
+html.v2:not(.v2ck) .st-cc{left:12px;right:12px;top:var(--cct,12px);bottom:auto;width:auto;max-width:480px;margin:0 auto;padding:12px 14px 14px;font-size:13.5px;line-height:1.38;border-width:3px;border-radius:18px;box-shadow:0 4px 0 #0a0d14;animation:none;visibility:hidden!important;opacity:0;transform:translateY(10px)}
+html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:none;transition:opacity .18s ease,transform .24s cubic-bezier(.165,.84,.44,1)}
+html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
+}

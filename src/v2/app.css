@@ -448,6 +448,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #pMake{display:grid;align-content:center;justify-items:center;gap:20px;padding:0 34px;text-align:center}
 #pMake:not(.on){display:grid}
 #pMake .wk{height:210px;width:auto;position:relative}
+:host(.ck) #pMake .wk{visibility:hidden}   /* the cookie notice takes its place for a moment (cookies.js) */
 #pMake h2{position:relative}
 #pMake .bar{width:100%;position:relative}
 .pct{position:relative;color:#fff;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(10,13,20,.6)}
