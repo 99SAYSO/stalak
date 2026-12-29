@@ -41,9 +41,10 @@ export async function creerChambres({ base }) {
   const M = (P, mine, v) => { const m = sc.mascotte('dessin'); B.g.add(m.root); applique(m, suite(0, [[-9, P]])); m.sway(3, 1.2); m.face(mine, v, 0); m.root.position.set(2.0, .75, .5); m.root.rotation.y = -.7; m.root.scale.setScalar(.8); return m; };
   const assis = { right: [.45, 1.05, -.2, 0, .6], left: [.45, 1.15, -.1, 0, .55], bend: .05, nod: .04, legL: [1.35, .12, .1], legR: [1.35, .12, .1] };
   // u : 0 la pièce entière, 1 l'écran plein cadre ; t : l'heure, pour faire vivre les personnages.
-  const VISE = [-.7, 5.0, 0], a0 = .5, EC = [-5.3 + .22 * Math.sin(a0), 6.5, -.4 + .22 * Math.cos(a0)];
-  function rend(qui, t, u = 0) {
-    const p = qui ? B : A; sc.taille(W, HA); const fov = 26, tan = 2 * Math.tan(fov * Math.PI / 360), d0 = 11.6 / tan, d1 = 3.1 / tan, l = (a, b) => a + (b - a) * u, d = Math.exp(l(Math.log(d0), Math.log(d1)));
+  // VISE : la mascotte B garde ses yeux vers Y 1370 à l'écran, A vers 600 ; le personnage laisse la place de sa lettre à droite.
+  const VISES = [[.3, 8.6, 0], [.35, 4.7, 0]], a0 = .5, EC = [-5.3 + .22 * Math.sin(a0), 6.5, -.4 + .22 * Math.cos(a0)];
+  function rend(qui, t, u = 0, HA = qui ? 815 : 955) {
+    const p = qui ? B : A; sc.taille(W, HA); const fov = 26, tan = 2 * Math.tan(fov * Math.PI / 360), VISE = VISES[qui ? 1 : 0], d0 = 11.6 * HA / 872 / tan, d1 = 3.1 * HA / 872 / tan, l = (a, b) => a + (b - a) * u, d = Math.exp(l(Math.log(d0), Math.log(d1)));
     const vise = VISE.map((v, i) => l(v, EC[i])), n0 = [.08, .16, .985], n1 = [Math.sin(a0), 0, Math.cos(a0)], n = n0.map((v, i) => l(v, n1[i]));
     if (qui) { const m = M({ ...assis, nod: .04 + .07 * Math.abs(Math.sin(t * Math.PI * 135 / 60)), tilt: .05 * Math.sin(t * Math.PI * 135 / 120), right: [.45 + .1 * Math.sin(t * 9), 1.05, -.2, 0, .6] }, t < 2.2 ? 'fier' : 'malicieux', .3); void m; }
     else { LP.pose({ right: [.5 + .05 * Math.sin(t * 2), .9, -.2, 0, .8], left: [2.2, .75, 1.35, 0, 1.1], bend: .12 + .02 * Math.sin(t * 2.2), nod: .16 + .05 * Math.sin(t * 2.2), tilt: .1 }); LP.visage('triste', 0); }
