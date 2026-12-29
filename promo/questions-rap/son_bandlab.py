@@ -91,12 +91,17 @@ class Film:
 
     def __init__(self, cle, images, battements, clac, morceaux, silences, plein, pause=(6, 'beat.'), couverts=()):
         self.cle, T = cle, json.loads((ICI / f'temps-{cle}.json').read_text())
+        self.appel = 'appel' in T                 # la fin commune « Comment SNIPPET » (appel.py) : le film est plus long, la musique garde sa vitesse
+        if self.appel:
+            images, battements = T['appel']['images'], T['appel']['temps']
         self.FIN, self.TEMPS = images / 30, images / 30 / battements
         A.T, A.FIN, A.BATTEMENTS, A.TEMPS = T, self.FIN, battements, self.TEMPS
         mot = next(m for m in T['mots'] if m[0] == pause[1] and m[3] == pause[0])
         A.T_PAUSE, A.PAUSE = mot[2] - .02, self.FIN - T['duree']
         A.CLAC = A.BEAT = self.CLAC = clac * self.TEMPS
         U = self.TEMPS
+        if self.appel:                            # tout le beat repart quand la mascotte demande le commentaire
+            morceaux = [*morceaux, ((T['plans'][-1] + A.PAUSE) / U, 96)]
         self.TM, self.rythme = TM, Rythme([(a * U, m) for a, m in morceaux], [(a * U, b * U) for a, b in silences], self.FIN)
         self.silences, self.plein, self.couverts = silences, plein, couverts     # couverts : en secondes, là où une caisse claire cachait un mot (couvert.py)
         plans = sorted({m[3] for m in T['mots']})
@@ -116,6 +121,14 @@ class Film:
         def tout(n):
             p = Piste(n)
             bruitages(p)
+            if self.appel:
+                t, m = self.PLANS[-2], self.MOTS[max(self.MOTS)]
+                p.S(t - .04, -24, d=.2, de=500, vers=2600)
+                p.coup(m[0] + .03, -14)
+                p.lourd(m[1] + .02, -11)
+                p.pose(m[3] - .05, glisse(500, 1500, .2), -27)
+                for i in range(3):                # le message arrive
+                    p.pose(m[7] - .06 + .07 * i, plop([784, 988, 1319][i], .14), -21, .4)
             return p.son[:n]
         if argv:
             f = ICI / f'temps-{self.cle}.json'      # le film lit le rythme avec les minutages

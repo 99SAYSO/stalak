@@ -2,7 +2,7 @@
 // La voix commande tout : temps-s.json donne le début de chaque mot.
 import { creerOutils, W, H, TAU, THREE, V, rng, O, suite, applique, clamp, lerp, inv, doux, sortie, entree, elan } from './outils-film.js';
 import { creerTroupe } from './troupe.js';
-import { creerSerie } from './serie-bandlab.js';
+import { APPEL, creerSerie } from './serie-bandlab.js';
 import * as A from '../../tools/mascotte3d/accessoires.js';
 import * as B from '../../tools/mascotte3d/objets-bandlab.js';
 import * as D from '../../tools/mascotte3d/objets-solde.js';
@@ -11,10 +11,10 @@ import * as R from '../../tools/mascotte3d/objets-enterrement.js';
 import { loupe } from '../../tools/mascotte3d/objets-argent.js';
 
 export { W, H };
-export const IPS = 30, IMAGES = 860, BATTEMENTS = 74;
+export const IPS = 30; // les images et les temps musicaux sont dans temps-s.json (appel.py)
 
 export async function creerFilm({ base = '', T, q = 1 }) {
-  const o = await creerOutils({ base, T, q, images: IMAGES, battements: BATTEMENTS, pause: { plan: 7, mot: 'beat…' } }), { sc, font, x, FIN, TP, TEMPS, bt, w, cligne, pouls, cles, secousses, surEcran, px, calme, mine, source, bandeau, sousTitres, plan, relief } = o;
+  const o = await creerOutils({ base, T, q, images: T.appel.images, battements: T.appel.temps, pause: { plan: 7, mot: 'beat…' } }), { sc, font, x, FIN, TP, TEMPS, bt, w, cligne, pouls, cles, secousses, surEcran, px, calme, mine, source, bandeau, sousTitres, plan, relief } = o;
   const tr = creerTroupe(o, base), { LP, joue, devant, etoiles, rayons, voile, tape, nom, flash } = tr, se = creerSerie(o, tr), { titre, affiche, bouffeeD, lampe, enMain, pt, p } = se;
   const sol = l => sc.lieu(l).sol, IG = sol('iglooStudio'), BL = sol('banquise:libre'), MG = sol('montagne'), MN = sol('montagne:nuit'), FO = sol('foire'), CLAC = 44 * TEMPS;
   const repos = r => suite(0, [[-9, ['repos', r]]]), DOIGT = { right: [1.45, -.05, 1.5, 0, .1, 1], left: [.7, .3, 1.4, 0, .2], nod: .08 };
@@ -168,20 +168,17 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- 10. C'était TOI. À qui le tour ? Un autre cercueil arrive ---------- */
-  const T10B = w(10, 4) - .06, tY = w(10, 3);
+  const T10B = TP[10] - .04, tY = w(10, 3);
   plan('banquise:libre', TP[9], T10B, g => {
     const n0 = titre(g, 'IT WAS...', 'blanc'), n = titre(g, 'YOU', 'rouge'); lampe(g);
     return t => { const la = t > tY - .1; return { vide: true, calque: rayons(t, la ? '#ff4a57' : '#1b2f66', la ? '#c8172a' : '#122350', 540, 1000), vignette: la ? .14 : .4, m: { x: 0, z: 0, s: .95, sol: BL }, secousse: secousses(t, [w(10, 1), 20], [tY, 100]), vue: cles(t, {}, [[TP[9], pt([0, BL + 6.2, 0], 92, 1060, { az: .14 })], [TP[9], pt([0, BL + 6.4, 0], 108, 1060, { az: .02 }), tY - TP[9] - .12], [tY - .1, pt([0, BL + 6.6, 0], 148, 1130, { az: 0 }), .12, entree]]),
       regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [.95, -.15, -1.3, 0, .35], left: [.95, -.15, -1.3, 0, .35], nod: .1 }]], p(tY - .12, DOIGT, .12)])); m.sway(t + 22, 1.2); mine(m, la ? 'crie' : 'malicieux', t); }, avant: () => { n0(t, w(10, 1), { Y: 340, larg: 780, D: 11, t1: tY - .16 }); n(t, tY, { Y: 365, larg: 740, D: 10.6 }); }, dessus: () => flash(t, tY, .6, .09) }; };
   });
-  plan('banquise:libre', T10B, FIN, g => {
-    const n = titre(g, 'NEXT?', 'jaune'), tN = w(10, 6); lampe(g, 90, 0xfff0dc, [0, 11, 8]);
-    return t => { const u = t - FIN, e = sortie(inv(t, T10B, T10B + .6)), X = lerp(15, 0, e); return { horloge: u, vide: true, calque: voile(.5, 820), m: SM, secousse: secousses(t, [T10B + .55, 24 * inv(u, 0, -.12)]), vue: cles(t, {}, [[T10B, pt([0, BL + 1.85, ZC], 66, 1225, { az: -.12, el: .07 })], [T10B + .1, CA1, FIN - T10B - .16, doux]]),
-      regle: m => { applique(m, repos(LIRE)); m.sway(u + 22, 1.6); mine(m, 'triste', u); lit(m, g); }, avant: () => { invites(g, u); place(g, u, { x: X, y: .22 * Math.abs(Math.sin(t * 12)) * (1 - e) }); bo.forEach((b, i) => { b.position.x = (i ? 1 : -1) * 4.5; }); n(t, tN - .08, { Y: 330, larg: 640, t1: FIN - .15 }); } }; };
-  });
+  /* ---------- la fin commune à toutes les vidéos : « Comment SNIPPET » ---------- */
+  se.appel(T10B, 11);
 
   /* ---------- les sous-titres, le rappel des indices, l'image ---------- */
-  const SOUS = sousTitres({ 1: '~R.I.P.|~BandLab.', 2: "~But wait…|that's not|~BandLab|in the casket.", 3: "~THREE clues.|The last one's|~in your|~POCKET.", 4: "~Clue ONE.|~BandLab's alive.|It just starts|sending|~bills.", 5: "~Clue TWO.|~Listen…|something's|MOVING in there.", 6: "~It's SONGS.|A hundred|and twelve.|And they all have|~Puddle's face.", 7: "~Can we|~save ONE?|Three takes.|stalak dot app|cuts them|on the beat…|~It's ALIVE!", 8: "~So who killed|~the rest?|~You know|~what's CRAZY?|The killer|doesn't even|~KNOW.|~Clue THREE…", 9: '~Check your PHONE.|~How many|~are in there?', 10: "~Yeah.|~It was YOU.|~Okay… who's next?" },
+  const SOUS = sousTitres({ 1: '~R.I.P.|~BandLab.', 2: "~But wait…|that's not|~BandLab|in the casket.", 3: "~THREE clues.|The last one's|~in your|~POCKET.", 4: "~Clue ONE.|~BandLab's alive.|It just starts|sending|~bills.", 5: "~Clue TWO.|~Listen…|something's|MOVING in there.", 6: "~It's SONGS.|A hundred|and twelve.|And they all have|~Puddle's face.", 7: "~Can we|~save ONE?|Three takes.|stalak dot app|cuts them|on the beat…|~It's ALIVE!", 8: "~So who killed|~the rest?|~You know|~what's CRAZY?|The killer|doesn't even|~KNOW.|~Clue THREE…", 9: '~Check your PHONE.|~How many|~are in there?', 10: "~Yeah.|~It was YOU.", 11: APPEL },
     ['last', 'sending', 'MOVING', 'hundred', 'twelve.', 'all', 'ONE?', 'takes.', 'stalak.app', 'beat…', 'killer', 'casket.']);
   const RAPPEL = [[1, T4B, TP[4]], [2, T5B, T7[0]]];
   const image = (t, { nu = false, miniature = false } = {}) => { li.visible = false; CE.position.z = ZC; return o.image(t, { nu: nu || miniature, option: { miniature }, dessus: t => { RAPPEL.forEach(([n, a, b]) => bandeau(`CLUE ${n} OF 3`, inv(t, a, a + .16) * (1 - inv(t, b - .16, b)))); source('free to start', 1512, inv(t, CLAC + .1, CLAC + .22) * (t < T7C ? 1 : 0)); SOUS(t); } }); };

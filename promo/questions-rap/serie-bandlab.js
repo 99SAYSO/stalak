@@ -5,8 +5,11 @@ import { lamp, telephone } from '../../tools/mascotte3d/decors.js';
 import * as A from '../../tools/mascotte3d/accessoires.js';
 import * as M from '../../tools/mascotte3d/objets-manager.js';
 
+/** Les sous-titres de l'appel de fin, les mêmes partout. */
+export const APPEL = "~Comment|~SNIPPET,|and I'll send|you the LINK.";
+
 export function creerSerie(o, tr) {
-  const { sc, x, TEMPS, TM, cligne, pouls, rebond, cles, secousses, surEcran, calme, relief, compteur, atteint, mine, plan } = o, { LP, joue, poing, devant, bouffee, tape, nom, flash, signature, passageStalak } = tr;
+  const { sc, x, TEMPS, TM, cligne, pouls, rebond, cles, secousses, surEcran, calme, relief, compteur, atteint, mine, plan } = o, { LP, joue, poing, devant, bouffee, tape, nom, flash, signature, passageStalak, rayons } = tr;
 
   // Un mot en énorme : titre(groupe, mot, couleur) rend (t, t0, { X, Y, larg, D, rz, t1 }) ; il claque à t0 et repart vers le haut à t1.
   const titre = (g, mot, teinte = 'jaune', { neige = true, graine = 3, fin = 1.5 } = {}) => { const m = devant(calme(relief(mot, { teinte, neige, graine, fin }))); g.add(m); return (t, t0, { X = 540, Y = 340, larg = 900, D = 13, rz = 0, t1 = 1e9, k0 = 2 } = {}) => { const f = entree(inv(t, t1, t1 + .14)); m.visible = t > t0 - .1 && f < 1; if (m.visible) surEcran(m, X, Y - 560 * f, D, larg / m.larg * tape(t, t0, .1, k0), { rz: rz + .012 * Math.sin(t * 5 + graine), ry: .05 * Math.sin(t * 2.4 + graine), rx: -.06 }); return m; }; };
@@ -47,5 +50,18 @@ export function creerSerie(o, tr) {
       regle: m => { applique(m, suite(t, [[-9, 'large'], [Math.min(tN, clac - .2) - .08, 'crie', .14], [clac - .05, 'danseA', .12], ...Array.from({ length: 10 }, (_, i) => [clac + (i + 1) * TM - .06, i % 2 ? 'danseA' : 'danseB', .14])])); m.sway(t + 22, 2); mine(m, apres ? 'rire' : 'fier', t); },
       avant: () => { ps(t, { X: 640, Y: 860, ppu: 168 }); extra?.(t); }, dessus: () => { signature(t, tN, a + .2); flash(t, clac, .85); } }; };
   });
-  return { titre, affiche, bouffeeD, colle, enMain, lampe, pt, p, auMicro, tientMicro, micMain, portrait, viseur, troisPrises, montage };
+  /* ---------- la fin de toutes les vidéos (règle du 29/12) : « Comment SNIPPET, and I'll send you the LINK » ---------- */
+  // La mascotte nous montre du doigt, le mot à écrire est en énorme et reste jusqu'au bout ; puis elle ouvre la main et le message arrive.
+  const bulleLien = (t, t0, X, Y) => { const k = tape(t, t0, .1, .3); if (t < t0 - .1) return; x.save(); x.translate(X, Y - 10 * Math.abs(Math.sin((t - t0) * 5))); x.rotate(-.05); x.scale(k, k); x.lineJoin = x.lineCap = 'round';
+    const forme = () => { x.beginPath(); x.roundRect(-190, -82, 380, 164, 56); x.moveTo(-120, 60); x.lineTo(-172, 124); x.lineTo(-52, 80); }; x.strokeStyle = C.encre; x.lineWidth = 18; forme(); x.stroke(); x.fillStyle = '#fff'; forme(); x.fill();
+    x.strokeStyle = C.bleu; x.lineWidth = 17; for (const s of [-1, 1]) { x.save(); x.translate(-102 + 21 * s, -21 * s); x.rotate(-Math.PI / 4); x.beginPath(); x.roundRect(-34, -19, 68, 38, 19); x.stroke(); x.restore(); }
+    x.fillStyle = C.encre; x.font = '400 84px "Lilita One"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('LINK', 62, 6); x.restore(); };
+  const appel = (de, n, lieu = 'banquise:libre') => plan(lieu, de, o.FIN, g => {
+    const sol = sc.lieu(lieu).sol, n1 = titre(g, 'COMMENT', 'blanc'), n2 = titre(g, 'SNIPPET', 'jaune', { graine: 6 }), tS = o.w(n, 1), tE = o.w(n, 3), tL = o.w(n, 7), et = tr.etoiles(g, 4, .6); lampe(g);
+    const DOIGT = { right: [1.45, -.05, 1.5, 0, .1, 1], left: [.7, .3, 1.4, 0, .2], nod: .08 }, OFFRE = { right: [.7, .3, 1.4, 0, .2], left: [1.75, .75, .75, 0, .2], turn: -.08, nod: .04 };
+    return t => ({ vide: true, calque: rayons(t, '#1f6fd6', '#0e3f8f', 540, 1000), vignette: .12, m: { x: -.75, z: 1, s: .9, sol }, vue: cles(t, {}, [[de, pt([0, sol + 5.9, 0], 100, 1120, { az: .07 })], [de, pt([0, sol + 6.0, 0], 112, 1130, { az: -.02 }), 1.2, sortie]]),
+      regle: m => { applique(m, suite(t, [[-9, ['repos', DOIGT]], p(tE - .1, OFFRE, .24)])); m.sway(t + 22, 1.4); mine(m, t < tE ? 'crie' : 'rire', t); },
+      avant: () => { n1(t, o.w(n, 0) + .03, { Y: 285, larg: 720, D: 11, k0: 1.45 }); n2(t, tS + .02, { Y: 480, larg: 960, D: 11 }); et(t, [[-3.5, sol + 8.4, 3], [3.4, sol + 5.6, 3], [-3.6, sol + 3.6, 3], [3.5, sol + 3.2, 3]], t > tS); }, dessus: () => { flash(t, tS, .45, .08); bulleLien(t, tL - .06, 845, 800); } });
+  });
+  return { titre, affiche, bouffeeD, colle, enMain, lampe, pt, p, auMicro, tientMicro, micMain, portrait, viseur, troisPrises, montage, appel };
 }

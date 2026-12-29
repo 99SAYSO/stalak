@@ -116,8 +116,6 @@ def bruitages(p):
     pose(w(10, 4) + .1, glisse(280, 1500, .24), -21)
     for i in range(6):
         neige(w(10, 4) + .1 + .035 * i, -19, .6 * (-1) ** i)
-    neige(w(10, 6) - .06, -7)
-    lourd(w(10, 6) - .05, -10)
 
 
 F.lance(bruitages, sys.argv[1:4] if __name__ == '__main__' else None)

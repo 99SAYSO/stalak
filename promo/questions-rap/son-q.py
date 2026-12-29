@@ -135,12 +135,6 @@ def bruitages(p):
     S(PLANS[9], -23, d=.2, de=500, vers=2600)
     coup(PLANS[9] + .05, -11, -.2)
     coup(w(10, 3), -8, .2)
-    T10B = w(10, 4) - .06
-    S(T10B, -24, d=.18, de=500, vers=2400)
-    lourd(T10B + .3, -10, .3)
-    pose(T10B + .32, G.reveil(.2), -32, .3)
-    for i in (5, 6, 7):
-        coup(w(10, i), -15 + (i == 6), .2 * (i - 6))
 
 
 F.lance(bruitages, sys.argv[1:4] if __name__ == '__main__' else None)

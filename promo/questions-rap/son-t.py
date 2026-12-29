@@ -105,11 +105,6 @@ def bruitages(p):
     pose(tA + .03, eclats(9, .5, f=[1568, 2093, 2637, 3136]), -22)
     coup(w(11, 3), -9, -.2)
     coup(w(11, 3) + .3, -12, .2)
-    T11C = w(11, 4) - .06
-    pose(T11C, glisse(1400, 400, .38), -25)
-    lourd(T11C + .42, -11, .3)
-    for i in (5, 6, 7):
-        coup(w(11, i), -15 + (i == 7), .2 * (i - 6))
 
 
 F.lance(bruitages, sys.argv[1:4] if __name__ == '__main__' else None)

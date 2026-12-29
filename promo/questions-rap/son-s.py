@@ -102,9 +102,6 @@ def bruitages(p):
     coup(w(10, 1), -17)
     lourd(w(10, 3), -4)
     pose(w(10, 3), choc(110, 30, .5, .8), -12)
-    pose(w(10, 4) - .06, froisse(.5, 30), -21, .4)
-    toc(w(10, 4) + .5, -15)
-    pose(FIN - .02, ting(523, .3), -30)
 
 
 F.lance(bruitages, sys.argv[1:4] if __name__ == '__main__' else None)

@@ -2,7 +2,8 @@
 // Les boules de neige lancées par la foule restent figées en l'air tant que la troisième raison n'est pas dite. La voix commande tout : temps-r.json.
 import { creerOutils, W, H, TAU, THREE, V, rng, suite, applique, clamp, lerp, inv, doux, sortie, entree, elan } from './outils-film.js';
 import { creerTroupe } from './troupe.js';
-import { creerSerie } from './serie-bandlab.js';
+import { APPEL, creerSerie } from './serie-bandlab.js';
+import { babii310 } from '../../tools/mascotte3d/rappeurs-bandlab.js';
 import { put, rbox, toon } from '../../tools/mascotte3d/decors.js';
 import * as O from '../../tools/mascotte3d/objets.js';
 import * as A from '../../tools/mascotte3d/accessoires.js';
@@ -17,11 +18,11 @@ import * as Q from '../../tools/mascotte3d/objets-disque.js';
 import * as Z from '../../tools/mascotte3d/objets-chrono.js';
 
 export { W, H };
-export const IPS = 30, IMAGES = 924, BATTEMENTS = 80;
+export const IPS = 30; // les images et les temps musicaux sont dans temps-r.json (appel.py)
 
 export async function creerFilm({ base = '', T, q = 1 }) {
-  const o = await creerOutils({ base, T, q, images: IMAGES, battements: BATTEMENTS, pause: { plan: 7, mot: 'beat.' } }), { sc, font, x, FIN, TP, TEMPS, bt, w, cligne, pouls, cles, secousses, surEcran, px, calme, mine, source, bandeau, sousTitres, plan, relief } = o;
-  const tr = creerTroupe(o, base), { LP, joue, devant, etoiles, rayons, voile, bouffee, tape, nom, flash } = tr, se = creerSerie(o, tr), { titre, affiche, bouffeeD, lampe, pt, p, auMicro, tientMicro } = se;
+  const o = await creerOutils({ base, T, q, images: T.appel.images, battements: T.appel.temps, pause: { plan: 7, mot: 'beat.' } }), { sc, font, x, FIN, TP, TEMPS, bt, w, cligne, pouls, cles, secousses, surEcran, px, calme, mine, source, bandeau, sousTitres, plan, relief } = o;
+  const tr = creerTroupe(o, base), { LP, joue, devant, etoiles, rayons, voile, bouffee, tape, nom, flash } = tr, se = creerSerie(o, tr), { titre, affiche, bouffeeD, lampe, enMain, pt, p, auMicro, tientMicro } = se;
   const sol = l => sc.lieu(l).sol, IG = sol('iglooStudio'), BL = sol('banquise:libre'), MG = sol('montagne'), MN = sol('montagne:nuit');
   const repos = r => suite(0, [[-9, ['repos', r]]]);
 
@@ -102,28 +103,33 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- 4. 310babii. Pas de studio : sa chambre, quinze minutes ---------- */
+  // Lui, en personnage (règle du 29/12), avec la mascotte à côté : du moment où on dit son nom jusqu'à la fin de son histoire.
+  const BA = babii310(); BA.root.traverse(m => { if (m.isMesh) m.userData.perso = true; });
+  const HAUT = { right: [2.4, .5, .4, 0, .1], left: [2.4, .5, .4, 0, .1] }, REPOS = { right: [.5, .3, .3, 0, .3], left: [.5, .3, .3, 0, .3] }, HAUSSE = { right: [1.5, .7, 1.2, 0, .3], left: [1.5, .7, 1.2, 0, .3], tilt: .12 };
+  const lui = (g, t, pl, po = REPOS, nom = 'cool', v = 0) => { joue(g, BA, pl, po, nom, v, cligne(t, .4)); BA.sway(t + 22); BA.root.updateMatrixWorld(true); return BA; };
+  const ami = (t, pl, po, mi) => ({ m: { z: .8, s: .54, ry: .3, ...pl }, regle: m => { applique(m, repos(po)); m.sway(t + 22, 1.6); mine(m, mi, t); } });
   const T4B = w(4, 2) - .04, T4C = w(4, 5) - .05, T4D = w(4, 7) - .05, tNo = w(4, 1);
   plan('montagne:nuit', TP[3], T4B, g => {
     const c = fiche(), n = titre(g, '310BABII', 'jaune'), et = etoiles(g, 8, 1), pf = bouffeeD(g, 14); g.add(c); lampe(g, 60, 0xfff0dc, [0, 12, 14]);
-    return t => { const v = Math.max(0, t - tNo), z = inv(t, TP[3], tNo), la = t > tNo; return { vide: true, calque: rayons(t, la ? '#ffb81c' : '#1b2f66', la ? '#ff9500' : '#122350', 540, 1000), vignette: .16, m: { x: 0, z: 0, s: .95, sol: MN, y: la ? 1.1 * Math.abs(Math.sin(v * 8)) * Math.exp(-v * 2.4) : -30 }, secousse: la ? secousses(t, [tNo, 80]) : [5 * z * Math.sin(t * 70), 5 * z * Math.cos(t * 61)], vue: cles(t, {}, [[TP[3], pt([0, MN + 5, 0], 90, 1080)], [tNo, pt([0, MN + 5, 0], 98, 1110), .3, sortie]]),
+    return t => { const v = Math.max(0, t - tNo), z = inv(t, TP[3], tNo), la = t > tNo; return { vide: true, calque: rayons(t, la ? '#ffb81c' : '#1b2f66', la ? '#ff9500' : '#122350', 540, 1000), vignette: .16, m: { x: -3.0, z: .8, s: .58, sol: MN, ry: .3, y: la ? 1.1 * Math.abs(Math.sin(v * 8)) * Math.exp(-v * 2.4) : -30 }, secousse: la ? secousses(t, [tNo, 80]) : [5 * z * Math.sin(t * 70), 5 * z * Math.cos(t * 61)], vue: cles(t, {}, [[TP[3], pt([0, MN + 5, 0], 90, 1080)], [tNo, pt([0, MN + 5, 0], 98, 1110), .3, sortie]]),
       regle: m => { applique(m, repos({ right: [2.5, .5, .3, 0, .1], left: [2.5, .5, .3, 0, .1], nod: -.1 })); m.sway(t + 22, 2); mine(m, 'crie', t); },
-      avant: () => { c.visible = v < .5; if (c.visible) surEcran(c, 540 + 900 * v * 2, 1000 - 14 * z - 1500 * v + 900 * v * v, 12 - 2 * Math.min(1, v * 4), 118 * (1 + v), { rz: .03 * Math.sin(t * 5) + (la ? 9 * v : .05 * z * Math.sin(t * 44)), ry: 8 * v }); c.qm.scale.setScalar(2.7 * (1 + .25 * z)); n(t, tNo, { Y: 385, larg: 960, D: 10.5, rz: -.03 }); pf(t, tNo, [0, MN + 5.6, 4], 1.4, .5); et(t, [[-4, MN + 8.2, 4], [4, MN + 8.2, 4], [-4, MN + 1.6, 4], [4, MN + 1.6, 4]], la); }, dessus: () => flash(t, tNo, .7, .08) }; };
+      avant: () => { lui(g, t, { x: .9, y: MN + (la ? .5 * Math.abs(Math.sin(v * 7)) * Math.exp(-v * 1.6) : -30), z: .4, s: .92, ry: -.08 }, HAUT, 'dents'); c.visible = v < .5; if (c.visible) surEcran(c, 540 + 900 * v * 2, 1000 - 14 * z - 1500 * v + 900 * v * v, 12 - 2 * Math.min(1, v * 4), 118 * (1 + v), { rz: .03 * Math.sin(t * 5) + (la ? 9 * v : .05 * z * Math.sin(t * 44)), ry: 8 * v }); c.qm.scale.setScalar(2.7 * (1 + .25 * z)); n(t, tNo, { Y: 385, larg: 960, D: 10.5, rz: -.03 }); pf(t, tNo, [0, MN + 5.6, 4], 1.4, .5); et(t, [[-4, MN + 8.2, 4], [4, MN + 8.2, 4], [-4, MN + 1.6, 4], [4, MN + 1.6, 4]], la); }, dessus: () => flash(t, tNo, .7, .08) }; };
   });
   plan('foire', T4B, T4C, g => {
     const FO = sol('foire'), n = nom(g, ['BIG', 'STUDIO?'], ['blanc', 'blanc'], 960), pi = M.piedMicro(5.6), n2 = titre(g, 'NO!', 'rouge'), cr = croix(g), tN = w(4, 4), en = [-1, 1].map(s => { const e = devant(new THREE.Group()); for (const [y, r, c2] of [[1.8, 1.25, 0x2b2f45], [4.6, .8, 0x2b2f45]]) { put(e, new THREE.CylinderGeometry(r, r, .3, 32), toon(c2), [0, y, 1.5], { rot: [Math.PI / 2, 0, 0], piece: 'hp' + s + y }); put(e, new THREE.CylinderGeometry(r * .45, r * .45, .4, 24), toon(0xffd23f), [0, y, 1.55], { rot: [Math.PI / 2, 0, 0], piece: 'hpc' + s + y }); } put(e, rbox(3.4, 6.4, 2.8, .3), toon(0x3a2a6b), [0, 3.1, 0], { piece: 'enc' + s }); devant(e); g.add(e); return e; }); g.add(devant(pi)); lampe(g, 60, 0xfff0dc, [0, 12, 13]);
-    return t => ({ vide: true, seul: true, m: {}, calque: rayons(t, '#8a4dff', '#5f2bd6', 540, 960), vignette: .14, secousse: secousses(t, [w(4, 3), 24], [tN, 80]), vue: cles(t, {}, [[T4B, pt([0, FO + 4.2, 0], 84, 1080, { az: .16 })], [T4B, pt([0, FO + 4.2, 0], 94, 1080, { az: -.05 }), 1]]),
-      avant: () => { const b = Math.abs(Math.sin(t * 9)); en.forEach((e, i) => { e.position.set((i ? 1 : -1) * 3.5, FO, -1); e.rotation.y = (i ? -1 : 1) * .25; e.scale.set(1, 1 + .03 * b, 1); }); pi.position.set(0, FO, .6); n(t, [w(4, 2), w(4, 3)], 340, 12.5); cr(t, tN, { Y: 1020, h: 800 }); n2(t, tN + .06, { Y: 1010, larg: 560, D: 9.6 }); }, dessus: () => flash(t, tN, .45, .07) });
+    return t => ({ vide: true, ...ami(t, { x: -3.5, sol: FO, s: .46, z: 2.4 }, HAUSSE, t < tN ? 'surpris' : 'rire'), calque: rayons(t, '#8a4dff', '#5f2bd6', 540, 960), vignette: .14, secousse: secousses(t, [w(4, 3), 24], [tN, 80]), vue: cles(t, {}, [[T4B, pt([0, FO + 4.2, 0], 84, 1080, { az: .16 })], [T4B, pt([0, FO + 4.2, 0], 94, 1080, { az: -.05 }), 1]]),
+      avant: () => { const b = Math.abs(Math.sin(t * 9)); en.forEach((e, i) => { e.position.set((i ? 1 : -1) * 3.5, FO, -1); e.rotation.y = (i ? -1 : 1) * .25; e.scale.set(1, 1 + .03 * b, 1); }); pi.position.set(-.9, FO, .6); lui(g, t, { x: 1.2, y: FO, z: .6, s: .74, ry: -.1 }, { ...HAUSSE, turn: .3 * Math.sin((t - T4B) * 9) }, t < tN ? 'pense' : 'malicieux'); n(t, [w(4, 2), w(4, 3)], 340, 12.5); cr(t, tN, { X: 360, Y: 850, h: 420 }); n2(t, tN + .06, { X: 360, Y: 850, larg: 340, D: 9.6 }); }, dessus: () => flash(t, tN, .45, .07) });
   });
   const lit = D.lit(), chr = devant(Z.chrono());
   plan('iglooStudio', T4C, T4D, g => {
     const n = titre(g, 'HIS BEDROOM', 'jaune'), tB = w(4, 6), te = devant(U.telGlace(appli, { coque: 0x14161f })), ore = Z.oreiller(); g.add(lit, te, ore); lampe(g, 44, 0xffe0b0, [0, 11, 12]);
-    return t => ({ vide: true, seul: true, m: {}, calque: null, secousse: secousses(t, [T4C + .04, 24], [tB, 44]), vue: cles(t, {}, [[T4C, pt([0, IG + 3.4, 0], 80, 1120, { az: .14, el: .1 })], [T4C, pt([0, IG + 3.4, 0], 92, 1120, { az: -.02, el: .08 }), .8]]),
-      avant: () => { appli.peint(t, 1); lit.visible = true; lit.position.set(0, IG, -1.5); const b = Math.abs(Math.sin(bt(t) * Math.PI)); te.position.set(.6, IG + 6.6 + .4 * b, 0); te.rotation.set(-.08, -.15, .06 * Math.sin(t * 7)); te.scale.setScalar(.72); ore.position.set(-3.2, IG + 3.6, 1.2); ore.rotation.set(-.3, .3, .1); n(t, tB, { Y: 340, larg: 980 }); } });
+    return t => ({ vide: true, ...ami(t, { x: -2.9, sol: IG, s: .5, z: 2.6 }, HAUT, 'rire'), calque: null, secousse: secousses(t, [T4C + .04, 24], [tB, 44]), vue: cles(t, {}, [[T4C, pt([0, IG + 3.4, 0], 80, 1120, { az: .14, el: .1 })], [T4C, pt([0, IG + 3.4, 0], 92, 1120, { az: -.02, el: .08 }), .8]]),
+      avant: () => { appli.peint(t, 1); lit.visible = true; lit.position.set(0, IG, -1.5); const b = Math.abs(Math.sin(bt(t) * Math.PI)); lui(g, t, { x: .9, y: IG + .3 * b, z: 2.2, s: .78, ry: -.1 }, { ...REPOS, left: [1.7, .4, .8, 0, .35], tilt: .06 * Math.sin(bt(t) * Math.PI) }, 'chante', .3 + .7 * Math.abs(Math.sin(t * 14))); enMain(BA, 1, te, { k: -1, s: .4, ry: -.12, rz: -.06, dx: .2, dy: 1.0, dz: .5 }); ore.position.set(-3.2, IG + 3.6, 1.2); ore.rotation.set(-.3, .3, .1); n(t, tB, { Y: 340, larg: 980 }); } });
   });
   plan('montagne', T4D, TP[4], g => {
     const n = nom(g, ['15', 'MINUTES'], ['jaune', 'blanc'], 960), tM = w(4, 8), et = etoiles(g, 8, 1); g.add(chr); lampe(g);
-    return t => { const k = doux(inv(t, T4D, tM + .12)), v = Math.max(0, t - tM - .12); return { vide: true, seul: true, m: {}, calque: rayons(t, '#1fae5c', '#14823f', 540, 1000), vignette: .12, secousse: secousses(t, [w(4, 7), 26], [tM + .12, 60]), vue: cles(t, {}, [[T4D, pt([0, MG + 5, 0], 84, 1000)], [T4D, pt([0, MG + 5, 0], 100, 1000), 1.2]]),
-      avant: () => { if (chr.parent !== g) g.add(chr); chr.visible = true; chr.regle(15 * (1 - k)); surEcran(chr, 540, 1040, 12.6, 104 * (1 + .1 * Math.exp(-v * 9) * (v > 0 ? 1 : 0)), { rz: v > 0 ? .12 * Math.sin(v * 52) * Math.exp(-v * 4) : .03 * Math.sin(t * 30), ry: .1 * Math.sin(t * 3) }); n(t, [w(4, 7), tM], 340, 12.5); et(t, [[-4, MG + 7.6, 4], [4, MG + 7.6, 4], [-4, MG + 1.6, 4], [4, MG + 1.6, 4]], v > 0); }, dessus: () => flash(t, tM + .12, .35, .06) }; };
+    return t => { const k = doux(inv(t, T4D, tM + .12)), v = Math.max(0, t - tM - .12); return { vide: true, ...ami(t, { x: -3.6, sol: MG, s: .48, z: 2.4 }, HAUSSE, 'surpris'), calque: rayons(t, '#1fae5c', '#14823f', 540, 1000), vignette: .12, secousse: secousses(t, [w(4, 7), 26], [tM + .12, 60]), vue: cles(t, {}, [[T4D, pt([0, MG + 5, 0], 84, 1000)], [T4D, pt([0, MG + 5, 0], 100, 1000), 1.2]]),
+      avant: () => { if (chr.parent !== g) g.add(chr); chr.visible = true; chr.regle(15 * (1 - k)); lui(g, t, { x: 2.85, y: MG, z: .8, s: .76, ry: -.3 }, v > 0 ? HAUT : { ...REPOS, turn: -.35 }, v > 0 ? 'rire' : 'malicieux'); surEcran(chr, 450, 940, 13.4, 70 * (1 + .1 * Math.exp(-v * 9) * (v > 0 ? 1 : 0)), { rz: v > 0 ? .12 * Math.sin(v * 52) * Math.exp(-v * 4) : .03 * Math.sin(t * 30), ry: .1 * Math.sin(t * 3) }); n(t, [w(4, 7), tM], 340, 12.5); et(t, [[-4, MG + 7.6, 4], [4, MG + 7.6, 4], [-4, MG + 1.6, 4], [4, MG + 1.6, 4]], v > 0); }, dessus: () => flash(t, tM + .12, .35, .06) }; };
   });
 
   /* ---------- 5. Deux : quand c'est gratuit, plus tu commences, moins tu finis ---------- */
@@ -187,20 +193,18 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- 10. Maintenant, tu peux la lancer : tout repart, blanc, et on est revenu au début ---------- */
-  const T10B = w(10, 6) - .04, tTh = w(10, 4), tB10 = T10B - .02;
+  const T10B = TP[10] - .04, tTh = w(10, 4), tB10 = T10B - .02;
   plan('banquise:libre', TP[9], T10B, g => {
     const n = titre(g, 'NOW!', 'jaune'), f = figees(g), pf = bouffeeD(g, 18), tN = w(10, 1); if (geante.parent !== g) g.add(geante); lampe(g);
     return t => { const u = inv(t, tTh, tB10); return { vide: true, calque: rayons(t, '#1f8bff', '#0f5fd0', 540, 1000), vignette: .12, m: { x: 0, z: 0, s: .92, sol: BL }, secousse: secousses(t, [tN, 40], [tTh + .1, 70]), vue: cles(t, {}, [[TP[9], pt([0, BL + 5.8, 0], 84, 1060, { az: .1 })], [TP[9], pt([0, BL + 5.8, 0], 98, 1060, { az: -.04 }), 1.1]]),
       regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [1.4, .7, .3, 0, .6], left: [1.4, .7, .3, 0, .6], nod: .08 }]], p(tN, { right: [1.75, 1.5, .1, 0, .05], left: [1.75, 1.5, .1, 0, .05], nod: -.12 }, .14)])); mine(m, t < tTh ? 'fier' : 'surpris', t); },
       avant: () => { f(t, [0, BL + 6, 1], { k: t < tTh ? 1.5 : 0, part: tTh }); pf(t, tTh + .16, [0, BL + 5.6, 3.4], 1.7, .4); n(t, tN, { Y: 340, larg: 720, t1: tTh }); if (geante.parent !== g) g.add(geante); geante.visible = u > 0; if (u > 0) surEcran(geante, 540, lerp(1500, 940, u), 9, lerp(60, 640, u ** 2.4), { rz: 4 * u }); } }; };
   });
-  plan('banquise:libre', T10B, FIN, g => {
-    lampe(g, 75, 0xfff0dc, [0, 10, 5]);
-    return t => { const u = t - FIN; return { horloge: u, vide: true, calque: voile(.5, 860), m: S1, vue: cles(t, {}, [[T10B, pt([0, BL + 5.4, ZS], 66, 1130, { az: .12, el: .08 })], [T10B, CA1, FIN - T10B - .04, doux]]), secousse: [0, 0], regle: m => { applique(m, repos(FIERE)); m.sway(u + 22, 2); mine(m, 'crie', u); }, avant: () => { assemblee(g, u, { tourne: () => 0 }); voisin(g, u, {}); } }; };
-  });
+  /* ---------- la fin commune à toutes les vidéos : « Comment SNIPPET » ---------- */
+  se.appel(T10B, 11);
 
   /* ---------- les sous-titres, le rappel des trois raisons, l'image ---------- */
-  const SOUS = sousTitres({ 1: "~I'm GLAD|~BandLab is|~charging.", 2: '~THREE reasons.|~And the last one|~is YOU.', 3: "~Reason ONE.|The app was never|the problem.|This kid|~had the same one.|~He's got|~a PLATINUM plaque.", 4: "That's|~310babii.|~Big studio? No.|~His BEDROOM.|~Fifteen MINUTES.", 5: "~Reason TWO.|~When it's free,|the more songs|~you START…|~the fewer|~you FINISH.", 6: 'How many songs|on your phone?|~Now…|how many|~are OUT?', 7: '~So pick ONE.|Three takes,|stalak dot app|cuts them|on the beat.', 8: 'Now, the one|~about you.|~Reason THREE…', 9: "~After January|~twenty-second,|~you're out|~of EXCUSES.", 10: '~Okay.|~NOW|you can|throw it.|~I said…' },
+  const SOUS = sousTitres({ 1: "~I'm GLAD|~BandLab is|~charging.", 2: '~THREE reasons.|~And the last one|~is YOU.', 3: "~Reason ONE.|The app was never|the problem.|This kid|~had the same one.|~He's got|~a PLATINUM plaque.", 4: "That's|~310babii.|~Big studio? No.|~His BEDROOM.|~Fifteen MINUTES.", 5: "~Reason TWO.|~When it's free,|the more songs|~you START…|~the fewer|~you FINISH.", 6: 'How many songs|on your phone?|~Now…|how many|~are OUT?', 7: '~So pick ONE.|Three takes,|stalak dot app|cuts them|on the beat.', 8: 'Now, the one|~about you.|~Reason THREE…', 9: "~After January|~twenty-second,|~you're out|~of EXCUSES.", 10: '~Okay.|~NOW|you can|throw it.', 11: APPEL },
     ['app', 'problem.', 'kid', 'more', 'fewer', 'songs', 'phone?', 'many', 'takes,', 'stalak.app', 'beat.', 'one', 'throw']);
   const RAPPEL = [[1, T3B, TP[4]], [2, T5B, TP[6]]];
   const image = (t, { nu = false, miniature = false } = {}) => o.image(t, { nu: nu || miniature, option: { miniature }, dessus: t => { RAPPEL.forEach(([n, a, b]) => bandeau(`REASON ${n} OF 3`, inv(t, a, a + .16) * (1 - inv(t, b - .16, b)))); source('free to start', 1512, inv(t, CLAC + .1, CLAC + .22) * (t < TP[7] ? 1 : 0)); if (t >= T10B - .1) { x.fillStyle = `rgba(255,255,255,${t < T10B ? inv(t, T10B - .1, T10B) : 1 - inv(t, T10B, T10B + .22)})`; x.fillRect(0, 0, W, H); } SOUS(t); } });
