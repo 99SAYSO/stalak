@@ -1,6 +1,6 @@
 """Le son du reel « I'm glad BandLab is charging », version 2.
 
-    python3 promo/questions-rap/son-r.py <voix-entiere.mp3> <le-rebond.mp3> <dossier de sortie>
+    python3 promo/questions-rap/son-r.py <voix-entiere.mp3> <emotions-che-type-beat.mp3> <dossier de sortie>
 
 Les boules de neige se figent : la musique se fige avec elles. Chaque raison tombe avec un grand coup ; tout repart au lancer.
 """
@@ -11,7 +11,7 @@ from son_bandlab import *
 
 F = Film('r', 924, 80, 57,
          [(0, 32), (4, 96), (10, 32), (12, 88), (20, 96), (23, 32), (35, 32), (37, 88), (44, 32), (50, 96), (57, 96), (63, 88), (68, 32), (73, 96), (76, 32)],
-         [(3.8, 4.3), (8.8, 9.3), (20.6, 21), (22.4, 23), (46.8, 49.2), (56.6, 57), (66.2, 68), (71.6, 72.8)], 59, pause=(7, 'beat.'), couverts=[1.4, 8.51, 12.8, 15.3, 16.6, 17.15, 25.05, 27.08])
+         [(3.8, 4.3), (8.8, 9.3), (20.6, 21), (22.4, 23), (46.8, 49.2), (56.6, 57), (66.2, 68), (71.6, 72.8)], 3, pause=(7, 'beat.'), couverts=[16.36, 5.69, 15.3, 15.81, 22.45])
 w, PLANS, TEMPS, FIN = F.w, F.PLANS, F.TEMPS, F.FIN
 
 
@@ -98,7 +98,7 @@ def bruitages(p):
     # 7. UN seul ; trois prises, le clap, le montage.
     S(PLANS[6], -23, d=.2, de=500, vers=2600)
     coup(w(7, 2), -9, .2)
-    p.prises([w(7, 2) + .2, w(7, 3) + .07, w(7, 3) + .37], F.CLAC, TEMPS, w(7, 5) - .03, versions=(2, 4))
+    p.prises([w(7, 2) + .2, w(7, 3) + .07, w(7, 3) + .37], F.CLAC, F.TM, w(7, 5) - .03, versions=(2, 4))
     # 8. Les boules tremblent ; la troisième.
     t = PLANS[7]
     p.air(t, w(8, 5), -25, 200, 900)

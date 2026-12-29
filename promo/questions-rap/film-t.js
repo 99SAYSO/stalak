@@ -17,7 +17,7 @@ export { W, H };
 export const IPS = 30, IMAGES = 972, BATTEMENTS = 84;
 
 export async function creerFilm({ base = '', T, q = 1 }) {
-  const o = await creerOutils({ base, T, q, images: IMAGES, battements: BATTEMENTS, pause: { plan: 8, mot: 'beat.' } }), { sc, font, x, FIN, TP, TEMPS, w, cligne, pouls, cles, secousses, surEcran, px, calme, mine, source, bandeau, sousTitres, plan, relief } = o;
+  const o = await creerOutils({ base, T, q, images: IMAGES, battements: BATTEMENTS, pause: { plan: 8, mot: 'beat.' } }), { sc, font, x, FIN, TP, TEMPS, bt, w, cligne, pouls, cles, secousses, surEcran, px, calme, mine, source, bandeau, sousTitres, plan, relief } = o;
   const tr = creerTroupe(o, base), { LP, joue, devant, etoiles, rayons, voile, tape, nom, flash } = tr, se = creerSerie(o, tr), { titre, affiche, bouffeeD, lampe, enMain, pt, p } = se, PH = await chargePhotos(base, ['luh-tyler']);
   const sol = l => sc.lieu(l).sol, MG = sol('montagne'), IG = sol('iglooStudio'), FO = sol('foire'), BL = sol('banquise:libre'), RU = sol('rue:vide'), RM = sol('rue:matin'), MN = sol('montagne:nuit'), MR = sol('mer'), CLAC = 55 * TEMPS;
   const appli = P.ecranAppli(), tel = devant(U.telGlace(appli, { coque: 0x14161f })), pose = (g, pos, rot, s) => { if (tel.parent !== g) g.add(tel); tel.visible = s > .02; tel.position.set(...pos); tel.rotation.set(...rot); tel.scale.setScalar(Math.max(.01, s)); return tel; };
@@ -32,7 +32,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   const motParMot = g => { const l = QUESTION.map(([s, c], i) => { const m = devant(calme(relief(s, { teinte: c, neige: true, graine: i + 2, fin: 1.6 }))); g.add(m); return m; }); return t => l.forEach((m, i) => { m.visible = t > T1[i] - .1; if (!m.visible) return; const [, , X, Y, L] = QUESTION[i], u = t - T1[i], b = GROS[i], part = T1[i + 1] - .13, z = b ? doux(inv(t, part, part + .16)) : 1, [L0, Y0] = b ?? [L, Y]; surEcran(m, lerp(540, X, z), lerp(Y0, Y, z), lerp(10, 13.4, z), lerp(L0, L, z) / m.larg * tape(t, T1[i], .1, b ? 1.9 : 2.4), { rz: (i % 2 ? .03 : -.04) + .015 * Math.sin(t * 5 + i), ry: .06 * Math.sin(t * 2.4 + i) + (b ? .25 * Math.exp(-Math.max(0, u) * 7) : 0), rx: -.06 }); }); };
   const S1 = { x: -1.7, z: 0, s: .86, sol: MG, ry: .3 }, CA1 = pt([0, MG + 1, 0], 80, 1400, { az: .05, el: .07, roulis: -.006 }), P1 = [2.1, MG + 1.5, 2.0];
   const LOIN = { right: [1.5, .7, .4, 0, .5], left: [1.1, 1.2, -.1, 0, .2, 1], turn: .22, nod: .16 };
-  const auSol = (g, t) => { appli.peint(t); pose(g, P1, [-.12, -.25, -.1 + .06 * Math.sin(t * 24) * Math.exp(-((((t % (TEMPS * 2)) + TEMPS * 2) % (TEMPS * 2)) * 5))], .4); };
+  const auSol = (g, t) => { appli.peint(t); pose(g, P1, [-.12, -.25, -.1 + .06 * Math.sin(t * 24) * Math.exp(-(((bt(t) % 2 + 2) % 2) * TEMPS * 5))], .4); };
   plan('montagne', 0, TP[1], g => {
     const mots = motParMot(g), et = etoiles(g, 5, .8); lampe(g, 40, 0xfff0dc, [0, 11, 13]); const tP = w(1, 8);
     return t => ({ vide: true, calque: voile(.5, 860), m: S1, secousse: secousses(t, [T1[1], 34], [T1[3], 24], [tP, 74]), vue: cles(t, {}, [[0, CA1], [0, pt([0, MG + 1, 0], 86, 1420, { az: -.04, el: .06, roulis: .006 }), tP - .05], [tP - .04, pt([.5, MG + 1, 0], 92, 1440, { az: .02, el: .06 }), .14, sortie]]),
@@ -43,7 +43,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   plan('banquise:libre', TP[1], TP[2], g => {
     const f = photo(g, 'luh-tyler'), n = nom(g, ['NOT', 'TRYING'], ['rouge', 'blanc'], 940), n2 = titre(g, 'A RAPPER?', 'jaune'), tT = w(2, 4), tR = w(2, 8); lampe(g);
     return t => { const u = elan(inv(t, TP[1] - .04, TP[1] + .18)); return { vide: true, seul: true, m: {}, calque: rayons(t, '#ff5c8a', '#e0306a', 540, 960), vignette: .12, secousse: secousses(t, [TP[1] + .1, 40], [tT, 50], [tR, 30]), vue: cles(t, {}, [[0, pt([0, BL + 5, 0], 80, 1000)]]),
-      avant: () => { f(t, { X: 540, Y: lerp(2300, 1080, u) + 14 * Math.abs(Math.sin(t / TEMPS * Math.PI)), larg: 880 * (1 + .08 * inv(t, TP[1], TP[2]) + .06 * Math.exp(-Math.max(0, t - tT) * 8) * (t > tT ? 1 : 0)), rz: .03 * Math.sin((t - TP[1]) * 4) }); n(t, [w(2, 2), tT], 300, 11.4, tR - .16); n2(t, tR, { Y: 300, larg: 860, D: 11.4 }); } }; };
+      avant: () => { f(t, { X: 540, Y: lerp(2300, 1080, u) + 14 * Math.abs(Math.sin(bt(t) * Math.PI)), larg: 880 * (1 + .08 * inv(t, TP[1], TP[2]) + .06 * Math.exp(-Math.max(0, t - tT) * 8) * (t > tT ? 1 : 0)), rz: .03 * Math.sin((t - TP[1]) * 4) }); n(t, [w(2, 2), tT], 300, 11.4, tR - .16); n2(t, tR, { Y: 300, larg: 860, D: 11.4 }); } }; };
   });
 
   /* ---------- 3. Comment il finit chez Atlantic, à dix-sept ans ? La porte est fermée ---------- */
@@ -54,7 +54,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   });
 
   /* ---------- 4. Ses potes rappent tous sur une appli… cachée ---------- */
-  const po = A.foule(2, null, {}), duo = (g, t, s0, { x: X = 2.5, z = 0, ech = 1.8, bras = () => 1 } = {}) => { if (po.parent !== g) g.add(po); po.visible = true; po.regle(i => { const s = i ? 1 : -1, b = Math.abs(Math.sin(t / TEMPS * Math.PI + i * 1.2)); return { x: s * X + .75, y: s0 + .4 * b, z, ry: -s * .3, penche: .07 * Math.sin(t / TEMPS * Math.PI + i * 2), ech, bras: bras(i), bras2: .3 + .6 * b }; }); };
+  const po = A.foule(2, null, {}), duo = (g, t, s0, { x: X = 2.5, z = 0, ech = 1.8, bras = () => 1 } = {}) => { if (po.parent !== g) g.add(po); po.visible = true; po.regle(i => { const s = i ? 1 : -1, b = Math.abs(Math.sin(bt(t) * Math.PI + i * 1.2)); return { x: s * X + .75, y: s0 + .4 * b, z, ry: -s * .3, penche: .07 * Math.sin(bt(t) * Math.PI + i * 2), ech, bras: bras(i), bras2: .3 + .6 * b }; }); };
   po.ecran.material = new THREE.MeshBasicMaterial({ map: appli });
   const cache = U.ecranTitre([['?', 330, '#ffd23f', 330], ['SECRET', 610, '#fff', 92], ['APP', 720, '#ffb0b6', 92]]), telQ = devant(U.telGlace(cache, { coque: 0xffc93a })), T4B = w(4, 6) - .05;
   plan('montagne:nuit', TP[3], T4B, g => {
@@ -101,7 +101,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
 
   /* ---------- 7. « Law and Order, Part Two » : trente-trois millions ---------- */
   const T7B = w(7, 5) - .05, loi = P.ecranLoi(), tM = w(7, 6);
-  const im = P.immeuble(), foule = A.foule(16, null, { dos: true }), gens = (g, t, s0, u, dz = 0) => { if (foule.parent !== g) g.add(foule); foule.visible = true; foule.regle(i => { const h = rng(i * 13 + 5), l = Math.floor(i / 8); return { x: ((i % 8) - 3.5 + (l % 2) * .5) * 1.7, y: s0 + .4 * u * Math.abs(Math.sin(t / TEMPS * Math.PI + h() * 2)), z: 3.4 + l * 1.7 + dz, ry: Math.PI + (h() - .5) * .4, ech: .68, bras: .3 + .7 * u, bras2: .2 + .8 * u * Math.abs(Math.sin(t * 9 + i)) }; }); };
+  const im = P.immeuble(), foule = A.foule(16, null, { dos: true }), gens = (g, t, s0, u, dz = 0) => { if (foule.parent !== g) g.add(foule); foule.visible = true; foule.regle(i => { const h = rng(i * 13 + 5), l = Math.floor(i / 8); return { x: ((i % 8) - 3.5 + (l % 2) * .5) * 1.7, y: s0 + .4 * u * Math.abs(Math.sin(bt(t) * Math.PI + h() * 2)), z: 3.4 + l * 1.7 + dz, ry: Math.PI + (h() - .5) * .4, ech: .68, bras: .3 + .7 * u, bras2: .2 + .8 * u * Math.abs(Math.sin(t * 9 + i)) }; }); };
   plan('rue:vide', TP[6], T7B, g => {
     const n = titre(g, 'LAW & ORDER', 'blanc'), n2 = titre(g, 'PT. 2', 'jaune', { graine: 6 }), t2 = w(7, 3), te = devant(U.telGlace(loi, { coque: 0x14161f })); g.add(te); lampe(g, 50, 0xffffff, [0, 12, 14]);
     return t => { const r = Math.sin(t * 13) > 0; if (si.parent !== g) g.add(si); return { vide: true, seul: true, m: {}, calque: rayons(t, r ? '#2f6bff' : '#ff3b4a', r ? '#1c46b8' : '#b81226', 540, 1000), vignette: .16, secousse: secousses(t, [TP[6] + .05, 50], [t2, 50]), vue: cles(t, {}, [[TP[6], pt([0, RU + 5, 0], 80, 1130, { az: -.1 })], [TP[6], pt([0, RU + 5, 0], 92, 1130, { az: .04 }), 1.4]]),
@@ -168,7 +168,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   plan('banquise:libre', T11B, T11C, g => {
     const f = photo(g, 'luh-tyler'), n = titre(g, '17', 'jaune'), n2 = titre(g, 'SIGNED', 'vert', { graine: 6 }), t7 = w(11, 3), et = etoiles(g, 9, 1); lampe(g);
     return t => ({ vide: true, seul: true, m: {}, calque: rayons(t, '#8a4dff', '#5f2bd6', 540, 960), vignette: .12, secousse: secousses(t, [t7, 60], [t7 + 2 * TEMPS / 2, 44]), vue: cles(t, {}, [[0, pt([0, BL + 5, 0], 80, 1000)]]),
-      avant: () => { f(t, { X: 540, Y: 1100 + 16 * Math.abs(Math.sin(t / TEMPS * Math.PI)), larg: 900 * (1 + .08 * inv(t, T11B, T11C)) * tape(t, T11B + .06, .1, 1.3), rz: .03 * Math.sin(t * 4) }); n(t, t7, { X: 250, Y: 300, larg: 300, D: 11 }); n2(t, t7 + .3, { X: 690, Y: 300, larg: 560, D: 11 }); et(t, [[-3.9, BL + 9.5, 4], [3.9, BL + 9.5, 4], [-4.2, BL + 5, 4], [4.2, BL + 5, 4]], t > t7); } });
+      avant: () => { f(t, { X: 540, Y: 1100 + 16 * Math.abs(Math.sin(bt(t) * Math.PI)), larg: 900 * (1 + .08 * inv(t, T11B, T11C)) * tape(t, T11B + .06, .1, 1.3), rz: .03 * Math.sin(t * 4) }); n(t, t7, { X: 250, Y: 300, larg: 300, D: 11 }); n2(t, t7 + .3, { X: 690, Y: 300, larg: 560, D: 11 }); et(t, [[-3.9, BL + 9.5, 4], [3.9, BL + 9.5, 4], [-4.2, BL + 5, 4], [4.2, BL + 5, 4]], t > t7); } });
   });
   plan('montagne', T11C, FIN, g => {
     const n = nom(g, ['IT', 'ALL', 'STARTED'], ['blanc', 'blanc', 'jaune'], 940), pf = bouffeeD(g, 9), tO = T11C + .42; lampe(g, 40, 0xfff0dc, [0, 11, 13]);

@@ -1,6 +1,6 @@
 """Le son du reel « R.I.P. BandLab », version 2 : l'enquête en trois indices.
 
-    python3 promo/questions-rap/son-s.py <voix-entiere.mp3> <le-rebond.mp3> <dossier de sortie>
+    python3 promo/questions-rap/son-s.py <voix-entiere.mp3> <emotions-che-type-beat.mp3> <dossier de sortie>
 
 Une cloche au début et à la fin ; chaque indice tombe avec un grand coup ; on tape dans le cercueil ; silence avant « YOU ».
 """
@@ -11,7 +11,7 @@ from son_bandlab import *
 
 F = Film('s', 860, 74, 44,
          [(0, 8), (4, 32), (8, 96), (14, 32), (22, 8), (28, 96), (36, 32), (44, 96), (52, 8), (56, 88), (60, 32), (64, 8), (70, 96), (72, 6)],
-         [(4.4, 5), (12.6, 13.3), (23.6, 24.4), (43.3, 44), (57, 58), (68.2, 70)], 47, pause=(7, 'beat…'), couverts=[2.35, 4.26, 25.58, 27.93])
+         [(4.4, 5), (12.6, 13.3), (23.6, 24.4), (43.3, 44), (57, 58), (68.2, 70)], 2, pause=(7, 'beat…'), couverts=[17.28, 4.27, 9.52, 10.01, 17.43, 17.79, 21.55])
 w, PLANS, TEMPS, FIN = F.w, F.PLANS, F.TEMPS, F.FIN
 
 
@@ -78,7 +78,7 @@ def bruitages(p):
     coup(w(7, 1), -13)
     pose(w(7, 2), eclats(9, .3, f=[1568, 2093, 3136]), -21)
     lourd(w(7, 2) + .02, -10)
-    p.prises([w(7, 3) + .16, w(7, 3) + .44, w(7, 3) + .72], F.CLAC, TEMPS, w(7, 6) - .03, versions=(2, 4))
+    p.prises([w(7, 3) + .16, w(7, 3) + .44, w(7, 3) + .72], F.CLAC, F.TM, w(7, 6) - .03, versions=(2, 4))
     S(w(7, 14) - .05, -22, d=.2, de=400, vers=2600)
     lourd(w(7, 15), -7)
     pose(w(7, 15) + .02, eclats(9, .5, f=[2093, 2637, 3136, 4186]), -22)

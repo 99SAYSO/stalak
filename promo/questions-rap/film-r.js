@@ -20,7 +20,7 @@ export { W, H };
 export const IPS = 30, IMAGES = 924, BATTEMENTS = 80;
 
 export async function creerFilm({ base = '', T, q = 1 }) {
-  const o = await creerOutils({ base, T, q, images: IMAGES, battements: BATTEMENTS, pause: { plan: 7, mot: 'beat.' } }), { sc, font, x, FIN, TP, TEMPS, w, cligne, pouls, cles, secousses, surEcran, px, calme, mine, source, bandeau, sousTitres, plan, relief } = o;
+  const o = await creerOutils({ base, T, q, images: IMAGES, battements: BATTEMENTS, pause: { plan: 7, mot: 'beat.' } }), { sc, font, x, FIN, TP, TEMPS, bt, w, cligne, pouls, cles, secousses, surEcran, px, calme, mine, source, bandeau, sousTitres, plan, relief } = o;
   const tr = creerTroupe(o, base), { LP, joue, devant, etoiles, rayons, voile, bouffee, tape, nom, flash } = tr, se = creerSerie(o, tr), { titre, affiche, bouffeeD, lampe, pt, p, auMicro, tientMicro } = se;
   const sol = l => sc.lieu(l).sol, IG = sol('iglooStudio'), BL = sol('banquise:libre'), MG = sol('montagne'), MN = sol('montagne:nuit');
   const repos = r => suite(0, [[-9, ['repos', r]]]);
@@ -30,7 +30,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   const neige = toon(0xffffff, 0xcfe6ff, .14); { const m = put(geante, new THREE.SphereGeometry(1.75, 36, 28), neige, [0, 0, 0], { piece: 'geante' }); m.userData.perso = true; m.userData.fin = 1.3; }
   const R = Array.from({ length: N }, (_, i) => { const h = rng(i * 13 + 5), l = Math.floor(i / 6); return { x: ((i % 6) - 2.5 + (l % 2) * .5 + .2 * (h() - .5)) * 2.7, z: 3.2 + l * 2.5, h: h(), c: h() }; });
   // tourne(i, r) : 0, le bonhomme regarde ailleurs ; 1, il regarde l'estrade.
-  const assemblee = (g, t, { bras = () => .15, saut = .12, tourne = () => 1 } = {}) => { for (const q of [ps, fo, pu]) { if (q.parent !== g) g.add(q); q.visible = true; } ps.position.set(0, BL, ZS); pu.position.set(0, Y, ZS + 1.9); fo.regle(i => { const r = R[i], s = Math.abs(Math.sin(t / TEMPS * Math.PI + r.h * 2)), k = tourne(i, r); return { x: r.x, y: BL + saut * s + .9 * Math.sin(k * Math.PI), z: ZS + 3 + r.z, ry: Math.PI + (r.c - .5) * .4 + (1 - k) * (r.c > .5 ? 1 : -1) * 2.0, penche: .05 * Math.sin(t * 5 + r.h * 6), ech: .95, bras: bras(i, r), bras2: bras(i, r) * (.6 + .4 * r.c) }; }); };
+  const assemblee = (g, t, { bras = () => .15, saut = .12, tourne = () => 1 } = {}) => { for (const q of [ps, fo, pu]) { if (q.parent !== g) g.add(q); q.visible = true; } ps.position.set(0, BL, ZS); pu.position.set(0, Y, ZS + 1.9); fo.regle(i => { const r = R[i], s = Math.abs(Math.sin(bt(t) * Math.PI + r.h * 2)), k = tourne(i, r); return { x: r.x, y: BL + saut * s + .9 * Math.sin(k * Math.PI), z: ZS + 3 + r.z, ry: Math.PI + (r.c - .5) * .4 + (1 - k) * (r.c > .5 ? 1 : -1) * 2.0, penche: .05 * Math.sin(t * 5 + r.h * 6), ech: .95, bras: bras(i, r), bras2: bras(i, r) * (.6 + .4 * r.c) }; }); };
   const PV = { x: 4.4, y: BL, z: ZS + 3.6, s: .8, ry: -.75 }, LEVE = { right: [2.75, .3, .25, 0, .1], left: [2.75, .3, .25, 0, .1], nod: -.12 }, FACHE = { oeil: { haut: .3, pente: .4, px: -.3 }, sourcils: [.3, .3], leve: [0, 0], bec: .8 };
   const voisin = (g, t, { jette = 0, pl = PV } = {}) => { if (geante.parent !== g) g.add(geante); joue(g, VO, { ...pl, rz: .03 * Math.sin(t * 12) }, repos(jette > 0 ? { ...LEVE, right: [1.4, 1.4, .1, 0, .1], left: [1.4, 1.4, .1, 0, .1], nod: .1 } : LEVE), FACHE, .5 + .4 * Math.abs(Math.sin(t * 14)), 0); VO.tshirt(false).bonnet(false); geante.visible = jette < 1; geante.position.set(pl.x - .1 + .06 * Math.sin(t * 9), pl.y + 9.4 * pl.s + 1.2, pl.z); geante.rotation.set(0, 0, 0); geante.scale.setScalar(1); };
 
@@ -118,7 +118,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   plan('iglooStudio', T4C, T4D, g => {
     const n = titre(g, 'HIS BEDROOM', 'jaune'), tB = w(4, 6), te = devant(U.telGlace(appli, { coque: 0x14161f })), ore = Z.oreiller(); g.add(lit, te, ore); lampe(g, 44, 0xffe0b0, [0, 11, 12]);
     return t => ({ vide: true, seul: true, m: {}, calque: null, secousse: secousses(t, [T4C + .04, 24], [tB, 44]), vue: cles(t, {}, [[T4C, pt([0, IG + 3.4, 0], 80, 1120, { az: .14, el: .1 })], [T4C, pt([0, IG + 3.4, 0], 92, 1120, { az: -.02, el: .08 }), .8]]),
-      avant: () => { appli.peint(t, 1); lit.visible = true; lit.position.set(0, IG, -1.5); const b = Math.abs(Math.sin(t / TEMPS * Math.PI)); te.position.set(.6, IG + 6.6 + .4 * b, 0); te.rotation.set(-.08, -.15, .06 * Math.sin(t * 7)); te.scale.setScalar(.72); ore.position.set(-3.2, IG + 3.6, 1.2); ore.rotation.set(-.3, .3, .1); n(t, tB, { Y: 340, larg: 980 }); } });
+      avant: () => { appli.peint(t, 1); lit.visible = true; lit.position.set(0, IG, -1.5); const b = Math.abs(Math.sin(bt(t) * Math.PI)); te.position.set(.6, IG + 6.6 + .4 * b, 0); te.rotation.set(-.08, -.15, .06 * Math.sin(t * 7)); te.scale.setScalar(.72); ore.position.set(-3.2, IG + 3.6, 1.2); ore.rotation.set(-.3, .3, .1); n(t, tB, { Y: 340, larg: 980 }); } });
   });
   plan('montagne', T4D, TP[4], g => {
     const n = nom(g, ['15', 'MINUTES'], ['jaune', 'blanc'], 960), tM = w(4, 8), et = etoiles(g, 8, 1); g.add(chr); lampe(g);

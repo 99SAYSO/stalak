@@ -1,6 +1,6 @@
 """Le son du reel « He made a hit in 15 minutes », version 2.
 
-    python3 promo/questions-rap/son-u.py <voix-entiere.mp3> <le-rebond.mp3> <dossier de sortie>
+    python3 promo/questions-rap/son-u.py <voix-entiere.mp3> <emotions-che-type-beat.mp3> <dossier de sortie>
 
 Le chronomètre avance et sonne ; le cadeau tombe au début et ne s'ouvre qu'à la fin, après un silence.
 """
@@ -11,7 +11,7 @@ from son_bandlab import *
 
 F = Film('u', 952, 83, 42,
          [(0, 32), (5, 88), (10, 96), (16, 32), (21, 88), (25, 96), (30, 8), (36, 96), (42, 96), (48, 32), (54, 96), (59, 88), (63, 96), (66, 32), (71, 8), (73, 96), (79, 88)],
-         [(8.6, 9.3), (29.2, 30.2), (34.8, 36.5), (41.4, 42), (62.2, 63), (71.6, 72.6)], 45, pause=(6, 'beat.'), couverts=[5.41, 23.35, 28.73])
+         [(8.6, 9.3), (29.2, 30.2), (34.8, 36.5), (41.4, 42), (62.2, 63), (71.6, 72.6)], 3, pause=(6, 'beat.'), couverts=[3.2, 8.47, 16.2, 17.14, 28.73])
 w, PLANS, TEMPS, FIN = F.w, F.PLANS, F.TEMPS, F.FIN
 
 
@@ -27,7 +27,7 @@ def bruitages(p):
 
     # 1. Un mot, un coup ; le chronomètre.
     pose(0, choc(140, 42, .34, .2), -13)
-    p.tictac(.1, w(1, 6) - .05, TEMPS / 2, -25)
+    p.tictac(F.TM / 2, w(1, 6) - .05, F.TM / 2, -25)
     for i, k in enumerate((0, 1, 2, 4)):
         coup(w(1, k) + .02, -16, .2 * (i % 3 - 1))
     lourd(w(1, 5), -10)
@@ -53,7 +53,7 @@ def bruitages(p):
     coup(w(3, 11) - .1, -8)
     # 4. 00:00 ; fini ; ça explose, non ?
     passe(PLANS[3] - .05)
-    p.tictac(PLANS[3] + .05, w(4, 1), TEMPS / 4, -33)
+    p.tictac(PLANS[3] + .05, w(4, 1), F.TM / 4, -33)
     coup(w(4, 1), -13)
     dring(w(4, 1) + .1)
     coup(w(4, 2) + .04, -12, -.2)
@@ -73,7 +73,7 @@ def bruitages(p):
     # 6. Le snippet ; trois prises, le clap, le montage.
     passe(PLANS[5] - .05)
     lourd(w(6, 1), -5)
-    p.prises([w(6, 2) + .02, w(6, 2) + .24, w(6, 3) + .14], F.CLAC, TEMPS, w(6, 4) - .03, versions=(2, 4))
+    p.prises([w(6, 2) + .02, w(6, 2) + .24, w(6, 3) + .14], F.CLAC, F.TM, w(6, 4) - .03, versions=(2, 4))
     # 7. La danse, puis le compteur.
     passe(PLANS[6] - .05)
     coup(w(7, 2), -14)
@@ -113,7 +113,7 @@ def bruitages(p):
     lourd(w(11, 7), -7)
     a = w(11, 8) - .06
     passe(a)
-    p.tictac(a + .1, FIN - .08, TEMPS / 2, -25)
+    p.tictac(a + .1, FIN - .08, F.TM / 2, -25)
     coup(w(11, 9), -13)
 
 

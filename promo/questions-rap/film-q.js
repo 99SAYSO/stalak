@@ -15,7 +15,7 @@ export { W, H };
 export const IPS = 30, IMAGES = 814, BATTEMENTS = 70;
 
 export async function creerFilm({ base = '', T, q = 1 }) {
-  const o = await creerOutils({ base, T, q, images: IMAGES, battements: BATTEMENTS, pause: { plan: 6, mot: 'beat.' } }), { sc, font, x, FIN, TP, TEMPS, w, cligne, pouls, cles, secousses, surEcran, px, calme, mine, source, bandeau, sousTitres, plan, relief } = o;
+  const o = await creerOutils({ base, T, q, images: IMAGES, battements: BATTEMENTS, pause: { plan: 6, mot: 'beat.' } }), { sc, font, x, FIN, TP, TEMPS, bt, w, cligne, pouls, cles, secousses, surEcran, px, calme, mine, source, bandeau, sousTitres, plan, relief } = o;
   const tr = creerTroupe(o, base), { LP, joue, devant, etoiles, rayons, voile, bouffee, tape, nom, flash } = tr, se = creerSerie(o, tr), { titre, affiche, bouffeeD, lampe, pt, p, auMicro, tientMicro } = se;
   const sol = l => sc.lieu(l).sol, IG = sol('iglooStudio'), BL = sol('banquise:libre'), MG = sol('montagne'), MN = sol('montagne:nuit'), RU = sol('rue:vide');
   const repos = r => suite(0, [[-9, ['repos', r]]]);
@@ -83,7 +83,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   etape('montagne', TP[2], T3B, 1, w(3, 1), '#ffb81c', '#ff9500');
   plan('iglooStudio', T3B, T3C, g => {
     const n1 = titre(g, 'RECORD', 'rouge'), n2 = titre(g, 'EVERYTHING', 'blanc', { graine: 8 }), no = notes(g, 16), tE = w(3, 3), PL = { x: 0, y: IG, z: 1, s: .95 }, bras = auMicro(g, PL, { left: [2.5, .4, .3, 0, .1] }); lampe(g, 40, 0xfff0dc, [0, 11, 14]);
-    return t => { const b = Math.abs(Math.sin(t / TEMPS * Math.PI)); return { vide: true, seul: true, m: {}, calque: rayons(t, '#ff5fa8', '#ff8a3d', 540, 1000), vignette: .12, secousse: secousses(t, [w(3, 2), 30], [tE, 70]), vue: cles(t, {}, [[T3B, pt([0, IG + 5, 1], 92, 1060, { az: .12 })], [tE - .06, pt([0, IG + 5.4, 1], 112, 1060, { az: -.04 }), .14, entree]]),
+    return t => { const b = Math.abs(Math.sin(bt(t) * Math.PI)); return { vide: true, seul: true, m: {}, calque: rayons(t, '#ff5fa8', '#ff8a3d', 540, 1000), vignette: .12, secousse: secousses(t, [w(3, 2), 30], [tE, 70]), vue: cles(t, {}, [[T3B, pt([0, IG + 5, 1], 92, 1060, { az: .12 })], [tE - .06, pt([0, IG + 5.4, 1], 112, 1060, { az: -.04 }), .14, entree]]),
       avant: () => { joue(g, LP, { ...PL, y: IG + .3 * b, rz: .05 * Math.sin(t * 11) }, repos({ right: bras, left: [2.4 + .4 * b, .4, .3, 0, .1] }), { oeil: { haut: 0, rp: .3 }, bouche: 'ouverte' }, .7 + .5 * Math.abs(Math.sin(t * 19)), 0); tientMicro(g, .95); no(t, T3B - .15, [0, IG + 5.6, 3]); n1(t, w(3, 2), { Y: 326, larg: 620 }); n2(t, tE, { Y: 500, larg: 960 }); } }; };
   });
   plan('banquise:libre', T3C, TP[3], g => {

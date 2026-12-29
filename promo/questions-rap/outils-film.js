@@ -23,7 +23,9 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
   const w = (plan, i) => { const m = mots.filter(m => m.plan === plan)[i]; if (!m) throw new Error(`pas de mot ${i} dans le plan ${plan}`); return m.a; }; // début du mot i du plan
   const voix = t => { const v = t < tPause ? t : t < tPause + PAUSE ? -1 : t - PAUSE, f = v * 30; if (f < 0 || f > T.bouche.length - 2) return 0; const i = Math.floor(f); return lerp(T.bouche[i], T.bouche[i + 1], f - i); };
   const parle = t => Math.max(0, voix(t) * (.72 + .28 * Math.sin(t * 41)) - .06), cligne = (t, k = 0) => { const u = (t * .37 + .2 + k) % 1; return u < .03 ? Math.sin(u / .03 * Math.PI) : 0; };
-  const temps = t => Math.floor(t / TEMPS), pouls = t => Math.exp(-(t % TEMPS) * 9), rebond = (t, k, h = 1) => { const u = ((t / TEMPS + k * .3) % 2 + 2) % 2 / 2; return h * 4 * u * (1 - u); };
+  // bt(t) : où on en est dans la musique, en temps. Sans « rythme » dans les minutages, des temps réguliers ; sinon la courbe écrite par le son (silences, reprises).
+  const RY = T.rythme, TM = RY ? RY.temps : TEMPS, bt = t => { if (!RY) return t / TEMPS; const c = RY.courbe, n = c.at(-1)[1]; if (t < 0) return bt(t + FIN) - n; if (t >= FIN) return n + (t > FIN ? bt(t - FIN) : 0); const i = c.findLastIndex(p => p[0] <= t), [a, u] = c[i], [b, v] = c[i + 1]; return b > a ? u + (v - u) * (t - a) / (b - a) : v; };
+  const temps = t => Math.floor(bt(t)), pouls = t => Math.exp(-(((bt(t) % 1) + 1) % 1) * TM * 9), rebond = (t, k, h = 1) => { const u = ((bt(t) + k * .3) % 2 + 2) % 2 / 2; return h * 4 * u * (1 - u); };
 
   /* ---------- la caméra se règle à l'image ---------- */
   // Une vue : le point visé, sa place à l'image (X, Y) et la distance. Deux façons de la donner, en pixels :
@@ -108,6 +110,6 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
     sc.plan({ lieu: p.lieu, cam: c, m: r.m || {}, regle: r.regle || (() => {}), avant: r.avant, t: (r.horloge ?? t) + 22, calque: r.calque, trait: r.trait, halo: r.halo ?? .45, vignette: r.vignette ?? .25 }); M.root.visible = true;
     x.imageSmoothingQuality = 'high'; x.drawImage(gl, 0, 0, W, H); if (!nu) { r.dessus?.(x); dessus?.(t); } return fin;
   }
-  return { gl, sc, font, cam, fin, x, FIN, PAUSE, tPause, mots, TP, TEMPS, w, voix, parle, cligne, temps, pouls, rebond, vue, camera, cles, secousse, secousses, pixel, point, surEcran, px, calme, pose, relief, compteur, claque, scintilles, main, monde, porte, mine, ou, atteint, texte, source, bandeau, sousTitres, plans, plan, S, image };
+  return { gl, sc, font, cam, fin, x, FIN, PAUSE, tPause, mots, TP, TEMPS, TM, bt, w, voix, parle, cligne, temps, pouls, rebond, vue, camera, cles, secousse, secousses, pixel, point, surEcran, px, calme, pose, relief, compteur, claque, scintilles, main, monde, porte, mine, ou, atteint, texte, source, bandeau, sousTitres, plans, plan, S, image };
 }
 export { THREE, V, rng, O, suite, applique, clamp, lerp, inv, doux, sortie, entree, elan };

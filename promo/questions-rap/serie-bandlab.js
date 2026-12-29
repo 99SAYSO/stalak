@@ -6,7 +6,7 @@ import * as A from '../../tools/mascotte3d/accessoires.js';
 import * as M from '../../tools/mascotte3d/objets-manager.js';
 
 export function creerSerie(o, tr) {
-  const { sc, x, TEMPS, cligne, pouls, rebond, cles, secousses, surEcran, calme, relief, compteur, atteint, mine, plan } = o, { LP, joue, poing, devant, bouffee, tape, nom, flash, signature, passageStalak } = tr;
+  const { sc, x, TEMPS, TM, cligne, pouls, rebond, cles, secousses, surEcran, calme, relief, compteur, atteint, mine, plan } = o, { LP, joue, poing, devant, bouffee, tape, nom, flash, signature, passageStalak } = tr;
 
   // Un mot en énorme : titre(groupe, mot, couleur) rend (t, t0, { X, Y, larg, D, rz, t1 }) ; il claque à t0 et repart vers le haut à t1.
   const titre = (g, mot, teinte = 'jaune', { neige = true, graine = 3, fin = 1.5 } = {}) => { const m = devant(calme(relief(mot, { teinte, neige, graine, fin }))); g.add(m); return (t, t0, { X = 540, Y = 340, larg = 900, D = 13, rz = 0, t1 = 1e9, k0 = 2 } = {}) => { const f = entree(inv(t, t1, t1 + .14)); m.visible = t > t0 - .1 && f < 1; if (m.visible) surEcran(m, X, Y - 560 * f, D, larg / m.larg * tape(t, t0, .1, k0), { rz: rz + .012 * Math.sin(t * 5 + graine), ry: .05 * Math.sin(t * 2.4 + graine), rx: -.06 }); return m; }; };
@@ -42,9 +42,9 @@ export function creerSerie(o, tr) {
 
   /* ---------- le passage Stalak : les trois vraies prises, le clap, le vrai montage, la mascotte qui danse à côté ---------- */
   const montage = (de, a, { clac, nom: tN, lieu = 'iglooStudio', neufs = [2, 4, 6], coeurs = 1.5, ombre = .3, plus }) => plan(lieu, de, a, g => {
-    const sol = sc.lieu(lieu).sol, tF = [de + .08, de + .2, de + .32], ps = passageStalak(g, { tF, CLAC: clac, tN: neufs.map(k => clac + k * TEMPS).filter(v => v < a - .1), coeurs: clac + coeurs * TEMPS }), SU = { x: 0, z: 1.2, s: .85, sol }, extra = plus?.(g); devant(ps.grand); ps.tels.forEach(devant); ps.coeurs.forEach(devant); lampe(g, 34, 0xfff0dc, [0, 10, 12]);
-    return t => { const apres = t >= clac; return { halo: .32, vide: true, m: { ...SU, y: apres ? rebond(t, 0, .8) : 0 }, secousse: secousses(t, [clac, 34], ...neufs.map(k => [clac + k * TEMPS, 18]), ...tF.map(v => [v, 12])), vue: cles(t, SU, [[de, { fov: 38, el: .02, X: 540, tete: 930, h: 1080 }], [de, { tete: 900, h: 1120 }, .4], [clac - .2, { tete: 790, h: 760, X: 262 }, .22, entree]]),
-      regle: m => { applique(m, suite(t, [[-9, 'large'], [Math.min(tN, clac - .2) - .08, 'crie', .14], [clac - .05, 'danseA', .12], ...Array.from({ length: 10 }, (_, i) => [clac + (i + 1) * TEMPS - .06, i % 2 ? 'danseA' : 'danseB', .14])])); m.sway(t + 22, 2); mine(m, apres ? 'rire' : 'fier', t); },
+    const sol = sc.lieu(lieu).sol, tF = [de + .08, de + .2, de + .32], ps = passageStalak(g, { tF, CLAC: clac, tN: neufs.map(k => clac + k * TM).filter(v => v < a - .1), coeurs: clac + coeurs * TM }), SU = { x: 0, z: 1.2, s: .85, sol }, extra = plus?.(g); devant(ps.grand); ps.tels.forEach(devant); ps.coeurs.forEach(devant); lampe(g, 34, 0xfff0dc, [0, 10, 12]);
+    return t => { const apres = t >= clac; return { halo: .32, vide: true, m: { ...SU, y: apres ? rebond(t, 0, .8) : 0 }, secousse: secousses(t, [clac, 34], ...neufs.map(k => [clac + k * TM, 18]), ...tF.map(v => [v, 12])), vue: cles(t, SU, [[de, { fov: 38, el: .02, X: 540, tete: 930, h: 1080 }], [de, { tete: 900, h: 1120 }, .4], [clac - .2, { tete: 790, h: 760, X: 262 }, .22, entree]]),
+      regle: m => { applique(m, suite(t, [[-9, 'large'], [Math.min(tN, clac - .2) - .08, 'crie', .14], [clac - .05, 'danseA', .12], ...Array.from({ length: 10 }, (_, i) => [clac + (i + 1) * TM - .06, i % 2 ? 'danseA' : 'danseB', .14])])); m.sway(t + 22, 2); mine(m, apres ? 'rire' : 'fier', t); },
       avant: () => { ps(t, { X: 640, Y: 860, ppu: 168 }); extra?.(t); }, dessus: () => { signature(t, tN, a + .2); flash(t, clac, .85); } }; };
   });
   return { titre, affiche, bouffeeD, colle, enMain, lampe, pt, p, auMicro, tientMicro, micMain, portrait, viseur, troisPrises, montage };

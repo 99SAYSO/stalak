@@ -37,7 +37,8 @@ Scripts validés par le propriétaire le 28/12/2026 à 20 h 22 : `scripts_bandla
 ## Règles à garder
 Stalak n'enregistre pas et ne remplace pas BandLab ; « free to start », jamais « free » seul ; pas de logo BandLab ; les vrais artistes sont cités, jamais dessinés ni imités ; un montant inventé porte « example ».
 
-## Musique (29/12/2026)
+## Musique (29/12/2026, 1 h 35)
 
-« Le rebond » (choix du propriétaire, 29/12, 0 h 17) remplace « Sous l'eau » : `/mnt/project-files/videos-explicatives/musique/originaux/le-rebond.mp3`, 156 temps par minute, premier coup à 0 s. `rebond()` dans `son_bandlab.py` traduit les plans de musique écrits pour « Sous l'eau » ; mélodie à -14 dB. `couverts` : instants où la mélodie baisse pour laisser passer un mot (trouvés avec `verifs/couvert.py`).
-Changer seulement le son d'une vidéo : `python3 son-x.py`, puis `ffmpeg -map 0:v -map 1:a -c:v copy` sur la vidéo HD et la légère. Les films i à n (anciennes versions) utilisent aussi `son_bandlab.py` : pour les refaire avec « Sous l'eau », reprendre une version d'avant le 29/12.
+« Emotions » (fichier envoyé par le propriétaire) remplace « Le rebond » : `/mnt/project-files/videos-explicatives/musique/originaux/emotions-che-type-beat.mp3`, 135 temps par minute, gardé à sa vraie vitesse. Droits « free for profit » à vérifier (producteur inconnu).
+`Rythme` dans `son_bandlab.py` pose le morceau : la musique repart sur un premier temps après chaque silence. Il écrit la courbe du rythme dans `temps-x.json` (`rythme`), lue par `outils-film.js` (`bt(t)`) : pas de danse, rebonds et coupes du passage Stalak suivent la musique. Ordre obligatoire : `son-x.py` d'abord, puis les images. Seul `couverts` (mélodie baissée sous un mot) peut changer sans refaire les images.
+Les films i à p (déjà livrés avec une autre musique) sont à reprendre dans l'historique d'avant le 29/12, 1 h 35.
