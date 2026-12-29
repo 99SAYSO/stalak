@@ -22,3 +22,5 @@ Version 3 (29/12, 11 h 40), sa remarque : « trop d'effets sur l'extrait, choisi
 
 Version 4 (29/12, midi), zones du reel qu'il a envoyé (« Tiens pour le spacing des vidéos ») : titres 225 à 480, yeux vers 655, sous-titres à 1050, pancarte à 1405, textes entre X 150 et 930, rien d'important sous 1600.
 - `film-v.js` : dernier argument de `plan(…)` = de combien l'image monte ; `YT(t)` = hauteur des titres, plus bas quand l'étiquette STEP est là. `sousTitres(…, { X, Y, larg })`, `bandeau(…, Y)`, `troisPrises(…, true)` et `montage(…, { z: true })` : sans eux, les anciens films ne changent pas.
+
+Version 5 (29/12, 12 h 20), sa précision : « pas blindé d'effets, mais il y en a quand même ». Extrait montré : images 331 à 385 de sa vidéo (11 à 12,8 s), une coupe normale, le clignotement, puis la coupe pile sur le temps fort (24,00 s).
