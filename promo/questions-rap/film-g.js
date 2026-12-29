@@ -217,7 +217,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
       return { halo: .32, vide: true, calque: mur(t), m: { ...SU, y: apres ? rebond(t, 0, .8) : 0 }, vue: cles(t, SU, [[T6B, { fov: 38, el: .02, X: 540, tete: 930, h: 1080 }], [T6B, { tete: 900, h: 1120 }, .4], [CLAC - .2, { tete: 790, h: 760, X: 262 }, .22, entree]]),
         regle: m => { applique(m, suite(t, [[-9, 'large'], [tL - .08, 'crie', .14], [CLAC - .05, 'danseA', .12], ...[1, 2, 3, 4, 5, 6, 7].map(i => [frappe(CLAC, i) - .06, i % 2 ? 'danseB' : 'danseA', .14])])); m.sway(t + 22, 2); mine(m, apres ? 'rire' : 'fier', t); },
         avant: () => ps(t, { X: lerp(640, 680, rec), Y: lerp(860, 880, rec), ppu: lerp(168, 128, rec) }),
-        dessus: () => signature(t, tL, TP[6] + .2) }; }; // pas d'éclair blanc ici : le clignotement du snippet arrive dans la même seconde
+        dessus: () => signature(t, tL, TP[6] + .2) }; }; // pas d'éclair blanc ici : le passage reste calme
   });
 
   /* ---------- 7. Dix mois plus tard : les pages du calendrier s'envolent, la voiture devient un wagon de montagnes russes ---------- */
