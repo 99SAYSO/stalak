@@ -15,3 +15,14 @@ export async function chargePhotos(base, noms) {
   }
   return r;
 }
+
+/** Des photos entières, posées comme des cartes blanches à bord noir (format 4:5, sans découpe). Rend { nom: () => un objet de 1 de large }. */
+export async function chargeCartes(base, noms, ratio = 1.25) {
+  const r = {}, dos = new THREE.MeshBasicMaterial({ color: 0xffffff }), { rbox } = await import('../../tools/mascotte3d/decors.js');
+  for (const nom of noms) {
+    const im = new Image(); im.src = `${base}photos/${nom}.jpg`; await im.decode();
+    const tx = new THREE.Texture(im); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.needsUpdate = true; const mat = new THREE.MeshBasicMaterial({ map: tx });
+    r[nom] = () => { const g = new THREE.Group(), a = new THREE.Mesh(rbox(1.13, ratio + .13, .05, .05), dos), b = new THREE.Mesh(new THREE.PlaneGeometry(1, ratio), mat); b.position.z = .027; for (const m of [a, b]) { Object.assign(m.userData, { piece: 'carte-' + nom, perso: true, fin: 1.4 }); g.add(m); } return g; };
+  }
+  return r;
+}

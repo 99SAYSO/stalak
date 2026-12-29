@@ -1,7 +1,7 @@
 // La rue de New York en glace, la nuit, sous la neige : une avenue qui s'éloigne entre deux rangées d'immeubles, la grande tour au fond,
 // un lampadaire et la plaque de rue. L'auto se gare en travers, en x = 0, z = 0, roues en y = 0. Mêmes règles que decors.js : aucun hasard, aucune horloge.
 import * as THREE from 'three';
-import { V, rng, toon, neon, put, rbox, cyl, pile, lamp, sky, relief, flakes, light } from './decors.js';
+import { V, rng, toon, neon, put, rbox, cyl, pile, lamp, sky, relief, flakes, light, pine } from './decors.js';
 
 const FENETRE = { cadre: rbox(1.36, 1.9, .24, .1), vitre: rbox(.98, 1.5, .3, .05), appui: rbox(1.62, .34, .5, .16) };
 // Beaucoup de fois la même pièce, posée à des endroits donnés : un seul objet à dessiner, un trait autour de chacune.
@@ -140,5 +140,35 @@ export function mer() {
   const geo = new THREE.TorusGeometry(.8, .085, 6, 14, Math.PI * .8); geo.rotateX(-Math.PI / 2); geo.rotateY(.3); for (let i = 0; i < 190; i++) v.push([(r() - .5) * 76, -.3, 14 - r() * 66]); const m = nuee(g, geo, toon(0x8cc6ff, 0x8cc6ff, .3), v, 'vague', { trait: false }), M = new THREE.Matrix4(); an.push(t => { v.forEach(([x, y, z], i) => m.setMatrixAt(i, M.makeTranslation(x + .7 * Math.sin(t * .9 + i), y, z))); m.instanceMatrix.needsUpdate = true; });
   // Quelques glaçons
   [[-12, 9, 1.8], [12.5, 8.6, 1.5], [13.6, -9.5, 2.0], [-7, 11.2, 1.1], [16.4, 2.4, 1.3]].forEach(([x, z, q], i) => { put(g, pile(q, .7, q * .8, i + 2, .12), toon(0xf6fbff), [x, -.3, z], { piece: 'gla' + i }); put(g, cyl(q * 1.05, q * .95, .35, 9), toon(0x9fd0fb), [x, -.28, z], { piece: 'glab' + i }); });
+  g.anime = (t, px) => an.forEach(a => a(t, px)); return g;
+}
+
+/* ---------- l'intérieur d'une voiture garée sous la neige, vu du tableau de bord ---------- */
+// La mascotte est assise à l'avant (x = 0, z = 0, pieds en y = 0). Grand toit vitré, banquette et lunette derrière elle.
+export function habitacle() {
+  const g = new THREE.Group(), an = [], R = 13, Z = -10.5; g.fond = new THREE.Color(0x123f95); g.sol = 0; g.H = () => 0;
+  light(g, { key: 0xfff1df, ki: 1.55, pos: [-5, 15, 16], hs: 0xc4dcff, hg: 0x35589c, hi: 1.45, span: 14 });
+  const s = sky(0x0b2a6e, 0x2a6fcb, 0xffb58c, { stars: .9, clouds: 0 }); g.add(s); an.push(s.anime);
+  const cuir = toon(0x23407e), clair = toon(0x34589f), creme = toon(0xdcebfd), noir = toon(0x18264a), glace = toon(0x7fb3ee), neige = toon(0xf8fcff);
+  // Dehors : la neige au sol, de grands sapins
+  put(g, relief(240, 120, (x, z) => 1.2 * Math.sin(x * .09 + 1) * Math.cos(z * .07), 60), neige, [0, -1.5, -72], { piece: 'solv', ombre: false });
+  [[-15, -30, 5.6, 1], [-7.5, -38, 7, 2], [8, -36, 6.6, 3], [15.5, -29, 5.4, 4], [-23, -40, 7, 5], [24, -42, 7.2, 6], [1, -52, 7.6, 7]].forEach(([x, z, k, i]) => pine(g, x, -2, z, k, i));
+  const f = flakes(420, [40, 34, 26], 9, .13); f.position.set(0, 0, -25); g.add(f); an.push(f.anime); // il ne neige que dehors
+  // La caisse : montants, longerons du toit, traverses
+  for (const v of [-1, 1]) {
+    put(g, rbox(1.7, 1.1, 21, .4), creme, [v * 6.15, R, -.5], { piece: 'long' + v }); put(g, rbox(1.0, .3, 20, .14), clair, [v * 5.45, R - .5, -.5], { piece: 'longb' + v, ombre: false });
+    put(g, rbox(1.3, 7.4, 21, .4), cuir, [v * 6.9, 3.4, -.5], { piece: 'porte' + v }); put(g, rbox(.9, .7, 20.6, .3), clair, [v * 6.5, 7.2, -.5], { piece: 'rebord' + v }); put(g, rbox(.5, 1.3, 5, .25), noir, [v * 6.1, 5.2, -4.5], { piece: 'poig' + v });
+    put(g, rbox(.9, 6.4, 1.3, .3), creme, [v * 6.7, 10, -3.4], { piece: 'mont' + v }); put(g, rbox(1.9, 6.8, 1.2, .4), creme, [v * 6.2, 10, Z + .2], { rot: [0, 0, v * .16], piece: 'monta' + v });
+  }
+  put(g, rbox(13, .9, 1.7, .35), creme, [0, R + .1, -4.2], { piece: 'trav' }); put(g, rbox(13.4, 1.2, 1.4, .4), creme, [0, R - .1, Z + .3], { piece: 'travb' });
+  put(g, rbox(2.3, .26, .9, .12), noir, [0, R - .4, -4.1], { piece: 'plaf', ombre: false }); put(g, rbox(1.7, .2, .6, .1), neon(0xffe6b0, 1.35), [0, R - .52, -4.0], { piece: 'plafl', ombre: false }).userData.fin = .5; lamp(g, 0xffd9a0, 26, [0, R - 2, -4], 16);
+  put(g, pile(6, 1.0, 1.4, 6, .1), neige, [0, 7.4, Z - 1.6], { piece: 'neil', ombre: false }); put(g, pile(5.4, .8, 1.2, 8, .1), neige, [0, R + .4, Z - .2], { piece: 'neib', ombre: false });
+  // La plage arrière et la banquette
+  put(g, rbox(13, .7, 2.6, .3), clair, [0, 7.0, Z + .5], { piece: 'plage' });
+  for (const x of [-4.05, 0, 4.05]) { const w = x ? 4.1 : 3.8; put(g, rbox(w, 7.4, 1.9, .7), cuir, [x, 3.6, Z + 2.6], { piece: 'doss' + x }); for (const d of [-1, 0, 1]) put(g, rbox(.12, 5.4, .3, .05), clair, [x + d * 1.05, 3.8, Z + 3.5], { trait: false, ombre: false }); put(g, rbox(w + .1, 1.7, 5, .6), cuir, [x, .6, Z + 5], { piece: 'ass' + x }); }
+  for (const x of [-4.05, 4.05]) { for (const d of [-.55, .55]) put(g, cyl(.1, .1, 1, 10), glace, [x + d, 7.5, Z + 2.5], { piece: 'tige' + x }); put(g, rbox(2.7, 1.65, 1.1, .5), cuir, [x, 8.6, Z + 2.5], { piece: 'app' + x }); }
+  // Le plancher ; le siège avant, sous la mascotte et derrière elle
+  put(g, rbox(13.4, .6, 24, .1), noir, [0, -.5, 1], { piece: 'planch' }); put(g, rbox(6.6, 2.3, 5.6, 1.1), noir, [0, 1.5, .6], { piece: 'coussin' }); put(g, rbox(.14, .2, 4.6, .06), clair, [0, 2.62, .8], { trait: false, ombre: false });
+  put(g, rbox(6.3, 8.4, 1.7, .9), noir, [0, 4, -3.0], { piece: 'siege' }); for (const v of [-1, 1]) put(g, rbox(1.1, 7.6, 2.3, .5), clair, [v * 2.9, 3.9, -2.7], { piece: 'joue' + v });
   g.anime = (t, px) => an.forEach(a => a(t, px)); return g;
 }
