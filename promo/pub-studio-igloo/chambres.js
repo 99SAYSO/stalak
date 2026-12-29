@@ -11,7 +11,7 @@ import { bureau } from '../../tools/mascotte3d/objets-telephone.js';
 export async function creerChambres({ base }) {
   for (const [n, f] of [['Lilita One', 'lilitaone'], ['DM Sans', 'dmsans']]) { const F = new FontFace(n, `url(${base}polices/${f}.ttf)`, n === 'DM Sans' ? { weight: '100 1000' } : {}); await F.load(); document.fonts.add(F); }
   const cv = document.createElement('canvas'), sc = await creerScene(cv, { base: base + 'assets/', gl: { preserveDrawingBuffer: true } }), font = await O.police(base + 'assets/lilita.json'), cam = sc.cam, W = 1080, H = 1920, HA = 872, BANDE = 176;
-  const im = await Promise.all([1, 2, 3].map(i => new Promise(ok => { const o = new Image(); o.onload = () => ok(o); o.src = `${base}assets/prise${i}.jpg`; })));
+  const im = await Promise.all(['0140', '0225', '0400'].map(i => new Promise(ok => { const o = new Image(); o.onload = () => ok(o); o.src = `${base}w/np/${i}.jpg`; })));
   const couvre = (x, o, X, Y, w, h, k = .3) => { const s = Math.max(w / o.width, h / o.height), a = w / s, b = h / s; x.drawImage(o, (o.width - a) / 2, (o.height - b) * k, a, b, X, Y, w, h); };
   const coeur = (x, X, Y, r, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(X, Y + r * .9); x.bezierCurveTo(X - r * 1.7, Y - r * .1, X - r * .9, Y - r * 1.2, X, Y - r * .4); x.bezierCurveTo(X + r * .9, Y - r * 1.2, X + r * 1.7, Y - r * .1, X, Y + r * .9); x.fill(); };
   // la pochette de Lil Puddle : une goutte sur fond violet
