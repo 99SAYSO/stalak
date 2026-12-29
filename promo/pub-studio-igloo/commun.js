@@ -52,8 +52,8 @@ export async function creerCommun({ base, mots: brut, film = v => v }) {
   const prise = (i, t) => image(`w/np/${num(PRISES[i] + va(Math.max(0, t * 30) + i * 7, D))}.jpg`);
   const jour = (i, t) => image(`w/np/${num(JOURS[i] + va(Math.max(0, t * 30), i === 5 ? 32 : i === 6 ? 20 : D))}.jpg`);
   // Le montage à partir de deux endroits. Son morceau a un temps de 0,3626 s : cale() l'étire pour que ses coupes tombent sur les temps du nôtre.
-  // k = 1 part du temps 9 : un passage calme, coupe franche au temps 12, aucun clignotement, pas de doigt d'honneur (il y en a un, images 262 à 280) (sa demande du 29/12, 11 h 31).
-  const DEPART = [2, 9], BATTE = .3626 * 30, nv = f => image(`w/nv/${num(clamp(Math.floor(f + .5), 0, 449))}.jpg`);
+  // k = 0 : une coupe normale. k = 1 part du temps 31 : la prise suivante clignote (images 354 à 370), puis prend la place au temps 34, le début d'une mesure. Il veut des coupes normales ET un effet, pas que des effets (29/12, 12 h 12). Doigt d'honneur à éviter : images 262 à 280.
+  const DEPART = [2, 31], BATTE = .3626 * 30, nv = f => image(`w/nv/${num(clamp(Math.floor(f + .5), 0, 449))}.jpg`);
   const cale = (k, t, t0, plan = 0) => nv((DEPART[k] + plan * 2 + t / TEMPS - Math.floor(t0 / TEMPS + .02)) * BATTE);
   const montage = (k, t) => nv(DEPART[k] * BATTE + t * 30);
   function telephone(x, o, X, Y, L, h, { ech = 1, rot = 0, label, trait = 10, voile = 0 } = {}) { if (ech <= 0) return; x.save(); x.translate(X, Y); x.rotate(rot); x.scale(ech, ech); cadre(x, -L / 2, -h / 2, L, h, L * .1, '#1b2233', trait, trait * .9); x.save(); x.beginPath(); x.roundRect(-L / 2 + trait / 2, -h / 2 + trait / 2, L - trait, h - trait, L * .08); x.clip(); couvre(x, o, -L / 2, -h / 2, L, h); if (voile) { x.fillStyle = `rgba(10,13,20,${voile})`; x.fillRect(-L / 2, -h / 2, L, h); } x.restore(); if (label) { const c = L * .15; etiquette(x, label, 0, h / 2 - c * .2, c, C.jaune, { rot: 0 }); } x.restore(); }
