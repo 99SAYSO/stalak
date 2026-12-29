@@ -53,11 +53,11 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
   const calme = o => { o.traverse(q => { q.castShadow = q.receiveShadow = false; }); return o; }; // un objet posé sur l'image ne fait pas d'ombre au décor
   const pose = (g, q, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, k = 1) => { q.position.set(x, y, z); q.rotation.set(rx, ry, rz); q.scale.setScalar(k); if (g && q.parent !== g) g.add(q); return q; };
   // Un mot en relief, centré sur son milieu, 1 unité = hauteur d'une capitale.
-  const CAP = .974, relief = (s, o = {}) => { const g = new THREE.Group(), m = O.mot(font, s, { corps: 1 / CAP, ...o }); m.position.y = -.5; g.add(m); g.larg = m.userData.larg; g.lettres = m.lettres; return g; };
+  const CAP = .974, relief = (s, o = {}) => { const g = new THREE.Group(), m = O.mot(font, s, { corps: 1 / CAP, ...o, fin: (o.fin ?? 1.35) * .5 }); m.position.y = -.5; g.add(m); g.larg = m.userData.larg; g.lettres = m.lettres; return g; };
   // Un compteur en relief : chaque case garde ses dix chiffres prêts, on montre le bon. Jamais de zéros devant.
   function compteur(modele, o = {}) {
     const g = new THREE.Group(), cases = []; let X = 0;
-    for (const c of modele) { const chiffre = c === '0', l = {}, pas = chiffre ? .92 : c === ',' ? .4 : c === '-' ? .6 : .86; for (const k of chiffre ? '0123456789' : c) { const m = O.mot(font, k, { corps: 1 / CAP, ...o }); m.position.set(X + pas / 2, -.5, 0); g.add(m); l[k] = m; } cases.push({ l, chiffre, pas, x: X }); X += pas; }
+    for (const c of modele) { const chiffre = c === '0', l = {}, pas = chiffre ? .92 : c === ',' ? .4 : c === '-' ? .6 : .86; for (const k of chiffre ? '0123456789' : c) { const m = O.mot(font, k, { corps: 1 / CAP, ...o, fin: (o.fin ?? 1.35) * .5 }); m.position.set(X + pas / 2, -.5, 0); g.add(m); l[k] = m; } cases.push({ l, chiffre, pas, x: X }); X += pas; }
     g.children.forEach(m => { m.position.x -= X / 2; }); g.larg = X; const n0 = cases.filter(c => c.chiffre).length;
     g.montre = n => { const s = String(Math.round(Math.abs(n))).padStart(n0, '0'), debut = Math.min(s.search(/[1-9]/) + 1 || n0, n0) - 1; let k = -1, cache = 0; const vus = cases.map(({ chiffre, pas, l }) => { if (chiffre) k++; const vu = chiffre ? k >= debut : l[','] ? k >= debut : true; if (!vu) cache += pas; return vu && (chiffre ? s[k] : true); }); cases.forEach(({ l, chiffre, pas, x }, i) => { const signe = !chiffre && !l[','], X0 = x + pas / 2 - X / 2 + (signe ? cache : -cache) / 2; for (const d in l) { l[d].visible = chiffre ? d === vus[i] : !!vus[i]; l[d].position.x = X0; } }); return g; };
     return g;
@@ -83,9 +83,9 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
   }
 
   /* ---------- les textes ---------- */
-  function texte(s, X, Y, corps, { coul = C.blanc, trait = .2, ombre = .07, police = 'Lilita One', gras = 400, ech = 1, rot = 0, alpha = 1, aligne = 'center' } = {}) {
+  function texte(s, X, Y, corps, { coul = C.blanc, trait = .085, ombre = .03, police = 'Lilita One', gras = 400, ech = 1, rot = 0, alpha = 1, aligne = 'center' } = {}) {
     if (alpha <= 0 || ech <= 0) return; x.save(); x.translate(X, Y); x.rotate(rot); x.scale(ech, ech); x.globalAlpha = alpha; x.font = `${gras} ${corps}px "${police}"`; x.textAlign = aligne; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.strokeStyle = C.encre; x.fillStyle = C.encre;
-    if (trait) { x.lineWidth = corps * trait; x.strokeText(s, 0, 0); if (ombre) { x.strokeText(s, 0, corps * ombre); x.fillText(s, 0, corps * ombre); } } x.fillStyle = coul; x.fillText(s, 0, 0); x.restore();
+    if (trait) { x.save(); x.shadowColor = 'rgba(10,13,20,.55)'; x.shadowBlur = corps * .16; x.fillText(s, 0, 0); x.restore(); x.lineWidth = corps * trait; x.strokeText(s, 0, 0); if (ombre) { x.strokeText(s, 0, corps * ombre); x.fillText(s, 0, corps * ombre); } } x.fillStyle = coul; x.fillText(s, 0, 0); x.restore();
   }
   // Une source ou une précision, en petit, dans une bulle sombre.
   const source = (s, Y, a = 1) => { if (a <= 0) return; x.save(); x.globalAlpha = a; x.font = '700 31px "DM Sans"'; const L = x.measureText(s).width + 44; x.beginPath(); x.roundRect(540 - L / 2, Y - 26, L, 52, 26); x.fillStyle = 'rgba(10,13,20,.82)'; x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 540, Y + 2); x.restore(); };
