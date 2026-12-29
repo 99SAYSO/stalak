@@ -11,19 +11,23 @@ export const W = 1080, H = 1920, IPS = 30, TAU = Math.PI * 2, C = { encre: '#0a0
 export const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
 /** T : les minutages de la voix { duree, plans, mots, bouche } ; images : nombre d'images du film ; battements : temps musicaux dans tout le film ;
- *  pause : { plan, mot } le blanc musical (la durée en plus du film) est ajouté juste après ce mot. */
-export async function creerOutils({ base = '', T, q = 1, images, battements, pause }) {
+ *  pause : { plan, mot } le blanc musical (la durée en plus du film) est ajouté juste après ce mot.
+ *  grille : { bpm, departs: [[de, instant, battement], …] } remplace battements quand la musique repart après chaque silence, pile sur l'image :
+ *  à partir de « de » (en secondes), « instant » joue le temps n° « battement » du morceau. Le son lit la même grille (emotions.py). */
+export async function creerOutils({ base = '', T, q = 1, images, battements, pause, grille }) {
   for (const [n, f] of [['Lilita One', 'lilitaone'], ['DM Sans', 'dmsans']]) { const F = new FontFace(n, `url(${base}polices/${f}.ttf)`, { weight: '100 1000' }); await F.load(); document.fonts.add(F); }
   const gl = toile(W, H), sc = await creerScene(gl, { base: base + 'assets/', gl: { preserveDrawingBuffer: true } }), font = await O.police(base + 'assets/lilita.json'); sc.taille(W * q, H * q);
   const fin = toile(W, H), x = fin.getContext('2d'), cam = sc.cam, FIN = images / IPS;
 
   /* ---------- le temps ---------- */
   const iP = pause ? T.mots.findIndex(m => m[3] === pause.plan && m[0] === pause.mot) : -1, tPause = iP < 0 ? Infinity : T.mots[iP][2] - .02, PAUSE = FIN - T.duree;
-  const film = v => v > tPause ? v + PAUSE : v, mots = T.mots.map(([mot, a, b, plan]) => ({ mot, a: film(a), b: film(b), plan })), TP = [...T.plans.map(film), FIN], TEMPS = FIN / battements;
+  const film = v => v > tPause ? v + PAUSE : v, mots = T.mots.map(([mot, a, b, plan]) => ({ mot, a: film(a), b: film(b), plan })), TP = [...T.plans.map(film), FIN], TEMPS = grille ? 60 / grille.bpm : FIN / battements;
   const w = (plan, i) => { const m = mots.filter(m => m.plan === plan)[i]; if (!m) throw new Error(`pas de mot ${i} dans le plan ${plan}`); return m.a; }; // début du mot i du plan
   const voix = t => { const v = t < tPause ? t : t < tPause + PAUSE ? -1 : t - PAUSE, f = v * 30; if (f < 0 || f > T.bouche.length - 2) return 0; const i = Math.floor(f); return lerp(T.bouche[i], T.bouche[i + 1], f - i); };
   const parle = t => Math.max(0, voix(t) * (.72 + .28 * Math.sin(t * 41)) - .06), cligne = (t, k = 0) => { const u = (t * .37 + .2 + k) % 1; return u < .03 ? Math.sin(u / .03 * Math.PI) : 0; };
-  const temps = t => Math.floor(t / TEMPS), pouls = t => Math.exp(-(t % TEMPS) * 9), rebond = (t, k, h = 1) => { const u = ((t / TEMPS + k * .3) % 2 + 2) % 2 / 2; return h * 4 * u * (1 - u); };
+  const battement = t => { if (!grille) return t / TEMPS; const [, a, b] = grille.departs.reduce((g, d) => t >= d[0] - 1e-6 ? d : g); return b + (t - a) / TEMPS; }; // où en est la musique, en temps du morceau
+  const frappe = (t, n) => t + (Math.floor(battement(t) + 1e-4) + n - battement(t)) * TEMPS; // l'instant du n-ième temps après t
+  const temps = t => Math.floor(grille ? battement(t) + 1e-6 : t / TEMPS), pouls = t => Math.exp(-(grille ? (battement(t) + 1e-6) % 1 * TEMPS : t % TEMPS) * 9), rebond = (t, k, h = 1) => { const u = ((battement(t) + k * .3) % 2 + 2) % 2 / 2; return h * 4 * u * (1 - u); };
 
   /* ---------- la caméra se règle à l'image ---------- */
   // Une vue : le point visé, sa place à l'image (X, Y) et la distance. Deux façons de la donner, en pixels :
@@ -98,16 +102,20 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
 
   /* ---------- les plans et l'image ---------- */
   const plans = [], S = nom => sc.lieu(nom).S; let actif = null;
-  // plan(lieu, début, fin, monte) : monte(groupe) construit les objets une fois et rend t => { vue, m (place de la mascotte), regle, avant, dessus, secousse, vide }
+  // plan(lieu, début, fin, monte) : monte(groupe) construit les objets une fois et rend t => { vue, m (place de la mascotte), regle, avant, dessus, vide }
   // En plus : seul (sans la mascotte), allonge (bras étirés), calque (un dessin plein écran derrière les personnages et devant le décor), horloge (l'heure du décor, pour la boucle).
+  // La caméra ne tremble jamais et ne donne pas de coup (sa demande du 29/12/2026, 2 h 21 : « il y a trop de vibrations de caméra ») : « secousse » n'est plus lu,
+  // et chaque mouvement est adouci : la caméra est la moyenne de ses places sur 0,15 s avant et après. Près d'une coupe, la durée se réduit : le raccord et la boucle restent exacts.
+  const POIDS = Array.from({ length: 13 }, (_, i) => [(i - 6) / 6, Math.cos((i - 6) / 7 * Math.PI / 2) ** 2]), SOMME = POIDS.reduce((s, [, k]) => s + k, 0);
+  const vueDouce = (p, t, option) => { const h = clamp(Math.min(t - p.de, p.a - 1e-4 - t), 0, .15), m = {}; for (const [d, k] of POIDS) { const v = p.f(t + d * h, option).vue; for (const n in v) m[n] = (m[n] ?? 0) + (n === 'd' ? Math.log(v[n]) : v[n]) * k / SOMME; } m.d = Math.exp(m.d); return m; };
   const plan = (lieu, de, a, monte) => { const g = new THREE.Group(); g.visible = false; plans.push({ lieu, de, a, g, monte, f: null }); };
   function image(t0, { nu = false, dessus, option } = {}) {
     const t = ((t0 % FIN) + FIN) % FIN, p = plans.find(p => t >= p.de && t < p.a) || plans[0], S0 = S(p.lieu), M = sc.mascotte('dessin');
     if (actif !== p) { if (actif) actif.g.visible = false; const l = []; M.root.traverse(o => { if (o.userData.porte) l.push(o); }); l.forEach(o => o.removeFromParent()); } if (!p.f) { S0.add(p.g); p.f = p.monte(p.g) || (() => ({})); } p.g.visible = true; actif = p;
-    const r = p.f(t, option || {}), v = { ...r.vue }, l = sc.lieu(p.lieu); if (r.secousse) { v.X += r.secousse[0]; v.Y += r.secousse[1]; } const c = camera(v); dec[0] = c.decale[0]; dec[1] = c.decale[1]; l.g?.meubles?.forEach(o => { o.visible = !r.vide; }); M.root.visible = !r.seul; for (const c of [-1, 1]) M.arms[c].sh.scale.set(1, r.allonge ?? 1, 1); // allonge : les bras s'étirent un peu, comme dans un dessin animé
+    const v = vueDouce(p, t, option || {}), r = p.f(t, option || {}), l = sc.lieu(p.lieu), c = camera(v); dec[0] = c.decale[0]; dec[1] = c.decale[1]; l.g?.meubles?.forEach(o => { o.visible = !r.vide; }); M.root.visible = !r.seul; for (const c of [-1, 1]) M.arms[c].sh.scale.set(1, r.allonge ?? 1, 1); // allonge : les bras s'étirent un peu, comme dans un dessin animé
     sc.plan({ lieu: p.lieu, cam: c, m: r.m || {}, regle: r.regle || (() => {}), avant: r.avant, t: (r.horloge ?? t) + 22, calque: r.calque, trait: r.trait, halo: r.halo ?? .45, vignette: r.vignette ?? .25 }); M.root.visible = true;
     x.imageSmoothingQuality = 'high'; x.drawImage(gl, 0, 0, W, H); if (!nu) { r.dessus?.(x); dessus?.(t); } return fin;
   }
-  return { gl, sc, font, cam, fin, x, FIN, PAUSE, tPause, mots, TP, TEMPS, w, voix, parle, cligne, temps, pouls, rebond, vue, camera, cles, secousse, secousses, pixel, point, surEcran, px, calme, pose, relief, compteur, claque, scintilles, main, monde, porte, mine, ou, atteint, texte, source, bandeau, sousTitres, plans, plan, S, image };
+  return { gl, sc, font, cam, fin, x, FIN, PAUSE, tPause, mots, TP, TEMPS, w, voix, parle, cligne, battement, frappe, temps, pouls, rebond, vue, camera, cles, secousse, secousses, pixel, point, surEcran, px, calme, pose, relief, compteur, claque, scintilles, main, monde, porte, mine, ou, atteint, texte, source, bandeau, sousTitres, plans, plan, S, image };
 }
 export { THREE, V, rng, O, suite, applique, clamp, lerp, inv, doux, sortie, entree, elan };

@@ -1,11 +1,12 @@
 """Le son de la vidéo « Would you post your song 470 times? » (l'histoire de SAINT KID) : la voix, la musique de Stalak et les bruitages.
 
-    python3 promo/questions-rap/son-e.py <voix-entiere.mp3> <sous-l-eau.mp3> <dossier de sortie>
+    python3 promo/questions-rap/son-e.py <voix-entiere.mp3> <emotions-che-type-beat.mp3> <dossier de sortie>
 
-Le mélange (voix devant, mélodie voilée loin derrière, basse présente, -14 LUFS) est celui de son-a.py ; quelques bruitages viennent de
-son-b.py et de son-g.py. La musique suit l'histoire : elle s'éteint devant la salle vide, monte jusqu'à « ONE week », remonte pendant
-les trois prises et tombe pile sur le clap ; plus rien quand la lumière s'éteint ; elle revient sans basse avec « He doesn't » et tout
-retombe avec l'avalanche. Les huit derniers temps, sans basse, ramènent au premier : la vidéo tourne en boucle.
+Le mélange (voix devant, le beat d'origine juste baissé, -14 LUFS) est celui de son-a.py ; quelques bruitages viennent de son-b.py et de
+son-g.py. La musique (emotions.py) suit l'histoire : elle monte sous la question et tombe sur « SAINT KID did », s'éteint devant la salle
+vide ; le refrain part sur « ONE week » ; elle se tait sur « Same song », respire pendant les trois prises, et le refrain retombe avec le
+clap ; plus rien quand la lumière s'éteint ; elle remonte avec l'avalanche et tombe sur « MILLION ». La fin est la montée du début : la
+vidéo tourne en boucle.
 """
 import importlib.util, json, sys
 from pathlib import Path
@@ -15,20 +16,22 @@ ICI = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('son_g', ICI / 'son-g.py')
 G = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(G)
-A, B = G.A, G.B
+A, B, E = G.A, G.B, G.E
 SR, choc, ting, eclats, souffle, plop, tic, papier, froisse, glisse, bruit, rampe, secondes, filtre = (getattr(A, n) for n in 'SR choc ting eclats souffle plop tic papier froisse glisse bruit rampe secondes filtre'.split())
 glace, vent, ronfle, boing, pas = B.glace, B.vent, G.ronfle, G.boing, G.pas
 
 T = json.loads((ICI / 'temps-e.json').read_text())
-FIN, BATTEMENTS = 1142 / 30, 99                    # comme dans film-e.js
-TEMPS = FIN / BATTEMENTS
-A.T, A.FIN, A.BATTEMENTS, A.TEMPS = T, FIN, BATTEMENTS, TEMPS
+FIN = 1142 / 30                                    # comme dans film-e.js
+A.T, A.FIN = T, FIN
 i_fin = max(i for i, m in enumerate(T['mots']) if m[0] == 'time.' and m[3] == 5)
 A.T_PAUSE, A.PAUSE = T['mots'][i_fin][2] - .02, FIN - T['duree']
-A.CLAC = A.BEAT = CLAC = 47 * TEMPS                # le clap, le mot « cuts » et le départ du beat tombent ensemble ; en grand quand la voix se tait
-# (temps du film, temps du morceau) : 32 = le couplet, 88 = huit temps sans basse qui montent, 96 = le refrain.
-A.MORCEAUX = [(0, 32), (24, 88), (32, 96), (39, 88), (47, 96), (57, 88), (67, 88), (75, 96), (91, 88)]
-A.SANS_BASSE = []
+CLAC = 18.147                                      # le clap, le mot « cuts » et le refrain tombent ensemble
+A.CLAC = A.BEAT = 19.48                            # la voix se tait : le beat monte, pile sur un temps
+# (début, fin, instant, temps du morceau à cet instant) : la question puis « SAINT KID did » ; juillet et septembre ; les trois prises ;
+# le clap ; l'avalanche ; « MILLION » ; la fin, qui ramène au début
+MORCEAUX = [(0, 4.93, 3.019, 352), (6.199, 14.46, 6.199, 82), (15.036, 17.88, 15.036, 337), (18.147, 24.48, 18.147, 96),
+            (26.864, 29.53, 29.53, 352), (29.53, 36.06, 29.53, 256), (36.06, FIN, FIN + 3.019, 352)]
+COUVERTS = [23.34, 23.73, 24.38, 30.44]
 
 MOTS = {p: [A.film(m[1]) for m in T['mots'] if m[3] == p] for p in range(1, 12)}
 PLANS = [A.film(v) for v in T['plans']] + [FIN]
@@ -36,17 +39,6 @@ w = lambda plan, i: MOTS[plan][i]
 A.MOTS, A.PLANS, A.w = MOTS, PLANS, w
 A.lire = B.lire_a
 T2B, NOIR, T8C = w(2, 7) - .05, w(7, 4) + .1, w(8, 5) - .06
-SILENCES = [(T2B / TEMPS, 16), (46.5, 47), (w(6, 11) / TEMPS, 70), (74.2, 75)]     # en temps du film : la salle vide ; avant le clap ; « no hit » puis le noir ; avant l'avalanche
-
-
-def musique(f, n):
-    melodie, basse = G.musique_a(f, n)
-    t = np.arange(n) / SR / TEMPS
-    k = np.ones(n)
-    for a, b in SILENCES:
-        k *= np.interp(t, [a - .06, a, b - .008, b - .002], [1, 0, 0, 1])
-    k *= np.interp(np.arange(n) / SR, [CLAC - .01, CLAC, 51 * TEMPS - .03, 51 * TEMPS - .004], [1, .2, .2, 1])     # les derniers mots passent, puis la musique prend toute la place, pile sur un temps
-    return melodie * k[:, None], basse * k[:, None]
 
 
 # ---------- les bruitages en plus ----------
@@ -114,11 +106,15 @@ def bruitages(n):
             pose(a + (b - a) * k ** .8, tic(k0 + (k1 - k0) * k), db + 3 * k)
 
     # 1. La question devant le mur allumé ; il sursaute sur « 470 times ».
-    pose(0, choc(140, 42, .34, .2), -12)
     pose(.02, ting(2349, .7), -20)
     pose(.08, eclats(12, 1.4, f=[1568, 2093, 2637, 3136]), -30, .2)
-    for i, db in ((3, -21), (5, -18), (8, -15), (9, -13)):
-        pose(w(1, i), choc(160, 50, .2, .3), db)
+    # Un mot du titre, un coup (comme MOTS dans film-e.js) ; « 470 » compte pendant que la voix le dit, puis claque.
+    pose(.1, choc(140, 42, .34, .2), -13)
+    for t, db in ((w(1, 1) + .03, -22), (w(1, 2) + .02, -21), (w(1, 3), -20), (w(1, 4), -19), (w(1, 5), -17), (w(1, 9), -13)):
+        pose(t, choc(160, 50, .2, .3), db)
+    compte(w(1, 5), w(1, 8) + .18, 1500, 3000, 22, -31)
+    pose(w(1, 8) + .22, choc(140, 42, .32, .5), -14)
+    pose(w(1, 8) + .22, ting(2637, .6), -24, .2)
     pose(w(1, 9) + .02, eclats(9, .3, f=[2093, 2637, 3136, 4186]), -25)
     # 2. SAINT KID ; un mois, deux mois, trois mois : le mur s'éteint. La salle vide, le vent, une boule qui roule, un grillon.
     S(PLANS[1], -25, d=.26, de=400, vers=2200)
@@ -174,7 +170,7 @@ def bruitages(n):
     coup(w(4, 12), -9)
     pose(w(4, 12) + .03, ting(2637, .6), -20, .3)
     # 5. La même chanson, un décor par demi-temps ; ses trois prises, le clap, puis une vidéo neuve tous les deux temps.
-    for i, a in enumerate((PLANS[4], 39.5 * TEMPS, 40 * TEMPS, 40.5 * TEMPS)):
+    for i, a in enumerate((PLANS[4], 15.036, 15.258, 15.48)):
         pose(a, choc(150 + 8 * i, 46, .24, .4), -13)
         S(a, -24, d=.16, de=700, vers=3000)
         pose(a, tic(2400 + 200 * i), -21)
@@ -184,12 +180,12 @@ def bruitages(n):
     pose(w(5, 10), eclats(4, .16, f=[2093, 2637, 3136, 4186]), -21)
     S(CLAC, -25, d=.26, de=400, vers=3000, sommet=.9)
     pose(CLAC, A.claquoir(), -8)
-    for i, k in enumerate((49, 51, 53)):
-        S(k * TEMPS, -20 + i, d=.24, de=500, vers=3200, sommet=.85)
-        pose(k * TEMPS, tic(2600), -17 + 2 * i)
-        pose(k * TEMPS + .02, ting([2093, 2637, 3136][i], .5), -24, .4)
+    for i, a in enumerate((19.036, 19.925, 20.592)):
+        S(a, -20 + i, d=.24, de=500, vers=3200, sommet=.85)
+        pose(a, tic(2600), -17 + 2 * i)
+        pose(a + .02, ting([2093, 2637, 3136][i], .5), -24, .4)
     for i in range(8):
-        pose(52 * TEMPS + .05 * i, plop(523 * [1, 1.26, 1.5, 2, 2.52, 3, 4, 5][i], .1), -26, .6 * np.sin(i * 2))
+        pose(20.369 + .05 * i, plop(523 * [1, 1.26, 1.5, 2, 2.52, 3, 4, 5][i], .1), -26, .6 * np.sin(i * 2))
     # 6. Octobre : elle atterrit, la semaine de la sortie, le compteur grimpe à 470… et un bonhomme dort dans la salle.
     tp = PLANS[5] + .3
     pose(PLANS[5] - .05, glisse(1100, 300, .35), -23)
@@ -272,7 +268,7 @@ def bruitages(n):
         coup(w(10, i), db)
     pose(w(10, 13) - .1, A.foule(PLANS[10] - w(10, 13) + .16), -22)
     pose(w(10, 15) + .02, ting(2637, .6), -21)
-    # 11. Clac, la lumière ; il court reprendre sa boule ; le mur se rallume et la question revient.
+    # 11. Clac, la lumière ; il court reprendre sa boule ; le mur se rallume, et la question repart mot par mot.
     tc, t11 = w(11, 2) - .04, w(11, 6) - .1
     pose(PLANS[10] + .02, plop(700, .06), -25)
     pose(tc - .01, interrupteur(), -13, .3)
@@ -283,13 +279,9 @@ def bruitages(n):
     for i in range(12):
         pose(t11 + .05 + .05 * i, tic(1300 + 110 * i), -26, .7 * np.sin(i * 2.1))
     pose(t11 + .05, eclats(8, .6, f=[1568, 2093, 2637, 3136]), -27)
-    for i, d in enumerate((.02, .16, .3)):
-        a = w(11, 7) + d
-        pose(a, choc(150 + 14 * i, 48, .24, .3), -17 + i)
-        pose(a, froisse(.1, 20), -27)
     return piste[:n]
 
 
-A.musique, A.bruitages = musique, bruitages
+A.musique, A.bruitages = E.musique('e', MORCEAUX, A.lire, COUVERTS), bruitages
 if __name__ == '__main__':
     A.main(*sys.argv[1:4])

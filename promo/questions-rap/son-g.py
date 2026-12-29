@@ -1,11 +1,12 @@
 """Le son de la vidéo « Why did Don Toliver sleep in a car? » : la voix, la musique de Stalak et les bruitages, calés sur les mots.
 
-    python3 promo/questions-rap/son-g.py <voix-entiere.mp3> <sous-l-eau.mp3> <dossier de sortie>
+    python3 promo/questions-rap/son-g.py <voix-entiere.mp3> <emotions-che-type-beat.mp3> <dossier de sortie>
 
-Le mélange (voix devant, mélodie voilée loin derrière, basse présente, -14 LUFS) est celui de son-a.py ; quelques bruitages viennent
-de son-b.py. La musique suit l'histoire : elle s'arrête net quand le réveil va sonner et quand Joe Budden dit stop, monte pendant les
-trois prises et tombe pile sur le clap, remonte avec le wagon et retombe au sommet, « album », puis au décollage, « gas ». Les huit
-derniers temps, sans basse, ramènent au premier : la vidéo tourne en boucle.
+Le mélange (voix devant, le beat d'origine juste baissé, -14 LUFS) est celui de son-a.py ; quelques bruitages viennent de son-b.py. La
+musique (emotions.py) suit l'histoire : elle monte sous la question et tombe avec Houston, s'arrête quand la porte claque ; le refrain
+part sur « that's also his hotel » ; plus rien quand le réveil va sonner ni quand Joe Budden dit stop ; elle respire pendant les trois
+prises et le refrain retombe pile sur « beat » ; « But Don? » reste tout seul, elle remonte avec le wagon et retombe au sommet, « album »,
+puis au décollage, « gas ». La fin est la montée du début : la vidéo tourne en boucle.
 """
 import importlib.util, json, sys
 from pathlib import Path
@@ -16,38 +17,29 @@ spec = importlib.util.spec_from_file_location('son_b', ICI / 'son-b.py')
 B = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(B)
 A = B.A
+sys.path.insert(0, str(ICI))
+import emotions as E  # noqa: E402
 SR, choc, ting, eclats, souffle, plop, tic, papier, froisse, caisse, glisse, bruit, rampe, secondes, filtre = (getattr(A, n) for n in 'SR choc ting eclats souffle plop tic papier froisse caisse glisse bruit rampe secondes filtre'.split())
 glace, vent = B.glace, B.vent
 
 T = json.loads((ICI / 'temps-g.json').read_text())
-FIN, BATTEMENTS = 1223 / 30, 106                   # comme dans film-g.js
-TEMPS = FIN / BATTEMENTS
-A.T, A.FIN, A.BATTEMENTS, A.TEMPS = T, FIN, BATTEMENTS, TEMPS
+FIN = 1223 / 30                                    # comme dans film-g.js
+A.T, A.FIN = T, FIN
 i_beat = next(i for i, m in enumerate(T['mots']) if m[0] == 'beat.' and m[3] == 6)
 A.T_PAUSE, A.PAUSE = T['mots'][i_beat][2] - .02, FIN - T['duree']
-A.CLAC = CLAC = 61 * TEMPS                         # le clap ; puis la voix seule jusqu'au mot « beat », pile sur le temps 63 : la musique tombe dessus
-A.BEAT = 63 * TEMPS
-# (temps du film, temps du morceau) : 32 = le couplet, 88 = huit temps sans basse qui montent, 96 = le refrain.
-A.MORCEAUX = [(0, 32), (55, 88), (63, 96), (67, 89), (74, 96), (89, 88), (97, 96), (98, 88)]
-A.SANS_BASSE = []
-SILENCES = [(35.1, 37.8), (47.0, 51.85), (60.6, 61), (73.6, 74), (78.1, 79.1), (96.3, 97), (97.9, 98.6)]   # en temps du film : le réveil ; « stop » ; avant le clap ; avant le sommet ; l'ombre ; avant le décollage ; la chute
+A.CLAC = CLAC = 23.4622                            # le clap ; puis la voix seule jusqu'au mot « beat », où le refrain tombe
+A.BEAT = 24.24
+# (début, fin, instant, temps du morceau à cet instant) : la question puis Houston ; New York ; Joe Budden ; les trois prises ;
+# « beat » ; la montée du wagon ; « album » ; avant le décollage ; la fin, qui ramène au début
+MORCEAUX = [(0, 8.65, 3.575, 352), (9.072, 13.5, 12.183, 96), (14.605, 18.1, 14.605, 128), (20.24, 23.31, 20.24, 335), (24.24, 26.01, 24.24, 96),
+            (26.597, 28.375, 28.375, 352), (28.375, 34.153, 28.375, 256), (34.153, 37.65, 37.264, 352), (37.95, FIN, FIN + 3.575, 352)]
+COUVERTS = []
 
 MOTS = {p: [A.film(m[1]) for m in T['mots'] if m[3] == p] for p in range(1, 12)}
 PLANS = [A.film(v) for v in T['plans']] + [FIN]
 w = lambda plan, i: MOTS[plan][i]
 A.MOTS, A.PLANS, A.w = MOTS, PLANS, w
 A.lire = B.lire_a
-musique_a = B.musique_a
-
-
-def musique(f, n):
-    melodie, basse = musique_a(f, n)
-    t = np.arange(n) / SR / TEMPS
-    k = np.ones(n)
-    for a, b in SILENCES:
-        k *= np.interp(t, [a - .06, a, b - .008, b - .002], [1, 0, 0, 1])
-    k *= np.interp(np.arange(n) / SR, [A.BEAT - .03, A.BEAT, A.T_PAUSE, A.T_PAUSE + .06], [1, .6, .6, 1])     # le mot « beat » passe, puis la musique prend toute la place
-    return melodie * k[:, None], basse * k[:, None]
 
 
 # ---------- les bruitages en plus ----------
@@ -158,12 +150,14 @@ def bruitages(n):
         pose(a, v * np.interp(u, [0, .25, b - a - .2, b - a], [0, 1, 1, 0])[:, None], db)
 
     # 1. La question ; la rue, la neige, le ronflement. Elle ouvre un œil, son CD brille.
-    pose(0, choc(140, 42, .34, .2), -13)
     nuit(0, PLANS[1])
     pose(.12, ronfle(1.0), -24, -.2)
     pose(1.22, ronfle(.9), -25, -.2)
-    for i, db in ((2, -17), (4, -17), (7, -15)):
-        pose(w(1, i), choc(160, 50, .2, .3), db)
+    # Un mot du titre, un coup (comme MOTS dans film-g.js) ; TOLIVER tombe en énorme.
+    pose(.1, choc(140, 42, .34, .2), -13)
+    for i, db in ((1, -21), (2, -18), (4, -18), (5, -22), (6, -22), (7, -15)):
+        pose(w(1, i), choc(160, 50, .2, .3), db, .25 * (-1) ** i)
+    pose(w(1, 3), choc(140, 42, .32, .5), -13)
     pose(w(1, 8) + .02, plop(880, .1), -17, -.1)                # la bulle éclate
     S(w(1, 8) + .06, -25, d=.3, de=400, vers=2000)
     pose(w(1, 13), ting(2637, .6), -21, .3)
@@ -234,7 +228,7 @@ def bruitages(n):
     coup(w(4, 4), -14, -.2)
     coup(w(4, 5), -11, .2)
     for i in range(4):
-        pose(t4b + i * TEMPS / 1.9, pas(.15), -15, .6 - .05 * i)
+        pose(t4b + i * .2024, pas(.15), -15, .6 - .05 * i)
     pose(t4c + .04, boing(190, .34), -17)
     pose(t4c + .06, froisse(.3, 80), -18)
     S(t4c + .1, -21, d=.24, de=500, vers=2800)
@@ -253,7 +247,7 @@ def bruitages(n):
     pose(w(5, 8), choc(100, 28, .55, .9), -6)
     for k in (5, 6, 7):
         pose(w(5, k) + .02, cliquetis(6, .12), -24, -.4)
-    pose(w(5, 8) + .04, cliquetis(80, .9), -13, -.2)
+    pose(w(5, 8) + .04, cliquetis(80, .9), -15.5, -.2)
     # 6. Le tas de CD, le CD qui devient un téléphone, les trois prises, le clap.
     pose(PLANS[5] + .02, cliquetis(14, .3), -19)
     pose(w(6, 2) - .04, cliquetis(46, .5), -15)
@@ -270,10 +264,10 @@ def bruitages(n):
     S(CLAC, -25, d=.26, de=400, vers=3000, sommet=.9)
     pose(CLAC, A.claquoir(), -8)
     for i in range(6):
-        pose(64 * TEMPS + .05 * i, plop(523 * [1, 1.26, 1.5, 2, 2.52, 3][i], .1), -27, .5 * np.sin(i * 2))
-    S(65 * TEMPS, -21, d=.24, de=500, vers=3000)
+        pose(24.6844 + .05 * i, plop(523 * [1, 1.26, 1.5, 2, 2.52, 3][i], .1), -27, .5 * np.sin(i * 2))
+    S(25.1289, -21, d=.24, de=500, vers=3000)
     for i in range(12):
-        pose(65 * TEMPS + .028 * i, plop(660 + 55 * i, .07), -26, .8 * np.sin(i * 2.3))
+        pose(25.1289 + .028 * i, plop(660 + 55 * i, .07), -26, .8 * np.sin(i * 2.3))
     # 7. Elle dort encore ; dix mois de calendrier ; la chaîne du wagon, le sommet, la descente.
     nuit(PLANS[6], w(7, 5), -28)
     pose(PLANS[6] + .02, ronfle(.55), -23, -.2)
@@ -336,7 +330,7 @@ def bruitages(n):
     pose(PLANS[9] + .22, ronfle(.9), -23, -.1)
     pose(w(10, 4), choc(160, 60, .16, .3), -18)
     t10 = w(10, 5) - .06
-    S(t10, -18, d=.3, de=500, vers=3000)
+    S(t10, -20, d=.3, de=500, vers=3000)
     for a, f, c in ((w(10, 7), 2093, -.5), (w(10, 9), 2637, .5)):
         coup(a, -11, c * .4)
         pose(a, ting(f, .7), -20, c)
@@ -349,9 +343,9 @@ def bruitages(n):
     pose(w(10, 10), glisse(240, 1500, tg - w(10, 10)), -23)
     pose(tg, explose(.95), -6)
     pose(tg + .02, froisse(.5, 120), -20)
-    # 11. La chute, le même endroit, le CD tendu, la neige, et la question revient.
+    # 11. La chute, le même endroit, le CD tendu, la neige, puis la question repart mot par mot.
     tf = w(11, 2)
-    pose(PLANS[10] - .08, glisse(1900, 420, tf - PLANS[10] + .08), -19)
+    pose(PLANS[10] - .08, glisse(1900, 420, tf - PLANS[10] + .08), -21)
     pose(tf, choc(96, 28, .55, .6), -6)
     pose(tf, froisse(.5, 150), -13)
     pose(tf + .06, boing(150, .4), -18)
@@ -368,13 +362,9 @@ def bruitages(n):
     pose(tu, v * np.interp(u, [0, .35, .6, 1], [0, 1, .7, .25])[:, None], -20)
     S(te + .24, -24, d=.24, de=2200, vers=600, sommet=.4)
     pose(te + .46, froisse(.24, 50), -25)
-    for i, d in enumerate((.04, .2, .36)):
-        a = w(11, 10) + d
-        pose(a, choc(150 + 14 * i, 48, .24, .3), -17 + i)
-        pose(a, froisse(.1, 20), -27)
     return piste[:n]
 
 
-A.musique, A.bruitages = musique, bruitages
+A.musique, A.bruitages = E.musique('g', MORCEAUX, A.lire, COUVERTS), bruitages
 if __name__ == '__main__':
     A.main(*sys.argv[1:4])

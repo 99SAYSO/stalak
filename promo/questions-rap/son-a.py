@@ -41,8 +41,10 @@ PLANS = [film(v) for v in T['plans']] + [FIN]
 w = lambda plan, i: MOTS[plan][i]
 
 
-# La musique par rapport à la voix : la mélodie et la basse sous les phrases, puis les mêmes pendant les 2 temps sans voix.
-MELODIE, BASSE, MELODIE_EN_GRAND, BASSE_EN_GRAND = (10 ** (db / 20) for db in (-17, -7, -2, -3))
+# La musique par rapport à la voix, sous les phrases puis pendant les temps sans voix. Le morceau reste tel quel : ni filtre, ni basse
+# renforcée, ni saturation, juste un volume (le propriétaire, 29/12 : « l'effet sous l'eau […] rend les graves super fortes, qui grésillent »).
+MUSIQUE, MUSIQUE_EN_GRAND = (10 ** (db / 20) for db in (-15, -10))
+SOMMET = -2.                                                  # dB : la marge qui évite que l'AAC d'Instagram ne sature
 
 
 # ---------- outils ----------
@@ -308,7 +310,7 @@ def bruitages(n):
 
 # ---------- la musique ----------
 def musique(f, n):
-    """Le morceau posé sur les temps du film, à son tempo (moins de 1 % d'écart), couplet après couplet. Rend la mélodie et la basse."""
+    """Le morceau posé sur les temps du film, à son tempo (moins de 1 % d'écart), couplet après couplet. Rend la mélodie et la basse : leur somme est le morceau d'origine, au même son près."""
     son, piste = lire(f, vitesse=60 / TEMPS / BPM), np.zeros((n, 2))
     fondu = np.sin(np.linspace(0, np.pi / 2, 1200))[:, None]     # 25 ms, finis 2 ms avant le temps : l'attaque reste entière
     for (a, m), (b, _) in zip(MORCEAUX, MORCEAUX[1:] + [(BATTEMENTS, None)]):
@@ -324,10 +326,10 @@ def musique(f, n):
     basse = filtre(piste, 'lowpass', 150, 4)
     temps = np.arange(n) / SR / TEMPS
     joue = np.ones(n)
-    for a, b in SANS_BASSE:
+    for a, b in SANS_BASSE:                                      # à laisser vide : couper la basse change le son du morceau
         for tour in (0, BATTEMENTS):                             # la fin du film déborde sur son début
             joue *= np.interp(temps, [a - tour, a - tour + .1, b - tour - .03, b - tour - .005], [1, 0, 0, 1])
-    return piste - basse, filtre(basse, 'highpass', 35, 2) * joue[:, None]
+    return piste - basse, basse * joue[:, None]
 
 
 # ---------- le mélange ----------
@@ -345,7 +347,7 @@ def main(voix, morceau, sortie):
     v = np.pad(v, ((0, n - len(v)), (0, 0))).repeat(2, 1)
     v *= .72 / np.abs(v).max()
 
-    melodie, basse = musique(morceau, n)
+    morceau = sum(musique(morceau, n))
     parle = np.sqrt(filtre(v[:, :1] ** 2, 'lowpass', 5, 1).clip(0))
     # La mélodie se tasse sous les phrases, sans remonter entre deux mots : les petits mots passent aussi.
     tenue = sosfiltfilt(butter(1, 4, 'lowpass', fs=SR, output='sos'), maximum_filter1d(parle[:, 0] / parle.max(), round(.35 * SR)))[:, None].clip(0, 1)
@@ -354,15 +356,9 @@ def main(voix, morceau, sortie):
     dit = parle[:, 0] > .3 * parle.max()
     fort = lambda s, quand, bas, haut: np.sqrt((filtre(s, 'bandpass', [bas, haut], 2)[quand] ** 2).mean())
     voix_dite = fort(v, dit, 250, 4000)                          # 250 à 4000 Hz : ce qu'un téléphone fait entendre
-    grave = np.sqrt((basse[np.abs(basse).sum(1) > 0] ** 2).mean())
-    regle = lambda s: s * voix_dite / fort(s, dit, 250, 4000)    # au même niveau que la voix
-    fond = regle(filtre(melodie, 'lowpass', 2000, 2))
-    fond = regle(np.tanh(fond / voix_dite / 1.6))                # caisse claire arrondie : elle ne couvre pas les petits mots
-    grand = slice(round(BEAT * SR), round(ferme * SR))
     k_sous = courbe([(CLAC, 1), (CLAC + .03, 0), (ferme - .09, 0), (ferme + .02, 1)], n)
     k_grand = courbe([(BEAT - .003, 0), (BEAT - .001, 1), (ferme - .09, 1), (ferme + .02, 0)], n)
-    m = (fond * MELODIE * creux + basse * voix_dite / grave * BASSE) * k_sous
-    m += (melodie * voix_dite / fort(melodie, grand, 250, 4000) * MELODIE_EN_GRAND + basse * voix_dite / grave * BASSE_EN_GRAND) * k_grand
+    m = morceau * voix_dite / fort(morceau, dit, 250, 4000) * (MUSIQUE * creux * k_sous + MUSIQUE_EN_GRAND * k_grand)
 
     f = bruitages(n) * (1 - .42 * (parle / parle.max()) ** .5)   # et les bruitages aussi : la voix passe toujours devant
     # Une boucle sans clic : la toute fin rejoint le tout début.
@@ -371,12 +367,12 @@ def main(voix, morceau, sortie):
     x[:48] *= np.linspace(0, 1, 48)[:, None]
     for nom, s in (('voix', v), ('musique', m), ('bruitages', f), ('melange', x)):
         ecrire(sortie / f'{nom}.wav', s)
-    # Volume final des réseaux : -14 LUFS, en deux passes, sans écraser.
-    final = 'loudnorm=I=-14:TP=-1.2:LRA=11'
-    r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(sortie / 'melange.wav'), '-af', final + ':print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    # Volume final des réseaux : -14 LUFS, un seul volume du début à la fin. Un limiteur, calculé à 192 kHz, ne retient que les rares pointes.
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(sortie / 'melange.wav'), '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
     q = json.loads(r[r.rindex('{'):])
-    suite = f"{final}:measured_I={q['input_i']}:measured_TP={q['input_tp']}:measured_LRA={q['input_lra']}:measured_thresh={q['input_thresh']}:offset={q['target_offset']}:linear=true"
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(sortie / 'melange.wav'), '-af', suite, '-ar', str(SR), '-c:a', 'pcm_s24le', str(sortie / 'son-final.wav')], check=True)
+    monte = -14 - float(q['input_i'])
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(sortie / 'melange.wav'), '-af', f'volume={monte}dB,aresample=192000,alimiter=limit={10 ** (SOMMET / 20)}:attack=5:release=80:level=false:latency=true,aresample={SR}', '-c:a', 'pcm_s24le', str(sortie / 'son-final.wav')], check=True)
+    print(f'pointes à {float(q["input_tp"]) + monte:.1f} dB avant le limiteur, {SOMMET} après')
     print(f'{n / SR:.3f} s, {q["input_i"]} LUFS avant réglage, clac à {CLAC:.2f} s, beat en grand de {BEAT:.2f} à {ferme:.2f} s')
 
 

@@ -5,7 +5,7 @@ import { lamp, toon, put, telephone } from '../../tools/mascotte3d/decors.js';
 import * as N from '../../tools/mascotte3d/personnages.js';
 
 export function creerTroupe(o, base = '') {
-  const { sc, font, cam, x, TEMPS, w, cligne, temps, pouls, rebond, cles, secousses, surEcran, calme, relief, scintilles, main, mine, texte } = o;
+  const { sc, font, cam, x, w, cligne, battement, temps, pouls, rebond, cles, secousses, surEcran, calme, relief, compteur, scintilles, main, mine, texte } = o;
 
   /* ---------- Lil Puddle ---------- */
   const LP = N.lilPuddle(font), NEUF = { base: 1, torse: 1, tete: 1, gonfle: 0, fonte: 0, lunettes: false, casquette: true, collier: true };
@@ -39,6 +39,17 @@ export function creerTroupe(o, base = '') {
   const question = (g, lignes) => { const l = lignes.map(([s, j], i) => { const m = calme(relief(s, { teinte: j ? (j === true || j === 1 ? 'jaune' : j) : 'blanc', neige: true, graine: i + 2, fin: i ? 1.5 : 1.05 })); devant(m); g.add(m); return m; });
     return (t, D, { arrive = () => 1, mini = false } = {}) => { const km = mini ? .84 : 1; lignes.forEach(([, , x0, x1, Y, tm], n) => { const X = 540 + ((x0 + x1) / 2 - 540) * km, Y1 = mini ? 318 + (Y - 206) * km : Y, h = (x1 - x0) * km / l[n].larg, u = t - tm, b = u > 0 ? [.08, .12, .12, .2][Math.min(n, 3)] * Math.exp(-u * 7) * Math.cos(u * 15) : 0, a = arrive(n); l[n].visible = a > .6; surEcran(l[n], X, Y1, D, h * (1 + b) * a, { rz: .012 * Math.sin(t * 2.2 + n * 2), ry: .05 * Math.sin(t * 1.7 + n), rx: -.06 }); }); }; };
 
+  // La même question, mot par mot (sa règle du 28/12 : jamais tout le titre dès la première image) : chaque mot claque quand la voix le dit, exactement à la place qu'il a dans question(). question() ne sert plus qu'à la couverture.
+  // temps : l'instant de chaque mot, dans l'ordre. gros : { rang: [largeur, hauteur] } : un mot fort tombe d'abord en énorme au milieu, puis file à sa place juste avant le suivant. nombre : { rang: [début, fin] } : il compte jusqu'à sa valeur.
+  // Rend (t, D, taille) ; taille 0 : tout est caché. L'image 0 et la dernière n'ont aucun mot : la boucle ne se voit pas.
+  const motParMot = (g, lignes, temps, { gros = {}, nombre = {} } = {}) => {
+    const l = lignes.flatMap(([s, j, x0, x1, Y], n) => { const st = { teinte: j ? (j === true || j === 1 ? 'jaune' : j) : 'blanc', neige: true, fin: n ? 1.5 : 1.05 }, larg = relief(s, st).larg, h = (x1 - x0) / larg, ms = s.split(' ').map((c, i) => devant(calme(relief(c, { ...st, graine: n * 5 + i + 2 })))), vide = (larg - ms.reduce((a, m) => a + m.larg, 0)) / Math.max(1, ms.length - 1); let X = x0;
+      return ms.map((m, i) => { g.add(m); const c = { m, X: X + m.larg * h / 2, Y, h, valeur: s.split(' ')[i] }; X += (m.larg + vide) * h; return c; }); });
+    for (const i in nombre) { l[i].c = devant(calme(compteur(l[i].valeur.replace(/[0-9]/g, '0'), { teinte: 'jaune', neige: true, fin: 1.6 }))); g.add(l[i].c); }
+    return (t, D, taille = 1) => l.forEach(({ m, c, X, Y, h, valeur }, i) => { const vu = taille > .6 && t > temps[i] - .1, b = gros[i], u = t - temps[i], z = b ? doux(inv(t, (temps[i + 1] ?? 1e9) - .2, (temps[i + 1] ?? 1e9) - .04)) : 1, [L0, Y0] = b ?? [m.larg * h, Y], compte = c && t < nombre[i][1], q = compte ? c : m; m.visible = vu && !compte; if (c) c.visible = vu && !!compte; if (!vu) return;
+      if (compte) c.montre(Math.round(lerp(1, +valeur, sortie(inv(t, nombre[i][0], nombre[i][1] - .02)))));
+      surEcran(q, lerp(540, X, z), lerp(Y0, Y, z), D - 2.5 * (1 - z), lerp(L0 / q.larg, h, z) * tape(t, temps[i], .1, b ? 1.9 : 2.4) * (c && !compte ? 1 + .16 * Math.exp(-(t - nombre[i][1]) * 11) : 1) * taille, { rz: (i % 2 ? .022 : -.026) + .012 * Math.sin(t * 5 + i), ry: .05 * Math.sin(t * 2.4 + i) + (b ? .25 * Math.exp(-Math.max(0, u) * 7) : 0), rx: -.06 }); }); };
+
   /* ---------- la foule ---------- */
   const rangs = (n, large, z0, dz, dx) => Array.from({ length: n }, (_, i) => { const r = Math.floor(i / large), c = i % large, h = rng(i * 13 + 5); return { x: (c - (large - 1) / 2) * dx + (r % 2 ? dx * .5 : 0) + (h() - .5) * .7, z: z0 - r * dz + (h() - .5) * .6, k: h(), q: h() }; });
 
@@ -57,7 +68,7 @@ export function creerTroupe(o, base = '') {
   const passageStalak = (g, { tF, CLAC, tN = [], coeurs = Infinity, fin = Infinity }) => {
     const tx = [0, 1, 2].map(() => ecran()), tels = tx.map(e => calme(telephone(e, { w: 3.6, h: 6.07 }))), gx = ecran(), grand = calme(telephone(gx, { w: 3.6, h: 6.07 })), ecl = Array.from({ length: 8 }, () => { const e = calme(O.eclat(1, 0xfff3b0)); e.children[0].userData.fin = .5; g.add(e); return e; }), co = coeurs < 1e6 ? Array.from({ length: 13 }, (_, i) => { const c = coeur(1, i); g.add(c); return c; }) : []; g.add(...tels, grand);
     const TX = [188, 540, 892], TY = [664, 644, 664], ORDRES = [[1, 0, 2, 1, 2, 0], [2, 1, 0, 2, 0, 1], [0, 2, 1, 0, 1, 2]];
-    const montage = t => { const b = Math.max(0, Math.floor((t - CLAC) / TEMPS + 1e-4)), v = tN.filter(a => t >= a).length; return prise(ORDRES[v % 3][b % 6], t - CLAC + b * .31 + v * .77 + .4); }; // une prise différente à chaque temps, comme le mode rapide de l'app
+    const montage = t => { const b = Math.max(0, Math.floor(battement(t) + 1e-4) - Math.floor(battement(CLAC) + 1e-4)), v = tN.filter(a => t >= a).length; return prise(ORDRES[v % 3][b % 6], t - CLAC + b * .31 + v * .77 + .4); }; // une prise différente à chaque temps, comme le mode rapide de l'app
     return Object.assign((t, { X = 620, Y = 850, ppu = 172, D = 11 } = {}) => { const c = entree(inv(t, CLAC - .2, CLAC)), apres = t >= CLAC;
       tels.forEach((o, i) => { const u = elan(inv(t, tF[i] - .1, tF[i] + .14)); o.visible = t > tF[i] - .1 && !apres; if (!o.visible) return; tx[i].peint(prise(i, t - tF[i]), numero(i, t)); surEcran(o, lerp(TX[i], X, c), lerp(TY[i], Y - 20, c), 12 - i * .3, lerp(92, 150, c) * u * (1 + .1 * Math.exp(-Math.max(0, t - tF[i]) * 9)), { rz: [.05, 0, -.05][i] * (1 - c) + .015 * Math.sin(t * 3 + i), ry: [.16, 0, -.16][i] * (1 - c) }); });
       grand.visible = apres && t < fin; if (grand.visible) { gx.peint(montage(t)); const neuf = [CLAC, ...tN].reduce((s, a) => s + (t >= a ? .1 * Math.exp(-(t - a) * 10) : 0), 0); surEcran(grand, X, Y, D, ppu * (1 + .055 * pouls(t) + neuf), { ry: -.1 + .05 * Math.sin(t * 2.4), rz: .02 * (temps(t) % 2 ? 1 : -1) }); }
@@ -66,5 +77,5 @@ export function creerTroupe(o, base = '') {
   };
   // Les images de la vidéo de Flexx se chargent à la demande : attend() rend vrai s'il faut redessiner.
   const attend = async () => { if (!attente.length) return false; await Promise.all(attente.splice(0)); return true; };
-  return { LP, NEUF, joue, ouLP, poing, devant, etoiles, rayons, voile, bouffee, tape, nom, flash, tempete, question, rangs, clip, prise, ecran, logo, coeur, numero, signature, passageStalak, attend };
+  return { LP, NEUF, joue, ouLP, poing, devant, etoiles, rayons, voile, bouffee, tape, nom, flash, tempete, question, motParMot, rangs, clip, prise, ecran, logo, coeur, numero, signature, passageStalak, attend };
 }

@@ -109,7 +109,7 @@ export function reveil(texte = '6:00', sous = 'AM') {
   g.cloches = [-1, 1].map(v => { const q = new THREE.Group(); q.position.set(v * 1.75, 5.35, 0); q.rotation.z = -v * .62; g.add(q); put(q, new THREE.SphereGeometry(1.1, 30, 14, 0, 7, 0, Math.PI / 2), or1, [0, 0, 0], { piece: id + 'cl' + v }); put(q, new THREE.SphereGeometry(.22, 14, 10), or1, [0, 1.16, 0], { piece: id + 'cb' + v }); return q; }); const m = new THREE.Group(); m.position.set(0, 5.4, 0); g.add(m); put(m, cyl(.09, .09, 1.2, 10), nuit, [0, .6, 0], { piece: id + 'ma' }); put(m, new THREE.SphereGeometry(.34, 18, 14), nuit, [0, 1.25, 0], { piece: id + 'ma' }); g.marteau = m;
   for (const v of [-1, 1]) put(g, sausage([V(v * 1.35, 1.05, 0), V(v * 1.9, .2, .1)], .24, .3, 10, 14), nuit, [0, 0, 0], { piece: id + 'p' + v }); put(g, new THREE.TorusGeometry(.62, .14, 10, 28), or1, [0, 6.35, 0], { piece: id + 'an' }); 
   /** Il sonne : k, sa force. */
-  g.sonne = (t, k) => { m.rotation.z = .62 * k * Math.sin(t * 70); g.cloches.forEach((q, i) => { q.position.x = (i ? 1 : -1) * (1.75 + .07 * k * Math.sin(t * 90 + i)); }); g.rotation.z = .07 * k * Math.sin(t * 60); return g; }; return g;
+  g.sonne = (t, k) => { m.rotation.z = .62 * k * Math.sin(t * 40); g.cloches.forEach((q, i) => { q.position.x = (i ? 1 : -1) * (1.75 + .06 * k * Math.sin(t * 24 + i)); }); g.rotation.z = .07 * k * Math.sin(t * 22); return g; }; return g;
 }
 
 /* ---------- le passant : on ne voit que son manteau et ses bottes, le reste sort de l'image ---------- */

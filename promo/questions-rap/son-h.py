@@ -1,12 +1,12 @@
 """Le son de la vidéo « What does a rap manager actually do? » : la voix, la musique de Stalak et les bruitages.
 
-    python3 promo/questions-rap/son-h.py <voix-entiere.mp3> <sous-l-eau.mp3> <dossier de sortie>
+    python3 promo/questions-rap/son-h.py <voix-entiere.mp3> <emotions-che-type-beat.mp3> <dossier de sortie>
 
-Le mélange (voix devant, mélodie voilée loin derrière, basse présente, -14 LUFS) est celui de son-a.py ; quelques bruitages viennent de
-son-b.py et de son-g.py. La musique suit l'histoire : elle se tait sur « except rap » et repart avec Lil Puddle ; elle monte pendant les
-« yes » et tombe avec l'arrivée du manager ; coupée net par « whoa », elle revient sur « No » ; elle monte pendant les trois prises et
-tombe pile sur le clap ; elle s'éteint quand le coffre claque, repart avec les vingt pour cent, tombe sur « TWENTY thousand », et se tait
-encore devant le zéro et devant « YEARS ». Les huit derniers temps, sans basse, ramènent au premier : la vidéo tourne en boucle.
+Le mélange (voix devant, le beat d'origine juste baissé, -14 LUFS) est celui de son-a.py ; quelques bruitages viennent de son-b.py et de
+son-g.py. La musique (emotions.py) suit l'histoire : elle monte sous la question, se tait sur « except rap » et part avec Lil Puddle ;
+coupée net par « whoa », elle revient sur « No » ; elle respire pendant les trois prises et le refrain retombe à la fin de « beat » ; elle
+s'éteint quand le coffre claque, remonte avec les vingt pour cent, tombe sur « TWENTY thousand », et se tait encore devant le zéro et
+devant « YEARS ». La fin est la montée du début : la vidéo tourne en boucle.
 """
 import importlib.util, json, sys
 from pathlib import Path
@@ -16,21 +16,22 @@ ICI = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('son_g', ICI / 'son-g.py')
 G = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(G)
-A, B = G.A, G.B
+A, B, E = G.A, G.B, G.E
 SR, choc, ting, eclats, souffle, plop, tic, papier, froisse, caisse, glisse, bruit, rampe, secondes = (getattr(A, n) for n in 'SR choc ting eclats souffle plop tic papier froisse caisse glisse bruit rampe secondes'.split())
 vent, boing, crisse, explose, cliquetis = B.vent, G.boing, G.crisse, G.explose, G.cliquetis
 
 T = json.loads((ICI / 'temps-h.json').read_text())
-FIN, BATTEMENTS = 1338 / 30, 116                   # comme dans film-h.js
-TEMPS = FIN / BATTEMENTS
-A.T, A.FIN, A.BATTEMENTS, A.TEMPS = T, FIN, BATTEMENTS, TEMPS
+FIN = 1338 / 30                                    # comme dans film-h.js
+A.T, A.FIN = T, FIN
 i_fin = next(i for i, m in enumerate(T['mots']) if m[0] == 'beat.' and m[3] == 8)
 A.T_PAUSE, A.PAUSE = T['mots'][i_fin][2] - .02, FIN - T['duree']
-A.CLAC = A.BEAT = CLAC = 61 * TEMPS                # le clap, le mot « cuts » et le départ du beat tombent ensemble ; en grand quand la voix se tait
-# (temps du film, temps du morceau) : 32 = le couplet, 88 = huit temps sans basse qui montent, 96 = le refrain. Les reprises tombent sur
-# une grosse caisse (32, 35, 37, 96) et gardent les mesures de quatre temps : la caisse claire ne se décale jamais pendant qu'on l'entend.
-A.MORCEAUX = [(0, 32), (9, 32), (21, 88), (29, 96), (37, 32), (53, 88), (61, 96), (71, 88), (81, 37), (84, 88), (92, 96), (99, 35), (108, 88)]
-A.SANS_BASSE = []
+A.CLAC = CLAC = 23.4202                            # le clap ; puis la voix seule jusqu'à la fin du mot « beat », où le refrain tombe
+A.BEAT = 24.198
+# (début, fin, instant, temps du morceau à cet instant) : la question ; Lil Puddle, jusqu'à « whoa » ; « No » ; les trois prises ; « beat » ;
+# le label, jusqu'au coffre ; les vingt pour cent ; « TWENTY » ; le label et l'argent, jusqu'à « YEARS » ; la fin, qui ramène au début
+MORCEAUX = [(0, 2.46, 3.315, 352), (3.315, 12.73, 3.315, 352), (14.2, 19.978, 14.2, 128), (20.643, 23.31, 20.643, 336), (24.198, 26.68, 24.198, 96),
+            (27.309, 29.24, 27.309, 103), (31.078, 35.3, 35.3, 352), (35.3, 36.91, 35.3, 256), (38.078, 41.99, 39.411, 192), (42.686, FIN, FIN + 3.315, 352)]
+COUVERTS = [11.38]
 
 MOTS = {p: [A.film(m[1]) for m in T['mots'] if m[3] == p] for p in range(1, 15)}
 PLANS = [A.film(v) for v in T['plans']] + [FIN]
@@ -41,19 +42,6 @@ A.lire = B.lire_a
 T4B, T5B, T6B, T6C, T7B = w(4, 3) - .06, w(5, 4) - .04, w(6, 4) - .05, w(6, 7) - .05, w(7, 8) - .06
 T8B, T9B, T9C, T10B, T11B = w(8, 5) - .05, w(9, 8) - .06, w(9, 14) - .05, w(10, 4) - .05, w(11, 6) - .06
 T12B, T13B = w(12, 8) - .05, w(13, 7) - .05
-# en temps du film : « except rap » ; « whoa », jusqu'à « No » ; avant « noise » ; avant le clap ; avant la chute du label ;
-# du coffre qui claque aux poches vides ; devant le zéro ; « YEARS »
-SILENCES = [(6.4, 9), (33.1, 37), (52, 53.5), (60.6, 61), (69.4, 71), (76.05, 81), (96, 99), (109.2, 111)]
-
-
-def musique(f, n):
-    melodie, basse = G.musique_a(f, n)
-    t = np.arange(n) / SR / TEMPS
-    k = np.ones(n)
-    for a, b in SILENCES:
-        k *= np.interp(t, [a - .06, a, b - .008, b - .002], [1, 0, 0, 1])
-    k *= np.interp(np.arange(n) / SR, [CLAC - .01, CLAC, 63 * TEMPS - .03, 63 * TEMPS - .004], [1, .2, .2, 1])     # les derniers mots passent, puis la musique prend toute la place, pile sur un temps
-    return melodie * k[:, None], basse * k[:, None]
 
 
 # ---------- les bruitages en plus ----------
@@ -173,12 +161,14 @@ def bruitages(n):
         pose(a, v * np.interp(u, [0, .15, b - a - .1, b - a + .02], [0, 1, 1, 0])[:, None], db)
 
     # 1. La question devant le tas de téléphones qui sonnent.
-    pose(0, choc(140, 42, .34, .2), -12)
     pose(0, sonne(1.9, 1400), -30, -.4)
     pose(.25, sonne(1.6, 1760, 19), -33, .5)
     pose(.98, vibre(.5), -27, .3)
-    for i, db in ((3, -17), (5, -14), (6, -16)):
-        pose(w(1, i), choc(160, 50, .2, .3), db)
+    # Un mot du titre, un coup (comme MOTS dans film-h.js) ; MANAGER tombe en énorme.
+    pose(.1, choc(140, 42, .34, .2), -13)
+    for i, db in ((1, -21), (2, -22), (3, -18), (5, -16), (6, -15)):
+        pose(w(1, i), choc(160, 50, .2, .3), db, .25 * (-1) ** i)
+    pose(w(1, 4), choc(140, 42, .32, .5), -13)
     # 2. Il tombe du plafond ; « EXCEPT », le micro descend ; « RAP » : le micro dans l'objectif, et il siffle.
     ta = PLANS[1] + .1
     pose(PLANS[1] - .14, glisse(1500, 260, .24), -24)
@@ -227,7 +217,7 @@ def bruitages(n):
     pose(w(5, 3) + .02, ting(2637, .6), -25)
     S(T5B, -23, d=.22, de=500, vers=2400)
     pose(T5B + .14, choc(200, 82, .13, .3), -13)
-    pose(33.1 * TEMPS - .1, disque(.2), -15)
+    pose(12.63, disque(.2), -15)
     for i, db in ((5, -12), (6, -11), (7, -8)):
         coup(w(5, i), db, [-.3, .3, 0][i - 5])
     # 6. Le chapeau tombe sur sa tête, puis à la poubelle ; l'étiquette double ; le contrat se déroule sous la loupe.
@@ -266,7 +256,7 @@ def bruitages(n):
     coup(tb, -7)
     pose(tb + .04, eclats(16, .6, f=[1047, 1319, 1568, 2093, 2637]), -20)
     # 8. Ses trois prises, un décor à la fois ; le clap ; une vidéo neuve tous les deux temps ; le téléphone sonne.
-    for i, a in enumerate((PLANS[7], 56 * TEMPS, 57 * TEMPS)):
+    for i, a in enumerate((PLANS[7], 21.5313, 21.9758)):
         pose(a, choc(150 + 8 * i, 46, .24, .4), -13)
         S(a, -24, d=.16, de=700, vers=3000)
         pose(a, tic(2400 + 200 * i), -21)
@@ -275,14 +265,14 @@ def bruitages(n):
     pose(w(8, 6), eclats(4, .16, f=[2093, 2637, 3136, 4186]), -23)
     S(CLAC, -25, d=.24, de=400, vers=3000, sommet=.9)
     pose(CLAC, A.claquoir(), -8)
-    for i, k in enumerate((63, 65)):
-        S(k * TEMPS, -20 + i, d=.24, de=500, vers=3200, sommet=.85)
-        pose(k * TEMPS, tic(2600), -17 + 2 * i)
+    for i, a in enumerate((24.198, 25.0869)):
+        S(a, -20 + i, d=.24, de=500, vers=3200, sommet=.85)
+        pose(a, tic(2600), -17 + 2 * i)
     for i in range(8):
-        pose(62.5 * TEMPS + .05 * i, plop(523 * [1, 1.26, 1.5, 2, 2.52, 3, 4, 5][i], .1), -26, .6 * np.sin(i * 2))
-    for i, k in enumerate((64, 65, 66)):
-        pose(k * TEMPS, plop([392, 494, 587][i], .16), -15, [-.6, .6, .5][i])
-        pose(k * TEMPS + .03, sonne(.34, [1400, 1560, 1760][i], [22, 21, 19][i]), -21, [-.6, .6, .5][i])
+        pose(23.9758 + .05 * i, plop(523 * [1, 1.26, 1.5, 2, 2.52, 3, 4, 5][i], .1), -26, .6 * np.sin(i * 2))
+    for i, a in enumerate((24.6424, 25.0869, 25.5313)):
+        pose(a, plop([392, 494, 587][i], .16), -15, [-.6, .6, .5][i])
+        pose(a + .03, sonne(.34, [1400, 1560, 1760][i], [22, 21, 19][i]), -21, [-.6, .6, .5][i])
     # 9. « MANAGER » ; le label s'écrase ; il paie, il prend la musique, et le coffre claque.
     S(PLANS[8], -24, d=.24, de=400, vers=2200)
     coup(w(9, 3), -10)
@@ -366,7 +356,7 @@ def bruitages(n):
     air(ty + .02, PLANS[13], -20)
     for a in (.17, .4):
         pose(ty + a, choc(440, 170, .07, .7), -18, -.3)
-    # 14. Tous les téléphones retombent et sonnent : la question revient.
+    # 14. Tous les téléphones retombent et sonnent ; la question repart mot par mot.
     pose(PLANS[13] + .12, cliquetis(64, 1.0, 700, 2000), -20, -.35)
     pose(PLANS[13] + .18, cliquetis(64, .95, 900, 2400), -20, .35)
     for i in range(12):
@@ -376,13 +366,9 @@ def bruitages(n):
     tm = w(14, 5) + .05
     pose(tm, plop(440, .14), -20, -.4)
     pose(tm + .08, plop(523, .14), -20, .4)
-    for i in range(3):
-        a = w(14, 7) + .16 * i
-        pose(a, choc(150 + 14 * i, 48, .24, .3), -17 + i)
-        pose(a, froisse(.1, 20), -27)
     return piste[:n]
 
 
-A.musique, A.bruitages = musique, bruitages
+A.musique, A.bruitages = E.musique('h', MORCEAUX, A.lire, COUVERTS), bruitages
 if __name__ == '__main__':
     A.main(*sys.argv[1:4])
