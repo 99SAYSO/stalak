@@ -31,7 +31,7 @@ Rythme : 3,1 à 3,7 mots par seconde, presque pas de pause, une nouvelle image t
 ## Notre version
 - En anglais, avec les chiffres et les règles des États-Unis, chacun sourcé dans la fiche.
 - La mascotte 3D raconte et fait toutes les voix (voix D). Personnages inventés, validés le 24/12 à 18 h 21 : **Lil Puddle**, bonhomme de neige rappeur qui fond à chaque mauvais coup ; **Mister Twenty**, son manager, un pingouin qui prend toujours 20 % ; le patron du label, un morse en manteau de fourrure.
-- Un vrai rappeur est cité par son nom, jamais dessiné, imité ni mis en musique. Un montant inventé porte « example » à l'écran.
+- **Un vrai rappeur dont on parle est à l'écran, en personnage 3D** (sa règle du 29/12, qui remplace « jamais dessiné ») : voir « Depuis le 29/12 ». On n'imite jamais sa voix et on ne met jamais sa musique. Un montant inventé porte « example » à l'écran.
 - Stalak : 3 à 4 s **au milieu**, jamais à la fin, comme l'outil de la mascotte, « stalak.app » dit une fois avec le logo. Une révélation arrive après, pour que les gens restent (voir « Ses 3 premiers reels »). Avant le 28/12 : 4 à 6 s dans la deuxième moitié.
 - Musique : « Emotions », le beat envoyé par le propriétaire le 29/12 à 1 h 35, le même partout (avant : « Sous l'eau », puis « Le rebond »). Il reste tel quel, à sa vraie vitesse (135 temps par minute) : ni filtre, ni basse renforcée, juste baissé sous la voix. Son avis du 29/12 : « l'effet sous l'eau […] il est bizarre, il rend les graves super forte », puis, sur le nouveau mélange, « la musique est parfaite comme ça ». Droits du beat à vérifier avant une publicité payante.
 - **Le titre arrive mot par mot, avec la voix** (sa règle du 28/12, 22 h 29) : jamais tout le texte dès la première image. Un mot fort tombe d'abord en énorme au milieu, puis file à sa place. À la fin, le titre ne revient pas : la première et la dernière image se ressemblent, la boucle ne se voit pas. Outil : `motParMot` dans `troupe.js`.
@@ -44,8 +44,8 @@ Ses mots : « je veux des sujets de vidéos qui ont déjà fais leur preuve » (
 
 - **La preuve va avec le sujet** : le nombre de vues, le lien et la date du relevé. Il la demande avant de poster.
 - **On garde** la question, l'ordre des révélations, le rythme et la façon de finir. **On ne reprend jamais** le script entier d'un autre créateur, copié ou traduit ligne à ligne : les phrases sont à nous, et les chiffres sont revérifiés.
-- Un vrai artiste est cité, jamais dessiné ni imité, et rien ne laisse croire qu'il s'est servi de Stalak : ce passage-là parle à la personne qui regarde.
-- Une publicité payante demande une version sans vrai nom d'artiste.
+- Rien ne laisse croire qu'un vrai artiste s'est servi de Stalak : ce passage-là parle à la personne qui regarde, et l'artiste n'y est pas.
+- Une publicité payante demande l'accord de l'artiste, ou une version sans son nom ni son personnage.
 
 | Vidéo | La preuve | Ce qu'on garde |
 |---|---|---|
@@ -55,6 +55,16 @@ Ses mots : « je veux des sujets de vidéos qui ont déjà fais leur preuve » (
 | How much does a gold record pay? (n° 2) | Tonton du rap, 154 300 vues sur TikTok et 283 000 sur Instagram (24/12) | le sujet |
 
 Le modèle du format « un rappeur, une question bizarre » : le reel sur Che de beanbraintv, [181 456 vues](https://www.instagram.com/reel/DhZblsSTXq7/).
+
+## Depuis le 29/12 : le rappeur en 3D, une écriture lisible, la fin « SNIPPET »
+Ses mots : « à chaque fois qu'on fait des reels en parlant d'un rappeur, il faut que ce rappeur, tu le crées en 3D […] il faut que tout le long on suive son perso avec la petite mascotte de stalak » (9 h 55), « les gens ils vont plus s'accrocher s'ils voient leur rappeur » (9 h 57).
+
+1. **Le rappeur principal en personnage 3D**, dessiné d'après des photos de lui trouvées sur internet (coiffure, barbe, lunettes, vêtements, bijoux). Dessin animé, jamais réaliste, jamais ridicule, aucun logo de marque sur lui. On le suit du début à la fin, la mascotte à côté, toute petite, qui réagit. Il est absent de deux endroits : le passage Stalak et l'appel de la fin, où la mascotte est seule. Les personnages déjà faits : `tools/mascotte3d/artistes.js` (Don Toliver en 2017 et en 2026, SAINT KID, Joe Budden, Travis Scott) et `rappeurs.js`.
+2. **Contour noir fin sur les écritures**, gros seulement sur les personnages (« sur les écritures, ça fait trop gros […] il faut que ça soit ultra lisible »). Une écriture claire sur la neige va sur un panneau bleu nuit.
+3. **Chaque chose à sa place** (spacing envoyé à 11 h 49), en 1080 x 1920 : rien à lire au-dessus de 210, sous 1600, à gauche de 150 ni à droite de 930 ; titre de 225 à 412 ; yeux de 616 à 718 ; sous-titres de 980 à 1120, sans visage ni objet important derrière ; objet du bas de 1158 à 1480. Le décor et le corps peuvent dépasser. Valeurs : `PLACE` dans `outils-film.js`. Contrôles : `ZONES=1` devant `verifs/vue.sh` ou `verifs/feuilles.py`, et `rendu-film.mjs --place 3` puis `verifs/place.py` (la place de tous les yeux et de tous les titres, sans dessiner, 5 s).
+4. **L'exemple de Stalak est sa vidéo** `stalak-v3-916.mp4` (10 h 32), plus fflex. « Quelques coupures normales et ensuite des effets » (12 h 11) : trois ou quatre coupes sur le beat, puis l'effet qui clignote, puis une image calme. Ni blindé d'effets, ni sans effet. Réglage : `DEBUT` et `SUITE` dans `troupe.js`. Images à ne pas montrer : 246 à 261, 385 à 392 et 420 à 435 (doigts levés).
+5. **La fin, toujours la même** : « Comment SNIPPET, and I'll send you the link », à la voix et à l'écran (10 h 04), avec `signature` dans `troupe.js`. Pour une nouvelle voix, la dire dans la même prise que tout le script : il entend la moindre différence (« les voix changent », 10 h 32). Pour ces trois vidéos, dont la voix était déjà faite, la phrase a été dite dans une prise qui commence deux ou trois phrases plus tôt, avec la même voix et les mêmes réglages.
+6. **La légende commence par** « Comment SNIPPET and I'll send you the link in DM », puis une ligne vide et le reste (10 h 06).
 
 ## Ses 3 premiers reels (Instagram, relevés le 28/12 à 12 h 26)
 Source : son enregistrement d'écran des statistiques d'Instagram. En ligne depuis 18 h, 11 h et 9 h environ, à des heures différentes : une piste, pas une preuve.

@@ -1,7 +1,7 @@
 # Vidéos « questions rap » et mascotte 3D (point D du 23/12)
 
 Branche : `claude/project-thread-fb2xi5`
-Statut au 29/12, 3 h 10 : cinq vidéos faites. Deux sont en ligne : « Are rappers actually rich? » (27/12 à 18 h) et « How much does a gold record pay? » (28/12 à 18 h). Les trois autres (le manager, Don Toliver, SAINT KID) sont refaites avec sa nouvelle musique, une caméra qui ne tremble plus, le titre qui arrive mot par mot et aucune source à l'écran ; à poster à partir du jeudi 31/12 à 18 h, heure de Paris (midi à New York). Il les poste lui-même (sa décision du 27/12) : Claude ne programme ni ne publie rien.
+Statut au 29/12, 14 h : cinq vidéos faites. Deux sont en ligne : « Are rappers actually rich? » (27/12 à 18 h) et « How much does a gold record pay? » (28/12 à 18 h). Les trois autres (le manager, Don Toliver, SAINT KID) sont refaites avec ses règles du 29/12 : l'artiste en personnage 3D suivi avec la mascotte, contour fin sur les écritures, chaque élément à sa place, son snippet à la place de fflex, la fin « Comment SNIPPET » ; à poster à partir du jeudi 31/12 à 18 h, heure de Paris (midi à New York). Il les poste lui-même (sa décision du 27/12) : Claude ne programme ni ne publie rien.
 
 ## Résumé
 - La mascotte en 3D, en code, d'après la planche officielle, et 3 décors : validés le 24/12 à 13 h 19 (« ok là c'est parfait on peut passer à la suite »).
@@ -30,28 +30,32 @@ Statut au 29/12, 3 h 10 : cinq vidéos faites. Deux sont en ligne : « Are rappe
 | | Don Toliver | SAINT KID | Le manager |
 |---|---|---|---|
 | Fichiers, dans `/mnt/project-files/videos-explicatives/` | `video-don-toliver/` | `video-saint-kid/` | `video-manager/` |
-| Durée | 40,8 s | 38,1 s | 44,6 s |
+| Durée | 43,4 s | 40,7 s | 46,9 s |
 | Programmes | `film-g.js`, `son-g.py`, `temps-g.json` | `film-e.js`, `son-e.py`, `temps-e.json` | `film-h.js`, `son-h.py`, `temps-h.json` |
-| Images (`--film`) | 1 223 (g) | 1 142 (e) | 1 338 (h) |
+| Images (`--film`) | 1 303 (g) | 1 222 (e) | 1 408 (h) |
+| Personnage principal | Don Toliver, 2017 puis 2026 (`artistes.js`), avec Joe Budden et Travis Scott | SAINT KID (`artistes.js`) | Lil Puddle et Mister Twenty (inventés) |
 | Le fil | la voiture : lit, hôtel, wagon, fusée | la boule de neige, qui est la chanson | le téléphone qui sonne |
 | Objets | `objets-auto.js`, `decors-rue.js` | `objets-posts.js` | `objets-manager.js` |
-| Couverture (ChatGPT) | noire | blanche | bleue |
+| Couverture (ChatGPT) | noire, avec son personnage | blanche, avec son personnage | bleue, inchangée |
 
-- Dans chaque dossier : la HD à poster, une version légère, `couverture.jpg`, `legende.txt` et la voix (`voix-entiere-D.mp3`, à ne pas refaire). Contrôle de qualité : « PRÊTE » pour les trois.
+- Dans chaque dossier : la HD à poster, une version légère, `couverture.jpg`, `legende.txt` et la voix (`voix-entiere-D-v2.mp3`, avec la phrase SNIPPET, à ne pas refaire). Contrôle de qualité : « PRÊTE » pour les trois.
 - Chaque chiffre à l'écran a sa source dans la fiche du Studio, jamais à l'image (sa règle du 28/12, 22 h 29) ; un crédit obligatoire va dans la légende (SAINT KID : « Post count: Channing Mitzell »). Un montant inventé porte « example ».
-- Versions d'avant, à ne plus poster : `ancienne-musique/` dans chaque dossier.
+- Versions d'avant, à ne plus poster : `ancienne-musique/` et `ancienne-v2…/` dans chaque dossier.
+- Comment c'est fait, pour la prochaine : `acteur` et `compagne` (troupe.js, outils-film.js) placent l'artiste et la mascotte dans chaque plan ; `vue({ tete, ppu, … })` règle la caméra pour que les yeux tombent à la bonne hauteur ; `affiche`, `appel` et `panneau` posent une écriture sur un panneau bleu nuit ; `passageStalak` montre l'extrait ; `signature` fait l'appel de la fin.
+- Pièges : une échelle à 0 dessine quand même en three.js (mettre `visible = false`) ; jamais de commentaire `//` au milieu d'une longue ligne ; un objet tout près de la caméra prend un énorme contour (`userData.fin`) ; un objet posé sur l'image jette une ombre sur le décor (`calme`) ; `film-b.js` (déjà en ligne) partage `outils-film.js` et `troupe.js` : le recalculer donnerait les nouveaux contours.
 - Personnages de rue et foule : `troupe.js`, `accessoires.js`. `film-f.js` et `objets-ring.js` : début du script Triller, en réserve, pas fini. `temps-f.json` contient des temps estimés, pas ceux d'une vraie voix : à refaire quand la voix existera.
 - Pour une nouvelle vidéo : partir de `film-h.js` et `son-h.py`, les plus récents.
 
 ## Relire une vidéo : les outils de `promo/questions-rap/verifs/`
 ```
-bash verifs/rendre.sh h <images> 1338                # tout le film en 4 processus (25 min)
+bash verifs/rendre.sh h <images> 1408                # tout le film en 4 processus (10 à 15 min)
 bash verifs/vue.sh h 3.1,3.3,19.8 <planche.jpg>       # quelques images fixes, pendant qu'on construit une scène
-python3 verifs/feuilles.py <images> <nom> 0 1338 6    # toutes les images à lire, une toutes les 0,2 s, avec l'heure
-bash verifs/envers.sh h <images> 1338                 # même image dans un autre ordre ? sinon un objet partagé garde sa pose d'avant
-python3 verifs/sauts.py <images> 1338                 # images isolées
+python3 verifs/feuilles.py <images> <nom> 0 1408 4 9 4   # toutes les images à lire, avec l'heure ; ZONES=1 devant : le gabarit du spacing
+node rendu-film.mjs <dossier> --film h --place 3 && python3 verifs/place.py <dossier>/place.json   # yeux, titres et sous-titres : hors de leur zone ? (5 s)
+bash verifs/envers.sh h <images> 1408                 # même image dans un autre ordre ? sinon un objet partagé garde sa pose d'avant
+python3 verifs/sauts.py <images> 1408                 # images isolées
 node rendu-film.mjs <dossier> --film h --camera && python3 verifs/camera.py <dossier>   # la caméra seule, sans dessiner (10 s) : à-coups et allers-retours
-python3 verifs/vibre.py <images> 1338                 # ce qui tremble encore à l'écran, objets compris, seconde par seconde (12 s)
+python3 verifs/vibre.py <images> 1408                 # ce qui tremble encore à l'écran, objets compris, seconde par seconde (12 s)
 python3 verifs/couvert.py h <dossier du son>          # mots couverts par la musique ou un bruitage
 ```
 
@@ -97,6 +101,13 @@ Les temps de la voix sont dans `temps-a.json` ; `film-a.js` et `son-a.py` les li
 - 29/12, 1 h 35 : « change le son de fond de tous les reels qu'on a fait avec ce son là, utilise lui à partir de maintenant » (« Emotions »).
 - 29/12, 1 h 52 : « l'effet sous l'eau que tu mets sur le son […] il est bizarre il rend les grave super forte ». 1 h 56, sur le nouveau mélange de « What song? » : « ok la musique est parfaite ». Même mélange ici.
 - 29/12, 2 h 21 : « je trouve que en général dans nos vidéos avec la mascotte en 3D, il y a trop de vibrations de caméra ». Secousses enlevées, mouvements adoucis (`vueDouce` dans outils-film.js), et les objets qui vibraient se balancent.
+
+## Décisions du 29/12, à partir de 9 h 55
+- 9 h 55 et 9 h 57 : le rappeur dont on parle est créé en 3D d'après ses photos et suivi tout le long avec la mascotte ; contour noir bien moins gros sur les écritures (« sur le personnage, ça va »). Remplace « un vrai artiste est cité, jamais dessiné ».
+- 10 h 04 et 10 h 06 : chaque vidéo finit par « Comment SNIPPET, and I'll send you the link », chaque légende commence par « Comment SNIPPET and I'll send you the link in DM » (réponse automatique testée par lui).
+- 10 h 32 : la voix ne doit pas changer dans la vidéo ; pour les exemples de Stalak, sa vidéo `stalak-v3-916.mp4` au lieu de fflex.
+- 11 h 31, précisé à 12 h 11 : dans l'extrait, « quelques coupures normales et ensuite des effets », ni blindé, ni sans effet.
+- 11 h 49 : le spacing d'un reel de référence, à suivre. 12 h 44 : une image du haut ne prend jamais toute la largeur.
 
 ## Fichiers
 `tools/mascotte3d/`, `promo/questions-rap/`, `docs/marque/mascotte/3d/`, ce fichier, `docs/STATUS.md`.

@@ -280,9 +280,10 @@ VIDEOS = {
         ],
         "legende": "Comment SNIPPET and I'll send you the link in DM\n\nEverything… except rap. Do you have a manager, or is it still you? #musicmanager #rapper #musicbusiness #independentartist #hiphop",
         "motsCles": ["what does a music manager do", "rap manager percentage", "how to get a manager as a rapper", "independent artist", "music business"],
-        "pourquoi": "chez Tonton du rap, c'est la vidéo la plus vue sur TikTok : 190 000 vues, plus 83 500 sur Instagram (relevé le 24/12). Et elle suit ta vidéo du disque d'or, avec les mêmes personnages, 24 heures après.",
+        "pourquoi": "chez Tonton du rap, c'est la vidéo la plus vue sur TikTok : 190 000 vues, plus 83 500 sur Instagram (relevé le 24/12). Et elle suit ta vidéo du disque d'or, avec les mêmes personnages, trois jours après.",
         "savoir": "les écoutes et les prix des concerts sont un exemple, et c'est écrit à l'écran. Aux États-Unis, un manager prend en général 15 à 20 %. Un label qui paie la musique et en devient propriétaire, c'est le contrat classique : il en existe d'autres.",
         "fait": True,
+        "secondes": 46.9,
         "nouveau": "la montagne de téléphones, le planning en glace, la scène qui grandit, avec Lil Puddle, Mister Twenty, le morse et la mascotte",
         "sources": [
             "Un manager prend en général 15 à 20 % : Sonicbids https://blog.sonicbids.com/understanding-artist-management-agreements-part-3-how-are-managers-paid-and-how-much ; 10 à 20 %, et la liste de ce qu'il fait : Splice https://splice.com/blog/?p=7727",
@@ -417,6 +418,7 @@ VIDEOS = {
         "pourquoi": "les deux vidéos qui racontent cette histoire ont fait 795 528 et 504 867 vues en moins de six semaines (relevé le 28/12). C'est aussi le sujet le plus proche de Stalak : une chanson, plein de vidéos.",
         "savoir": "les vues par post sont montées un peu avant la sortie (3 200 en moyenne au mieux), donc la voix dit « still no hit » et pas « toujours deux cents vues ». Le post à 7 millions était un simple diaporama de 2 images, pas un montage : la voix dit « one post », jamais « one video ». SAINT KID chante, il ne rappe pas : la voix ne dit donc pas « rapper ».",
         "fait": True,
+        "secondes": 40.7,
         "nouveau": "SAINT KID, le mur de 470 téléphones, la salle aux sièges vides, l'avalanche, l'interrupteur",
         "sources": [
             "SAINT KID, « Best Side » : 26 posts à 204 vues de moyenne la 1re semaine, 109 posts la semaine du 28/09, 470 posts avant la semaine de sortie (12/10/2026), un post à 7,2 millions de vues le 5/11, un autre à 2,1 millions trois jours après. Comptage semaine par semaine de Channing Mitzell (TikTok, 19/11/2026) https://www.tiktok.com/@channing.mitzell/video/7710024296353074446 ; étude de cas Redlist https://www.redlist.com/viral-tiktok-song-case-study-saint-kid ; Kato On The Track (TikTok, 7/12/2026) https://www.tiktok.com/@katoproducer/video/7716594839218867487",
@@ -489,6 +491,7 @@ VIDEOS = {
         "pourquoi": "c'est l'histoire « avant la gloire » la mieux prouvée que j'ai trouvée : quatre vidéos de trois comptes, entre 373 000 et 904 000 vues, toutes depuis fin septembre (relevé le 28/12). Et il vient de sortir son deuxième album numéro 1 de l'année, donc on le cherche en ce moment.",
         "savoir": "la vidéo d'origine dit aussi qu'il conduisait un Uber en faisant écouter ses sons aux passagers : je n'ai trouvé aucune source sérieuse, je l'ai laissé de côté. La phrase de Joe Budden est vraie, dite sur la vidéo de 2017. Pas de publicité payante avec cette version : il faudrait l'accord des artistes, ou une version sans leurs noms ni leurs personnages.",
         "fait": True,
+        "secondes": 43.4,
         "nouveau": "Don Toliver, Joe Budden, Travis Scott, la rue de New York en glace, la petite voiture (enneigée, hôtel, wagon, fusée), le CD, la pompe à essence",
         "sources": [
             "New York, la voiture de location où ils ont dormi, et Joe Budden qui prend le CD en disant « stop handing CDs out » : HotNewHipHop (3/03/2023) https://www.hotnewhiphop.com/640400-don-toliver-remembers-joe-buddens-support-before-the-fame ; vidéo du 29/09/2017, 6 h du matin : Kurrco (X, 29/09/2026) https://x.com/Kurrco/status/2104973564021481944",
@@ -635,18 +638,20 @@ def mots(texte):
     return len(re.findall(r"[A-Za-z0-9'\-]+", texte))
 
 
-def minutages(plans):
-    """[« 0:00-0:01 », …], un par plan, et la durée totale en secondes."""
+def minutages(plans, reelle=None):
+    """[« 0:00-0:01 », …], un par plan, et la durée totale en secondes. « reelle » : la durée de la vidéo une fois faite."""
     fins, t = [0.0], 0.0
     for _, voix, *_ in plans:
         t += max(1.5, mots(voix) / DEBIT)  # un plan de moins d'une seconde et demie ne se lit pas
         fins.append(t)
+    if reelle:
+        fins, t = [f * reelle / t for f in fins], reelle
     mn = lambda s: f"{round(s) // 60}:{round(s) % 60:02d}"
     return [f"{mn(a)}-{mn(b)}" for a, b in zip(fins, fins[1:])], round(t)
 
 
 def fiche(cle, v):
-    codes, duree = minutages(v["plans"])
+    codes, duree = minutages(v["plans"], v.get("secondes"))
     tete, pied = (TETE_O, PIED_FAIT if v.get("fait") else PIED) if "originale" in v else (TETE, PIED) if "personnages" in v else (TETE_A, PIED_A)
     lignes = [tete.format(duree=duree, **{c: v.get(c) for c in ("originale", "garde", "anous", "personnages", "forme", "lecon", "stalak")})]
     for tc, (image, voix, fr, *eux) in zip(codes, v["plans"]):
