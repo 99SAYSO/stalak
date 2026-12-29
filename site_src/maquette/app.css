@@ -445,6 +445,8 @@ html[lang=en] #go b{left:calc(var(--u)*105.200);width:calc(var(--u)*194.330);hei
 
 /* ---------- pages ---------- */
 .page{position:absolute;inset:0;background:var(--bg);opacity:0;visibility:hidden;transform:translateY(22px);transition:opacity var(--d3) ease,transform var(--d4) var(--out),visibility 0s var(--d4);overflow:hidden}
+/* about to come: already drawn, invisible, so that it opens without a jolt */
+.page.pre{visibility:visible;opacity:.004;pointer-events:none;transition:none}
 .page.on{opacity:1;visibility:visible;transform:none;transition:opacity var(--d3) ease,transform var(--d4) var(--out)}
 .page h2{color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink);font-size:30px;line-height:1.12}
 .sc{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(14px + var(--st)) 18px calc(24px + var(--sb));display:flex;flex-direction:column;gap:14px;scrollbar-width:none}

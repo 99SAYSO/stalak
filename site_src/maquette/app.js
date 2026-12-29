@@ -147,7 +147,7 @@ function openPan(k){
 }
 function closePan(quiet){ if (!S.pan) return; $$(`.pan[data-p=${S.pan}] video`).forEach(v => v.pause()); S.pan = null; delete app.dataset.p; app.classList.remove('open', 'nowm'); fitPv(); $$('.pan').forEach(p => p.classList.remove('on')); if (!quiet) paint(); }
 let toastT; function toast(m, ms){ const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms || 2600); }
-function page(id){ $$('.page').forEach(p => p.classList.toggle('on', p.id === id)); app.classList.toggle('paged', !!id); if (S.s === 'home' && HF.vid) id ? ex.pause() : homePlay(); snowRun(); paint(); }
+function page(id){ $$('.page').forEach(p => { p.classList.toggle('on', p.id === id); p.classList.remove('pre'); }); app.classList.toggle('paged', !!id); if (S.s === 'home' && HF.vid) id ? ex.pause() : homePlay(); snowRun(); paint(); }
 
 /* ================= the example on arrival ================= */
 let exRaf = 0; const scr = $('#scr'), sg = scr.getContext('2d', { alpha: false });
@@ -418,10 +418,12 @@ let pvRaf = 0, ph = null, ck = 0, ckT = 0, pvId = 0, asked = null, seen = null; 
 const pro = () => S.fx.size > 0 || S.pan === 'mark';
 // gets the pictures of a place of the part ready; the ones on screen go on meanwhile
 function cue(at){ if (asked && asked.at === at && asked.P === S.plan2) return asked.film; asked = { at, P: S.plan2, film: Lecteur.cue(S.takes.map(forFilm), S.plan2, at) }; return asked.film; }
-function preview(){ go('pv'); app.classList.remove('paused'); setLook(); setFmt(); app.classList.toggle('words', S.words); trial(); playPv(0); }
-async function playPv(at = 0, gain){ const id = ++pvId; audioCam(false); actx(); let from = at;
+function preview(){ go('pv'); app.classList.remove('paused'); setLook(); setFmt(); app.classList.toggle('words', S.words); trial(); playPv(0, undefined, true); }
+// opening: the screen has just come. Its first drawing can take a moment: the first picture is shown, and the song starts once it is really on screen
+const painted = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+async function playPv(at = 0, gain, opening){ const id = ++pvId; audioCam(false); actx(); let from = at;
   if (OLD) vids.forEach(v => { v.dr = null; v.play().catch(() => {}); });
-  else { const f = Lecteur.film, held = !ph && f && f.alive && S.held === at; if (!held){ const n = await cue(at); asked = null; if (id !== pvId || !n) return; Lecteur.show(n); } S.held = null; }
+  else { const f = Lecteur.film, held = !ph && f && f.alive && S.held === at; if (!held){ const n = await cue(at); asked = null; if (id !== pvId || !n) return; Lecteur.show(n); } S.held = null; if (opening){ const s = Lecteur.film.see(from); if (s){ Two.s = s; Two.p = from; showPv(true); offers(performance.now(), true); } await painted(); if (id !== pvId) return; } }
   ph = playSong(S.a + from, { loop: true, gain }); ph.x0 = from; ck = from; ckT = 0; app.classList.remove('paused'); cancelAnimationFrame(pvRaf); pvRaf = requestAnimationFrame(tickPv); }
 function pausePv(){ pvId++; if (!ph) return; const L = S.b - S.a; S.at = ((ck % L) + L) % L; if (!OLD && Lecteur.film){ Lecteur.film.hold(ck); S.held = S.at; } ph = null; stopSong(); if (OLD) vids.forEach(v => v.pause()); cancelAnimationFrame(pvRaf); app.classList.add('paused'); }
 if (window.Lecteur) Lecteur.onfail = async () => { if (OLD || !S.edit) return; OLD = true; const run = S.run, on = !!ph; Lecteur.close(); await loadVideos(); if (run !== S.run) return; makePlan(); fxBtns(); if (on) playPv(clamp(ck % (S.b - S.a), 0, S.b - S.a)); };
@@ -468,7 +470,7 @@ function oldSee(p){ const L = S.b - S.a, P = S.plan2, o = Montage.at(P, p), last
   const s = { m: -1, p, k, a: copy('a', vids[k], S.takes[k].mir), b: null, o: null, n: 0, fy: 0, w: 0 }; if (o.fx && o.fx.k != null) s.b = copy('b', vids[o.fx.k], S.takes[o.fx.k].mir); return s; }
 
 /* ================= export (simulated), end, library ================= */
-async function exportIt(){ const run = ++S.run; pausePv(); app.classList.remove('paused'); if (!OLD) cue(0); page('pMake'); const b = $('#pMake .bar i'), pc = $('#pMake .pct'), t0 = performance.now(); while (true){ if (run !== S.run) return; const q = Math.min(1, (performance.now() - t0) / 2600), e = 1 - Math.pow(1 - q, 1.7); b.style.transform = `scaleX(${e})`; pc.textContent = Math.round(e * 100) + (S.lang === 'fr' ? ' %' : '%'); if (q >= 1) break; await new Promise(r => requestAnimationFrame(r)); }
+async function exportIt(){ const run = ++S.run; pausePv(); app.classList.remove('paused'); if (!OLD) cue(0); page('pMake'); $('#pDone').classList.add('pre'); const b = $('#pMake .bar i'), pc = $('#pMake .pct'), t0 = performance.now(); while (true){ if (run !== S.run) return; const q = Math.min(1, (performance.now() - t0) / 2600), e = 1 - Math.pow(1 - q, 1.7); b.style.transform = `scaleX(${e})`; pc.textContent = Math.round(e * 100) + (S.lang === 'fr' ? ' %' : '%'); if (q >= 1) break; await new Promise(r => requestAnimationFrame(r)); }
   const k = S.takes[S.plan.length ? S.plan[0].k : 0] || { thumb: 'a/t2.jpg' }; S.made.unshift({ thumb: (S.takes[1] || k).thumb, name: S.song.name, n: S.takes.length }); done(); }
 // the two versions of the snippet at this moment, as the player has them: a, the free one, b, the Pro one
 const Two = { s: null, p: 0, x: 0, bar: null, free: 0, t0: 0 }, okG = $('.okt canvas').getContext('2d'), phG = $$('.crd canvas').map(c => c.getContext('2d')), tiles = $$('.ft canvas'), fxT = {}; $$('[data-fx]').forEach(b => { fxT[b.dataset.fx] = $('canvas', b); });
@@ -481,7 +483,7 @@ function offers(now, fresh){ const { s, p } = Two; if (!s) return; if (S.pan ===
   const e = S.plan2 && S.plan2.fx.find(e => !e.wait && p >= e.w0 - .02 && p < e.t + (e.type === 'clin' || e.type === 'replay' ? .55 : .3)), k = $('.stk'), on = !!e && Two.x > .9; if (on !== k.classList.contains('on')){ if (on){ k.textContent = t('n_' + e.type); k.classList.toggle('l', !!(Two.k = !Two.k)); } k.classList.toggle('on', on); } }
 // the video that has just been made plays on the end screen, with its song: free on one side of the bar, Pro on the other
 function done(){ const [w, h] = S.fmt.split(':').map(Number), c = endG.canvas, fx = !!(S.plan2 && S.plan2.fx.length); c.height = Math.round(c.width * h / w); c.style.filter = scr.style.filter; $('.duo').style.setProperty('--ar', (w / h).toFixed(4)); $('#pDone').style.setProperty('--ar', (w / h).toFixed(4)); $('#pDone [data-k=fx]').hidden = !fx; const s = $('#pDone [data-t^=ofSs]'); s.dataset.t = fx ? 'ofSsfx' : 'ofSs'; s.textContent = t(s.dataset.t);
-  Two.bar = S.plan2 ? Offer.path(S.plan2) : null; Two.x = -1; setX(0); Two.free = 0; page('pDone'); playPv(0); }
+  Two.bar = S.plan2 ? Offer.path(S.plan2) : null; Two.x = -1; setX(0); Two.free = 0; page('pDone'); playPv(0, undefined, true); }
 function okDraw(){ const c = okG.canvas; Lecteur.draw(okG, c.width, c.height, Two.s, false); Offer.mark(okG, c.width, c.height); }
 // saved: where it is, how to post it, and the next one
 function saved(){ const c = okG.canvas, [w, h] = S.fmt.split(':').map(Number); c.height = Math.round(c.width * h / w); c.style.filter = scr.style.filter; page('pOk'); if (Two.s) okDraw(); if (ph) hush(); else playPv(S.at, 0); }
