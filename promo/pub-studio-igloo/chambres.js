@@ -45,7 +45,7 @@ export async function creerChambres({ base }) {
   function rend(qui, t, u = 0) {
     const p = qui ? B : A; sc.taille(W, HA); const fov = 26, tan = 2 * Math.tan(fov * Math.PI / 360), d0 = 11.6 / tan, d1 = 3.1 / tan, l = (a, b) => a + (b - a) * u, d = Math.exp(l(Math.log(d0), Math.log(d1)));
     const vise = VISE.map((v, i) => l(v, EC[i])), n0 = [.08, .16, .985], n1 = [Math.sin(a0), 0, Math.cos(a0)], n = n0.map((v, i) => l(v, n1[i]));
-    if (qui) { const m = M({ ...assis, nod: .04 + .07 * Math.abs(Math.sin(t * Math.PI / .38333)), tilt: .05 * Math.sin(t * Math.PI / .76667), right: [.45 + .1 * Math.sin(t * 9), 1.05, -.2, 0, .6] }, t < 2.2 ? 'fier' : 'malicieux', .3); void m; }
+    if (qui) { const m = M({ ...assis, nod: .04 + .07 * Math.abs(Math.sin(t * Math.PI * 135 / 60)), tilt: .05 * Math.sin(t * Math.PI * 135 / 120), right: [.45 + .1 * Math.sin(t * 9), 1.05, -.2, 0, .6] }, t < 2.2 ? 'fier' : 'malicieux', .3); void m; }
     else { LP.pose({ right: [.5 + .05 * Math.sin(t * 2), .9, -.2, 0, .8], left: [2.2, .75, 1.35, 0, 1.1], bend: .12 + .02 * Math.sin(t * 2.2), nod: .16 + .05 * Math.sin(t * 2.2), tilt: .1 }); LP.visage('triste', 0); }
     cam.fov = fov; cam.up.set(0, 1, 0); cam.position.set(vise[0] + d * n[0], vise[1] + d * n[1], vise[2] + d * n[2]); cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.lookAt(new THREE.Vector3(...vise)); cam.updateMatrixWorld();
     sc.encre.final.uniforms.vig.value = .2; sc.encre.final.uniforms.halo.value = qui ? .5 : .1; p.S.updateMatrixWorld(true); sc.encre.render(p.S, cam, { foyer: d - 1 });
