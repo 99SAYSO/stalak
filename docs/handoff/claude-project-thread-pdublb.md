@@ -1,3 +1,35 @@
+# La V2 de Stalak : la refonte dans la vraie app (29/12/2026)
+
+Statut : **sur l'adresse de test, son essai est attendu. Rien sur stalak.app sans son ok, et c'est le Chef de projet qui publie.** Le 29/12 à 18 h 45, après « ok nickel » sur la maquette, il choisit « Oui, construis-la » et écrit : « ça sera la V2 ».
+Adresse : https://claude-project-thread-pdublb.stalak-site.pages.dev/fr/ (anglais : `/` ; abonné : `?abonne` ; l'ancienne version : `/fr/v1/`). Migration : aucune. Fonctions du serveur : inchangées.
+
+## Comment c'est fait
+- **`src/app.js` n'est pas touché.** La V2 a son dossier, `src/v2/` : `page.html`, `app.css`, `app.js` et ses programmes, réunis par `fabrique.py`, que `build_site.py` appelle à la fin. `porte.py` met une porte (`porte.js`, `window.StalakV2`) dans une **copie** de `src/app.js`, par 23 remplacements exacts. Si un des textes cherchés change dans `src/app.js`, la fabrication s'arrête et dit lequel.
+- **`STALAK_V2=0 python3 build_site.py …` fabrique la V1 seule, identique à avant** (vérifié : seules les dates du jour changent). C'est aussi le site à prendre pour les essais automatiques `tests/ui`, qui attendent la V1 à la racine.
+- Commande complète (sans les options, les pages légales perdent l'adresse de contact) : `python3 build_site.py --domain stalak.app --email contact@stalak.app`, puis `node tools/publier-maquette.mjs`.
+- `/` et `/fr/` : la V2, 156 Ko au lieu de 375. `/v1/` et `/fr/v1/` : l'app d'avant, non indexée, liée depuis « Mon compte ». Titre, description, données structurées et texte de présentation gardés sur la nouvelle page d'accueil.
+- La V2 vit dans un Shadow DOM (`#v2`). Le programme de l'app se charge derrière, en silence, après le premier affichage : export (mémoire, reprises, qualité maximale), filtres, paroles, filigrane, compte, paiement, TikTok, compteurs. Mêmes noms de compteurs que la V1, pour comparer.
+
+## Ce qui marche en vrai
+- Export : images prises une par une dans les vraies vidéos, avec les effets et le ralenti. Contrôle image par image : 427 sur 427 à la bonne place, son calé à moins d'un millième de seconde.
+- Offre à 1 € partout où Pro est proposé, montants lus chez Paddle ou bouton sans prix. Payée depuis l'écran de fin : la même vidéo est refaite seule, une seule fois, sans filigrane et avec les effets.
+- « Mes snippets » gardés dans le téléphone (12 vidéos, le montage des 3 dernières reste modifiable). Page rechargée : l'écran de fin revient seul (décision du 23/12), un montage en cours demande « On reprend ton montage ? ».
+- 10 vidéos d'un coup (Creator Plus) : au moins 3 temps sur 10 montrent une autre prise que dans chacune des autres (règle du 7/12), comptées comme un seul export, un bouton « Enregistrer les 10 ».
+- Paroles collées ou automatiques, corrigées ligne par ligne, posées en bas de l'image. Formats 9:16, 4:5, 1:1.
+
+## Ce que la V2 n'a pas (l'ancienne version l'a encore)
+Clip de la chanson entière, coupes à la main, styles des paroles, galerie en ligne, choix du badge, « Meilleure prise auto », plans d'ambiance.
+
+## Avant de publier
+1. Son ok sur l'adresse de test, puis son choix : V2 pour tout le monde, ou pour la moitié des visiteurs. Lui rappeler sa décision du 7/12, « un seul écran pour tout le monde ».
+2. Retirer `?abonne` (dernier remplacement « V2_ABO » de `src/v2/porte.py`, sans effet sur stalak.app de toute façon).
+3. **Ne pas fusionner `site_src/maquette/` ni `public/maquette/` dans main.**
+4. Version suivante du fichier `VERSION`.
+5. Connexion et paiement ne marchent pas sur une adresse de test : à essayer une fois en vrai juste après la mise en ligne.
+6. Jamais essayé par Claude sur un vrai iPhone.
+
+---
+
 # Refonte proposée : la caméra devient l'accueil (maquette du 28/12/2026)
 
 Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 3 h 08 **il choisit l'accueil 1, « Plein écran »** et signale que ses vidéos ne se lancent pas toutes seules à l'arrivée : corrigé, à confirmer sur son iPhone. À 9 h 59 il garde cet accueil mais le trouve « pas assez beau ». La grotte de glace est refusée à 11 h 07. À 12 h 13 **il choisit « La banquise, mer de nuit »** sur image : construite dans la maquette, il l'essaie à 13 h 02 et donne 11 retours, tous repris le même jour (ci-dessous). À 14 h 54 l'import de ses playbacks est refusé : réparé, en ligne à 16 h 16. À 16 h 44 il aime beaucoup la version et envoie le lien à un ami ; seul point à retoucher, la page « Mes snippets ». À 16 h 53 **il choisit « Sur la corde »** sur image : construite et en ligne vers 17 h 25, son avis est attendu. Rien n'est changé sur stalak.app.

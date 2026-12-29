@@ -94,6 +94,8 @@ function flow(a, b, w, h){
 function grey(f, paint, w, h){ big = big || document.createElement('canvas'); sm = sm || document.createElement('canvas'); if (big.width !== w || big.height !== h){ big.width = w; big.height = h; } paint(big.getContext('2d'), f, w, h);
   const k = 320 / Math.max(w, h), gw = Math.round(w * k / 4) * 4, gh = Math.round(h * k / 4) * 4; if (sm.width !== gw || sm.height !== gh){ sm.width = gw; sm.height = gh; } const x = sm.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(big, 0, 0, gw, gh);
   const d = x.getImageData(0, 0, gw, gh).data, q = new Float32Array(gw * gh); for (let i = 0; i < q.length; i++) q[i] = .299 * d[4 * i] + .587 * d[4 * i + 1] + .114 * d[4 * i + 2]; return { ts: f.timestamp, q, gw, gh }; }
+// a cut inside the take itself (a video that was already edited): nothing goes from one picture to the other, the nearest one is shown as it is
+const near = (a, b) => { let s = 0, n = 0; for (let i = 0; i < a.length; i += 5, n++) s += Math.abs(a[i] - b[i]); return s / n < 26; };
 const drop = o => { if (G && !G.lost) for (const t of [...o.f.values(), ...o.t.values()]) G.gl.deleteTexture(t); };
 /* how big the pictures can be here: measured once, on a small one, before anything plays (the first drawing also makes the graphics chip prepare its program).
    A device that would take more than 14 ms for each picture gets smaller ones, or no slow motion at all: it never makes the preview stutter */
@@ -105,7 +107,7 @@ function ready(key, { reader, a, b, paint, w, h, go }){ if (sets.has(key)) retur
   const job = turn = turn.catch(() => {}).then(async () => { const g = chip(), o = { f: new Map(), t: new Map(), w, h }; let rd = null, ok = false;
     try { if (!g || !go()) return false; rd = reader(); let prev = null, x = Math.max(0, a);
       for (;;){ if (!go() || g.lost) return false; const two = await rd.pair(x); if (!two) throw new Error('no picture');
-        for (const f of prev ? [two.b] : [two.a, two.b]){ if (!f || prev && f.timestamp <= prev.ts) continue; const q = grey(f, paint, w, h); if (prev){ const F = await flow(prev.q, q.q, q.gw, q.gh); if (g.lost) return false; o.f.set(prev.ts, tex(g, F, q.gw, q.gh)); } prev = q; }
+        for (const f of prev ? [two.b] : [two.a, two.b]){ if (!f || prev && f.timestamp <= prev.ts) continue; const q = grey(f, paint, w, h); if (prev && near(prev.q, q.q)){ const F = await flow(prev.q, q.q, q.gw, q.gh); if (g.lost) return false; o.f.set(prev.ts, tex(g, F, q.gw, q.gh)); } prev = q; }
         if (!two.b || prev.ts >= b * 1e6) break; x = Math.max(prev.ts / 1e6 + 1e-4, prev.ts / 1e6 + .028 - 1 / Math.max(1, rd.sp.fps)); await new Promise(r => setTimeout(r, 4)); }
       if (o.f.size < 2) throw new Error('too short'); while (sets.size > 5){ const [k0, o0] = sets.entries().next().value; sets.delete(k0); drop(o0); } sets.set(key, o); ok = true; return true; }
     catch(e){ console.warn('slow motion', e && e.message); return false; } finally { if (rd) rd.close(); if (!ok) drop(o); doing.delete(key); } }); doing.set(key, job); return job; }
