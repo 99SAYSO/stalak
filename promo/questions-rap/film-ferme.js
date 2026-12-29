@@ -30,12 +30,12 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   /* ---------- 1. Le rideau de fer tombe derrière la mascotte ---------- */
   const tD = w(1, 5), tA = w(1, 6), tB = w(1, 8);
   plan(lieuB, 0, TP[1], g => {
-    const r = F.rideau(font, { enseigne: '' }), pf = bouffeeD(g, 16); g.add(r); r.position.set(0, BL, -5); lampe(g, 40, 0xfff0dc, [-3, 12, 10]);
+    const r = F.rideau(font, { enseigne: '' }), pf = bouffeeD(g, 16); ta = F.tuileAppli('bandlab', { c: 4 }); g.add(r, ta); r.position.set(0, BL, -5); lampe(g, 40, 0xfff0dc, [-3, 12, 10]);
     const a = phrase(g, [["BANDLAB'S", 'blanc', 540, 250, 760, w(1, 0) + .04], ['FREE', 'jaune', 290, 405, 330, w(1, 1)], ['STUDIO', 'blanc', 720, 405, 460, w(1, 2)], ['IS', 'blanc', 240, 545, 110, w(1, 3)], ['SHUTTING', 'blanc', 640, 545, 620, w(1, 4)], ['DOWN', 'rouge', 540, 725, 620, tD]], tA - .15);
     const b = phrase(g, [['AND', 'blanc', 330, 260, 280, tA], ["IT'S", 'blanc', 740, 260, 280, w(1, 7)], ['BETTER', 'jaune', 540, 465, 900, tB], ['THAT', 'blanc', 330, 665, 350, w(1, 9)], ['WAY', 'blanc', 745, 665, 320, w(1, 10)]]);
-    return t => { const k = entree(inv(t, tD - .34, tD)), ap = Math.max(0, t - tD), reb = ap > 0 ? .05 * Math.exp(-ap * 9) * Math.abs(Math.sin(ap * 17)) : 0; return { vide: true, calque: voile(.55, 900), vignette: .2, m: { x: 0, z: 0, s: .8, sol: BL }, vue: cles(t, {}, [[0, pt([0, BL + 5, -2], 80, 1150, { az: .1, el: .05 })], [0, pt([0, BL + 5, -2], 86, 1160, { az: -.03, el: .04 }), tA, sortie], [tB - .1, pt([0, BL + 5.2, -1], 98, 1180, { az: 0, el: .03 }), .35, sortie]]),
+    return t => { const k = entree(inv(t, tD - .34, tD)), ap = Math.max(0, t - tD), reb = ap > 0 ? .05 * Math.exp(-ap * 9) * Math.abs(Math.sin(ap * 17)) : 0; return { vide: true, calque: voile(.55, 900), vignette: .2, m: { x: -2.55, z: 0, s: .8, sol: BL, ry: .12 }, vue: cles(t, {}, [[0, pt([0, BL + 5, -2], 80, 1150, { az: .1, el: .05 })], [0, pt([0, BL + 5, -2], 86, 1160, { az: -.03, el: .04 }), tA, sortie], [tB - .1, pt([0, BL + 5.2, -1], 98, 1180, { az: 0, el: .03 }), .35, sortie]]),
       regle: m => { applique(m, suite(t, [[-9, ['repos', { ...HANCHES, turn: -.1 }]], p(tD - .04, { right: [1.9, .5, 1.3, 0, .4], left: [1.9, .5, 1.3, 0, .4], nod: .12, squash: .08 }, .1), p(tB - .1, { right: [1.45, .75, 0, 0, .3], left: [1.45, .75, 0, 0, .3], nod: -.12 }, .16)])); m.sway(t + 22, 1.6); mine(m, t < tD ? 'crie' : t < tA ? 'surpris' : 'rire', t); },
-      avant: () => { r.tombe(.12 + .88 * k - reb); pf(t, tD, [0, BL + .7, -3.4], 1.15, .5); a(t); b(t); }, dessus: () => flash(t, tD, .5, .08) }; };
+      avant: () => { r.tombe(.12 + .88 * k - reb); ta.casse(inv(t, tD - .02, tD + .2)); const pe = ap > 0 ? -.2 * (1 - Math.exp(-ap * 5) * Math.cos(ap * 9)) : 0; ta.position.set(2.45, BL + 4.5 + .12 * Math.sin(t * 2.6) - (ap > 0 ? .35 * sortie(inv(ap, 0, .3)) : 0), .3); ta.rotation.set(0, -.12 + .06 * Math.sin(t * 2), pe); pf(t, tD, [0, BL + .7, -3.4], 1.15, .5); a(t); b(t); }, dessus: () => flash(t, tD, .5, .08) }; };
   });
 
   /* ---------- 2. « C'est TOI qui fais tout faux » : le doigt vers nous ---------- */
@@ -48,7 +48,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
 
   /* ---------- 3. Combien de sons ? Les glaçons s'empilent ---------- */
   const NG = 42, t100 = w(3, 5), t200 = w(3, 7), nb = t => t < t100 ? lerp(0, 60, sortie(inv(t, TP[2] + .1, t100))) : t < t200 ? lerp(60, 100, sortie(inv(t, t100, t100 + .4))) : lerp(100, 200, sortie(inv(t, t200, t200 + .55)));
-  const mur = F.murGlacons(NG, { col: 6, c: 2.2 });
+  const mur = F.murGlacons(NG, { col: 6, c: 2.2, appli: 'bandlab' });
   plan(lieuB, TP[2], TP[3], g => {
     const c = affiche(g, '000', 'SONGS', 'jaune', 'blanc'), dv = devant(mur); g.add(dv); lampe(g, 40, 0xfff0dc, [0, 12, 14]);
     return t => { const v = nb(t); return { vide: true, calque: rayons(t, '#1f8bff', '#0f5fd0', 540, 1000), vignette: .14, m: { x: 0, z: 3.4, s: .62, sol: BL }, vue: cles(t, {}, [[TP[2], pt([0, BL + 6, 0], 78, 1110, { az: .12 })], [TP[2], pt([0, BL + 6.4, 0], 82, 1110, { az: -.05 }), 1.6]]),
@@ -84,10 +84,10 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   /* ---------- 7. Le « ? » était un téléphone : pas de bruit, pas de sortie ---------- */
   const eBuzz = F.ecranBuzz(), telB = telephone(eBuzz, { w: 5.2, h: 9.2 }), tNo = w(7, 3);
   plan(lieuB, TP[6], TP[7], g => {
-    const a = phrase(g, [['NO BUZZ?', 'blanc', 540, 330, 720, w(7, 0) + .03], ['NO RELEASE', 'rouge', 540, 510, 880, tNo]]); devant(telB); g.add(telB); lampe(g);
+    const a = phrase(g, [['NO BUZZ?', 'blanc', 540, 330, 720, w(7, 0) + .03], ['NO RELEASE', 'rouge', 540, 510, 880, tNo]]); ta = F.tuileAppli('tiktok', { c: 2.7 }); devant(telB); g.add(telB, ta); lampe(g);
     return t => { const u = elan(inv(t, TP[6], TP[6] + .24)); return { vide: true, calque: rayons(t, '#8a4dff', '#5b27c4', 640, 1000), vignette: .14, m: { x: -2.8, z: .4, s: .8, sol: BL, ry: .35 }, vue: cles(t, {}, [[TP[6], pt([0, BL + 5, 0], 90, 1150, { az: -.04 })], [TP[6], pt([0, BL + 5, 0], 96, 1160, { az: .06 }), 1.3, sortie]]),
       regle: m => { applique(m, suite(t, [[-9, ['repos', { left: [1.55, .8, .2, 0, .1, 1], right: [.7, .3, 1.4, 0, .2], turn: .3 }]], p(tNo - .06, { right: [1.3, 1.1, 1.0, 0, .2], left: [1.3, 1.1, 1.0, 0, .2], nod: .08 }, .16)])); m.sway(t + 22, 1.4); mine(m, 'crie', t); },
-      avant: () => { if (telB.parent !== g) g.add(telB); eBuzz.peint(inv(t, TP[6] + .1, tNo), t); telB.position.set(2.3, BL + 4.9, .8); telB.rotation.set(0, -.25 + Math.PI * 2 * (1 - u), .04); telB.scale.setScalar(.25 + .72 * u); a(t); }, dessus: () => flash(t, TP[6] + .02, .35, .08) }; };
+      avant: () => { if (telB.parent !== g) g.add(telB); eBuzz.peint(inv(t, TP[6] + .1, tNo), t); telB.position.set(2.3, BL + 4.9, .8); telB.rotation.set(0, -.25 + Math.PI * 2 * (1 - u), .04); telB.scale.setScalar(.25 + .72 * u); const v = elan(inv(t, w(7, 1) - .08, w(7, 1) + .14)); ta.visible = v > 0; ta.position.set(2.25, BL + 7.5 + .12 * Math.sin(t * 3), 2.4); ta.rotation.set(0, -.25, .04 - .06 * Math.sin(t * 2.4)); ta.scale.setScalar(Math.max(.01, v)); ta.casse(inv(t, tNo - .02, tNo + .15)); a(t); }, dessus: () => flash(t, TP[6] + .02, .35, .08) }; };
   });
 
   /* ---------- 8. UN snippet basique, enterré sous 100 000 sons ---------- */
@@ -112,10 +112,10 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   { const m = put(banc, rbox(13.2, 2.5, 4.6, .4), toon(0xbfe6ff, 0x59b6ff, .15), [0, 1.25, 0], { piece: 'banc' }); O.net(m, 1.4); for (let i = 0; i < 7; i++) put(banc, new THREE.SphereGeometry(1, 20, 14), toon(0xffffff, 0xcfe6ff, .1), [(i - 3) * 2.05, 2.45, -1.9], { piece: 'bancn' }).scale.set(1.25, .4, .8); devant(banc); }
   const trois = (g, t, f) => G3.forEach((c, i) => { if (c.parent !== g) g.add(c); c.visible = true; c.brille(0); c.rotation.set(0, 0, 0); c.scale.setScalar(1); f(c, i); });
   plan(lieuB, TP[9], TP[10], g => {
-    const n1 = titre(g, '1', 'jaune', { graine: 4 }), a = phrase(g, [['3 SONGS', 'blanc', 640, 370, 620, w(10, 1)]], tP - .08), b = phrase(g, [['3 POSTS', 'blanc', 540, 355, 560, tP], ['A DAY', 'jaune', 540, 510, 380, w(10, 8)]], w(10, 10) - .05), c = phrase(g, [['TODAY', 'rouge', 540, 420, 860, tT]]); lampe(g, 40, 0xfff0dc, [0, 12, 14]);
+    const n1 = titre(g, '1', 'jaune', { graine: 4 }), a = phrase(g, [['3 SONGS', 'blanc', 640, 370, 620, w(10, 1)]], tP - .08), b = phrase(g, [['3 POSTS', 'blanc', 540, 355, 560, tP], ['A DAY', 'jaune', 540, 510, 380, w(10, 8)]], w(10, 10) - .05), c = phrase(g, [['TODAY', 'rouge', 540, 420, 860, tT]]), tt = [0, 1, 2].map(() => F.tuileAppli('tiktok', { c: 1.5 })); g.add(...tt); lampe(g, 40, 0xfff0dc, [0, 12, 14]);
     return t => ({ vide: true, calque: rayons(t, '#ffb81c', '#ff9500', 540, 1000), vignette: .12, m: { x: 0, z: -2.4, s: .72, sol: BL, y: 3.7 }, vue: cles(t, {}, [[TP[9], pt([0, BL + 5, 0], 80, 1130, { az: .14, el: .05 })], [TP[9], pt([0, BL + 5, 0], 84, 1130, { az: -.06, el: .04 }), 3]]),
       regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [2.35, .45, .25, 0, .15, 1], left: [.7, .3, 1.4, 0, .2] }]], p(TR[0] - .05, { right: [1.75, .3, .15, 0, .1], left: [1.75, .3, .15, 0, .1], nod: -.06 }, .2), p(tT - .08, HAUT, .16)])); m.sway(t + 22, 1.6); mine(m, 'crie', t); },
-      avant: () => { if (banc.parent !== g) g.add(banc); banc.position.set(0, BL, .2); trois(g, t, (q, i) => { q.position.set((i - 1) * 4.0, BM, .4); q.fond(doux(inv(t, TR[i] - .1, TR[i] + .5)), t); }); n1(t, w(10, 0) + .02, { X: 200, Y: 370, larg: 110, D: 11, t1: tP - .08 }); a(t); b(t); c(t); }, dessus: () => flash(t, tT, .3, .07) });
+      avant: () => { if (banc.parent !== g) g.add(banc); banc.position.set(0, BL, .2); trois(g, t, (q, i) => { q.position.set((i - 1) * 4.0, BM, .4); q.fond(doux(inv(t, TR[i] - .1, TR[i] + .5)), t); }); tt.forEach((q, i) => { const v = elan(inv(t, tP + i * .13, tP + .22 + i * .13)); q.visible = v > .3; q.position.set((i - 1) * 4.0 + .95, BM + 4.85 + .1 * Math.sin(t * 3 + i * 2), 1.4); q.rotation.set(0, 0, .1 * Math.sin(t * 2.4 + i)); q.scale.setScalar(Math.max(.01, v)); }); n1(t, w(10, 0) + .02, { X: 200, Y: 370, larg: 110, D: 11, t1: tP - .08 }); a(t); b(t); c(t); }, dessus: () => flash(t, tT, .3, .07) });
   });
 
   /* ---------- 11. DEUX : un seul s'allume et grandit ---------- */
