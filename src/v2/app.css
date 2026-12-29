@@ -671,7 +671,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app[data-p=mark].open .fill{background:radial-gradient(110cqw 210px at 50% 66px,rgba(96,170,255,.5),transparent 72%),linear-gradient(180deg,#2273dc 40px,#134a9f 220px,#0a2a68 430px)}
 #app[data-p=mark].open .fill::before{content:"";position:absolute;left:0;right:0;top:-2px;height:39px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 39' preserveAspectRatio='none'%3E%3Cpath d='M-5-4h400v14c-9 1-13 7-19 7s-9-8-17-7c-9 1-10 19-18 19s-8-17-17-18c-10-1-13 10-22 10s-12-11-22-10c-9 1-11 6-18 6s-10-8-18-7c-10 1-11 21-20 21s-9-19-19-20c-9-1-14 8-23 8s-13-9-22-8c-8 1-10 13-18 13s-10-13-19-13c-10 0-13 9-23 9s-13-9-22-9c-9 0-10 17-19 17s-10-15-20-15c-9 0-10 7-19 7-8 0-8-6-13-6z' fill='%23fafcff' stroke='%230a0d14' stroke-width='3.4' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/100% 100%}
 .pan.ice{gap:9px;color:#fff;padding-top:16px}
-.pan.ice h2{color:var(--ink);margin:0 0 41px;font-size:27px}
+.pan.ice h2{color:var(--ink);margin:0 0 41px;font-size:min(27px,7cqw);white-space:nowrap}   /* one line, always: the snow under it is one line high */
+:host([lang=en]) .pan.ice h2{font-size:min(25px,6.1cqw)}
 .pan.ice h2 b{font-weight:400;color:var(--sky2)}
 .ft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .ft li{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.500px;letter-spacing:-.01em;line-height:1.1;font-weight:800;text-align:center;white-space:nowrap}
@@ -803,7 +804,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app[data-s=pv].trial:not(.open) #dock{--dh:calc(188px + var(--sb))}
 /* ================= what the V2 adds to the mock-up (29/12) ================= */
 /* a subscriber: no watermark, nothing to buy; the video alone on stage, one yellow button */
-#app.sub #try,#app.sub #pro1,#app.sub .bas h3,#app.sub .bas [data-a=buy],#app.sub .bas .fine,#app.sub .bas [data-a=keep] small,#app.sub .duo .bn,#app.sub .duo .wA,#app.sub .duo .wB,#app.sub [data-r=pv] em.pro,#app.sub #isp{display:none}
+#app.sub #try,#app.sub #pro1,#app.sub .bas h3,#app.sub .bas [data-a=buy],#app.sub .bas .fine,#app.sub .bas [data-a=keep] small,#app.sub .duo .bn,#app.sub .duo .wA,#app.sub .duo .wB,#app.sub em.pro,#app.sub #isp{display:none}
 /* the words of the person: pasted, then line by line */
 #wdA{display:block;width:100%;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);padding:11px 13px;font:600 16px/1.45 'DM Sans',sans-serif;resize:none;-webkit-appearance:none}
 #wdA:focus,.lys input:focus{outline:3px solid var(--sky);outline-offset:1px}
@@ -829,3 +830,11 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app[data-s=home]:not(.open):not(.paged) #frl:not([hidden]){opacity:1;visibility:visible}
 /* an edit that comes back after the page has been loaded again: no bar, nothing to press */
 #app.bk #pMake .bar,#app.bk #pMake .pct,#app.bk #pMake .pp,#app.bk #pMake .lnk{display:none}
+/* a subscriber has nothing to choose on the end screen: one button, and the video takes the room */
+#app.sub #pDone{--bh:108px;--vh:min(calc(var(--sh) - var(--vt) - 34px),calc(84cqw/var(--ar,.5625)))}
+@container (max-height:740px){#app.sub #pDone{--bh:92px}}
+/* ten videos have just been made: the button of the page saves them all, then it films again */
+.gob svg{display:none;width:calc(var(--u)*29);height:calc(var(--u)*29);stroke-width:3}
+#pLib.pk .gob svg{display:block}
+#pLib.pk .gob i{display:none}
+@media (max-width:350px){.shr{gap:6px}.shr button{gap:4px;font-size:12.500px;padding:0 3px}.shr svg{width:18px;height:18px}}

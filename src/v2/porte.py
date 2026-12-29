@@ -25,6 +25,8 @@ SWAPS = [
     ("function asOn(){ return !!CL", "function asOn(){ return !window.STALAK_V2 && !!CL"),
     ("\n  lpOffer();\n", "\n  if (!window.STALAK_V2) lpOffer();\n"),
     ("if (VOIT_SITE) setInterval(voitAsk, 700);", "if (VOIT_SITE && !window.STALAK_V2) setInterval(voitAsk, 700);"),
+    # a pack of the V2 is made one video after the other: it counts as one export, as in the V1
+    ("function acctEvent(name, extra){ try {\n", "function acctEvent(name, extra){ try {\n  if (v2Job && v2Job.quiet && (name === 'export_start' || name === 'export_ok')) return;\n"),
     # one visit, one number: the V2 has already counted its home with it
     ("const VISIT_ID = HELP_SITE ? Array.from(", "const VISIT_ID = HELP_SITE ? (window.V2 && window.V2.vid) || Array.from("),
     # the V2 counts its own home, before this program is there

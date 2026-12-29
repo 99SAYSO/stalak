@@ -20,6 +20,7 @@ function v2Edit(e){
     } };
 }
 if (window.STALAK_V2) window.StalakV2 = (() => {
+  S.lyrics.style.pos = 'bot';                               // the words are low on the picture, never over the face
   S.noTiles = true; S.segUser = true;                       // each video is drawn whole, from the edit it is given
   { const p = $('#vpool'); if (p) document.body.append(p); }   // out of the hidden page: a player that is not laid out gives no picture on some phones
   const VID = VISIT_ID, sent = new Set(), ev = (n, x) => acctEvent(n, VID ? Object.assign({ vid: VID }, x) : x);
@@ -28,7 +29,7 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
   { const host = document.getElementById('v2'), over = ['acctPage', 'proThx', 'helpPanel', 'v2about'].map(i => document.getElementById(i)).filter(Boolean), look = () => { const on = over.some(shown); if (host.inert === on) return; host.inert = on; if (!on) v2Do('back'); };
     const mo = new MutationObserver(look); over.forEach(o => mo.observe(o, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] })); }
   let endOf = null, thumbRun = null;
-  /* the export: one job at a time. job = { list: [{ cuts, need, draw }], on(p) }. Gives { ok, blob, name, wm, cat } once it is over, retries included */
+  /* the export: one job at a time. job = { list: [{ cuts, need, draw }], on(p), quiet (not counted: the next ones of a pack) }. Gives { ok, blob, name, wm, cat } once it is over, retries included */
   async function run(job){
     if (S.exporting || v2Job) return { ok: false, cat: 'busy' };
     v2Job = job; job.cat = null; S.cuts = job.list[0].cuts.map(c => ({ t0: c.a, t1: c.b, take: v2Takes.get(c.k) })); S.version = (S.version || 0) + 1;
@@ -91,6 +92,8 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
     /* ---- after the export ---- */
     video(){ return lastBlob ? { blob: lastBlob, name: lastName, wm: !!S.lastWm } : null; },
     use(blob, name, wm){ lastBlob = blob; lastName = name; S.lastWm = !!wm; S.lastDemo = false; },
+    // several videos in one file, for a computer: { name, blob } for each
+    async zip(l){ const out = []; for (const x of l){ const u = new Uint8Array(await x.blob.arrayBuffer()); out.push({ name: x.name, blob: x.blob, size: u.length, crc: crc32(u) }); } return makeZip(out); },
     tiktok(){ const k = window.StalakTikTok; if (!k || !k.publishOpen) return false; k.publishOpen(); return true; },
     /* ---- the counters: the same names as the V1, so that the two can be compared ---- */
     ev, step(n, x){ if (sent.has(n)) return; sent.add(n); if (n === 'step_preview'){ const s = performance.now() / 1000; x = { cat: s < 30 ? 's30' : s < 60 ? 's60' : s < 120 ? 's120' : s < 300 ? 's300' : 'slong', ms: Math.round(s * 1000) }; } ev(n, x); },
