@@ -46,7 +46,7 @@ export function creerTroupe(o, base = '') {
   const vues = {}, attente = []; const clip = i => { const n = String(Math.max(0, Math.min(449, Math.round(i)))).padStart(4, '0'), im = vues[n] ??= (() => { const o = new Image(); o.src = `${base}exemple/f${n}.jpg`; attente.push(o.decode()); return o; })(); return im.complete && im.naturalWidth ? im : null; };
   // La vidéo d'exemple du propriétaire (29/12/2026, à la place de Flexx) : /mnt/project-files/bandlab/exemple-stalak/stalak-v3-916.mp4, 450 images à 30 par seconde.
   // Trois passages sans coupe font les trois prises : le parking, la voiture, le parking de près.
-  const PRISES = [[132, 47], [198, 63], [373, 52]], prise = (k, t) => { const [a, n] = PRISES[k], i = Math.floor(Math.max(0, t) * 30) % (2 * n - 2); return clip(a + (i < n ? i : 2 * n - 2 - i)); };
+  const PRISES = [[132, 47], [198, 63], [393, 22]], prise = (k, t) => { const [a, n] = PRISES[k], i = Math.floor(Math.max(0, t) * 30) % (2 * n - 2); return clip(a + (i < n ? i : 2 * n - 2 - i)); };
   const ecran = (w0 = 404, h0 = 720) => { const c = toile(w0, h0), tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; const k = c.getContext('2d'); tx.peint = (im, plus) => { if (im) { const s = Math.max(w0 / im.width, h0 / im.height), a = w0 / s, b = h0 / s; k.drawImage(im, (im.width - a) / 2, (im.height - b) * .35, a, b, 0, 0, w0, h0); } plus?.(k); tx.needsUpdate = true; }; return tx; };
   const logo = new Image(); logo.src = base + 'marque/logo-mascotte-plat-S.png'; attente.push(logo.decode());
   const coeur = (r, i = 0) => { const s = new THREE.Shape(); s.moveTo(0, -.95 * r); s.bezierCurveTo(-1.5 * r, .1 * r, -.95 * r, 1.05 * r, 0, .42 * r); s.bezierCurveTo(.95 * r, 1.05 * r, 1.5 * r, .1 * r, 0, -.95 * r); const e = new THREE.ExtrudeGeometry(s, { depth: .3 * r, bevelEnabled: true, bevelSize: .1 * r, bevelThickness: .1 * r, bevelSegments: 3, curveSegments: 20 }), q = new THREE.Group(); O.net(put(q, e, toon(0xff3b5c, 0xff3b5c, .5), [0, 0, -.15 * r], { piece: 'coeur' + i }), 1); return calme(q); };
@@ -59,7 +59,7 @@ export function creerTroupe(o, base = '') {
     const tx = [0, 1, 2].map(() => ecran()), tels = tx.map(e => calme(telephone(e, { w: 3.6, h: 6.07 }))), gx = ecran(648, 1152), grand = calme(telephone(gx, { w: 3.6, h: 6.07 })), ecl = Array.from({ length: 8 }, () => { const e = calme(O.eclat(1, 0xfff3b0)); e.children[0].userData.fin = .5; g.add(e); return e; }), co = coeurs < 1e6 ? Array.from({ length: 13 }, (_, i) => { const c = coeur(1, i); g.add(c); return c; }) : []; g.add(...tels, grand);
     const TX = [188, 540, 892], TY = [664, 644, 664];
     // Ses mots du 29/12, 11 h 31 : « il y a trop d'effets sur l'extrait, choisis un moment plus chill ». Seulement des morceaux sans replay ni clignotement : [première image, nombre d'images].
-    const CALMES = [[306, 32], [198, 63], [373, 52]];
+    const CALMES = [[306, 32], [198, 63], [393, 22]];
     // Un plan calme par morceau, et la coupe tombe sur le temps de notre musique. Un morceau trop court repart en arrière au lieu de sauter.
     const montage = t => { const v = tN.filter(a => t >= a).length, t0 = v ? tN[v - 1] : CLAC, [a, n] = CALMES[v % 3], i = Math.floor(Math.max(0, t - t0) * 30 + .001) % (2 * n - 2); return clip(a + (i < n ? i : 2 * n - 2 - i)); };
     return Object.assign((t, { X = 620, Y = 850, ppu = 172, D = 11 } = {}) => { const c = entree(inv(t, CLAC - .2, CLAC)), apres = t >= CLAC;

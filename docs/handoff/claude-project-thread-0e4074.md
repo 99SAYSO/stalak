@@ -71,3 +71,8 @@ Le propriétaire trouve qu'il y a trop de vibrations de caméra dans toutes les 
 `Rythme` dans `son_bandlab.py` pose le morceau : la musique repart sur un premier temps après chaque silence. Il écrit la courbe du rythme dans `temps-x.json` (`rythme`), lue par `outils-film.js` (`bt(t)`) : pas de danse, rebonds et coupes du passage Stalak suivent la musique. Ordre obligatoire : `son-x.py` d'abord, puis les images. Seul `couverts` (mélodie baissée sous un mot) peut changer sans refaire les images.
 Mélange validé par le propriétaire le 29/12 à 1 h 56 (« What song? » version 6) : `son-a.py` de la branche `claude/project-thread-tw5lq2`, commit 4b5ac754. Beat sans filtre ni basse renforcée, -15 dB sous la voix, -10 dB sans voix, total -14 LUFS, pointes à -2 dB. Il refuse l'effet « sous l'eau ». Temps 61 à 64 du morceau à éviter (voix du producteur) ; temps 32 à 60 baissés de 2,5 dB (basse seule, plus grosse).
 Les films i à p (déjà livrés avec une autre musique) sont à reprendre dans l'historique d'avant le 29/12, 1 h 35.
+
+
+## 29/12, 11 h 31 : extrait Stalak plus calme
+
+Ses mots : « il y a trop d'effets sur l'extrait. Choisis un moment plus chill ». `passageStalak` (troupe.js) joue maintenant trois plans calmes de sa vidéo (`CALMES`), la coupe tombe sur le temps, plus de cœurs. **Versions à poster** : `video-january-22-v9`, `video-glad-bandlab-v7`, `video-rip-bandlab-v7`, `video-luh-tyler-v6`, `video-310babii-v6`. Les précédentes sont remplacées. January 22 v9 a été rendue avec le 3e plan à l'image 373 au lieu de 393.
