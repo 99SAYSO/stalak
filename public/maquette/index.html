@@ -56,6 +56,8 @@
   <p class="dk-tag" data-t="dkTag"></p>
   <h1 data-t="dkT"></h1>
   <p class="dk-p" data-t="dkP"></p>
+  <h2 data-t="hmT"></h2>
+  <div class="hmv" role="group"></div>
   <div class="dk-mode" role="group">
     <button type="button" data-mode="real" data-t="mReal"></button>
     <button type="button" data-mode="demo" data-t="mDemo"></button>
@@ -68,17 +70,16 @@
 <div id="app" data-s="home">
 
   <div id="vf">
-    <video id="ex" poster="a/home.jpg" muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <video id="ex" muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <!-- On arrival: the video made with Stalak, and the three takes it is cut from (#tks, above the snow) -->
+    <div id="hm" class="hz" aria-hidden="true"><canvas class="snowc"></canvas>
+      <div class="mv"><canvas id="hv" width="540" height="960"></canvas><i class="sh"></i><div class="tt"><span><svg viewBox="0 0 24 24"><path d="M12 20.600C5 16 2.600 12.400 2.600 8.900A4.900 4.900 0 0112 6.700a4.900 4.900 0 019.400 2.200c0 3.500-2.400 7.100-9.400 11.700z"/></svg><b></b></span><span><svg viewBox="0 0 24 24"><path d="M12 4c5 0 9 3.200 9 7.200s-4 7.200-9 7.200c-.8 0-1.600-.1-2.400-.2L5 20.800l.8-4C4 15.500 3 13.500 3 11.200 3 7.200 7 4 12 4z"/></svg><b></b></span><span><svg viewBox="0 0 24 24"><path d="M13.500 4.500l8 7-8 7v-4.300C8 14 5 15.500 2.600 19 3.200 13 6.500 9.300 13.500 8.800z"/></svg><b></b></span></div><p class="vw"><svg viewBox="0 0 24 24"><path d="M7 4.500l12 7.500-12 7.500z"/></svg><b></b></p></div>
+      <svg class="aw" viewBox="0 0 60 52"><path d="M5 18.500h23V5.500L55 26 28 46.500v-13H5z"/></svg>
+      <p id="hst"><i></i><span></span></p>
+    </div>
     <video id="cam" muted autoplay playsinline aria-hidden="true"></video>
     <div class="shade"></div>
-    <!-- On arrival: three takes of the same song, then the video made from them (it plays underneath) -->
-    <div id="tri" aria-hidden="true"><canvas class="snowc"></canvas><i class="tk k1"><canvas width="270" height="480"></canvas><b></b></i><i class="tk k2"><canvas width="270" height="480"></canvas><b></b></i><i class="tk k3"><canvas width="270" height="480"></canvas><b></b></i></div>
     <div class="brk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="tt" aria-hidden="true">
-      <span><svg viewBox="0 0 24 24"><path d="M12 20.600C5 16 2.600 12.400 2.600 8.900A4.900 4.900 0 0112 6.700a4.900 4.900 0 019.400 2.200c0 3.500-2.400 7.100-9.400 11.700z"/></svg><b>12.5K</b></span>
-      <span><svg viewBox="0 0 24 24"><path d="M12 4c5 0 9 3.200 9 7.200s-4 7.200-9 7.200c-.8 0-1.600-.1-2.400-.2L5 20.800l.8-4C4 15.500 3 13.500 3 11.200 3 7.200 7 4 12 4z"/></svg><b>320</b></span>
-      <span><svg viewBox="0 0 24 24"><path d="M13.500 4.500l8 7-8 7v-4.300C8 14 5 15.500 2.600 19 3.200 13 6.500 9.300 13.500 8.800z"/></svg><b>1.07K</b></span>
-    </div>
     <button id="tapv" type="button" aria-label="Stalak"></button>
     <div id="cd" aria-live="assertive"></div>
   </div>
@@ -87,10 +88,11 @@
 
   <!-- The snippet: always whole, planted above the snow -->
   <button type="button" id="card" aria-label=""><span id="pv" aria-hidden="true"></span><canvas id="scr" width="576" height="1024" aria-hidden="true"></canvas><span id="lyr" aria-hidden="true"></span><img id="wm" src="/badges/chaine.png" alt="" aria-hidden="true"><span id="playi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></span></button>
+  <button type="button" id="nw" data-a="pan-mark"><i><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></i></button>
 
   <!-- The snow: the only surface of the app. It goes up to give choices, down to film. -->
-  <div id="dock">
-    <div id="say"><p class="t"><span data-t="made"></span></p><p class="a"></p><p class="b"></p><p class="c"></p></div>
+  <div id="dock" class="hz">
+    <div id="say"><p class="a"></p><p class="b"></p><p class="c"></p></div>
     <div id="mas"><p class="bub"></p><img alt="" src="a/m-selfie.webp"></div>
     <div id="jug" aria-hidden="true"><img class="j1" src="a/j1.webp" alt=""><img class="j2" src="a/j2.webp" alt=""><i style="left:13.6%;top:24.4%;--r:28.700deg"></i><i style="left:50.1%;top:10%;--r:-12.500deg"></i><i style="left:86.6%;top:26%;--r:18.600deg"></i></div>
     <svg class="crest" viewBox="0 0 390 44" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="M0 25C62 38 128 31 196 22S318 3 390 13V45H0z"/><path class="l" d="M-4 24.500C62 38 128 31 196 22S318 3 394 13.600"/></svg>
@@ -126,9 +128,12 @@
       <div class="eq" aria-hidden="true"></div>
     </section>
 
-    <section class="pan" data-p="save" aria-label="Export">
-      <div class="offer free"><div><b data-t="svF"></b><small data-t="svFs"></small></div><button type="button" class="btn" data-a="exp-free" data-t="svFgo"></button></div>
-      <div class="offer pro"><div><b><svg viewBox="0 0 24 24" class="crw"><use href="#i-crown"/></svg><span data-t="svP"></span></b><small data-t="svPs"></small></div><button type="button" class="btn y" data-a="exp-pro" data-t="svPgo"></button><p class="fine" data-t="svPl"></p></div>
+    <section class="pan" data-p="mark" aria-labelledby="tMark">
+      <h2 id="tMark" data-t="nwT"></h2>
+      <p class="pp" data-t="nwP"></p>
+      <button type="button" class="btn y big" data-a="buy" data-t="ofGo"></button>
+      <p class="fine" data-t="svPl"></p>
+      <button type="button" class="btn" data-a="unpan" data-t="nwK"></button>
     </section>
 
     <section class="pan" data-p="cuts" aria-labelledby="tCuts"><h2 id="tCuts" data-t="tCuts"></h2><div class="paces"></div></section>
@@ -170,8 +175,10 @@
     <div id="bld" aria-live="polite"><h2 data-t="bdT"></h2><div class="bar"><i></i></div></div>
   </div>
 
+  <div id="tks" class="hz" aria-hidden="true"><i class="tk k1"><canvas></canvas><b></b></i><i class="tk k2"><canvas></canvas><b></b></i><i class="tk k3"><canvas></canvas><b></b></i></div>
+
   <!-- Fixed under the thumb: these controls never move, the snow moves behind them -->
-  <div id="ctl">
+  <div id="ctl" class="hz">
     <div class="up" id="uSlots"><div class="slots"><i class="slot"><b>1</b></i><i class="slot"><b>2</b></i><i class="slot"><b>3</b></i></div><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-go"/></svg><button type="button" class="res" data-a="build"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg><b></b></button></div>
     <div class="up" id="uPart">
       <div class="lens" role="group"><button type="button" data-len="15">15 s</button><button type="button" data-len="30">30 s</button><button type="button" data-len="60">60 s</button><button type="button" data-len="clip"><span data-t="clip"></span> <svg viewBox="0 0 24 24" class="crw"><use href="#i-crown"/></svg></button></div>
@@ -183,6 +190,8 @@
       <div class="rw"><button type="button" id="rec"><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="42"/><circle class="pg" cx="50" cy="50" r="42" pathLength="100"/></svg><i class="core"></i><b class="num"></b></button><span id="recL"></span></div>
       <button type="button" class="side" id="bR"><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></i><span></span></button>
     </div>
+    <button type="button" id="go" class="btn y big" data-a="start"><i></i><span data-t="go"></span></button>
+    <div class="hl"><button type="button" data-a="gallery"><svg viewBox="0 0 24 24"><use href="#i-gallery"/></svg><span data-t="have"></span></button><button type="button" data-a="how"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg><span data-t="howS"></span></button></div>
     <button type="button" id="save" class="btn y big" data-a="save"><span data-t="save"></span></button>
     <p id="foot"><span class="st" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.800l2.800 5.900 6.400.8-4.700 4.400 1.200 6.400L12 17.200l-5.700 3.100 1.200-6.400L2.800 9.500l6.400-.8z"/></svg></span><span data-t="foot"></span></p>
   </div>
@@ -219,10 +228,10 @@
 
   <section class="page" id="pDone"><canvas class="snowc"></canvas>
     <div class="sc">
-      <div class="hd"><img src="/emoji/star.webp" alt=""><h2><svg viewBox="0 0 24 24"><use href="#i-check"/></svg><span data-t="doT"></span></h2></div>
+      <div class="hd"><button type="button" class="rb bkk" data-a="done-back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button><h2><svg viewBox="0 0 24 24"><use href="#i-check"/></svg><span data-t="doT"></span></h2><img src="/emoji/star.webp" alt=""></div>
       <div class="of">
         <h3><span data-t="ofT"></span> <b data-t="ofTb"></b></h3>
-        <div class="cmp"><div class="fr"><img alt=""></div><img class="cw" src="/badges/chaine.png" alt=""><i class="bn"></i><span class="wA" data-t="ofA"></span><span class="wB" data-t="ofB"></span></div>
+        <div class="cmp"><div class="fr"><canvas width="360" height="640"></canvas></div><img class="cw" src="/badges/chaine.png" alt=""><i class="bn"></i><span class="wA" data-t="ofA"></span><span class="wB" data-t="ofB"></span></div>
         <p class="yl" data-t="ofP"></p>
         <ul><li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg><span data-t="of1"></span></li><li><svg viewBox="0 0 24 24"><use href="#i-check"/></svg><span data-t="of2"></span></li></ul>
         <button type="button" class="btn y big" data-a="buy" data-t="ofGo"></button>
@@ -258,10 +267,11 @@
   <div id="toast" role="status"></div>
 
   <!-- The mock-up's own tab: not part of the design -->
-  <button type="button" id="mk" data-a="mk" data-t="mk"></button>
+  <button type="button" id="mk" class="hz" data-a="mk" data-t="mk"></button>
   <section id="mkp" aria-labelledby="mkT" hidden>
     <div class="in"><button type="button" class="rb x" data-a="mk"><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
       <h2 id="mkT" data-t="mkTt"></h2><p data-t="mkP"></p>
+      <h3 data-t="hmT"></h3><div class="hmv" role="group"></div>
       <div class="dk-mode" role="group"><button type="button" data-mode="real" data-t="mReal"></button><button type="button" data-mode="demo" data-t="mDemo"></button></div>
       <h3 data-t="mGo"></h3><div class="mk-list"></div>
       <div class="mk-ft"><button type="button" data-a="lang" data-t="mLang"></button><button type="button" data-a="restart" data-t="mAgain"></button></div>

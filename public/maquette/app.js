@@ -10,7 +10,7 @@ const QS = new URLSearchParams(location.search);
 const EX = '/demo/example/', abs = u => new URL(u, document.baseURI).href;
 // The test address sends a video whole or not at all (no partial downloads): read straight from it, a video cannot jump, and Safari may refuse to start it.
 // So every example video is downloaded first and played from memory.
-const mem = {}, whole = u => mem[u] || (mem[u] = fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.blob(); }).then(b => URL.createObjectURL(b.type ? b : new Blob([b], { type: 'video/mp4' }))).catch(() => { delete mem[u]; return u; }));
+const mem = {}, whole = u => mem[u] || (mem[u] = fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); }).then(b => URL.createObjectURL(new Blob([b], { type: 'video/mp4' }))).catch(() => { delete mem[u]; return u; }));
 const takeUrl = i => EX + 'take' + i + '.mp4';
 
 /* ================= words ================= */
@@ -21,29 +21,30 @@ fr: {
   foot: '4,7/5 · Gratuit · Sans inscription', footReady: 'Un seul appui : 3 prises à la suite', footLive: 'Tes vidéos restent sur ton téléphone', footBetween: 'Touche le rond pour filmer tout de suite', footPause: 'En pause. Touche le rond quand tu es prêt.',
   made: 'Fait avec Stalak', take: 'Prise {n} sur 3', left: '{s} s', ready0: 'Dans {s} s',
   film: 'Filmer', filmN: 'Prise {n}', now: 'Prise {n}', stop: 'Arrêter',
-  gallery: 'J’ai déjà\nfilmé', how: 'Comment\nça marche', song: 'Mon son', redo: 'Refaire', pause: 'Pause', resume: 'Reprendre',
+  gallery: 'J’ai déjà\nfilmé', how: 'Comment\nça marche', go: 'Filmer ma 1re prise', have: 'J’ai déjà filmé', howS: 'Comment ça marche', hmT: 'L’accueil, 3 versions', youF: 'Tu filmes', h1: 'Plein écran', h2: 'Avant, après', h3: 'Trois bandes', song: 'Mon son', redo: 'Refaire', pause: 'Pause', resume: 'Reprendre',
   res: 'Ton snippet', resN: 'Voir à {n}',
   tip2: 'Bien ! Prise 2 : viens plus près.', tip3: 'La dernière : tourne\u2060-\u2060toi, change de décor.', tipR: 'On la refait. Prêt ?',
   hwT: 'Comment ça marche', hw1: 'Choisis ton son', hw1s: 'Un fichier, une vidéo, ou tu le fais écouter.', hw2: 'Rappe-le 3 fois', hw2s: 'Il passe, tu rappes face à la caméra. Change d’endroit à chaque fois.', hw3: 'On fait le montage', hw3s: 'Les coupes tombent pile sur le beat. Tu n’as plus qu’à poster.', hwGo: 'C’est parti',
   sgT: 'Tu rappes sur quel son ?', sg1: 'Mon fichier', sg1s: 'MP3, WAV ou M4A', sg2: 'Une vidéo de ma galerie', sg2s: 'On garde juste le son', sg3: 'Fais-le écouter à Stalak', sg3s: 'Enceinte, voiture, autre téléphone', sg4: 'Essayer avec « neva die » de 99Sayso',
   erT: 'J’écoute ton son…', erP: 'Approche ton téléphone de la musique. 15 secondes suffisent.', cancel: 'Annuler',
   wBeat: 'Je trouve le beat…', wTakes: 'Je cale tes prises sur le son…',
-  exportq: ['Exporte', 'ton snippet', ''], svF: 'Gratuit', svFs: 'Exports illimités · Avec le filigrane Stalak', svFgo: 'Exporter gratuitement', svP: 'Pro', svPs: 'Sans filigrane · Tous les filtres · Les effets · Paroles automatiques', svPgo: 'Retirer le filigrane pour 1 €', svPl: 'Puis 7,99 €/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
+  svPl: 'Puis 7,99 €/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
   wdT: 'Paroles', wd1: 'Paroles automatiques', wd1s: 'Stalak écoute et les écrit pour toi', wd2: 'Je les écris', wd2s: 'Gratuit', wd0: 'Sans paroles',
   lkT: 'Filtre', fxT: 'Effets', fxP: 'Posés pile avant le drop, jamais au hasard. Touche pour les voir sur tes prises.', fx1: 'Clignote', fx2: 'Rejoue', fx3: '1, 2, 3', fmT: 'Format', clip: 'Clip',
   dnT: 'La caméra est bloquée', dnP: 'Pas grave : ton snippet marche aussi avec des vidéos déjà filmées.', dnGo: 'Choisir mes vidéos', dnRe: 'Réessayer la caméra', dnHow: 'Pour la rallumer : réglages du site dans ton navigateur, puis Caméra et Micro sur « Autoriser ».',
   inT: 'Filme dans ton navigateur', in1: 'Touche ••• en haut à droite', in2: 'Choisis « Ouvrir dans le navigateur »',
   bdT: 'Je coupe sur ton beat', flip: 'Retourner', light: 'Lumière', tRemix: 'Remixer', tWords: 'Paroles', tLook: 'Filtres', tFx: 'Effets', tFormat: 'Format', tCuts: 'Coupes', pace: { pose: 'Posées', normal: 'Normales', nerveux: 'Nerveuses' },
   save: 'Enregistrer ma vidéo', ioT: '« stalak.app » souhaite accéder à l’appareil photo et au micro', ioP: 'Fenêtre du téléphone. Ici, c’est un exemple : rien n’est allumé.', ioN: 'Refuser', ioY: 'Autoriser',
-  mkT: 'Ta vidéo se prépare', doT: 'Ta vidéo est prête', ofT: 'Poste-la', ofTb: 'sans filigrane', ofA: 'Avec', ofB: 'Sans', ofP: '7 jours de Pro compris', of1: 'Tous les filtres et effets', of2: 'Paroles automatiques', ofGo: 'Retirer pour 1 €', ofS: 'Enregistrer gratuitement', ofSs: 'avec le filigrane',
+  mkT: 'Ta vidéo se prépare', doT: 'Ta vidéo est prête', ofT: 'Poste-la', ofTb: 'sans filigrane', ofA: 'Avec', ofB: 'Sans', ofP: '7 jours de Pro compris', of1: 'Tous les filtres et effets', of2: 'Paroles automatiques', ofGo: 'Retirer pour 1 €', ofS: 'Enregistrer gratuitement', ofSs: 'avec le filigrane', ofPfx: 'Tes effets et 7 jours de Pro compris', ofPlk: 'Ton filtre et 7 jours de Pro compris', ofSsfx: 'avec le filigrane, sans les effets', ofSslk: 'avec le filigrane, sans le filtre',
+  nwT: 'Ta vidéo sans filigrane', nwP: '7 jours de Pro compris : tous les filtres, les effets, les paroles automatiques.', nwK: 'Garder le filigrane', aNw: 'Retirer le filigrane', aEdit: 'Retour au montage',
   agT: 'Même son, nouveau snippet', agS: 'Ton son est prêt, il reste juste à filmer.',
   lbT: 'Mes snippets', lbA: 'Mon compte', lbH: 'Aide', lbGo: 'Filmer un snippet', lbGo2: 'Même son, nouveau snippet', lbE: 'Ton premier snippet arrive ici', lbP: 'Pack de 10 vidéos', lbTod: 'Aujourd’hui', takesN: '{n} prises',
   prT: 'Fais décoller', prTb: 'ton son', prM: 'Mensuel', prY: 'Annuel', prC: 'Packs de 10 vidéos · tout Pro', prP: 'Sans filigrane · filtres · effets · mode Clip', prMost: 'Le plus choisi', prGo: 'Prendre Pro', prK: 'Garder la version gratuite', prSame: 'Dans la maquette : cette page reste celle d’aujourd’hui, avec le mot « effets » en plus.', mo: 'par mois', per: '/mois', yr: '12 mois · {y}',
   mk: 'Maquette', mkTt: 'La maquette', mkP: 'Tout marche pour de vrai : la caméra, le beat, les coupes. Seuls l’enregistrement final, le compte et le paiement sont simulés.', mReal: 'Avec ma caméra, pour de vrai', mDemo: 'Sans filmer, avec des prises d’exemple', mGo: 'Aller à un écran', mLang: 'English version', mAgain: 'Recommencer',
-  dkTag: 'Maquette du 28 décembre', dkT: 'La caméra, c’est l’accueil', dkP: 'Touche le gros bouton rouge et filme. Le montage se fait pour de vrai, sur ton beat.', dkQr: 'Ouvre-la sur ton téléphone, c’est là qu’elle prend son sens.', dk1: 'Touchers avant de voir son snippet', dk2: 'Écrans à traverser', dkN: 'Aujourd’hui barré, proposition à côté. Comptés pour quelqu’un qui arrive et filme.',
+  dkTag: 'Maquette du 29 décembre', dkT: 'La caméra, c’est l’accueil', dkP: 'Touche le bouton jaune et filme. Le montage se fait pour de vrai, sur ton beat.', dkQr: 'Ouvre-la sur ton téléphone, c’est là qu’elle prend son sens.', dk1: 'Touchers avant de voir son snippet', dk2: 'Écrans à traverser', dkN: 'Aujourd’hui barré, proposition à côté. Comptés pour quelqu’un qui arrive et filme.',
   tSaved: 'Dans la vraie version, la vidéo part dans ta galerie.', tPay: 'Dans la vraie version, le paiement s’ouvre ici.', tClip: 'Clip 16:9 : réservé aux abonnés', tProLook: 'Filtre Pro : à essayer ici, à exporter avec l’abonnement', tFxOn: 'Regarde juste avant le drop', tNote: 'Page inchangée par rapport à aujourd’hui.', tStop: 'Prise annulée. Ton son est toujours là.', tShort: 'Vidéo trop courte ou illisible, je la laisse de côté.', tSong: 'Je n’arrive pas à lire ce fichier. Essaie un MP3.', tMic: 'Je n’ai rien entendu. Monte le son et réessaie.', tRemixed: 'Nouveau montage', tWordsOn: 'Dans la vraie version, ce sont tes paroles.', tDemo: 'Mode exemple : ces prises sont celles de 99Sayso', tFlash: 'Lumière autour de l’écran',
   aSound: 'Son de l’exemple', aRec: 'Filmer', aStop: 'Arrêter la prise', aPlay: 'Lecture ou pause', aWin: 'Passage du son', aBack: 'Retour à la caméra', aMenu: 'Mes snippets et mon compte', aClose: 'Fermer',
-  scr: { home: 'Accueil', ask: 'Autorisation', song: 'Choix du son', ready: 'Prêt à filmer', rec: 'En train de filmer', between: 'Entre deux prises', build: 'Montage', pv: 'Aperçu', fx: 'Effets (Pro)', save: 'Export', done: 'Vidéo prête', lib: 'Mes snippets', denied: 'Caméra refusée', insta: 'Ouvert dans Instagram' },
+  scr: { home: 'Accueil', ask: 'Autorisation', song: 'Choix du son', ready: 'Prêt à filmer', rec: 'En train de filmer', between: 'Entre deux prises', build: 'Montage', pv: 'Aperçu', fx: 'Effets (Pro)', mark: 'Sans filigrane', done: 'Vidéo prête', lib: 'Mes snippets', denied: 'Caméra refusée', insta: 'Ouvert dans Instagram' },
   look: { none: 'Aucun', givre: 'Givre', film35: 'Film 35 mm', nb: 'Noir & blanc', golden: 'Golden hour', vhs: 'VHS', y2k: 'Y2K', nuit: 'Vision nocturne' }, words: ['neva', 'neva die', 'neva', 'neva die']
 },
 en: {
@@ -52,29 +53,30 @@ en: {
   foot: '4.7/5 · Free · No signup', footReady: 'One tap: 3 takes in a row', footLive: 'Your videos stay on your phone', footBetween: 'Tap the button to film right now', footPause: 'Paused. Tap the button when you’re ready.',
   made: 'Made with Stalak', take: 'Take {n} of 3', left: '{s}s', ready0: 'In {s}s',
   film: 'Film', filmN: 'Take {n}', now: 'Take {n}', stop: 'Stop',
-  gallery: 'I already\nfilmed', how: 'How it\nworks', song: 'My song', redo: 'Redo', pause: 'Pause', resume: 'Resume',
+  gallery: 'I already\nfilmed', how: 'How it\nworks', go: 'Film my first take', have: 'I already filmed', howS: 'How it works', hmT: 'The home, 3 versions', youF: 'You film', h1: 'Full screen', h2: 'Before, after', h3: 'Three bands', song: 'My song', redo: 'Redo', pause: 'Pause', resume: 'Resume',
   res: 'Your snippet', resN: 'See with {n}',
   tip2: 'Nice! Take 2: come closer.', tip3: 'Last one: turn around, new background.', tipR: 'Let’s redo it. Ready?',
   hwT: 'How it works', hw1: 'Pick your song', hw1s: 'A file, a video, or play it out loud.', hw2: 'Rap it 3 times', hw2s: 'It plays, you rap to the camera. Switch spots each time.', hw3: 'We edit the video', hw3s: 'Every cut lands on the beat. All you do is post.', hwGo: 'Let’s go',
   sgT: 'Which song are you rapping?', sg1: 'My file', sg1s: 'MP3, WAV or M4A', sg2: 'A video from my gallery', sg2s: 'We only keep its sound', sg3: 'Play it for Stalak', sg3s: 'Speaker, car, another phone', sg4: 'Try it with “neva die” by 99Sayso',
   erT: 'Listening to your song…', erP: 'Hold your phone near the music. 15 seconds is enough.', cancel: 'Cancel',
   wBeat: 'Finding the beat…', wTakes: 'Syncing your takes to the song…',
-  exportq: ['Export', 'your snippet', ''], svF: 'Free', svFs: 'Unlimited exports · With the Stalak watermark', svFgo: 'Export for free', svP: 'Pro', svPs: 'No watermark · All filters · Effects · Auto lyrics', svPgo: 'Remove the watermark for $1', svPl: 'Then $7.99/mo from {d}, unless you cancel. Cancel anytime.',
+  svPl: 'Then $7.99/mo from {d}, unless you cancel. Cancel anytime.',
   wdT: 'Lyrics', wd1: 'Auto lyrics', wd1s: 'Stalak listens and writes them for you', wd2: 'I’ll type them', wd2s: 'Free', wd0: 'No lyrics',
   lkT: 'Filter', fxT: 'Effects', fxP: 'Placed right before the drop, never at random. Tap to see them on your takes.', fx1: 'Blink', fx2: 'Replay', fx3: '1, 2, 3', fmT: 'Format', clip: 'Clip',
   dnT: 'Your camera is blocked', dnP: 'No problem: your snippet also works with videos you already filmed.', dnGo: 'Pick my videos', dnRe: 'Try the camera again', dnHow: 'To turn it back on: site settings in your browser, then Camera and Microphone on “Allow”.',
   inT: 'Film in your browser', in1: 'Tap ••• at the top right', in2: 'Choose “Open in browser”',
   bdT: 'Cutting on your beat', flip: 'Flip', light: 'Light', tRemix: 'Remix', tWords: 'Lyrics', tLook: 'Filters', tFx: 'Effects', tFormat: 'Format', tCuts: 'Cuts', pace: { pose: 'Chill', normal: 'Normal', nerveux: 'Fast' },
   save: 'Save my video', ioT: '“stalak.app” would like to access the camera and microphone', ioP: 'Your phone’s own window. This one is an example: nothing is turned on.', ioN: 'Don’t Allow', ioY: 'Allow',
-  mkT: 'Getting your video ready', doT: 'Your video is ready', ofT: 'Post it', ofTb: 'without the watermark', ofA: 'With', ofB: 'Without', ofP: '7 days of Pro included', of1: 'All filters and effects', of2: 'Auto lyrics', ofGo: 'Remove it for $1', ofS: 'Save for free', ofSs: 'with the watermark',
+  mkT: 'Getting your video ready', doT: 'Your video is ready', ofT: 'Post it', ofTb: 'without the watermark', ofA: 'With', ofB: 'Without', ofP: '7 days of Pro included', of1: 'All filters and effects', of2: 'Auto lyrics', ofGo: 'Remove it for $1', ofS: 'Save for free', ofSs: 'with the watermark', ofPfx: 'Your effects and 7 days of Pro included', ofPlk: 'Your filter and 7 days of Pro included', ofSsfx: 'with the watermark, no effects', ofSslk: 'with the watermark, no filter',
+  nwT: 'Your video, no watermark', nwP: '7 days of Pro included: every filter, the effects, auto lyrics.', nwK: 'Keep the watermark', aNw: 'Remove the watermark', aEdit: 'Back to the edit',
   agT: 'Same song, new snippet', agS: 'Your song is ready, all that’s left is to film.',
   lbT: 'My snippets', lbA: 'My account', lbH: 'Help', lbGo: 'Film a snippet', lbGo2: 'Same song, new snippet', lbE: 'Your first snippet lands here', lbP: 'Pack of 10 videos', lbTod: 'Today', takesN: '{n} takes',
   prT: 'Make your song', prTb: 'take off', prM: 'Monthly', prY: 'Yearly', prC: 'Packs of 10 videos · everything in Pro', prP: 'No logo · filters · effects · Clip mode', prMost: 'Most popular', prGo: 'Get Pro', prK: 'Keep the free version', prSame: 'In this mock-up: the page stays as it is today, plus the word “effects”.', mo: 'a month', per: '/mo', yr: '12 mo · {y}',
   mk: 'Mock-up', mkTt: 'The mock-up', mkP: 'It really works: the camera, the beat, the cuts. Only the final save, the account and the payment are simulated.', mReal: 'With my camera, for real', mDemo: 'Without filming, with example takes', mGo: 'Go to a screen', mLang: 'Version française', mAgain: 'Start over',
-  dkTag: 'Mock-up, December 28', dkT: 'The camera is the home screen', dkP: 'Tap the big red button and film. The edit really happens, on your beat.', dkQr: 'Open it on your phone, that’s where it makes sense.', dk1: 'Taps before seeing the snippet', dk2: 'Screens to go through', dkN: 'Today crossed out, the proposal next to it. Counted for someone who arrives and films.',
+  dkTag: 'Mock-up, December 29', dkT: 'The camera is the home screen', dkP: 'Tap the yellow button and film. The edit really happens, on your beat.', dkQr: 'Open it on your phone, that’s where it makes sense.', dk1: 'Taps before seeing the snippet', dk2: 'Screens to go through', dkN: 'Today crossed out, the proposal next to it. Counted for someone who arrives and films.',
   tSaved: 'In the real version, the video goes to your gallery.', tPay: 'In the real version, checkout opens here.', tClip: '16:9 Clip: subscribers only', tProLook: 'Pro filter: try it here, export it with a subscription', tFxOn: 'Watch right before the drop', tNote: 'Same page as today.', tStop: 'Take canceled. Your song is still here.', tShort: 'Video too short or unreadable, leaving it out.', tSong: 'I can’t read this file. Try an MP3.', tMic: 'I couldn’t hear anything. Turn it up and try again.', tRemixed: 'New edit', tWordsOn: 'In the real version, these are your lyrics.', tDemo: 'Example mode: these takes are 99Sayso’s', tFlash: 'Light around the screen',
   aSound: 'Example sound', aRec: 'Film', aStop: 'Stop the take', aPlay: 'Play or pause', aWin: 'Part of the song', aBack: 'Back to the camera', aMenu: 'My snippets and account', aClose: 'Close',
-  scr: { home: 'Home', ask: 'Permission', song: 'Song', ready: 'Ready to film', rec: 'Filming', between: 'Between takes', build: 'Editing', pv: 'Preview', fx: 'Effects (Pro)', save: 'Export', done: 'Video ready', lib: 'My snippets', denied: 'Camera denied', insta: 'Opened in Instagram' },
+  scr: { home: 'Home', ask: 'Permission', song: 'Song', ready: 'Ready to film', rec: 'Filming', between: 'Between takes', build: 'Editing', pv: 'Preview', fx: 'Effects (Pro)', mark: 'No watermark', done: 'Video ready', lib: 'My snippets', denied: 'Camera denied', insta: 'Opened in Instagram' },
   look: { none: 'None', givre: 'Frost', film35: '35 mm film', nb: 'Black & white', golden: 'Golden hour', vhs: 'VHS', y2k: 'Y2K', nuit: 'Night vision' }, words: ['neva', 'neva die', 'neva', 'neva die']
 } };
 for (const k in T.fr){ const f = v => typeof v === 'string' ? v.replace(/« /g, '«\u00a0').replace(/ (»|\?|!|:|€|%|·)/g, '\u00a0$1') : Array.isArray(v) ? v.map(f) : v; T.fr[k] = f(T.fr[k]); }
@@ -82,9 +84,9 @@ const LOOKS = [['none', ''], ['givre', 'saturate(.78) brightness(1.08) contrast(
   ['golden', 'sepia(.36) saturate(1.55) brightness(1.05)', 1], ['vhs', 'contrast(1.18) saturate(1.45) brightness(1.04) hue-rotate(6deg)', 1], ['y2k', 'saturate(1.7) contrast(1.12) hue-rotate(-14deg)', 1], ['nuit', 'grayscale(1) sepia(1) hue-rotate(62deg) saturate(3.4) brightness(.9) contrast(1.2)', 1]];
 const FMTS = [['9:16', 34, 60, ''], ['4:5', 44, 55, ''], ['1:1', 48, 48, ''], ['16:9', 60, 34, 'clip']];
 
-const S = { s: 'home', mode: QS.get('m') === 'demo' ? 'demo' : 'real', lang: QS.get('l') || (localStorage.getItem('mq-lang') || 'fr'), run: 0, stream: null, facing: 'user', song: null, len: 15, a: 0, b: 0,
+const S = { h: +(QS.get('h') || localStorage.getItem('mq-h') || 1), s: 'home', mode: QS.get('m') === 'demo' ? 'demo' : 'real', lang: QS.get('l') || (localStorage.getItem('mq-lang') || 'fr'), run: 0, stream: null, facing: 'user', song: null, len: 15, a: 0, b: 0,
   takes: [], pend: [], timer: 3, fmt: '9:16', look: 'none', words: false, fx: new Set(), seed: 7, pace: 'normal', plan: [], pan: null, made: [], beta: 0, paused: false, per: 'y' };
-if (!T[S.lang]) S.lang = 'fr';
+if (!T[S.lang]) S.lang = 'fr'; if (![1, 2, 3].includes(S.h)) S.h = 1;
 const t = (k, o) => { let s = T[S.lang][k]; if (s == null) s = k; if (o) for (const n in o) s = s.replace('{' + n + '}', o[n]); return s; };
 const fmtS = s => t('left', { s: Math.max(0, Math.ceil(s - .05)) });
 
@@ -99,6 +101,7 @@ function words(){
   buildLists(); paint(true);
 }
 function buildLists(){
+  $$('.hmv').forEach(l => { l.innerHTML = ''; for (const n of [1, 2, 3]){ const b = document.createElement('button'), i = document.createElement('img'), k = document.createElement('b'); b.type = 'button'; b.dataset.h = n; i.src = 'a/h' + n + '.jpg'; i.alt = ''; k.textContent = n; b.append(i, k, t('h' + n)); b.classList.toggle('on', n === S.h); b.setAttribute('aria-pressed', n === S.h); l.append(b); } });
   $$('.mk-list').forEach(l => { l.innerHTML = ''; for (const k in T[S.lang].scr){ const b = document.createElement('button'); b.type = 'button'; b.dataset.go = k; b.textContent = T[S.lang].scr[k]; b.classList.toggle('on', k === here()); l.append(b); } });
   const lk = $('.looks'); lk.innerHTML = '';
   for (const [id, f, pro] of LOOKS){ const b = document.createElement('button'); b.type = 'button'; b.dataset.look = id; b.className = id === S.look ? 'on' : ''; const i = document.createElement('i'); i.style.backgroundImage = `url("${abs((S.takes[1] || S.takes[0] || { thumb: 'a/t2.jpg' }).thumb)}")`; i.style.filter = f || 'none';
@@ -109,11 +112,11 @@ function buildLists(){
   $$('.eq').forEach(e => { if (!e.children.length) for (let i = 0; i < 19; i++){ const b = document.createElement('i'); b.style.animationDelay = -(i * 137 % 900) + 'ms'; b.style.animationDuration = 560 + (i * 211 % 520) + 'ms'; e.append(b); } });
   $$('.pl .am').forEach(a => { const b = $('b', a); b.textContent = b.dataset[S.per] + t('per'); $('small', a).textContent = S.per === 'm' ? t('mo') : t('yr', { y: b.dataset.y === '$4.17' ? '$49.99' : '$99.99' }); });
 }
-const here = () => S.pan && ['song', 'fx', 'save', 'denied', 'insta'].includes(S.pan) ? S.pan : S.s === 'live' ? 'song' : S.s === 'count' ? 'rec' : $('#pDone').classList.contains('on') ? 'done' : $('#pLib').classList.contains('on') ? 'lib' : S.s;
+const here = () => S.pan && ['song', 'fx', 'mark', 'denied', 'insta'].includes(S.pan) ? S.pan : S.s === 'live' ? 'song' : S.s === 'count' ? 'rec' : $('#pDone').classList.contains('on') ? 'done' : $('#pLib').classList.contains('on') ? 'lib' : S.s;
 let sayK = '';
 function say(k, o){
   const box = $('#say'), id = k + JSON.stringify(o || 0) + S.lang; if (id === sayK) return; const first = !sayK; sayK = id;
-  const put = () => { const v = T[S.lang][k] || ['', '', '']; ['a', 'b', 'c'].forEach((c, i) => { $('.' + c, box).textContent = (v[i] || '').replace('{n}', o && o.n); }); box.classList.remove('off'); };
+  const put = () => { const v = T[S.lang][k] || ['', '', '']; ['a', 'b', 'c'].forEach((c, i) => { $('.' + c, box).textContent = (v[i] || '').replace('{n}', o && o.n); }); box.dataset.k = k; box.classList.remove('off'); };
   if (first) return put(); box.classList.add('off'); setTimeout(() => { if (sayK === id) put(); }, 170);
 }
 function chip(txt){ const c = $('#chip'); if (!txt) return c.classList.add('off'); const s = $('span', c); if (s.textContent !== txt) s.textContent = txt; c.classList.remove('off'); }
@@ -124,7 +127,7 @@ function slots(cur){
 }
 function paint(){
   const s = S.s, n = S.takes.length + 1;
-  if (S.pan === 'save') say('exportq'); else if (T[S.lang][s]) say(s === 'ready' && n > 1 && n < 4 ? 'ready2' : s, { n });
+  if (T[S.lang][s]) say(s === 'ready' && n > 1 && n < 4 ? 'ready2' : s, { n });
   $('#foot span:last-child').textContent = t({ ready: 'footReady', live: 'footLive', ask: 'footLive', between: S.paused ? 'footPause' : 'footBetween' }[s] || 'foot');
   if (s === 'between'){ side($('#bL'), 'redo', '#ffb9d6', t('redo'), 'redo'); side($('#bR'), S.paused ? 'play' : 'pause', '#a9d3ff', t(S.paused ? 'resume' : 'pause'), 'pause'); }
   else { side($('#bL'), 'gallery', '#a9d3ff', t('gallery'), 'gallery'); if (s === 'home') side($('#bR'), 'help', '#fff', t('how'), 'how'); else side($('#bR'), 'note', '#d9c2ff', S.song ? S.song.name : t('song'), 'song', !!S.song); }
@@ -132,34 +135,47 @@ function paint(){
   rec.setAttribute('aria-label', t(s === 'rec' || s === 'count' ? 'aStop' : 'aRec'));
   if (s !== 'home') slots(['live', 'between'].includes(s) ? S.takes.length : -1); else $('.res b').textContent = t('res');
   if (!['rec', 'count', 'between'].includes(s)) chip('');
-  const tl = $('#tL span'); tl.textContent = S.made.length ? t('lbT') : 'Stalak'; $('#tL').dataset.a = s === 'pv' ? (S.pan ? 'unpan' : 'back') : 'menu'; $('#tL').setAttribute('aria-label', t(s === 'pv' ? 'aBack' : 'aMenu'));
+  const tl = $('#tL span'); tl.textContent = S.made.length ? t('lbT') : 'Stalak'; $('#tL').dataset.a = s === 'pv' ? (S.pan ? 'unpan' : 'back') : 'menu'; $('#tL').setAttribute('aria-label', t(s === 'pv' ? 'aBack' : 'aMenu')); $('#nw').setAttribute('aria-label', t('aNw')); $('.bkk').setAttribute('aria-label', t('aEdit'));
   $$('.mk-list button').forEach(b => b.classList.toggle('on', b.dataset.go === here()));
 }
 function go(s){ S.s = s; app.dataset.s = s; closePan(true); paint(); if (s === 'home') startEx(); else ex.pause(); snowRun(); }
 function openPan(k){
   $$('.pan').forEach(p => p.classList.toggle('on', p.dataset.p === k)); const p = $(`.pan[data-p=${k}]`);
-  S.pan = k; dock.style.setProperty('--ph', p.offsetHeight + 'px'); app.classList.add('open'); app.classList.toggle('asksave', k === 'save'); if (k === 'save') $('#mas img').src = '/emoji/cool.webp'; fitPv();
+  S.pan = k; dock.style.setProperty('--ph', p.offsetHeight + 'px'); app.classList.add('open'); app.classList.toggle('nowm', k === 'mark'); fitPv();
   $$('video', p).forEach(v => { if (v.src) return v.play().catch(() => {}); whole(v.dataset.src).then(u => { v.src = u; if (S.pan === k) v.play().catch(() => {}); }); }); $$('.eq', p).forEach(e => e.classList.toggle('auto', k !== 'ear' || S.mode === 'demo')); paint();
 }
-function closePan(quiet){ if (!S.pan) return; $$(`.pan[data-p=${S.pan}] video`).forEach(v => v.pause()); S.pan = null; app.classList.remove('open', 'asksave'); fitPv(); $$('.pan').forEach(p => p.classList.remove('on')); if (!quiet) paint(); }
+function closePan(quiet){ if (!S.pan) return; $$(`.pan[data-p=${S.pan}] video`).forEach(v => v.pause()); S.pan = null; app.classList.remove('open', 'nowm'); fitPv(); $$('.pan').forEach(p => p.classList.remove('on')); if (!quiet) paint(); }
 let toastT; function toast(m, ms){ const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms || 2600); }
 function page(id){ $$('.page').forEach(p => p.classList.toggle('on', p.id === id)); app.classList.toggle('paged', !!id); snowRun(); paint(); }
 
 /* ================= the example on arrival ================= */
 let exRaf = 0; const FX = { hist: [], free: [], w: 360, h: 640 }, scr = $('#scr'), sg = scr.getContext('2d', { alpha: false });
-// One video, one clock. First the three takes at the same moment of the song (tiled 2 x 2, each drawn in its own card),
-// then the snippet the app's engine cuts from them. The cards cover the tiles, gather on the last beats, and open on the snippet.
-const TRI = { el: $('#tri'), cv: $$('#tri .tk canvas'), join: 2.62, tiles: 2.93, clip: 3.067, back: 8.96 };
-function startEx(){ cancelAnimationFrame(exRaf); if (ex.src) ex.play().catch(() => { if (!ex.muted){ ex.muted = true; $('#snd').classList.remove('on'); ex.play().catch(() => {}); } }); TRI.cv.forEach((c, i) => { $('b', c.parentNode).textContent = t('filmN', { n: i + 1 }); });
-  const f = () => { if (S.s !== 'home') return; exRaf = requestAnimationFrame(f); const p = ex.currentTime, k = p < TRI.join ? 'takes' : p < TRI.clip ? 'join' : p < TRI.back ? 'clip' : 'back';
-    if (k !== app.dataset.ex){ if (k === 'back') app.dataset.pass = 2; app.dataset.ex = k; TRI.el.classList.toggle('on', k !== 'clip'); snowRun(); }
-    if (p > 0 && p < TRI.tiles && ex.readyState > 1){ const w = ex.videoWidth / 2, h = ex.videoHeight / 2; TRI.cv.forEach((c, i) => { try { c.getContext('2d').drawImage(ex, i % 2 * w, (i >> 1) * h, w, h, 0, 0, c.width, c.height); } catch(e){} }); } };
+// One video, one clock. Left of its picture: what fills the screen. Right: the three takes at the same moment of the song.
+// First the same bar is filmed three times, one take after the other (film), then comes the snippet the app's engine cuts from them (from M on).
+const HM = { tks: $('#tks'), tk: $$('.tk'), cv: $$('.tk canvas'), g: $('#hv').getContext('2d'), st: $('#hst'), film: [0, 1.533, 3.067], M: 4.6, end: 10.7,
+  cut: [[4.6, 0], [5.367, 1], [6.1, 2], [6.867, 1], [7.633, 2], [9.167, 1], [9.933, 2]], n: 0, key: '', up: [[$('.tt span:nth-child(1) b'), 3100, 12500], [$('.tt span:nth-child(2) b'), 84, 320], [$('.tt span:nth-child(3) b'), 240, 1070], [$('.vw b'), 61000, 249300]] };
+const kilo = v => v < 1000 ? String(Math.round(v)) : (v < 10000 ? (v / 1000).toFixed(2) : (v / 1000).toFixed(1)) + 'K';
+const climb = q => { const e = 1 - Math.pow(1 - clamp(q, 0, 1), 2.2); for (const [b, a, z] of HM.up){ const x = kilo(a + (z - a) * e); if (b.textContent !== x) b.textContent = x; } };
+// k: 'f1' 'f2' 'f3' (a take being filmed) or 'm' (the finished video); air: the take on screen
+function homeAt(k, air){ const key = k + air + S.h + S.lang; if (key === HM.key) return; HM.key = key; app.dataset.ex = k; const f = k[0] === 'f' ? +k[1] - 1 : -1;
+  HM.tk.forEach((e, i) => { const c = S.h === 3 ? (k === 'm' ? 'gone' : '') : f < 0 ? (i === air ? 'air' : '') : i === f ? 'live' : i > f ? 'no' : ''; e.className = 'tk k' + (i + 1) + (c ? ' ' + c : ''); const b = $('b', e); b.dataset.n = i + 1; b.textContent = c === 'no' ? i + 1 : t('filmN', { n: i + 1 }); });
+  HM.st.className = f >= 0 && S.h === 1 ? 'rec' : f >= 0 ? 'off' : ''; $('span', HM.st).textContent = f >= 0 ? t('youF') : t('made'); }
+function homeDraw(){ const w = ex.videoWidth, side = S.h === 3 ? 540 : 320; if (w !== 540 + side) return; try { HM.g.drawImage(ex, 0, 0, 540, 960, 0, 0, 540, 960); HM.cv.forEach((c, i) => c.getContext('2d').drawImage(ex, 540, 320 * i, side, 320, 0, 0, side, 320)); } catch(e){} }
+function setHome(n){ if (n !== HM.n){ HM.n = n; HM.key = ''; ex.pause(); ex.removeAttribute('src'); HM.g.clearRect(0, 0, 540, 960); HM.cv.forEach(c => { c.width = n === 3 ? 540 : 320; c.height = 320; }); if (n === 3) $('#hm').insertBefore(HM.tks, HM.st); else dock.after(HM.tks);
+    app.dataset.h = n; whole(n === 3 ? 'a/home3.mp4' : 'a/home.mp4').then(u => { if (HM.n !== n) return; ex.src = u; ex.loop = n !== 2; ex.onloadeddata = () => { ex.onloadeddata = null; ex.pic = null; if (n !== 3) ex.currentTime = HM.M + .01; if (S.s === 'home') startEx(); }; }); }
+  homeAt(n === 3 ? 'f3' : 'm', 0); climb(1); }
+const homePlay = () => ex.play().catch(() => { if (!ex.muted){ ex.muted = true; $('#snd').classList.remove('on'); ex.play().catch(() => {}); } });
+function startEx(){ cancelAnimationFrame(exRaf); setHome(S.h); if (!ex.src || (RM && ex.muted)) return; homePlay(); let last = -1;
+  const f = () => { if (S.s !== 'home') return; exRaf = requestAnimationFrame(f); if (ex.readyState < 2 || ex.seeking) return; const p = ex.pic == null ? ex.currentTime : ex.pic; if (Math.abs(p - ex.currentTime) > .3) return; // the picture asked for is not there yet
+    if (S.h === 2 && (p > HM.end - .07 || p < HM.M - .1)){ ex.currentTime = HM.M + .01; if (ex.paused) homePlay(); return; }
+    if (p === last) return; last = p; homeDraw(); if (p < HM.M - .01) return homeAt('f' + (p >= HM.film[2] - .01 ? 3 : p >= HM.film[1] - .01 ? 2 : 1), -1);
+    let a = 0; for (const [at, k] of HM.cut) if (p >= at - .01) a = k; homeAt('m', a); climb((p - HM.M) / (HM.end - HM.M - .5)); };
   f(); }
 
 /* ================= snow ================= */
 const snows = [$('#snow'), ...$$('.snowc')].map(c => ({ c, f: Array.from({ length: 34 }, () => [Math.random(), Math.random(), 1.2 + Math.random() * 2.4, .03 + Math.random() * .05, Math.random() * 6]) }));
 let snowOn = 0;
-function snowRun(){ const vis = s => s.c.id === 'snow' ? ['build', 'pv', 'ask'].includes(S.s) : s.c.parentElement.id === 'tri' ? S.s === 'home' && s.c.parentElement.classList.contains('on') : s.c.parentElement.classList.contains('on'); if (snowOn || !snows.some(vis)) return; snowOn = 1; let l = performance.now();
+function snowRun(){ const vis = s => s.c.id === 'snow' ? ['build', 'pv', 'ask'].includes(S.s) : s.c.parentElement.id === 'hm' ? S.s === 'home' && S.h === 2 : s.c.parentElement.classList.contains('on'); if (snowOn || !snows.some(vis)) return; snowOn = 1; let l = performance.now();
   const f = n => { const dt = Math.min(.05, (n - l) / 1000); l = n; let any = 0; for (const s of snows){ if (!vis(s)) continue; any = 1; const c = s.c, d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d)){ c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.9)';
       for (const p of s.f){ if (!RM){ p[1] += p[3] * dt * 1.5; p[4] += dt; if (p[1] > 1.02){ p[1] = -.02; p[0] = Math.random(); } } g.globalAlpha = .35 + p[2] / 6; g.beginPath(); g.arc(p[0] * w + Math.sin(p[4]) * 9, p[1] * h, p[2], 0, 7); g.fill(); } }
     if (any && !RM) requestAnimationFrame(f); else snowOn = 0; }; requestAnimationFrame(f); }
@@ -294,9 +310,9 @@ async function loadVideos(){ await Promise.all(S.takes.map(k => k.ready)); vids.
 const cue = i => clamp(S.a - S.takes[i].off, 0, Math.max(0, S.takes[i].dur - .1));
 // asked for every picture, the browser keeps a hidden take up to date
 function fresh(v){ if (!v.requestVideoFrameCallback) return; const f = (n, m) => { v.pic = m.mediaTime; if (!v.dead) v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); }
-let pvRaf = 0, ph = null;
+let pvRaf = 0, ph = null; const endG = $('.cmp canvas').getContext('2d'), onEnd = () => $('#pDone').classList.contains('on');
 function preview(){ go('pv'); app.classList.remove('paused'); setLook(); setFmt(); app.classList.toggle('words', S.words); if (vids[S.plan[0].k]) frame(vids[S.plan[0].k], S.takes[S.plan[0].k].mir); playPv(0); }
-function playPv(at){ audioCam(false); ph = playSong(S.a + at, { loop: true }); vids.forEach(v => { v.dr = null; v.play().catch(() => {}); }); app.classList.remove('paused'); cancelAnimationFrame(pvRaf); tickPv(); }
+function playPv(at, gain){ audioCam(false); ph = playSong(S.a + at, { loop: true, gain }); vids.forEach(v => { v.dr = null; v.play().catch(() => {}); }); app.classList.remove('paused'); cancelAnimationFrame(pvRaf); tickPv(); }
 function pausePv(){ if (!ph) return; S.at = ph.pos() - S.a; ph = null; stopSong(); vids.forEach(v => v.pause()); cancelAnimationFrame(pvRaf); app.classList.add('paused'); }
 // A take keeps to the song by itself. It is only helped when it has really drifted: a small steady change of speed, never a jump on screen.
 function follow(v, want){ const d = v.currentTime - want; if (Math.abs(d) > .3){ if (!v.seeking){ v.currentTime = want + .04; v.dr = null; if (v.playbackRate !== 1) v.playbackRate = 1; } return; }
@@ -308,7 +324,7 @@ function tickPv(){ if (!ph || S.s !== 'pv') return; pvRaf = requestAnimationFram
     if (v.paused) v.play().catch(() => {}); follow(v, at + .025); });   // drawn, then shown at the next refresh: a little ahead
   let k = mode && mode.blink != null ? mode.blink : c.k; const now = performance.now();
   if (k !== air){ const v = vids[k], late = v && (v.seeking || v.readyState < 2 || (v.pic != null && Math.abs(v.pic - (S.a + p - S.takes[k].off)) > .15 && S.a + p - S.takes[k].off < S.takes[k].dur - .1)); if (late && vids[air] && now - airAt < 260) k = air; else { air = k; airAt = now; } } else airAt = now;
-  drawPv(p, k, mode); const u = $('.tl u'); u.style.transform = `translateX(${clamp(p / L, 0, 1) * ($('.tl').clientWidth - 6)}px)`; if (S.words){ const w = T[S.lang].words, x = w[Math.floor(p / (S.song.beat * 4)) % w.length]; const e = $('#lyr'); if (e.textContent !== x) e.textContent = x; } }
+  drawPv(p, k, mode); if (onEnd()) endDraw(); const u = $('.tl u'); u.style.transform = `translateX(${clamp(p / L, 0, 1) * ($('.tl').clientWidth - 6)}px)`; if (S.words){ const w = T[S.lang].words, x = w[Math.floor(p / (S.song.beat * 4)) % w.length]; const e = $('#lyr'); if (e.textContent !== x) e.textContent = x; } }
 /* effects of test 6 (approved 28/12): the next take blinks 3 times right before the drop, the last beat replays once, the same shot stacks 1, 2, 3 */
 function fxAt(p, i){ if (!S.fx.size) return null; let B = S.song.beat; if (B > .46) B /= 2; const bar = 8 * B, L = S.b - S.a, j = Math.floor(p / bar) + 1, cut = Math.min(L, j * bar), left = (cut - p) / B, nD = Math.round(L / bar), have = [...S.fx]; if (j > nD) return null;
   let kind; if (j === nD) kind = S.fx.has('stack') ? 'stack' : have[(j - 1) % have.length]; else { const h = have.filter(x => x !== 'stack'); const o = h.length ? ['blink', 'replay'].filter(x => S.fx.has(x)) : ['stack']; kind = o[(j - 1) % o.length]; }
@@ -326,15 +342,18 @@ function crop(g, v, mir, X, Y, W, H, full){ const vw = v.videoWidth, vh = v.vide
 function remix(){ S.seed += 13; makePlan(); toast(t('tRemixed'), 1200); playPv(0); }
 function setLook(){ const f = LOOKS.find(l => l[0] === S.look)[1] || 'none'; scr.style.filter = f; $$('.looks button').forEach(b => b.classList.toggle('on', b.dataset.look === S.look)); }
 // the snippet is always shown whole: it takes the room left above the snow, and shrinks when a panel rises
-function fitPv(){ if (S.s !== 'pv' && S.s !== 'build') return; const W = app.clientWidth, H = app.clientHeight, st = parseFloat(getComputedStyle(app).getPropertyValue('--stp')) || 0, [rw, rh] = S.fmt.split(':').map(Number), top = 12 + st, av = H - 137 - 34 - top - 5, w = Math.floor(Math.min(W - 14 - 86, av * rw / rh)), h = Math.floor(w * rh / rw); let x = 14, y = top + Math.max(0, Math.round((av - h) * .42)), k = 1;
-  if (S.pan){ const a2 = H - $(`.pan[data-p=${S.pan}]`).offsetHeight - 36 - top - 6; k = clamp(a2 / h, .2, 1); x = Math.round((W - w * k) / 2); y = top + Math.max(0, Math.round((a2 - h * k) / 2)); }
-  const c = $('#card').style; c.setProperty('--cw', w + 'px'); c.setProperty('--ch', h + 'px'); c.setProperty('--cx', x + 'px'); c.setProperty('--cy', y + 'px'); c.setProperty('--ck', k.toFixed(4)); FX.w = 360; FX.h = Math.round(360 * rh / rw); const ch = Math.round(576 * rh / rw); if (scr.width !== 576 || scr.height !== ch){ scr.width = 576; scr.height = ch; if (air >= 0 && vids[air] && S.takes[air]) frame(vids[air], S.takes[air].mir); } }
+function fitPv(){ if (S.s !== 'pv' && S.s !== 'build') return; const W = app.clientWidth, H = app.clientHeight, st = parseFloat(getComputedStyle(app).getPropertyValue('--stp')) || 0, [rw, rh] = S.fmt.split(':').map(Number), top = 12 + st, av = H - 137 - 34 - top - 5, w = Math.floor(Math.min(W - 14 - 86, av * rw / rh)), h = Math.floor(w * rh / rw); let x = 14, y = top + Math.max(0, Math.round((av - h) * .42)), k = 1; if (y < 62 && W - 86 - w >= 72) x = 72 + (W - 86 - w - 72) / 2; app.classList.toggle('over', y < 62 && x < 62);
+  if (S.pan){ const a2 = H - $(`.pan[data-p=${S.pan}]`).offsetHeight - 36 - top - 6; k = clamp(Math.min(a2 / h, (W - 148) / w), .2, 1); x = Math.round((W - w * k) / 2); y = top + Math.max(0, Math.round((a2 - h * k) / 2)); }
+  for (const { style: c } of [$('#card'), $('#nw')]){ c.setProperty('--cw', w + 'px'); c.setProperty('--ch', h + 'px'); c.setProperty('--cx', x + 'px'); c.setProperty('--cy', y + 'px'); c.setProperty('--ck', k.toFixed(4)); } FX.w = 360; FX.h = Math.round(360 * rh / rw); const ch = Math.round(576 * rh / rw); if (scr.width !== 576 || scr.height !== ch){ scr.width = 576; scr.height = ch; if (air >= 0 && vids[air] && S.takes[air]) frame(vids[air], S.takes[air].mir); } }
 function setFmt(){ fitPv(); $$('.fmts button').forEach(b => b.classList.toggle('on', b.dataset.fmt === S.fmt)); }
 
 /* ================= export (simulated), end, library ================= */
 async function exportIt(){ const run = ++S.run; pausePv(); app.classList.remove('paused'); page('pMake'); const b = $('#pMake .bar i'), pc = $('#pMake .pct'), t0 = performance.now(); while (true){ if (run !== S.run) return; const q = Math.min(1, (performance.now() - t0) / 2600), e = 1 - Math.pow(1 - q, 1.7); b.style.transform = `scaleX(${e})`; pc.textContent = Math.round(e * 100) + (S.lang === 'fr' ? ' %' : '%'); if (q >= 1) break; await new Promise(r => requestAnimationFrame(r)); }
   const k = S.takes[S.plan.length ? S.plan[0].k : 0] || { thumb: 'a/t2.jpg' }; S.made.unshift({ thumb: (S.takes[1] || k).thumb, name: S.song.name, n: S.takes.length }); done(); }
-function done(){ $('.cmp img').src = S.mode === 'demo' ? EX + 'take2.jpg' : (S.made[0] || {}).thumb || 'a/t2.jpg'; $('.cmp .cw').src = '/badges/chaine.png'; $('#pDone .sc').scrollTop = 0; page('pDone'); }
+function endDraw(){ const { width: w, height: h } = endG.canvas; endG.drawImage(scr, 0, 0, w, h); if (!S.words) return; endG.font = '800 34px "TikTok Sans","DM Sans",sans-serif'; endG.textAlign = 'center'; endG.fillStyle = '#fff'; endG.shadowColor = 'rgba(0,0,0,.8)'; endG.shadowBlur = 9; endG.fillText($('#lyr').textContent, w / 2, h * .7); endG.shadowBlur = 0; }
+// the video that has just been made plays on the end screen, silent; what the 1 € keeps depends on what was used
+function done(){ const x = S.fx.size ? 'fx' : LOOKS.find(l => l[0] === S.look)[2] ? 'lk' : '', [w, h] = S.fmt.split(':').map(Number), c = endG.canvas; for (const k of ['ofP', 'ofSs']){ const e = $(`#pDone [data-t^=${k}]`); e.dataset.t = k + x; e.textContent = t(k + x); }
+  c.height = Math.round(c.width * h / w); c.style.filter = scr.style.filter; $('.cmp').style.setProperty('--ar', (w / h).toFixed(4)); $('.cmp .cw').src = '/badges/chaine.png'; $('#pDone .sc').scrollTop = 0; page('pDone'); playPv(0, 0); }
 function lib(){ const g = $('.grid'); g.innerHTML = ''; const l = S.made.slice(0, 6); for (const m of l){ const c = document.createElement('div'); c.className = 'cell'; const i = document.createElement('i'); i.style.backgroundImage = `url("${m.thumb}")`; const b = document.createElement('b'); b.textContent = m.name; c.append(i, b, t('lbTod') + ' · ' + t('takesN', { n: m.n })); g.append(c); }
   g.classList.toggle('none', !l.length); if (!l.length){ const c = document.createElement('div'); c.className = 'emp'; const m = document.createElement('img'); m.src = 'a/m-selfie.webp'; m.alt = ''; c.append(m, t('lbE')); g.append(c); } $('[data-a=lib-film] span').textContent = t(S.song && S.made.length ? 'lbGo2' : 'lbGo'); $('#pLib .sc').scrollTop = 0; page('pLib'); }
 async function again(){ $('#toast').classList.remove('on'); S.takes = []; S.fx.clear(); S.look = 'none'; S.words = false; app.classList.remove('words', 'fx'); fxBtns(); page(''); if (S.song){ if (S.mode === 'demo' || S.stream){ go('ready'); await camOn().catch(() => {}); loopReady(); } else askCam(); } else go('home'); }
@@ -345,20 +364,20 @@ function reset(){ S.run++; stopSong(); ph = null; cancelAnimationFrame(pvRaf); $
 async function jump(k){ reset(); S.mode = 'demo'; $$('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === 'demo')); if (k === 'home') return go('home'); if (k === 'ask') return askCam(); if (k === 'denied' || k === 'insta'){ go('live'); return openPan(k); } if (k === 'song'){ camDemo(0); go('live'); return openPan('song'); } if (k === 'lib'){ go('home'); return lib(); }
   const run = S.run; await loadSong(await fetch(EX + 'song.mp3').then(r => r.arrayBuffer()), 'neva die', { beat: .38217, bpm: 157 }); if (run !== S.run) return; actx();
   if (k === 'ready'){ camDemo(0); go('ready'); return loopReady(); } if (k === 'rec'){ camDemo(0); return session(); } if (k === 'between'){ demoTakes(); S.takes.length = 1; camDemo(1); const r2 = ++S.run; await between(r2); if (r2 === S.run) session(); return; }
-  demoTakes(); if (k === 'build') return build(); S.seed = 7; makePlan(); await loadVideos(); if (run !== S.run) return; if (k === 'pv') return preview(); if (k === 'fx'){ S.fx = new Set(['blink', 'replay', 'stack']); fxBtns(); preview(); return openPan('fx'); } if (k === 'save'){ preview(); pausePv(); app.classList.remove('paused'); return openPan('save'); } if (k === 'done'){ go('pv'); S.made = [{ thumb: 'a/t2.jpg', name: 'neva die', n: 3 }]; return done(); } }
+  demoTakes(); if (k === 'build') return build(); S.seed = 7; makePlan(); await loadVideos(); if (run !== S.run) return; if (k === 'pv') return preview(); if (k === 'fx'){ S.fx = new Set(['blink', 'replay', 'stack']); fxBtns(); preview(); return openPan('fx'); } if (k === 'mark'){ preview(); return openPan('mark'); } if (k === 'done'){ go('pv'); S.made = [{ thumb: 'a/t2.jpg', name: 'neva die', n: 3 }]; return done(); } }
 
 const ACT = {
   menu(){ lib(); }, back(){ pausePv(); app.classList.remove('paused'); S.takes.length = Math.min(S.takes.length, 3); if (S.mode === 'demo' || S.stream){ go('ready'); camOn().then(loopReady).catch(() => {}); } else askCam(); },
   pro(){ page('pPro'); }, 'pro-close'(){ page(S.back || ''); S.back = ''; },
   song(){ if (S.s === 'home'){ actx(); go('live'); } openPan('song'); }, 'song-file'(){ actx(); if (S.mode === 'demo') demoSong(); else $('#fSong').click(); }, 'song-video'(){ actx(); if (S.mode === 'demo') demoSong(); else $('#fSongV').click(); }, 'song-ear': ear, 'song-demo': demoSong, 'ear-stop'(){ S.run++; openPan('song'); },
-  how(){ openPan('how'); }, start(){ closePan(true); askCam(); },
+  how(){ openPan('how'); }, start(){ actx(); closePan(true); askCam(); },
   gallery(){ actx(); if (S.mode === 'demo'){ S.pend = ['demo']; if (S.song) takeFiles(); else { if (S.s === 'home') go('live'); openPan('song'); } } else $('#fTakes').click(); }, retry(){ closePan(true); askCam(); },
   redo, pause(){ S.paused = !S.paused; paint(); }, build(){ if (S.takes.length >= 2) build(); },
   async flip(){ if (S.mode === 'demo') return toast(t('tDemo')); S.facing = S.facing === 'user' ? 'environment' : 'user'; app.classList.remove('cam'); await wait(200); closeStream(); try { await camOn(); } catch(e){ S.facing = 'user'; camOn().catch(() => {}); } }, timer(e){ S.timer = S.timer === 3 ? 10 : 3; $('#tmr').textContent = S.timer + ' s'; e.classList.toggle('act', S.timer === 10); },
   light(e){ const on = app.classList.toggle('lite'); e.classList.toggle('act', on); const k = S.stream && S.stream.getVideoTracks()[0]; if (k && S.facing !== 'user') try { k.applyConstraints({ advanced: [{ torch: on }] }); app.classList.remove('lite'); } catch(x){} },
   remix, unpan(){ $('#tapv').click(); }, 'pan-cuts'(){ buildLists(); openPan('cuts'); }, 'pan-words'(){ openPan('words'); }, 'pan-look'(){ buildLists(); openPan('look'); }, 'pan-fx'(){ openPan('fx'); }, 'pan-format'(){ openPan('format'); },
   'words-auto'(){ words1(true); }, 'words-type'(){ words1(true); }, 'words-off'(){ words1(false); },
-  save(){ pausePv(); app.classList.remove('paused'); openPan('save'); }, 'exp-free'(){ exportIt(); }, 'exp-pro'(){ toast(t('tPay')); }, buy(){ toast(t('tPay')); }, saved(){ toast(t('tSaved'), 3200); lib(); }, again,
+  save(){ exportIt(); }, 'pan-mark'(){ openPan('mark'); }, buy(){ toast(t('tPay')); }, saved(){ pausePv(); app.classList.remove('paused'); toast(t('tSaved'), 3200); lib(); }, 'done-back'(){ S.made.shift(); page(''); playPv(0); }, again,
   'lib-close'(){ page(''); if (S.s === 'pv') again(); }, 'lib-film'(){ if (S.made.length) again(); else { page(''); if (S.s === 'home') askCam(); } }, note(){ toast(t('tNote')); },
   mk(){ const p = $('#mkp'); p.hidden = !p.hidden; if (!p.hidden) buildLists(); }, lang(){ S.lang = S.lang === 'fr' ? 'en' : 'fr'; try { localStorage.setItem('mq-lang', S.lang); } catch(e){} sayK = ''; words(); }, restart(){ const m = S.mode; reset(); S.made = []; S.mode = m; $('#mkp').hidden = true; go('home'); words(); },
   'ios-yes'(){ $('#ios').classList.remove('on'); camOn(); camLive(); }, 'ios-no'(){ $('#ios').classList.remove('on'); camNo(); }
@@ -366,6 +385,7 @@ const ACT = {
 function words1(on){ S.words = on; app.classList.toggle('words', on); closePan(); if (on) toast(t('tWordsOn')); }
 rec.addEventListener('click', () => { actx(); const s = S.s; if (s === 'rec' || s === 'count') return stopTake(); if (s === 'between'){ S.now = true; S.paused = false; return; } if (s === 'home' || s === 'ask') return askCam(); if (!S.song) return openPan('song'); if (s === 'live' && !S.stream && S.mode !== 'demo') return askCam(); session(); });
 app.parentElement.parentElement.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b === rec) return; const d = b.dataset;
+  if (d.h){ S.h = +d.h; try { localStorage.setItem('mq-h', S.h); } catch(e){} $('#mkp').hidden = true; if (S.s !== 'home'){ const m = S.mode; reset(); S.mode = m; } go('home'); buildLists(); return; }
   if (d.go){ $('#mkp').hidden = true; jump(d.go); return; } if (d.mode){ S.mode = d.mode; $('#mkp').hidden = true; const m = d.mode; reset(); S.mode = m; go('home'); words(); return; }
   if (d.len){ if (d.len === 'clip'){ toast(t('tClip')); S.back = ''; return page('pPro'); } S.len = +d.len; const a = S.a; bestPart(); if (a + (S.b - S.a) <= S.song.dur + .06 && S.len !== 15){ const L = S.b - S.a; S.a = a; S.b = a + L; } drawWave(); return loopReady(); }
   if (d.look){ S.look = d.look; setLook(); if (LOOKS.find(l => l[0] === d.look)[2]) toast(t('tProLook')); return; } if (d.fmt){ if (d.fmt === '16:9'){ toast(t('tClip')); return page('pPro'); } S.fmt = d.fmt; setFmt(); return; }
@@ -373,20 +393,20 @@ app.parentElement.parentElement.addEventListener('click', e => { const b = e.tar
   if (d.pace){ S.pace = d.pace; $$('.paces button').forEach(x => x.classList.toggle('on', x === b)); makePlan(); playPv(0); return; }
   if (d.per){ S.per = d.per; $$('.sw button').forEach(x => x.classList.toggle('on', x === b)); buildLists(); return; } if (d.pl){ $$('.pl').forEach(x => x.classList.toggle('on', x === b)); return; }
   if (d.a && ACT[d.a]) ACT[d.a](b); });
-$('#snd').addEventListener('click', () => { ex.muted = !ex.muted; $('#snd').classList.toggle('on', !ex.muted); if (!ex.muted){ ex.currentTime = TRI.clip + .01; ex.play().catch(() => {}); } });
-$('#tapv').addEventListener('click', () => { if (S.pan){ const need = S.pan === 'song' && !S.song; if (S.pan === 'wait' || S.pan === 'ear') return; const was = S.pan; closePan(); if (was === 'save' && S.s === 'pv') playPv(S.at || 0); if (need && S.s === 'live' && !S.stream && S.mode !== 'demo') go('home'); return; } if (S.s === 'home') $('#snd').click(); });
+$('#snd').addEventListener('click', () => { ex.muted = !ex.muted; $('#snd').classList.toggle('on', !ex.muted); if (!ex.muted){ ex.currentTime = HM.M + .01; ex.play().catch(() => {}); } });
+$('#tapv').addEventListener('click', () => { if (S.pan){ const need = S.pan === 'song' && !S.song; if (S.pan === 'wait' || S.pan === 'ear') return; closePan(); if (need && S.s === 'live' && !S.stream && S.mode !== 'demo') go('home'); return; } if (S.s === 'home') $('#snd').click(); });
 $('#card').addEventListener('click', () => { if (S.pan) return $('#tapv').click(); ph ? pausePv() : playPv(S.at || 0); });
 $('.tl').addEventListener('click', () => ACT['pan-cuts']());
 $('#fSong').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => f.arrayBuffer(), f.name.replace(/\.[^.]+$/, '').slice(0, 24)); });
 $('#fSongV').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => f.arrayBuffer(), t('song')); });
 $('#fTakes').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (!f.length) return; S.pend = f; if (S.s === 'home') go('live'); takeFiles(); });
 $('#mkp').addEventListener('click', e => { if (e.target.id === 'mkp') $('#mkp').hidden = true; });
-document.addEventListener('visibilitychange', () => { if (document.hidden){ if (S.s === 'pv' && ph) pausePv(); if (S.s === 'rec' || S.s === 'count') stopTake(); if (cur) stopSong(); } else { if (S.s === 'home') ex.play().catch(() => {}); if (S.s === 'ready') loopReady(); if (S.stream) cam.play().catch(() => {}); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden){ if (S.s === 'pv' && ph) pausePv(); if (S.s === 'rec' || S.s === 'count') stopTake(); if (cur) stopSong(); } else { if (S.s === 'home') ex.play().catch(() => {}); if (S.s === 'ready') loopReady(); if (onEnd()) playPv(0, 0); if (S.stream) cam.play().catch(() => {}); } });
 const zoom = () => document.documentElement.style.setProperty('--z', Math.min(1, (innerHeight - 40) / 836).toFixed(4)); zoom();
 addEventListener('resize', () => { zoom(); if (S.song) drawWave(); if (S.pan){ const p = $(`.pan[data-p=${S.pan}]`); dock.style.setProperty('--ph', p.offsetHeight + 'px'); } if (S.s === 'pv') setFmt(); });
 window.MQ = { S, jump, go, page, done, T };
 if (QS.has('test')) document.body.classList.add('test'); // to show it to someone who has never seen Stalak: only the app
-words(); go('home'); ex.addEventListener('loadeddata', () => { if (S.s === 'home') startEx(); }); whole('a/home.mp4').then(u => { ex.src = u; });
+words(); go('home'); fresh(ex);
 if (QS.get('s')) jump(QS.get('s'));
 // a camera already allowed on a past visit: straight to it, no question asked
 else if (S.mode === 'real' && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'camera' }).then(p => { if (p.state === 'granted' && S.s === 'home') S.granted = true; }).catch(() => {});
