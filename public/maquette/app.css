@@ -26,7 +26,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 /* ---------- viewfinder ---------- */
 #vf{position:absolute;inset:0;overflow:hidden;background:#0a0d14 url(a/home.jpg) 50% 22%/cover}
 #vf video,#pv video,#scr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
-#vf #ex{--h:max(100cqh,177.78cqw);inset:auto;height:var(--h);width:calc(var(--h)*.89583);left:calc(50% - var(--h)*.28125);top:calc((100cqh - var(--h))*.22);object-fit:fill}
+#app:not([data-s=home]) #ex{opacity:0}
 #cam{opacity:0;transform:scaleX(-1);transition:opacity var(--d5) ease}
 #app[data-cam=back] #cam{transform:none}
 #app.cam #cam{opacity:1}
@@ -48,51 +48,98 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #tapv{position:absolute;inset:0;width:100%;height:100%}
 #tapv:focus-visible{outline-offset:-6px}
 
-/* ---------- arrival: the finished video, and the three takes it is cut from ---------- */
-.hz{--gb:44px;--gh:72px;--top2:calc(var(--gb) + var(--gh));--ts:clamp(28px,10cqw,41px);--cs:calc((100cqw - 60px)/3)}
+/* ---------- arrival: seen from inside a cave of ice ----------
+   From the bottom up: the snow with the one button, the wall with the three takes, the title, the finished video, the ceiling.
+   Every height comes from these few values; the wall, the ceiling and the snow are one drawing, scaled with the width of the phone. */
+.hz{
+  --gb:37px;--dp:8px;--gh:64px;--gp:calc(20.5px + 1.45cqw);                     /* the button: what is under it, its black base, its height, the air above it */
+  --W:100cqw;--wv:calc(var(--W)*.4453);                        /* the wall: what shows of it above the snow */
+  --dhm:calc(var(--gb) + var(--dp) + var(--gh) + var(--gp) + var(--sb));   /* top of the snow, from the bottom */
+  --wt:calc(100cqh - var(--dhm) - var(--wv));                 /* top of the wall, from the top */
+  --tw:min(100cqw,520px);--th:calc(var(--tw)*.268)             /* the title */
+}
 #hm{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--d3) ease,visibility 0s var(--d3)}
 #app[data-s=home] #hm{opacity:1;visibility:visible;transition:opacity var(--d3) ease}
-.mv{position:absolute;inset:0;overflow:hidden;background:#0a0d14 url(a/home.jpg) 50% 22%/cover}
-.mv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
-.sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,13,20,.56) 0,rgba(10,13,20,0) 120px),linear-gradient(0deg,rgba(10,13,20,.6) 0,rgba(10,13,20,.5) 44%,rgba(10,13,20,0) 64%)}
+.mv{position:absolute;inset:0;overflow:hidden;background:#0b1a3c}
+/* the picture is a little taller than the hole it is seen through. --f: how high the face is in it, set at each cut; the face goes between the ceiling and the title */
+.pic{--f:.348;--nd:calc(var(--wt) + var(--W)*.03);--iw:max(100cqw,calc(var(--nd)*.66177));--ih:calc(var(--iw)*1.51111);--tg:calc(40px + var(--st) + (var(--wt) - var(--th) - 40px - var(--st))*.56);
+  position:absolute;left:50%;top:0;width:var(--iw);height:calc(var(--iw)*1.77778);margin-left:calc(var(--iw)/-2);background:url(a/home.jpg) 0 0/100% 100%;transform:translateY(calc(-1*clamp(0px,calc(var(--f)*var(--ih) - var(--tg)),calc(var(--ih) - var(--nd)))))}
+.pic canvas{display:block;width:100%;height:var(--ih)}
+.sh{position:absolute;inset:0;background:radial-gradient(125% 74% at 50% 34%,rgba(4,16,56,0) 54%,rgba(4,16,56,.36) 100%),linear-gradient(180deg,rgba(4,16,56,0) calc(var(--wt) - 140px),rgba(4,16,56,.6) var(--wt),#0b1a3c calc(var(--wt) + var(--W)*.4))}
+#hsn{position:absolute;inset:0;width:100%;height:100%}
 #app[data-s=home] .shade{opacity:0}
 /* what the camera is doing, written like the names of the takes: words, never a pill that calls for a tap */
-#hst{position:absolute;left:0;right:0;top:calc(70px + var(--st));display:flex;justify-content:center;align-items:center;gap:9px;color:#fff;font:400 23px/1 'Lilita One',sans-serif;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;opacity:0;transition:opacity var(--d1) ease}
+#hst{position:absolute;left:0;right:0;top:calc(66px + var(--st));display:flex;justify-content:center;align-items:center;gap:9px;color:#fff;font:400 23px/1 'Lilita One',sans-serif;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;opacity:0;transition:opacity var(--d1) ease}
 #hst i{width:15px;height:15px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--ink);animation:blk 1.200s steps(1) infinite}
 #hst.rec{opacity:1}
-#tks{isolation:isolate;position:absolute;left:16px;right:16px;bottom:calc(var(--top2) + 20px + var(--sb));display:flex;justify-content:center;gap:14px;opacity:0;visibility:hidden;transform:translateY(10px);pointer-events:none;transition:opacity var(--d1) ease,transform var(--d3) var(--out),visibility 0s var(--d2)}
-#app[data-s=home]:not(.open) #tks{opacity:1;visibility:visible;transform:none;transition:opacity var(--d3) ease,transform var(--d4) var(--out)}
-.tk{position:relative;flex:none;width:var(--cs);height:var(--cs);border:3.5px solid #fff;border-radius:20px;background:#fff var(--k) center/cover;box-shadow:0 0 0 2.5px var(--ink);transition:transform 160ms var(--out),box-shadow 120ms ease}
-.k1{--k:url(a/k1.jpg)}.k2{--k:url(a/k2.jpg)}.k3{--k:url(a/k3.jpg)}
-.tk canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;transition:opacity var(--d1) ease}
-.tk b{position:absolute;left:0;right:0;bottom:4px;text-align:center;color:#fff;font:400 clamp(15px,calc(var(--cs)*.175),20px)/1.1 'Lilita One',sans-serif;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;white-space:nowrap;transition:color var(--d1) ease}
-.tk.air{z-index:1;border:5px solid var(--y);transform:translateY(-5px) scale(1.06)}
-.tk.air b{color:var(--y)}
-.tk.live{z-index:1;border:5px solid var(--red);animation:land 320ms var(--out)}
-.tk.no{background:rgba(238,247,255,.94);border:3px dashed #6f86a8;box-shadow:none}
-.tk.no canvas{opacity:0;transition:none}
-.tk.no b{transition:none;top:0;bottom:0;display:grid;place-items:center;font-size:46px;color:#62789a;-webkit-text-stroke:0}
-@keyframes land{0%{transform:scale(.86)}55%{transform:scale(1.07)}100%{transform:none}}
 
-/* 1: full screen. The takes sit astride the snow, the words above them */
-/* the takes are one strip of film, not three cards: it shows, it does not ask to be tapped */
-#app:not([data-h="3"]) #tks{gap:3.5px;border:3.5px solid #fff;border-radius:22px;box-shadow:0 0 0 3px var(--ink);background:#fff}
-#app:not([data-h="3"]) .tk{flex:1;border:0;border-radius:0;box-shadow:none;transform:none;animation:none}
-#app:not([data-h="3"]) .tk canvas{border-radius:inherit;object-fit:cover;object-position:50% 34%}
-#app:not([data-h="3"]) .tk::after{content:'';position:absolute;inset:-3.5px;border:6px solid transparent;border-radius:inherit}
-#app:not([data-h="3"]) .tk.air::after{border-color:var(--y)}
-#app:not([data-h="3"]) .tk.live::after{border-color:var(--red)}
-#app:not([data-h="3"]) .tk.no{background:#eef7ff}
-#app[data-h="1"] .k1{border-radius:18px 0 0 18px}
-#app[data-h="1"] .k3{border-radius:0 18px 18px 0}
-#app[data-s=home][data-h="1"]:not(.open) #dock{--dh:calc(var(--top2) + var(--cs)*.4 + var(--sb))}
-#app[data-h="1"] #say[data-k=home]{left:14px;right:14px;text-align:center;bottom:calc(100% + var(--cs)*.6 + 40px)}
+/* the ceiling */
+#ice{--gw:100cqw;position:absolute;left:0;right:0;top:var(--st);pointer-events:none;transform:translateY(calc(-101% - var(--st)));visibility:hidden;transition:transform 420ms var(--move),visibility 0s 420ms}
+#ice img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 6px rgba(3,14,48,.34))}
+#ice::before{content:"";position:absolute;left:0;right:0;bottom:99%;height:90px;background:#fff}
+#app[data-s=home] #ice{transform:none;visibility:visible;transition:transform 620ms var(--out)}
 
-#say[data-k=home] .a,#say[data-k=home] .b{transition:color 160ms ease}
-#app[data-h="1"]:not([data-ex=m]) #say[data-k=home] .a{color:var(--y)}
-#app[data-h="1"]:not([data-ex=m]) #say[data-k=home] .b{color:#fff}
-#app[data-s=home][data-h="1"]:not([data-ex=m]):not(.open) .brk{opacity:1;--bb:calc(var(--top2) + var(--cs) + var(--ts)*2.15 + 58px)}
+/* the wall. Its foot is behind the snow: it comes out of it, and goes back into it */
+#tks{position:absolute;left:0;width:var(--W);height:calc(var(--W)*.47094);bottom:calc(var(--dhm) - var(--W)*.0256);isolation:isolate;pointer-events:none;visibility:hidden;transform:translateY(68%);transition:transform 420ms var(--move),visibility 0s 420ms}
+#app[data-s=home]:not(.open) #tks{visibility:visible;transform:none;transition:transform 560ms var(--out)}
+#tks>img{position:absolute;inset:0;width:100%;height:100%}
+.tk{position:absolute;top:21.053%;width:32.906%;height:71.143%;transition:transform 220ms cubic-bezier(.3,1.5,.5,1)}
+.k1{left:.94%;--k:url(a/k1.jpg);transform-origin:6% 50%}.k2{left:33.504%;--k:url(a/k2.jpg)}.k3{left:66.239%;--k:url(a/k3.jpg);transform-origin:94% 50%}
+/* a window: the take behind the glass, or the ice still closed; then its frame, which lights up */
+.tk u{position:absolute;left:9.6%;top:10.2%;width:80.6%;height:79.8%;border-radius:18%;overflow:hidden;background:linear-gradient(118deg,rgba(255,255,255,.9) 0 13%,transparent 13% 19%,rgba(255,255,255,.7) 19% 25%,transparent 25%),linear-gradient(180deg,#d4efff,#8fd2ff)}
+.tk u::before{content:"";position:absolute;inset:0;background:var(--k) 50%/cover}
+.tk canvas{position:absolute;inset:0;width:100%;height:100%}
+.tk u::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 4px 0 rgba(6,14,40,.26);background:linear-gradient(118deg,rgba(255,255,255,.34) 0 8%,transparent 8% 12%,rgba(255,255,255,.22) 12% 16%,transparent 16%)}
+.tk::before,.tk::after{content:"";position:absolute;inset:0;background:url(a/cadre-glace.webp) 0 0/100% 100%}
+.tk::after{background-image:url(a/cadre-jaune.webp);opacity:0;transition:opacity 110ms ease}
+.tk b{z-index:1;position:absolute;left:0;right:0;bottom:12.6%;text-align:center;color:#fff;font:400 clamp(14px,calc(var(--W)*.0405),24px)/1 'Lilita One',sans-serif;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;white-space:nowrap;transition:color 110ms ease}
+.tk.air,.tk.live{z-index:1;transform:scale(1.075)}
+.tk.air::after,.tk.live::after{opacity:1}
+.tk.r::after{background-image:url(a/cadre-rouge.webp)}
+.tk.air b{color:#ffd42e}
+.tk.no canvas,.tk.no u::before,.tk.no u::after{opacity:0}
+.tk.no b{bottom:auto;top:50%;transform:translateY(-54%);font-size:calc(var(--W)*.115);-webkit-text-stroke-width:7px;transition:none}
 
+/* light catching the ice: now and then on the ceiling, and on the frame that lights up */
+#ice s,.tk s{position:absolute;width:var(--g);height:var(--g);margin:calc(var(--g)/-2) 0 0 calc(var(--g)/-2);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 0c.7 7.600 3.700 11.300 12 12-8.300.7-11.300 4.400-12 12-.7-7.600-3.700-11.300-12-12 8.300-.7 11.300-4.400 12-12z'/%3E%3C/svg%3E") 50%/contain no-repeat;transform:scale(0)}
+#ice s{--g:calc(var(--gw,390px)*.062);animation:gl 5.2s ease-in-out infinite}
+#ice s:nth-of-type(1){left:7.400%;top:46%;animation-delay:1.300s}
+#ice s:nth-of-type(2){left:92.500%;top:36%;animation-delay:2.900s}
+#ice s:nth-of-type(3){left:83.500%;top:40%;--g:calc(var(--gw,390px)*.04);animation-delay:4.300s}
+.tk s{--g:calc(var(--W)*.058);z-index:2}
+.tk s:nth-of-type(1){left:89%;top:9.500%}
+.tk s:nth-of-type(2){left:8%;top:88%;--g:calc(var(--W)*.04)}
+:is(.tk.air,.tk.live) s{animation:gl1 520ms ease-out both}
+:is(.tk.air,.tk.live) s:nth-of-type(2){animation-delay:90ms}
+@keyframes gl{0%,14%,100%{transform:scale(0) rotate(-40deg)}7%{transform:scale(1) rotate(0)}}
+@keyframes gl1{0%{transform:scale(0) rotate(-50deg)}38%{transform:scale(1) rotate(0)}100%{transform:scale(0) rotate(40deg)}}
+
+/* the title, drawn: the line in yellow says what is on the screen, filming or editing */
+#ttl{position:absolute;left:50%;bottom:calc(100% + var(--wv) + 18px);width:var(--tw);margin-left:calc(var(--tw)/-2);pointer-events:none;opacity:0;visibility:hidden;transform:translateY(12px) scale(.96);transition:opacity var(--d1) ease,transform var(--d3) var(--out),visibility 0s var(--d2)}
+#app[data-s=home]:not(.open) #ttl{opacity:1;visibility:visible;transform:none;transition:opacity var(--d3) ease,transform 420ms var(--out)}
+.ttl{width:100%;height:auto;stroke:none;overflow:visible}
+html[lang=en] .ttl[lang=fr],html:not([lang=en]) .ttl[lang=en]{display:none}
+.ttl .k{fill:var(--ink)}
+.ttl :is(.f,.i,.s){transition:fill 160ms ease}
+.ttl .f{fill:#fff}.ttl .i{fill:#bfe3ff}.ttl .s{fill:#fff}
+#app[data-ex=m] .ttl .b .f,#app:not([data-ex=m]) .ttl .a .f{fill:#ffd42e}
+#app[data-ex=m] .ttl .b .i,#app:not([data-ex=m]) .ttl .a .i{fill:#ffab10}
+#app[data-ex=m] .ttl .b .s,#app:not([data-ex=m]) .ttl .a .s{fill:#ffe88a}
+/* the same words, for a screen reader */
+#say[data-k=home]{opacity:0!important}
+#app[data-s=home]:not(.open) #dock{--dh:calc(var(--dhm) - 16px)}
+
+/* the entrance: the picture and the snow are there from the start; the ceiling comes down, the wall comes up, then the words and the button */
+#app.cold[data-s=home]:not(.open) #ice{transform:translateY(calc(-101% - var(--st)));transition:none}
+#app.cold[data-s=home]:not(.open) #tks{transform:translateY(100%);transition:none}
+#app.pre[data-s=home]:not(.open) #ttl{opacity:0;transform:translateY(26px) scale(.9);transition:none}
+#app.pre[data-s=home]:not(.open) :is(#go,#foot){opacity:0;transform:translateY(16px);transition:none}
+
+/* a phone lying on its side, or a very low window: the title and the button, no cave */
+@container (min-aspect-ratio:1/1) or (max-height:500px){
+  #ice,#tks{display:none}
+  .hz{--wv:18px;--tw:min(92cqw,430px)}
+}
 
 #cd{position:absolute;left:0;right:0;top:calc(50cqh - 150px);height:180px;pointer-events:none}
 #cd b{position:absolute;inset:0;display:grid;place-items:center;font:400 168px/1 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:14px var(--ink);paint-order:stroke fill;text-shadow:0 8px 0 var(--ink);animation:cdn var(--cd,700ms) var(--out) both}
@@ -128,10 +175,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 
 /* ---------- the snow ---------- */
 #dock{position:absolute;left:0;right:0;bottom:0;height:100%;--dh:calc(236px + var(--sb));transform:translateY(calc(100% - var(--dh)));transition:transform 420ms var(--move);will-change:transform}
-.crest{position:absolute;left:0;top:-36px;width:100%;height:46px}
-.crest .f{fill:#fff;stroke:none}
-.crest .l{stroke:var(--ink);stroke-width:4;vector-effect:non-scaling-stroke}
-.fill{position:absolute;left:0;right:0;top:8px;bottom:-60px;background:radial-gradient(120% 90px at 78% -10px,#fff,transparent),linear-gradient(180deg,#fff 0,#f3f9ff 90px,#dbeeff 100%)}
+.crest{position:absolute;left:0;top:-16px;width:100%;height:auto}
+.fill{position:absolute;left:0;right:0;top:calc(100cqw*.17 - 16px);bottom:-60px;background:#fafcff}
 #app[data-s=ready] #dock{--dh:calc(258px + var(--sb))}
 #app[data-s=count] #dock{--dh:calc(150px + var(--sb))}
 #app[data-s=rec] #dock{--dh:calc(74px + var(--sb))}
@@ -144,7 +189,6 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #say .b{color:var(--y)}
 #say .c{font-weight:700;font-size:16px;line-height:1.3;margin-top:8px;text-shadow:0 1px 4px rgba(10,13,20,.9),0 0 1px var(--ink)}
 #say p:empty{display:none}
-#say[data-k=home] .a,#say[data-k=home] .b{font-size:var(--ts)}
 #say.off,#app[data-s=count] #say,#app[data-s=rec] #say,#app[data-s=build] #say,#app[data-s=pv] #say,#app[data-s=between] #say,#app.open #say{opacity:0;transform:translateY(8px)}
 
 #mas{position:absolute;right:8px;left:14px;bottom:calc(100% - 6px);display:flex;align-items:flex-end;justify-content:flex-end;gap:16px;opacity:0;transform:translateY(46px);transition:opacity var(--d2) ease,transform 420ms var(--out);pointer-events:none}
@@ -180,7 +224,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .lnk{align-self:center;min-height:44px;padding:0 14px;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;text-decoration-color:rgba(10,13,20,.35)}
 .btn{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:54px;padding:8px 18px;border:3px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 5px 0 var(--ink);font:400 19px/1.15 'Lilita One',sans-serif;color:var(--ink);text-align:center;transition:transform var(--d1) var(--out),box-shadow var(--d1) var(--out)}
 .btn small{font:700 13px/1.2 'DM Sans',sans-serif;color:var(--soft);margin-top:2px}
-.btn.y{background:var(--y)}
+.btn.y{background:#ffd025;box-shadow:inset 0 3px 0 #fff08a,inset 0 -4px 0 #ff9a0a,0 5px 0 var(--ink)}
+.btn.y:active{box-shadow:inset 0 3px 0 #fff08a,inset 0 -4px 0 #ff9a0a,0 1px 0 var(--ink)}
 .btn.b{background:var(--sky);color:#fff}
 #pDone .sc{justify-content:safe center}
 .btn.big{min-height:60px;font-size:22px;border-radius:20px;width:100%}
@@ -302,17 +347,24 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .tl s.t0{background:var(--t1)}.tl s.t1{background:var(--t2)}.tl s.t2{background:var(--t3)}.tl s.t3{background:#a8efc4}.tl s.t4{background:#d9c2ff}
 .tl u{position:absolute;left:0;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:var(--ink);will-change:transform}
 #save{bottom:calc(19px + var(--sb));width:auto}
-#go{bottom:calc(var(--gb) + var(--sb));width:auto;height:var(--gh);min-height:0;flex-direction:row;gap:13px;font-size:28px;border-radius:24px;border-width:3.5px;clip-path:inset(-10px calc(50% - 46px) -10px calc(50% - 46px) round 46px);transform:translateY(-29px) scale(1.08);transition:clip-path var(--d3) var(--move),opacity var(--d1) ease 130ms,transform var(--d3) var(--move),visibility 0s var(--d3)}
-#go i{width:30px;height:30px;border-radius:50%;background:var(--red);border:3.5px solid var(--ink);animation:breath var(--beat,1.500s) ease-in-out infinite}
+/* the button of the home: drawn like the rest, snow on its shoulders. Leaving, it closes into the round button of the camera */
+#go{left:max(16px,calc(50% - 260px));right:max(16px,calc(50% - 260px));bottom:calc(var(--gb) + var(--dp) + var(--sb));width:auto;height:var(--gh);min-height:0;padding:0 18px;flex-direction:row;gap:13px;font-size:28px;border-width:3.5px;border-radius:26px;background:#ffd025;box-shadow:inset 0 4px 0 #fff08a,inset 0 -6px 0 #ff9a0a,0 var(--dp) 0 var(--ink);clip-path:inset(-10px calc(50% - 46px) -10px calc(50% - 46px) round 46px);transform:translateY(-29px) scale(1.08);transition:clip-path var(--d3) var(--move),opacity var(--d1) ease 130ms,transform var(--d3) var(--move),box-shadow var(--d1) var(--out),visibility 0s var(--d3)}
+#go i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--red);border:3.5px solid var(--ink);box-shadow:inset 2.5px 2.5px 0 rgba(255,255,255,.45);animation:breath var(--beat,1.500s) ease-in-out infinite}
+#go span{white-space:nowrap}
 #go span,#go i{transition:opacity 90ms ease}
 #app:not([data-s=home]) #go span,#app:not([data-s=home]) #go i{opacity:0}
-#app[data-s=home]:not(.open) #go{opacity:1;visibility:visible;transform:none;clip-path:inset(-10px -10px -10px -10px round 28px);transition:clip-path var(--d4) var(--out),opacity var(--d2) ease,transform var(--d4) var(--out)}
-#app[data-s=home]:not(.open) #go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.hl,.hr{position:absolute;top:-19px;width:88px;height:auto;pointer-events:none}
+.hl{left:-8px}.hr{right:-8px}
+#go u{position:absolute;inset:0;border-radius:22px;overflow:hidden}
+#go u::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:44px;background:linear-gradient(90deg,transparent 0 0,rgba(255,255,255,.62) 0 62%,transparent 62% 76%,rgba(255,255,255,.62) 76%);transform:translateX(-90px) skewX(-24deg);animation:lu 4.6s var(--move) 1.6s infinite}
+@keyframes lu{0%{transform:translateX(-90px) skewX(-24deg)}22%,100%{transform:translateX(620px) skewX(-24deg)}}
+#app[data-s=home]:not(.open) #go{opacity:1;visibility:visible;transform:none;clip-path:inset(-24px -12px -14px -12px round 30px);transition:clip-path var(--d4) var(--out),opacity var(--d2) ease,transform var(--d4) var(--out),box-shadow var(--d1) var(--out)}
+#app[data-s=home]:not(.open) #go:active{transform:translateY(5px);box-shadow:inset 0 4px 0 #fff08a,inset 0 -6px 0 #ff9a0a,0 3px 0 var(--ink)}
 
 /* ---------- top and right ---------- */
-#top{position:absolute;left:12px;right:12px;top:calc(10px + var(--st));height:46px;display:flex;align-items:center;justify-content:space-between}
-#tL{display:flex;align-items:center;gap:9px;font:400 22px/1 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;min-height:46px;transition:opacity var(--d2) ease}
-#tL img{display:block;width:44px;height:44px}
+#top{position:absolute;left:12px;right:12px;top:calc(10px + var(--st));height:46px;transition:top 420ms var(--move)}
+#tL{position:absolute;left:0;top:0;display:flex;align-items:center;gap:9px;font:400 22px/1 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;min-height:46px;transition:opacity var(--d2) ease,left 420ms var(--move),transform 420ms var(--move)}
+#tL img{display:block;width:46px;height:46px;border:2.5px solid var(--ink);border-radius:13px;background:var(--ink)}
 #tL .bk{display:none;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);place-items:center}
 #tL .bk svg{width:25px;height:25px;stroke-width:3.200;-webkit-text-stroke:0}
 #app[data-s=pv] #tL img,#app[data-s=pv] #tL span{display:none}
@@ -323,8 +375,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 @keyframes blk{60%{opacity:.25}}
 #chip.off,#app.open #chip{opacity:0}
 #app[data-s=ask] #tL,#app[data-s=count] #tL,#app[data-s=rec] #tL,#app[data-s=build] #tL,#app[data-s=between] #tL{opacity:0;pointer-events:none}
-/* arrival: the name in the middle, alone */
-#app:is([data-s=home],[data-s=ask]) #top{justify-content:center}
+/* arrival: the name in the middle, alone, hanging from the ice; it goes to its corner when the camera opens */
+#app:is([data-s=home],[data-s=ask]) #top{top:calc(14px + var(--st))}
+#app:is([data-s=home],[data-s=ask]) #tL{left:50%;transform:translateX(-50%)}
 
 #rail{position:absolute;right:13px;top:calc(68px + var(--st));width:64px}
 .rl{position:absolute;right:0;top:0;width:64px;display:flex;flex-direction:column;gap:12px;opacity:0;visibility:hidden;transform:translateX(12px);transition:opacity var(--d2) ease,transform var(--d3) var(--out),visibility 0s var(--d2)}
@@ -468,12 +521,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .mk-ft{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .mk-ft button{min-height:46px;border-radius:12px;border:2.500px solid var(--ink);font-size:15px;font-weight:700;background:#fff}
 
-/* ---------- the English title is longer ---------- */
-html[lang=en] #app[data-h="1"] .hz{--ts:clamp(28px,9.2cqw,38px)}
-
 /* ---------- small phones ---------- */
 @container (max-height:700px){
-  #app[data-h="1"] .hz{--cs:98px;--ts:min(9.4cqw,36px)}
   .of ul{display:none}
   .cmp{--H:clamp(130px,calc(100cqh - 416px),350px)}
 }
@@ -481,11 +530,9 @@ html[lang=en] #app[data-h="1"] .hz{--ts:clamp(28px,9.2cqw,38px)}
   #app:is([data-s=ready],[data-s=live]) #say:not([data-k=home]){left:12px;right:70px}
 }
 @container (max-height:620px){
-  .hz{--gb:37px;--gh:60px}
-  #go{font-size:25px}
-  #app[data-h="1"] .hz{--cs:84px;--ts:32px}
-  html[lang=en] #app[data-h] .hz{--ts:min(8.8cqw,32px)}
-  #app[data-h="1"] #say[data-k=home]{bottom:calc(100% + var(--cs)*.6 + 33px)}
+  .hz{--gb:33px;--gh:56px;--dp:7px;--gp:calc(18px + 1.45cqw);--tw:min(86cqw,520px)}
+  #go{font-size:24px}
+  .hl,.hr{width:76px;top:-17px}
   #say .a,#say .b{font-size:29px}
   #say{bottom:calc(100% + 36px)}
   #dock{--dh:calc(212px + var(--sb))}
@@ -523,6 +570,11 @@ html[lang=en] #app[data-h="1"] .hz{--ts:clamp(28px,9.2cqw,38px)}
   .res{min-width:104px;padding:0 11px 0 8px;font-size:16px}
   .slot{width:42px}
   #uSlots{gap:7px}
+}
+@container (max-width:345px){
+  #pDone .hd{gap:6px}
+  #pDone .hd h2{font-size:18px;gap:5px}
+  #pDone .hd h2 svg{width:22px;height:22px}
 }
 
 /* ---------- computer ---------- */
