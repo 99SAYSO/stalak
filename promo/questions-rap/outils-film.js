@@ -84,9 +84,9 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
   }
 
   /* ---------- les textes ---------- */
-  function texte(s, X, Y, corps, { coul = C.blanc, trait = .2, ombre = .07, police = 'Lilita One', gras = 400, ech = 1, rot = 0, alpha = 1, aligne = 'center' } = {}) {
+  function texte(s, X, Y, corps, { coul = C.blanc, trait = .2, ombre = .05, police = 'Lilita One', gras = 400, ech = 1, rot = 0, alpha = 1, aligne = 'center' } = {}) {
     if (alpha <= 0 || ech <= 0) return; x.save(); x.translate(X, Y); x.rotate(rot); x.scale(ech, ech); x.globalAlpha = alpha; x.font = `${gras} ${corps}px "${police}"`; x.textAlign = aligne; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.strokeStyle = C.encre; x.fillStyle = C.encre;
-    if (trait) { x.lineWidth = corps * trait; x.strokeText(s, 0, 0); if (ombre) { x.strokeText(s, 0, corps * ombre); x.fillText(s, 0, corps * ombre); } } x.fillStyle = coul; x.fillText(s, 0, 0); x.restore();
+    if (trait) { x.lineWidth = corps * trait * .5; x.strokeText(s, 0, 0); if (ombre) { x.strokeText(s, 0, corps * ombre); x.fillText(s, 0, corps * ombre); } } x.fillStyle = coul; x.fillText(s, 0, 0); x.restore();
   }
   // Une source ou une précision, en petit, dans une bulle sombre.
   const source = (s, Y, a = 1) => { if (a <= 0) return; x.save(); x.globalAlpha = a; x.font = '700 31px "DM Sans"'; const L = x.measureText(s).width + 44; x.beginPath(); x.roundRect(540 - L / 2, Y - 26, L, 52, 26); x.fillStyle = 'rgba(10,13,20,.82)'; x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 540, Y + 2); x.restore(); };

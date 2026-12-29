@@ -4,6 +4,7 @@
 //   sansTrait : jamais de trait (neige qui tombe, lueurs, décalcomanies)
 //   perso : fait partie de la mascotte (contour plus épais, passe devant le calque à plat)
 //   fin : épaisseur de son trait (1 = celui de la mascotte, .75 par défaut pour le décor, 1,6 au plus)
+//   mot : lettre d'une écriture, trait bien plus fin que celui des personnages
 //   plein : le trait reste dehors, la pièce garde toute sa couleur (lettres, or)
 import * as THREE from 'three';
 
@@ -79,8 +80,9 @@ export class Encre {
   }
   _pass(m, target) { this.quad.material = m; this.r.setRenderTarget(target); this.r.render(this.sc, this.cam); }
   _numero(key) { let n = this.pieces.get(key); if (!n) this.pieces.set(key, n = this.pieces.size + 1); const h = (n * 2654435761) >>> 0; return [n, ((h & 255) | 1) / 255, (h >> 8 & 255) / 255, (h >> 16 & 255) / 255]; }
+  // userData.mot : épaisseur voulue du trait d'une lettre, dans ses propres unités. Elle suit la taille de la lettre à l'écran.
   _idMat(o) {
-    const a = code(o.userData), [n, ...q] = o.isInstancedMesh ? [0, 1, 1, 1] : this._numero(o.userData.piece ?? o.uuid), c = n * 256 + a; let m = this.mats.get(c);
+    const m0 = o.matrixWorld.elements, a = code(o.userData.mot ? { ...o.userData, fin: o.userData.mot * Math.hypot(m0[4], m0[5], m0[6]) / this.traitVu } : o.userData), [n, ...q] = o.isInstancedMesh ? [0, 1, 1, 1] : this._numero(o.userData.piece ?? o.uuid), c = n * 256 + a; let m = this.mats.get(c);
     if (!m) { m = new THREE.MeshBasicMaterial({ toneMapped: false, fog: false, side: THREE.DoubleSide, transparent: true, blending: THREE.NoBlending, opacity: a / 255 }); m.color.setRGB(...q, THREE.LinearSRGBColorSpace); this.mats.set(c, m); }
     return m;
   }
@@ -93,7 +95,7 @@ export class Encre {
   render(scene, camera, { trait = this.trait, target = null, traitOn = true, foyer = 30, calque = null } = {}) {
     const r = this.r, u = this.final.uniforms, keep = [], hide = [];
     r.setRenderTarget(this.col); r.clear(); r.render(scene, camera);
-    if (traitOn) {
+    this.traitVu = trait; if (traitOn) {
       scene.traverse(o => {
         if (!(o.isMesh || o.isPoints || o.isSprite || o.isLine) || !o.visible) return;
         if (o.userData.sansTrait || !o.isMesh) { o.visible = false; hide.push(o); } else { keep.push([o, o.material, o.instanceColor]); o.material = this._idMat(o); if (o.isInstancedMesh) o.instanceColor = this._idFoule(o); }
