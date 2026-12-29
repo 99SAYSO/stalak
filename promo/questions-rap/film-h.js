@@ -10,13 +10,13 @@ import * as G from '../../tools/mascotte3d/objets-argent.js';
 import * as M from '../../tools/mascotte3d/objets-manager.js';
 
 export { W, H };
-export const IPS = 30, IMAGES = 1338;
+export const IPS = 30, IMAGES = 1408;
 // « Emotions » : à partir de telle seconde, tel instant joue tel temps du morceau (outils-film.js) ; son-h.py pose la musique sur cette grille.
-export const GRILLE = { bpm: 135, departs: [[0, 3.315, 352], [12.73, 14.2, 128], [19.978, 24.198, 96], [29.24, 35.3, 256], [37.5, 39.411, 192], [41.99, 47.915, 352]] };
+export const GRILLE = { bpm: 135, departs: [[0, 3.315, 352], [12.73, 14.2, 128], [19.978, 24.198, 96], [29.24, 35.3, 256], [37.5, 39.411, 192], [41.99, 50.2483, 352]] };
 
 export async function creerFilm({ base = '', T, q = 1 }) {
   const o = await creerOutils({ base, T, q, images: IMAGES, grille: GRILLE, pause: { plan: 8, mot: 'beat.' } }), { sc, font, cam, x, FIN, TP, w, cligne, battement, frappe, temps, pouls, rebond, cles, surEcran, px, calme, pose, relief, compteur, main, mine, atteint, source, bandeau, sousTitres, plan } = o;
-  const tr = creerTroupe(o, base), { LP, joue, poing, devant, etoiles, rayons, voile, bouffee, tape, nom, flash, question, motParMot, signature, passageStalak } = tr;
+  const tr = creerTroupe(o, base), { LP, joue, poing, devant, etoiles, rayons, voile, bouffee, tape, nom, flash, question, motParMot, signature, passageStalak, appel } = tr;
   const IG = sc.lieu('iglooStudio').sol, BL = sc.lieu('banquise:libre').sol, MG = sc.lieu('montagne').sol, MN = sc.lieu('montagne:nuit').sol, CL = sc.lieu('club').sol;
 
   /* ---------- Mister Twenty et le patron du label ---------- */
@@ -180,7 +180,7 @@ export async function creerFilm({ base = '', T, q = 1 }) {
       return { halo: .32, vide: true, m: { ...SU, y: apres ? rebond(t, 0, .8) : 0 }, vue: cles(t, SU, [[T8B, { fov: 38, el: .02, X: 540, tete: 930, h: 1080 }], [T8B, { tete: 900, h: 1120 }, .4], [CLAC - .2, { tete: 790, h: 760, X: 262 }, .22, entree]]),
         regle: m => { applique(m, suite(t, [[-9, 'large'], [tL - .08, 'crie', .14], [CLAC - .05, 'danseA', .12], ...[1, 2, 3, 4, 5, 6].map(i => [frappe(CLAC, i) - .06, i % 2 ? 'danseB' : 'danseA', .14])])); m.sway(t + 22, 2); mine(m, apres ? 'rire' : 'fier', t); },
         avant: () => { ps(t, { X: 640, Y: 860, ppu: 168 }); APP.forEach(([q, a, X, Y, rz], i) => { q.visible = t > a - .1; if (q.visible) surEcran(q, X, Y, 8.6 - i * .2, 57 * tape(t, a, .1, 2.2), { rz: rz + .06 * tremble(t, i * .3), ry: X > 540 ? -.12 : .12 }); }); },
-        dessus: () => { signature(t, tL, TP[8] + .2); flash(t, CLAC, .85); } }; };
+        dessus: () => signature(t, tL, TP[8] + .2) }; };
   });
 
   /* ---------- 9. Le manager n'est pas le label : le label paie la musique, et il la garde dans son coffre ---------- */
@@ -285,19 +285,29 @@ export async function creerFilm({ base = '', T, q = 1 }) {
           pg.forEach((p, i) => { const a = t0 + i * pas, b = a + pas, u = inv(t, a - .08, a), v = inv(t, b - .01, b + .24); p.visible = (i ? t > a - pas : u > 0) && v < 1; if (!p.visible) return; const s = i % 2 ? 1 : -1; surEcran(p, 540 + s * 620 * v, 236 + 80 * v - 420 * Math.sin(v * 2.2), 12 + (i && t < a ? .7 : 0) - Math.min(.7, v * 30) - 2.4 * v, 92 * (i || t >= a ? 1 + (t < a ? 0 : .07 * Math.exp(-(t - a) * 18)) : lerp(1.4, 1, u)), { rz: .03 * s + s * 1.7 * v, rx: -.6 * v, ry: .9 * v * s }); }); n(t, [tY], 372, 9.4); pf(t, tY, [0, BL + .5, 3.4], 1, .4); }, dessus: () => flash(t, tY, .5, .07) }; };
   });
 
-  /* ---------- 14. Les téléphones retombent sur la mascotte : la boucle est bouclée, la question repart mot par mot ---------- */
-  plan('iglooStudio', TP[13], FIN, g => {
-    const tQ = w(14, 7), tM = w(14, 5) + .05, chute = p => TP[13] + .12 + .86 * p.y + .12 * p.r; lamp(g, 0xfff0dc, 34, [0, 11, 13], 26);
-    return t => { const u = t - FIN, k = inv(t, TP[13] + .15, TP[13] + 1.0), sort = elan(inv(t, tM, tM + .22));
-      return { horloge: u, vide: true, calque: voile(.5 * inv(t, tQ - .2, tQ + .1), 900), m: SU1, vue: cles(t, SU1, [[TP[13], { ...CA1, tete: 800, h: 900, az: -.12, roulis: 0 }], [TP[13], { ...CA1, tete: 740, h: 1060, az: .06, roulis: 0 }, .8, doux], [tM, CA1, .5, doux]]),
-        regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [.75, .2, 1.45, 0, .2], left: [.55, 1.05, 1.5, 0, 1.0], tilt: .12, nod: .02 }]], [TP[13] + .22, ['repos', { right: [1.5, .8, .5, 0, .5], left: [1.5, .8, .5, 0, .5], nod: -.26 }], .16], [w(14, 3), ['repos', { right: [.9, 1.0, .9, 0, .9], left: [.9, 1.0, .9, 0, .9], nod: .02, turn: .16 }], .14], [w(14, 4) - .02, ['repos', { right: [.9, 1.0, .9, 0, .9], left: [.9, 1.0, .9, 0, .9], nod: .02, turn: -.18 }], .16], [tM, ['repos', { ...BRAS1, ...agite(u) }], .24]])); m.sway(u + 22, 2.4); mine(m, t < TP[13] + .2 ? 'neutre' : 'surpris', u); },
-        avant: m => { const ta = leTas(g); ta.coeur.scale.y = Math.max(.02, inv(t, TP[13] + .3, TP[13] + 1.05)); ta.sonne(u, p => { const a = chute(p), v = inv(t, a - .3, a), d = t - a; if (v <= 0) return { ech: 0 }; return v < 1 ? { haut: 15 * (1 - v * v), rot: 5 * (1 - v) * (p.r - .5), force: 0 } : { haut: .7 * Math.exp(-d * 8) * Math.abs(Math.sin(d * 13)) * inv(u, 0, -.1) }; });
-          lesTenus(g, m, u); tenus.forEach(q => { q.visible = sort > .02; q.scale.setScalar(Math.max(.01, sort)); }); } }; };
+  /* ---------- 14. Avant d'aller en chercher un : tous les téléphones retombent sur la mascotte ---------- */
+  const ombreBas = k => { if (k <= 0) return; const f = x.createLinearGradient(0, 1240, 0, 1610); for (const [u, a] of [[0, 0], [.32, k], [.68, k], [1, 0]]) f.addColorStop(u, `rgba(6,16,48,${a})`); x.fillStyle = f; x.fillRect(0, 1240, W, 370); }; // sous les sous-titres, pour les lire par-dessus les téléphones
+  plan('iglooStudio', TP[13], TP[14], g => {
+    const tG = w(14, 3), chute = p => TP[13] + .1 + .82 * p.y + .1 * p.r; lamp(g, 0xfff0dc, 34, [0, 11, 13], 26);
+    return t => { const u = t - FIN;
+      return { horloge: u, vide: true, m: SU1, vue: cles(t, SU1, [[TP[13], { ...CA1, tete: 800, h: 900, az: -.12, roulis: 0 }], [TP[13], { ...CA1, tete: 750, h: 1040, az: .06, roulis: 0 }, 1.3, doux]]),
+        regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [.75, .2, 1.45, 0, .2], left: [.55, 1.05, 1.5, 0, 1.0], tilt: .12, nod: .02 }]], [TP[13] + .2, ['repos', { right: [1.5, .8, .5, 0, .5], left: [1.5, .8, .5, 0, .5], nod: -.26 }], .16], [tG - .1, ['repos', { right: [1.5, .5, .1, 0, .1, 1], left: [.95, -.15, -1.3, 0, .35], turn: .3, tilt: .06 }], .18], [w(14, 6) - .06, ['accuse', { bend: .04 }], .2]])); m.sway(u + 22, 2.4); mine(m, t < TP[13] + .2 ? 'neutre' : t < tG - .1 ? 'surpris' : 'malicieux', u); },
+        avant: () => { const ta = leTas(g); ta.coeur.scale.y = Math.max(.02, inv(t, TP[13] + .28, TP[13] + 1.0)); ta.sonne(u, p => { const a = chute(p), v = inv(t, a - .3, a), d = t - a; if (v <= 0) return { ech: 0 }; return v < 1 ? { haut: 15 * (1 - v * v), rot: 5 * (1 - v) * (p.r - .5), force: 0 } : { haut: .7 * Math.exp(-d * 8) * Math.abs(Math.sin(d * 13)), force: .4 }; }); tenus.forEach(q => { q.visible = false; }); },
+        dessus: () => ombreBas(.5 * inv(t, TP[13] + .35, TP[13] + .95)) }; };
+  });
+
+  /* ---------- 15. L'appel, comme dans toutes les vidéos : la mascotte au milieu des téléphones. Puis la vidéo repart sur la question ---------- */
+  plan('iglooStudio', TP[14], FIN, g => {
+    const ap = appel(g, 15), [, , , tI, , , , tL] = ap.T; lamp(g, 0xfff0dc, 34, [0, 11, 13], 26);
+    return t => { const u = t - FIN;
+      return { horloge: u, vide: true, calque: voile(.6, 900), m: { ...SU1, y: .1 * pouls(t) }, vue: cles(t, SU1, [[TP[14], { ...CA1, h: 770, tete: 905, az: -.05, roulis: 0 }], [TP[14], { ...CA1, h: 820, tete: 895, az: .04, roulis: 0 }, 1.1, sortie]]),
+        regle: m => { applique(m, suite(t, [[-9, ['accuse', { bend: .06, nod: -.02 }]], [tI - .08, ['offre', { nod: .04 }], .2], [tL - .06, 'large', .16]])); m.sway(u + 22, 1.6); mine(m, t < tI - .05 ? 'malicieux' : t < tL ? 'fier' : 'rire', t); },
+        avant: () => { const ta = leTas(g); ta.coeur.scale.y = 1; ta.sonne(u, () => ({ force: t < tL ? .4 : 1 })); tenus.forEach(q => { q.visible = false; }); ap.avant(t); }, dessus: () => ap.dessus(t) }; };
   });
 
   /* ---------- la question en petit, les sous-titres, l'image ---------- */
-  const SOUS = sousTitres({ 1: '~What does a|~rap manager|~actually do?', 2: '~Everything…|~except rap.', 3: "~Lil Puddle's|song just passed|a hundred|thousand plays.", 4: "Now everybody's|calling.|A club, a label,|a hat brand.|He goes:|~yes, yes, YES!", 5: 'His manager,|~Mister Twenty,|goes:|~whoa, whoa, whoa.', 6: 'The hat brand?|~No.|The club?|Double it.|The label?|Let me read|that first.', 7: "He books|the studio,|the interview,|the show.|Puddle's only job?|Make noise.", 8: 'So Puddle|films three takes,|and stalak dot app|cuts them|on the beat.', 9: "And don't|mix him up|with the label!|The label pays|for your music…|and owns it.", 10: 'Mister Twenty|owns nothing.|He takes|twenty percent.', 11: 'Five-hundred-dollar|show?|He gets|a hundred.|Hundred-thousand-dollar|festival?|TWENTY thousand.', 12: "And twenty percent|of zero?|~Zero.|That's why|they don't answer|your DMs.", 13: 'A label can|lose money|on you.|A manager|can lose|~YEARS.', 14: 'So before you|go look for one,|ask yourself…' },
-    ['hundred', 'thousand', 'plays.', 'calling.', 'manager,', 'brand?', 'club?', 'Double', 'label?', 'first.', 'studio,', 'interview,', 'show.', 'job?', 'noise.', 'three', 'takes,', 'stalak.app', 'beat.', 'label!', 'pays', 'owns', 'nothing.', 'twenty', 'percent.', 'show?', 'hundred.', 'festival?', 'TWENTY', 'percent', 'zero?', 'DMs.', 'money', 'manager', 'yourself…']);
+  const SOUS = sousTitres({ 1: '~What does a|~rap manager|~actually do?', 2: '~Everything…|~except rap.', 3: "~Lil Puddle's|song just passed|a hundred|thousand plays.", 4: "Now everybody's|calling.|A club, a label,|a hat brand.|He goes:|~yes, yes, YES!", 5: 'His manager,|~Mister Twenty,|goes:|~whoa, whoa, whoa.', 6: 'The hat brand?|~No.|The club?|Double it.|The label?|Let me read|that first.', 7: "He books|the studio,|the interview,|the show.|Puddle's only job?|Make noise.", 8: 'So Puddle|films three takes,|and stalak dot app|cuts them|on the beat.', 9: "And don't|mix him up|with the label!|The label pays|for your music…|and owns it.", 10: 'Mister Twenty|owns nothing.|He takes|twenty percent.', 11: 'Five-hundred-dollar|show?|He gets|a hundred.|Hundred-thousand-dollar|festival?|TWENTY thousand.', 12: "And twenty percent|of zero?|~Zero.|That's why|they don't answer|your DMs.", 13: 'A label can|lose money|on you.|A manager|can lose|~YEARS.', 14: 'So before you|go look for one,', 15: '~comment SNIPPET,|~and I\'ll send you|~the LINK.' },
+    ['hundred', 'thousand', 'plays.', 'calling.', 'manager,', 'brand?', 'club?', 'Double', 'label?', 'first.', 'studio,', 'interview,', 'show.', 'job?', 'noise.', 'three', 'takes,', 'stalak.app', 'beat.', 'label!', 'pays', 'owns', 'nothing.', 'twenty', 'percent.', 'show?', 'hundred.', 'festival?', 'TWENTY', 'percent', 'zero?', 'DMs.', 'money', 'manager', 'look']);
 
   const image = (t, { nu = false, miniature = false } = {}) => o.image(t, { nu: nu || miniature, option: { miniature }, dessus: t => { bandeau('WHAT DOES A RAP MANAGER ACTUALLY DO?', inv(t, TP[1] + .05, TP[1] + .3) * (1 - inv(t, TP[4] - .2, TP[4] - .02))); SOUS(t); } });
   return { image, attend: tr.attend, sc, px, duree: FIN, plans: o.plans, mots: o.mots, lignes: SOUS.lignes };

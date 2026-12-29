@@ -6,7 +6,7 @@ Le mélange (voix devant, le beat d'origine juste baissé, -14 LUFS) est celui d
 son-g.py. La musique (emotions.py) suit l'histoire : elle monte sous la question, se tait sur « except rap » et part avec Lil Puddle ;
 coupée net par « whoa », elle revient sur « No » ; elle respire pendant les trois prises et le refrain retombe à la fin de « beat » ; elle
 s'éteint quand le coffre claque, remonte avec les vingt pour cent, tombe sur « TWENTY thousand », et se tait encore devant le zéro et
-devant « YEARS ». La fin est la montée du début : la vidéo tourne en boucle.
+devant « YEARS ». La fin (les téléphones qui retombent, puis « Comment SNIPPET ») est la montée du début : la vidéo tourne en boucle.
 """
 import importlib.util, json, sys
 from pathlib import Path
@@ -21,7 +21,7 @@ SR, choc, ting, eclats, souffle, plop, tic, papier, froisse, caisse, glisse, bru
 vent, boing, crisse, explose, cliquetis = B.vent, G.boing, G.crisse, G.explose, G.cliquetis
 
 T = json.loads((ICI / 'temps-h.json').read_text())
-FIN = 1338 / 30                                    # comme dans film-h.js
+FIN = 1408 / 30                                    # comme dans film-h.js
 A.T, A.FIN = T, FIN
 i_fin = next(i for i, m in enumerate(T['mots']) if m[0] == 'beat.' and m[3] == 8)
 A.T_PAUSE, A.PAUSE = T['mots'][i_fin][2] - .02, FIN - T['duree']
@@ -30,10 +30,10 @@ A.BEAT = 24.198
 # (début, fin, instant, temps du morceau à cet instant) : la question ; Lil Puddle, jusqu'à « whoa » ; « No » ; les trois prises ; « beat » ;
 # le label, jusqu'au coffre ; les vingt pour cent ; « TWENTY » ; le label et l'argent, jusqu'à « YEARS » ; la fin, qui ramène au début
 MORCEAUX = [(0, 2.46, 3.315, 352), (3.315, 12.73, 3.315, 352), (14.2, 19.978, 14.2, 128), (20.643, 23.31, 20.643, 336), (24.198, 26.68, 24.198, 96),
-            (27.309, 29.24, 27.309, 103), (31.078, 35.3, 35.3, 352), (35.3, 36.91, 35.3, 256), (38.078, 41.99, 39.411, 192), (42.686, FIN, FIN + 3.315, 352)]
+            (27.309, 29.24, 27.309, 103), (31.078, 35.3, 35.3, 352), (35.3, 36.91, 35.3, 256), (38.078, 41.99, 39.411, 192), (42.693, FIN, FIN + 3.315, 352)]
 COUVERTS = [11.38]
 
-MOTS = {p: [A.film(m[1]) for m in T['mots'] if m[3] == p] for p in range(1, 15)}
+MOTS = {p: [A.film(m[1]) for m in T['mots'] if m[3] == p] for p in range(1, 16)}
 PLANS = [A.film(v) for v in T['plans']] + [FIN]
 w = lambda plan, i: MOTS[plan][i]
 A.MOTS, A.PLANS, A.w = MOTS, PLANS, w
@@ -356,16 +356,16 @@ def bruitages(n):
     air(ty + .02, PLANS[13], -20)
     for a in (.17, .4):
         pose(ty + a, choc(440, 170, .07, .7), -18, -.3)
-    # 14. Tous les téléphones retombent et sonnent ; la question repart mot par mot.
+    # 14. Tous les téléphones retombent et sonnent. 15. L'appel : ils se taisent, puis sonnent une dernière fois sur « LINK ».
     pose(PLANS[13] + .12, cliquetis(64, 1.0, 700, 2000), -20, -.35)
     pose(PLANS[13] + .18, cliquetis(64, .95, 900, 2400), -20, .35)
     for i in range(12):
         pose(PLANS[13] + .14 + .08 * i, choc(hasard.uniform(120, 170), 52, .14, .5), -23, .7 * np.sin(i * 2.3))
-    pose(PLANS[13] + .5, sonne(FIN - PLANS[13] - .5, 1400), -31, -.4)
-    pose(PLANS[13] + .75, sonne(FIN - PLANS[13] - .75, 1760, 19), -34, .5)
-    tm = w(14, 5) + .05
-    pose(tm, plop(440, .14), -20, -.4)
-    pose(tm + .08, plop(523, .14), -20, .4)
+    pose(PLANS[13] + .5, sonne(PLANS[14] - PLANS[13] - .5, 1400), -31, -.4)
+    pose(PLANS[13] + .75, sonne(PLANS[14] - PLANS[13] - .75, 1760, 19), -34, .5)
+    S(PLANS[14] - .02, -26, d=.24, de=500, vers=2400)
+    G.appel(pose, w, 15)
+    pose(w(15, 7) + .3, sonne(FIN - w(15, 7) - .3, 1400), -33, -.4)
     return piste[:n]
 
 
