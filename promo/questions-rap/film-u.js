@@ -198,5 +198,5 @@ export async function creerFilm({ base = '', T, q = 1 }) {
     ['came', 'BandLab', 'still', 'takes,', 'stalak.app', 'beat.', 'His?', 'turn', 'hundred', 'hits', 'been']);
   const RAPPEL = [[TP[2], T7[0] - .3], [TP[6], w(10, 7) - .1]];
   const image = (t, { nu = false, miniature = false } = {}) => { toq.visible = false; ch.visible = false; return o.image(t, { nu: nu || miniature, option: { miniature }, dessus: t => { RAPPEL.forEach(([a, b]) => bandeau("WHAT'S THE SURPRISE?", inv(t, a, a + .16) * (1 - inv(t, b - .16, b)))); source('free to start', 1512, inv(t, CLAC + .1, CLAC + .22) * (t < TP[6] ? 1 : 0)); SOUS(t); } }); };
-  return { image, attend: tr.attend, sc, px, duree: FIN, plans: o.plans, mots: o.mots, lignes: SOUS.lignes };
+  return { image, mesure: o.mesure, attend: tr.attend, sc, px, duree: FIN, plans: o.plans, mots: o.mots, lignes: SOUS.lignes };
 }

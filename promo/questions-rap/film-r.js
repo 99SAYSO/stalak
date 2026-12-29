@@ -208,5 +208,5 @@ export async function creerFilm({ base = '', T, q = 1 }) {
     ['app', 'problem.', 'kid', 'more', 'fewer', 'songs', 'phone?', 'many', 'takes,', 'stalak.app', 'beat.', 'one', 'throw']);
   const RAPPEL = [[1, T3B, TP[4]], [2, T5B, TP[6]]];
   const image = (t, { nu = false, miniature = false } = {}) => o.image(t, { nu: nu || miniature, option: { miniature }, dessus: t => { RAPPEL.forEach(([n, a, b]) => bandeau(`REASON ${n} OF 3`, inv(t, a, a + .16) * (1 - inv(t, b - .16, b)))); source('free to start', 1512, inv(t, CLAC + .1, CLAC + .22) * (t < TP[7] ? 1 : 0)); if (t >= T10B - .1) { x.fillStyle = `rgba(255,255,255,${t < T10B ? inv(t, T10B - .1, T10B) : 1 - inv(t, T10B, T10B + .22)})`; x.fillRect(0, 0, W, H); } SOUS(t); } });
-  return { image, attend: tr.attend, sc, px, duree: FIN, plans: o.plans, mots: o.mots, lignes: SOUS.lignes };
+  return { image, mesure: o.mesure, attend: tr.attend, sc, px, duree: FIN, plans: o.plans, mots: o.mots, lignes: SOUS.lignes };
 }

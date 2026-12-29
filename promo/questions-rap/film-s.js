@@ -182,5 +182,5 @@ export async function creerFilm({ base = '', T, q = 1 }) {
     ['last', 'sending', 'MOVING', 'hundred', 'twelve.', 'all', 'ONE?', 'takes.', 'stalak.app', 'beat…', 'killer', 'casket.']);
   const RAPPEL = [[1, T4B, TP[4]], [2, T5B, T7[0]]];
   const image = (t, { nu = false, miniature = false } = {}) => { li.visible = false; CE.position.z = ZC; return o.image(t, { nu: nu || miniature, option: { miniature }, dessus: t => { RAPPEL.forEach(([n, a, b]) => bandeau(`CLUE ${n} OF 3`, inv(t, a, a + .16) * (1 - inv(t, b - .16, b)))); source('free to start', 1512, inv(t, CLAC + .1, CLAC + .22) * (t < T7C ? 1 : 0)); SOUS(t); } }); };
-  return { image, attend: tr.attend, sc, px, duree: FIN, plans: o.plans, mots: o.mots, lignes: SOUS.lignes };
+  return { image, mesure: o.mesure, attend: tr.attend, sc, px, duree: FIN, plans: o.plans, mots: o.mots, lignes: SOUS.lignes };
 }
