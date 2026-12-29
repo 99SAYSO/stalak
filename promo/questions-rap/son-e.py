@@ -5,8 +5,8 @@
 Le mélange (voix devant, le beat d'origine juste baissé, -14 LUFS) est celui de son-a.py ; quelques bruitages viennent de son-b.py et de
 son-g.py. La musique (emotions.py) suit l'histoire : elle monte sous la question et tombe sur « SAINT KID did », s'éteint devant la salle
 vide ; le refrain part sur « ONE week » ; elle se tait sur « Same song », respire pendant les trois prises, et le refrain retombe avec le
-clap ; plus rien quand la lumière s'éteint ; elle remonte avec l'avalanche et tombe sur « MILLION ». La fin est la montée du début : la
-vidéo tourne en boucle.
+clap ; plus rien quand la lumière s'éteint ; elle remonte avec l'avalanche et tombe sur « MILLION ». La fin (la lumière qui revient,
+puis « Comment SNIPPET ») est la montée du début : la vidéo tourne en boucle.
 """
 import importlib.util, json, sys
 from pathlib import Path
@@ -21,7 +21,7 @@ SR, choc, ting, eclats, souffle, plop, tic, papier, froisse, glisse, bruit, ramp
 glace, vent, ronfle, boing, pas = B.glace, B.vent, G.ronfle, G.boing, G.pas
 
 T = json.loads((ICI / 'temps-e.json').read_text())
-FIN = 1142 / 30                                    # comme dans film-e.js
+FIN = 1222 / 30                                    # comme dans film-e.js
 A.T, A.FIN = T, FIN
 i_fin = max(i for i, m in enumerate(T['mots']) if m[0] == 'time.' and m[3] == 5)
 A.T_PAUSE, A.PAUSE = T['mots'][i_fin][2] - .02, FIN - T['duree']
@@ -33,7 +33,7 @@ MORCEAUX = [(0, 4.93, 3.019, 352), (6.199, 14.46, 6.199, 82), (15.036, 17.88, 15
             (26.864, 29.53, 29.53, 352), (29.53, 36.06, 29.53, 256), (36.06, FIN, FIN + 3.019, 352)]
 COUVERTS = [23.34, 23.73, 24.38, 30.44]
 
-MOTS = {p: [A.film(m[1]) for m in T['mots'] if m[3] == p] for p in range(1, 12)}
+MOTS = {p: [A.film(m[1]) for m in T['mots'] if m[3] == p] for p in range(1, 13)}
 PLANS = [A.film(v) for v in T['plans']] + [FIN]
 w = lambda plan, i: MOTS[plan][i]
 A.MOTS, A.PLANS, A.w = MOTS, PLANS, w
@@ -164,6 +164,7 @@ def bruitages(n):
         pose(a, tic(1500 + 60 * r), -27, .5 - r / 16)
     coup(w(4, 6), -11, -.2)
     coup(w(4, 7), -9, .2)
+    S(w(4, 9) - .1, -24, d=.24, de=500, vers=2400)
     pose(w(4, 9) - .1, glisse(300, 1300, w(4, 12) - w(4, 9) + .06), -25)
     for r in range(15):
         pose(w(4, 9) + (w(4, 12) - w(4, 9)) * r / 15, tic(1300 + 90 * r), -26 + .2 * r)
@@ -268,17 +269,19 @@ def bruitages(n):
         coup(w(10, i), db)
     pose(w(10, 13) - .1, A.foule(PLANS[10] - w(10, 13) + .16), -22)
     pose(w(10, 15) + .02, ting(2637, .6), -21)
-    # 11. Clac, la lumière ; il court reprendre sa boule ; le mur se rallume, et la question repart mot par mot.
-    tc, t11 = w(11, 2) - .04, w(11, 6) - .1
+    # 11. Clac, la lumière ; il tend sa boule à Lil Puddle, qui n'en revient pas. 12. L'appel : le bas du mur se rallume.
+    tc, td, tr = w(11, 2) - .04, w(11, 4) - .06, w(11, 6) - .04
     pose(PLANS[10] + .02, plop(700, .06), -25)
     pose(tc - .01, interrupteur(), -13, .3)
     pose(tc + .01, glisse(90, 520, .3), -23)
     pose(tc + .03, ting(2349, .6), -24)
-    pose(tc + .08, boing(190, .3), -21)
-    pose(w(11, 4) + .06, plop(560, .16), -17, -.3)
-    for i in range(12):
-        pose(t11 + .05 + .05 * i, tic(1300 + 110 * i), -26, .7 * np.sin(i * 2.1))
-    pose(t11 + .05, eclats(8, .6, f=[1568, 2093, 2637, 3136]), -27)
+    pose(tc + .08, boing(190, .3), -22, -.4)
+    S(td + .16, -25, d=.26, de=500, vers=2200)
+    pose(tr, plop(560, .16), -17, -.3)
+    pose(tr + .06, eclats(6, .4, f=[1568, 2093, 2637, 3136]), -26, -.3)
+    for i in range(10):
+        pose(PLANS[11] + .04 + .05 * i, tic(1300 + 110 * i), -29, .7 * np.sin(i * 2.1))
+    G.appel(pose, w, 12)
     return piste[:n]
 
 
