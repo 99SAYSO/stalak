@@ -1,6 +1,6 @@
 # Refonte proposée : la caméra devient l'accueil (maquette du 28/12/2026)
 
-Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 3 h 08 **il choisit l'accueil 1, « Plein écran »** et signale que ses vidéos ne se lancent pas toutes seules à l'arrivée : corrigé, à confirmer sur son iPhone. À 9 h 59 il garde cet accueil mais le trouve « pas assez beau » : refait dans un décor de glace, son avis est attendu. Rien n'est changé sur stalak.app.
+Statut : EN COURS. Il aime beaucoup la version, les animations et le montage (28/12, 23 h 46). Le 29/12 à 3 h 08 **il choisit l'accueil 1, « Plein écran »** et signale que ses vidéos ne se lancent pas toutes seules à l'arrivée : corrigé, à confirmer sur son iPhone. À 9 h 59 il garde cet accueil mais le trouve « pas assez beau ». La grotte de glace est refusée à 11 h 07. À 12 h 13 **il choisit « La banquise, mer de nuit »** sur image : construite dans la maquette, son avis sur la version qui bouge est attendu. Rien n'est changé sur stalak.app.
 Maquette : https://claude-project-thread-pdublb.stalak-site.pages.dev/maquette/ (sans filmer : `?m=demo` ; anglais : `?l=en` ; pour la montrer à quelqu'un qui ne connaît pas Stalak, sans l'onglet « Maquette » : `?test`)
 Planche avant / après : https://claude.ai/artifact/UG8MLfzX1PD9TNdHcRPn2Y
 Migration : aucune.
@@ -10,7 +10,24 @@ Migration : aucune.
 ## Demande (28/12, 22 h 35)
 Refaire Stalak en entier d'après nos données et montrer une maquette. À la place de l'accueil et de « Créer mon snippet », on filme directement : en arrivant, la personne comprend qu'elle peut tourner ses vidéos. Raccourcir encore.
 
-## Son avis du 29/12, 9 h 59 : on garde l'accueil 1, mais plus beau
+## Son choix du 29/12, 12 h 13 : « La banquise, mer de nuit »
+Choisi sur image, après plusieurs essais montrés avant de construire (sa règle de 11 h 07, pour ne pas gaspiller de crédits) :
+- 11 h 07 : grotte de glace refusée, « ça fait trop ». Il veut moderne, des prises beaucoup plus petites, des bords droits sur les vidéos.
+- 11 h 24 : l'idée « Montage » (vidéo plein écran, fine bande de montage, titre, un bouton) lui plaît, mais « trop strict ». En fond, sa vidéo avec les effets.
+- 11 h 34 : « toujours trop carré, lisse, net ». Tout devient fait main : pellicule qui ondule, papier à grain, lettres irrégulières.
+- 11 h 50 : il aime la mascotte appuyée sur la pellicule, mais il faut garder le froid et la banquise.
+- 12 h 01 : il garde « La banquise », mais la vraie glace « casse notre DA ». **Règle : glace et neige toujours dessinées en cartoon, comme la mascotte.**
+
+Ce qui est construit (`site_src/maquette/`) :
+- **Image** : sa vidéo plein écran, la pellicule des trois prises posée sur une banquise en cartoon, la mascotte derrière, la mer bleu nuit, le titre, un seul bouton. Mêmes mots qu'avant.
+- **Ce qui bouge** : la pellicule défile avec la vidéo ; le cadre jaune saute à chaque coupe sur la prise à l'image et l'écrit (« Prise 2 ») ; la mascotte hoche la tête sur le temps ; la banquise flotte ; la neige tombe à côté du visage. Un appui sur la vidéo met le son.
+- **Film** `a/accueil.mp4` (2,3 Mo, 720×1088, 30 images par seconde, 8,8 s, trois mesures) tiré de `stalak-v3-916.mp4`, un seul effet, juste avant le drop. Sa vidéo n'a que deux lieux : les deux plans dehors sont nommés Prise 1 (de près) et Prise 3 (de loin), la voiture Prise 2.
+- **Dessins** : `a/mascotte.webp`, `a/bord.webp`, `a/banquise.webp`, `a/rides.webp`, `a/bouton.webp`, titres et mots du bouton en image (`a/titre-*.webp`, `a/go-*.webp`, lus par les lecteurs d'écran grâce à `#say`). La pellicule est une seule image (`a/bande.webp`) courbée sur l'onde de la glace par la page. Sources : `/mnt/project-files/refonte-camera/sources-cartoon/`.
+- **Poids à l'arrivée** : environ 340 Ko d'images. Les images des autres écrans se chargent après.
+- **Essayé** : huit tailles d'écran, français et anglais, moteur de Safari (lecture automatique permise puis interdite), son, sans décodeur, animations réduites, réseau lent (titre et bouton en 1 s, banquise en 2 s, pellicule en 5 s), appui fait trop tôt, parcours complet jusqu'à la vidéo prête (exemples et caméra simulée). Jamais sur un vrai iPhone.
+- Fichiers devenus inutiles, laissés en place : `a/glace.webp`, `a/mur.webp`, `a/cadre-*.webp`, `a/k1-3.jpg`, `a/still.jpg`.
+
+## Son avis du 29/12, 9 h 59 : on garde l'accueil 1, mais plus beau (décor refusé à 11 h 07)
 « On garde celui-ci mais tu peux pas l'améliorer encore ? Je trouve bien mais pas assez beau. » Même accueil (vidéo plein écran, titre, 3 prises, un bouton, mêmes mots), nouveau décor : on regarde la vidéo depuis l'intérieur d'une grotte de glace.
 - **Dessins** faits avec ChatGPT dans son Chrome, dans le trait de la mascotte, puis détourés : stalactites (`a/glace.webp`), mur de glace avec trois fenêtres (`a/mur.webp`), neige (`a/neige.webp`, reprise sur tous les écrans), tas de neige sur le bouton (`a/tas-g.webp`, `a/tas-d.webp`), cadres glace, jaune et rouge (`a/cadre-*.webp`). Originaux sur fond vert et recettes : `/mnt/project-files/refonte-camera/decor-glace/`.
 - **Titre** en capitales avec du relief, dessiné en SVG dans la page (fr et en). Contour noir fin, deux fois plus fin que celui des dessins, d'après sa règle du 29/12 à 9 h 55 (« le texte doit être ultra lisible »). La phrase reste lue par les lecteurs d'écran (`#say`).
