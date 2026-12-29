@@ -27,7 +27,7 @@ async function look(url, file){ if (!window.VideoDecoder) return null; for (let 
   if (!await VideoDecoder.isConfigSupported(r.config).then(x => x.supported, () => false)) return null;
   const s = r.samples, ts = s[0].timescale, on = r.file && await shown(b).catch(() => null); let max = 0, min = r.minCts; for (const x of s) max = Math.max(max, x.cts); if (on && on.from * ts < max) min = Math.round((on.from - on.wait) * ts); else if (on) on.len = 0; const keys = []; s.forEach((x, i) => { if (x.is_sync) keys.push(i); }); if (!keys.length) keys.push(0);
   if (r.file) pieces(b, s);
-  return { samples: s, config: r.config, min, keys, keyTs: keys.map(i => (s[i].cts - min) * 1e6 / ts), fps: clamp(r.fps || 30, 5, 240), end: on && on.len ? Math.min((max - min) / ts, on.wait + on.len - 1 / clamp(r.fps || 30, 5, 240)) : (max - min) / ts, w: r.vW, h: r.vH, rot: r.rot || 0, straight: false }; }
+  return { samples: s, config: r.config, min, keys, keyTs: keys.map(i => (s[i].cts - min) * 1e6 / ts), fps: clamp(r.fps || 30, 5, 240), end: on && on.len ? Math.min((max - min) / ts, on.wait + on.len - 1 / clamp(r.fps || 30, 5, 240)) : (max - min) / ts, w: r.vW, h: r.vH, rot: r.rot || 0, straight: false, back: Math.max(0, Math.round((min - r.minCts) * 1e6 / ts)) }; }
 
 /* A whole song filmed in 4K weighs more than what a phone can hold: only the index of the file is read at first, and the pictures' bytes are read by pieces of
    about a second, just before they are needed. The ones used longest ago are let go of first */
@@ -42,9 +42,10 @@ class Reader {
   constructor(sp){ this.sp = sp; this.q = []; this.d = null; this.next = 0; this.fed = -Infinity; this.w = []; this.io = null; this.err = null; this.out = 0; this.to = null; this.on = false; this.lastUs = null; this.run = 0; this.tries = 0; }
   ts(x){ return (x.cts - this.sp.min) * 1e6 / x.timescale; }
   key(us){ const K = this.sp.keyTs; let lo = 0, hi = K.length - 1; if (us < K[0]) return 0; while (lo < hi){ const m = (lo + hi + 1) >> 1; if (K[m] <= us) lo = m; else hi = m - 1; } return lo; }
-  make(){ const d = this.d = new VideoDecoder({
+  // back: the pictures hidden before the start are decoded too (the next ones are made from them). Safari's decoder loses pictures whose time is under zero: it gets later times
+  make(){ const back = this.sp.back, d = this.d = new VideoDecoder({
       // the pictures are kept in time order, whatever order they come out in
-      output: f => { if (d !== this.d || !this.on) return f.close(); this.out++; if (this.to != null && f.timestamp < this.to) f.close(); else { const q = this.q; let i = q.length; while (i > 0 && q[i - 1].timestamp > f.timestamp) i--; q.splice(i, 0, f); } this.feed(); this.wake(); },
+      output: f => { if (d !== this.d || !this.on) return f.close(); this.out++; if (back){ const o = f; f = new VideoFrame(o, { timestamp: o.timestamp - back }); o.close(); } if (this.to != null && f.timestamp < this.to) f.close(); else { const q = this.q; let i = q.length; while (i > 0 && q[i - 1].timestamp > f.timestamp) i--; q.splice(i, 0, f); } this.feed(); this.wake(); },
       error: e => { if (d === this.d){ this.err = e; this.wake(); } } }); d.configure(this.sp.config); }
   wake(){ const w = this.w; this.w = []; for (const f of w) f(); }
   wait(){ return new Promise(r => { this.w.push(r); setTimeout(r, 30); }); }
@@ -58,7 +59,7 @@ class Reader {
   // can the decoder simply go on to us, or is it cheaper to start again?
   can(us){ const q = this.q, half = .5e6 / this.sp.fps; if (!this.on || !this.d || this.err || this.to != null && us < this.to) return false; if (q.length ? us < q[0].timestamp - half : us < this.fed - 2e6) return false; return this.sp.straight || this.sp.keys[this.key(us)] < this.next + 4; }
   feed(){ const s = this.sp.samples, q = this.q, d = this.d; if (!d || d.state !== 'configured' || this.err) return;
-    while (this.next < s.length && d.decodeQueueSize + q.length < DEPTH){ const x = s[this.next], p = x.p; if (!x.data){ this.fetch(p); return; } if (p){ p.at = ++tick; const z = s[p.i + p.n]; if (z && !z.p.on) load(z.p).catch(() => {}); } this.next++; if (x.cts < this.lead) continue; const t = this.ts(x); try { d.decode(new EncodedVideoChunk({ type: x.is_sync ? 'key' : 'delta', timestamp: t, duration: x.duration * 1e6 / x.timescale, data: x.data })); } catch(e){ this.err = e; return; } this.fed = Math.max(this.fed, t); } }
+    while (this.next < s.length && d.decodeQueueSize + q.length < DEPTH){ const x = s[this.next], p = x.p; if (!x.data){ this.fetch(p); return; } if (p){ p.at = ++tick; const z = s[p.i + p.n]; if (z && !z.p.on) load(z.p).catch(() => {}); } this.next++; if (x.cts < this.lead) continue; const t = this.ts(x); try { d.decode(new EncodedVideoChunk({ type: x.is_sync ? 'key' : 'delta', timestamp: t + this.sp.back, duration: x.duration * 1e6 / x.timescale, data: x.data })); } catch(e){ this.err = e; return; } this.fed = Math.max(this.fed, t); } }
   // the bytes of the next pictures are not there yet: it goes on by itself once they are
   fetch(p){ if (this.io === p) return; this.io = p; const end = e => { if (this.io !== p) return; this.io = null; if (e) this.err = e; this.feed(); this.wake(); }; load(p).then(() => end(), end); }
   // waits until the pictures needed are out of the decoder. enough(): are they there? tidy(): lets go of those of before
