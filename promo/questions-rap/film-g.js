@@ -9,13 +9,13 @@ import * as G from '../../tools/mascotte3d/objets-auto.js';
 import { donToliver, joeBudden, travis, cafeGlace } from '../../tools/mascotte3d/artistes.js';
 
 export { W, H };
-export const IPS = 30, IMAGES = 1223;
+export const IPS = 30, IMAGES = 1303;
 // « Emotions » : à partir de telle seconde, tel instant joue tel temps du morceau (outils-film.js) ; son-g.py pose la musique sur cette grille.
-export const GRILLE = { bpm: 135, departs: [[0, 3.575, 352], [8.65, 12.183, 96], [13.5, 14.605, 128], [18.1, 24.24, 96], [26.01, 28.375, 256], [37.65, 44.3417, 352]] };
+export const GRILLE = { bpm: 135, departs: [[0, 3.575, 352], [8.65, 12.183, 96], [13.5, 14.605, 128], [18.1, 24.24, 96], [26.01, 28.375, 256], [37.65, 47.0083, 352]] };
 
 export async function creerFilm({ base = '', T, q = 1 }) {
   const o = await creerOutils({ base, T, q, images: IMAGES, grille: GRILLE, pause: { plan: 6, mot: 'beat.' } }), { sc, font, cam, x, FIN, TP, w, parle, cligne, frappe, temps, pouls, rebond, cles, surEcran, px, calme, pose, relief, compteur, claque, scintilles, main, porte, mine, compagne, avec, ou, atteint, texte, bandeau, sousTitres, plan } = o;
-  const tr = creerTroupe(o, base), { LP, joue, ouLP, poing, devant, etoiles, rayons, voile, bouffee, tape, nom, flash, tempete, question, motParMot, signature, passageStalak } = tr;
+  const tr = creerTroupe(o, base), { LP, joue, ouLP, poing, devant, etoiles, rayons, voile, bouffee, tape, nom, flash, tempete, question, motParMot, signature, appel, passageStalak } = tr;
 
   /* ---------- la voiture : la même dans tout le film, changée de plan à chaque fois ---------- */
   const auto = G.voiture(font), laVoiture = (g, { x: X = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 } = {}) => { if (auto.parent !== g) g.add(auto); auto.visible = true; auto.position.set(X, y, z); auto.rotation.set(rx, ry, rz); auto.scale.setScalar(s); auto.pancarte.visible = false; auto.pancarte.scale.setScalar(1); auto.neige(0).feu(0, 0); return auto; };
@@ -315,10 +315,11 @@ export async function creerFilm({ base = '', T, q = 1 }) {
         dessus: () => flash(t, tG, .55) }; };
   });
 
-  /* ---------- 11. Elle retombe au même endroit, tend le CD à celui qui regarde, puis se rendort : la boucle est bouclée, la question repart mot par mot ---------- */
-  plan(RUE, TP[10], FIN, g => {
+  /* ---------- 11. Elle retombe au même endroit, il tend le CD à celui qui regarde, puis se rendort sous la neige ---------- */
+  const T12 = 47.0083 - 14 * o.TEMPS; // la coupe vers l'appel tombe sur un temps, juste avant « Comment »
+  plan(RUE, TP[10], T12, g => {
     const tF = w(11, 2), tY = w(11, 4), tU = w(11, 7), tE = w(11, 8), tP = w(11, 10), zz = lesZ(g), pf = bouffee(g, 22), pf2 = bouffee(g, 16), et = etoiles(g, 6, .8), pl = A.disque(1.02, 'play', .1); g.add(pl); lamp(g, 0xffd9a0, 11, [-.6, 7.0, 6.4], 14);
-    return t => { const u = t - FIN, souffle = .5 - .5 * Math.cos(u * 2.6 + 1.9), c = inv(t, TP[10] - .06, tF), v = t - tF, ec = v > 0 ? .2 * Math.exp(-v * 8) * Math.cos(v * 26) : 0, sort = elan(inv(t, tY - .1, tY + .14)) * (1 - doux(inv(t, tE + .1, tE + .38))), nei = doux(inv(t, tU + .1, tP + .1)), dodo = inv(t, tE + .16, tE + .44), tourne = doux(inv(t, tU - .04, tU + .2));
+    return t => { const u = t - T12, souffle = .5 - .5 * Math.cos(u * 2.6 + 1.9), c = inv(t, TP[10] - .06, tF), v = t - tF, ec = v > 0 ? .2 * Math.exp(-v * 8) * Math.cos(v * 26) : 0, sort = elan(inv(t, tY - .1, tY + .14)) * (1 - doux(inv(t, tE + .1, tE + .38))), nei = doux(inv(t, tU + .1, tP + .1)), dodo = inv(t, tE + .16, tE + .44), tourne = doux(inv(t, tU - .04, tU + .2));
       return { acteur: D17, horloge: u, trait: .07, halo: HALO, calque: voile(.5 * inv(t, tP - .1, tP + .3), 860), m: {}, 
         vue: cles(t, {}, [[TP[10], { viser: [-.3, 7.4, 0], ppu: 74, X: 540, Y: 960, fov: 40, az: .12, el: -.02 }], [tF - .06, { viser: [-.3, 5.6, 0], ppu: 88, X: 540, Y: 1000, az: .02, el: .02 }, .24, sortie], [tY - .1, { viser: [.55, 5.7, .6], ppu: 120, X: 540, Y: 900, fov: 40, az: -.06, el: .04 }, .24, sortie], [tE - .1, VUE1, .62, doux]]),
         regle: m => { applique(m, suite(t, [[-9, ['repos', { right: [1.5, 1.1, 1.2, 0, .8], left: [1.5, 1.1, 1.2, 0, .8], nod: -.12 }]], [tF, ['repos', { right: [.7, 1.1, -.1, 0, .6], left: [.7, 1.1, -.1, 0, .6], nod: .16 }], .06], [tY - .12, ['repos', { right: [.7, .5, .3, 0, .4], left: [1.45, 1.3, .3, 0, .1], nod: -.7 }], .14], [tE + .1, ['repos', DORT], .26]])); m.sway(lerp(t, u, dodo) + 22, lerp(2, .6, dodo)); if (dodo <= 0) mine(m, t < tF ? 'rire' : t < tY - .1 ? 'surpris' : 'fier', t); else m.face({ slant: [.12, .12], open: 1, look: 'nez', mouth: 'flat', dort: 1 }, 0, [dodo, dodo]); },
@@ -330,8 +331,16 @@ export async function creerFilm({ base = '', T, q = 1 }) {
         dessus: () => tempete(t, .8 * Math.sin(Math.PI * inv(t, tU + .05, tP + .25))) }; };
   });
 
+  /* ---------- 12. L'appel, comme dans toutes les vidéos : la mascotte toute seule sur le capot. Puis la vidéo repart sur la question ---------- */
+  plan(RUE, T12, FIN, g => {
+    const ap = appel(g, 12), [tC, tS, , tI, , , , tL] = ap.T; lamp(g, 0xffd9a0, 11, [-.6, 7.0, 6.4], 14); lamp(g, 0xfff0dc, 9, [4.6, 7.6, 6.2], 9);
+    return t => ({ trait: .036, halo: HALO, calque: voile(.55, 900), m: { x: 3.3, y: 3.74 + .08 * pouls(t), z: 1.1, s: .33, ry: -.06 }, vue: cles(t, {}, [[T12, { viser: [3.4, 5.5, 1.1], ppu: 190, X: 540, Y: 1236, fov: 36, az: -.04, el: .04 }], [T12, { viser: [3.4, 5.5, 1.1], ppu: 207, X: 540, Y: 1250, az: .02, el: .04 }, 1.1, sortie]]),
+      regle: m => { applique(m, suite(t, [[-9, ['accuse', { bend: .06, nod: -.02 }]], [tI - .08, ['offre', { nod: .04 }], .2], [tL - .06, 'large', .16]])); m.sway(t + 22, 1.6); mine(m, t < tI - .05 ? 'malicieux' : t < tL ? 'fier' : 'rire', t); },
+      avant: () => { laVoiture(g).neige(1); cd.visible = false; sc.lieu(RUE).g.plaque.visible = false; ap.avant(t); }, dessus: () => ap.dessus(t) });
+  });
+
   /* ---------- la question en petit, les sous-titres, l'image ---------- */
-  const SOUS = sousTitres({ 1: '~Why did Don Toliver|~sleep in a car…|just to|hand out a CD?', 2: 'Before the fame,|he\'s in|~Houston|clubs every week,|till two|in the morning,|chasing DJs|to play his song.', 3: 'Then he|saves up,|goes all the way|to New York,|rents a car…|and that\'s|also his hotel.', 4: 'Six in|the morning,|~Joe Budden|walks by.|Don hands him|the CD.', 5: 'Joe takes it,|and says:|~stop handing|~CDs out!', 6: 'And he\'s right!|Today you|hand out snippets.|Three takes,|stalak dot app|cuts them|on the beat.', 7: 'But Don?|Ten months later…|he\'s on|~Travis Scott\'s|album.', 8: 'Three days|after that,|Travis signs him.', 9: 'And this year?|TWO number one|albums.|Octane…|and Nitrous.', 10: 'He slept|in the car.|Now he names|his albums|after the gas.', 11: 'So how far|would YOU go,|for one person|to press play?' },
+  const SOUS = sousTitres({ 1: '~Why did Don Toliver|~sleep in a car…|just to|hand out a CD?', 2: 'Before the fame,|he\'s in|~Houston|clubs every week,|till two|in the morning,|chasing DJs|to play his song.', 3: 'Then he|saves up,|goes all the way|to New York,|rents a car…|and that\'s|also his hotel.', 4: 'Six in|the morning,|~Joe Budden|walks by.|Don hands him|the CD.', 5: 'Joe takes it,|and says:|~stop handing|~CDs out!', 6: 'And he\'s right!|Today you|hand out snippets.|Three takes,|stalak dot app|cuts them|on the beat.', 7: 'But Don?|Ten months later…|he\'s on|~Travis Scott\'s|album.', 8: 'Three days|after that,|Travis signs him.', 9: 'And this year?|TWO number one|albums.|Octane…|and Nitrous.', 10: 'He slept|in the car.|Now he names|his albums|after the gas.', 11: 'So how far|would YOU go,|for one person|to press play?', 12: '~Comment SNIPPET,|~and I\'ll send you|~the LINK.' },
     ['CD?', 'week,', 'two', 'DJs', 'saves', 'up,', 'York,', 'car…', 'hotel.', 'Six', 'CD.', 'takes', 'right!', 'snippets.', 'Three', 'stalak.app', 'beat.', 'Don?', 'Ten', 'album.', 'days', 'signs', 'TWO', 'Octane…', 'Nitrous.', 'slept', 'car.', 'gas.', 'YOU', 'one', 'play?']);
 
   const sombre = t => { const v = ((t % FIN) + FIN) % FIN, p = o.plans.find(p => v >= p.de && v < p.a), rue = p?.lieu.startsWith('rue'); D17.head.userData.cheveux.color.setScalar(rue ? .8 : 1); };

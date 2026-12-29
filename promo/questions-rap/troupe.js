@@ -64,6 +64,14 @@ export function creerTroupe(o, base = '') {
   const numero = (i, t) => k => { k.fillStyle = 'rgba(10,13,20,.8)'; k.beginPath(); k.roundRect(72, 598, 260, 82, 41); k.fill(); k.fillStyle = '#ff3b4a'; k.beginPath(); k.arc(116, 639, 18 * (Math.sin(t * 9) > -.3 ? 1 : .6), 0, 7); k.fill(); k.fillStyle = '#fff'; k.font = '400 52px "Lilita One"'; k.textBaseline = 'middle'; k.fillText(`TAKE ${i + 1}`, 150, 642); };
   // stalak.app et son logo, en haut de l'image. a : l'arrivée, b : le départ.
   const signature = (t, a, b, Y = 262) => { const u = elan(inv(t, a - .08, a + .14)) * (1 - inv(t, b - .1, b)); if (u <= 0) return; x.save(); x.translate(540, Y); x.scale(u, u); x.font = '400 118px "Lilita One"'; const L = x.measureText('stalak.app').width; if (logo.naturalWidth) x.drawImage(logo, -(L + 170) / 2, -78, 156, 156 * logo.naturalHeight / logo.naturalWidth); x.restore(); texte('stalak.app', 540 + 85 * u, Y + 4, 118, { ech: u }); };
+  /* ---------- la fin de toutes les vidéos (sa règle du 29/12/2026) : « Comment SNIPPET, and I'll send you the LINK » ---------- */
+  // Le commentaire qui s'écrit tout seul, lettre par lettre. a : la bulle arrive ; b : le premier caractère.
+  const commentaire = (t, a, b, Y = 432) => { const u = elan(inv(t, a - .06, a + .24)), s = 'SNIPPET'.slice(0, Math.ceil(7 * inv(t, b - .12, b + .5))); if (u <= 0) return; x.save(); x.translate(540, Y); x.scale(u, u); x.lineJoin = 'round'; x.fillStyle = C.encre; x.beginPath(); x.roundRect(-392, -98, 784, 212, 60); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(-384, -108, 768, 206, 54); x.fill(); x.lineWidth = 9; x.strokeStyle = C.encre; x.stroke();
+    x.fillStyle = C.bleu; x.beginPath(); x.arc(-280, -5, 62, 0, TAU); x.fill(); x.lineWidth = 7; x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(-280, -22, 21, 0, TAU); x.fill(); x.beginPath(); x.arc(-280, 38, 36, Math.PI, 0); x.fill(); x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = '700 34px "DM Sans"'; x.fillStyle = '#6b7585'; x.fillText('you', -190, -56); x.font = '400 104px "Lilita One"'; x.fillStyle = C.encre; x.fillText(s, -192, 26); if (Math.sin(t * 9) > 0 || s.length < 7) x.fillRect(-184 + x.measureText(s).width, -22, 8, 92); x.restore(); };
+  // appel(groupe, n° du plan) rend { avant(t), dessus(t) }, à appeler dans le plan. COMMENT, la bulle puis la suite de la phrase arrivent avec la voix et restent jusqu'au bout.
+  // La mascotte est seule (jamais l'artiste à côté de l'appel), sous Y 800 ; ses sous-titres sont cachés (~) : la phrase est déjà en grand.
+  const appel = (g, n, { D = 11 } = {}) => { const c = nom(g, ['COMMENT'], 'blanc', 560), l1 = nom(g, ["I'LL", 'SEND', 'YOU'], 'blanc', 720), l2 = nom(g, ['THE', 'LINK'], 'jaune', 560, { graine: 8 }), T = Array.from({ length: 8 }, (_, i) => w(n, i)); return { T, avant: t => { c(t, [T[0] + .03], 236, D); l1(t, T.slice(3, 6), 626, D); l2(t, T.slice(6), 752, D); }, dessus: t => commentaire(t, T[0] + .1, T[1], 434) }; };
+
   // Le montage : ses vraies images, à vitesse réelle, une nouvelle prise à chaque temps. Juste avant « drop », on joue son snippet tel quel : la prise suivante clignote trois fois, puis la coupe tombe pile dessus (image 371).
   const VOITURE = [200, 22, 112, 286], DEHORS = [44, 306, 384, 131], COUPE = 371;
   const montageCale = (CLAC, tN, drop) => { const avant = Math.min(.9, drop - CLAC), coupes = [CLAC, ...tN], l = []; let dehors = 1, nv = 0, nd = 0;
@@ -83,5 +91,5 @@ export function creerTroupe(o, base = '') {
   };
   // Les images du snippet se chargent à la demande : attend() rend vrai s'il faut redessiner.
   const attend = async () => { if (!attente.length) return false; await Promise.all(attente.splice(0)); return true; };
-  return { LP, NEUF, joue, ouLP, poing, devant, etoiles, rayons, voile, bouffee, tape, nom, flash, tempete, question, motParMot, rangs, clip, prise, ecran, logo, coeur, numero, signature, passageStalak, attend };
+  return { LP, NEUF, joue, ouLP, poing, devant, etoiles, rayons, voile, bouffee, tape, nom, flash, tempete, question, motParMot, rangs, clip, prise, ecran, logo, coeur, numero, signature, commentaire, appel, passageStalak, attend };
 }

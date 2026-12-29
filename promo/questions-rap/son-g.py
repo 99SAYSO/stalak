@@ -23,7 +23,7 @@ SR, choc, ting, eclats, souffle, plop, tic, papier, froisse, caisse, glisse, bru
 glace, vent = B.glace, B.vent
 
 T = json.loads((ICI / 'temps-g.json').read_text())
-FIN = 1223 / 30                                    # comme dans film-g.js
+FIN = 1303 / 30                                    # comme dans film-g.js
 A.T, A.FIN = T, FIN
 i_beat = next(i for i, m in enumerate(T['mots']) if m[0] == 'beat.' and m[3] == 6)
 A.T_PAUSE, A.PAUSE = T['mots'][i_beat][2] - .02, FIN - T['duree']
@@ -35,7 +35,7 @@ MORCEAUX = [(0, 8.65, 3.575, 352), (9.072, 13.5, 12.183, 96), (14.605, 18.1, 14.
             (26.597, 28.375, 28.375, 352), (28.375, 34.153, 28.375, 256), (34.153, 37.65, 37.264, 352), (37.95, FIN, FIN + 3.575, 352)]
 COUVERTS = []
 
-MOTS = {p: [A.film(m[1]) for m in T['mots'] if m[3] == p] for p in range(1, 12)}
+MOTS = {p: [A.film(m[1]) for m in T['mots'] if m[3] == p] for p in range(1, 13)}
 PLANS = [A.film(v) for v in T['plans']] + [FIN]
 w = lambda plan, i: MOTS[plan][i]
 A.MOTS, A.PLANS, A.w = MOTS, PLANS, w
@@ -128,6 +128,22 @@ def cliquetis(n, d, bas=1100, haut=2600):
         a = int(hasard.uniform(0, 1) ** 1.4 * d * SR)
         s[a:a + len(q)] += q * hasard.uniform(.3, 1)
     return s / np.abs(s).max()
+
+
+def appel(pose, w, n):
+    """La fin de toutes les vidéos, « Comment SNIPPET, and I'll send you the LINK » (appel dans troupe.js). n : le numéro du plan."""
+    a, b = w(n, 0), w(n, 1)
+    pose(a - .06, souffle(.24, 500, 2600), -26, cale=True)
+    pose(a + .03, choc(140, 42, .3, .5), -13)                   # COMMENT tombe
+    pose(a + .1, plop(880, .16), -19)                           # la bulle s'ouvre
+    for i in range(7):                                          # S, N, I, P, P, E, T
+        pose(b - .12 + .62 * i / 7, tic(1900 + 90 * (i % 3)), -23, .12 * (i - 3))
+    for i, k in enumerate((3, 4, 5)):
+        pose(w(n, k), plop(520 + 90 * i, .1), -26, -.3 + .3 * i)
+    pose(w(n, 6), plop(784, .12), -23)
+    pose(w(n, 7), choc(140, 44, .3, .5), -14)                   # LINK
+    for i, f in enumerate((784, 988, 1319)):
+        pose(w(n, 7) + .05 * i, ting(f, .5), -23, [-.3, .3, 0][i])
 
 
 def bruitages(n):
@@ -357,11 +373,13 @@ def bruitages(n):
     S(tu + .08, -22, d=.26, de=700, vers=2800)
     pose(tu + .1, plop(640, .16), -16, .3)
     pose(tu + .13, ting(3136, .5), -23, .3)
-    v = vent(FIN - tu, 260, 1300)
-    u = np.arange(len(v)) / SR / (FIN - tu)
-    pose(tu, v * np.interp(u, [0, .35, .6, 1], [0, 1, .7, .25])[:, None], -20)
+    v = vent(PLANS[11] - tu, 260, 1300)
+    u = np.arange(len(v)) / SR / (PLANS[11] - tu)
+    pose(tu, v * np.interp(u, [0, .35, .7, 1], [0, 1, .7, .1])[:, None], -20)
     S(te + .24, -24, d=.24, de=2200, vers=600, sommet=.4)
     pose(te + .46, froisse(.24, 50), -25)
+    # 12. L'appel, comme dans toutes les vidéos ; le vent de la rue revient avec la question.
+    appel(pose, w, 12)
     return piste[:n]
 
 
