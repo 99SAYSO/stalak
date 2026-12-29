@@ -59,14 +59,16 @@ function allege(l, tol) {
 }
 function contour(s, corps) { let i = 0; const f = l => allege(l, corps * .0012).map(q => { i++; return new THREE.Vector2(q.x + corps * 2e-5 * Math.sin(i * 12.9898), q.y + corps * 2e-5 * Math.sin(i * 78.233)); }), o = new THREE.Shape(f(s.getPoints(12))); for (const h of s.holes) o.holes.push(new THREE.Path(f(h.getPoints(12)))); return o; }
 // Un mot = un groupe, une lettre = une pièce. corps : hauteur du corps des lettres. Le groupe est centré en x, posé sur y = 0.
+// TRAIT_MOTS : le contour noir des écritures, bien plus fin que celui des personnages (sa règle du 29/12, 9 h 55 : ultra lisible).
+const TRAIT_MOTS = .27;
 export function mot(font, texte, { corps = 2, teinte = 'blanc', prof = .26, neige = false, graine = 1, fin = 1.35, serre = .02 } = {}) {
-  const g = new THREE.Group(), k = corps / font.data.resolution, r = rng(graine * 97 + texte.length), t = Array.isArray(teinte) ? teinte : TEINTES[teinte]; let X = 0; g.lettres = [];
+  fin *= TRAIT_MOTS; const g = new THREE.Group(), k = corps / font.data.resolution, r = rng(graine * 97 + texte.length), t = Array.isArray(teinte) ? teinte : TEINTES[teinte]; let X = 0; g.lettres = [];
   for (const c of texte) {
     const G = font.data.glyphs[c]; if (c === ' ') { X += corps * .24; continue; }
     const l = new THREE.Group(), w = G.ha * k, formes = font.generateShapes(c, corps), id = 'lettre' + n++;
     const geo = new THREE.ExtrudeGeometry(formes.map(s => contour(s, corps)), { depth: prof * corps, bevelEnabled: true, bevelSize: .027 * corps, bevelThickness: .034 * corps, bevelSegments: 1 });
     geo.translate(-w / 2, 0, -prof * corps); net(put(l, peint(geo, t, corps), lettreMat, [0, 0, 0], { piece: id }), fin);
-    if (neige) for (const s of formes) for (const run of dessus(s.getPoints(14), corps)) { const q = calotte(run.map(([x, y]) => [x - w / 2, y]), corps, r, prof); if (q) net(put(l, q, lettreMat, [0, 0, 0], { piece: id + 'n' }), fin * .62); }
+    if (neige) for (const s of formes) for (const run of dessus(s.getPoints(14), corps)) { const q = calotte(run.map(([x, y]) => [x - w / 2, y]), corps, r, prof); if (q) net(put(l, q, lettreMat, [0, 0, 0], { piece: id + 'n' }), fin * .4); }
     l.position.x = X + w / 2; l.userData.w = w; g.add(l); g.lettres.push(l); X += w + corps * serre;
   }
   g.children.forEach(l => { l.position.x -= X / 2; }); g.userData.larg = X; return g;
