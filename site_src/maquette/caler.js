@@ -56,7 +56,7 @@ async function place(G, y, a){ const C = []; for (let j = 0; j < PIECES; j++){ c
    gives 25 to 115, and another song 5 to 14, even when both are made of the same drums at the same speed */
 async function find(G, mono, sr){ t0 = performance.now(); const s = await thin(mono, sr), y = { s, e: loud(s) }, w = Math.min(PIECES * W, s.length), all = []; if (w < R * .8) return { sure: false, z: 0, cands: [], cs: [] };
   for (let a = 0; ; a += Math.round(R / 2)){ const i = Math.min(a, s.length - w); all.push({ a: i, e: y.e[i + w] - y.e[i] }); if (i === s.length - w) break; } all.sort((p, q) => q.e - p.e);
-  const seen = []; let best = { z: 0, out: [] }; for (const p of all){ if (seen.length > 2) break; if (!(p.e > 0) || seen.some(a => Math.abs(a - p.a) < w * .7)) continue; seen.push(p.a); const r = await place(G, y, p.a); if (r.z > best.z) best = r; if (best.z >= SURE) break; }
+  const seen = []; let best = { z: 0, out: [] }; for (const p of all){ if (seen.length > 5) break; if (!(p.e > 0) || seen.some(a => Math.abs(a - p.a) < w * .7)) continue; seen.push(p.a); const r = await place(G, y, p.a); if (r.z > best.z) best = r; if (best.z >= SURE) break; }
   return { sure: best.z >= SURE, z: best.z, cands: best.out.map(x => x.at), cs: best.out.map(x => x.fit) }; }
 return { song, find, SURE };
 })();
