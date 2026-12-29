@@ -10,6 +10,9 @@ import * as O from '../../tools/mascotte3d/objets.js';
 export const W = 1080, H = 1920, IPS = 30, TAU = Math.PI * 2, C = { encre: '#0a0d14', blanc: '#ffffff', jaune: '#ffd23f', rouge: '#ff4a57', vert: '#58e08a', bleu: '#1f6fd6' };
 export const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
+// Les tremblements de caméra : 0 = aucun. Le propriétaire les trouve de trop sur toutes les vidéos avec la mascotte (29/12, 2 h 21) ; les mouvements fluides (cles) restent.
+export const SECOUSSES = 0;
+
 /** T : les minutages de la voix { duree, plans, mots, bouche } ; images : nombre d'images du film ; battements : temps musicaux dans tout le film ;
  *  pause : { plan, mot } le blanc musical (la durée en plus du film) est ajouté juste après ce mot. */
 export async function creerOutils({ base = '', T, q = 1, images, battements, pause }) {
@@ -106,7 +109,7 @@ export async function creerOutils({ base = '', T, q = 1, images, battements, pau
   function image(t0, { nu = false, dessus, option } = {}) {
     const t = ((t0 % FIN) + FIN) % FIN, p = plans.find(p => t >= p.de && t < p.a) || plans[0], S0 = S(p.lieu), M = sc.mascotte('dessin');
     if (actif !== p) { if (actif) actif.g.visible = false; const l = []; M.root.traverse(o => { if (o.userData.porte) l.push(o); }); l.forEach(o => o.removeFromParent()); } if (!p.f) { S0.add(p.g); p.f = p.monte(p.g) || (() => ({})); } p.g.visible = true; actif = p;
-    const r = p.f(t, option || {}), v = { ...r.vue }, l = sc.lieu(p.lieu); if (r.secousse) { v.X += r.secousse[0]; v.Y += r.secousse[1]; } const c = camera(v); dec[0] = c.decale[0]; dec[1] = c.decale[1]; l.g?.meubles?.forEach(o => { o.visible = !r.vide; }); M.root.visible = !r.seul; for (const c of [-1, 1]) M.arms[c].sh.scale.set(1, r.allonge ?? 1, 1); // allonge : les bras s'étirent un peu, comme dans un dessin animé
+    const r = p.f(t, option || {}), v = { ...r.vue }, l = sc.lieu(p.lieu); if (SECOUSSES && r.secousse) { v.X += SECOUSSES * r.secousse[0]; v.Y += SECOUSSES * r.secousse[1]; } const c = camera(v); dec[0] = c.decale[0]; dec[1] = c.decale[1]; l.g?.meubles?.forEach(o => { o.visible = !r.vide; }); M.root.visible = !r.seul; for (const c of [-1, 1]) M.arms[c].sh.scale.set(1, r.allonge ?? 1, 1); // allonge : les bras s'étirent un peu, comme dans un dessin animé
     sc.plan({ lieu: p.lieu, cam: c, m: r.m || {}, regle: r.regle || (() => {}), avant: r.avant, t: (r.horloge ?? t) + 22, calque: r.calque, trait: r.trait, halo: r.halo ?? .45, vignette: r.vignette ?? .25 }); M.root.visible = true;
     x.imageSmoothingQuality = 'high'; x.drawImage(gl, 0, 0, W, H); if (!nu) { r.dessus?.(x); dessus?.(t); } return fin;
   }
