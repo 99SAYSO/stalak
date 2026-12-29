@@ -1,4 +1,4 @@
-// Vidéo « Luh Tyler made his hit songs on his PHONE », version 2 (28/12/2026) : comment un ado qui n'essaie même pas finit chez Atlantic ?
+// Vidéo « Luh Tyler made his hit songs on his PHONE », version 2 (28/12/2026), son visage dès le hook (29/12) : comment un ado qui n'essaie même pas finit chez Atlantic ?
 // La voix commande tout : temps-t.json donne le début de chaque mot. La porte d'Atlantic reste fermée jusqu'aux dernières secondes.
 // Une vraie photo de l'artiste (licence libre, photos/LISEZMOI.md), seulement découpée ; jamais dessiné, sa musique ne passe pas.
 import { creerOutils, W, H, TAU, THREE, V, rng, O, suite, applique, clamp, lerp, inv, doux, sortie, entree, elan } from './outils-film.js';
@@ -34,9 +34,11 @@ export async function creerFilm({ base = '', T, q = 1 }) {
   const LOIN = { right: [1.5, .7, .4, 0, .5], left: [1.1, 1.2, -.1, 0, .2, 1], turn: .22, nod: .16 };
   const auSol = (g, t) => { appli.peint(t); pose(g, P1, [-.12, -.25, -.1 + .06 * Math.sin(t * 24) * Math.exp(-(((bt(t) % 2 + 2) % 2) * TEMPS * 5))], .4); };
   plan('montagne', 0, TP[1], g => {
-    const mots = motParMot(g), et = etoiles(g, 5, .8); lampe(g, 40, 0xfff0dc, [0, 11, 13]); const tP = w(1, 8);
-    return t => ({ vide: true, calque: voile(.5, 860), m: S1, secousse: secousses(t, [T1[1], 34], [T1[3], 24], [tP, 74]), vue: cles(t, {}, [[0, CA1], [0, pt([0, MG + 1, 0], 86, 1420, { az: -.04, el: .06, roulis: .006 }), tP - .05], [tP - .04, pt([.5, MG + 1, 0], 92, 1440, { az: .02, el: .06 }), .14, sortie]]),
-      regle: m => { applique(m, suite(t, [[-9, ['repos', LOIN]], p(w(1, 3), { ...LOIN, right: [2.2, .6, .4, 0, .2], nod: .1, tilt: .08 }, .2), p(tP - .05, { right: [2.4, .5, .4, 0, .1], left: [2.4, .5, .4, 0, .1], turn: .2, nod: -.06 }, .14)])); m.sway(t + 22, 2); mine(m, 'surpris', t); }, avant: () => { auSol(g, t); mots(t); et(t, [[1.0, MG + 3.4, 3], [3.6, MG + 3.4, 3], [3.9, MG + 1.0, 3.2]], t > tP); }, dessus: () => flash(t, tP, .4, .07) });
+    const mots = motParMot(g), et = etoiles(g, 5, .8), f = photo(g, 'luh-tyler'); lampe(g, 40, 0xfff0dc, [0, 11, 13]); const tP = w(1, 8), tN = w(1, 2) - .05;
+    // Son vrai visage dès la première image, en grand pendant son nom ; puis il se range à droite, au-dessus du téléphone (demande du 29/12, 2 h 18).
+    const lui = t => { const k = doux(inv(t, tN, tN + .2)); f(t, { X: lerp(540, 830, k), Y: lerp(1130, 905, k), D: 8.6, larg: lerp(900 * (1 + .05 * inv(t, 0, tN)) * (1 + .05 * Math.exp(-Math.abs(t - T1[1]) * 14)), 400 * (1 + .05 * pouls(t)), k), rz: lerp(-.03, .05, k) }); };
+    return t => ({ vide: true, calque: voile(.5, 860), m: { ...S1, y: -9 * (1 - elan(inv(t, tN, tN + .22))) }, secousse: secousses(t, [T1[1], 34], [T1[3], 24], [tP, 74]), vue: cles(t, {}, [[0, CA1], [0, pt([0, MG + 1, 0], 86, 1420, { az: -.04, el: .06, roulis: .006 }), tP - .05], [tP - .04, pt([.5, MG + 1, 0], 92, 1440, { az: .02, el: .06 }), .14, sortie]]),
+      regle: m => { applique(m, suite(t, [[-9, ['repos', LOIN]], p(w(1, 3), { ...LOIN, right: [2.2, .6, .4, 0, .2], nod: .1, tilt: .08 }, .2), p(tP - .05, { right: [2.4, .5, .4, 0, .1], left: [2.4, .5, .4, 0, .1], turn: .2, nod: -.06 }, .14)])); m.sway(t + 22, 2); mine(m, 'surpris', t); }, avant: () => { auSol(g, t); if (t < tN + .1) tel.visible = false; lui(t); mots(t); et(t, [[1.0, MG + 3.4, 3], [3.6, MG + 3.4, 3], [3.9, MG + 1.0, 3.2]], t > tP); }, dessus: () => flash(t, tP, .4, .07) });
   });
 
   /* ---------- 2. Lui : même pas en train d'essayer ---------- */

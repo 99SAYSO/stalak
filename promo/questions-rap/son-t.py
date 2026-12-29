@@ -25,6 +25,7 @@ def bruitages(p):
     pose(0, choc(140, 42, .34, .2), -13)
     for i, k in enumerate((0, 1, 2, 4, 6)):
         coup(w(1, k) + .02, -16, .2 * (i % 3 - 1))
+    passe(w(1, 2) - .05)                                   # sa photo se range à droite
     lourd(w(1, 8), -7)
     pose(w(1, 8) + .02, ting(1568, .5), -23)
     # 2. Lui.

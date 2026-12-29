@@ -22,7 +22,8 @@ Rien ne touche l'app : seulement `promo/questions-rap/`, `tools/mascotte3d/` et 
 | 4, version 3 | R.I.P., musique « Emotions », images recalées à 135. **C'est celle à poster** | `film-s.js`, `son-s.py`, `temps-s.json` | `video-rip-bandlab-v3` | rap-13 |
 | 5 | Luh Tyler made his hit songs on his phone | `film-m.js`, `son-m.py` | `video-luh-tyler` | rap-14 |
 | 5, version 2 | La porte d'Atlantic fermée jusqu'à la fin, vraie photo. Musique « Le rebond » | `film-t.js`, `son-t.py`, `temps-t.json` | `video-luh-tyler-v2` | rap-14 |
-| 5, version 3 | Luh Tyler, musique « Emotions », images recalées à 135. **C'est celle à poster** | `film-t.js`, `son-t.py`, `temps-t.json` | `video-luh-tyler-v3` | rap-14 |
+| 5, version 3 | Luh Tyler, musique « Emotions », images recalées à 135. Remplacée | `film-t.js`, `son-t.py`, `temps-t.json` | `video-luh-tyler-v3` | rap-14 |
+| 5, version 4 | La version 3 avec sa photo dès la première image, pendant son nom (demande du 29/12, 2 h 18). **C'est celle à poster** | mêmes fichiers | `video-luh-tyler-v4` | rap-14 |
 | 6 | He made a hit in 15 minutes | `film-n.js`, `son-n.py` | `video-310babii` | rap-15 |
 | 6, version 2 | Un cadeau fermé jusqu'à la fin, vraie photo de Travis Kelce. Musique « Le rebond » | `film-u.js`, `son-u.py`, `temps-u.json` | `video-310babii-v2` | rap-15 |
 | 6, version 3 | 310babii, musique « Emotions », images recalées à 135. **C'est celle à poster** | `film-u.js`, `son-u.py`, `temps-u.json` | `video-310babii-v3` | rap-15 |
