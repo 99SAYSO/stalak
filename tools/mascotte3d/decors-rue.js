@@ -161,15 +161,19 @@ export function habitacle() {
     put(g, rbox(1.3, 7.4, 21, .4), cuir, [v * (6.9 + E), 3.4, -.5], { piece: 'porte' + v }); put(g, rbox(.9, .7, 20.6, .3), clair, [v * (6.5 + E), 7.2, -.5], { piece: 'rebord' + v }); put(g, rbox(.5, 1.3, 5, .25), noir, [v * (6.1 + E), 5.2, -4.5], { piece: 'poig' + v });
     put(g, rbox(.9, 6.4, 1.3, .3), creme, [v * (6.7 + E), 10, -3.4], { piece: 'mont' + v }); put(g, rbox(1.9, 6.8, 1.2, .4), creme, [v * (6.2 + E), 10, Z + .2], { rot: [0, 0, v * .16], piece: 'monta' + v });
   }
-  put(g, rbox(13 + 2 * E, .9, 1.7, .35), creme, [0, R + .1, -4.2], { piece: 'trav' }); put(g, rbox(13.4 + 2 * E, 1.2, 1.4, .4), creme, [0, R - .1, Z + .3], { piece: 'travb' });
-  put(g, rbox(2.3, .26, .9, .12), noir, [0, R - .4, -4.1], { piece: 'plaf', ombre: false }); put(g, rbox(1.7, .2, .6, .1), neon(0xffe6b0, 1.35), [0, R - .52, -4.0], { piece: 'plafl', ombre: false }).userData.fin = .5; lamp(g, 0xffd9a0, 26, [0, R - 2, -4], 16);
+  put(g, rbox(13 + 2 * E, .9, 1.7, .35), cuir, [0, R + .1, -4.2], { piece: 'trav' }); put(g, rbox(13.4 + 2 * E, 1.2, 1.4, .4), cuir, [0, R - .1, Z + .3], { piece: 'travb' });
+  // Pas de plafonnier visible : derrière un titre, il se lisait comme un tiret (« 1X-A DAY »)
+  lamp(g, 0xffd9a0, 26, [0, R - 2, -4], 16);
   put(g, pile(6, 1.0, 1.4, 6, .1), neige, [0, 7.4, Z - 1.6], { piece: 'neil', ombre: false }); put(g, pile(5.4, .8, 1.2, 8, .1), neige, [0, R + .4, Z - .2], { piece: 'neib', ombre: false });
   // La plage arrière et la banquette
   put(g, rbox(13 + 2 * E, .7, 2.6, .3), clair, [0, 7.0, Z + .5], { piece: 'plage' });
   for (const x of [-4.05, 0, 4.05]) { const w = x ? 4.1 + E : 3.8, X = x + Math.sign(x) * E / 2; put(g, rbox(w, 7.4, 1.9, .7), cuir, [X, 3.6, Z + 2.6], { piece: 'doss' + x }); for (const d of [-1, 0, 1]) put(g, rbox(.12, 5.4, .3, .05), clair, [X + d * (x ? 1.5 : 1.05), 3.8, Z + 3.5], { trait: false, ombre: false }); put(g, rbox(w + .1, 1.7, 5, .6), cuir, [X, .6, Z + 5], { piece: 'ass' + x }); }
   for (const x of [-4.05 - E / 2, 4.05 + E / 2]) { for (const d of [-.55, .55]) put(g, cyl(.1, .1, 1, 10), glace, [x + d, 7.5, Z + 2.5], { piece: 'tige' + x }); put(g, rbox(2.7, 1.65, 1.1, .5), cuir, [x, 8.6, Z + 2.5], { piece: 'app' + x }); }
   // Le plancher ; le siège avant, sous la mascotte et derrière elle
-  put(g, rbox(13.4 + 2 * E, .6, 24, .1), noir, [0, -.5, 1], { piece: 'planch' }); put(g, rbox(6.6, 2.3, 5.6, 1.1), noir, [0, 1.5, .6], { piece: 'coussin' }); put(g, rbox(.14, .2, 4.6, .06), clair, [0, 2.62, .8], { trait: false, ombre: false });
+  put(g, rbox(13.4 + 2 * E, .6, 40, .1), noir, [0, -.5, 9], { piece: 'planch' });
+  // Deux tapis rayés devant les sièges : le bas de l'image n'est pas vide, et rien n'y est à lire
+  for (const v of [-1, 1]) { put(g, rbox(7.2, .3, 9.4, .14), cuir, [v * 4.1, -.1, 9.6], { piece: 'tapis' + v, ombre: false }); for (let i = 0; i < 6; i++) put(g, rbox(5.8, .12, .5, .06), clair, [v * 4.1, .08, 6.3 + i * 1.3], { trait: false, ombre: false }); }
+   put(g, rbox(6.6, 2.3, 5.6, 1.1), noir, [0, 1.5, .6], { piece: 'coussin' }); put(g, rbox(.14, .2, 4.6, .06), clair, [0, 2.62, .8], { trait: false, ombre: false });
   put(g, rbox(6.3, 8.4, 1.7, .9), noir, [0, 4, -3.0], { piece: 'siege' }); for (const v of [-1, 1]) put(g, rbox(1.1, 7.6, 2.3, .5), clair, [v * 2.9, 3.9, -2.7], { piece: 'joue' + v });
   g.anime = (t, px) => an.forEach(a => a(t, px)); return g;
 }

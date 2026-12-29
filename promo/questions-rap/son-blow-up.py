@@ -10,10 +10,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from son_bandlab import *
 
-F = Film('blow-up', 1773, 132.975, 91,
-         [(0, 32), (7, 96), (17, 88), (22, 96), (36, 32), (41, 96), (50, 88), (54, 96), (66, 32), (70, 96), (72, 88), (78, 96), (83, 32), (91, 96), (95, 88),
+F = Film('blow-up', 1773, 132.975, 90,
+         [(0, 32), (7, 96), (17, 88), (22, 96), (36, 32), (41, 96), (50, 88), (54, 96), (66, 32), (70, 96), (72, 88), (78, 96), (83, 32), (90, 95), (95, 88),
           (99, 96), (105, 32), (110, 88), (118, 96), (122, 32), (124, 96), (130, 88)],
-         [(40.4, 41), (65.4, 66), (90.4, 91), (117.2, 118)], 2, pause=(12, 'beat.'), couverts=[31.36, 53.23])
+         [(40.4, 41), (65.4, 66), (89.4, 90), (117.2, 118)], 3, pause=(12, 'beat.'), couverts=[31.36, 53.23])
 w, PLANS, TEMPS, FIN = F.w, F.PLANS, F.TEMPS, F.FIN
 
 
@@ -82,7 +82,7 @@ def bruitages(p):
         pose(w(11, 1) + .13 * i + .05, plop([523, 587, 659, 784, 880][i], .13), -20, .3 * (i - 2))
     # 12. Stalak : trois vraies prises, le clap, le montage.
     titre(12, 0, 1)
-    p.prises([w(12, 6) + .05, w(12, 8), w(12, 9)], F.CLAC, F.TM, F.CLAC - .3, versions=(2, 4))
+    p.prises([w(12, 6) + .05, w(12, 8), w(12, 9)], F.CLAC, F.TM, F.CLAC - .3, versions=(1, 3.5))
     # 13. Un morceau prend, les autres rapetissent.
     for i in range(5):
         pose(PLANS[12] + .06 + .04 * i, plop(523 + 60 * i, .1), -30, .3 * (i - 2))
