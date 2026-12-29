@@ -230,6 +230,49 @@ CARTI = dict(cle="rap-20-carti-method", plans=[
 ])
 
 
+LIL_BABY = dict(cle="rap-21-lil-baby", plans=[
+  ("", "Lil Baby showed independent artists what NOT to do.", ""),
+  ("", "His last album did fifty-nine thousand its first week.", ""),
+  ("", "In 2022, he did two hundred SIXTEEN.", ""),
+  ("", "Three weeks before it dropped, he posted a whiteboard. Seventeen song TITLES.", ""),
+  ("", "He's Lil Baby, so he still went number two.", ""),
+  ("", "You post a list of titles? NOBODY hears your song.", ""),
+  ("", "So don't post the title. Post the best fifteen SECONDS.", ""),
+  ("", "Film two or three takes on your phone.", ""),
+  ("", "stalak.app syncs your lips and cuts them on the beat.", ""),
+  ("", "But one snippet won't save you either.", ""),
+  ("", "Same song, new snippet, every day, until ONE of them hits.", ""),
+  ("", "Comment “SNIPPET”, and I'll send you the LINK.", ""),
+])
+
+
+JUICE = dict(cle="rap-22-juice-method", plans=[
+  ("", "Do NOT use the Lil Baby method. Use the Juice WRLD method.", ""),
+  ("", "Lil Baby dropped FOUR mixtapes in one year, with Quality Control behind him.", ""),
+  ("", "Do that with no label, and every song is FORGOTTEN in a week.", ""),
+  ("", "Juice WRLD put one song on SoundCloud in June 2017.", ""),
+  ("", "ELEVEN months later, that same song gets a video.", ""),
+  ("", "Two weeks after that, it's on the Hot 100.", ""),
+  ("", "So go back to the song you already dropped.", ""),
+  ("", "Film new takes, and stalak.app cuts them on the beat, lips synced.", ""),
+  ("", "New snippet, old song. Nobody knows it's old.", ""),
+  ("", "His went all the way to number TWO. It was Lucid Dreams.", ""),
+  ("", "Comment “SNIPPET”, and I'll send you the LINK.", ""),
+])
+UZI = dict(cle="rap-23-uzi-method", plans=[
+  ("", "STEAL Lil Uzi Vert's method to blow up your music.", ""),
+  ("", "September 2022. Uzi posts a snippet on TikTok, and the song isn't even OUT.", ""),
+  ("", "Nobody can stream it, but HUNDREDS of people are already making videos with it.", ""),
+  ("", "And it still doesn't drop. For a whole MONTH.", ""),
+  ("", "That's what you steal. The snippet comes BEFORE the song.", ""),
+  ("", "Pick the part people would replay.", ""),
+  ("", "Film two or three takes, and stalak.app syncs your lips and cuts them on the beat.", ""),
+  ("", "Then caption it: should I drop this?", ""),
+  ("", "When Uzi finally did? TOP TEN. That was Just Wanna Rock.", ""),
+  ("", "Comment “SNIPPET”, and I'll send you the LINK.", ""),
+])
+
+
 if __name__ == "__main__":
     for ordre, v in enumerate(V, 1):
         f = fiche(v, ordre)

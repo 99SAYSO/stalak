@@ -24,3 +24,9 @@ Reel « Do NOT use the Carti method » (film-carti), photos recadrées, celles d
 - `carti-2017-nb.jpg` : « Playboi Carti in 2017 », The Come Up Show, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Playboi_Carti_in_2017.png
 - `carti-2024.jpg` : « Playboi Carti, Clout Festival 2024 05 (cropped) », Wojciech Pędzich, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Playboi_Carti,_Clout_Festival_2024_05_(cropped).jpg
 - `tommy-richman.jpg` : « Tommy Richman 2025 », Industry Plants, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Tommy_Richman_2025.jpg
+
+Reels « méthode » (film-lil-baby, film-juice, film-uzi), photos recadrées :
+
+- `lil-baby.png` : « Lil Baby 2023 », MILLION DOLLAZ WORTH OF GAME, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Lil_Baby_2023.png
+- `juice-wrld.jpg` : « Juice WRLD - Les Ardentes 2019 (cropped) », Lexiou WesCudi, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Juice_WRLD_-_Les_Ardentes_2019_(cropped).jpg
+- `lil-uzi-vert.png` : « Lil Uzi Vert (2018) », Icebox, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Lil_Uzi_Vert_(2018).png
