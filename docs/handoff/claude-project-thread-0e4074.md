@@ -22,23 +22,32 @@ Rien ne touche l'app : seulement `promo/questions-rap/`, `tools/mascotte3d/` et 
 | 3, version 3 | « I'm glad », musique « Emotions », images recalées à 135. Remplacée | `film-r.js`, `son-r.py`, `temps-r.json` | `video-glad-bandlab-v3` | rap-12 |
 | 3, version 4 | La précédente sans tremblements de caméra. Remplacée | mêmes fichiers | `video-glad-bandlab-v4` | rap-12 |
 | 3, version 5 | Pareil, et 310babii en 3D dans le passage qui le cite. Remplacée | mêmes fichiers | `video-glad-bandlab-v5` | rap-12 |
-| 3, version 6 | Voix d'une seule prise (`recale.py`), exemple Stalak avec sa vidéo `stalak-v3-916.mp4`. **C'est celle à poster** | mêmes fichiers | `video-glad-bandlab-v6` | rap-12 |
+| 3, version 6 | Voix d'une seule prise (`recale.py`), exemple Stalak avec sa vidéo `stalak-v3-916.mp4`. Remplacée | mêmes fichiers | `video-glad-bandlab-v6` | rap-12 |
+| 3, version 8 | Éléments replacés selon le gabarit (titres, yeux, sous-titres), extrait Stalak calme. **C'est celle à poster** | mêmes fichiers, `cadre.py`, `cadres/r.json` | `video-glad-bandlab-v8` | rap-12 |
 | 4 | R.I.P. BandLab | `film-l.js`, `son-l.py` | `video-rip-bandlab` | rap-13 |
 | 4, version 2 | Une enquête en trois indices. Musique « Le rebond » | `film-s.js`, `son-s.py`, `temps-s.json` | `video-rip-bandlab-v2` | rap-13 |
 | 4, version 3 | R.I.P., musique « Emotions », images recalées à 135. Remplacée | `film-s.js`, `son-s.py`, `temps-s.json` | `video-rip-bandlab-v3` | rap-13 |
 | 4, version 4 | La précédente sans tremblements de caméra. Remplacée | mêmes fichiers | `video-rip-bandlab-v4` | rap-13 |
 | 4, version 5 | Contour fin, fin « Comment SNIPPET ». Remplacée | mêmes fichiers | `video-rip-bandlab-v5` | rap-13 |
-| 4, version 6 | Voix d'une seule prise (`recale.py`), exemple Stalak avec sa vidéo `stalak-v3-916.mp4`. **C'est celle à poster** | mêmes fichiers | `video-rip-bandlab-v6` | rap-13 |
+| 4, version 6 | Voix d'une seule prise (`recale.py`), exemple Stalak avec sa vidéo `stalak-v3-916.mp4`. Remplacée | mêmes fichiers | `video-rip-bandlab-v6` | rap-13 |
+| 4, version 8 | Éléments replacés selon le gabarit (titres, yeux, sous-titres), extrait Stalak calme. **C'est celle à poster** | mêmes fichiers, `cadre.py`, `cadres/s.json` | `video-rip-bandlab-v8` | rap-13 |
 | 5 | Luh Tyler made his hit songs on his phone | `film-m.js`, `son-m.py` | `video-luh-tyler` | rap-14 |
 | 5, version 2 | La porte d'Atlantic fermée jusqu'à la fin, vraie photo. Musique « Le rebond » | `film-t.js`, `son-t.py`, `temps-t.json` | `video-luh-tyler-v2` | rap-14 |
 | 5, version 3 | Luh Tyler, musique « Emotions », images recalées à 135. Remplacée | `film-t.js`, `son-t.py`, `temps-t.json` | `video-luh-tyler-v3` | rap-14 |
 | 5, version 4 | La version 3 avec sa photo dès la première image, pendant son nom (demande du 29/12, 2 h 18), sans tremblements de caméra. Remplacée | mêmes fichiers | `video-luh-tyler-v4` | rap-14 |
-| 5, version 5 | Pareil, et Luh Tyler en 3D dans toutes les scènes, sauf le passage Stalak et la fin. Voix d'une seule prise (`recale.py`), exemple Stalak avec sa vidéo. **C'est celle à poster** | mêmes fichiers, `rappeurs-bandlab.js` | `video-luh-tyler-v5` | rap-14 |
+| 5, version 5 | Pareil, et Luh Tyler en 3D dans toutes les scènes, sauf le passage Stalak et la fin. Voix d'une seule prise (`recale.py`), exemple Stalak avec sa vidéo. Remplacée | mêmes fichiers, `rappeurs-bandlab.js` | `video-luh-tyler-v5` | rap-14 |
+| 5, version 7 | Éléments replacés selon le gabarit (titres, yeux, sous-titres), extrait Stalak calme. **C'est celle à poster** | mêmes fichiers, `cadre.py`, `cadres/t.json` | `video-luh-tyler-v7` | rap-14 |
 | 6 | He made a hit in 15 minutes | `film-n.js`, `son-n.py` | `video-310babii` | rap-15 |
 | 6, version 2 | Un cadeau fermé jusqu'à la fin, vraie photo de Travis Kelce. Musique « Le rebond » | `film-u.js`, `son-u.py`, `temps-u.json` | `video-310babii-v2` | rap-15 |
 | 6, version 3 | 310babii, musique « Emotions », images recalées à 135. Remplacée | `film-u.js`, `son-u.py`, `temps-u.json` | `video-310babii-v3` | rap-15 |
 | 6, version 4 | La précédente sans tremblements de caméra. Remplacée | mêmes fichiers | `video-310babii-v4` | rap-15 |
-| 6, version 5 | Pareil, avec 310babii en 3D. Voix d'une seule prise (`recale.py`), exemple Stalak avec sa vidéo. **C'est celle à poster** | mêmes fichiers, `rappeurs-bandlab.js` | `video-310babii-v5` | rap-15 |
+| 6, version 5 | Pareil, avec 310babii en 3D. Voix d'une seule prise (`recale.py`), exemple Stalak avec sa vidéo. Remplacée | mêmes fichiers, `rappeurs-bandlab.js` | `video-310babii-v5` | rap-15 |
+| 6, version 7 | Éléments replacés selon le gabarit (titres, yeux, sous-titres), extrait Stalak calme. **C'est celle à poster** | mêmes fichiers, `cadre.py`, `cadres/u.json` | `video-310babii-v7` | rap-15 |
+
+## Gabarit de placement (29/12, son « oui » de 11 h 53)
+- Zones : titres Y 225 à 412, yeux vers Y 655, sous-titres centrés à Y 1050, rien à lire hors de X 150 à 930 ni Y 210 à 1600.
+- `T.cadre` dans `temps-<film>.json` (un réglage par plan) déplace la scène et les titres sans toucher aux films. Sans `cadre`, rien ne change (January 22, film q, reste en version 9).
+- Refaire un réglage : mesurer SANS `cadre` (`rendu-film.mjs --mesure t1,t2,…`), puis `python3 cadre.py <film> <mesures> cadres/<film>.json`, puis contrôler avec `/mnt/project-files/gabarit-reels/gabarit-transparent.png`.
 
 ## Règles du 29/12 au matin (contour, rappeur en 3D, fin SNIPPET)
 - Contour des mots : `TRAIT_MOTS` dans `tools/mascotte3d/objets.js` ; celui des personnages ne change pas.
