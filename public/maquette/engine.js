@@ -441,5 +441,5 @@ async function remuxTake(file){
   return { buf, dur };
 }
 function rng(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; }
-window.Engine = { FPS, BAND_SAME, decode, toMono, analyse, findBeats, align, readMp4, readMp4Indexed, indexedSpec, fullSpec, trackAudio, remuxTake, isMp4Like, withTimeout, rng, pickW, PACES };
+window.Engine = { FPS, BAND_SAME, decode, toMono, analyse, findBeats, align, readMp4, readMp4Indexed, readIndex, indexedSpec, fullSpec, trackAudio, remuxTake, isMp4Like, withTimeout, rng, pickW, PACES };
 })();

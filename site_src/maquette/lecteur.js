@@ -18,12 +18,16 @@ const files = new Map();
 function open(url, file){ if (!files.has(url)) files.set(url, look(url, file).catch(e => { console.warn('take', e && e.message); return null; })); return files.get(url); }
 // its pictures cannot be used here after all: the page's own player will show it
 const forget = url => files.set(url, Promise.resolve(null));
+/* A clip cut on the phone (Photos, QuickTime) still holds, hidden, what was filmed before the cut: only a short list in the file says so, and without it the lips would be
+   late by as much. wait: seconds before the track starts, from: where it then starts in what was filmed, len: how long it lasts */
+const start = (track, movie) => { let wait = 0; for (const e of track && track.edits || []){ const len = e.segment_duration / movie; if (e.media_time >= 0) return { wait, from: e.media_time / track.timescale, len }; wait += len; } return null; };
+const shown = async file => { const x = await window.Engine.readIndex(file); return x && start(x.info.videoTracks[0], x.info.timescale); };
 async function look(url, file){ if (!window.VideoDecoder) return null; for (let i = 0; i < 60 && !window.MP4Box; i++) await new Promise(r => setTimeout(r, 100));
   const E = window.Engine, b = file || await (await fetch(url)).blob(), r = await E.indexedSpec(b) || await E.fullSpec(b); if (!r) return null;
   if (!await VideoDecoder.isConfigSupported(r.config).then(x => x.supported, () => false)) return null;
-  const s = r.samples, ts = s[0].timescale, min = r.minCts; let max = 0; for (const x of s) max = Math.max(max, x.cts); const keys = []; s.forEach((x, i) => { if (x.is_sync) keys.push(i); }); if (!keys.length) keys.push(0);
+  const s = r.samples, ts = s[0].timescale, on = r.file && await shown(b).catch(() => null); let max = 0, min = r.minCts; for (const x of s) max = Math.max(max, x.cts); if (on && on.from * ts < max) min = Math.round((on.from - on.wait) * ts); else if (on) on.len = 0; const keys = []; s.forEach((x, i) => { if (x.is_sync) keys.push(i); }); if (!keys.length) keys.push(0);
   if (r.file) pieces(b, s);
-  return { samples: s, config: r.config, min, keys, keyTs: keys.map(i => (s[i].cts - min) * 1e6 / ts), fps: clamp(r.fps || 30, 5, 240), end: (max - min) / ts, w: r.vW, h: r.vH, rot: r.rot || 0, straight: false }; }
+  return { samples: s, config: r.config, min, keys, keyTs: keys.map(i => (s[i].cts - min) * 1e6 / ts), fps: clamp(r.fps || 30, 5, 240), end: on && on.len ? Math.min((max - min) / ts, on.wait + on.len - 1 / clamp(r.fps || 30, 5, 240)) : (max - min) / ts, w: r.vW, h: r.vH, rot: r.rot || 0, straight: false }; }
 
 /* A whole song filmed in 4K weighs more than what a phone can hold: only the index of the file is read at first, and the pictures' bytes are read by pieces of
    about a second, just before they are needed. The ones used longest ago are let go of first */
@@ -160,7 +164,7 @@ const Faces = (() => { let wk = null, id = 0; const asks = new Map(), rows = new
 /* ---------------- what the page uses ---------------- */
 let film = null, next = null;
 const Lecteur = {
-  FPS, W, H, stat, open, forget, Reader, Faces, draw, paint, canvas, onfail: null, get film(){ return film; },
+  FPS, W, H, stat, open, forget, start, Reader, Faces, draw, paint, canvas, onfail: null, get film(){ return film; },
   // gets a film ready from a place of the part, while the one on screen goes on with the pictures it has. true when it can start
   async cue(takes, P, from){ const last = next || film, f = next = new Film(takes, P, from, last); const ok = await f.ready; return next === f && ok ? f : null; },
   // the film got ready becomes the one on screen

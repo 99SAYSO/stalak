@@ -382,7 +382,7 @@ async function between(run, n, how){ const redo = how === 'redo'; S.cur = n; S.p
 const nick = n => { const x = (n || '').replace(/\.[^.]+$/, ''); return x.length > 20 ? x.slice(0, 18) + '…' : x || t('aVid'); };
 async function takeFiles(){ if (!S.song) return openPan('song'); const all = S.pend.splice(0), list = all.slice(0, Math.max(0, 5 - S.takes.length)), bad = [], say = x => { $('#tWait').textContent = x; }, news = []; say(t(all[0] === 'demo' ? 'wTakes' : 'wTake1')); openPan('wait'); await wait(60);
   if (all[0] === 'demo'){ await wait(1200); demoTakes(); }
-  else for (let i = 0; i < list.length; i++){ if (list.length > 1) say(t('wTake', { i: i + 1, n: list.length })); try { S.takes.push(await Importer.take(list[i], S.song.an)); } catch(e){ console.warn('video', e); bad.push([nick(list[i].name), e.why || 'pic']); } await wait(0); }
+  else for (let i = 0; i < list.length; i++){ if (list.length > 1) say(t('wTake', { i: i + 1, n: list.length })); try { S.takes.push(await Importer.take(list[i], S.song)); } catch(e){ console.warn('video', e); bad.push([nick(list[i].name), e.why || 'pic']); } await wait(0); }
   const n = S.takes.length, real = all[0] !== 'demo'; if (n && real){ const mine = WV.used && [S.a, S.b]; Importer.agree(S.takes); bestPart();
     // the part he chose himself stays, as long as the videos show it
     if (mine){ const q = seenIn(mine[0], Math.max(1, Math.round((mine[1] - mine[0]) / S.song.bar))); if (q.whole && q.who.size >= Math.min(2, n)) [S.a, S.b] = mine; else if (Math.abs(S.a - mine[0]) > .1) news.push(t('tMoved')); } }
