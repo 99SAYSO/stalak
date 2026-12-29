@@ -17,3 +17,10 @@ Reel « How to blow up » (film-v), photos entières en cartes 4:5, simplement r
 - `lil-nas-x.jpg` : « Lil Nas X back stage at the MTV Video Music Awards 2019 (cropped) », Fabebk, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Lil_Nas_X_back_stage_at_the_MTV_Video_Music_Awards_2019_(cropped).jpg
 - `pop-smoke.jpg` : « Pop Smoke 2020 », E-Trill, licence « Attribution », https://commons.wikimedia.org/wiki/File:Pop_Smoke_2020.jpg
 - `playboi-carti.jpg` : « Playboi Carti in 2017 », The Come Up Show, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Playboi_Carti_in_2017.png
+
+Reel « Do NOT use the Carti method » (film-carti), photos recadrées, celles de Carti passées en noir et blanc :
+
+- `carti-scene-2017.jpg` : « Playboi Carti », The Come Up Show, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Playboi_Carti.jpg
+- `carti-2017-nb.jpg` : « Playboi Carti in 2017 », The Come Up Show, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Playboi_Carti_in_2017.png
+- `carti-2024.jpg` : « Playboi Carti, Clout Festival 2024 05 (cropped) », Wojciech Pędzich, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Playboi_Carti,_Clout_Festival_2024_05_(cropped).jpg
+- `tommy-richman.jpg` : « Tommy Richman 2025 », Industry Plants, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Tommy_Richman_2025.jpg
