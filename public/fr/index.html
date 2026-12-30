@@ -46,7 +46,7 @@
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-fr.27db7f2e5d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.43d86c18f3.js">
+<link rel="preload" as="script" href="/assets/v2.e151b33efe.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -67,7 +67,7 @@ html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "fr", "v": "v11", "note": "4,7/5", "core": "/assets/core-fr.8fc7b4974c.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.43d86c18f3.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.8d21474f42.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.ba24bc8c5f.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "fr", "v": "v11", "note": "4,7/5", "core": "/assets/core-fr.8fc7b4974c.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.e151b33efe.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.2e0ad94428.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.ba24bc8c5f.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="fr"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -105,7 +105,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,13,20,.62) 0,rgba(10,13,20,0) 110px),linear-gradient(0deg,rgba(10,13,20,.66) 0,rgba(10,13,20,.5) 38%,rgba(10,13,20,0) 66%);transition:opacity var(--d4) ease}
 #app[data-s=rec] .shade,#app[data-s=pv] .shade{opacity:.55}
 
-.brk{position:absolute;left:14px;right:14px;top:calc(94px + var(--st));bottom:calc(var(--bb,352px) + var(--sb));pointer-events:none;transition:opacity var(--d3) ease,bottom var(--d4) var(--move)}
+.brk{position:absolute;left:14px;right:14px;top:calc(94px + var(--st));bottom:calc(var(--b0) + var(--sb));--b0:352px;pointer-events:none;transition:opacity var(--d3) ease}
+.brk i:nth-child(n+3){translate:0 calc(var(--b0) - var(--bb,var(--b0)));transition:translate var(--d4) var(--move)}
 .brk i{position:absolute;width:30px;height:30px;border:0 solid #fff;filter:drop-shadow(0 0 1.5px rgba(10,13,20,.9))}
 .brk i:nth-child(1){left:0;top:0;border-width:4px 0 0 4px;border-radius:14px 0 0 0}
 .brk i:nth-child(2){right:0;top:0;border-width:4px 4px 0 0;border-radius:0 14px 0 0}
@@ -158,14 +159,19 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 :host([lang=en]) #ttl p{font-size:calc(var(--u)*30.500)}
 #ttl p+p{color:#a5daff}
 #ttl s{display:inline-block;position:relative;text-decoration:none}
-#ttl svg{position:absolute;left:-3%;bottom:calc(var(--u)*-3.200);width:103%;height:calc(var(--u)*8);overflow:visible}
-#ttl path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:140}
+#ttl s>i{position:absolute;left:-3%;bottom:calc(var(--u)*-3.200);width:103%;height:calc(var(--u)*8);overflow:hidden}   /* the line is drawn by its window that opens: a window moves without being painted again */
+#ttl svg{display:block;width:100%;height:100%;overflow:visible}
+#ttl path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #app[data-s=home]:not(.open,.pre) #ttl s{animation:wi 460ms cubic-bezier(.2,1.35,.4,1) calc(250ms + var(--i)*182.7ms) both,wk calc(var(--bar)*3) linear calc(var(--bar) + var(--i)*365.3ms) infinite}
-#app[data-s=home]:not(.open,.pre) #ttl path{animation:un0 500ms cubic-bezier(.5,0,.3,1) 2050ms both,un calc(var(--bar)*3) linear calc(var(--bar) + 2922ms) infinite}
+#app[data-s=home]:not(.open,.pre) #ttl s>i{animation:un0 500ms cubic-bezier(.5,0,.3,1) 2050ms both,un calc(var(--bar)*3) linear calc(var(--bar) + 2922ms) infinite}
+#app[data-s=home]:not(.open,.pre) #ttl svg{animation:up0 500ms cubic-bezier(.5,0,.3,1) 2050ms both,up calc(var(--bar)*3) linear calc(var(--bar) + 2922ms) infinite}
+#app.paged #ttl :is(s,i,svg){animation-play-state:paused!important}
 @keyframes wi{0%{opacity:0;transform:translateY(calc(var(--u)*17)) rotate(5deg) scale(.86)}100%{opacity:1;transform:none}}
-@keyframes wk{0%{translate:0 0;color:inherit}2.200%{translate:0 calc(var(--u)*-3.600);color:#fff}6.500%,100%{translate:0 0;color:inherit}}
-@keyframes un0{0%{stroke-dashoffset:140}100%{stroke-dashoffset:0}}
-@keyframes un{0%{stroke-dashoffset:140}6%,100%{stroke-dashoffset:0}}
+@keyframes wk{0%{translate:0 0}2.200%{translate:0 calc(var(--u)*-3.600)}6.500%,100%{translate:0 0}}
+@keyframes un0{0%{transform:translateX(-100%)}100%{transform:none}}
+@keyframes un{0%{transform:translateX(-100%)}6%,100%{transform:none}}
+@keyframes up0{0%{transform:translateX(100%)}100%{transform:none}}
+@keyframes up{0%{transform:translateX(100%)}6%,100%{transform:none}}
 #app:is(:not([data-s=home]),.open) #ttl{opacity:0;transition:opacity var(--d1) ease}
 #say[data-k=home]{opacity:0!important}
 #app[data-s=home]:not(.open) #dock{--dh:-40px}   /* no snow on the sea: it comes up to give choices, and when the camera opens */
@@ -202,9 +208,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #snow,.snowc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* ---------- the snippet, whole, on the sky ---------- */
-#card{position:absolute;left:0;top:0;width:var(--cw,280px);height:var(--ch,498px);transform-origin:0 0;transform:translate(var(--cx,14px),calc(var(--cy,12px) + 34px)) scale(var(--ck,1));opacity:0;visibility:hidden;border:3.5px solid var(--ink);border-radius:14px;overflow:hidden;background:#0a0d14;box-shadow:0 5px 0 var(--ink);transition:transform 420ms var(--move),opacity var(--d3) ease,width var(--d4) var(--move),height var(--d4) var(--move),visibility 0s var(--d4)}
+#card{position:absolute;left:0;top:0;width:var(--cw,280px);height:var(--ch,498px);transform-origin:0 0;transform:translate(var(--cx,14px),calc(var(--cy,12px) + 34px)) scale(var(--ck,1));opacity:0;visibility:hidden;border:3.5px solid var(--ink);border-radius:14px;overflow:hidden;background:#0a0d14;box-shadow:0 5px 0 var(--ink);transition:transform 420ms var(--move),opacity var(--d3) ease,visibility 0s var(--d4)}
 #card:focus-visible{border-radius:14px;outline-color:#fff}
-#app[data-s=pv] #card{opacity:1;visibility:visible;transform:translate(var(--cx,14px),var(--cy,12px)) scale(var(--ck,1));transition:transform 420ms var(--move),opacity var(--d3) ease,width var(--d4) var(--move),height var(--d4) var(--move)}
+#app[data-s=pv] #card{opacity:1;visibility:visible;transform:translate(var(--cx,14px),var(--cy,12px)) scale(var(--ck,1));transition:transform 420ms var(--move),opacity var(--d3) ease}
+#app[data-p=format] #card{transition:transform 420ms var(--move),opacity var(--d3) ease,width var(--d4) var(--move),height var(--d4) var(--move)}
 #pv{position:absolute;inset:0;display:block}
 #scr{pointer-events:none;object-fit:fill;background:#0a0d14}
 /* the watermark: where it is in the video that is saved, at that moment (app.js, mark). Its cross holds on to its corner */
@@ -279,14 +286,16 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app.k7[data-p=song] #cas{pointer-events:auto}
 #app.k7 #cas .bd{animation:land 400ms ease-out 480ms}
 #app.k7 #k7.no #cas{opacity:0}
-#app.k7[data-p=song]:not(.got) .lab{animation:labl calc(var(--bar)/2) ease-in-out 900ms infinite}
+#cas .lab{isolation:isolate}
+#cas .lab::before{content:"";position:absolute;inset:0;z-index:-1;background:#ffe07a;opacity:0}
+#app.k7[data-p=song]:not(.got) .lab::before{animation:labl calc(var(--bar)/2) ease-in-out 900ms infinite}
 #app:is(.got,.kf) .lab{color:var(--ink);font-size:calc(var(--k)*.064)}
 #app.got .rl{animation-play-state:running}
 #app[data-p=got] .lab{animation:writ 480ms steps(12) both}
 #app[data-p=song] #cas:active .bd{scale:.98}
 @keyframes land{0%{transform:none}35%{transform:scale(1.05,.9)}70%{transform:scale(.985,1.03)}100%{transform:none}}
 @keyframes reel{to{transform:rotate(360deg)}}
-@keyframes labl{50%{background:#ffe07a}}
+@keyframes labl{50%{opacity:1}}
 @keyframes writ{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
 /* the camera is on: it goes and sits in the button of the song */
 #app.kf #k7{z-index:3}
@@ -534,8 +543,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app[data-s=home] #foot .st svg{width:calc(var(--u)*15);height:calc(var(--u)*15);stroke:none}
 
 /* ---------- top and right ---------- */
-#top{position:absolute;left:12px;right:12px;top:calc(10px + var(--st));height:46px;transition:top 420ms var(--move)}
-#tL{position:absolute;left:0;top:0;display:flex;align-items:center;gap:9px;font:400 22px/1 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:4.2px var(--ink);paint-order:stroke fill;min-height:46px;transition:opacity var(--d2) ease,left 420ms var(--move),transform 420ms var(--move)}
+#top{position:absolute;left:12px;right:12px;top:calc(10px + var(--st));height:46px;transition:translate 420ms var(--move)}
+#tL{position:absolute;left:0;top:0;display:flex;align-items:center;gap:9px;font:400 22px/1 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:4.2px var(--ink);paint-order:stroke fill;min-height:46px;transition:opacity var(--d2) ease,translate 420ms var(--move),transform 420ms var(--move)}
 #tL img{display:block;width:46px;height:46px;border:2.5px solid var(--ink);border-radius:13px;background:var(--ink)}
 #tL .bk{display:none;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);place-items:center}
 #tL .bk svg{width:25px;height:25px;stroke-width:3.200;-webkit-text-stroke:0}
@@ -559,8 +568,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app:is([data-s=count],[data-s=rec],[data-s=between]) #tL{top:24px}
 #app:is([data-s=count],[data-s=rec],[data-s=between]) #chip{top:29px}
 /* arrival: the name in the middle, alone; it goes to its corner when the camera opens */
-#app[data-s=home] #top{top:calc(var(--u)*31 - 23px + var(--st))}
-#app[data-s=home] #tL{left:50%;transform:translateX(-50%)}
+#app[data-s=home] #top{translate:0 calc(var(--u)*31 - 33px)}
+#app[data-s=home] #tL{translate:calc(50cqw - 12px) 0;transform:translateX(-50%)}
 #app[data-s=home] #tL{gap:calc(var(--u)*9);font-size:calc(var(--u)*20);-webkit-text-stroke:0;text-shadow:0 1px 5px rgba(5,18,50,.5)}
 #app[data-s=home] #tL img{width:calc(var(--u)*34);height:calc(var(--u)*34);border:0;border-radius:calc(var(--u)*9);background:none;box-shadow:0 0 0 calc(var(--u)*1.600) #fff}
 
@@ -609,6 +618,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 
 
 #toast{position:absolute;left:50%;top:calc(66px + var(--st));transform:translate(-50%,-10px);width:max-content;max-width:min(340px,88cqw);background:var(--ink);color:#fff;border-radius:16px;padding:11px 17px;font-size:15px;line-height:1.35;font-weight:700;text-align:center;text-wrap:balance;opacity:0;visibility:hidden;transition:opacity var(--d2) ease,transform var(--d2) var(--out),visibility 0s var(--d2);pointer-events:none}
+/* while filming: under the arrow and between the four corners, it touches neither */
+#app:is([data-s=ready],[data-s=between],[data-s=wrap]) #toast{top:calc(104px + var(--st));max-width:min(282px,71cqw)}
 #app.paged #toast{top:auto;bottom:calc(98px + var(--sb))}
 /* on the montage, the words are a label on the lower edge of the video: they never hide the effect */
 #app[data-s=pv]:not(.paged) #toast{left:var(--labx,50%);top:calc(var(--lab,300px) - 18px);max-width:min(340px,var(--labw,88cqw));padding:8px 15px;font-size:14.500px;border-radius:12px}
@@ -637,7 +648,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   #uPart{bottom:calc(145px + var(--sb));height:104px}
   #app[data-s=ready] #dock{--dh:calc(258px + var(--sb))}
   .wave{height:44px;margin-top:7px}
-  .brk{--bb:330px}
+  .brk{--b0:330px}
   .side{margin-top:15px;gap:8px}
   .rl{gap:7px}
   .rl .ic{width:42px;height:42px}
@@ -1140,7 +1151,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
     <img class="rd" src="/img/v2/rides.1c0abc88ac.webp" alt="">
     <div class="fl"><i class="m1"><img src="/img/v2/mascotte.6b2eb0bd03.webp" alt=""></i><img class="m2" src="/img/v2/bord.4383b7e00b.webp" alt=""><canvas id="hf"></canvas><img class="m3" src="/img/v2/banquise.f1d41f995e.webp" alt=""></div>
     <i class="ha"></i><i class="ond"></i><i class="ond r2"></i>
-    <div id="ttl"><p><s style="--i:0">Filme-toi</s> <s style="--i:1">sur</s> <s style="--i:2">ton</s> <s style="--i:3">son.</s></p><p><s style="--i:4">On</s> <s style="--i:5">te</s> <s style="--i:6">fait</s> <s style="--i:7">le</s> <s style="--i:8">montage.<svg viewBox="0 0 120 8" preserveAspectRatio="none"><path d="M2 5.500C24 2.200 52 1.600 78 3.200c14 .8 27 1.200 40-.6"/></svg></s></p></div>
+    <div id="ttl"><p><s style="--i:0">Filme-toi</s> <s style="--i:1">sur</s> <s style="--i:2">ton</s> <s style="--i:3">son.</s></p><p><s style="--i:4">On</s> <s style="--i:5">te</s> <s style="--i:6">fait</s> <s style="--i:7">le</s> <s style="--i:8">montage.<i><svg viewBox="0 0 120 8" preserveAspectRatio="none"><path d="M2 5.500C24 2.200 52 1.600 78 3.200c14 .8 27 1.200 40-.6"/></svg></i></s></p></div>
     <svg class="wv w1" viewBox="0 0 32 11"><path d="M1 3.100C5.700.7 10.600.9 15.700 3s10.200 2.300 15.100.2"/><path d="M5.200 8.200c3.700-1.900 7.600-1.700 11.500-.1s7.700 1.700 11.300.1"/></svg>
     <svg class="wv w2" viewBox="0 0 32 11"><path d="M1 3.100C5.700.7 10.600.9 15.700 3s10.200 2.300 15.100.2"/><path d="M5.200 8.200c3.700-1.900 7.600-1.700 11.500-.1s7.700 1.700 11.300.1"/></svg>
   </div>

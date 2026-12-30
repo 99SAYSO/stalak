@@ -117,7 +117,7 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
     /* ---- the song, as the V2 has listened to it: nothing is analysed a second time ---- */
     song(s){
       if (S.song && S.song.buffer === s.buf) return; stop(true);
-      S.song = { name: s.name, demo: !!s.demo, buffer: s.buf, duration: s.buf.duration, on: s.an.on, rms: s.an.rms, bands: s.an.bands, beats: s.beats.slice(), down: s.down || 0, bpm: s.bpm, lyr: s.raw || null };
+      S.song = { name: s.name, demo: !!s.demo, buffer: s.buf, duration: s.buf.duration, on: s.an.on, rms: s.an.rms, get bands(){ return s.an.bands; }, beats: s.beats.slice(), down: s.down || 0, bpm: s.bpm, lyr: s.raw || null };
       padGrid(S.song); if (S.song.lyr) padGrid(S.song.lyr);
       S.locks = []; S.cursor = 0; S.fxUser = []; S.segA = S.segB = null; S.segPick = null; S.segUser = true; S.listenAt = null; S.lyrics.lines = []; S.lyrics.mode = 'none';
     },
