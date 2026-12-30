@@ -10,7 +10,8 @@ def bords(a):
     return r
 c.bords=bords
 c.haut_logo=lambda a:int(np.where(diff(a)[:int(a.shape[0]*.4),60:200].sum(1)>40)[0][0])
-N=['same-hundred-dollars','six-months-six-minutes','same-release-day','the-real-music-video','same-seven-days','81-days']
+# noms donnés à la suite de la commande, dans l'ordre de /tmp/couv1.png, couv2.png… ; sans rien, les six premiers reels
+N=sys.argv[1:] or ['same-hundred-dollars','six-months-six-minutes','same-release-day','the-real-music-video','same-seven-days','81-days']
 O='/tmp/couvs/'; import os; os.makedirs(O,exist_ok=True)
 L=[]
 for i,n in enumerate(N):
