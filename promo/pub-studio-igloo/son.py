@@ -146,8 +146,8 @@ def film3(p, w):
     p.pose(w('rollout') + .08, eclats(40, 1.1), -22); p.pose(w('rollout') + .2, A.foule(1.4, 30), -27)
 
 
-def duel(p, w, objet, trois, tombe, clic, fin):
-    """Ce que les reels « A contre B » (film-4 à film-9) ont en commun ; chaque histoire ajoute ses bruits."""
+def duel(p, w, objet, trois, tombe, clic, fin, snip=1):
+    """Ce que les reels « A contre B » (film-4 à film-11) ont en commun ; chaque histoire ajoute ses bruits. clic None : pas de bouton Remix."""
     p.pose(w('Two') + .02, choc(150, 48, .2, .4), -15, -.4); p.pose(w('rappers'), choc(180, 54, .2, .4), -15, .4)
     for d in (-.4, .4): p.pose(objet + (.05 if d > 0 else 0), plop(420 + 200 * (d > 0), .13), -15, d)
     p.S(w('Rapper', 1) + .4, -18, d=.6, de=300, vers=2400, sommet=.8); p.pose(w('Rapper', 1), choc(300, 60, .12, .7), -17)
@@ -156,9 +156,10 @@ def duel(p, w, objet, trois, tombe, clic, fin):
     for i in range(3): p.S(tombe + .25 + .08 * i, -23, d=.25, de=600, vers=2600)
     p.pose(w('Stalak') + .04, choc(150, 44, .3, .3), -10); p.pose(w('Stalak') + .1, ting(2093, .6), -23)
     cale(p, w('sync'), w('lips')); coupes(p, w('cut') + .02, w('beat') + .02, 4); p.pose(w('beat') + .04, choc(130, 40, .3, .5), -12)
-    melange(p, clic + .04, clic + .34); etiquette(p, clic + .4, -13); p.S(fin, -21, d=.3, de=400, vers=2400)
+    if clic is not None: melange(p, clic + .04, clic + .34); etiquette(p, clic + .4, -13)
+    p.S(fin, -21, d=.3, de=400, vers=2400)
     p.S(w('Comment'), -17, d=.45, de=2600, vers=500, sommet=.4); bulle(p, w('Comment') - .06, -15)
-    for i in range(7): p.pose(w('SNIPPET') + .055 * i, tic(1700 + 70 * (i % 3)), -19)
+    for i in range(7): p.pose(w('SNIPPET', snip) + .055 * i, tic(1700 + 70 * (i % 3)), -19)
     p.pose(w('website') + .05, plop(700, .1), -14); p.pose(w('website') + .1, ting(2637, .5), -24)
 
 
@@ -222,8 +223,42 @@ def film9(p, w):
     p.compte(w('Saturday', 2) - .05, w('eighty-one') + .1, 1100, 2700, 30, -27); etiquette(p, w('eighty-one') + .24, -7); p.pose(w('eighty-one') + .28, eclats(30, .9), -22); p.pose(w('eighty-one') + .26, ting(2093, .6), -21)
 
 
+def ronfle(p, a, b, db=-25):
+    """A dort : un souffle qui monte, un souffle qui descend."""
+    t = a
+    while t < b - .3: p.S(t + .16, db, d=.34, de=170, vers=520, sommet=.7); p.S(t + .52, db - 3, d=.3, de=620, vers=220, sommet=.3); t += .8
+
+
+def film10(p, w):
+    duel(p, w, w('January') - .08, [w('Three') - .06, w('Three') + .12, w('takes') + .02], w('dropped'), None, w('Done') - .02, 2)
+    for t in suite_t(w('all', 1) - .1, w('year', 1) + .34, 12): p.pose(t, papier(.09), -17); p.pose(t, tic(1500), -27)
+    ronfle(p, w('sleeps', 1) - .1, w('Rapper', 2) - .1)
+    for t in suite_t(w('sleeps', 1), w('four') + .1, 10): p.pose(t, tic(1900), -25)
+    p.pose(w('four') + .1, ting(784, .5), -17); p.lourd(w('four') + .1, -16)
+    etiquette(p, w('Rapper', 2) + .42, -14); etiquette(p, w('posts', 1) + .06, -10); p.pose(w('posts', 1) + .1, ting(2093, .5), -23)
+    etiquette(p, w('Done') + .06, -8); p.pose(w('Done') + .1, ting(2637, .5), -23); p.pose(w('Done') + .08, eclats(14, .5), -25)
+    p.pose(w('wakes') - .02, plop(330, .1), -13); p.pose(w('wakes') + .05, plop(700, .12), -13); etiquette(p, w('wakes') + .08, -11); p.pose(w('wakes') + .34, choc(140, 60, .16, .4), -15)
+    for i, t in enumerate(suite_t(w('sleeps', 2) - .04, w('year', 2) - .08, 12)): p.pose(t, plop(420 * .955 ** i, .1), -20, -.5 + (i % 4) / 3)
+    etiquette(p, w('year', 2) + .04, -8); p.lourd(w('year', 2) + .04, -13)
+    monte(p, suite_t(w('posts', 2) - .1, w('all', 3) - .06, 12), -17, 520); etiquette(p, w('all', 3) + .08, -6); p.pose(w('all', 3) + .1, eclats(26, .8), -22); p.pose(w('all', 3) + .1, ting(2093, .6), -21)
+
+
+def film11(p, w):
+    duel(p, w, w('2027') - .06, [w('Three') - .06, w('Three') + .14, w('takes') + .02], w('dropped'), None, w('B', 2) - .06, 2)
+    for t, f in ((w('Rapper', 1) + .5, 520), (w('last') - .02, 440), (w('too') - .06, 370)): p.pose(t, plop(f, .13), -14); p.pose(t, papier(.1), -22)
+    p.pose(w('By') - .06, papier(.2), -16); p.pose(w('second') - .06, papier(.22), -14); p.pose(w('second') - .02, choc(170, 60, .16, .4), -16)
+    for t in (w('already'), w('already') + .14): p.S(t + .06, -15, d=.16, de=700, vers=2600, sommet=.4)
+    etiquette(p, w('messed') + .1, -8); p.lourd(w('messed') + .1, -13)
+    p.pose(w('2028') - .28, papier(.16), -17); p.S(w('2028') + .12, -15, d=.24, de=500, vers=2800, sommet=.5); p.pose(w('2028') + .34, plop(523, .14), -14)
+    p.S(w('Rapper', 2) + .12, -14, d=.45, de=500, vers=3200, sommet=.35); p.pose(w('Rapper', 2) + .42, choc(220, 80, .12, .6), -19)
+    etiquette(p, w('Rapper', 2) + .4, -14); etiquette(p, w("doesn't") + .06, -10); p.pose(w("doesn't") + .1, tic(1000), -15); etiquette(p, w('beat') + .08, -12)
+    bulle(p, w('has', 1) - .04, -13, True); etiquette(p, w('excuse') + .12, -10); p.lourd(w('excuse') + .12, -15)
+    p.pose(w('has', 2) + .02, plop(620, .13), -14); etiquette(p, w('new', 2) + .06, -7); p.pose(w('new', 2) + .08, eclats(24, .7), -22); p.pose(w('new', 2) + .1, ting(2093, .6), -21)
+
+
 # film : (temps du film, durée de la voix, temps où part le refrain)
-DUELS = {'4': (42, 17.97, 12, film4), '5': (40, 17.10, 12, film5), '6': (41, 17.68, 12, film6), '7': (42, 17.97, 8, film7), '8': (40, 17.26, 12, film8), '9': (43, 18.55, 12, film9)}
+DUELS = {'4': (42, 17.97, 12, film4), '5': (40, 17.10, 12, film5), '6': (41, 17.68, 12, film6), '7': (42, 17.97, 8, film7), '8': (40, 17.26, 12, film8), '9': (43, 18.55, 12, film9),
+         '10': (42, 17.97, 16, film10), '11': (43, 18.41, 20, film11)}
 
 
 def main(n, voix, morceau, sortie):

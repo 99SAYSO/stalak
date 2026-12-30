@@ -12,7 +12,7 @@ import { araignee } from '../../tools/mascotte3d/objets-chrono.js';
 export const LA = 1080, HA = 885;
 const TAU = Math.PI * 2, lerp = (a, b, u) => a + (b - a) * u, clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
 
-export async function creerSalles({ base }) {
+export async function creerSalles({ base, fete = false }) {
   for (const [n, f] of [['Lilita One', 'lilitaone'], ['DM Sans', 'dmsans']]) { const F = new FontFace(n, `url(${base}polices/${f}.ttf)`, n === 'DM Sans' ? { weight: '100 1000' } : {}); await F.load(); document.fonts.add(F); }
   const cv = document.createElement('canvas'), sc = await creerScene(cv, { base: base + 'assets/', gl: { preserveDrawingBuffer: true } }), font = await O.police(base + 'assets/lilita.json'), cam = sc.cam;
   const photo = f => new Promise((ok, non) => { const o = new Image(); o.onload = () => ok(o); o.onerror = non; o.src = base + f; }), lune = await photo('w/nuit/lune.webp');
@@ -63,12 +63,17 @@ export async function creerSalles({ base }) {
     if (!o.isMesh) return; const f = q => { const k = q.clone(); for (const n of ['matcap', 'map']) if (k[n]?.image?.width && n === 'matcap') { const i = k[n].image, c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); if (i.data) { const d = x.createImageData(i.width, i.height); d.data.set(i.data); x.putImageData(d, 0, 0); } else { x.filter = 'grayscale(1)'; x.drawImage(i, 0, 0); } k[n] = new THREE.CanvasTexture(c); k[n].colorSpace = q[n].colorSpace; } if (k.color) lum(k.color); if (k.emissive) q.map ? k.emissive.set(0) : lum(k.emissive); return k; }; o.material = Array.isArray(o.material) ? o.material.map(f) : f(o.material);
     const a = o.geometry.attributes.color; if (a) { const n = a.clone(), c = new THREE.Color(); for (let i = 0; i < n.count; i++) { c.fromBufferAttribute(n, i); lum(c); n.setXYZ(i, c.r, c.g, c.b); } o.geometry = o.geometry.clone(); o.geometry.setAttribute('color', n); }
   };
-  const P = [piece(0), piece(1)], LP = N.lilPuddle(font); LP.etat({ gonfle: 0, fonte: 0, lunettes: false }); LP.root.position.set(.55, 1.9, .4); LP.root.scale.setScalar(.93); P[0].g.add(LP.root); LP.root.traverse(gris);
-  const m = sc.mascotte('dessin'); m.root.scale.setScalar(.8); P[1].g.add(m.root);
+  const P = [piece(0), piece(1)], LP = N.lilPuddle(font); LP.etat({ gonfle: 0, fonte: 0, lunettes: false }); LP.root.position.set(.55, 1.9, .4); LP.root.scale.setScalar(.93); P[0].g.add(LP.root);
+  // le nouvel an : un chapeau de fête en papier, rayé, avec son pompon
+  const chapeau = (parent, pos, rot, e, id) => { const g = new THREE.Group(); g.position.set(...pos); g.rotation.set(...rot); g.scale.setScalar(e); parent.add(g); const N = 5, R0 = .92, HT = 2.25, L = [0xffd23f, 0xff6fb5]; for (let i = 0; i < N; i++) { const a = i / N, z = (i + 1) / N; put(g, new THREE.CylinderGeometry(R0 * (1 - z) + .03, R0 * (1 - a) + .03, HT / N, 44, 1, i > 0), toon(L[i % 2]), [0, HT * (a + z) / 2, 0], { piece: 'chap' + id }); } put(g, new THREE.TorusGeometry(R0 + .02, .13, 10, 44), toon(0xffffff), [0, .05, 0], { rot: [Math.PI / 2, 0, 0], piece: 'chapb' + id }); put(g, new THREE.SphereGeometry(.36, 24, 18), toon(0xffffff), [0, HT + .12, 0], { piece: 'chapp' + id }); return g; };
+  if (fete) chapeau(LP.casquette, [.62, 1.18, .25], [.05, 0, -.42], .95, 'a');
+  LP.root.traverse(gris);
+  const m = sc.mascotte('dessin'); m.root.scale.setScalar(.8); P[1].g.add(m.root); if (fete) chapeau(m.head, [1.35, 4.05, .5], [.08, 0, -.42], 1.18, 'b');
 
   // Les poses : tranquille, puis l'objet tenu devant soi.
   const assis = { right: [.45, 1.05, -.2, 0, .6], left: [.45, 1.15, -.1, 0, .55], bend: .05, nod: .04, legL: [1.2, .2, 1.1], legR: [1.2, .2, 1.1] }, tient = { ...assis, right: [.95, .84, .12, 0, .72], left: [.95, .84, .12, 0, .72], nod: -.02 };
   const Pa = { right: [.5, .9, -.2, 0, .8], left: [.5, .9, -.2, 0, .8], bend: .1, nod: .16 }, Pt = { right: [.9, .72, .1, 0, .72], left: [.9, .72, .1, 0, .72], bend: .06, nod: .1 };
+  const Pd = { right: [.34, .62, -.2, 0, .5], left: [.34, .62, -.2, 0, .5] }, DORT = { oeil: { haut: .3, pente: .1, px: 0, py: -.2, paupiere: '#c4c8cf' }, bouche: 'o', grand: .62 };
   const TRISTE = { oeil: { haut: .3, pente: .34, px: -.05, py: -.2 }, bouche: 'triste' }; TRISTE.oeil.paupiere = '#c4c8cf';
   const mele = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
 
@@ -81,14 +86,14 @@ export async function creerSalles({ base }) {
   });
   // rend(qui, t, réglages, x) : dessine la case de qui sur x. zoom : 0 la pièce, 1 l'écran plein cadre ; tient : 0 à 1, l'objet dans les mains ; neon : la lettre allumée ;
   // regard : 0 vers nous, 1 vers son ordinateur ; bat : le coup du beat (1 sur le temps, puis s'éteint).
-  const VISE = [.3, 5.35, 0], HV = 11.15, n0 = [.05, .13, .99], n1 = [Math.sin(ROT), 0, Math.cos(ROT)], fov = 26, tan = 2 * Math.tan(fov * Math.PI / 360), V = new THREE.Vector3();
-  function rend(qui, t, { zoom: u = 0, tient: k = 0, neon: v, regard = 0, bat = 0, mine, cligne, objet, avance = 0 } = {}, x) {
+  const VISE = [.3, fete ? 5.72 : 5.35, 0], HV = fete ? 11.95 : 11.15, n0 = [.05, .13, .99], n1 = [Math.sin(ROT), 0, Math.cos(ROT)], fov = 26, tan = 2 * Math.tan(fov * Math.PI / 360), V = new THREE.Vector3();
+  function rend(qui, t, { zoom: u = 0, tient: k = 0, neon: v, regard = 0, bat = 0, mine, cligne, objet, avance = 0, dort = 0, saute = 0 } = {}, x) {      // dort : 0 à 1, A s'endort sur sa chaise ; saute : il se lève d'un bond
     const p = P[qui]; sc.taille(LA, HA); p.anime(t, bat, v, u); ecrans[qui].needsUpdate = true;
     const d = Math.exp(lerp(Math.log(HV / tan * (1 - .05 * avance)), Math.log(HE / tan), u)), vise = VISE.map((q, i) => lerp(q, EC[i], u)), n = n0.map((q, i) => lerp(q, n1[i], u)), B = t * Math.PI * 135 / 60, cl = cligne ?? (((t + .7 * qui) % 2.9) > 2.78 ? 1 : 0);
     if (qui) { const o = { ...assis, right: mele(assis.right, tient.right, k), left: mele(assis.left, tient.left, k), nod: lerp(.03, -.02, k) + .06 * Math.abs(Math.sin(B)), tilt: .05 * Math.sin(B / 2), turn: -.35 * regard }; applique(m, suite(0, [[-9, o]])); m.sway(t, 1.2); m.face(mine || (k > .5 ? 'malicieux' : 'fier'), .3, cl); m.root.position.set(.55, 1.0, .4); m.root.rotation.y = lerp(-.22, -.62, regard); }
-    else { LP.pose({ right: mele(Pa.right, Pt.right, k), left: mele(Pa.left, Pt.left, k), bend: lerp(.1, .06, k) + .02 * Math.sin(t * 2.2), nod: lerp(.16, .1, k) + .04 * Math.sin(t * 2.2), tilt: .07, turn: -.3 * regard }); LP.visage(mine || TRISTE, 0, cl * .55); LP.root.position.x = .55; LP.root.rotation.y = lerp(-.24, -.62, regard); }
+    else { const z = dort, res = .05 * Math.sin(t * 2.6) * z; LP.pose({ right: mele(mele(Pa.right, Pt.right, k), Pd.right, z), left: mele(mele(Pa.left, Pt.left, k), Pd.left, z), bend: lerp(lerp(.1, .06, k) + .02 * Math.sin(t * 2.2), .12 + res, z), nod: lerp(lerp(.16, .1, k) + .04 * Math.sin(t * 2.2), .3 + res, z), tilt: lerp(.07, .3, z), turn: -.3 * regard * (1 - z), squash: .5 * res }); LP.visage(z > .5 ? DORT : mine || TRISTE, 0, z > .5 ? 1 : cl * .55); LP.root.position.y = 1.9 + saute; LP.root.position.x = .55; LP.root.rotation.y = lerp(-.24, -.62, regard); }
     if (!qui) LP.medaillon.visible = LP.chaine.visible = true; const c = cartes[qui]; c.g.visible = !!objet && objet.e > .01;
-    if (c.g.visible) { const q = qui ? m : LP; q.root.updateMatrixWorld(true); const [a, b2] = [-1, 1].map(z => q.arms[z].hand.localToWorld(new THREE.Vector3(0, -.46, 0))); c.g.position.copy(a).add(b2).multiplyScalar(.5); c.g.position.y += objet.haut ?? (objet.quoi === 'feuille' ? (qui ? .05 : -.3) : (qui ? .3 : .1)); const pop = 1 - Math.min(1, objet.e); c.g.position.z += (qui ? .1 : .18) + 1.5 * pop; if (!qui) { const n = objet.quoi === 'billet' || objet.e < .8; LP.medaillon.visible = LP.chaine.visible = n; } c.g.rotation.set(-.06, q.root.rotation.y * .55 + pop * 5.2, (qui ? -.04 : .05) + .03 * Math.sin(t * 2.6 + qui)); c.g.scale.setScalar(objet.e * (objet.taille || 1)); c.montre(objet, t); }
+    if (c.g.visible) { const q = qui ? m : LP; q.root.updateMatrixWorld(true); const [a, b2] = [-1, 1].map(z => q.arms[z].hand.localToWorld(new THREE.Vector3(0, -.46, 0))); c.g.position.copy(a).add(b2).multiplyScalar(.5); c.g.position.y += objet.haut ?? (objet.quoi === 'feuille' ? (qui ? .05 : -.3) : (qui ? .3 : .1)); const pop = 1 - Math.min(1, objet.e); c.g.position.z += (qui ? .1 : .18) + 1.5 * pop; if (!qui) { const n = objet.quoi === 'billet' || objet.e < .8; LP.medaillon.visible = LP.chaine.visible = n; } c.g.rotation.set(-.06, q.root.rotation.y * .55 + pop * 5.2, (qui ? -.04 : .05) + .03 * Math.sin(t * 2.6 + qui)); c.g.scale.setScalar(objet.e * (objet.taille || 1)); if (objet.vole > 0) { const v = objet.vole; c.g.position.x += 4.6 * v; c.g.position.y += 8 * v - 3.2 * v * v; c.g.position.z += 1.4 * v; c.g.rotation.z -= 7 * v; } c.montre(objet, t); }
     // près de l'écran, le rappeur s'écarte un peu : il ne passe jamais devant
     (qui ? m : LP).root.position.x += 1.5 * clamp((u - .55) / .4);
     cam.fov = fov; cam.up.set(0, 1, 0); cam.position.set(vise[0] + d * n[0], vise[1] + d * n[1], vise[2] + d * n[2]); cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.lookAt(V.set(...vise)); cam.updateMatrixWorld();
