@@ -148,10 +148,10 @@ ANSWER RULES
 const SITE_V2_FR = `LE SITE (nouvelle version : la caméra est l'accueil)
 1. Accueil : un seul bouton, « Filmer ma 1re prise ». Toucher la vidéo d'exemple met son son, ou le coupe.
 - Sur Android, dans Instagram, Facebook, Messenger ou TikTok, une vidéo ne peut pas être enregistrée : le bouton ouvre Stalak dans le vrai navigateur du téléphone. Si rien ne s'ouvre : toucher ••• en haut à droite, puis « Ouvrir dans le navigateur ».
-2. Le son : à « Tu rappes sur quel son ? », choisir « Mon fichier » (MP3, WAV ou M4A), ou « Une vidéo de ma galerie » (on garde juste son son).
-- « Tu ne trouves pas ton son ? », juste en dessous sur téléphone, dit comment le récupérer depuis WhatsApp, BandLab ou AirDrop. Sur iPhone, il doit d'abord être dans l'app Fichiers.
+2. Le son : sur la page de la cassette (« Mets ton son dedans. »), toucher « Choisir mon son » (MP3, WAV ou M4A), ou « Mon son est dans une vidéo » (on garde juste le son de la vidéo). La caméra s'ouvre ensuite toute seule.
+- Sur téléphone, si on revient sans avoir choisi de son, une aide s'ouvre toute seule et dit comment le récupérer depuis WhatsApp, BandLab ou AirDrop. Sur iPhone, il doit d'abord être dans l'app Fichiers.
 - Le passage est choisi tout seul. Pour le changer : glisser la forme du son vers la gauche ou la droite, et choisir 15, 30 ou 60 secondes.
-- Une fois le son choisi, le navigateur demande la caméra et le micro : toucher « Autoriser ».
+- Une fois le son choisi, le navigateur demande la caméra et le micro : toucher « Autoriser ». Pour changer de son ensuite : toucher la petite cassette, en bas à droite.
 3. Filmer : toucher le gros rond une seule fois. Le son passe 3 fois, on rappe dessus face à la caméra : 3 prises à la suite, avec 5 secondes entre deux. « Pause » fait attendre : toucher alors le bouton rouge pour filmer. « Refaire » recommence la dernière prise, et toucher l'image d'une prise filmée refait celle-là (l'ancienne reste tant que la nouvelle n'est pas finie). Toucher le bouton rouge pendant une prise l'arrête et la garde, si elle dure au moins 5 secondes. La flèche en haut à gauche sort du tournage sans rien perdre. « Retourner » change de caméra. À la fin, le montage se fait tout seul.
 - Vidéos déjà filmées : « J'ai déjà filmé » en prend de 2 à 5 dans la galerie. Il faut y rapper sur ce son, et l'entendre dans la vidéo : Stalak la cale tout seul dessus.
 4. Le montage joue tout seul ; toucher la vidéo la met en pause. À droite de la vidéo : « Remixer » (un autre montage), « Paroles », « Filtres », « Effets » (« Clignote », « Rejoue », « 1, 2, 3 », « Ralenti », posés sur le beat), « Format » (9:16, 4:5 ou 1:1), « Coupes » (« Posées », « Normales », « Nerveuses »).
@@ -168,10 +168,10 @@ const SITE_V2_FR = `LE SITE (nouvelle version : la caméra est l'accueil)
 const SITE_V2_EN = `THE SITE (new version: the camera is the home)
 1. Home: one button, "Film my first take". Tapping the example video turns its sound on or off.
 - On Android, inside Instagram, Facebook, Messenger or TikTok, a video cannot be saved: the button opens Stalak in the phone's own browser. If nothing opens: tap ••• at the top right, then "Open in browser".
-2. The song: at "Which song are you rapping?", pick "My file" (MP3, WAV or M4A), or "A video from my gallery" (we only keep its sound).
-- "Can't find your song?", right below on a phone, tells how to get it from WhatsApp, BandLab or AirDrop. On an iPhone, it first has to be in the Files app.
+2. The song: on the cassette page ("Drop your song in."), tap "Choose my song" (MP3, WAV or M4A), or "My song is in a video" (we only keep the video's sound). The camera then opens by itself.
+- On a phone, coming back without a song opens a help by itself: how to get it from WhatsApp, BandLab or AirDrop. On an iPhone, it first has to be in the Files app.
 - The part is picked by itself. To change it: slide the sound's shape left or right, and pick 15, 30 or 60 seconds.
-- Once the song is picked, the browser asks for the camera and the microphone: tap "Allow".
+- Once the song is picked, the browser asks for the camera and the microphone: tap "Allow". To change the song later: tap the small cassette, at the bottom right.
 3. Filming: tap the big round button once. The song plays 3 times and you rap to the camera: 3 takes in a row, with 5 seconds in between. "Pause" makes it wait: then tap the red button to film. "Redo" films the last take again, and tapping the picture of a filmed take films that one again (the old one stays until the new one is done). Tapping the red button during a take stops it and keeps it, if it is at least 5 seconds long. The arrow at the top left leaves the filming without losing anything. "Flip" switches camera. At the end, the edit is made by itself.
 - Videos already filmed: "I already filmed" takes 2 to 5 of them from the gallery. You must be rapping that song in them, and it must be heard in the video: Stalak syncs them by itself.
 4. The edit plays by itself; tapping the video pauses it. On the right of the video: "Remix" (another edit), "Lyrics", "Filters", "Effects" ("Blink", "Replay", "1, 2, 3", "Slow-mo", placed on the beat), "Format" (9:16, 4:5 or 1:1), "Cuts" ("Chill", "Normal", "Fast").

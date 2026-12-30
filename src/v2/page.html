@@ -50,7 +50,7 @@
     <div id="cd" aria-live="assertive"></div>
   </div>
 
-  <div id="sky" aria-hidden="true"><canvas id="snow"></canvas></div>
+  <div id="sky" aria-hidden="true"><i class="nt"></i><canvas id="snow"></canvas></div>
 
   <!-- The snippet: always whole, planted above the snow -->
   <button type="button" id="card" aria-label=""><span id="pv" aria-hidden="true"></span><canvas id="scr" width="576" height="1024" aria-hidden="true"></canvas><img id="wm" alt="" aria-hidden="true"><i id="wipe" aria-hidden="true"></i><em id="isp" class="pro" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg>Pro</em><span id="playi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></span></button>
@@ -86,12 +86,9 @@
       <button type="button" class="btn y big" data-a="start" data-t="hwGo"></button>
     </section>
 
-    <section class="pan" data-p="song" aria-labelledby="tSong">
-      <h2 id="tSong" data-t="sgT"></h2>
-      <button type="button" class="opt" data-a="song-file"><i class="ic" style="--c:#a9d3ff"><svg viewBox="0 0 24 24"><use href="#i-file"/></svg></i><span><b data-t="sg1"></b><small data-t="sg1s"></small></span></button>
-      <button type="button" class="opt" data-a="song-video"><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></i><span><b data-t="sg2"></b><small data-t="sg2s"></small></span></button>
-      <button type="button" class="lnk" data-a="song-help" data-t="sg4"></button>
-    </section>
+    <!-- the song: the question and the cassette are above the snow (#k7), the yellow button is the one of the home (#go). Here, the snow and the other way -->
+    <section class="pan" data-p="song" aria-labelledby="tSong"><button type="button" class="lnk" data-a="song-video" data-t="k7V"></button></section>
+    <section class="pan" data-p="got" aria-labelledby="tSong"></section>
 
     <!-- where a song hides in a phone. The idea and the words are those of the V1 (« Add your song », owner's « ok » of 7/12), with BandLab, where many record -->
     <section class="pan" data-p="find" aria-labelledby="tFind">
@@ -196,6 +193,13 @@
     <div id="bld" aria-live="polite"><h2 data-t="bdT"></h2><div class="bar"><i></i></div></div>
   </div>
 
+  <!-- The question of the song (chosen by the owner on 30/12, « Celui que je préfère est la cassette »): one sentence, one cassette that falls on the snow, one button.
+       The song goes into it, its name writes itself, then the cassette goes and sits in the button of the song, under the red one -->
+  <div id="k7" class="hz">
+    <h2 id="tSong" aria-live="polite"></h2>
+    <button type="button" id="cas" data-a="song-file" tabindex="-1" aria-hidden="true"><i class="bd"><img class="cs" data-src="a/cassette.webp" alt=""><img class="rl r1" data-src="a/bobine.webp" alt=""><img class="rl r2" data-src="a/bobine.webp" alt=""><b class="lab"></b></i></button>
+  </div>
+
   <!-- Fixed under the thumb: these controls never move, the snow moves behind them -->
   <div id="ctl" class="hz">
     <div class="up" id="uSlots"><div class="slots"><button type="button" class="slot" data-a="take"><b>1</b></button><button type="button" class="slot" data-a="take"><b>2</b></button><button type="button" class="slot" data-a="take"><b>3</b></button></div><button type="button" class="res" data-a="build"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg><b></b></button></div>
@@ -208,9 +212,9 @@
     <div class="row">
       <button type="button" class="side" id="bL"><i class="ic" style="--c:#a9d3ff"><svg viewBox="0 0 24 24"><use href="#i-gallery"/></svg></i><span></span></button>
       <div class="rw"><button type="button" id="rec"><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="42"/><circle class="pg" cx="50" cy="50" r="42" pathLength="100"/></svg><i class="core"></i><b class="num"></b></button><span id="recL"></span></div>
-      <button type="button" class="side" id="bR"><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></i><span></span></button>
+      <button type="button" class="side" id="bR"><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg><img class="kc" data-src="a/cassette.webp" alt=""></i><span></span></button>
     </div>
-    <button type="button" id="go" data-a="start"><img class="bt" src="a/bouton.webp" alt=""><em class="lt"></em><img class="hl" src="a/tas-g.webp" alt=""><img class="hr" src="a/tas-d.webp" alt=""><i></i><b></b><span data-t="go">Filmer ma 1re prise</span></button>
+    <button type="button" id="go" data-a="start"><img class="bt" src="a/bouton.webp" alt=""><em class="lt"></em><img class="hl" src="a/tas-g.webp" alt=""><img class="hr" src="a/tas-d.webp" alt=""><i></i><b></b><strong class="gs" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg><u data-t="k7G"></u></strong><span data-t="go">Filmer ma 1re prise</span></button>
     <button type="button" id="see" class="btn y big" data-a="build" data-t="see"></button>
     <button type="button" id="all" class="lnk" data-a="all" data-t="all"></button>
     <button type="button" id="try" data-a="pan-mark"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg><span data-t="tryT"></span><b data-t="tryG"></b></button>

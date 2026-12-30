@@ -31,8 +31,9 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   'home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none',
   'song_ko',   // 30/12 (the V2): a file given for the song that could not be read, once per visit. Nothing about the file
   // 30/12 (the V2), once per visit: home_out, the phone's browser opened in place of the one of an Android app (Instagram…) that cannot
-  // save a video; home_in, that same visit has arrived there; take_back, the arrow touched while filming
-  'home_out', 'home_in', 'take_back',
+  // save a video; home_in, that same visit has arrived there; take_back, the arrow touched while filming; song_back,
+  // the question of the song left without a song (the arrow, « back »)
+  'home_out', 'home_in', 'take_back', 'song_back',
   'home_view',   // 2/12 (A/B test of the home screen, owner's « ok »): the home screen shown on a phone, once per visit
   // 3/12 (owner's « ok », P3): the takes step, once per visit, while one's own song is loaded: the camera opened, refused or
   // impossible, closed with no take at all, a take imported from the phone
@@ -80,7 +81,7 @@ export const TAKE_STEPS = ['take_cam_open', 'take_cam_denied', 'take_cam_none', 
 // the A/B test of the phone's home screen (App draws a version per device and sends it as body.ab with home_* and step_*):
 // one counter per step and version, once per visit: ab:<step>:<a|b>. Nothing else is kept.
 export const AB = ['a', 'b'];
-export const HOME_STEPS = ['home_view', 'home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none', 'song_ko', 'home_out', 'home_in', 'take_back'];
+export const HOME_STEPS = ['home_view', 'home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none', 'song_ko', 'home_out', 'home_in', 'take_back', 'song_back'];
 export const STEPS = ['step_song', 'step_passage', 'step_take1', 'step_take3', 'step_preview', 'step_lyrics', 'step_export_start', 'step_export_ok'];
 export const DEVICES = ['ios', 'android', 'desktop'];
 // the time from the arrival to step_preview (cat), a bucket only (app/activation-rapide); the exact seconds go in wow_times ({ms})

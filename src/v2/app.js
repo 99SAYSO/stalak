@@ -25,7 +25,7 @@ fr: {
   res: 'Ton snippet', resN: 'Voir avec {n}',
   tip2: 'Bien ! Prise 2 : viens plus près.', tip3: 'La dernière : tourne\u2060-\u2060toi, change de décor.', tipR: 'On refait la prise {n}. Prêt ?', tShort: 'C’était trop court. On la refait ?', tipW: 'C’est dans la boîte ! Je monte ton snippet.', tipB: 'Touche une prise pour la refaire.', see: 'Voir mon snippet', all: 'Refaire les 3 prises', aTake: 'Refaire la prise {n}', filmT: 'Filmer la prise {n}',
   hwT: 'Comment ça marche', hw1: 'Choisis ton son', hw1s: 'Un fichier, ou le son d’une vidéo.', hw2: 'Rappe-le 3 fois', hw2s: 'Il passe, tu rappes face à la caméra. Change d’endroit à chaque fois.', hw3: 'On fait le montage', hw3s: 'Les coupes tombent pile sur le beat. Tu n’as plus qu’à poster.', hwGo: 'C’est parti',
-  sgT: 'Tu rappes sur quel son ?', sg1: 'Mon fichier', sg1s: 'MP3, WAV ou M4A', sg2: 'Une vidéo de ma galerie', sg2s: 'On garde juste le son', sg4: 'Tu ne trouves pas ton son ?', sfP: 'Ton son doit d’abord aller dans Fichiers.', sfGo: 'Ouvrir Fichiers',
+  k7T: 'Mets ton son dedans.', k7C: 'Change de son.', k7D: 'À ton tour.', k7L: 'TON SON', k7G: 'Choisir mon son', k7V: 'Mon son est dans une vidéo', sg4: 'Tu ne trouves pas ton son ?', sfP: 'Ton son doit d’abord aller dans Fichiers.', sfGo: 'Ouvrir Fichiers',
   sfwa: ['Dans la conversation, appuie longtemps sur ton son.', 'Touche « Partager », puis « Enregistrer dans Fichiers ».', 'Reviens ici et touche « Ouvrir Fichiers » : ton son est dans « Récents ».'],
   sfbl: ['Dans BandLab, ouvre ton son dans ta bibliothèque.', 'Touche « Télécharger », puis enregistre-le dans Fichiers.', 'Reviens ici et touche « Ouvrir Fichiers » : ton son est dans « Récents ».'],
   sfad: ['Accepte le son reçu par AirDrop : il va dans « Téléchargements », dans Fichiers.', 'Reviens ici et touche « Ouvrir Fichiers ».'],
@@ -52,7 +52,7 @@ fr: {
   tKeepE: 'Ton montage est gardé dans «\u00a0Mes\u00a0snippets\u00a0»', tKeepN: 'Tes prises sont gardées', tKeep1: 'Ta prise est gardée',
   tPaid: 'C’est payé ! Je refais ta vidéo sans filigrane.', tSub: 'Tu es abonné : je refais ta vidéo sans filigrane.', bkT: 'Je retrouve ta vidéo…', bkQ: 'On reprend ton montage ?', bkP: '« {n} », avec tes {x} vidéos. Rien n’est perdu.', bkY: 'Reprendre', bkN: 'Non, je recommence', lbD: 'À finir', tPaid2: 'C’est payé ! Plus de filigrane, et les effets sont à toi.', tPost: 'Ouvre {n} et choisis ta vidéo : elle est dans tes téléchargements.', tPostS: 'ton application', tOpen: 'Je rouvre ton montage…', tGone: 'Ce montage n’est plus sur cet appareil.',
   clT: 'Le clip de la chanson entière', clP: 'Il se fait encore dans l’ancienne version de Stalak. Ton abonnement y marche pareil.', clGo: 'Ouvrir l’ancienne version', clNo: 'Rester ici', pkT: 'Tes {n} vidéos se préparent', pkD: 'Tes {n} vidéos sont prêtes', pkS: 'Toutes différentes, sur le même passage', pkP: 'Vidéo {i} sur {n}. Reste sur cette page.', pkMin: 'Il faut au moins deux vidéos de toi pour en faire 10 différentes.', pkA: 'Enregistrer les {n}', pkZ: 'Je les range dans un dossier…', pkOk: 'C’est bon, tes {n} vidéos sont sur ton téléphone', pkOkd: 'Tes {n} vidéos sont dans tes téléchargements, dans un dossier compressé.', frGo: 'Français',
-  aDuo: 'Comparer la version gratuite et la version Pro', tProLook: 'Filtre Pro : à essayer ici, à exporter avec l’abonnement', tFxOn: 'Regarde, c’est là', wHint: 'Glisse pour choisir ton passage', wAll: 'Ton son dure {s} s : il est pris en entier', tLen: 'Ton son dure {s} s', tSong: 'Je n’arrive pas à lire ce fichier. Essaie un MP3.', tRemixed: 'Nouveau montage', tDemo: 'Mode exemple : ces prises sont celles de 99Sayso',
+  aDuo: 'Comparer la version gratuite et la version Pro', tProLook: 'Filtre Pro : à essayer ici, à exporter avec l’abonnement', tFxOn: 'Regarde, c’est là', wHint: 'Passage déjà choisi. Glisse pour changer.', wAll: 'Ton son dure {s} s : il est pris en entier', tLen: 'Ton son dure {s} s', tSong: 'Je n’arrive pas à lire ce fichier. Essaie un MP3.', tRemixed: 'Nouveau montage', tDemo: 'Mode exemple : ces prises sont celles de 99Sayso',
   aSound: 'Son de l’exemple', aRec: 'Filmer', aStop: 'J’ai fini cette prise', aHold: 'Attendre', aPlay: 'Lecture ou pause', aWin: 'Passage du son', aBack: 'Retour à la caméra', aRet: 'Retour', aSnip: 'Revoir {n}', aMenu: 'Mes snippets et mon compte', aClose: 'Fermer',
   words: ['tes', 'paroles', 'sur', 'le beat']
 },
@@ -66,7 +66,7 @@ en: {
   res: 'Your snippet', resN: 'See with {n}',
   tip2: 'Nice! Take 2: come closer.', tip3: 'Last one: turn around, new background.', tipR: 'Let’s redo take {n}. Ready?', tShort: 'That was too short. Film it again?', tipW: 'That’s a wrap! Editing your snippet.', tipB: 'Tap a take to film it again.', see: 'See my snippet', all: 'Film all 3 again', aTake: 'Film take {n} again', filmT: 'Film take {n}',
   hwT: 'How it works', hw1: 'Pick your song', hw1s: 'A file, or the sound of a video.', hw2: 'Rap it 3 times', hw2s: 'It plays, you rap to the camera. Switch spots each time.', hw3: 'We edit the video', hw3s: 'Every cut lands on the beat. All you do is post.', hwGo: 'Let’s go',
-  sgT: 'Which song are you rapping?', sg1: 'My file', sg1s: 'MP3, WAV or M4A', sg2: 'A video from my gallery', sg2s: 'We only keep its sound', sg4: 'Can’t find your song?', sfP: 'Your song first has to go to Files.', sfGo: 'Open Files',
+  k7T: 'Drop your song in.', k7C: 'Change your song.', k7D: 'Your turn.', k7L: 'YOUR SONG', k7G: 'Choose my song', k7V: 'My song is in a video', sg4: 'Can’t find your song?', sfP: 'Your song first has to go to Files.', sfGo: 'Open Files',
   sfwa: ['In the chat, press and hold your song.', 'Tap “Share”, then “Save to Files”.', 'Come back here and tap “Open Files”: your song is in “Recents”.'],
   sfbl: ['In BandLab, open your song in your library.', 'Tap “Download”, then save it to Files.', 'Come back here and tap “Open Files”: your song is in “Recents”.'],
   sfad: ['Accept the song sent by AirDrop: it goes to “Downloads”, in Files.', 'Come back here and tap “Open Files”.'],
@@ -93,7 +93,7 @@ en: {
   tKeepE: 'Your edit is kept in “My\u00a0snippets”', tKeepN: 'Your takes are kept', tKeep1: 'Your take is kept',
   tPaid: 'Paid! I’m making your video again, no watermark.', tSub: 'You’re on a plan: I’m making your video again, no watermark.', bkT: 'Getting your video back…', bkQ: 'Pick up your edit?', bkP: '“{n}”, with your {x} videos. Nothing is lost.', bkY: 'Pick it up', bkN: 'No, start over', lbD: 'Unfinished', tPaid2: 'Paid! No more watermark, and the effects are yours.', tPost: 'Open {n} and pick your video: it’s in your downloads.', tPostS: 'your app', tOpen: 'Opening your edit…', tGone: 'This edit is no longer on this device.',
   clT: 'The clip of the whole song', clP: 'For now it’s made in the previous version of Stalak. Your subscription works there too.', clGo: 'Open the previous version', clNo: 'Stay here', pkT: 'Getting your {n} videos ready', pkD: 'Your {n} videos are ready', pkS: 'All different, on the same part', pkP: 'Video {i} of {n}. Stay on this page.', pkMin: 'You need at least two videos of you to make 10 different ones.', pkA: 'Save all {n}', pkZ: 'Putting them in a folder…', pkOk: 'Done, your {n} videos are on your phone', pkOkd: 'Your {n} videos are in your downloads, in one zip file.', frGo: 'Français',
-  aDuo: 'Compare the free version and the Pro one', tProLook: 'Pro filter: try it here, export it with a subscription', tFxOn: 'Watch, here it is', wHint: 'Slide to pick your part', wAll: 'Your song is {s}s long: we use all of it', tLen: 'Your song is {s}s long', tSong: 'I can’t read this file. Try an MP3.', tRemixed: 'New edit', tDemo: 'Example mode: these takes are 99Sayso’s',
+  aDuo: 'Compare the free version and the Pro one', tProLook: 'Pro filter: try it here, export it with a subscription', tFxOn: 'Watch, here it is', wHint: 'Part already picked. Slide to change it.', wAll: 'Your song is {s}s long: we use all of it', tLen: 'Your song is {s}s long', tSong: 'I can’t read this file. Try an MP3.', tRemixed: 'New edit', tDemo: 'Example mode: these takes are 99Sayso’s',
   aSound: 'Example sound', aRec: 'Film', aStop: 'I’m done with this take', aHold: 'Wait', aPlay: 'Play or pause', aWin: 'Part of the song', aBack: 'Back to the camera', aRet: 'Back', aSnip: 'Watch {n}', aMenu: 'My snippets and account', aClose: 'Close',
   words: ['your', 'lyrics', 'on', 'the beat']
 } };
@@ -114,7 +114,7 @@ function words(){
   $('#tmr').textContent = S.timer + ' s';
   $('.win').setAttribute('aria-label', t('aWin')); $('#card').setAttribute('aria-label', t('aPlay')); $('#tapv').setAttribute('aria-label', t('aSound')); $('#tL').setAttribute('aria-label', t('aMenu')); $('.duo').setAttribute('aria-label', t('aDuo'));
   $$('.rb.x').forEach(b => b.setAttribute('aria-label', t('aClose'))); $$('.lh .rb').forEach(b => b.setAttribute('aria-label', t('aRet'))); $('.snv').setAttribute('aria-label', t('aPlay'));
-  buildLists(); me(); prices(); paint(true);
+  buildLists(); me(); prices(); tape(); paint(true);
 }
 // the title of the first screen: its words come one after the other, the last one is underlined
 function title(){ let i = 0; const [a, b] = T[S.lang].home.map(x => x.split(' ')), w = l => l.map((x, j) => `<s style="--i:${i++}">${x}${l === b && j === b.length - 1 ? '<svg viewBox="0 0 120 8" preserveAspectRatio="none"><path d="M2 5.500C24 2.200 52 1.600 78 3.200c14 .8 27 1.200 40-.6"/></svg>' : ''}</s>`).join(' '); return `<p>${w(a)}</p><p>${w(b)}</p>`; }
@@ -152,16 +152,29 @@ function paint(){
     rec.setAttribute('aria-label', s === 'between' ? t('filmT', k) : t(s === 'rec' ? 'aStop' : s === 'count' ? 'aHold' : 'aRec')); }
   slots(s === 'between' ? S.cur : s === 'live' ? S.takes.length : -1); bars();
   if (!['rec', 'count'].includes(s)) chip('');
-  const tl = $('#tL span'); tl.textContent = S.made.length ? t('lbT') : 'Stalak'; { const o = /^(ask|count|rec|between)$/.test(s); $('#tL').dataset.a = s === 'pv' ? (S.pan ? 'unpan' : 'back') : o ? 'out' : 'menu'; $('#tL').setAttribute('aria-label', t(s === 'pv' ? 'aBack' : o ? 'aRet' : 'aMenu')); } $('#nw').setAttribute('aria-label', t('aNw')); $('.bkk').setAttribute('aria-label', t('aEdit'));
+  const tl = $('#tL span'); tl.textContent = S.made.length ? t('lbT') : 'Stalak'; { const q = /^(song|find|got)$/.test(S.pan), o = q || /^(ask|count|rec|between)$/.test(s); $('#tL').dataset.a = s === 'pv' ? (S.pan ? 'unpan' : 'back') : q ? 'unpan' : o ? 'out' : 'menu'; $('#tL').setAttribute('aria-label', t(s === 'pv' ? 'aBack' : o ? 'aRet' : 'aMenu')); } $('#nw').setAttribute('aria-label', t('aNw')); $('.bkk').setAttribute('aria-label', t('aEdit'));
 }
-function go(s){ S.s = s; app.dataset.s = s; closePan(true); paint(); if (s === 'home') startEx(); else homeEnd(); snowRun(); Retour.step(); }
+function go(s){ const k = app.classList.contains('k7'); if (k && s === 'ready') stow(); S.s = s; app.dataset.s = s; closePan(true); if (k && !/^(ask|ready)$/.test(s)) app.classList.remove('k7', 'got'); paint(); if (s === 'home') startEx(); else homeEnd(); snowRun(); Retour.step(); }
 function openPan(k){
   $$('.pan').forEach(p => p.classList.toggle('on', p.dataset.p === k)); const p = $(`.pan[data-p=${k}]`);
-  S.pan = app.dataset.p = k; dock.style.setProperty('--ph', p.offsetHeight + 'px'); app.classList.add('open'); app.classList.toggle('nowm', k === 'mark'); Two.t0 = performance.now(); fitPv(); if (k === 'fx') fits();
-  $$('video', p).forEach(v => { if (v.src) return v.play().catch(() => {}); whole(v.dataset.src).then(u => { v.src = u; if (S.pan === k) v.play().catch(() => {}); }); }); $$('.eq', p).forEach(e => e.classList.add('auto')); paint(); Retour.step();
+  S.pan = app.dataset.p = k; tape(k); rise(p); app.classList.add('open'); app.classList.toggle('nowm', k === 'mark'); Two.t0 = performance.now(); fitPv(); if (k === 'fx') fits();
+  $$('video', p).forEach(v => { if (v.src) return v.play().catch(() => {}); whole(v.dataset.src).then(u => { v.src = u; if (S.pan === k) v.play().catch(() => {}); }); }); $$('.eq', p).forEach(e => e.classList.add('auto')); paint(); snowRun(); Retour.step();
 }
-function closePan(quiet){ if (!S.pan) return; $$(`.pan[data-p=${S.pan}] video`).forEach(v => v.pause()); S.pan = null; delete app.dataset.p; app.classList.remove('open', 'nowm'); fitPv(); $$('.pan').forEach(p => p.classList.remove('on')); if (!quiet) paint(); }
-const fitPan = () => { const p = S.pan && $(`.pan[data-p=${S.pan}]`); if (p) dock.style.setProperty('--ph', p.offsetHeight + 'px'); };
+function closePan(quiet){ if (!S.pan) return; if (!quiet && app.classList.contains('k7')) S.s === 'ready' ? stow() : app.classList.remove('k7', 'got'); $$(`.pan[data-p=${S.pan}] video`).forEach(v => v.pause()); S.pan = null; delete app.dataset.p; app.classList.remove('open', 'nowm'); fitPv(); $$('.pan').forEach(p => p.classList.remove('on')); if (!quiet) paint(); }
+const fitPan = () => { const p = S.pan && $(`.pan[data-p=${S.pan}]`); if (p) rise(p); };
+/* the cassette (the question of the song). It is there while the song is asked for (song), explained (find), listened to (got), and while the camera is asked for just after; and under the videos of
+   someone who has already filmed (wait), as long as the camera is not on. A song already in: its name is on it, and the reels turn */
+const K7 = $('#k7'), cas = $('#cas'), short = (n, m) => n.length > m ? n.slice(0, m - 1).trim() + '…' : n;
+// the snow comes up by the height of the panel: the cassette with it (a little higher: its icicles do not touch the words), smaller if the room is short
+function rise(p){ const h = p.offsetHeight, q = $('.pan[data-p=song]').offsetHeight, up = /^(song|got)$/.test(p.dataset.p) ? 0 : h - q + q * .16, room = app.clientHeight - h - $('#top').offsetTop - 52, k = cas.offsetHeight; dock.style.setProperty('--ph', h + 'px'); K7.style.setProperty('--kl', -up + 'px'); K7.style.setProperty('--ks', up && k ? clamp(room / k, 0, 1).toFixed(3) : 1); K7.classList.toggle('no', !!up && room < k * .5); }
+function tape(k){ if (k){ const on = /^(song|find|got)$/.test(k) || k === 'wait' && S.s === 'live' && !app.classList.contains('cam'); if (on && !app.classList.contains('k7')){ S.k7t = performance.now(); app.classList.remove('kf'); }
+    app.classList.toggle('k7', on); app.classList.toggle('got', on && (k === 'got' || !!S.song)); if (on && k !== 'got') S.k7n = S.song ? S.song.name : ''; }
+  const x = $('#tSong'), l = $('.lab', cas), h = t(S.pan === 'got' ? 'k7D' : S.song ? 'k7C' : 'k7T'), n = S.k7n ? short(S.k7n, 20) : t('k7L'); if (x.textContent !== h) x.textContent = h; if (l.textContent !== n) l.textContent = n;
+  const g = $('#go'); if (S.pan === 'song') g.setAttribute('aria-label', t('k7G')); else g.removeAttribute('aria-label'); }
+// the camera is there: the cassette goes and sits in the button of the song, under the thumb
+function stow(){ const a = cas.getBoundingClientRect(), i = $('#bR .ic'), b = i.getBoundingClientRect(), z = app.getBoundingClientRect().width / app.clientWidth || 1, y = new DOMMatrix(getComputedStyle($('.row')).transform).m42;
+  if (a.width){ const c = new DOMMatrix(getComputedStyle(cas).transform); K7.style.setProperty('--fx', ((b.left + b.width / 2 - a.left - a.width / 2) / z + c.m41).toFixed(1) + 'px'); K7.style.setProperty('--fy', ((b.top + b.height / 2 - a.top - a.height / 2) / z + c.m42 - y).toFixed(1) + 'px'); }
+  app.classList.remove('k7', 'got'); app.classList.add('kf'); clearTimeout(stow.t); stow.t = setTimeout(() => app.classList.remove('kf'), 1100); }
 let toastT; function toast(m, ms){ const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms || 2600); }
 function page(id){ $$('.page').forEach(p => { p.classList.toggle('on', p.id === id); p.classList.remove('pre'); }); app.classList.toggle('paged', !!id); if (S.s === 'home' && HF.vid) id ? ex.pause() : homePlay(); snowRun(); paint(); Retour.step(); }
 
@@ -247,7 +260,7 @@ function startEx(){ homeEnd(); ex.muted = true; HF.vid = HF.none; HF.last = HF.a
 const beside = () => Math.random() < .86 ? (Math.random() * .29 + (Math.random() < .5 ? 0 : .71)) : Math.random();   // on the home, beside the face
 const snows = [$('#snow'), $('#hsn'), ...$$('.snowc')].map(c => ({ c, f: Array.from({ length: 34 }, () => { const z = Math.random() ** 2.2; if (c.id === 'hsn'){ const r = [1.2, 1.2, 1.2, 1.7, 1.7, 1.7, 2.3, 2.3, 3][Math.random() * 9 | 0]; return [beside(), Math.random(), r, .012 + r * .024, Math.random() * 6]; } return [Math.random(), Math.random(), 1.2 + Math.random() * 2.4, .03 + Math.random() * .05, Math.random() * 6]; }) }));
 let snowOn = 0;
-function snowRun(){ const vis = s => s.c.id === 'snow' ? ['build', 'pv', 'ask', 'wrap'].includes(S.s) : s.c.id === 'hsn' ? S.s === 'home' && !app.classList.contains('paged') : s.c.parentElement.classList.contains('on'); if (snowOn || !snows.some(vis)) return; snowOn = 1; let l = performance.now();
+function snowRun(){ const vis = s => s.c.id === 'snow' ? ['build', 'pv', 'ask', 'wrap'].includes(S.s) || app.classList.contains('k7') || S.s === 'live' && !app.classList.contains('cam') : s.c.id === 'hsn' ? S.s === 'home' && !app.classList.contains('paged') : s.c.parentElement.classList.contains('on'); if (snowOn || !snows.some(vis)) return; snowOn = 1; let l = performance.now();
   const f = n => { const dt = Math.min(.05, (n - l) / 1000); l = n; let any = 0; for (const s of snows){ if (!vis(s)) continue; any = 1; const c = s.c, d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d)){ c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.9)';
       for (const p of s.f){ if (!RM){ p[1] += p[3] * dt * 1.5; p[4] += dt; if (p[1] > 1.02){ p[1] = -.02; p[0] = c.id === 'hsn' ? beside() : Math.random(); } } g.globalAlpha = c.id === 'hsn' ? .95 : .35 + p[2] / 6; g.beginPath(); g.arc(p[0] * w + Math.sin(p[4]) * 9, p[1] * h, p[2], 0, 7); g.fill(); } }
     if (any && !RM) requestAnimationFrame(f); else snowOn = 0; }; requestAnimationFrame(f); }
@@ -323,7 +336,7 @@ const inApp = () => /Instagram|FBAN|FBAV|musical_ly|TikTok|Snapchat|Line\//i.tes
 async function openStream(){ const v = { facingMode: S.facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, a = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
   let err; for (const c of [{ video: v, audio: a }, { video: { facingMode: S.facing }, audio: true }, { video: true, audio: true }]){ try { return await navigator.mediaDevices.getUserMedia(c); } catch(e){ err = e; if (/NotAllowed|Security/.test(e.name)) throw e; } } throw err; }
 function closeStream(){ if (S.stream) S.stream.getTracks().forEach(k => k.stop()); S.stream = null; }
-async function camOn(){ if (S.mode === 'demo'){ app.dataset.cam = 'back'; camDemo(S.takes.length); return; } audioCam(true); if (!S.stream) S.stream = await openStream(); app.dataset.cam = S.facing === 'user' ? 'front' : 'back'; camK = 0; cam.removeAttribute('src'); cam.srcObject = S.stream; cam.loop = false; await cam.play().catch(() => {}); app.classList.add('cam'); }
+async function camOn(){ if (S.mode === 'demo'){ app.dataset.cam = 'back'; camDemo(S.takes.length); return; } audioCam(true); if (!S.stream){ const p = S.soon; S.stream = await (p ? p.catch(e => { if (/NotAllowed|Security/.test(e.name)) throw e; return openStream(); }).finally(() => { S.soon = null; }) : openStream()); } app.dataset.cam = S.facing === 'user' ? 'front' : 'back'; camK = 0; cam.removeAttribute('src'); cam.srcObject = S.stream; cam.loop = false; await cam.play().catch(() => {}); app.classList.add('cam'); }
 const DEMO = [3, 2, 1]; let camK = 0;
 function camDemo(i){ const k = DEMO[Math.min(2, i)]; cam.srcObject = null; cam.muted = true; cam.loop = true; app.classList.add('cam'); DEMO.forEach(j => whole(takeUrl(j)));
   if (camK === k){ cam.play().catch(() => {}); return; } camK = k; whole(takeUrl(k)).then(u => { if (camK !== k) return; cam.src = u; cam.play().catch(() => {}); }); }
@@ -331,17 +344,23 @@ function camOff(){ app.classList.remove('cam'); setTimeout(() => { if (!app.clas
 /* the button of the home. The song first, then the camera: the order of the V1. The V2 opened the camera first, and the first night most people let it open, then left on the question of the
    song without touching anything (30/12: 49 % went from the button to a song, against 79 % in the V1) */
 function begin(){ if (S.song) return askCam(); if (S.s !== 'live') go('live'); openPan('song'); }
+/* The song is in: the phone is asked for its camera at once, while the page looks for the beat (S.soon). It has already said yes: no screen to say « Autoriser », the camera is there */
+function early(){ if (S.stream || S.soon || S.pend.length || S.mode === 'demo' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return; audioCam(true); const p = S.soon = openStream(); p.catch(() => {}); }
+function noCam(){ const p = S.soon; S.soon = null; if (p) p.then(s => { if (S.stream !== s) s.getTracks().forEach(k => k.stop()); if (!S.stream) audioCam(false); }, () => {}); }   // the song could not be read, or they left: it is given back
 async function askCam(){ actx(); if (S.s === 'home' && S.song && S.takes.length > 2) return wrap(); if (S.stream){ if (S.mode !== 'demo') app.classList.add('cam'); return camLive(); }
-  go('ask'); if (S.mode === 'demo'){ await wait(320); if (S.s === 'ask'){ camOn(); camLive(); } return; }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return camNo(); const run = ++S.run;
+  if (S.mode === 'demo'){ go('ask'); await wait(320); if (S.s === 'ask'){ camOn(); camLive(); } return; }
+  const run = ++S.run, here = S.soon && await Promise.race([S.soon.then(() => 1, () => 0), wait(60)]) === 1; if (run !== S.run) return noCam(); if (!here) go('ask');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return camNo();
   try { await camOn(); count('take_cam_open'); if (run !== S.run){ if (S.s === 'home') camOff(); return; } camLive(); } catch(e){ if (run === S.run) camNo(); } }
 function camNo(){ count('take_cam_denied'); go('live'); openPan(inApp() ? 'insta' : 'denied'); }
 function camLive(){ if (S.song){ go('ready'); loopReady(); } else { go('live'); openPan('song'); } }
 
 /* ================= song ================= */
-async function useSong(get, name, known, file){ $('#tWait').textContent = t('wBeat'); openPan('wait'); actx(); const t0 = performance.now();
-  try { const ab = await get(); await wait(30); await loadSong(ab, name, known); S.song.file = file || null; S.words = false; count('step_song'); } catch(e){ console.warn('song', e); if (file) count('song_ko'); toast(t('tSong')); if (!S.song) return openPan('song'); }
-  const left = 900 - (performance.now() - t0); if (left > 0) await wait(left); if (S.pan !== 'wait') return; if (S.pend.length) return takeFiles(); afterSong(); }
+async function useSong(get, name, known, file){ S.k7n = name; openPan('got'); actx(); stopSong(.2); const t0 = performance.now(), me = useSong.on = {}, gone = () => useSong.on !== me || S.pan !== 'got', hold = ms => wait(Math.max(30, ms - (performance.now() - t0)));
+  try { let ab = await get(); if (!ab.getChannelData) ab = await E.decode(ab); await hold(480); if (gone()) return;   // 480 ms: its name has written itself on the cassette
+    early(); await wait(30); await loadSong(ab, name, known); S.song.file = file || null; S.words = false; count('step_song'); }
+  catch(e){ console.warn('song', e); noCam(); if (file) count('song_ko'); if (gone()) return; toast(t('tSong')); return openPan('song'); }
+  await hold(1000); if (gone()) return noCam(); if (S.pend.length) return takeFiles(); afterSong(); }
 function afterSong(){ if (S.mode === 'demo' || S.stream){ go('ready'); loopReady(); camOn().catch(() => {}); } else if (S.takes.length >= 2) build(); else askCam(); }
 // « Tu ne trouves pas ton son ? »: on an iPhone the song has to go to Files first (one way per app); on an Android it only has to be in the phone. On a computer the link is not there
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1, DROID = /Android/.test(navigator.userAgent);
@@ -700,12 +719,12 @@ const ACT = {
     if (S.s === 'between'){ if (S.takes[i] && i !== S.cur) return session(i, 'redo'); if (S.only == null || i === S.cur){ S.now = true; S.paused = false; return; } return session(); }
     if (S.mode !== 'demo' && !S.stream) try { await camOn(); } catch(x){ return camNo(); } session(i, 'redo'); },
   pro(){ plans('', 'menu'); },
-  song(){ if (S.s === 'home'){ actx(); go('live'); } openPan('song'); }, 'song-file'(){ actx(); count('home_src_files'); if (S.mode === 'demo') demoSong(); else $('#fSong').click(); }, 'song-video'(){ actx(); count('home_src_gallery'); if (S.mode === 'demo') demoSong(); else $('#fSongV').click(); }, 'song-help'(){ count('home_src_msg'); finder('wa'); openPan('find'); },
-  how(){ openPan('how'); }, start(){ actx(); count('home_song'); closePan(true); enter(); }, 'out-go'(){ closePan(true); outside(); }, 'out-no'(){ S.stay = true; closePan(true); begin(); },
+  song(){ if (S.s === 'home'){ actx(); go('live'); } openPan('song'); }, 'song-file'(){ actx(); count('home_src_files'); if (S.mode === 'demo') demoSong(); else $('#fSong').click(); }, 'song-video'(){ actx(); count('home_src_gallery'); if (S.mode === 'demo') demoSong(); else $('#fSongV').click(); }, 
+  how(){ openPan('how'); }, start(){ if (S.pan === 'song') return performance.now() - S.k7t > 420 && ACT['song-file'](); actx(); count('home_song'); closePan(true); enter(); }, 'out-go'(){ closePan(true); outside(); }, 'out-no'(){ S.stay = true; closePan(true); begin(); },
   gallery(){ actx(); if (S.mode === 'demo'){ S.pend = ['demo']; if (S.song) takeFiles(); else { if (S.s === 'home') go('live'); openPan('song'); } } else $('#fTakes').click(); }, retry(){ closePan(true); askCam(); },
   redo(){ session(S.only == null ? S.takes.length - 1 : S.only, 'redo'); }, pause(){ S.paused = true; paint(); }, build(){ if (S.takes.length >= 2) build(); },
   async flip(){ if (S.mode === 'demo') return toast(t('tDemo')); S.facing = S.facing === 'user' ? 'environment' : 'user'; app.classList.remove('cam'); await wait(200); closeStream(); try { await camOn(); } catch(e){ S.facing = 'user'; camOn().catch(() => {}); } }, timer(e){ S.timer = S.timer === 3 ? 10 : 3; $('#tmr').textContent = S.timer + ' s'; e.classList.toggle('act', S.timer === 10); },
-  remix, unpan(){ $('#tapv').click(); }, 'pan-cuts'(){ buildLists(); openPan('cuts'); }, 'pan-words'(){ count('step_lyrics'); if (S.words){ lines(); openPan('lines'); } else openPan('words'); }, 'pan-look'(){ lookRow(); openPan('look'); door().catch(() => toast(t('tNet'))); }, 'pan-fx'(){ openPan('fx'); }, 'pan-format'(){ openPan('format'); },
+  remix, unpan: outPan, 'pan-cuts'(){ buildLists(); openPan('cuts'); }, 'pan-words'(){ count('step_lyrics'); if (S.words){ lines(); openPan('lines'); } else openPan('words'); }, 'pan-look'(){ lookRow(); openPan('look'); door().catch(() => toast(t('tNet'))); }, 'pan-fx'(){ openPan('fx'); }, 'pan-format'(){ openPan('format'); },
   'words-auto'(){ put1(true); }, 'words-type'(){ openPan('paste'); if (!HAND) $('#wdA').focus({ preventScroll: true }); }, 'words-put'(){ put1(false); }, 'words-off'(){ words1(false); closePan(); },
   save(){ exportIt(); }, stop(){ if (S.off) return; stopping(true); making(t('mkS'), '\u00a0'); if (D) D.cancel(); }, 'pan-mark'(){ openPan('mark'); offered(true); }, async buy(){ const w = isOn('pDone') ? 'done' : 'ask'; pausePv(); try { await door(); if (D.offer()) D.offerEv('go', w); D.buy('nowm'); } catch(e){ toast(t('tNet')); } }, keep: saveIt, 'done-back'(){ page(''); playPv(0); }, again, pack: packIt,
   clip(){ location.href = CFG.old; },
@@ -730,7 +749,7 @@ function upOne(e){
   if (D && D.checkout || q('#proThx') || q('#acctPage')) return;   // a payment, its thanks: they have their own way out
   if (tk) return tk._busy ? null : $('.ttk-x', tk).click(); if (q('#helpPanel')) return $('#helpClose', document).click(); if (V2.about.on()) return V2.about.off();
   if (id) return id === 'pMake' ? null : id === 'pLib' ? outLib() : ACT[{ pDone: 'done-back', pOk: 'ok-end', pSn: 'sn-back', pAcc: 'acc-back' }[id]]();
-  if (S.pan) return S.pan === 'find' ? openPan('song') : /denied|novid|insta/.test(S.pan) ? goHome() : $('#tapv').click();
+  if (S.pan) return /denied|novid|insta/.test(S.pan) ? goHome() : outPan();
   if (s === 'build') return; if (s === 'pv') return S.takes.length > 2 || S.stream || S.mode === 'demo' ? ACT.back() : goHome();
   if (/^(count|rec|between)$/.test(s)) return outTake();   // as the arrow of the filming does
   goHome();
@@ -776,17 +795,19 @@ $('#phone').addEventListener('click', e => { const b = e.target.closest('button'
   if (d.a && ACT[d.a]) ACT[d.a](b); });
 // no sound button: a tap on the example turns its song on, another turns it off
 function homeSound(){ if (!ex.src) return; if (HF.vid && !ex.paused && !ex.muted){ ex.muted = true; return; } ex.muted = false; HF.p = -1; ex.currentTime = HM.drop / 30 + .001; ex.play().then(() => { if (S.s !== 'home') return ex.pause(); HF.vid = true; homeShut(); cancelAnimationFrame(exRaf); homeTick(performance.now()); }, () => { ex.muted = true; }); }
-$('#tapv').addEventListener('click', () => { if (S.pan){ const need = /song|find/.test(S.pan) && !S.song; if (S.pan === 'wait') return; if (S.pan === 'find') return openPan('song'); closePan(); if (need && S.s === 'live' && !S.stream && S.mode !== 'demo') go('home'); return; } if (S.s === 'home') homeSound(); });
-$('#card').addEventListener('click', () => { if (S.pan) return $('#tapv').click(); ph && ac && ac.state === 'running' ? pausePv() : playPv(S.at || 0); });   // the sound held by the phone (a call, a page that came back by itself): the tap starts it, it does not pause
+// out of a panel: a tap beside it, the arrow, « back ». The question of the song is a whole screen: a tap beside the cassette does nothing (30/12: it went back to the home, and many tapped there)
+function outPan(){ const p = S.pan; if (!p || p === 'wait') return; if (p === 'find') return openPan('song'); if (p === 'got'){ useSong.on = null; noCam(); return openPan('song'); }
+  const need = p === 'song' && !S.song; if (need) count('song_back'); closePan(); if (need && S.s === 'live' && !S.stream && S.mode !== 'demo') go('home'); }
+$('#tapv').addEventListener('click', () => { if (S.pan) return /^(song|got)$/.test(S.pan) ? null : outPan(); if (S.s === 'home') homeSound(); });
+$('#card').addEventListener('click', () => { if (S.pan) return outPan(); ph && ac && ac.state === 'running' ? pausePv() : playPv(S.at || 0); });   // the sound held by the phone (a call, a page that came back by itself): the tap starts it, it does not pause
 $('.tl').addEventListener('click', () => ACT['pan-cuts']());
 { const d = $('.duo'); let on = false; const at = e => { const r = d.getBoundingClientRect(); Two.free = Infinity; setX(clamp(1 - (e.clientX - r.left) / r.width, 0, 1)); if (Two.s) offers(performance.now(), true); }, off = () => { if (on){ on = false; Two.free = performance.now() + 2200; } };
   d.addEventListener('pointerdown', e => { on = true; try { d.setPointerCapture(e.pointerId); } catch(x){} at(e); }); d.addEventListener('pointermove', e => { if (on) at(e); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(k, off);
   d.addEventListener('keydown', e => { const s = { ArrowLeft: .1, ArrowRight: -.1 }[e.key]; if (!s) return; e.preventDefault(); Two.free = performance.now() + 4000; setX(clamp(Math.round((Two.x + s) * 10) / 10, 0, 1)); if (Two.s) offers(performance.now(), true); }); }
 // « Mon fichier »: on an iPhone or an iPad the page's own list opens Files at once (never "audio/mp4" in it either, its kind is a video one there). The other devices take any sound
 if (!IOS) $('#fSong').accept = 'audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg';
-$('[data-a=song-help]').hidden = !IOS && !DROID;
-for (const i of ['#fSong', '#fSongV']) $(i).addEventListener('cancel', () => { count('home_pick_none'); if (i === '#fSong' && (IOS || DROID) && !S.helped && S.pan === 'song'){ S.helped = true; finder('wa'); openPan('find'); } });
-$$('[data-find]').forEach(b => b.addEventListener('click', () => { finder(b.dataset.find); fitPan(); }));
+for (const i of ['#fSong', '#fSongV']) $(i).addEventListener('cancel', () => { count('home_pick_none'); if (i === '#fSong' && (IOS || DROID) && !S.song && S.pan === 'song'){ finder('wa'); openPan('find'); } });   // back from Files without a song: where it hides
+$$('[data-find]').forEach(b => b.addEventListener('click', () => { count('home_src_msg'); finder(b.dataset.find); fitPan(); }));
 $('#fSong').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => Importer.song(f), songName(f), null, f); });
 $('#fSongV').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => Importer.song(f), t('song'), null, f); });
 $('#fTakes').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (!f.length) return; S.pend = f; if (S.s === 'home') go('live'); takeFiles(); });

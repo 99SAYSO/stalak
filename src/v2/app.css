@@ -24,6 +24,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 
 /* ---------- viewfinder ---------- */
 #vf{position:absolute;inset:0;overflow:hidden;background:#0a0d14 url(a/home.jpg) 50% 22%/cover}
+#app:not([data-s=home]) #vf{background:#0c2c72}   /* the night, never the face of the home, while the camera comes or turns */
 #vf video,#pv video,#scr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
 #app:not([data-s=home]) #ex{opacity:0}
 #cam{opacity:0;transform:scaleX(-1);transition:opacity var(--d5) ease}
@@ -122,6 +123,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #sky{pointer-events:none}
 #app[data-s=build] #sky,#app[data-s=pv] #sky,#app[data-s=wrap]:not(.auto) #sky{opacity:1;visibility:visible;transition:opacity var(--d5) ease}
 #app[data-s=ask] #sky{opacity:1;visibility:visible;transition:opacity 150ms ease}
+/* the question of the song, and all that is said before the camera is on: a plain night and a few flakes, nobody's face (30/12, the owner: « les gens s'arrêtent systématiquement sur ma tête ») */
+.nt{position:absolute;inset:0;background:linear-gradient(180deg,#0a2766,#1350a6 78%);opacity:0;transition:opacity 0s var(--d5)}
+#app.k7 .nt,#app[data-s=live]:not(.cam) .nt{opacity:1;transition:none}
+#app.k7 #sky,#app[data-s=live]:not(.cam) #sky{opacity:1;visibility:visible;transition:opacity 260ms ease}
 #snow,.snowc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* ---------- the snippet, whole, on the sky ---------- */
@@ -183,9 +188,53 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app[data-s=ask] #say:not([data-k=home]){transform:translateY(calc(-78cqh + var(--dh) + 40px))}
 @media (max-width:350px){#app[data-s=ask] #say .c{font-size:14px}}   /* on one line: the words stay under the arrow */
 
+/* ---------- the question of the song: a cassette falls on the snow ----------
+   --k: its width. --kl: how much higher the snow is than for the question (help, videos being read), --ks: smaller then, if the room is short */
+#k7{--k:min(calc(var(--u)*350),calc((100cqh - var(--st) - var(--sb) - var(--u)*296)*1.33));position:absolute;inset:0;pointer-events:none}
+#tSong{position:absolute;left:12px;right:12px;bottom:calc(var(--u)*150 + var(--sb) + var(--k)*.7522 + clamp(var(--u)*8,(100cqh - var(--u)*620)*.22,var(--u)*30));text-align:center;color:#fff;font-size:calc(var(--u)*43.500);line-height:1.02;letter-spacing:0;white-space:nowrap;-webkit-text-stroke:calc(var(--u)*6) var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity 140ms ease,transform var(--d3) var(--out),visibility 0s 140ms}
+:host([lang=fr]) #tSong{font-size:calc(var(--u)*39)}
+#app:is([data-p=song],[data-p=got]) #tSong{opacity:1;visibility:visible;transform:none;transition:opacity var(--d3) ease 200ms,transform var(--d4) var(--out) 200ms}
+#app[data-p=got] #tSong{transition-delay:0s}
+#cas{position:absolute;left:calc(50% - var(--k)/2);bottom:calc(var(--u)*150 + var(--sb));width:var(--k);height:calc(var(--k)*.7522);transform-origin:50% 100%;transform:translateY(-130cqh) rotate(-12deg);visibility:hidden}
+#cas *{position:absolute;display:block}
+#cas .bd,#cas .cs{inset:0;width:100%;height:100%}
+#cas .bd{transform-origin:50% 92%}
+#cas .rl{top:44.8%;width:13.78%;height:auto;animation:reel 2.4s linear infinite paused}
+#cas .r1{left:24.8%}#cas .r2{left:61.3%}
+#cas .lab{left:9.6%;top:25.6%;width:81%;height:14.2%;border-radius:calc(var(--k)*.026);font:400 calc(var(--k)*.082)/calc(var(--k)*.107) 'Lilita One','DM Sans',sans-serif;text-align:center;color:var(--sky);white-space:nowrap;overflow:hidden}
+#app.k7 #cas{visibility:visible;transform:translateY(var(--kl,0px)) scale(var(--ks,1));transition:transform 560ms cubic-bezier(.34,1.3,.5,1) 60ms}
+#app.k7:is(.got,[data-p=find],[data-p=wait]) #cas{transition:transform 420ms var(--move)}
+#app.k7[data-p=song] #cas{pointer-events:auto}
+#app.k7 #cas .bd{animation:land 400ms ease-out 480ms}
+#app.k7 #k7.no #cas{opacity:0}
+#app.k7[data-p=song]:not(.got) .lab{animation:labl calc(var(--bar)/2) ease-in-out 900ms infinite}
+#app:is(.got,.kf) .lab{color:var(--ink);font-size:calc(var(--k)*.064)}
+#app.got .rl{animation-play-state:running}
+#app[data-p=got] .lab{animation:writ 480ms steps(12) both}
+#app[data-p=song] #cas:active .bd{scale:.98}
+@keyframes land{0%{transform:none}35%{transform:scale(1.05,.9)}70%{transform:scale(.985,1.03)}100%{transform:none}}
+@keyframes reel{to{transform:rotate(360deg)}}
+@keyframes labl{50%{background:#ffe07a}}
+@keyframes writ{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
+/* the camera is on: it goes and sits in the button of the song */
+#app.kf #k7{z-index:3}
+#app.kf #cas{visibility:visible;opacity:0;transform-origin:50% 50%;transform:translate(var(--fx),var(--fy)) scale(.13);transition:transform 520ms cubic-bezier(.5,0,.25,1),opacity 110ms ease 430ms,transform-origin 0s}
+#app.kf #bR .ic{animation:sit 420ms cubic-bezier(.3,1.45,.5,1) 470ms}
+@keyframes sit{45%{scale:1.2}}
+/* while the camera is asked for: the cassette stays on its snow, nothing else to touch */
+#app.k7[data-s=ask] #dock{--dh:calc(var(--u)*178 + var(--sb))}
+#app.k7[data-s=ask]:not(.open) :is(.row,#foot){opacity:0;visibility:hidden}
+/* a phone lying on its side: the sentence and the button */
+@container (min-aspect-ratio:1/1) or (max-height:430px){
+  #cas{display:none}
+  #k7 #tSong{bottom:calc(var(--u)*196 + var(--sb));font-size:calc(var(--u)*38)}
+}
+
 /* ---------- panels: what rises with the snow ---------- */
 .pan{position:absolute;left:0;right:0;top:0;padding:14px 18px calc(20px + var(--sb));display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity var(--d1) ease,transform var(--d3) var(--out),visibility 0s var(--d2)}
 .pan.on{opacity:1;visibility:visible;transform:none;transition:opacity var(--d3) ease 90ms,transform var(--d4) var(--out) 60ms}
+.pan:is([data-p=song],[data-p=got]){height:calc(var(--u)*178 + var(--sb));padding:0}
+.pan[data-p=song] .lnk{position:absolute;left:50%;bottom:calc(var(--u)*9 + var(--sb));transform:translateX(-50%);font-size:calc(var(--u)*16.500);min-height:46px;white-space:nowrap}
 .pan h2{font-size:27px;line-height:1.1;margin:2px 0 4px;display:flex;align-items:center;justify-content:center;text-align:center;gap:10px;text-wrap:balance}
 .pp{font-size:16px;line-height:1.4;color:var(--soft);font-weight:600;text-align:center;text-wrap:balance}
 .fine{font-size:12.5px;line-height:1.4;color:var(--soft);font-weight:600;text-align:center;text-wrap:balance}
@@ -274,7 +323,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .side span{max-width:118px;height:32px;overflow:hidden;text-overflow:ellipsis;white-space:pre;text-align:center}
 .side .ic{width:52px;height:52px;transition:background-color var(--d3) ease,transform var(--d1) var(--out),box-shadow var(--d1) var(--out)}
 .side:active .ic,#rail button:active .ic{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-.side .ic.ok::after{content:"";position:absolute;right:-7px;top:-7px;width:20px;height:20px;border-radius:50%;border:2.5px solid var(--ink);background:var(--ok) center/12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.6l4.600 4.600L19.400 7'/%3E%3C/svg%3E")}
+.side .ic .kc{display:none;position:absolute;left:50%;top:50%;width:92%;max-width:none;transform:translate(-50%,-50%)}
+.side .ic.ok svg{display:none}
+.side .ic.ok .kc{display:block}
 .rw{display:flex;flex-direction:column;align-items:center;gap:11px;font:400 18px/1.05 'Lilita One',sans-serif}
 #recL{height:19px;white-space:nowrap;transition:opacity var(--d2) ease}
 #rec{position:relative;width:84px;height:84px;border-radius:50%;background:var(--y);border:3.5px solid var(--ink);box-shadow:0 5px 0 var(--ink);transition:transform var(--d1) var(--out),box-shadow var(--d1) var(--out),background-color var(--d3) ease}
@@ -378,17 +429,25 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .ha,.ond{left:calc(var(--u)*-185.33);bottom:calc(var(--u)*33.33);width:calc(var(--u)*372);height:calc(var(--u)*72.67);border-radius:calc(var(--u)*21);opacity:0}
 .ha{box-shadow:0 0 calc(var(--u)*30) calc(var(--u)*5) rgba(255,208,60,.9)}
 .ond{border:calc(var(--u)*2.4) solid #8cc4ff}
+/* the question of the song: the same button, in the same place, says « Choisir mon son » */
+#go .gs{inset:calc(var(--u)*9);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*12);font:400 calc(var(--u)*25)/1 'Lilita One',sans-serif;letter-spacing:.01em;white-space:nowrap;color:var(--ink);opacity:0;transform:translateY(46%);transition:opacity 90ms ease,transform 90ms ease}
+#go .gs svg{width:calc(var(--u)*29);height:calc(var(--u)*29);stroke-width:2.600}
+#go .gs u{text-decoration:none}
+#app[data-p=song] #go{opacity:1;visibility:visible;transform:translateY(calc(var(--u)*-29));clip-path:inset(-44px -12px -14px -12px round 30px);transition:clip-path var(--d4) var(--out),opacity var(--d2) ease,transform 420ms cubic-bezier(.3,1.45,.5,1)}
+#app[data-p=song] #go:active{transform:translateY(calc(var(--u)*-27)) scale(.975);transition-duration:var(--d1)}
+#app[data-p=song] #go :is(.hl,.hr){opacity:1}
+#app[data-p=song] #go .gs{opacity:1;transform:none;transition:opacity 160ms ease 90ms,transform 340ms var(--out) 60ms}
 #go .lt{inset:calc(var(--u)*8.500);border-radius:calc(var(--u)*13);overflow:hidden}
 #go .lt::before{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:26%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.92) 50%,transparent);transform:translateX(-150%) skewX(-14deg)}
 #go i::after{content:"";position:absolute;inset:calc(var(--u)*-1);border-radius:50%;border:calc(var(--u)*2.2) solid var(--red);opacity:0}
-#app[data-s=home]:not(.open,.pre) #go{animation:hop var(--bar) linear infinite}
-#app[data-s=home]:not(.open,.pre) #go:active{animation-play-state:paused}
+#app:is([data-s=home]:not(.open,.pre),[data-p=song]) #go{animation:hop var(--bar) linear infinite}
+#app:is([data-s=home]:not(.open,.pre),[data-p=song]) #go:active{animation-play-state:paused}
 #app[data-s=home]:not(.open,.pre) .ha{animation:ha var(--bar) linear infinite}
 #app[data-s=home]:not(.open,.pre) .ond{animation:ond var(--bar) cubic-bezier(.15,.6,.4,1) infinite}
 #app[data-s=home]:not(.open,.pre) .r2{animation-delay:.170s}
-#app[data-s=home]:not(.open,.pre) #go .lt::before{animation:lt var(--bar) linear infinite}
-#app[data-s=home]:not(.open,.pre) #go .hl{animation:hp var(--bar) linear infinite}
-#app[data-s=home]:not(.open,.pre) #go .hr{animation:hp var(--bar) linear .035s infinite}
+#app:is([data-s=home]:not(.open,.pre),[data-p=song]) #go .lt::before{animation:lt var(--bar) linear infinite}
+#app:is([data-s=home]:not(.open,.pre),[data-p=song]) #go .hl{animation:hp var(--bar) linear infinite}
+#app:is([data-s=home]:not(.open,.pre),[data-p=song]) #go .hr{animation:hp var(--bar) linear .035s infinite}
 #app[data-s=home]:not(.open,.pre) #go i{animation:rec calc(var(--bar)/4) cubic-bezier(.2,.7,.3,1) infinite}
 #app[data-s=home]:not(.open,.pre) #go i::after{animation:rcr calc(var(--bar)/2) ease-out infinite}
 @keyframes hop{0%{translate:0 calc(var(--u)*2.400);scale:1.022 .92;animation-timing-function:cubic-bezier(.3,0,.3,1)}5%{translate:0 calc(var(--u)*-1.600);scale:.99 1.035;animation-timing-function:ease-in-out}10%{translate:0 0;scale:1.004 .99}14%,46%{translate:0 0;scale:1}50.500%{translate:0 calc(var(--u)*-1);scale:1.022 1.030;animation-timing-function:ease-in-out}59%,76%{translate:0 0;scale:1;animation-timing-function:cubic-bezier(.4,0,.5,1)}85.500%{translate:0 calc(var(--u)*2.600);scale:1.020 .915;animation-timing-function:cubic-bezier(.15,.65,.35,1)}92.500%{translate:0 calc(var(--u)*-10.500);scale:.988 1.045;animation-timing-function:cubic-bezier(.6,0,.85,.4)}100%{translate:0 calc(var(--u)*2.400);scale:1.022 .92}}
@@ -423,8 +482,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #chip.off,#app.open #chip{opacity:0}
 #app[data-s=build] #tL,#app[data-s=wrap].auto #tL{opacity:0;pointer-events:none}
 /* the way out while the camera is asked for and while it films: the arrow of the edit, under the three bars. There was none (30/12, Clarity: five people in one night loaded the page again) */
-#app:is([data-s=ask],[data-s=count],[data-s=rec],[data-s=between]) #tL :is(img,span){display:none}
-#app:is([data-s=ask],[data-s=count],[data-s=rec],[data-s=between]) #tL .bk{display:grid}
+#app:is([data-s=ask],[data-s=count],[data-s=rec],[data-s=between],[data-p=song],[data-p=find],[data-p=got]) #tL :is(img,span){display:none}
+#app:is([data-s=ask],[data-s=count],[data-s=rec],[data-s=between],[data-p=song],[data-p=find],[data-p=got]) #tL .bk{display:grid}
 #app:is([data-s=count],[data-s=rec],[data-s=between]) #tL{top:24px}
 #app:is([data-s=count],[data-s=rec],[data-s=between]) #chip{top:29px}
 /* arrival: the name in the middle, alone; it goes to its corner when the camera opens */
@@ -523,6 +582,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   #pDone .sc{gap:11px;padding-top:calc(9px + var(--st));padding-bottom:calc(14px + var(--sb))}
 }
 @container (max-width:370px){
+  .wl.hint{font-size:12.500px}
+  .wl.hint::before,.wl.hint::after{margin:0 5px}
   #chip{left:calc(50% + 13px)}
   #say .a,#say .b{font-size:29px}
   .res{min-width:104px;padding:0 11px 0 8px;font-size:16px}

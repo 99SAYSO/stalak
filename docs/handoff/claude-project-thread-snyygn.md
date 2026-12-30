@@ -1,0 +1,34 @@
+# La page du son de la V2 : la cassette (30/12/2026)
+
+Statut : EN COURS (en attente du ok du propriétaire). Ne pas publier avant son oui.
+Branche `claude/project-thread-snyygn`, partie de `main` `e14ecf9`. Pas de migration. Adresse de test : https://claude-project-thread-snyygn.stalak-site.pages.dev/fr/
+
+## Ce qu'il a demandé
+- 30/12, 10 h 51 : revoir la page du choix du son, « les gens s'arrêtent systématiquement sur ma tête », ce qui convertit le plus.
+- 30/12, 11 h 17 : il préfère la cassette, « les autres je trouve c'est trop » ; il aime que la caméra s'active vite ; « Je veux juste optimiser un maximum mon funnel ».
+- 30/12, 11 h 29 : il choisit « Son, puis caméra aussitôt » (une adresse de test, la caméra s'ouvre toute seule dès que le son est mis).
+
+## Ce qui change
+1. **La page du son** : son visage n'y est plus. Fond de nuit et neige, « Mets ton son dedans. », la cassette (étiquette « TON SON »), un seul bouton jaune « Choisir mon son », un petit lien « Mon son est dans une vidéo ». Toucher la cassette ouvre aussi les fichiers. Listes `accept` inchangées.
+2. **Le son choisi** : son nom s'écrit sur l'étiquette, les bobines tournent, « À ton tour. », et la caméra est demandée toute seule pendant que l'app écoute le son (0,5 s après, l'écran suivant au bout de 1 s au moins). La cassette va se ranger dans le bouton du son, en bas à droite, qui a maintenant son dessin.
+3. **L'aide** (« Tu ne trouves pas ton son ? ») ne s'affiche plus d'avance : elle s'ouvre seule à chaque retour des fichiers sans son (iPhone et Android).
+4. **Le passage** : rien ne bouge (choisi tout seul, 15 s), le texte dit « Passage déjà choisi. Glisse pour changer. »
+5. **Retour** : une flèche en haut à gauche ; toucher le haut de l'écran ne renvoie plus à l'accueil.
+6. **Cookies, sur téléphone** : la fenêtre n'est plus posée sur la page du son, elle attend « Ta vidéo se prépare ». **Conséquence : moins de personnes à qui on pose la question, donc moins de visites dans Clarity et Google Analytics.** Nos propres compteurs ne dépendent pas de cet accord. Ordinateur : inchangé.
+7. Nouveau compteur `song_back` (flèche ou « retour » depuis la page du son), `VERSION` `v11` (« v2.2 »). Guide de l'aide en ligne mis à jour.
+
+## Fichiers
+`src/v2/page.html`, `app.css`, `app.js`, `cookies.js`, `img/cassette.webp`, `img/bobine.webp`, `functions/_lib/metrics.js`, `help-guide.js`, `releases.js`, `VERSION`, `tests/backend/run.mjs`, `docs/stats/compteurs.md`, `public/`. `src/app.js` n'est pas modifié.
+
+## Essayé (simulé, jamais sur un vrai iPhone)
+- Son mis puis caméra : 393, 320, 375 et 430 px, tablette, ordinateur 1440 px, français et anglais, caméra jamais demandée, déjà acceptée, refusée.
+- Son dans une vidéo, son illisible, son changé, choix annulé, retour, départ pendant l'écoute, mouvements réduits, double appui.
+- Jusqu'au montage : son + 3 vidéos déjà filmées (mp4 et mov), caméra refusée + 3 vidéos, 3 prises filmées.
+- MP3 de 3 min 15 sur un téléphone ralenti 4 fois : 2,2 s entre le choix et l'écran de la caméra.
+- Serveur : `node tests/backend/run.mjs`, 178 sur 178. `python3 build.py` passe.
+
+## Pour le Chef de projet, après son oui
+1. Si `main` a bougé (la branche `claude/project-thread-pdublb` attend aussi un oui, une ligne dans `wired()` de `src/v2/app.js`) : fusionner, puis refabriquer avec `python3 build_site.py --domain stalak.app --email contact@stalak.app` et `python3 build.py`.
+2. Mettre le jour de la mise en ligne dans `functions/_lib/releases.js` (ligne `v11`).
+3. **Le contrôle des chiffres de la `v10` est prévu le 31/12 à 10 h 45** : publier après laisse une journée entière de `v10` à comparer. Si c'est avant, prévenir la conversation « Refaire Stalak de A à Z ».
+4. Juger ensuite sur la première prise (`step_take1`) par bouton touché (`home_song`), sur téléphone, Instagram à part.
