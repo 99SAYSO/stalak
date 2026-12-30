@@ -986,7 +986,7 @@ header .stepper{margin-left:auto}
 #apBuy .pl-creator .pr-name{color:#c8186a}
 #apBuy .pl-pro .pr-name{color:var(--sky-deep)}
 .pl-note{margin:2px 0 0;color:var(--muted);font-size:14px;line-height:1.4}
-.btn.primary:not(.sm) + .pl-note{margin-top:9px}   /* (30/12) under the icicles of the button: always there during the first week */
+.pl-card .btn + .pl-note{margin-top:9px}   /* (30/12) clear of the button's icicles or hard shadow: always there during the first week and just after */
 .pl-change{margin:6px 0 0;color:var(--muted);font-size:14.5px;line-height:1.4;text-align:center}
 .pl-cmpwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
 .pl-compare .pr-table{min-width:560px}
