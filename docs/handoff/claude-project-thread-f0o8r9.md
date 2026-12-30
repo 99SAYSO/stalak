@@ -1,3 +1,25 @@
+# Export, depth map et effets à déplacer (30/12/2026, nuit)
+
+Branche `claude/project-thread-f0o8r9`, code `7e2205b7`, partie de `main` `2868f453` (v12). Test : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne&v=32 . Aucune migration. **PAS EN LIGNE : attend son essai et son oui.** Remplace la section suivante (v=31).
+
+## Sa demande
+30/12, 22 h 46 : l'export « a pas mal galéré » avec plusieurs effets, la depth map est « moins bien réussie qu'avant », et pouvoir placer l'effet où on veut, avec sa durée, « vraiment facilement ».
+
+## Ce qui est fait
+- **Export** : l'export refaisait toute l'analyse de chaque effet au lieu de reprendre celle de l'aperçu ; au-delà de 6 effets analysés en même temps, ils se chassaient de la mémoire (effet perdu ou recalculé sans fin) ; ajouter ou enlever un effet déplaçait et recalculait les autres. Les trois sont corrigés : analyse partagée (`Lecteur.keyOf`, `Sortie.prepare`), deux analyses à la fois (`Styles.ready`), les effets posés ne bougent plus (`S.put`, `held()`).
+- **Depth map** : MiDaS remplacé par Depth Anything V2 Small, celui de la vidéo d'essai (`site_src/vendor/relief-1/`, 31 Mo plus 4 à 7 Mo de moteur, chargés seulement pour Depth map et Flash relief, dans un worker fermé après 12 s). Carte graphique si le navigateur le permet, sinon processeur, une image sur 3 ou 4 et le mouvement suivi entre les deux.
+- **Placer soi-même** : dans Effets et sous la vidéo, chaque effet est un bloc rose sur la frise. On le glisse (il saute de temps en temps), on tire son bord blanc (1 à 4 temps). Rien à régler sinon. Rejoue et Ralenti se déplacent seulement là où une coupe le permet, sans changer de durée. Code : `Montage.places`, `ends`, `byHand`, et `slideFx`, `move1` dans `app.js`. Gardé dans le brouillon et dans « Mes snippets » (clé `put`). Un remix garde les effets déplacés à la main.
+
+## Vérifié
+- 3 000 montages au hasard, 14 923 gestes : 0 faute.
+- Son Chrome (Mac), exemple de l'appli, 7 effets : 3 exports sur 3, 6 s, 3,8 s et 2,2 s. Depth map prête en 8 s la première fois, puis 2 s ; 0 image en retard pendant les ajouts.
+- Téléphone simulé au doigt, ordinateur à la souris : sans erreur. Parcours gratuit pas rejoué. **PAS essayé sur un vrai iPhone ni sur Safari.** L'appareil de son essai n'est pas connu.
+
+## Avant de publier
+Refabriquer SANS `STALAK_ABONNE`, monter le numéro de version (encore `v12`), refusionner `main`.
+
+---
+
 # Les effets gardés après son tri (30/12/2026, soir)
 
 Branche `claude/project-thread-f0o8r9`, code `e7438b94`, partie de `main` `2868f453` (v12). Test : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne&v=31 . Aucune migration. **PAS EN LIGNE : attend son essai et son oui.**
