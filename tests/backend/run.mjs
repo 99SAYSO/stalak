@@ -4355,7 +4355,12 @@ test('Clip mode ends (30/12): one e-mail per real subscriber, in their language,
   await add('clip.late', 'fr', 'active'); assert.equal(await clipNotice(env, CLIP_MAIL_END, 0), 0, 'no late notice');
   const f = globalThis.fetch; globalThis.fetch = async () => new Response('{}', { status: 500 });
   try { assert.equal(await clipNotice(env, now, 0), 0); } finally { globalThis.fetch = f; }
-  assert.equal(await clipNotice(env, now, 0), 1, 'the next hour tries again');
+  assert.equal(await clipNotice(env, now, 0), 1, 'the next run tries again');
+  // 30/12: Cloudflare cuts the work 30 s after the answer. A run that lasts too long stops by itself; those not reached are not marked, and leave next time
+  for (const x of ['a', 'b', 'c']) await add('clip.slow.' + x, 'en', 'active');
+  const marks = () => env.DB.raw.prepare("SELECT COUNT(*) n FROM webhook_events WHERE event_id LIKE 'clipend:%'").get().n, k0 = marks();
+  assert.equal(await clipNotice(env, now, 30, 10), 1, 'stops by itself'); assert.equal(marks() - k0, 1, 'marked = sent');
+  assert.equal(await clipNotice(env, now, 5), 2, 'the others next time'); assert.equal(marks() - k0, 3); assert.equal(await clipNotice(env, now, 5), 0);
 });
 
 test('thank-you e-mail: never in sandbox, never to the customers of before (migration 0012), never blocks the webhook', async () => {

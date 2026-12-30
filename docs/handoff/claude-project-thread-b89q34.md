@@ -1,6 +1,6 @@
 # Retirer le mode Clip (30/12/2026)
 
-Statut : **PRÊT. SON OUI : « Oui, et prévenir les abonnés », sur la carte, le 30/12 à 15 h 02.** `v12` (« v2.3 ») déjà posée. Branche `claude/project-thread-b89q34`, partie de `main` `6253651` (la cassette, `v11`). Pas de migration. Test : https://claude-project-thread-b89q34.stalak-site.pages.dev/fr/
+Statut : **EN LIGNE le 30/12 vers 15 h 35** (publié par « Refaire Stalak de A à Z »). SON OUI : « Oui, et prévenir les abonnés », sur la carte, le 30/12 à 15 h 02. `v12` (« v2.3 ») déjà posée. Branche `claude/project-thread-b89q34`, partie de `main` `6253651` (la cassette, `v11`). Pas de migration. Test : https://claude-project-thread-b89q34.stalak-site.pages.dev/fr/
 
 ## Ce qui change
 1. V2 : plus de « Clip » à côté de 15 / 30 / 60 s, plus de format 16:9, plus de panneau « Le clip de la chanson entière ». Un brouillon déjà en 16:9 s'ouvre toujours.
@@ -21,6 +21,7 @@ Serveur 184/184. Ancienne version : formules 137/137, essai Pro 205/205, pied de
 1. Si `main` a bougé depuis `6253651` : fusionner et refabriquer (`python3 build_site.py --domain stalak.app --email contact@stalak.app`, puis `python3 build.py`).
 2. Si `main` est toujours à `6253651`, il n'y a rien à fusionner ni à refabriquer : `main` avance jusqu'au bout de cette branche.
 3. **Le mail part tout seul** dans l'heure qui suit la mise en ligne (`functions/_lib/clipmail.js`, appelé par `/api/me`, une fois par compte abonné, jamais depuis une adresse de test). Rien à faire à la main.
+4. Corrigé juste avant de publier (30/12) : Cloudflare coupe ce qui tourne encore 30 secondes après la réponse. 25 mails espacés de 0,6 s en demandaient à peu près autant (estimation, pas mesuré), et la personne était marquée « prévenue » avant l'attente : coupé au milieu, quelqu'un n'aurait jamais reçu le mail. L'attente vient maintenant avant la marque, un envoi s'arrête seul à 18 s, et les suivants partent 10 minutes plus tard. Essai ajouté dans `tests/backend/run.mjs` (185/185).
 
 ## Mail aux abonnés (validé avec la carte)
 Objet : Le mode Clip s'arrête le 31 janvier
