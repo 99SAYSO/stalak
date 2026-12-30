@@ -289,6 +289,19 @@ MINUIT, STOP12, REPRISE12, SILENCE12 = 37 * BPM, 5.50, 22 * BPM, 15.47
 # Version 2 (30/12 au soir) : le bouton éjecte Travis Scott (TAP12), ses ailes couvrent l'écran (PLEIN12), « YOU » se pose (POSE12). « 12v » : la même vidéo sans aucune musique
 # avant l'éjection, pour qu'il ajoute lui-même le vrai « goosebumps » avec la bibliothèque d'Instagram ; « 12 » : notre beat partout.
 TAP12, PLEIN12, POSE12 = STOP12 + .24, STOP12 + .60, STOP12 + .84
+# « 12g » (30/12, 22 h 17) : jusqu'à l'éjection, le remake instrumental de « goosebumps » qu'il a envoyé (130 temps par minute, il tombe à 44,3705 s du fichier), puis notre beat.
+REMAKE, TG12, TOMBE_REMAKE, FORCE_REMAKE = '/mnt/project-files/videos-explicatives/musique/originaux/goosebumps-remake-instrumental.mp3', 60 / 130, 44.3705, (6.0, 1.9)
+
+
+def remake12(w, n):
+    """Le début du morceau sur « Goosebumps » (six temps), puis sa dernière mesure avant le drop : l'heure du téléphone saute, la chanson aussi (même accord des deux côtés), et tout tombe sur « midnight »."""
+    s, piste, tombe, (avant, fort) = A.lire(REMAKE), np.zeros((n, 2)), w('midnight'), FORCE_REMAKE
+    for t0, t1, b, force, sort in ((tombe - 10 * TG12, tombe - 4 * TG12 + .14, 0, avant, .14), (tombe - 4 * TG12, tombe, 12, avant, .001), (tombe, STOP12, 16, fort, 0)):
+        i, j = round(t0 * SR), round(t1 * SR); k = round((TOMBE_REMAKE + (b - 16) * TG12) * SR); q = s[k:k + j - i].copy() * force; e, f = 48 if b == 16 else 192, round(sort * SR)
+        q[:e] *= np.linspace(0, 1, e)[:, None]; piste[i:j] += q * (np.interp(np.arange(j - i), [j - i - f, j - i], [1, 0])[:, None] if f else 1)          # le drop ne s'efface pas : le frein le prolonge au même point
+    d = .38; u = np.arange(int(d * SR)) / (d * SR); pos = (TOMBE_REMAKE + STOP12 - tombe) * SR + d * SR * (u - u ** 2 / 2); a = pos.astype(int); x = (pos - a)[:, None]      # le disque qui freine
+    i = round(STOP12 * SR); piste[i:i + len(u)] += (s[a] * (1 - x) + s[a + 1] * x) * fort * ((1 - u) ** .7)[:, None]
+    return piste
 
 
 def boing(d=.42, f=150):
@@ -300,16 +313,17 @@ def boing(d=.42, f=150):
     return s / np.abs(s).max()
 
 
-def musique12(w, vraie=False):
+def musique12(w, vraie=False, remake=False):
     def musique(f, n):
         son, piste = A.lire(f), np.zeros((n, 2))
         tombe = w('midnight'); monte_ = tombe - 8 * BPM                    # le morceau tombe à son temps 352, après huit temps sans basse
-        for t0, t1, m, force in ((w('play'), monte_, 320 - (monte_ - w('play')) / BPM, 1.), (monte_, STOP12, 344, 1.), (REPRISE12, SILENCE12, 339, 1.), (MINUIT, A.FIN, 96, 1.))[2 if vraie else 0:]:
+        for t0, t1, m, force in ((w('play'), monte_, 320 - (monte_ - w('play')) / BPM, 1.), (monte_, STOP12, 344, 1.), (REPRISE12, SILENCE12, 339, 1.), (MINUIT, A.FIN, 96, 1.))[2 if vraie or remake else 0:]:
             i, j = round(t0 * SR), min(n, round(t1 * SR)); k = round((.092 + m * BPM) * SR); q = son[k:k + j - i].copy() * force
             q[:96] *= np.linspace(0, 1, 96)[:, None]; q[-480:] *= np.linspace(1, 0, 480)[:, None]; piste[i:j] += q
         # le disque qui freine : la même musique, de plus en plus lente, en 0,38 s
         d = .38; u = np.arange(int(d * SR)) / (d * SR); pos = (.092 + (344 + (STOP12 - monte_) / BPM) * BPM) * SR + d * SR * (u - u ** 2 / 2); i0 = pos.astype(int); fr = (pos - i0)[:, None]
-        q = (son[i0] * (1 - fr) + son[i0 + 1] * fr) * ((1 - u) ** .7)[:, None]; i = round(STOP12 * SR); piste[i:i + len(q)] += q * (not vraie)
+        q = (son[i0] * (1 - fr) + son[i0 + 1] * fr) * ((1 - u) ** .7)[:, None]; i = round(STOP12 * SR); piste[i:i + len(q)] += q * (not (vraie or remake))
+        if remake: piste += remake12(w, n)
         t = np.arange(n) / SR; piste *= np.interp(t, [MINUIT - .001, MINUIT, MINUIT + .9, MINUIT + 1.5], [1, 1.45, 1.45, 1])[:, None]      # à minuit, un peu plus fort
         basse = A.filtre(piste, 'lowpass', 150, 4)
         return piste - basse, basse
@@ -369,7 +383,7 @@ DUELS = {'4': (42, 17.97, 12, film4), '5': (40, 17.10, 12, film5), '6': (41, 17.
 
 
 def main(n, voix, morceau, sortie):
-    vraie, n = n == '12v', n.rstrip('v')
+    vraie, remake, n = n == '12v', n == '12g', n.rstrip('vg')
     mots = json.loads((ICI / f'mots-{n}.json').read_text())
     A.TEMPS = BPM
     if n == '1':
@@ -400,7 +414,8 @@ def main(n, voix, morceau, sortie):
         p = Piste(nb)
         dessine(p, w)
         return p.son[:nb]
-    A.musique, A.bruitages = musique12(w, vraie) if n == '12' else B.musique_a, bruitages          # le morceau seul, sans les silences des autres films
+    if remake: A.MUSIQUE, A.MUSIQUE_EN_GRAND = A.MUSIQUE * 1.404, A.MUSIQUE_EN_GRAND * 1.404          # le remake est plus présent que notre beat au début : sans ceci, toute la suite baisserait de 3 dB
+    A.musique, A.bruitages = musique12(w, vraie, remake) if n == '12' else B.musique_a, bruitages          # le morceau seul, sans les silences des autres films
     A.main(voix, morceau, sortie)
 
 
