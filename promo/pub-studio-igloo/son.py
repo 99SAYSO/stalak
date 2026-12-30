@@ -146,12 +146,12 @@ def film3(p, w):
     p.pose(w('rollout') + .08, eclats(40, 1.1), -22); p.pose(w('rollout') + .2, A.foule(1.4, 30), -27)
 
 
-def duel(p, w, objet, trois, tombe, clic, fin, snip=1):
-    """Ce que les reels « A contre B » (film-4 à film-11) ont en commun ; chaque histoire ajoute ses bruits. clic None : pas de bouton Remix."""
+def duel(p, w, objet, trois, tombe, clic, fin, snip=1, chez_b=None):
+    """Ce que les reels « A contre B » (film-4 à film-13) ont en commun ; chaque histoire ajoute ses bruits. clic None : pas de bouton Remix. chez_b : quand la caméra entre dans l'écran de B."""
     p.pose(w('Two') + .02, choc(150, 48, .2, .4), -15, -.4); p.pose(w('rappers'), choc(180, 54, .2, .4), -15, .4)
     for d in (-.4, .4): p.pose(objet + (.05 if d > 0 else 0), plop(420 + 200 * (d > 0), .13), -15, d)
     p.S(w('Rapper', 1) + .4, -18, d=.6, de=300, vers=2400, sommet=.8); p.pose(w('Rapper', 1), choc(300, 60, .12, .7), -17)
-    p.pose(w('Rapper', 2), choc(180, 50, .25, .8), -11); p.S(w('Rapper', 2) + .42, -16, d=.6, de=400, vers=3600, sommet=.8)
+    p.pose(w('Rapper', 2), choc(180, 50, .25, .8), -11); p.S(chez_b or w('Rapper', 2) + .42, -16, d=.6, de=400, vers=3600, sommet=.8)
     prises(p, trois)
     for i in range(3): p.S(tombe + .25 + .08 * i, -23, d=.25, de=600, vers=2600)
     p.pose(w('Stalak') + .04, choc(150, 44, .3, .3), -10); p.pose(w('Stalak') + .1, ting(2093, .6), -23)
@@ -256,6 +256,30 @@ def film11(p, w):
     p.pose(w('has', 2) + .02, plop(620, .13), -14); etiquette(p, w('new', 2) + .06, -7); p.pose(w('new', 2) + .08, eclats(24, .7), -22); p.pose(w('new', 2) + .1, ting(2093, .6), -21)
 
 
+def film13(p, w):
+    duel(p, w, w('BandLab') - .06, [w('Three') + .01, w('takes') - .01, w('takes') + .16], w('dropped'), None, w("B's") - .06, 2, w('month') + .32)
+    # l'étiquette de prix tombe sur l'icône, A jette tout et change de logiciel
+    p.S(w('charging'), -18, d=.26, de=2800, vers=420, sommet=.85); p.coup(w('charging') + .02, -10); p.pose(w('charging') + .05, A.caisse(), -16)
+    p.S(w('Rapper', 1) + .2, -17, d=.32, de=500, vers=1900, sommet=.45); p.pose(w('Rapper', 1) + .36, plop(392, .12), -19)
+    p.S(w('switches') + .24, -17, d=.42, de=1800, vers=420, sommet=.5); p.S(w('FL') - .04, -18, d=.26, de=500, vers=2800, sommet=.85); etiquette(p, w('FL') + .06, -11); p.pose(w('FL') + .1, ting(2093, .6), -22)
+    monte(p, [w('He') - .06 + .07 * i for i in range(3)], -16); p.pose(w('cheap') - .02, tic(1300), -11); p.pose(w('cheap'), plop(587, .12), -13); p.pose(w('cheap') + .1, ting(1568, .4), -20)
+    # il rappe pour rien
+    p.S(w('It') - .14, -18, d=.5, de=2800, vers=420, sommet=.4); etiquette(p, w('vocals') + .04, -10); p.lourd(w('vocals') + .04, -16); p.pose(w('vocals') + .05, choc(118, 96, .34, .9), -18)
+    # B sort son téléphone, paie, se filme
+    p.S(w('stays') - .5, -20, d=.28, de=500, vers=2200, sommet=.6); p.pose(w('stays') - .4, plop(440, .13), -15); p.pose(w('stays') + .02, choc(170, 60, .16, .4), -16)
+    for i in (0, 1): t = w('Fifteen') + .08 + .18 * i; p.S(t - .02, -22, d=.16, de=700, vers=2400); p.pose(t, papier(.15), -13, [-.35, .35][i]); p.pose(t + .01, choc(190, 70, .1, .4), -16)
+    etiquette(p, w('bucks') + .08, -12); p.pose(w('bucks') + .1, A.caisse(), -17); p.pose(w('month') - .08, ting(1000, .12), -17)
+    # le mur se retourne, bloc après bloc
+    a = w("A's"); p.S(a + .62, -19, d=1.05, de=180, vers=1500, sommet=.7)
+    for i, t in enumerate(suite_t(a + .12, a + .98, 17)): p.pose(t, choc(300 + 34 * (i % 5), 120, .07, .8), -19, -.7 + 1.4 * i / 16); p.pose(t + .02, tic(1500 + 90 * (i % 4)), -24, -.7 + 1.4 * i / 16)
+    for i in range(5): p.pose(a + .46 + .11 * i, ting([880, 1175, 988, 1319, 1047][i], .16), -25, [-.5, .4, 0, .6, -.3][i])
+    bulle(p, w('looking') - .02, -14, True)
+    # huit, puis le neuvième
+    b, n = w("B's") - .02, w('nine') - .29; monte(p, suite_t(b, n, 8), -17); etiquette(p, w('nine') + .01, -11); p.pose(w('nine') + .03, eclats(24, .7), -25); p.pose(w('nine') + .03, ting(2093, .6), -23)
+    p.S(w('Comment') + .4, -20, d=.55, de=2400, vers=420, sommet=.4)
+    for i, t in enumerate(suite_t(A.FIN - .66, A.FIN - .16, 9)): p.pose(t, choc(300 + 34 * (i % 5), 120, .06, .8), -25, -.6 + 1.2 * i / 8)
+
+
 # « Le beat tombe à minuit » (film-12) : la musique joue ce que dit la voix. Elle part quand la mascotte tape sur le bouton, monte sans basse, tombe pile sur « midnight »,
 # s'arrête net (« But you're a rapper »), repart avec « yours », se tait une seconde, et tombe à minuit, au temps 37 du film.
 MINUIT, STOP12, REPRISE12, SILENCE12 = 37 * BPM, 5.50, 22 * BPM, 15.47
@@ -321,7 +345,7 @@ def film12(p, w):
 
 # film : (temps du film, durée de la voix, temps où part le refrain)
 DUELS = {'4': (42, 17.97, 12, film4), '5': (40, 17.10, 12, film5), '6': (41, 17.68, 12, film6), '7': (42, 17.97, 8, film7), '8': (40, 17.26, 12, film8), '9': (43, 18.55, 12, film9),
-         '10': (42, 17.97, 16, film10), '11': (43, 18.41, 20, film11)}
+         '10': (42, 17.97, 16, film10), '11': (43, 18.41, 20, film11), '13': (41, 17.68, 16, film13)}
 
 
 def main(n, voix, morceau, sortie):
