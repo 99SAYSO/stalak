@@ -46,7 +46,7 @@
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-en.0489012d8d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.1230f581cb.js">
+<link rel="preload" as="script" href="/assets/v2.9f1d23c87f.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -67,7 +67,7 @@ html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "en", "v": "v12", "note": "4.7/5", "core": "/assets/core-en.65e06080b6.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.1230f581cb.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.535cc2afd6.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "en", "v": "v12", "note": "4.7/5", "core": "/assets/core-en.65e06080b6.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.9f1d23c87f.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.535cc2afd6.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="en"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -473,14 +473,23 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .wl.hint::after{content:"\203a";--d:1}
 @keyframes arw{50%{transform:translateX(calc(5px*(var(--d,-1))))}}
 #uTime{bottom:calc(91px + var(--sb));height:32px}
-.tl{position:relative;display:flex;width:100%;height:32px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.tl{position:relative;display:flex;width:100%;height:32px;border:3px solid var(--ink);border-radius:12px;background:#fff}
+.tl s:first-child{border-radius:9px 0 0 9px}.tl s:last-of-type{border-radius:0 9px 9px 0}
 .tl s{display:block;height:100%;border-right:2.500px solid var(--ink);text-decoration:none;transform-origin:50% 100%}
 .tl s:last-of-type{border-right:0}
 .tl s.t0{background:var(--t1)}.tl s.t1{background:var(--t2)}.tl s.t2{background:var(--t3)}.tl s.t3{background:#a8efc4}.tl s.t4{background:#d9c2ff}
-/* an effect on the song: the star of the Effects button, at its place */
-.tl b{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M11 1.800C12 7.700 14.300 10 20.200 11 14.300 12 12 14.300 11 20.200 10 14.300 7.700 12 1.800 11 7.700 10 10 7.700 11 1.800Z' fill='%23fff' stroke='%230a0d14' stroke-width='2.600' stroke-linejoin='round'/%3E%3C/svg%3E") 50%/contain no-repeat;animation:stp 380ms cubic-bezier(.2,1.7,.4,1) both}
-@keyframes stp{0%{scale:0;rotate:-50deg}100%{scale:1;rotate:0deg}}
-.tl u{position:absolute;left:0;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:var(--ink);will-change:transform}
+/* an effect on the song: a pink block (the colour of the Effects button) as long as it is, that is slid, or pulled by its white edge */
+.tl b{position:absolute;top:-6px;bottom:-6px;min-width:17px;border:3px solid var(--ink);border-radius:9px;background:#ff8cc3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M11 1.800C12 7.700 14.300 10 20.200 11 14.300 12 12 14.300 11 20.200 10 14.300 7.700 12 1.800 11 7.700 10 10 7.700 11 1.800Z' fill='%230a0d14'/%3E%3C/svg%3E") 50%/13px no-repeat;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;animation:stp 380ms cubic-bezier(.2,1.7,.4,1) backwards;transition:left var(--d1) var(--out),width var(--d1) var(--out)}
+.tl b.still{animation:none}
+.tl b::before{content:"";position:absolute;inset:-9px -3px}
+.tl b i{position:absolute;right:-6px;top:3px;bottom:3px;width:9px;border:2.500px solid var(--ink);border-radius:5px;background:#fff;cursor:ew-resize;touch-action:none;z-index:1}
+.tl b i::before{content:"";position:absolute;inset:-14px -17px -14px -3px}
+.tl b.held{z-index:3;cursor:grabbing;box-shadow:0 0 0 4px rgba(255,140,195,.5)}
+.tl b em{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);padding:5px 10px;border-radius:9px;background:var(--ink);color:#fff;font-weight:700;font-size:13px;line-height:1.1;font-style:normal;white-space:nowrap;pointer-events:none}
+.tl b:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.pan .tl{flex:none;margin:8px 0 5px}
+@keyframes stp{0%{scale:0}100%{scale:1}}
+.tl u{position:absolute;left:0;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:var(--ink);will-change:transform;z-index:2;pointer-events:none}
 #save{bottom:calc(19px + var(--sb));width:auto}
 #see{bottom:calc(24px + var(--sb));width:auto}
 #app[data-s=wrap]:not(.auto) #see{bottom:calc(60px + var(--sb))}
@@ -1229,6 +1238,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
     <section class="pan" data-p="fx" aria-labelledby="tFx">
       <h2 id="tFx"><span data-t="fxT"></span> <em class="pro">Pro</em></h2>
       <p class="pp" data-t="fxP"></p>
+      <div class="tl" data-in="fx"></div>
       <div class="fxs">
         <button type="button" data-fx="replay" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="fx2"></b></button>
         <button type="button" data-fx="slow" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="fx4"></b></button>

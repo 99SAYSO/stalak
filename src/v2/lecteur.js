@@ -102,7 +102,8 @@ function program(P, takes){ const L = P.L, N = Math.max(1, Math.ceil(L * FPS - .
 const ways = (P, takes) => P.fx.filter(e => Montage.SPEED[e.type]).map(e => { const T = takes[e.k], a = T.at(e.w0 + 1e-4), len = e.t - e.w0; return { e, T, a, b: a + Montage.slowT(e.type, len, len), key: [T.id, +!!T.mir, e.type, a.toFixed(3), len.toFixed(3)].join('|') }; });
 
 // the styles: which take, between which seconds of it, and what finds out who is there (styles.js)
-const looks = (P, takes) => P.fx.filter(e => e.style && !e.wait).map(e => { const T = takes[e.k], a = T.at(Montage.onFrame(e.w0)), len = e.t - e.w0; return { e, T, a, b: a + len, key: [T.id, +!!T.mir, 'style' + Styles.needs(e.type), a.toFixed(3), len.toFixed(3)].join('|') }; });
+const looks = (P, takes) => P.fx.filter(e => e.style && !e.wait).map(e => { const T = takes[e.k], a = T.at(Montage.onFrame(e.w0)), len = e.t - e.w0; return { e, T, a, b: a + len, key: keyOf(e, T, a, len) }; });
+const keyOf = (e, T, a, len) => [T.id, +!!T.mir, 'style' + Styles.needs(e.type), a.toFixed(3), len.toFixed(3)].join('|');
 const readyLook = (s, go, w = W, h = H, key = s.key) => Styles.ready(key, { type: s.e ? s.e.type : 'petit', reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w, h, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go, ask: Faces.ask });
 const readyLooks = (l, go) => Promise.all(l.map(s => { Styles.tune(s.e.type); return readyLook(s, go); }));
 
@@ -181,7 +182,7 @@ const Faces = (() => { let wk = null, id = 0; const asks = new Map(), rows = new
 /* ---------------- what the page uses ---------------- */
 let film = null, next = null;
 const Lecteur = {
-  FPS, W, H, stat, open, forget, start, Reader, Faces, draw, paint, canvas, onfail: null, get film(){ return film; },
+  FPS, W, H, keyOf, stat, open, forget, start, Reader, Faces, draw, paint, canvas, onfail: null, get film(){ return film; },
   // gets a film ready from a place of the part, while the one on screen goes on with the pictures it has. true when it can start
   async cue(takes, P, from){ const last = next || film, f = next = new Film(takes, P, from, last); const ok = await f.ready; return next === f && ok ? f : null; },
   // the film got ready becomes the one on screen
