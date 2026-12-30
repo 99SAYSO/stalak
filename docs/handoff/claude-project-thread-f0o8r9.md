@@ -1,3 +1,28 @@
+# Les effets gardés après son tri (30/12/2026, soir)
+
+Branche `claude/project-thread-f0o8r9`, code `e7438b94`, partie de `main` `2868f453` (v12). Test : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne&v=31 . Aucune migration. **PAS EN LIGNE : attend son essai et son oui.**
+
+## Sa demande
+30/12, 21 h 11 : « c'est bon c'est trié par contre depth map je veux aucun texte, ecriture etc dessus, juste l'effet genre ». Son tri : 28 gardés, 20 enlevés.
+
+## Ce qui est fait
+- Gardés : Rejoue, Ralenti, 13 styles d'avant (sans Acide), et 13 nouveaux : Depth map, Flash relief, Billets, 1 par 1, Visage calé, Panneaux, Miroir, Papier, Vieille télé, Saccade, Coule, Bave, Mains.
+- **Clignote et 1, 2, 3 sont enlevés de cette version, mais sont ENCORE EN LIGNE** : ils partiront du site avec cette version, sur son oui.
+- Flash relief : 2,5 flashs par seconde au plus (épilepsie), plus lent que le reel.
+- Mains : seulement si ses deux mains forment un cadre. 1 par 1, Panneaux : seulement si la personne est bien détourée. Jamais sur un moment où la vidéo coupe elle-même (vidéo déjà montée). Un effet exigeant prend la place d'un autre du même genre au lieu d'être refusé.
+- Modèles ajoutés dans `site_src/vendor/voit-1/` : `relief.tflite` (MiDaS v2.1 small, MIT, 17 Mo, chargé seulement pour Depth map et Flash relief), `mains.task` (Apache 2.0, 7,5 Mo, seulement pour Mains).
+
+## Vérifié
+- Placement : 5 112 montages au hasard, 0 faute (relancé après les corrections, sans faute signalée).
+- Son Chrome (Mac), exemple de l'appli : 60 images/s, 0 en retard ; Depth map prête en 6 à 9 s la première fois, Mains 3 s, les autres 1 s ; premier export de 16 s en 7 à 10 s, 2,3 s ensuite.
+- **1 export raté sur 25 environ**, le tout premier, message « L'export n'a pas marché ». Pas reproduit en 9 premiers exports sur page neuve. Cause NON trouvée : à surveiller.
+- Téléphone simulé, ordinateur, parcours gratuit : sans erreur. PAS essayé sur un vrai iPhone.
+
+## Avant de publier
+Refabriquer SANS `STALAK_ABONNE`, monter le numéro de version (encore `v12`), refusionner `main`.
+
+---
+
 # Les effets du reel, à poser sur un snippet (30/12/2026)
 
 Branche `claude/project-thread-f0o8r9`, code `86878833`, partie de `main` `2868f453` (v12). Test : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne&v=30 . Aucune migration. **PAS EN LIGNE : attend l'essai et le oui du propriétaire.**
