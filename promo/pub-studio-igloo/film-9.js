@@ -23,6 +23,6 @@ export const creer = ({ base }) => creerDuel({ base, MOTS, TEMPSFILM: 43, SOUS, 
       }
       const fin = t > Q.cette - .05, n = Math.round(81 * inv(t, Q.sam2 - .05, Q.q81 + .1)), m = Math.min(27, Math.floor(27 * inv(t, Q.v7 - .05, Q.edits + .1))), gros = n === 81 ? claque(t, Q.q81 + .24) : 1;
       k.grille(x, t, 27, 9, fin ? 138 : 120, 78, 146, i => Q.v7 - .05 + (Q.edits + .1 - Q.v7) * i / 27, fin ? (X, Y, i) => { for (let d = 0; d < 3; d++) { x.fillStyle = i * 3 + d < n ? C.jaune : 'rgba(255,255,255,.3)'; x.strokeStyle = C.encre; x.lineWidth = 3; x.beginPath(); x.arc(X - 25 + d * 25, Y + 121, 9, 0, TAU); x.fill(); x.stroke(); } } : undefined, fin ? 46 : 18);
-      if (!fin) texte(x, `${Math.max(1, m)} EDITS`, 540, 62, 104, { coul: C.jaune }); else if (n) { eclat(x, t, Q.q81 + .24, 540, 68, 262, 74, { n: 16 }); texte(x, `${n} DAYS`, 540, 68, 124, { coul: C.jaune, ech: gros || 1 }); } else texte(x, '1 SATURDAY', 540, 68, 110, { coul: '#fff' });
+      if (!fin) texte(x, `${Math.max(1, m)} EDIT${m > 1 ? 'S' : ''}`, 540, 62, 104, { coul: C.jaune }); else if (n) { eclat(x, t, Q.q81 + .24, 540, 68, 262, 74, { n: 16 }); texte(x, `${n} DAY${n > 1 ? 'S' : ''}`, 540, 68, 124, { coul: C.jaune, ech: gros || 1 }); } else texte(x, '1 SATURDAY', 540, 68, 110, { coul: '#fff' });
     } };
 } });
