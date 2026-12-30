@@ -29,8 +29,13 @@ async function quad(img){ const h = (await fingers()).detect(img).landmarks || [
    nobody has asked for a few seconds, so that the video being saved has all the memory */
 let rw = null, rn = 0, rt = 0; const rq = new Map();
 function shut(why){ if (rw) rw.terminate(); rw = null; for (const q of rq.values()) q.no(new Error(why)); rq.clear(); }
-async function near(img, level){ if (!rw){ rw = new Worker('/vendor/relief-2/worker.mjs', { type: 'module' }); rw.onmessage = e => { const q = rq.get(e.data.id); rq.delete(e.data.id); if (q) e.data.ok ? q.ok(e.data) : q.no(new Error(e.data.err)); }; rw.onerror = () => shut('relief'); }
-  clearTimeout(rt); const im = await createImageBitmap(img), id = ++rn; try { return await new Promise((ok, no) => { rq.set(id, { ok, no }); rw.postMessage({ id, img: im, level }, [im]); }); } finally { clearTimeout(rt); rt = setTimeout(() => shut('idle'), self.navigator.userAgentData && !navigator.userAgentData.mobile ? 12000 : 4000); } }
+// on phones, in Safari and in Firefox, and where the page was closed in the middle of it the time before (level 1): the light model, less fine, that runs in the engine that is already here
+// (MiDaS v2.1 small, 17 MB). +100 MB for the page. The other one: +240 in Chrome, +800 in Safari's engine (measured 31/12), more than an iPhone gives
+const light = lazy(async () => { await engine(); return ImageSegmenter.createFromOptions(wasm(), { baseOptions: { modelAssetPath: dir + '/relief.tflite', delegate: 'CPU' }, runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false }); }); let c4 = null, x4 = null;
+const roomy = !!self.navigator.userAgentData && !navigator.userAgentData.mobile;
+async function near(img, level){ if (level || !roomy){ const eng = await light(); if (!c4){ c4 = new OffscreenCanvas(160, 288); x4 = c4.getContext('2d', { willReadFrequently: true }); } x4.drawImage(img, 0, 0, 160, 288); const r = eng.segment(c4), m = r.confidenceMasks[0], o = { z: new Float32Array(m.getAsFloat32Array()), w: m.width, h: m.height, step: 3 }; r.close(); return o; }
+  if (!rw){ rw = new Worker('/vendor/relief-2/worker.mjs', { type: 'module' }); rw.onmessage = e => { const q = rq.get(e.data.id); rq.delete(e.data.id); if (q) e.data.ok ? q.ok(e.data) : q.no(new Error(e.data.err)); }; rw.onerror = () => shut('relief'); }
+  clearTimeout(rt); const im = await createImageBitmap(img), id = ++rn; try { return await new Promise((ok, no) => { rq.set(id, { ok, no }); rw.postMessage({ id, img: im }, [im]); }); } finally { clearTimeout(rt); rt = setTimeout(() => shut('idle'), 12000); } }
 /* what moved between two pictures: for each square of 8, how far it went (in points of the picture). Then evened out with the squares around */
 function moves(p, q, w, h){ const gw = w >> 3, gh = h >> 3, f = new Float32Array(gw * gh * 2), R = 8; let vx = 0, vy = 0;
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++){ const X = Math.min(w - R - 1, Math.max(R, i * 8 + 4)), Y = Math.min(h - R - 1, Math.max(R, j * 8 + 4)); let best = 1e9, bx = 0, by = 0;
@@ -49,6 +54,8 @@ function wide(P, w, h, r){ const o = new Float32Array(w * h), t = new Float32Arr
 function fill(a, w, h){ const L = [{ a, w, h }]; while (L[L.length - 1].w > 2 && L[L.length - 1].h > 2){ const p = L[L.length - 1], W = (p.w + 1) >> 1, H = (p.h + 1) >> 1, b = new Float32Array(W * H * 4); for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++){ const i = 4 * (y * p.w + x), j = 4 * ((y >> 1) * W + (x >> 1)), n = p.a[i + 3]; for (let k = 0; k < 3; k++) b[j + k] += p.a[i + k] * n; b[j + 3] += n; } for (let j = 0; j < b.length; j += 4) if (b[j + 3] > 0){ for (let k = 0; k < 3; k++) b[j + k] /= b[j + 3]; b[j + 3] = Math.min(1, b[j + 3]); } L.push({ a: b, w: W, h: H }); }
   for (let l = L.length - 2; l >= 0; l--){ const p = L[l], q = L[l + 1], at = (x, y, k) => q.a[4 * (Math.max(0, Math.min(q.h - 1, y)) * q.w + Math.max(0, Math.min(q.w - 1, x))) + k]; for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++){ const i = 4 * (y * p.w + x), n = p.a[i + 3]; if (n >= 1) continue; const X = x / 2 - .25, Y = y / 2 - .25, x0 = Math.floor(X), y0 = Math.floor(Y), u = X - x0, v = Y - y0; for (let k = 0; k < 3; k++){ const c = (at(x0, y0, k) * (1 - u) + at(x0 + 1, y0, k) * u) * (1 - v) + (at(x0, y0 + 1, k) * (1 - u) + at(x0 + 1, y0 + 1, k) * u) * v; p.a[i + k] = p.a[i + k] * n + c * (1 - n); } p.a[i + 3] = 1; } }
   return a; }
+// (an old Safari cannot look for faces here: a style goes without)
+function seen(img){ try { return face(img); } catch (x){ console.warn('face', x && x.message); return null; } }
 function face(img){
   const W = img.width, H = img.height, m = Math.min(W, H), sq = [];
   // squares over the whole picture, then smaller ones for someone far from the camera
@@ -97,7 +104,7 @@ async function body(img, dw, dh){
 }
 async function prep(img, key, i, look, want, n){
   const first = !i, w = img.width, h = img.height, dw = w >> 1, dh = h >> 1; if (!c2 || c2.width !== w || c2.height !== h){ c2 = new OffscreenCanvas(w, h); x2 = c2.getContext('2d', { willReadFrequently: true }); } x2.drawImage(img, 0, 0); const px = x2.getImageData(0, 0, w, h).data, q = new Uint8Array(w * h); for (let k = 0; k < q.length; k++) q[k] = (77 * px[4 * k] + 150 * px[4 * k + 1] + 29 * px[4 * k + 2]) >> 8;
-  const lut = tables(q, w, h, 2.8), l = new Float32Array(dw * dh), f = look ? face(img) : null;
+  const lut = tables(q, w, h, 2.8), l = new Float32Array(dw * dh), f = look ? seen(img) : null;
   for (let y = 0; y < dh; y++) for (let x = 0; x < dw; x++){ const g = (q[2 * y * w + 2 * x] + q[2 * y * w + 2 * x + 1] + q[(2 * y + 1) * w + 2 * x] + q[(2 * y + 1) * w + 2 * x + 1]) >> 2, gx = Math.max(0, Math.min(5, (x + .5) / dw * 6 - .5)), gy = Math.max(0, Math.min(9, (y + .5) / dh * 10 - .5)), i = gx | 0, j = gy | 0, i1 = Math.min(5, i + 1), j1 = Math.min(9, j + 1), u = gx - i, v = gy - j, L = (a, b) => lut[(b * 6 + a) * 256 + g]; l[y * dw + x] = ((L(i, j) * (1 - u) + L(i1, j) * u) * (1 - v) + (L(i, j1) * (1 - u) + L(i1, j1) * u) * v) / 255; }
   const { P, got } = await body(img, dw, dh);
   T = kept.get(key); if (first || !T){ kept.delete(key); while (kept.size > 11) kept.delete(kept.keys().next().value); kept.set(key, T = { q: null, pts: corners(q, w, h, P, dw, dh) }); T.v = T.pts.map(() => [0, 0]); } else follow(q, w, h);
