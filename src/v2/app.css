@@ -922,7 +922,17 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .acc .tw>span{display:block}
 .acc .tw small{display:block;margin:0;font-size:13.5px;font-weight:600}
 /* « Version française », for a French phone on the English home */
-#frl{position:absolute;right:14px;top:calc(12px + var(--st));min-height:44px;padding:0 12px;border-radius:14px;background:rgba(10,13,20,.5);color:#fff;font-size:14px;font-weight:700;opacity:0;visibility:hidden}
+/* the account, one tap away from the home and from the camera (the owner, 30/12: « y'a pas de bouton clair et net pour voir son compte »). Not over a panel, not while a take is filmed, not over the edit */
+#acB{position:absolute;right:0;top:0;color:var(--ink);opacity:0;visibility:hidden;transition:opacity var(--d2) ease,visibility 0s var(--d2),transform var(--d1) var(--out),box-shadow var(--d1) var(--out)}
+#acB svg{width:27px;height:27px;stroke-width:2.700}
+#app:is([data-s=home],[data-s=live],[data-s=ready]):not(.open):not(.paged) #acB{opacity:1;visibility:visible;transition:opacity var(--d2) ease,transform var(--d1) var(--out),box-shadow var(--d1) var(--out)}
+#app[data-s=home] #acB{top:max(0px,calc(27px - var(--u)*31))}   /* in line with the logo, never against the top edge */
+@container (max-width:380px){#acB{gap:4px;padding:0 10px 0 5px;font-size:14px}#acB svg{width:25px;height:25px}}
+/* once there are snippets, the logo says « Mes snippets »: too long for the middle, it goes to the left */
+#app.has[data-s=home] #tL{translate:0 0;transform:none}
+#app.has #frl{display:none}
+@container (max-width:345px){#app[data-s=home] #tL{translate:0 0;transform:none}#frl{display:none}}   /* the smallest phones: no room for a logo in the middle */
+#frl{position:absolute;left:14px;top:max(calc(4px + var(--st)),calc(var(--st) + var(--u)*31 - 22px));min-height:44px;padding:0 12px;border-radius:14px;background:rgba(10,13,20,.5);color:#fff;font-size:14px;font-weight:700;opacity:0;visibility:hidden}
 #app[data-s=home]:not(.open):not(.paged) #frl:not([hidden]){opacity:1;visibility:visible}
 /* an edit that comes back after the page has been loaded again: no bar, nothing to press */
 #app.bk #pMake .bar,#app.bk #pMake .pct,#app.bk #pMake .pp,#app.bk #pMake .lnk{display:none}

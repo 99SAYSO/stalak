@@ -48,6 +48,7 @@ HOME_EN = [
     ('<div id="ttl"><p><s style="--i:0">Filme-toi</s> <s style="--i:1">sur</s> <s style="--i:2">ton</s> <s style="--i:3">son.</s></p><p><s style="--i:4">On</s> <s style="--i:5">te</s> <s style="--i:6">fait</s> <s style="--i:7">le</s> <s style="--i:8">montage.',
      '<div id="ttl"><p><s style="--i:0">Rap</s> <s style="--i:1">your</s> <s style="--i:2">song</s> <s style="--i:3">on</s> <s style="--i:4">camera.</s></p><p><s style="--i:5">We</s> <s style="--i:6">do</s> <s style="--i:7">the</s> <s style="--i:8">edit.'),
     ('<span data-t="go">Filmer ma 1re prise</span>', '<span data-t="go">Film my first take</span>'),
+    ('<span data-t="lbC">Compte</span>', '<span data-t="lbC">Account</span>'),
     ('<span data-t="foot">4,7/5 · Gratuit · Sans inscription</span>', '<span data-t="foot">4.7/5 · Free · No signup</span>'),
 ]
 

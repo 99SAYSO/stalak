@@ -1335,7 +1335,7 @@ function paint(){
     rec.setAttribute('aria-label', s === 'between' ? t('filmT', k) : t(s === 'rec' ? 'aStop' : s === 'count' ? 'aHold' : 'aRec')); }
   slots(s === 'between' ? S.cur : s === 'live' ? S.takes.length : -1); bars();
   if (!['rec', 'count'].includes(s)) chip('');
-  const tl = $('#tL span'); tl.textContent = S.made.length ? t('lbT') : 'Stalak'; { const q = /^(song|find|got)$/.test(S.pan), o = q || /^(ask|count|rec|between)$/.test(s); $('#tL').dataset.a = s === 'pv' ? (S.pan ? 'unpan' : 'back') : q ? 'unpan' : o ? 'out' : 'menu'; $('#tL').setAttribute('aria-label', t(s === 'pv' ? 'aBack' : o ? 'aRet' : 'aMenu')); } $('#nw').setAttribute('aria-label', t('aNw')); $('.bkk').setAttribute('aria-label', t('aEdit'));
+  const tl = $('#tL span'); tl.textContent = S.made.length ? t('lbT') : 'Stalak'; app.classList.toggle('has', !!S.made.length); { const q = /^(song|find|got)$/.test(S.pan), o = q || /^(ask|count|rec|between)$/.test(s); $('#tL').dataset.a = s === 'pv' ? (S.pan ? 'unpan' : 'back') : q ? 'unpan' : o ? 'out' : 'menu'; $('#tL').setAttribute('aria-label', t(s === 'pv' ? 'aBack' : o ? 'aRet' : 'aMenu')); } $('#nw').setAttribute('aria-label', t('aNw')); $('.bkk').setAttribute('aria-label', t('aEdit'));
 }
 function go(s){ const k = app.classList.contains('k7'); if (k && s === 'ready') stow(); S.s = s; app.dataset.s = s; closePan(true); if (k && !/^(ask|ready)$/.test(s)) app.classList.remove('k7', 'got'); paint(); if (s === 'home') startEx(); else homeEnd(); snowRun(); Retour.step(); }
 function openPan(k){
@@ -1909,7 +1909,7 @@ function hang(){ const L = $('.cor'), p = $('#pLib'), y = L.scrollTop, l = [...S
 const day = at => { const d = new Date(at || Date.now()), k = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return k < 1 ? t('lbTod') : k < 2 ? t('lbYes') : d.toLocaleDateString(S.lang === 'fr' ? 'fr-FR' : 'en-US', { day: 'numeric', month: S.lang === 'fr' ? 'long' : 'short' }); };
 const told = () => { S.pack = null; S.made.forEach(m => { m.fresh = false; }); };   // « Nouveau » is for the last one, and until the page is left
 const place = m => { const b = $$('.cor .ce').find(b => b.m === m); return b && $('.hg', b); };
-function lib(came, from){ S.came = came; hang(); $('.cor').scrollTop = 0; page('pLib'); if (from) travel(place(S.mine), from, 620); if (S.mine){ freeDraw(S.mine.g); ph ? hush() : playPv(S.at || 0, 0); } }
+function lib(came, from){ S.came = came; S.accD = false; hang(); $('.cor').scrollTop = 0; page('pLib'); if (from) travel(place(S.mine), from, 620); if (S.mine){ freeDraw(S.mine.g); ph ? hush() : playPv(S.at || 0, 0); } }
 // a tap on a video: it comes forward, with its song
 async function snip(m, e){ if (m.draft) return reopen(m); const from = spot(e); S.see = m; m.fresh = false; sized(snG.canvas, m); snG.drawImage(m.g.canvas, 0, 0, snG.canvas.width, snG.canvas.height); const [w, h] = m.fmt.split(':'); $('.snv').style.setProperty('--ar', (w / h).toFixed(4)); $('#pSn h2').textContent = m.song.name; $('#pSn .lh p').textContent = day(m.at) + ' · ' + t('lbS', { s: Math.round(m.b - m.a) }); actx(); page('pSn'); travel($('.snv>span'), from, 440);
   $('#pSn [data-a=sn-edit]').hidden = !!m.old && !m.src; if (m.old) return watch(m); if (S.mine === m) return ph ? fade(1) : playPv(S.at || 0); if (await load(m)) playPv(0, isOn('pLib') ? 0 : 1); }
@@ -1924,7 +1924,7 @@ async function undo(m){ const w = await Garde.source(m.id).catch(e => console.wa
 async function reopen(m){ unwatch(); toast(t('tOpen'), 6000); const k = await undo(m); if (k === false) return toast(t('tGone')); if (!k) return; park(); if (m.draft){ dr = m.id; S.made = S.made.filter(q => q !== m); } page(''); $('#toast').classList.remove('on'); build(true); }
 function unsee(){ const m = S.see, from = spot($('.snv>span')); unwatch(); app.classList.remove('paused'); if (S.mine === m) freeDraw(m.g); hang(); page('pLib'); travel(place(m), from, 480); if (S.mine) ph ? hush() : playPv(S.at || 0, 0); }
 // out of the page, by its arrow: the screen it was opened from is still there, or comes back as it was if a snippet has been played
-async function leave(){ const c = S.came; told(); page(''); if (!c || S.s === c.s) return loopReady(); put(c.st); if (c.s === 'wrap') return wrap(); if (c.s === 'home' || !S.song || S.mode !== 'demo' && !c.live) return go('home'); go('ready'); await camOn().catch(() => {}); loopReady(); }
+async function leave(){ const c = S.came; if (!S.accD) told(); page(''); if (!c || S.s === c.s) return loopReady(); put(c.st); if (c.s === 'wrap') return wrap(); if (c.s === 'home' || !S.song || S.mode !== 'demo' && !c.live) return go('home'); go('ready'); await camOn().catch(() => {}); loopReady(); }
 function clean(){ park(); pausePv(); app.classList.remove('paused', 'trial'); Lecteur.close(); S.mine = null; $('#toast').classList.remove('on'); S.takes = []; S.edit = S.plan2 = Two.s = null; S.fx.clear(); S.look = 'none'; words1(false); S.fxUser = false; made = null; $('#wdA').value = ''; fxBtns(); page(''); }
 async function again(){ clean(); if (S.song){ if (S.mode === 'demo' || S.stream){ go('ready'); await camOn().catch(() => {}); loopReady(); } else askCam(); } else go('home'); }
 // « Filmer un nouveau snippet »: from the very start, the cassette with no song in it (30/12, the owner: the song of the snippet before was still there). « Un autre passage » keeps the song (again)
@@ -1978,14 +1978,15 @@ const ACT = {
   'acc-app'(){ appShow('acc'); }, 'app-back': appOut, async 'app-go'(){ const e = V2.bip; if ($('#pApp').dataset.w === 'ok' || !e) return appOut(); count('app_go'); V2.bip = null; try { e.prompt(); const c = await e.userChoice; if (c && c.outcome === 'accepted') return appIn(); } catch(x){} if (isOn('pApp')) appDraw(appSeen() === 'ok'); },
   'lib-back': leave, 'lib-film'(e){ if (S.pack && e.classList.contains('gob')) return savePack(); const c = S.came; told(); if (!c || c.s === 'pv' || c.s === 'home' || !c.st.takes.length) return anew(); leave(); }, snip(e){ snip(e.m, $('.hg', e)); }, 'sn-back': unsee, 'sn-play'(){ if (S.see.old) return old1.paused ? (app.classList.remove('paused'), old1.play().catch(() => {})) : (old1.pause(), app.classList.add('paused')); if (S.mine === S.see) ph ? pausePv() : playPv(S.at || 0); },
   'sn-edit'(){ if (S.see.old) return reopen(S.see); page(''); const go_ = S.mine === S.see; S.mine = null; drS = drSig(); if (go_){ showPv(true); ph ? fade(1) : playPv(S.at || 0); } },
-  acc(){ me(); page('pAcc'); }, 'acc-log'(){ door().then(() => D.account(), () => toast(t('tNet'))); }, 'acc-help'(){ door().then(() => D.help(), () => toast(t('tNet'))); }, 'acc-about'(){ V2.about(); Retour.step(); }, 'acc-back'(){ hang(); page('pLib'); }, 'acc-how'(e){ e.setAttribute('aria-expanded', e.getAttribute('aria-expanded') !== 'true'); },
+  // accD: the account opened by its own button, from the home or the camera. Its arrow goes back there, and not to « Mes snippets »
+  acc0(){ $('#toast').classList.remove('on'); if (S.s === 'ready') stopSong(.25); S.came = { s: S.s, st: snap(), live: !!S.stream }; S.accD = true; me(); page('pAcc'); }, acc(){ S.accD = false; me(); page('pAcc'); }, 'acc-log'(){ door().then(() => D.account(), () => toast(t('tNet'))); }, 'acc-help'(){ door().then(() => D.help(), () => toast(t('tNet'))); }, 'acc-about'(){ V2.about(); Retour.step(); }, 'acc-back'(){ if (S.accD) return leave(); hang(); page('pLib'); }, 'acc-how'(e){ e.setAttribute('aria-expanded', e.getAttribute('aria-expanded') !== 'true'); },
   lang(){ speak(S.lang === 'fr' ? 'en' : 'fr'); }
 };
 /* ================= « back » (retour.js) =================
    how many screens there are under this one, and what « back » does on it: what its arrow or its cross does, and nothing is ever lost on the way */
 const LEVEL = { home: 0, live: 1, ask: 1, ready: 1, build: 3, pv: 3 }, level = s => s in LEVEL ? LEVEL[s] : 2;   // the others are the takes: 2
 const pageOn = () => { const p = app.classList.contains('paged') && $('.page.on'); return p ? p.id : ''; };
-const deep = () => { const id = pageOn(), n = { pLib: 1, pAcc: 2, pSn: 2, pApp: S.apF === 'acc' ? 3 : 0 }[id]; return (n ? (S.came ? level(S.came.s) : 0) + n : level(S.s) + (id ? 1 : 0)) + (S.pan ? 1 : 0) + (V2.about.on() ? 1 : 0); };
+const deep = () => { const id = pageOn(), n = { pLib: 1, pAcc: 2, pSn: 2, pApp: S.apF === 'acc' ? 3 : 0 }[id]; return (n ? (S.came ? level(S.came.s) : 0) + n - (S.accD && id !== 'pLib' && id !== 'pSn' ? 1 : 0) : level(S.s) + (id ? 1 : 0)) + (S.pan ? 1 : 0) + (V2.about.on() ? 1 : 0); };
 // the home again. The edit under way hangs on the line, « À finir »; the takes that have no edit yet wait for the button
 function goHome(){ S.run++; stopSong(.2); $('#cd').innerHTML = ''; const e = !!dr; if (e || S.mine || pageOn()){ clean(); S.song = null; } if (S.stream || app.classList.contains('cam')) camOff(); go('home'); if (e || S.takes.length) toast(t(e ? 'tKeepE' : S.takes.length > 1 ? 'tKeepN' : 'tKeep1'), 4000); }
 const outLib = () => { S.came ? leave() : goHome(); };
@@ -2083,6 +2084,7 @@ addEventListener('pagehide', () => { if (D || TEST || !later.length) return; for
 $('#go').removeEventListener('click', V2.early);
 if (TEST && QS.get('s')) jump(QS.get('s'));
 else if ((V2.tapped || V2.on) && V2.back !== 1){ if (V2.on) count('home_in'); ACT.start(); }   // touched before the script was there, or in the browser of an app (« outside »)
+else if (V2.tapAcc && V2.back !== 1) ACT.acc0();
 // a camera already allowed on a past visit: straight to it, no question asked
 else if (S.mode === 'real' && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'camera' }).then(p => { if (p.state === 'granted' && S.s === 'home') S.granted = true; }).catch(() => {});
 })();
