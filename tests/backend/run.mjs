@@ -4343,6 +4343,8 @@ test('Clip mode ends (30/12): one e-mail per real subscriber, in their language,
   const a = await add('clip.fr', 'fr', 'active'); await add('clip.en', 'en', 'trialing', 'production', null);
   env.DB.raw.prepare('INSERT INTO subscriptions (id, user_id, status, env, started_at, updated_at, last_event_at) VALUES (?,?,?,?,?,?,1)').run('sub_clip_two', a.id, 'past_due', 'production', now - 9e8, now);
   await add('clip.gone', 'fr', 'canceled'); await add('clip.test', 'fr', 'active', 'sandbox'); await add('clip.new', 'fr', 'active', 'production', CLIP_MAIL_BEFORE + 1); await login(env, 'clip.free@example.com', 'fr');
+  await add('clip.fail', 'en', 'past_due'); env.DB.raw.prepare("UPDATE subscriptions SET trial_result = 'failed' WHERE id = 'sub_clip_clip.fail'").run();   // no Pro any more
+  await add('clip.stop', 'en', 'trialing'); env.DB.raw.prepare("UPDATE subscriptions SET cancel_at = ? WHERE id = 'sub_clip_clip.stop'").run(now + 2 * 864e5);   // leaves in two days
   const n0 = mails().length;
   assert.equal(await clipNotice(env, now, 0), 2);
   const m = mails().slice(n0).map((o) => o.body);

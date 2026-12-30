@@ -3,12 +3,13 @@
 // It leaves by itself in the hour after this version is online (called from GET /api/me, never from a branch preview), once per
 // account (a key in webhook_events), real payments only. Not taken by Resend → the key is taken back, the next hour tries again.
 // The file can go after 31/01/2027 (docs/clip/RETRAIT.md).
-import { payEnv } from './entitlements.js';
+import { payEnv, subscriptionActive } from './entitlements.js';
 import { hit } from './ratelimit.js';
 import { once } from './notify.js';
 
 export const CLIP_MAIL_BEFORE = Date.UTC(2026, 11, 31, 23, 0);   // subscribed before 1/01, 0 h in Paris
 export const CLIP_MAIL_END = Date.UTC(2027, 0, 4, 23, 0);        // no late notice after 4/01
+const CLIP_END = Date.UTC(2027, 0, 31, 23, 0);                   // the same day as CLIP_UNTIL (src/app.js)
 const EVERY_MS = 3600e3, PER_RUN = 25, GAP_MS = 600;             // Resend: 2 e-mails a second at most
 
 const TEXT = {
@@ -30,11 +31,13 @@ export function clipMail(lang) {
 // → how many left. Never twice to the same account.
 export async function clipNotice(env, now = Date.now(), gap = GAP_MS) {
   if (now >= CLIP_MAIL_END || payEnv(env) !== 'production' || !env.RESEND_API_KEY) return 0;
-  const { results } = await env.DB.prepare(`SELECT DISTINCT u.id, u.email, u.lang FROM subscriptions s JOIN users u ON u.id = s.user_id
+  const { results } = await env.DB.prepare(`SELECT u.id, u.email, u.lang, s.status, s.trial_result, s.current_period_end, s.cancel_at FROM subscriptions s JOIN users u ON u.id = s.user_id
     WHERE s.env = 'production' AND s.status IN ('active', 'trialing', 'past_due') AND COALESCE(s.started_at, 0) < ?1 AND u.email IS NOT NULL
-      AND NOT EXISTS (SELECT 1 FROM webhook_events w WHERE w.event_id = 'clipend:' || u.id) ORDER BY u.id LIMIT ?2`).bind(CLIP_MAIL_BEFORE, PER_RUN).all();
+      AND NOT EXISTS (SELECT 1 FROM webhook_events w WHERE w.event_id = 'clipend:' || u.id) ORDER BY u.id`).bind(CLIP_MAIL_BEFORE).all();
+  // only those who can still use the Clip mode: a first payment that failed gives no Pro, and who has already stopped is gone before the end
+  const who = [...new Map(results.filter((x) => subscriptionActive(x, now) && !(x.cancel_at && x.cancel_at < CLIP_END)).map((x) => [x.id, x])).values()].slice(0, PER_RUN);
   let sent = 0;
-  for (const u of results) {
+  for (const u of who) {
     const key = 'clipend:' + u.id;
     if (!(await once(env, key))) continue;
     if (sent && gap) await new Promise((r) => setTimeout(r, gap));
