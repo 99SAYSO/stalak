@@ -17,6 +17,7 @@ Branche `claude/project-thread-snyygn`, partie de `main` `e14ecf9`, `main` `ee74
 5. **Retour** : une flèche en haut à gauche ; toucher le haut de l'écran ne renvoie plus à l'accueil.
 6. **Cookies, sur téléphone** : la fenêtre n'est plus posée sur la page du son, elle attend « Ta vidéo se prépare ». **Conséquence : moins de personnes à qui on pose la question, donc moins de visites dans Clarity et Google Analytics.** Nos propres compteurs ne dépendent pas de cet accord. Ordinateur : inchangé.
 7. Nouveau compteur `song_back` (flèche ou « retour » depuis la page du son), `VERSION` `v11` (« v2.2 »). Guide de l'aide en ligne mis à jour.
+8. Reprise de la branche `claude/project-thread-pdublb` (commit `1a77d66`, `src/v2/chargeur.js`) : si le programme de l'accueil n'arrive pas (réseau faible, ou la minute qui suit une publication), il est redemandé tout seul, de plus en plus tard, et l'appui déjà fait est obéi. Avant, après deux échecs, le premier bouton restait mort. Essayé avec 2 et 3 échecs de suite (téléphone et ordinateur). **À dire au propriétaire au moment de son oui : ce n'est pas dans la version qu'il essaie.**
 
 ## Fichiers
 `src/v2/page.html`, `app.css`, `app.js`, `cookies.js`, `img/cassette.webp`, `img/bobine.webp`, `functions/_lib/metrics.js`, `help-guide.js`, `releases.js`, `VERSION`, `tests/backend/run.mjs`, `docs/stats/compteurs.md`, `public/`. `src/app.js` n'est pas modifié.
