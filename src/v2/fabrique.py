@@ -67,6 +67,10 @@ def make(out, src, meta, PAGE, VENDOR, ASSETS, app_js, css, markup, consent, fon
     # 2. the programs of the V2, in one file; the face finder is a module of its own (a worker)
     face = asset('visage.mjs', read('visage.mjs'))
     js = '\n'.join('/* ' + n + '.js */\n' + read(n + '.js') for n in JS)
+    # two functions with one name in a file: the second one silently takes the place of the first (30/12: every video read by the page's own player wiped the montage)
+    for f in sorted(os.listdir(os.path.dirname(os.path.abspath(__file__)))):
+        if f.endswith('.js'):
+            names = re.findall(r'^(?:async )?function (\w+)', read(f), re.M); twice = sorted({n for n in names if names.count(n) > 1}); assert not twice, f + ': two functions named ' + ', '.join(twice)
     assert js.count("'visage.mjs'") == 1; js = js.replace("'visage.mjs'", json.dumps(face))
     prog = asset('v2.js', paths(js, 'v2.js'))
     # 3. the V1's program with the door of the V2 inside

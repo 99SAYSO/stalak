@@ -439,7 +439,7 @@ async function remuxTake(file){
   muxer.finalize();
   const buf = muxer.target.buffer, vStart = us(vs[0].cts / vs[0].timescale), dur = (end - vStart) / 1e6;
   diag('tournage : MP4 remis en ordre (' + vc + ' ' + r.vW + '×' + r.vH + ', ' + vs.length + ' images, ' + dur.toFixed(1) + ' s, ' + keys + ' images clés, écart max ' + (gap / 1e6).toFixed(1) + ' s' + (ak ? ', son ' + ak : ', sans son') + ', ' + (buf.byteLength / 1048576).toFixed(1) + ' Mo, ' + Math.round(performance.now() - T0) + ' ms)');
-  return { buf, dur };
+  return { buf, dur, fps: vs.length / Math.max(.1, dur) };
 }
 function rng(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; }
 window.Engine = { FPS, BAND_SAME, decode, toMono, analyse, findBeats, align, readMp4, readMp4Indexed, readIndex, indexedSpec, fullSpec, trackAudio, remuxTake, isMp4Like, withTimeout, rng, pickW, PACES };
@@ -949,7 +949,24 @@ async function find(G, mono, sr){ t0 = performance.now(); const s = await thin(m
   for (let a = 0; ; a += Math.round(R / 2)){ const i = Math.min(a, s.length - w); all.push({ a: i, e: y.e[i + w] - y.e[i] }); if (i === s.length - w) break; } all.sort((p, q) => q.e - p.e);
   const seen = []; let best = { z: 0, out: [] }; for (const p of all){ if (seen.length > 5) break; if (!(p.e > 0) || seen.some(a => Math.abs(a - p.a) < w * .7)) continue; seen.push(p.a); const r = await place(G, y, p.a); if (r.z > best.z) best = r; if (best.z >= SURE) break; }
   return { sure: best.z >= SURE, z: best.z, cands: best.out.map(x => x.at), cs: best.out.map(x => x.fit) }; }
-return { song, find, SURE };
+
+/* How late the song is heard while a take is filmed, from the moment the page plays it to the moment the microphone gives it back: the loudspeaker of the phone (10 to 80 ms), a
+   Bluetooth speaker (150 to 300 ms, which an iPhone does not say). The rapper follows what is heard, so the lips are late by as much.
+   shots: [{ x, sr, p }], short pieces of what the microphone hears, p: where the page was in the song at the end of each one. Null when the song is not heard for sure (headphones):
+   the two halves of the pieces must say the same thing on their own */
+async function late(mono, sr, shots, most = .45){
+  t0 = performance.now(); const EARLY = .03, L = Math.round((most + EARLY) * R), re = [new Float32Array(F), new Float32Array(F)], im = [new Float32Array(F), new Float32Array(F)]; let n = 0;
+  for (const { x, sr: xs, p } of shots){ const y = await thin(x, xs), i0 = Math.floor((p - x.length / xs - most) * sr), m = new Float32Array(Math.ceil((x.length / xs + most + EARLY) * sr) + 80); let e = 0;
+    for (let i = Math.max(0, -i0), z = Math.min(m.length, mono.length - i0); i < z; i++) m[i] = mono[i0 + i];
+    const s = await thin(m, sr); for (const v of y) e += v * v; if (y.length < R / 4 || !(e > 1e-9) || !s.some(v => Math.abs(v) > 1e-4)) continue;
+    // both sounds in one transform. Only the place of each frequency counts, not its strength: a held note or a heavy bass says little about the moment
+    const a = new Float32Array(F), b = new Float32Array(F), G = re[n & 1], H = im[n & 1]; for (let i = 0; i < y.length; i++) a[i] = y[i] * (.5 - .5 * Math.cos(2 * Math.PI * (i + .5) / y.length)); b.set(s.subarray(0, F)); fft(a, b); n++;
+    for (let i = 1; i < F; i++){ const j = F - i, yr = (a[i] + a[j]) / 2, yi = (b[i] - b[j]) / 2, qr = (b[i] + b[j]) / 2, qi = (a[j] - a[i]) / 2, cr = qr * yr + qi * yi, ci = qi * yr - qr * yi, w = Math.sqrt(cr * cr + ci * ci); if (w > 0){ G[i] += cr / w; H[i] += ci / w; } } await air(); }
+  if (n < 4) return null; const S0 = new Float32Array(F), S1 = new Float32Array(F), c = [0, 1].map(h => { S0.set(re[h]); S1.set(im[h]); fft(S0, S1, true); return Float32Array.from({ length: L }, (_, k) => Math.abs(S0[k])); });
+  const all = c[0].map((v, k) => v + c[1][k]), top = q => { let b = 0; for (let k = 1; k < L; k++) if (q[k] > q[b]) b = k; return b; }, b = top(all), near = q => Math.abs(top(q) - b) <= .004 * R;
+  let m = 0, d = 0, u = 0; for (let k = 0; k < L; k++) if (Math.abs(k - b) > .01 * R){ m += all[k]; d += all[k] ** 2; u++; } m /= u; const z = (all[b] - m) / Math.sqrt(Math.max(1e-12, d / u - m * m));
+  return { lag: most - b / R, z, sure: z > 9 && near(c[0]) && near(c[1]) }; }
+return { song, find, late, SURE };
 })();
 
 /* importer.js */
@@ -1486,7 +1503,10 @@ function loopReady(){ if (S.s !== 'ready' || document.hidden) return; const h = 
 const inApp = () => /Instagram|FBAN|FBAV|musical_ly|TikTok|Snapchat|Line\//i.test(navigator.userAgent);
 async function openStream(){ const v = { facingMode: S.facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, a = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
   let err; for (const c of [{ video: v, audio: a }, { video: { facingMode: S.facing }, audio: true }, { video: true, audio: true }]){ try { return await navigator.mediaDevices.getUserMedia(c); } catch(e){ err = e; if (/NotAllowed|Security/.test(e.name)) throw e; } } throw err; }
-function closeStream(){ if (S.stream) S.stream.getTracks().forEach(k => k.stop()); S.stream = null; }
+/* The microphone, listened to while a take is filmed: how late the song is heard is measured there (caler.js, late). One ear for each camera opened */
+let ear = null; function deaf(){ if (ear) for (const x of [ear.n, ear.a, ear.z]) try { x.disconnect(); } catch(e){} ear = null; }
+function listen(){ if (ear && ear.s === S.stream) return ear; deaf(); try { if (!S.stream.getAudioTracks().length) return null; const n = ac.createMediaStreamSource(S.stream), a = ac.createAnalyser(), z = ac.createGain(); a.fftSize = 32768; z.gain.value = 0; n.connect(a); a.connect(z); z.connect(ac.destination); ear = { s: S.stream, n, a, z, lag: null }; } catch(e){ console.warn('ear', e); } return ear; }
+function closeStream(){ deaf(); if (S.stream) S.stream.getTracks().forEach(k => k.stop()); S.stream = null; }
 async function camOn(){ if (S.mode === 'demo'){ app.dataset.cam = 'back'; camDemo(S.takes.length); return; } audioCam(true); if (!S.stream){ const p = S.soon; S.stream = await (p ? p.catch(e => { if (/NotAllowed|Security/.test(e.name)) throw e; return openStream(); }).finally(() => { S.soon = null; }) : openStream()); } app.dataset.cam = S.facing === 'user' ? 'front' : 'back'; camK = 0; cam.removeAttribute('src'); cam.srcObject = S.stream; cam.loop = false; await cam.play().catch(() => {}); app.classList.add('cam'); }
 const DEMO = [3, 2, 1]; let camK = 0;
 function camDemo(i){ const k = DEMO[Math.min(2, i)]; cam.srcObject = null; cam.muted = true; cam.loop = true; app.classList.add('cam'); DEMO.forEach(j => whole(takeUrl(j)));
@@ -1559,25 +1579,41 @@ async function oneTake(run, n){ const demo = S.mode === 'demo', g = S.song; S.cu
   for (let i = S.timer; i > 3; i--){ show(i, 1000); await wait(1000); if (run !== S.run) return false; }
   if (!demo) count('step_passage');
   // the 3-2-1 falls on the beat, and the song already plays under it
-  let u = g.beat; while (u < .62) u *= 2; const lead = 3 * u, L = S.b - S.a; let mr = null, ch = [], recAt = 0;
-  if (!demo){ const mime = MIME.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)); mr = new MediaRecorder(S.stream, Object.assign({ videoBitsPerSecond: 8e6, audioBitsPerSecond: 192000, videoKeyFrameIntervalDuration: 1000 }, mime ? { mimeType: mime } : {})); mr.ondataavailable = e => e.data && e.data.size && ch.push(e.data); const st = new Promise(r => { mr.onstart = () => { recAt = performance.now(); r(); }; setTimeout(r, 900); }); mr.start(1000); await st; if (!recAt) recAt = performance.now(); }
+  let u = g.beat; while (u < .62) u *= 2; const lead = 3 * u, L = S.b - S.a; let mr = null, ch = [], recAt = 0, on = 0; const hear = demo ? null : listen(), shots = [];
+  if (!demo){ const mime = MIME.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)); mr = new MediaRecorder(S.stream, Object.assign({ videoBitsPerSecond: 8e6, audioBitsPerSecond: 192000, videoKeyFrameIntervalDuration: 1000 }, mime ? { mimeType: mime } : {})); mr.ondataavailable = e => e.data && e.data.size && ch.push(e.data); const st = new Promise(r => { mr.onstart = () => { on = performance.now() - recAt; r(); }; setTimeout(r, 900); }); recAt = performance.now(); mr.start(1000); await st; }
   const drop = () => { cd.innerHTML = ''; if (mr && mr.state !== 'inactive') try { mr.stop(); } catch(e){} }; await awake(); if (run !== S.run){ drop(); return false; }
-  const h = playSong(S.a - lead, { delay: .12 }), abort = () => { drop(); if (cur === h) stopSong(.15); return false; }; let last = 4; const offs = [];
-  while (true){ if (run !== S.run) return abort(); const p = h.pos() - S.a; offs.push(h.pos() - (performance.now() - recAt) / 1000); if (p >= -.02) break; const k = clamp(Math.ceil(-p / u), 1, 3); if (k !== last){ last = k; show(k, u * 1000); } await new Promise(r => requestAnimationFrame(r)); }
+  const h = playSong(S.a - lead, { delay: .12 }), abort = () => { drop(); if (cur === h) stopSong(.15); return false; }; let last = 4, ask = lead - .9; const offs = [];
+  // eight short pieces of what the microphone hears, over the whole take
+  const step = Math.max(.72, (lead + L - .9) / 8), heed = () => { if (!hear || shots.length > 7 || !hear.a.getFloatTimeDomainData || h.pos() < S.a - ask) return; const x = new Float32Array(hear.a.fftSize); hear.a.getFloatTimeDomainData(x); shots.push({ x, sr: ac.sampleRate, p: h.pos() }); ask -= step; };
+  while (true){ if (run !== S.run) return abort(); const p = h.pos() - S.a; offs.push(h.pos() - (performance.now() - recAt) / 1000); heed(); if (p >= -.02) break; const k = clamp(Math.ceil(-p / u), 1, 3); if (k !== last){ last = k; show(k, u * 1000); } await new Promise(r => requestAnimationFrame(r)); }
   cd.innerHTML = ''; go('rec'); buzz(18);
   if (demo){ cam.loop = false; cam.currentTime = DEMO[n] === 1 ? 0 : (S.a + LOOP) % LOOP; cam.play().catch(() => {}); }
   // example mode: takes are shortened, so nobody has to wait
   const real = demo ? Math.min(L, n < 2 ? 3.057 : 2.75) : Math.min(L, g.dur - S.a); let thumb = null, q = 0;
-  while (true){ if (run !== S.run) return abort(); const p = h.pos() - S.a; q = clamp(p / real, 0, 1); ring(q); bars(q); chip(t('take', { n: n + 1 }) + ' · ' + fmtS(L * (1 - q))); if (!thumb && q > .45) thumb = shot(cam, !demo && S.facing === 'user'); if (q >= 1 || S.cut) break; offs.length < 400 && offs.push(h.pos() - (performance.now() - recAt) / 1000); await new Promise(r => requestAnimationFrame(r)); }
+  while (true){ if (run !== S.run) return abort(); const p = h.pos() - S.a; q = clamp(p / real, 0, 1); ring(q); bars(q); chip(t('take', { n: n + 1 }) + ' · ' + fmtS(L * (1 - q))); if (!thumb && q > .45) thumb = shot(cam, !demo && S.facing === 'user'); if (q >= 1 || S.cut) break; offs.length < 400 && offs.push(h.pos() - (performance.now() - recAt) / 1000); heed(); await new Promise(r => requestAnimationFrame(r)); }
   // stopped by a tap: long enough, it is kept as it is; too short, the same take starts again
   const lat = (ac.outputLatency || ac.baseLatency || 0); if (S.cut && q < .4 && L * q < 5){ abort(); return 'again'; } stopSong(.35); thumb = thumb || shot(cam, !demo && S.facing === 'user');
   const k = demo ? demoTake(DEMO[n]) : { thumb, mir: S.facing === 'user', off: S.a, dur: L };
-  if (!demo){ if (!S.cut) await wait(140); const end = new Promise(r => { mr.onstop = r; setTimeout(r, 2500); }); mr.stop(); offs.sort((a, b) => a - b); const est = offs[offs.length >> 1] - lat; k.off = est; k.dur = (performance.now() - recAt) / 1000; k.ready = end.then(() => finish(k, new File(ch, 'take.' + (/mp4/.test(mr.mimeType) ? 'mp4' : 'webm'), { type: mr.mimeType.split(';')[0] }), est)); }
+  if (!demo){ if (!S.cut) await wait(140); const end = new Promise(r => { mr.onstop = r; setTimeout(r, 2500); }); mr.stop(); k.dur = (performance.now() - recAt) / 1000; offs.sort((a, b) => a - b); const c = { at: offs[offs.length >> 1], lat, on: on / 1000, len: k.dur, shots, hear }; k.off = placed(c, null); k.ready = end.then(() => finish(k, new File(ch, 'take.' + (/mp4/.test(mr.mimeType) ? 'mp4' : 'webm'), { type: mr.mimeType.split(';')[0] }), c)); }
   S.takes[n] = k; k.own = !demo; count(n > 1 ? 'step_take3' : 'step_take1'); buzz([14, 50, 14]); fly(k.thumb, n); return true; }
-// what the app does after a take: right duration, then its own sound is lined up with the song
-async function finish(k, file, est){ let blob = file; try { const r = await E.remuxTake(file); if (r){ blob = new Blob([r.buf], { type: 'video/mp4' }); k.dur = r.dur; } } catch(e){} k.url = URL.createObjectURL(blob); k.file = blob; k.name = 'take';
-  try { const buf = await E.decode(await file.arrayBuffer()); await wait(20); const g = S.song, m = E.toMono(buf), i0 = Math.max(0, Math.floor((est - 1.2) * g.sr)), i1 = Math.min(g.mono.length, Math.ceil((est + k.dur + 1.2) * g.sr)), al = E.align(E.analyse(g.mono.slice(i0, i1), g.sr), E.analyse(m, buf.sampleRate));
-    const c = (al.cands || [al.offset]).map(o => o + i0 / g.sr).sort((a, b) => Math.abs(a - est) - Math.abs(b - est))[0]; k.conf = al.conf; if (Math.abs(c - est) < .4 && al.conf > 6) k.off = c; } catch(e){ console.warn('align', e); } }
+/* Where a take starts in the song: what the rapper HEARD when the camera took its first picture. at: where the page was in the song when the recorder was started, len: until it was stopped.
+   - its first picture is the first one to come after that. Safari only takes them from its « start » event on (on), and gives each its true time. The others say « start » once a first picture
+     is through, .042 s after it came (the same on a Mac and on a slow computer), except the very first time, when their encoder has to wake up: then its length says more
+   - that picture was seen by the camera a little before it got here (CAM), and the song was heard a little after the page played it: measured by the microphone (lag, less the time the
+     microphone itself takes, MIC), or else what the browser says (lat) */
+const CAM = .05, MIC = .03, WEBKIT = IOS || /Safari/.test(UA) && !/Chrom|Android/.test(UA);
+function placed(c, r){ const p = 1 / clamp(r && r.fps || 30, 15, 60), end = r ? c.len - r.dur : 0; let first;
+  if (WEBKIT){ const lo = Math.max(c.on, end), hi = r ? Math.min(c.on + p, end + p) : c.on + p; first = hi > lo ? (lo + hi) / 2 : c.on + p / 2; }
+  else first = clamp(Math.min(c.on - .042, Math.max(p, r ? end - .012 : 0)), 0, .15);
+  return c.at + first - CAM - (c.lag == null ? c.lat : c.lag - MIC); }
+// what the app does after a take: right duration, then its place in the song
+async function finish(k, file, c){ let blob = file, r = null; try { r = await E.remuxTake(file); if (r){ blob = new Blob([r.buf], { type: 'video/mp4' }); k.dur = r.dur; } } catch(e){} k.url = URL.createObjectURL(blob); k.file = blob; k.name = 'take';
+  const g = S.song; try { const q = c.shots.length > 3 ? await Caler.late(g.mono, g.sr, c.shots) : null; c.shots.length = 0; if (q && q.sure) c.lag = q.lag; k.ear = q; } catch(e){ console.warn('ear', e); }
+  // the song was not heard this time: the way it is listened to does not change from one take to the next
+  if (c.lag != null && c.hear) c.hear.lag = c.lag; else if (c.hear && c.hear.lag != null) c.lag = c.hear.lag; const est = k.off = placed(c, r); k.lag = c.lag;
+  // the microphone could not be listened to here: the sound of the take itself says when the place is far from the right one (a recorder puts its sound within a tenth of a second of its pictures, no better)
+  if (c.lag == null) try { const buf = await E.decode(await file.arrayBuffer()); await wait(20); const m = E.toMono(buf), i0 = Math.max(0, Math.floor((est - 1.2) * g.sr)), i1 = Math.min(g.mono.length, Math.ceil((est + k.dur + 1.2) * g.sr)), al = E.align(E.analyse(g.mono.slice(i0, i1), g.sr), E.analyse(m, buf.sampleRate)),
+    o = (al.cands || [al.offset]).map(o => o + i0 / g.sr).sort((a, b) => Math.abs(a - est) - Math.abs(b - est))[0]; k.conf = al.conf; if (al.conf > 6 && Math.abs(o - est) > .12 && Math.abs(o - est) < .5) k.off = o; } catch(e){ console.warn('align', e); } }
 function fly(url, i){ const r = app.getBoundingClientRect(), z = app.clientWidth / r.width, sl = $$('.slot')[i]; if (RM || !sl) return; const W = app.clientWidth, H = app.clientHeight, w = Math.min(W * .62, H * .42), h = w * 58 / 45, x = (W - w) / 2, y = H * .16; const f = document.createElement('div'); f.className = 'fly'; f.style.cssText = `width:${w}px;height:${h}px;background-image:url("${url}")`; app.append(f);
   requestAnimationFrame(() => { const q = sl.getBoundingClientRect(), dy = parseFloat(getComputedStyle(dock).getPropertyValue('--x') || 0); const X = (q.left - r.left) * z, Y = (q.top - r.top) * z + dy, k = q.width * z / w; const an = f.animate([{ transform: `translate(${x}px,${y}px) scale(.94)`, opacity: 0 }, { transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1, offset: .2 }, { transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1, offset: .42, easing: 'cubic-bezier(.645,.045,.355,1)' }, { transform: `translate(${X}px,${Y}px) scale(${k})`, opacity: 1 }], { duration: 860, easing: 'cubic-bezier(.165,.84,.44,1)', fill: 'forwards' }); const e = $$('.slot')[i]; e.style.visibility = 'hidden'; an.onfinish = () => { e.style.visibility = ''; f.remove(); }; }); }
 // between two takes: one sentence, five seconds, and it goes again. how: 'hold' and 'short' wait for a tap. true: it is still this session's turn
@@ -1865,7 +1901,7 @@ async function leave(){ const c = S.came; told(); page(''); if (!c || S.s === c.
 function clean(){ park(); pausePv(); app.classList.remove('paused', 'trial'); Lecteur.close(); S.mine = null; $('#toast').classList.remove('on'); S.takes = []; S.edit = S.plan2 = Two.s = null; S.fx.clear(); S.look = 'none'; words1(false); S.fxUser = false; made = null; $('#wdA').value = ''; fxBtns(); page(''); }
 async function again(){ clean(); if (S.song){ if (S.mode === 'demo' || S.stream){ go('ready'); await camOn().catch(() => {}); loopReady(); } else askCam(); } else go('home'); }
 // « Filmer un nouveau snippet »: from the very start, the cassette with no song in it (30/12, the owner: the song of the snippet before was still there). « Un autre passage » keeps the song (again)
-function fresh(){ clean(); stopSong(.2); S.song = S.came = null; S.pend = []; if (S.stream || app.classList.contains('cam')) camOff(); go('home'); enter(); }
+function anew(){ clean(); stopSong(.2); S.song = S.came = null; S.pend = []; if (S.stream || app.classList.contains('cam')) camOff(); go('home'); enter(); }
 const fxBtns = () => $$('[data-fx]').forEach(b => { b.setAttribute('aria-pressed', S.fx.has(b.dataset.fx)); b.setAttribute('aria-disabled', !!S.fit && S.fit[b.dataset.fx] === null); b.hidden = !!S.edit && !KIND[b.dataset.fx].some(k => S.edit.can.includes(k)); });
 
 /* ================= the mock-up's own controls ================= */
@@ -1913,7 +1949,7 @@ const ACT = {
   clip(){ location.href = CFG.old; },
   post, 'nx-cuts'(){ count('nx_cut'); S.mine = null; page(''); remix(); }, 'nx-part'(){ count('nx_part'); again(); }, 'ok-end'(){ appOffer() || lib(null, spot(okG.canvas)); },
   'acc-app'(){ appShow('acc'); }, 'app-back': appOut, async 'app-go'(){ const e = V2.bip; if ($('#pApp').dataset.w === 'ok' || !e) return appOut(); count('app_go'); V2.bip = null; try { e.prompt(); const c = await e.userChoice; if (c && c.outcome === 'accepted') return appIn(); } catch(x){} if (isOn('pApp')) appDraw(appSeen() === 'ok'); },
-  'lib-back': leave, 'lib-film'(e){ if (S.pack && e.classList.contains('gob')) return savePack(); const c = S.came; told(); if (!c || c.s === 'pv' || c.s === 'home' || !c.st.takes.length) return fresh(); leave(); }, snip(e){ snip(e.m, $('.hg', e)); }, 'sn-back': unsee, 'sn-play'(){ if (S.see.old) return old1.paused ? (app.classList.remove('paused'), old1.play().catch(() => {})) : (old1.pause(), app.classList.add('paused')); if (S.mine === S.see) ph ? pausePv() : playPv(S.at || 0); },
+  'lib-back': leave, 'lib-film'(e){ if (S.pack && e.classList.contains('gob')) return savePack(); const c = S.came; told(); if (!c || c.s === 'pv' || c.s === 'home' || !c.st.takes.length) return anew(); leave(); }, snip(e){ snip(e.m, $('.hg', e)); }, 'sn-back': unsee, 'sn-play'(){ if (S.see.old) return old1.paused ? (app.classList.remove('paused'), old1.play().catch(() => {})) : (old1.pause(), app.classList.add('paused')); if (S.mine === S.see) ph ? pausePv() : playPv(S.at || 0); },
   'sn-edit'(){ if (S.see.old) return reopen(S.see); page(''); const go_ = S.mine === S.see; S.mine = null; drS = drSig(); if (go_){ showPv(true); ph ? fade(1) : playPv(S.at || 0); } },
   acc(){ me(); page('pAcc'); }, 'acc-log'(){ door().then(() => D.account(), () => toast(t('tNet'))); }, 'acc-help'(){ door().then(() => D.help(), () => toast(t('tNet'))); }, 'acc-about'(){ V2.about(); Retour.step(); }, 'acc-back'(){ hang(); page('pLib'); }, 'acc-how'(e){ e.setAttribute('aria-expanded', e.getAttribute('aria-expanded') !== 'true'); },
   lang(){ speak(S.lang === 'fr' ? 'en' : 'fr'); }
@@ -2056,7 +2092,7 @@ else if (S.mode === 'real' && navigator.permissions && navigator.permissions.que
   const $ = s => document.querySelector(s);
   function dress() {
     const box = $('#apLogin'), card = box && box.querySelector('.ap-auth'), form = $('#apStepForm'), soc = $('#apSocial'); if (!card || !form || !soc || box.querySelector('.v2m')) return;
-    const m = new Image(625, 614); m.className = 'v2m'; m.alt = ''; m.decoding = 'async'; m.src = '/img/v2/m-passe.3501e525d0.webp'; card.before(m);
+    const m = new Image(560, 637); m.className = 'v2m'; m.alt = ''; m.decoding = 'async'; m.src = '/img/v2/m-passe.3db873eae7.webp'; card.before(m);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn v2mail'; soc.after(b);
     const say = () => { b.textContent = document.documentElement.lang === 'en' ? 'Use my e-mail instead' : 'Plutôt avec mon e-mail'; }; say(); new MutationObserver(say).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     b.addEventListener('click', () => { form.classList.add('v2open'); const f = [...form.querySelectorAll('form')].find(x => !x.hidden), i = f && f.querySelector('input'); if (i) i.focus(); });

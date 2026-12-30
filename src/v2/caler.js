@@ -58,5 +58,22 @@ async function find(G, mono, sr){ t0 = performance.now(); const s = await thin(m
   for (let a = 0; ; a += Math.round(R / 2)){ const i = Math.min(a, s.length - w); all.push({ a: i, e: y.e[i + w] - y.e[i] }); if (i === s.length - w) break; } all.sort((p, q) => q.e - p.e);
   const seen = []; let best = { z: 0, out: [] }; for (const p of all){ if (seen.length > 5) break; if (!(p.e > 0) || seen.some(a => Math.abs(a - p.a) < w * .7)) continue; seen.push(p.a); const r = await place(G, y, p.a); if (r.z > best.z) best = r; if (best.z >= SURE) break; }
   return { sure: best.z >= SURE, z: best.z, cands: best.out.map(x => x.at), cs: best.out.map(x => x.fit) }; }
-return { song, find, SURE };
+
+/* How late the song is heard while a take is filmed, from the moment the page plays it to the moment the microphone gives it back: the loudspeaker of the phone (10 to 80 ms), a
+   Bluetooth speaker (150 to 300 ms, which an iPhone does not say). The rapper follows what is heard, so the lips are late by as much.
+   shots: [{ x, sr, p }], short pieces of what the microphone hears, p: where the page was in the song at the end of each one. Null when the song is not heard for sure (headphones):
+   the two halves of the pieces must say the same thing on their own */
+async function late(mono, sr, shots, most = .45){
+  t0 = performance.now(); const EARLY = .03, L = Math.round((most + EARLY) * R), re = [new Float32Array(F), new Float32Array(F)], im = [new Float32Array(F), new Float32Array(F)]; let n = 0;
+  for (const { x, sr: xs, p } of shots){ const y = await thin(x, xs), i0 = Math.floor((p - x.length / xs - most) * sr), m = new Float32Array(Math.ceil((x.length / xs + most + EARLY) * sr) + 80); let e = 0;
+    for (let i = Math.max(0, -i0), z = Math.min(m.length, mono.length - i0); i < z; i++) m[i] = mono[i0 + i];
+    const s = await thin(m, sr); for (const v of y) e += v * v; if (y.length < R / 4 || !(e > 1e-9) || !s.some(v => Math.abs(v) > 1e-4)) continue;
+    // both sounds in one transform. Only the place of each frequency counts, not its strength: a held note or a heavy bass says little about the moment
+    const a = new Float32Array(F), b = new Float32Array(F), G = re[n & 1], H = im[n & 1]; for (let i = 0; i < y.length; i++) a[i] = y[i] * (.5 - .5 * Math.cos(2 * Math.PI * (i + .5) / y.length)); b.set(s.subarray(0, F)); fft(a, b); n++;
+    for (let i = 1; i < F; i++){ const j = F - i, yr = (a[i] + a[j]) / 2, yi = (b[i] - b[j]) / 2, qr = (b[i] + b[j]) / 2, qi = (a[j] - a[i]) / 2, cr = qr * yr + qi * yi, ci = qi * yr - qr * yi, w = Math.sqrt(cr * cr + ci * ci); if (w > 0){ G[i] += cr / w; H[i] += ci / w; } } await air(); }
+  if (n < 4) return null; const S0 = new Float32Array(F), S1 = new Float32Array(F), c = [0, 1].map(h => { S0.set(re[h]); S1.set(im[h]); fft(S0, S1, true); return Float32Array.from({ length: L }, (_, k) => Math.abs(S0[k])); });
+  const all = c[0].map((v, k) => v + c[1][k]), top = q => { let b = 0; for (let k = 1; k < L; k++) if (q[k] > q[b]) b = k; return b; }, b = top(all), near = q => Math.abs(top(q) - b) <= .004 * R;
+  let m = 0, d = 0, u = 0; for (let k = 0; k < L; k++) if (Math.abs(k - b) > .01 * R){ m += all[k]; d += all[k] ** 2; u++; } m /= u; const z = (all[b] - m) / Math.sqrt(Math.max(1e-12, d / u - m * m));
+  return { lag: most - b / R, z, sure: z > 9 && near(c[0]) && near(c[1]) }; }
+return { song, find, late, SURE };
 })();

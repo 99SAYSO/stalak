@@ -4,7 +4,7 @@
   const $ = s => document.querySelector(s);
   function dress() {
     const box = $('#apLogin'), card = box && box.querySelector('.ap-auth'), form = $('#apStepForm'), soc = $('#apSocial'); if (!card || !form || !soc || box.querySelector('.v2m')) return;
-    const m = new Image(625, 614); m.className = 'v2m'; m.alt = ''; m.decoding = 'async'; m.src = 'a/m-passe.webp'; card.before(m);
+    const m = new Image(560, 637); m.className = 'v2m'; m.alt = ''; m.decoding = 'async'; m.src = 'a/m-passe.webp'; card.before(m);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn v2mail'; soc.after(b);
     const say = () => { b.textContent = document.documentElement.lang === 'en' ? 'Use my e-mail instead' : 'Plutôt avec mon e-mail'; }; say(); new MutationObserver(say).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     b.addEventListener('click', () => { form.classList.add('v2open'); const f = [...form.querySelectorAll('form')].find(x => !x.hidden), i = f && f.querySelector('input'); if (i) i.focus(); });

@@ -46,7 +46,7 @@ html.v2 #acctPage:has(#apLogin:not([hidden])) .ap-in{max-width:440px}
 html.v2 #acctPage #apLogin{margin-top:-8px;gap:0}
 html.v2 #acctPage #apLogin>:is(h2,x-h2){margin:0 0 6px;order:1}
 html.v2 #acctPage #apWhy{order:2;background:none;border:0;box-shadow:none;padding:0;margin:0 0 4px;color:#fff;font-size:15.5px;line-height:1.4;text-align:center;text-wrap:balance}
-html.v2 #acctPage #apLogin .v2m{order:3;align-self:center;width:clamp(118px,25vh,206px);height:auto;margin:6px 0 calc(clamp(118px,25vh,206px)*-.052) 0;position:relative;z-index:1;pointer-events:none;transform-origin:62% 94%;animation:v2wave 3.4s cubic-bezier(.645,.045,.355,1) infinite}
+html.v2 #acctPage #apLogin .v2m{order:3;align-self:center;width:clamp(112px,24vh,196px);height:auto;margin:6px 0 calc(clamp(112px,24vh,196px)*-.035) 0;position:relative;z-index:1;pointer-events:none;transform-origin:50% 97%;animation:v2wave 3.4s cubic-bezier(.645,.045,.355,1) infinite}
 @keyframes v2wave{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.8deg)}}
 html.v2 #acctPage #apLogin .ap-auth{order:4;gap:12px;padding:22px 18px 12px}
 html.v2 #acctPage #apLogin .ap-noacct{order:5;margin:20px 6px 0;color:#fff;font-size:14.5px;line-height:1.42;font-weight:600;text-wrap:balance}

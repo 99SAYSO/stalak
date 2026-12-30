@@ -6234,6 +6234,7 @@ function recMark(sr){
 }
 // where the marker is in the recording (samples of mono), or -1: the loudness says roughly where, the noise itself exactly
 function recFindMark(mono, sr){
+  if (window.STALAK_V2) return v2Mark(mono, sr, recMark(sr));
   const mk = recMark(sr), B = 64, lim = Math.min(mono.length - mk.length, Math.round((REC_LEAD_S + 2.5) * sr));
   if (lim <= 0) return -1;
   let mx = 0; const nb = Math.floor(lim / B), en = new Float32Array(nb);
@@ -7187,8 +7188,9 @@ async function renderRealtime(){
   const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   const done = new Promise(r => rec.onstop = r);
   // the preview let go of the takes' players (it decodes them itself): they are loaded again for this way of exporting
-  for (const tk of new Set(S.cuts.map(c => baseOf(c.take)))) if (tk.kind === 'video'){ await reloadEl(tk); if (tk.el !== fullEl(tk)) tk.el = fullEl(tk); }
-  const first = S.cuts[0].take; if (first.kind === 'video') await seekTo(fullEl(first), Math.max(0, S.segStart - first.offset));
+  const live = v2Job ? await v2Live(v2Job.list[0]) : null;
+  if (!live) for (const tk of new Set(S.cuts.map(c => baseOf(c.take)))) if (tk.kind === 'video'){ await reloadEl(tk); if (tk.el !== fullEl(tk)) tk.el = fullEl(tk); }
+  const first = S.cuts[0].take; if (!live && first.kind === 'video') await seekTo(fullEl(first), Math.max(0, S.segStart - first.offset));
   // free videos: the Stalak ending after the passage, the song going on under it and fading out
   const outro = outroOn(), endT = S.segEnd + (outro ? OUTRO_S : 0);
   const s = c.createBufferSource(); s.buffer = S.song.buffer;
@@ -7200,7 +7202,7 @@ async function renderRealtime(){
     ib.copyToChannel(ic.subarray(0, m), 0); ib.copyToChannel(ic.subarray(m), 1);
     const is = c.createBufferSource(); is.buffer = ib; is.connect(dest); is.start(t0 + (S.segEnd - S.segStart)); }
   cur = -1; let inOutro = false;
-  await new Promise(res => { const tick = () => { const t = S.segStart + (c.currentTime - t0); if (t >= endT || S.cancel){ res(); return; }
+  if (live) await live.play(() => S.segStart + (c.currentTime - t0), endT); else await new Promise(res => { const tick = () => { const t = S.segStart + (c.currentTime - t0); if (t >= endT || S.cancel){ res(); return; }
     if (outro && t >= S.segEnd){
       if (!inOutro){ inOutro = true; S.takes.forEach(t => t.el && t.el.pause()); }
       drawOutro(g, t - S.segEnd); progress((t-S.segStart)/(endT-S.segStart)); raf = requestAnimationFrame(tick); return;
@@ -12478,6 +12480,29 @@ async function v2OnTime(blob, late){
   const grow = (x, n) => dv.setUint32(x.a, x.n + n); grow(moov, ADD); grow(s.k, ADD); grow(s.mdia, G); grow(minf, G); grow(stbl, G); dv.setUint32(s.tkhd.a + 28, gap + dur); dv.setUint32(mvhd.a + 24, Math.max(gap + dur, pics));
   const fr = new Uint8Array(8); new DataView(fr.buffer).setUint32(0, free.n - ADD); fr.set([102, 114, 101, 101], 4);
   return new Blob([h.slice(0, s.tkhd.b), edts, h.slice(s.tkhd.b, stbl.b), sgpd, sbgp, h.slice(stbl.b, moov.b), fr, blob.slice(moov.b + ADD + 8)], { type: blob.type });
+}
+/* ---- the noise put before the sound that is recorded (browsers without a sound encoder: an iPhone before iOS 26), found again. It was looked for where the recording gets loud, and a song
+   mixed very loud is louder than it: the search began in the song, the noise was « not found », and the whole export went the last way, below. Now: everywhere, by its likeness ---- */
+function v2Mark(mono, sr, mk){
+  const lim = Math.min(mono.length - mk.length, Math.round((REC_LEAD_S + 2.5) * sr)); if (lim <= 0) return -1; let mE = 0; for (const v of mk) mE += v * v;
+  const like = (at, s) => { let d = 0, e = 1e-9; for (let i = 0; i < mk.length; i += s){ const v = mono[at + i]; d += mk[i] * v; e += v * v; } return d / Math.sqrt(e * mE / s); };
+  let b = -1, at = 0; for (let k = 0; k <= lim; k += 3){ const q = like(k, 5); if (q > b){ b = q; at = k; } }
+  let c = -1, a1 = at; for (let k = Math.max(0, at - 6); k <= Math.min(lim, at + 6); k++){ const q = like(k, 1); if (q > c){ c = q; a1 = k; } }
+  diag('V2 : repère du son à ' + (a1 / sr).toFixed(3) + ' s (ressemblance ' + c.toFixed(2) + ')'); return c > .5 ? a1 : -1;
+}
+/* ---- the last way: no encoder for the pictures here, the edit is played and recorded as it plays. The takes' own players came late at each cut, and later and later on the song.
+   Their pictures are now read one by one, as the montage does: the one drawn is the one the song asks for at that moment, and the next take is made ready before its turn ---- */
+async function v2Live(e){
+  if (!window.VideoDecoder || !window.Lecteur) return null; const ed = v2Edit(e), rd = new Map(), a = S.segStart, n = Math.floor((S.segEnd - a) * OUT_FPS + 1e-6), shut = () => rd.forEach(r => r.close()); let cost = .02, last = -1, aimed = ''; const within = (v, x, y) => Math.max(x, Math.min(y, v));
+  const src = { frame: async (tk, t) => { const r = rd.get(tk), f = await r.frameAt(within(t - tk.back, 0, r.sp.end)); return f && { img: f, w: r.sp.w, h: r.sp.h, rot: r.sp.rot }; } }, one = f => ed.draw(f, a + (f + .5) / OUT_FPS, src);
+  try { for (const c of e.cuts){ const tk = v2Takes.get(c.k); if (rd.has(tk)) continue; const sp = await Lecteur.open(tk.elSrc, tk.file); if (!sp) throw new Error('prise illisible'); rd.set(tk, new Lecteur.Reader(sp)); } await one(0); }
+  catch(x){ diag('V2 : temps réel par les lecteurs du navigateur (' + (x && x.message || x) + ')'); shut(); return null; }
+  diag('V2 : temps réel, images lues une par une');
+  return { async play(pos, endT){ try {
+    for (let t = pos(); t < endT && !S.cancel; t = pos()){ const f = Math.max(0, Math.min(n - 1, Math.floor((t + cost - a) * OUT_FPS)));
+      if (f !== last){ last = f; const t0 = performance.now(); await one(f); cost += (Math.min(.15, (performance.now() - t0) / 1000) - cost) * .15; const p = within((t - a) / (endT - a), 0, 1); progress(p); if (v2Job) v2Job.on(p);
+        const now = e.need(f)[0]; for (let i = f + 1; now && i < Math.min(n, f + 40); i += 3){ const x = e.need(i)[0]; if (!x || x.k === now.k) continue; let j = i; while (j > f + 1 && (e.need(j - 1)[0] || now).k === x.k) j--; const id = x.k + '|' + j; if (id !== aimed){ aimed = id; const r = rd.get(v2Takes.get(x.k)); if (r) r.aim(e.need(j)[0].t); } break; } }
+      await new Promise(r => requestAnimationFrame(r)); } } finally { shut(); } } };
 }
 if (window.STALAK_V2) window.StalakV2 = (() => {
   S.lyrics.style.pos = 'bot';                               // the words are low on the picture, never over the face
