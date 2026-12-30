@@ -86,9 +86,10 @@ def run(b, base, lang, iphone, PW):
     check(tag + ' : plus de choix TikTok / Clip à l’étape Montage (choisi à l’étape 1 seulement)', not visible(pg, '#kindSeg4') and ev(pg, "(kindPick('clip'), S.kind)") == 'reel')
     ev(pg, "S.__lock = [], lockOpen = (f, w) => S.__lock.push(f)")
     ev(pg, 'go(1)'); pg.wait_for_timeout(800)
-    pg.locator('#kindSeg button[data-v="clip"]').click(); pg.wait_for_timeout(1200); ev(pg, 'go(4)'); pg.wait_for_timeout(1500)
-    st = ev(pg, "[S.step, S.kind, S.fmt, $('#kindSeg4 button[data-v=\"clip\"]').getAttribute('aria-pressed'), $('#kindSeg4 button[data-v=\"reel\"]').getAttribute('aria-pressed'), S.__lock]")
-    check(tag + ' : Gratuit : « Clip » ouvre la page des formules (Clip) et le montage reste en TikTok 9:16', st == [4, 'reel', '916', 'false', 'true', ['clip']], st)
+    # (30/12, owner's decision) no longer offered: without a subscription the choice is not there; with one, until CLIP_UNTIL
+    check(tag + ' : Gratuit : plus de choix « Clip »', not visible(pg, '#kindSeg') and not visible(pg, '#kindPick') and ev(pg, 'S.kind') == 'reel')
+    check(tag + ' : après la date de fin, plus pour les abonnés non plus', pg.evaluate("() => { const n = Date.now; Date.now = () => Date.UTC(2027, 1, 2); try { return __ev(\"(acctHas = f => true, planTags(), [can('clip'), can('nowm'), $('#kindPick').hidden])\"); } finally { Date.now = n; } }") == [False, True, True])
+    ev(pg, "acctHas = f => false, planTags()"); ev(pg, 'go(4)'); pg.wait_for_timeout(1500)
     check(tag + ' : Gratuit : plus d’aperçu du Clip (aucun effet de clip posé)', not ev(pg, 'fxOn()'))
     # a subscriber (Pro, Creator Plus or a Pro trial running)
     ev(pg, "acctHas = f => true, planTags()")

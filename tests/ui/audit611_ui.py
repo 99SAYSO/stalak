@@ -129,9 +129,7 @@ def clip(b, base, site, lang, iphone, PW):
     t = T[lang]
     ctx, pg, errs = new_page(b, base, lang, iphone, PW)
     demo(pg); ev(pg, "S.__lock = [], lockOpen = (f, w) => S.__lock.push(f), go(1)")
-    pg.locator('#kindSeg button[data-v="clip"]').click(); pg.wait_for_timeout(400)
-    check(tag + ' : « Clip » sans abonnement : la page des formules (Clip), pas d’aperçu 16:9', not ev(pg, 'isClip()') and ev(pg, 'S.fmt') == '916' and ev(pg, 'S.__lock') == ['clip']
-          and pg.locator('#kindSeg button[data-v="reel"]').get_attribute('aria-pressed') == 'true', (ev(pg, 'S.fmt'), ev(pg, 'S.__lock')))
+    check(tag + ' : sans abonnement : plus de choix « Clip »', not visible(pg, '#kindSeg') and not ev(pg, 'isClip()') and ev(pg, 'S.fmt') == '916')
     # the subscription ends during the edit of a clip: the export asks
     ev(pg, "S.__lock = [], acctHas = f => true, setKind('clip', true), acctHas = f => false, planTags(), go(4), " + FAST_EXPORT)
     pg.evaluate('() => { __ev("exportOne()"); }'); pg.wait_for_timeout(300)

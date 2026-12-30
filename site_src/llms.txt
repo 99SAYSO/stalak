@@ -1,6 +1,6 @@
 # Stalak
 
-> Stalak (https://stalak.app) is a browser-based app that helps independent rappers and singers get seen on social media. Its core is a lip-sync video editor: upload your song and a few takes of you performing it; Stalak cuts between the takes on the beat, keeps the lip sync tight, adds on-screen lyrics and exports for TikTok, Instagram Reels and YouTube Shorts (free), or a full 16:9 YouTube music video (Stalak Pro and Creator Plus). Because one filming session gives many different edits of the same song, artists can post a song again and again, which is how songs get noticed in 2026. It runs in the browser on iPhone, Android or desktop. English and French.
+> Stalak (https://stalak.app) is a browser-based app that helps independent rappers and singers get seen on social media. Its core is a lip-sync video editor: upload your song and a few takes of you performing it; Stalak cuts between the takes on the beat, keeps the lip sync tight, adds on-screen lyrics and exports for TikTok, Instagram Reels and YouTube Shorts (free). Because one filming session gives many different edits of the same song, artists can post a song again and again, which is how songs get noticed in 2026. It runs in the browser on iPhone, Android or desktop. English and French.
 
 Stalak does not promise that anyone will blow up: it removes the editing work so artists can post more often, and its guides explain what actually works, with sources.
 
@@ -11,11 +11,10 @@ Stalak is not related to the Dofus game creature of the same name.
 - [Stalak in French](https://stalak.app/fr/): the same app in French.
 - [Pricing](https://stalak.app/pricing): Free, Stalak Pro and Creator Plus.
 - [Pricing in French](https://stalak.app/fr/tarifs): the same in French.
-- [Music video mode](https://stalak.app/music-video): your whole song as a 16:9 YouTube music video, cut on the beat, with effects on the drops, choruses and breaks (for Stalak Pro and Creator Plus subscribers). With a real example. In French: [le mode Clip](https://stalak.app/fr/clip).
 
 ## Guides
 - [Lip-sync video editor](https://stalak.app/lip-sync-video-editor): what Stalak does; it edits your real takes (no AI face, no fake mouth). In French: [Éditeur vidéo de playback](https://stalak.app/fr/editeur-video-playback).
-- [Music video maker for rappers](https://stalak.app/music-video-maker-for-rappers): from a few phone takes to a rap video cut on the beat, 9:16 or 16:9. In French: [Faire un clip de rap](https://stalak.app/fr/faire-un-clip-de-rap).
+- [Music video maker for rappers](https://stalak.app/music-video-maker-for-rappers): from a few phone takes to a rap video cut on the beat, in 9:16. In French: [Faire un clip de rap](https://stalak.app/fr/faire-un-clip-de-rap).
 - [Rap snippet video](https://stalak.app/rap-snippet-video): a 10 to 30 second snippet cut on the beat, with lyrics on screen. In French: [Snippet de rap](https://stalak.app/fr/snippet-rap).
 - [Performance videos for singers](https://stalak.app/lip-sync-videos-for-singers): multi-take edits for covers and originals, cuts on the words or every bar. In French: [Vidéos pour chanteurs](https://stalak.app/fr/videos-pour-chanteurs).
 - [How to make a lip-sync video](https://stalak.app/how-to-make-a-lip-sync-video): the 4 steps (song, takes, lyrics, edit), with filming tips. In French: [Faire une vidéo playback](https://stalak.app/fr/comment-faire-une-video-playback).
@@ -49,7 +48,7 @@ Each one explains how to do it for real, then shows the same in Stalak step by s
 - No download and no sign-up: Stalak runs in the browser. The free plan needs no account.
 - No ads, on any plan (free included).
 - Free: unlimited videos; auto cuts that land on the beat (phrase by phrase, on the lines and rhymes of your lyrics, or every bar); on-screen lyrics one line at a time (size M), pasted in and synced by tapping; 3 filters (Frost, 35mm Film, Black & White); vertical 9:16 export. Every free video carries a small watermark: a random badge of Stalak's mascot (as a rap sticker) with "stalak.app"; only Stalak Pro and Creator Plus export without it.
-- Stalak Pro ($7.99/month or $49.99/year): choose your watermark badge or none (none by default), keep every badge you drop, 16:9 music video mode, premium effects, word-by-word and karaoke lyrics in any size, all filters, auto lyrics written and synced from your vocals (20 a day).
+- Stalak Pro ($7.99/month or $49.99/year): choose your watermark badge or none (none by default), keep every badge you drop, premium effects, word-by-word and karaoke lyrics in any size, all filters, auto lyrics written and synced from your vocals (20 a day).
 - Creator Plus ($14.99/month or $99.99/year): everything in Pro, plus exclusive badges and artist collabs first, video packs (5 to 30 differently cut videos from one song, from just 2 takes), auto lyrics 60 a day, automatic cloud saving (100 GB), and "Talk to a human" (live chat, or an email reply within 24 hours).
 - Collectible badges: each export has a 1 in 3 chance to drop one of 8 badges to win (Common 65%, Rare 25%, Epic 8%, Legendary 2%). On Free, a dropped badge shows on that video, and is kept if the person subscribes to Pro or Creator Plus within 24 hours of the drop; with Pro or Creator Plus it goes straight into the account's collection. Subscribers start with 4 badges. Drops are free and only come from exports: they can never be bought.
 - No free trial: the free plan has no time limit and no video limit; Stalak Pro and Creator Plus are paid from the first day, renew automatically until cancelled (online, anytime), with a full refund within 14 days of any payment.

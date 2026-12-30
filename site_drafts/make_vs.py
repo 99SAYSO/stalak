@@ -23,13 +23,13 @@ PAGES = [
   h1='Stalak vs CUTZ: two Triller alternatives compared',
   answer=('CUTZ and Stalak both turn a song and a few selfie takes into a video cut on the beat, right in the browser, free with a watermark. '
           'CUTZ has you record short cuts to the beat inside the app. Stalak takes full takes you filmed anywhere, lines each one up with your song, '
-          'puts your lyrics on screen and can make a 16:9 music video.'),
+          'and puts your lyrics on screen.'),
   rows=[('Where it runs', 'In the browser: iPhone, Android, computer', 'In the browser (its site also says it is on the App Store)'),
         ('Your song', 'Your own file (MP3, WAV, M4A) or the sound of a video', 'A song from your music library'),
         ('Your takes', 'Full takes filmed anywhere (or filmed in Stalak); each one is lined up with the song by its sound', 'Short selfie cuts recorded to the beat in the app'),
         ('How it cuts', 'On the beat, phrase by phrase, on your lines or every bar; shuffle, swap a take, exclude a part', 'Lines your cuts up on the song’s beats; shuffle and rearrange on a timeline'),
         ('Lyrics on screen', 'Yes: line by line free, word by word and karaoke with Pro', 'Not mentioned'),
-        ('Formats', '9:16 for TikTok, Reels and Shorts; 16:9 music video with Pro', 'MP4 export (format not stated)'),
+        ('Formats', '9:16 for TikTok, Reels and Shorts; 4:5 and 1:1 too', 'MP4 export (format not stated)'),
         ('Account', 'Not needed for the free plan', 'Not needed'),
         ('Where editing happens', 'On your device (except cloud projects and auto lyrics)', 'On your device (“no uploads”)'),
         ('Free version', 'Unlimited videos, small watermark', 'Free, with a watermark'),
@@ -39,7 +39,7 @@ PAGES = [
      'You only want a monthly plan: CUTZ PRO is $7.50/mo, Stalak Pro $7.99/mo (Stalak’s yearly plan works out at $4.17/mo).']),
   stalak_better=('When is Stalak the better pick?', [
      'You already filmed full takes, on your phone or elsewhere, and want them lined up with the song for you.',
-     'You want your lyrics on screen, cut on your words, or a full 16:9 music video for YouTube.',
+     'You want your lyrics on screen, cut on your words.',
      'You want several different edits of the same takes (shuffle, or packs of 5 to 30 videos with Creator Plus).']),
   faq=[('Is CUTZ a Triller alternative?', 'Yes, CUTZ calls itself “a simple Triller alternative”: you pick a song, record selfie cuts to the beat and it lines them up on the music. Stalak does the same job from full takes, with lyrics on screen.'),
        ('Is “Cutz - Reel Templates & Trends” the same app?', 'No. That is a different iPhone app, by WOTO, made of Reel templates with beat matching. This page compares Stalak with CUTZ, the browser music video maker at cutz.cr4tes.lol.'),

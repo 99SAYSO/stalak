@@ -64,7 +64,6 @@ TXT = {
         'home': '/fr/', 'tagline': 'Ton playback monté sur le rythme, directement dans ton navigateur.',
         'product': 'Produit', 'aide': 'Tutos', 'percer': 'Percer', 'legal': 'Légal', 'choices': 'Tes choix',
         'pricing': ('/fr/tarifs', 'Tarifs'), 'triller': ('/fr/alternative-triller', 'Alternative à Triller'),
-        'clip': ('/fr/clip', 'Le mode Clip'),   # Marketing & croissance (07/11) : la page « Clip »
         'legal_links': [('/fr/conditions', 'Conditions'), ('/fr/remboursement', 'Remboursement'),
                         ('/fr/confidentialite', 'Confidentialité'), ('/fr/mentions-legales', 'Mentions légales')],
         # « Your Privacy Choices »: the name required in the United States, in English in both languages (owner, 01/11)
@@ -75,7 +74,6 @@ TXT = {
         'home': '/', 'tagline': 'Lip-sync videos cut to the beat, right in your browser.',
         'product': 'Product', 'aide': 'Tutorials', 'percer': 'Blow up', 'legal': 'Legal', 'choices': 'Your choices',
         'pricing': ('/pricing', 'Pricing'), 'triller': ('/triller-alternative', 'Triller alternative'),
-        'clip': ('/music-video', 'Music video mode'),   # Marketing & croissance (07/11): the « Clip » page
         'legal_links': [('/terms', 'Terms'), ('/refunds', 'Refunds'), ('/privacy', 'Privacy'), ('/legal-notice', 'Legal notice')],
         'cookies': ('/privacy#cookies', 'Cookie settings'), 'pc': ('/privacy#choices', 'Your Privacy Choices'),
         'social': 'Stalak on {n} (@stalak_app)',
@@ -83,8 +81,7 @@ TXT = {
 }
 # the same page in the other language (the guides have no French page: their French is the French home)
 PAIRS = [('/fr/', '/'), ('/fr/tarifs', '/pricing'), ('/fr/conditions', '/terms'), ('/fr/remboursement', '/refunds'),
-         ('/fr/confidentialite', '/privacy'), ('/fr/mentions-legales', '/legal-notice'), ('/fr/alternative-triller', '/triller-alternative'),
-         ('/fr/clip', '/music-video')]
+         ('/fr/confidentialite', '/privacy'), ('/fr/mentions-legales', '/legal-notice'), ('/fr/alternative-triller', '/triller-alternative')]
 PAIRS += [('/fr/' + fr, '/' + en) for fr, en, _, _ in AIDE]
 PAIRS += [('/fr/' + fr, '/' + en) for fr, en, _ in GUIDES_FR] + [('/fr/' + fr, '/' + en) for fr, en, _, _ in PERCER]
 # Marketing & croissance (02/12, relevé AEO du 2/12) : les pages « réponses » de site_drafts/make_aeo.py : (page FR ou None, page EN).
@@ -151,7 +148,7 @@ def inner(lang, page=None, lite=False):
         cols = brand + choices
     else:
         guides = GUIDES if lang == 'en' else [('fr/' + fr, n) for fr, _, n in GUIDES_FR]   # (25/11) the guides exist in both languages
-        product = ('<div class="ft-col"><h2 class="ft-h">' + T['product'] + '</h2><ul class="ft-list"><li>' + _a(*T['pricing']) + '</li><li>' + _a(*T['clip']) + '</li>'
+        product = ('<div class="ft-col"><h2 class="ft-h">' + T['product'] + '</h2><ul class="ft-list"><li>' + _a(*T['pricing']) + '</li>'
                    + ''.join('<li>' + _a('/' + s, n) + '</li>' for s, n in guides) + '<li>' + _a(*T['triller']) + '</li></ul></div>')
         # Marketing & croissance (22/11, audit: the footer too long under the editor on a phone): the tutorials folded in one group,
         # opened with a touch (the links stay in the page for search engines)

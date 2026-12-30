@@ -1,5 +1,5 @@
 """Test of the footer (owner, 01/11; src/footer.py + src/footer.css): the same on every page — the app (/ and /fr/), Pricing,
-the legal pages, the 6 guides, the Triller page, the Clip page (7/11), the help pages (Marketing, 09/11) — in French and English, and its light version in the claude.ai page.
+the legal pages, the 6 guides, the Triller page, the help pages (Marketing, 09/11) — in French and English, and its light version in the claude.ai page.
 Python Playwright (chromium).
 
     python3 /abs/path/tests/ui/pied_de_page_ui.py <built public/ folder> [claude.ai page (shuffle-lab.html)] [folder for screenshots]
@@ -26,16 +26,16 @@ GUIDES_FR = ['/fr/' + a[0] for a in FOOT.GUIDES_FR]
 AIDE_FR, AIDE_EN = AIDE_FR + PERCER_FR, AIDE_EN + PERCER_EN
 EN_PAGES = ['/', '/pricing', '/terms', '/refunds', '/privacy', '/legal-notice', '/triller-alternative', '/lip-sync-video-editor',
             '/music-video-maker-for-rappers', '/rap-snippet-video', '/lip-sync-videos-for-singers', '/how-to-make-a-lip-sync-video', '/edit-video-to-the-beat',
-            '/music-video'] + AIDE_EN
-FR_PAGES = ['/fr/', '/fr/tarifs', '/fr/conditions', '/fr/remboursement', '/fr/confidentialite', '/fr/mentions-legales', '/fr/alternative-triller', '/fr/clip'] + AIDE_FR + GUIDES_FR
+            ] + AIDE_EN
+FR_PAGES = ['/fr/', '/fr/tarifs', '/fr/conditions', '/fr/remboursement', '/fr/confidentialite', '/fr/mentions-legales', '/fr/alternative-triller'] + AIDE_FR + GUIDES_FR
 OTHER = dict([('/fr/', '/'), ('/fr/tarifs', '/pricing'), ('/fr/conditions', '/terms'), ('/fr/remboursement', '/refunds'), ('/fr/confidentialite', '/privacy'),
-              ('/fr/mentions-legales', '/legal-notice'), ('/fr/alternative-triller', '/triller-alternative'), ('/fr/clip', '/music-video')] + list(zip(AIDE_FR, AIDE_EN)) + list(zip(GUIDES_FR, ['/' + a[1] for a in FOOT.GUIDES_FR])))
+              ('/fr/mentions-legales', '/legal-notice'), ('/fr/alternative-triller', '/triller-alternative')] + list(zip(AIDE_FR, AIDE_EN)) + list(zip(GUIDES_FR, ['/' + a[1] for a in FOOT.GUIDES_FR])))
 OTHER.update({v: k for k, v in list(OTHER.items())})
 # (23/11, Marketing) the tutorials are folded under their title, which says how many there are
 HEADS = {'fr': ['Produit', 'Percer (3)', 'Tutos (10)', 'Légal', 'Tes choix'], 'en': ['Product', 'Blow up (3)', 'Tutorials (10)', 'Legal', 'Your choices']}
 # 20/12 (Marketing) : 3 pages « Percer » depuis le retrait de la page Miss the Rage (décision du propriétaire du 15/12)
-MUST = {'fr': ['/fr/tarifs', '/fr/clip', '/fr/alternative-triller', '/fr/conditions', '/fr/remboursement', '/fr/confidentialite', '/fr/mentions-legales'] + AIDE_FR,
-        'en': ['/pricing', '/music-video', '/triller-alternative', '/terms', '/refunds', '/privacy', '/legal-notice'] + AIDE_EN}
+MUST = {'fr': ['/fr/tarifs', '/fr/alternative-triller', '/fr/conditions', '/fr/remboursement', '/fr/confidentialite', '/fr/mentions-legales'] + AIDE_FR,
+        'en': ['/pricing', '/triller-alternative', '/terms', '/refunds', '/privacy', '/legal-notice'] + AIDE_EN}
 GUIDES = ['/lip-sync-video-editor', '/music-video-maker-for-rappers', '/rap-snippet-video', '/lip-sync-videos-for-singers',
           '/how-to-make-a-lip-sync-video', '/edit-video-to-the-beat']
 # the 6 guides: the English ones in the English footer, their French pages in the French footer (25/11; English-only before)
@@ -95,7 +95,7 @@ def static_page(b, base, site, url, lang, iphone, ref):
     check(tag + ' : pas fixe, tout en bas de la page, sans animation', d['pos'] in ('relative', 'static') and abs(d['bottom'] - d['doc']) < 2 and d['anim'] == 'none', d)
     check(tag + ' : textes dans la langue de la page', d['heads'] == HEADS[lang] and d['bottomTxt'] == BOTTOM and ('rythme' in d['tag'] if lang == 'fr' else 'beat' in d['tag']), (d['heads'], d['tag']))
     ls = links_of(d)
-    check(tag + ' : Tarifs, le mode Clip, les 6 guides (en anglais seulement), la page Triller, les tutos, les 4 pages légales, cookies, Your Privacy Choices, Instagram, TikTok',
+    check(tag + ' : Tarifs, les 6 guides (en anglais seulement), la page Triller, les tutos, les 4 pages légales, cookies, Your Privacy Choices, Instagram, TikTok',
           all(m in ls for m in MUST[lang]) and guides_ok(lang, ls) and all(o in ls for o in OURS) and d['ck'] and d['pc'] == 'Your Privacy Choices', ls)
     bad = [h for h in d['links'] + [x for x in d['langs'] if x.startswith('/')] if not (h in OURS or (h.startswith('/') and not h.startswith('//') and page_exists(site, h)))]
     check(tag + ' : seulement nos sites, chaque lien mène à une page qui existe', not bad, bad)

@@ -152,10 +152,10 @@ const appLink = (env, lang, campaign) => homeOf(appOrigin(env), lang) + `?utm_so
 // kind: 'trial' | 'offer1'; interval: 'month' | 'year'; amount: « $7.99 » or null; cancel: the signed link of trial.js
 // plan (4/12): 'pro' | 'creator' (the free trial of Creator Plus, monthly or yearly); the 1 € offer is always Stalak Pro
 const FEAT = {
-  pro: { fr: ['Sans filigrane, sans pub', 'Le mode Clip (16:9)', 'Les effets premium et tous les filtres', 'Les paroles mot par mot et karaoké, toutes les tailles', 'Les paroles automatiques'],
-    en: ['No watermark, no ads', 'Music video mode (16:9)', 'Premium effects and every filter', 'Word-by-word and karaoke lyrics, every size', 'Automatic lyrics'] },
-  creator: { fr: ['Tout Stalak Pro : sans filigrane, mode Clip, effets premium, paroles automatiques', 'Les packs : 5, 10 ou 30 vidéos d’un coup, chacune coupée autrement', 'Tes montages sauvegardés en ligne (100 Go) et la Galerie', 'Plus de paroles automatiques chaque jour', 'Parler à un humain'],
-    en: ['All of Stalak Pro: no watermark, music video mode, premium effects, automatic lyrics', 'Packs: 5, 10 or 30 videos at once, each cut differently', 'Your edits saved online (100 GB) and the Gallery', 'More automatic lyrics every day', 'Talk to a human'] },
+  pro: { fr: ['Sans filigrane, sans pub', 'Les effets premium et tous les filtres', 'Les paroles mot par mot et karaoké, toutes les tailles', 'Les paroles automatiques'],
+    en: ['No watermark, no ads', 'Premium effects and every filter', 'Word-by-word and karaoke lyrics, every size', 'Automatic lyrics'] },
+  creator: { fr: ['Tout Stalak Pro : sans filigrane, effets premium, paroles automatiques', 'Les packs : 5, 10 ou 30 vidéos d’un coup, chacune coupée autrement', 'Tes montages sauvegardés en ligne (100 Go) et la Galerie', 'Plus de paroles automatiques chaque jour', 'Parler à un humain'],
+    en: ['All of Stalak Pro: no watermark, premium effects, automatic lyrics', 'Packs: 5, 10 or 30 videos at once, each cut differently', 'Your edits saved online (100 GB) and the Gallery', 'More automatic lyrics every day', 'Talk to a human'] },
 };
 export function welcomeEmail(env, lang, { kind = 'trial', interval = 'month', endsAt, amount = null, cancel, plan = 'pro' }) {
   const fr = lang === 'fr', when = dayOf(endsAt, fr), offer = kind === 'offer1', year = !offer && interval === 'year';

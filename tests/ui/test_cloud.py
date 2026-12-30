@@ -330,7 +330,7 @@ async def t_clip_downgrade(p):
     assert 'protag' in await pg.get_attribute('#clSaveHere', 'class') or await pg.is_hidden('#clSaveHere')
     await open_project(pg, 'Mon clip', timeout=60000)
     assert await pg.evaluate("window.__S.kind") == 'reel'
-    st = await status(pg); assert 'mode Clip fait partie de Stalak Pro' in st, st
+    st = await status(pg); assert 'est un clip. Stalak n’en fait plus' in st, st
     return t
 
 async def t_no_r2(p):

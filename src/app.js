@@ -797,7 +797,7 @@ const I18N_EN = /*@EN*/{
   "acct.codeHint": "Check your spam folder too. The code works for 10 minutes.",
   "acct.proT": "Stalak plans",
   "acct.perk1": "No Stalak logo at the end of your videos",
-  "acct.perk2": "Music video mode: the whole song in 16:9",
+  "acct.perk2": "Every filter and the premium effects",
   "acct.perk3": "Your projects saved online",
   "acct.perk4": "Your lyrics written and synced automatically",
   "acct.month": "€9.99 a month",
@@ -871,8 +871,6 @@ const I18N_EN = /*@EN*/{
   "pt.slide": "slide",
   "pt.s1t": "No more logo at the end",
   "pt.s1p": "Your videos end on you, without the 3 Stalak seconds.",
-  "pt.s2t": "Music video mode",
-  "pt.s2p": "The whole song in 16:9, with effects. Pick “Music video” at the Sound step.",
   "pt.s3t": "Cloud saving",
   "pt.s3p": "Your projects will follow you from one device to another.",
   "pt.s4t": "Automatic lyrics",
@@ -1059,8 +1057,8 @@ const I18N_EN = /*@EN*/{
   "pr.q.videos": "Are my videos sent to your servers?",
   "pr.a.videos": "No: editing and export happen on your device. Only the projects you choose to save online (Creator Plus) are kept in your account, privately.",
   "pr.w.t": "What Pro does for you",
-  "pr.w1t": "Your music video, ready for YouTube",
-  "pr.w1p": "No more hours in editing software. Import your song and your takes, and Stalak edits the whole track in 16:9: cuts on the beat, lips perfectly in sync, effects. All that’s left is to post.",
+  "pr.w1t": "Your snippet, ready to post",
+  "pr.w1p": "No more hours in editing software. Import your song and your takes, and Stalak does the edit: cuts on the beat, lips perfectly in sync, effects, no watermark. All that’s left is to post.",
   "pr.w2t": "Post every day, effortlessly",
   "pr.w2p": "A pack is 5, 10 or 30 all-different videos from the same song, made in one go. Enough to feed your TikTok and Reels for a month, from a single session.",
   "pr.w3t": "Your video, your signature",
@@ -1097,7 +1095,7 @@ const I18N_EN = /*@EN*/{
   "cl.fetching": "Reading the project…",
   "cl.restoring": "Putting your edit back together…",
   "cl.opened": "“{name}” is open, just as you left it.",
-  "cl.clipNoPro": "“{name}” is a music video: music video mode is for subscribers, so it opens as a TikTok / Reels. Your clip is kept: it comes back when you go Pro and pick Clip.",
+  "cl.clipNoPro": "“{name}” is a music video. Stalak no longer makes them, so it opens as a TikTok / Reels. Your song and your takes are all there.",
   "cl.openAskT": "Open this project?",
   "cl.openAskP": "The current project will be replaced. Save it first if you want to keep it.",
   "cl.openYes": "Open",
@@ -1174,7 +1172,6 @@ const I18N_EN = /*@EN*/{
   "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.goT": "Try Creator Plus free for {n} days", "gd.pp.legal": "Then {m}/month from {d} unless you cancel. Cancel anytime.", "gd.pp.billM": "Billed monthly · cancel anytime", "gd.pp.billT": "{n} days free, then {m}/month · cancel anytime before", "gd.pp.pro": "Just remove the logo — Pro", "of1.fine": "{p} today, then {m}/month in 7 days. Cancel anytime.",
   "hero.make": "Make my video", "gd.home": "Tap here, pick your song", "gd.homeS": "Tap here to make your first snippet!", "gd.x": "Close the guide", "gd.again": "See the guide again", "gd.newP": "Your song + 2 takes → a TikTok",
   "hb.bub": "Tap here to make your first snippet!", "hb.tag": "From 3 takes",
-  "hero.clip": "<b>Music video mode</b>: your whole song in 16:9, for subscribers",
   "hero.song": "Choose my song",
   "hero.demo": "See an example",
   "ap.noacct": "You don’t need an account to make videos. It’s only for subscribing and getting your projects back.",
@@ -1233,7 +1230,7 @@ const I18N_EN = /*@EN*/{
   "pl.res.c2": "Your projects on all your devices",
   "pl.res.c3": "A human answers you, live or within 24 h",
   "pl.res.p1": "Your videos end on you: no watermark, or your badge",
-  "pl.res.p2": "Your 16:9 YouTube music video, edited by itself",
+  "pl.res.p2": "Every filter and the effects, right on the beat",
   "pl.res.p3": "Word-by-word lyrics that get people singing your hook",
   "pl.res.f1": "Make as many videos as you want, cut on the beat",
   "pl.res.f2": "A random watermark badge on every video",
@@ -1275,7 +1272,6 @@ const I18N_EN = /*@EN*/{
   "pl.f.cloud": "<strong>Online saving</strong>: 100 GB, on all your devices",
   "pl.f.human": "<strong>Talk to a human</strong>: live, or an answer by email within 24 hours",
   "pl.f.nowm": "<strong>Choose your watermark, or none</strong>",
-  "pl.f.clip": "<strong>Music video mode</strong>: your 16:9 YouTube video, edited for you",
   "pl.f.fx": "<strong>Premium effects</strong>",
   "pl.f.text": "<strong>Word-by-word and karaoke lyrics</strong>, every size",
   "pl.f.filters": "<strong>Every video filter</strong>",
@@ -1289,7 +1285,7 @@ const I18N_EN = /*@EN*/{
   "pl.v.ad": "With watermark",
   "pl.r.filters": "Video filters",
   "pl.v.all": "All",
-  "pl.r.clip": "16:9 YouTube music video and premium effects",
+  "pl.r.clip": "Premium effects",
   "pl.r.autoly": "Lyrics written and synced for you",
   "pl.v.20d": "20 a day",
   "pl.v.60d": "60 a day",
@@ -1399,7 +1395,7 @@ const I18N_EN = /*@EN*/{
   "pp.b": "Without the logo",
   "pp.b.alt": "The same frame of your video, without the logo",
   "pp.bill": "{y} billed once a year · cancel anytime",
-  "pp.also": "Also with Pro: Music video mode (16:9) and every filter.",
+  "pp.also": "Also with Pro: every filter and the premium effects.",
   "pp.go": "Go Pro",
   "tr.go": "Try Pro free for {n} days",
   "of1.go": "Remove the watermark for {p}",
@@ -2010,7 +2006,7 @@ const I18N_FR = /*@FR*/{
   "cl.fetching": "Lecture du projet…",
   "cl.restoring": "Remise en place du montage…",
   "cl.opened": "« {name} » est ouvert, comme tu l’avais laissé.",
-  "cl.clipNoPro": "« {name} » est un clip : le mode Clip est réservé aux abonnés, il s’ouvre donc en TikTok / Reels. Ton clip est gardé : il revient quand tu passes à Pro et choisis Clip.",
+  "cl.clipNoPro": "« {name} » est un clip. Stalak n’en fait plus, il s’ouvre donc en TikTok / Reels. Ton son et tes prises sont tous là.",
   "cl.openAskT": "Ouvrir ce projet ?",
   "cl.openAskP": "Le projet en cours sera remplacé. Sauvegarde-le d’abord si tu veux le garder.",
   "cl.openYes": "Ouvrir",
@@ -5928,7 +5924,13 @@ function filtOverlay(c, idx, t, lw, lh){
    removes from one video. */
 const FEAT_PLAN = { nowm: 'pro', clip: 'pro', fx: 'pro', text: 'pro', filters: 'pro', lyrics: 'pro', pack5: 'creator', pack10: 'creator', pack30: 'creator', cloud: 'creator', human: 'creator', tiktok: 'pro' /* Réseaux sociaux, 21/11 */ };
 const PLAN_TAG = { pro: 'PRO', creator: 'CREATOR+' };
+/* (30/12, owner: « le truc clip, il faudrait l'enlever de stalak ») the Clip mode is no longer offered to anyone. Until CLIP_UNTIL,
+   someone who already subscribes still finds it in the previous version (/v1/), because the terms promise 30 days' notice; after
+   that date it goes away by itself. 0 = gone for everyone at once. The code stays (Stalak Clip): docs/clip/RETRAIT.md. */
+const CLIP_UNTIL = Date.UTC(2027, 0, 31, 23, 0);   // 1/02/2027, 0 h in Paris
+const clipLeft = () => Date.now() < CLIP_UNTIL;
 function can(feat){
+  if (feat === 'clip' && !clipLeft()) return false;
   if (!ACCT) return feat !== 'nowm';
   if (typeof acctHas === 'function') return !!acctHas(feat);
   return acctPro();
@@ -5943,6 +5945,7 @@ function planTag(el, feat, on){
 const packFeat = n => +n >= 30 ? 'pack30' : +n >= 10 ? 'pack10' : 'pack5';
 /* the padlocks drawn again when the account or the pack size changes */
 function planTags(){
+  clipSeg();
   planTag($('#kindSeg button[data-v="clip"]'), 'clip'); planTag($('#kindSeg4 button[data-v="clip"]'), 'clip');
   $$('#frameSeg button').forEach(b => planTag(b, 'clip', !!ACCT && !can('clip') && b.dataset.v !== 'fit'));
   planTag($('#packBtn'), packFeat($('#packSel') ? $('#packSel').value : 10));
@@ -10575,8 +10578,11 @@ function setFormat(f){ S.fmt = f; [W, H] = FORMATS[f]; try { frameUI(); } catch(
   filtUI(); showFrame(S.cursor); }
 
 /* ---------- what is being made: a TikTok / Reels (vertical, a few bars) or a clip (the whole song, 16:9 landscape) ---------- */
+// the choice « TikTok / Reels » or « Clip »: only for a subscriber, as long as the Clip mode is still there for them
+function clipSeg(){ const k = $('#kindPick'); if (k) k.hidden = !isClip() && !(ACCT && can('clip')); }
 function kindUI(){
   const clip = isClip();
+  clipSeg();
   $$('#kindSeg button, #kindSeg4 button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.kind));
   // (audit 13/11, n° 1) never written again when it already says that: a text written again is « painted » again, and on the
   // home page it counted as its biggest picture, only once the app had loaded (4.5 s on a slow phone instead of 1.4)
@@ -11144,7 +11150,6 @@ const songPick = () => { homeEv('home_song'); if (guideOn()){ gd2Done('home'); d
 $('#songFile').addEventListener('cancel', () => homeEv('home_pick_none'));
 $('#heroSong').onclick = songPick;
 $('#songDrop').addEventListener('click', e => { homeEv('home_song'); if (window.StalakM3 && MOB.matches && window.StalakM3.son && window.StalakM3.son()) e.preventDefault(); });
-if ($('#heroClip')) $('#heroClip').onclick = () => kindPick('clip');
 $('#heroDemo').onclick = () => { homeEv('home_demo'); $('#demoBtn').click(); };
 /* (23/11, maquette A) the pill under them: the average note of the customer reviews (written in the page by build_site.py from
    site_src/avis.json) and the real number of videos made (/api/stats/exports, asked once). The number missing: the note
@@ -11342,7 +11347,7 @@ function crashBarUi(){
     diag('export précédent jamais fini (onglet fermé par le navigateur' + (left ? ', après avoir quitté Stalak' : '') + ') : le prochain sera plus léger'); setTimeout(() => say('exp.crashed'), 800); setTimeout(crashBarUi, 900); } }
 { let t = null; try { t = sessionStorage.getItem('stalak:trySong'); sessionStorage.removeItem('stalak:trySong'); } catch(e){}
   if (t){ const d = [$('#songDrop'), $('#mhNew'), $('#heroSong')].find(e => e && e.getClientRects().length) || $('#songDrop'); /* (refonte mobile) on a phone the import square is not on the home screen: its main button is put forward */ d.classList.add('try'); try { d.scrollIntoView({ block: 'center' }); (d.id === 'songDrop' ? $('#songFile') : d).focus({ preventScroll: true }); } catch(e){} say('dv.tryNow'); setTimeout(() => d.classList.remove('try'), 6000); } }
-if (store.get('stalak:kind') === 'clip' && !window.StalakAccount && !guideOn()) setKind('clip', true); else kindUI();
+if (store.get('stalak:kind') === 'clip' && clipLeft() && !window.StalakAccount && !guideOn()) setKind('clip', true); else kindUI();
 diag('navigateur : ' + navigator.userAgent);
 diag('WebCodecs : décodeur vidéo ' + (window.VideoDecoder ? 'oui' : 'non') + ', encodeur vidéo ' + (window.VideoEncoder ? 'oui' : 'non') + ', décodeur audio ' + (window.AudioDecoder ? 'oui' : 'non') + ', encodeur audio ' + (window.AudioEncoder ? 'oui' : 'non'));
 player.addEventListener('error', () => diag('lecteur audio : erreur ' + (player.error && player.error.code)));
@@ -11498,7 +11503,7 @@ passant d'une prise à l'autre, avec une synchro des lèvres parfaite, puis expo
 
 LE SITE, EN 4 ÉTAPES (onglets en haut : 1 Son, 2 Prises, 3 Paroles, 4 Montage)
 1. Son
-- « Je fais » : « TikTok / Reels » (vidéo verticale 9:16, tout le son ou 4, 8, 12 mesures) ou « Clip » (vidéo 16:9 sur tout le morceau, avec des effets).
+- La vidéo est verticale (9:16), sur tout le son ou sur 4, 8, 12 mesures.
 - « Importer la musique » : MP3, WAV, M4A, ou directement une vidéo (MP4, MOV) : Stalak prend le son de la vidéo. « ▶ Écouter » pour l'entendre.
 - Choisir le passage : par défaut « Tout le son » (le morceau entier). « Durée » : Tout le son, 4, 8 ou 12 mesures. Toucher la forme d'onde déplace le début du passage (avec Tout le son, ça va alors jusqu'à la fin).
 - « Les coupes ne tombent pas en rythme ? » : toucher TAP lance le son, puis taper TAP en rythme sur chaque temps, en commençant sur un temps fort (au moins 8 fois) ; le BPM s'affiche ; « Valider » règle le rythme (une pause de plus de 2 secondes recommence les taps). « ▶ Vérifier avec des bips » fait entendre un bip sur chaque temps pour vérifier ; il se lance aussi tout seul après « Valider ».
@@ -11509,14 +11514,13 @@ LE SITE, EN 4 ÉTAPES (onglets en haut : 1 Son, 2 Prises, 3 Paroles, 4 Montage)
 - Sur iPhone, Stalak peut s'installer comme une app : bouton Partager de Safari, puis « Sur l'écran d'accueil ». Le son sort même quand l'iPhone est en mode silencieux.
 - « + Plans d'ambiance » (optionnel) : des vidéos sans chant glissées entre les prises.
 3. Paroles
-- « Coller mes paroles » (une phrase par ligne), « Importer un .txt », ou « Sans paroles » (par défaut en Clip).
+- « Coller mes paroles » (une phrase par ligne), « Importer un .txt », ou « Sans paroles ».
 - « Caler automatiquement » écoute la voix et place chaque phrase ; c'est une proposition : écouter chaque phrase avec ▶ et la décaler avec − / + ; les phrases « à vérifier » sont les moins sûres. « Caler au tap » : toucher TAP (ou la barre espace) au début de chaque phrase.
 - « Transcription auto » (Stalak Pro, sur stalak.app) : choisir la langue chantée (Auto, Français, English), puis « Écrire mes paroles » : Stalak écoute la voix du passage choisi à l'étape 1 et écrit les paroles, déjà calées (karaoké et mot par mot compris). Ensuite on relit : toucher une phrase pour corriger un mot, ▶ pour écouter, − / + pour décaler. « Les réécrire » recommence. Pour un meilleur résultat : choisir la bonne langue chantée plutôt qu'Auto, et si on a la voix seule de la chanson (a cappella), l'importer avec le lien « Tu as la voix seule (a cappella) ? » sous le bouton : elle sert seulement à écrire les paroles (le son du montage ne change pas). Limites : 8 minutes de passage au plus, 20 transcriptions par jour. Sans Stalak Pro, le bouton porte un badge PRO et ouvre la page Stalak Pro. Sur la page claude.ai, la transcription n'est pas disponible : coller ses paroles.
 - Style : position (haut, milieu, bas), police, couleur, contour, taille S/M/L, apparition (mot par mot, phrase entière, karaoké, surlignage).
 4. Montage
 - Coupes : Auto, Sur les mots, Par mesure. Rythme : Posé, Normal, Nerveux. Ambiance (plans d'ambiance) : Aucun, Un peu, Beaucoup.
-- Effets (Clip seulement) : Aucun, Sobre, Intense. Les ronds au-dessus des plans sont les effets : en toucher un pour le changer ou le supprimer, « + Effet » pour en ajouter. Effets : flash blanc, flash + zoom, zoom, secousse, noir, rafale, ralenti.
-- Format : en TikTok / Reels 9:16, 4:5 ou 1:1 ; en Clip 16:9 (ou 9:16). « Meilleure prise auto ». « ↻ Régénérer » donne un autre montage.
+- Format : 9:16, 4:5 ou 1:1. « Meilleure prise auto ». « ↻ Régénérer » donne un autre montage.
 - Toucher un plan : « Changer de prise », « Garder ce plan », « Exclure ce passage » ; « Ajouter un plan » coupe ce plan en deux sur le temps le plus proche de l'endroit touché, la deuxième moitié passe sur une autre prise.
 - L'aperçu est allégé pour rester fluide ; la vidéo exportée est en pleine qualité, à partir des vidéos originales.
 - Pendant l'export, un écran montre la mascotte qui construit un igloo : il avance avec l'export, « Annuler » l'arrête.
@@ -11551,7 +11555,7 @@ switching from one take to another, with perfect lip sync, then exports the vide
 
 THE SITE, IN 4 STEPS (tabs at the top: 1 Sound, 2 Takes, 3 Lyrics, 4 Edit)
 1. Sound
-- "I'm making": "TikTok / Reels" (vertical 9:16 video, the whole song or 4, 8, 12 bars) or "Music video" (16:9 video of the whole song, with effects).
+- The video is vertical (9:16), with the whole song or 4, 8, 12 bars.
 - "Import your music": MP3, WAV, M4A, or a video directly (MP4, MOV): Stalak takes the video's sound. "▶ Listen" to hear it.
 - Picking the part: by default "Whole song". "Length": Whole song, 4, 8 or 12 bars. Tapping the waveform moves the start of the part (with Whole song, it then goes to the end).
 - "Cuts not on the beat?": tapping TAP starts the song, then tap TAP in time on every beat, starting on a strong beat (at least 8 times); the BPM shows up; "Apply" sets the tempo (a pause of more than 2 seconds starts the taps over). "▶ Check with beeps" plays a beep on every beat to check; it also starts by itself after "Apply".
@@ -11562,14 +11566,13 @@ THE SITE, IN 4 STEPS (tabs at the top: 1 Sound, 2 Takes, 3 Lyrics, 4 Edit)
 - On iPhone, Stalak can be installed as an app: Safari's Share button, then "Add to Home Screen". The sound plays even when the iPhone is on silent.
 - "+ B-roll" (optional): videos without singing, slipped between the takes.
 3. Lyrics
-- "Paste my lyrics" (one line per row), "Import a .txt", or "No lyrics" (the default for a music video).
+- "Paste my lyrics" (one line per row), "Import a .txt", or "No lyrics".
 - "Sync automatically" listens to the voice and places each line; it's a suggestion: listen to each line with ▶ and nudge it with − / +; lines marked "check" are the least sure. "Sync by tapping": tap TAP (or the space bar) at the start of each line.
 - "Auto transcription" (Stalak Pro, on stalak.app): pick the sung language (Auto, Français, English), then "Write my lyrics": Stalak listens to the voice in the part picked in step 1 and writes the lyrics, already synced (karaoke and word by word included). Then read them over: tap a line to fix a word, ▶ to listen, − / + to nudge. "Write them again" starts over. For the best result: pick the right sung language rather than Auto, and if you have the song's vocals alone (a cappella), import them with the "Got the vocals alone (a cappella)?" link under the button: they're only used to write the lyrics (the sound of the edit doesn't change). Limits: a part of 8 minutes at most, 20 transcriptions a day. Without Stalak Pro, the button has a PRO badge and opens the Stalak Pro page. On the claude.ai page, transcription isn't available: paste the lyrics.
 - Style: position (top, middle, bottom), font, color, outline, size S/M/L, reveal (word by word, whole line, karaoke, highlight).
 4. Edit
 - Cuts: Auto, On the words, Every bar. Pace: Chill, Normal, Punchy. B-roll: None, A little, A lot.
-- Effects (music video only): None, Subtle, Intense. The dots above the shots are the effects: tap one to change or remove it, "+ Effect" to add one. Effects: white flash, flash + zoom, zoom, shake, black, burst, slow-mo.
-- Format: for TikTok / Reels 9:16, 4:5 or 1:1; for a music video 16:9 (or 9:16). "Auto best take". "↻ Shuffle" makes another edit.
+- Format: 9:16, 4:5 or 1:1. "Auto best take". "↻ Shuffle" makes another edit.
 - Tapping a shot: "Swap take", "Keep this shot", "Exclude this part"; "Add a shot" splits the shot in two on the beat nearest to where you tapped, the second half uses another take.
 - The preview is lighter so it stays smooth; the exported video is full quality, from the original videos.
 - During the export, a screen shows the mascot building an igloo: it moves along with the export, "Cancel" stops it.
@@ -12676,7 +12679,7 @@ function acctSync(){
   planTags();   // the padlocks of the plans (App & montage)
   textGate();
   if (S.done) doneUi();
-  if (pro && !acctWasPro && !guideOn() && store.get('stalak:kind') === 'clip' && !isClip() && !S.song && !S.exporting) setKind('clip', true);
+  if (pro && can('clip') && !acctWasPro && !guideOn() && store.get('stalak:kind') === 'clip' && !isClip() && !S.song && !S.exporting) setKind('clip', true);
   if (pro) apWhyK = null;
   if (apWhyK && apWhyHas(apWhyK)) apWhyK = null;
   acctWasPro = pro;

@@ -31,6 +31,12 @@
 # (20/12/2026, accord du propriétaire) les 4 adresses Miss the Rage ne redirigent plus : elles répondent 404.
 # La 301 vers /rap-snippet-video (une page qui ne répond pas à la question) risquait d'être lue comme un « soft 404 ».
 
+# (30/12/2026, demande du propriétaire) le mode Clip est retiré : ses deux pages mènent aux pages « clip de rap »
+/music-video                   /music-video-maker-for-rappers  301
+/music-video.html              /music-video-maker-for-rappers  301
+/fr/clip                       /fr/faire-un-clip-de-rap        301
+/fr/clip.html                  /fr/faire-un-clip-de-rap        301
+
 # anciennes pages anglaises (/en/…) -> la racine
 /en                            /                         301
 /en/                           /                         301
