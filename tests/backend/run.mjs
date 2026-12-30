@@ -4336,6 +4336,26 @@ Thanks again,
 `);
 });
 
+test('Clip mode ends (30/12): one e-mail per real subscriber, in their language, once; tried again when Resend refuses', async () => {
+  const { clipNotice, clipMail, CLIP_MAIL_BEFORE, CLIP_MAIL_END } = await import('../../functions/_lib/clipmail.js');
+  const env = makeEnv({ PADDLE_ENV: 'production' }), now = Date.UTC(2026, 11, 30, 15), mails = () => outbound.filter((o) => o.url === 'https://api.resend.com/emails' && o.body && /Clip/.test(o.body.subject || ''));
+  const add = async (n, lang, status, e = 'production', started = now - 864e5, id = '') => { const u = (await login(env, `${n}@example.com`, lang)).user; env.DB.raw.prepare('INSERT INTO subscriptions (id, user_id, status, env, started_at, updated_at, last_event_at) VALUES (?,?,?,?,?,?,1)').run('sub_clip_' + n + id, u.id, status, e, started, now); return u; };
+  const a = await add('clip.fr', 'fr', 'active'); await add('clip.en', 'en', 'trialing', 'production', null);
+  env.DB.raw.prepare('INSERT INTO subscriptions (id, user_id, status, env, started_at, updated_at, last_event_at) VALUES (?,?,?,?,?,?,1)').run('sub_clip_two', a.id, 'past_due', 'production', now - 9e8, now);
+  await add('clip.gone', 'fr', 'canceled'); await add('clip.test', 'fr', 'active', 'sandbox'); await add('clip.new', 'fr', 'active', 'production', CLIP_MAIL_BEFORE + 1); await login(env, 'clip.free@example.com', 'fr');
+  const n0 = mails().length;
+  assert.equal(await clipNotice(env, now, 0), 2);
+  const m = mails().slice(n0).map((o) => o.body);
+  assert.deepEqual(m.map((b) => b.to[0]).sort(), ['clip.en@example.com', 'clip.fr@example.com']);
+  assert.equal(m.find((b) => b.to[0] === 'clip.en@example.com').subject, clipMail('en').subject); assert.equal(m.find((b) => b.to[0] === 'clip.fr@example.com').text, clipMail('fr').text);
+  assert.equal(await clipNotice(env, now + 3600e3, 0), 0, 'never twice');
+  assert.equal(await clipNotice(makeEnv(), now, 0), 0, 'never in sandbox'); 
+  await add('clip.late', 'fr', 'active'); assert.equal(await clipNotice(env, CLIP_MAIL_END, 0), 0, 'no late notice');
+  const f = globalThis.fetch; globalThis.fetch = async () => new Response('{}', { status: 500 });
+  try { assert.equal(await clipNotice(env, now, 0), 0); } finally { globalThis.fetch = f; }
+  assert.equal(await clipNotice(env, now, 0), 1, 'the next hour tries again');
+});
+
 test('thank-you e-mail: never in sandbox, never to the customers of before (migration 0012), never blocks the webhook', async () => {
   const before = thanksMails().length;
   // sandbox
@@ -5846,7 +5866,7 @@ import { trialMails, cleanWhyText, cancelStats, trialMailPreview, PREVIEW_KEYS, 
 import { seedCancels } from '../fixtures/cancels-seed.mjs';
 const TM_ENV = { AUTH_SECRET: TRIAL_SECRET, PADDLE_ENV: 'production', TRIAL_EMAILS: '1' };
 const tick = () => new Promise((r) => setTimeout(r, 30));
-const mailsTo = (email, from = 0) => outbound.slice(from).filter((o) => o.url === 'https://api.resend.com/emails' && o.body.to[0] === email);
+const mailsTo = (email, from = 0) => outbound.slice(from).filter((o) => o.url === 'https://api.resend.com/emails' && !/^(Le mode Clip|Clip mode)/.test((o.body || {}).subject || '') && o.body.to[0] === email);
 
 test('trial mails 2/12: welcome once when a trial really starts, in the account language, with the real amount and the 2-tap cancel; off / sandbox: nothing', async () => {
   const calls = []; extraFetch = paddleFake(calls, { amount: '959', currency: 'USD' });

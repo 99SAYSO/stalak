@@ -11,4 +11,4 @@ Demande du propriétaire (30/12, 14 h 11) : « le truc clip, il faudrait l'enlev
 - Compteurs, droits côté serveur (`entitlements.js`) et tableau de bord : inchangés.
 
 ## Après le 1er février 2027
-Enlever la phrase sur le 31 janvier dans `functions/_lib/help-guide.js`, `site_src/terms.html` et `site_src/fr/conditions.html`.
+Enlever `functions/_lib/clipmail.js` (et son appel dans `router.js`), et la phrase sur le 31 janvier dans `functions/_lib/help-guide.js`, `site_src/terms.html` et `site_src/fr/conditions.html`.

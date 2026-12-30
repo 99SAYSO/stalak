@@ -28,6 +28,7 @@ import { helpChat } from './help.js';
 import { admin } from './admin.js';
 import { support } from './support.js';
 import { cancelThanks } from './thanks.js';
+import { maybeClipNotice } from './clipmail.js';
 import { optinAsk, optinLink } from './optin.js';
 import { presence, bump, event, exportTotal, bumpUserDay } from './metrics.js';
 
@@ -443,6 +444,8 @@ async function dispatch(request, env, ctx) {
           if (u) await bumpUserDay(env, u.id, 'open');
           // 2/12 (owner, 19 h 05): the e-mails of the trial, at most once an hour, never from a branch preview (trialmail.js)
           if (!isPreviewHost(url.hostname)) await maybeTrialMails(env, ctx);
+          // 30/12 (owner's « oui »): the end of the Clip mode, one e-mail to the subscribers (clipmail.js)
+          if (!isPreviewHost(url.hostname)) await maybeClipNotice(env, ctx);
           return meResponse(env, u);
         }
         if (method !== 'PATCH') break;

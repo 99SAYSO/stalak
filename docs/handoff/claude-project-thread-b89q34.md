@@ -1,6 +1,6 @@
 # Retirer le mode Clip (30/12/2026)
 
-Statut : **PRÊT, PAS EN LIGNE, attend le oui du propriétaire.** Branche `claude/project-thread-b89q34`, partie de `main` `6253651` (la cassette, `v11`). Pas de migration. Test : https://claude-project-thread-b89q34.stalak-site.pages.dev/fr/
+Statut : **PRÊT. SON OUI : « Oui, et prévenir les abonnés », sur la carte, le 30/12 à 15 h 02.** `v12` (« v2.3 ») déjà posée. Branche `claude/project-thread-b89q34`, partie de `main` `6253651` (la cassette, `v11`). Pas de migration. Test : https://claude-project-thread-b89q34.stalak-site.pages.dev/fr/
 
 ## Ce qui change
 1. V2 : plus de « Clip » à côté de 15 / 30 / 60 s, plus de format 16:9, plus de panneau « Le clip de la chanson entière ». Un brouillon déjà en 16:9 s'ouvre toujours.
@@ -19,10 +19,10 @@ Serveur 184/184. Ancienne version : formules 137/137, essai Pro 205/205, pied de
 
 ## Pour publier, après son oui
 1. Si `main` a bougé depuis `6253651` : fusionner et refabriquer (`python3 build_site.py --domain stalak.app --email contact@stalak.app`, puis `python3 build.py`).
-2. Mettre le numéro de version suivant dans `VERSION` et `functions/_lib/releases.js`.
-3. Envoyer le mail ci-dessous aux personnes abonnées (**pas envoyé**, il lui faut aussi son oui).
+2. Si `main` est toujours à `6253651`, il n'y a rien à fusionner ni à refabriquer : `main` avance jusqu'au bout de cette branche.
+3. **Le mail part tout seul** dans l'heure qui suit la mise en ligne (`functions/_lib/clipmail.js`, appelé par `/api/me`, une fois par compte abonné, jamais depuis une adresse de test). Rien à faire à la main.
 
-## Mail proposé aux abonnés
+## Mail aux abonnés (validé avec la carte)
 Objet : Le mode Clip s'arrête le 31 janvier
 
 > Salut,

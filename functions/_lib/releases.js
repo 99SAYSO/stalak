@@ -15,6 +15,7 @@ export const RELEASES = [
   { v: 'v9', name: 'v2', d: '2026-12-29', title: 'La V2 : la caméra est l’accueil', notes: 'On filme dès l’arrivée, montage refait avec effets, écran de fin et « Mes snippets » ; l’ancienne version reste à /v1/' },
   { v: 'v10', name: 'v2.1', d: '2026-12-30', title: 'La V2 corrigée après la première nuit', notes: 'Le son demandé avant la caméra, une flèche et une vraie pause pendant le tournage, « Annuler » qui répond, Android : sortie du navigateur d’Instagram, bouton TikTok et changement de formule corrigés' },
   { v: 'v11', name: 'v2.2', d: '2026-12-30', title: 'La cassette : la page du son refaite', notes: 'Une cassette et un seul bouton pour mettre son son, puis la caméra s’ouvre toute seule ; les cookies demandés dans le ciel au-dessus de la cassette (téléphone), sans rien cacher ; la nuit qui danse autour de la cassette ; les pages du compte, des formules et de l’aide au nouveau look ; « Filmer un nouveau snippet » repart sans son ; la barre avant / après fluide ; une page pour mettre Stalak sur l’écran du téléphone ; les prises filmées calées sur le son à moins d’une image (avant : 50 ms de retard, 230 en Bluetooth), tout plus fluide, nouvelle mascotte du compte' },
+  { v: 'v12', name: 'v2.3', d: '2026-12-30', title: 'Le mode Clip retiré', notes: 'Plus de « Clip » ni de 16:9, dans l’appli, les formules, les pages et les mails ; les personnes déjà abonnées le gardent dans l’ancienne version jusqu’au 31 janvier et reçoivent un mail' },
 ];
 
 // the version live on a day ('YYYY-MM-DD')
