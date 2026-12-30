@@ -96,18 +96,6 @@
                (app.js heroProof). No note and no number: nothing shown. -->
           <p class="hero-proof" id="heroProof" data-mean="" hidden><span class="hp-stars" id="hpStars" aria-hidden="true"></span><span id="hpTxt"></span></p>
         </div>
-        <!-- Marketing & croissance (07/11, rapport chiffres : le mode Clip, 1re raison d'ouvrir Pro) : choisit « Clip » à l'étape 1
-             (#kindSeg, le choix qui existe déjà) et l'amène sous les yeux ; rien d'autre ne change -->
-        <button type="button" class="hero-clip" id="heroClip" data-i18n="hero.clip">Le <b>mode Clip</b>&nbsp;: tout ton morceau en 16:9, pour les abonnés</button>
-        <script>(function (b) { if (!b) return;
-          b.addEventListener('click', function () {
-            var k = document.querySelector('#kindSeg button[data-v="clip"]'); if (!k) return;
-            if (k.getAttribute('aria-pressed') !== 'true') k.click();
-            var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-            (k.closest('.kindpick') || k).scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
-            try { k.focus({ preventScroll: true }); } catch (e) { k.focus(); }
-          });
-        })(document.currentScript.previousElementSibling);</script>
       </div>
     </div>
     <h2 class="mh-lastT" id="mhLastT" hidden data-i18n="mh.last">Tes derniers montages</h2>
@@ -122,7 +110,8 @@
     <ul class="mh-list" id="mhList" hidden></ul>
     <div class="card">
       <h2 data-i18n="p1.title">Choisis ton son</h2>
-      <div class="kindpick">
+      <!-- (30/12) hidden: the Clip mode is no longer offered (app.js, CLIP_UNTIL) -->
+      <div class="kindpick" id="kindPick" hidden>
         <span class="label" data-i18n="p1.kind">Je fais</span>
         <div class="seg kindseg" role="group" aria-label="Ce que tu fais" data-i18n-attr="aria-label:p1.kind.aria" id="kindSeg">
           <button type="button" data-v="reel" aria-pressed="true">TikTok / Reels</button>
@@ -445,11 +434,6 @@
               <button type="button" data-v="sobre" aria-pressed="true" title="Quelques effets aux moments forts de la musique : drops, refrains, breaks" data-i18n="fxl.sobre" data-i18n-attr="title:fxl.sobre.tip">Sobre</button>
               <button type="button" data-v="intense" aria-pressed="false" title="Plus d'effets : rafales de plans, secousses, ralentis" data-i18n="fxl.intense" data-i18n-attr="title:fxl.intense.tip">Intense</button>
             </div>
-            <span class="label" id="fxsLbl" data-i18n="p4.fx">Effets</span>
-            <div class="seg" role="group" aria-label="Effets du snippet" data-i18n-attr="aria-label:fxs.aria" id="fxsSeg">
-              <button type="button" data-v="non" aria-pressed="true" data-i18n="fxs.non">Sans</button>
-              <button type="button" data-v="oui" aria-pressed="false" data-i18n="fxs.oui">Avec</button>
-            </div>
             <span class="label" data-i18n="p4.fmt">Format</span>
             <div class="seg" role="group" aria-label="Format de la vidéo" data-i18n-attr="aria-label:p4.fmt.aria" id="fmtSeg">
               <button type="button" data-v="169" aria-pressed="false" title="Paysage : YouTube, clip" data-i18n-attr="title:fmt.169" hidden>16:9</button>
@@ -467,7 +451,6 @@
             <span class="label" data-i18n="p4.takes">Prises</span>
             <label class="chk best tip" for="bestChk" data-tip="Le site regarde tes prises (netteté, lumière, image qui saute, visage au centre) et met plus souvent la plus belle à chaque moment, en gardant de la variété. Les plans gardés ou exclus passent avant." data-i18n-attr="data-tip:best.tip"><input type="checkbox" id="bestChk"> <span data-i18n="best">Meilleure prise auto</span> <span class="best-why" data-i18n="best.why">(choisit les moments où on voit bien ton visage ; à toi de l’activer)</span></label>
           </div>
-          <p class="hint" id="fxsHint" data-i18n="fxs.hint">Le plan suivant clignote juste avant le drop, un plan glisse vers un ralenti fluide et finit en flash blanc, un moment se rejoue, le même plan se répète. Toujours calé sur la mesure.</p>
           <div class="filtbox" id="filtBox">
             <span class="label" data-i18n="filt.title">Filtre</span>
             <p class="hint" data-i18n="filt.hint">Un style pour toute la vidéo. Les paroles restent au-dessus, sans changer.</p>
@@ -661,7 +644,7 @@
       <button class="btn primary big pp-go" id="proPopGo" type="button" data-i18n="pp.go">Passer à Pro</button>
       <p class="tr-terms" data-trial-int="year" hidden></p>
       <button class="btn pp-later" id="proPopLater" type="button" data-i18n="pp.later">Plus tard</button>
-      <p class="pp-also" data-i18n="pp.also">Aussi avec Pro : le mode Clip 16:9 et tous les filtres.</p>
+      <p class="pp-also" data-i18n="pp.also">Aussi avec Pro : tous les filtres et les effets premium.</p>
     </div>
   </div>
 </div>
@@ -1033,7 +1016,7 @@
               <p class="pl-res-t" data-i18n="pl.res.t">Ce que ça change pour toi</p>
               <ul>
                 <li data-i18n="pl.res.p1">Tes vidéos finissent sur toi : sans filigrane, ou avec ton badge</li>
-                <li data-i18n="pl.res.p2">Ton clip YouTube 16:9, monté tout seul</li>
+                <li data-i18n="pl.res.p2">Tous les filtres et les effets, pile sur le beat</li>
                 <li data-i18n="pl.res.p3">Des paroles mot par mot qui font chanter ton refrain</li>
               </ul>
             </div>
@@ -1041,7 +1024,6 @@
             <ul class="pr-feats">
               <li data-i18n="pl.f.nowm"><strong>Choisis ton filigrane, ou aucun</strong></li>
               <li data-i18n="pl.f.keep"><strong>Garde chaque badge que tu drop</strong> : ta collection grandit à chaque export</li>
-              <li data-i18n="pl.f.clip"><strong>Le mode Clip</strong> : ton clip YouTube 16:9, monté tout seul</li>
               <li data-i18n="pl.f.fx"><strong>Les effets premium</strong></li>
               <li data-i18n="pl.f.text"><strong>Paroles mot par mot et karaoké</strong>, toutes les tailles</li>
               <li data-i18n="pl.f.filters"><strong>Tous les filtres</strong> vidéo</li>
@@ -1082,7 +1064,7 @@
           <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2.5"/></svg><span data-i18n="pr.t.secure">Paiement sécurisé par Paddle</span></li>
         </ul>
         <p class="pr-pay" data-i18n="pr.pay">Carte bancaire, Apple Pay, Google Pay ou PayPal. Prix en dollars ; les taxes de ton pays sont ajoutées au paiement.</p>
-        <section class="pr-why" aria-labelledby="apWhyT"><h3 id="apWhyT" data-i18n="pr.w.t">Ce que Pro fait pour toi</h3><ul><li class="pr-why-i"><img data-emo="gg" alt="" width="72" height="72"><div><h4 data-i18n="pr.w1t">Ton clip, prêt pour YouTube</h4><p data-i18n="pr.w1p">Fini les heures sur un logiciel de montage. Tu importes ton son et tes prises, Stalak monte le morceau entier en 16:9 : coupes sur le rythme, lèvres parfaitement synchro, effets. Tu n’as plus qu’à poster.</p></div></li><li class="pr-why-i"><img data-emo="hype" alt="" width="72" height="72"><div><h4 data-i18n="pr.w2t">Poste tous les jours, sans effort</h4><p data-i18n="pr.w2p">Un pack, c’est 5, 10 ou 30 vidéos toutes différentes du même son, créées d’un coup. De quoi nourrir ton TikTok et tes Reels pendant un mois, en une seule séance.</p></div></li><li class="pr-why-i"><img data-emo="cool" alt="" width="72" height="72"><div><h4 data-i18n="pr.w3t">Ta vidéo, ta signature</h4><p data-i18n="pr.w3p">Sans le logo Stalak, tes vidéos se terminent sur toi. Le rendu fait pro, et c’est ton nom qu’on retient.</p></div></li><li class="pr-why-i"><img data-emo="love" alt="" width="72" height="72"><div><h4 data-i18n="pr.w4t">Des paroles qui font chanter</h4><p data-i18n="pr.w4p">Le karaoké s’allume au rythme de ta voix, mot après mot, en grand ou en discret. Ceux qui regardent lisent, chantent avec toi et retiennent ton refrain.</p></div></li></ul></section>
+        <section class="pr-why" aria-labelledby="apWhyT"><h3 id="apWhyT" data-i18n="pr.w.t">Ce que Pro fait pour toi</h3><ul><li class="pr-why-i"><img data-emo="gg" alt="" width="72" height="72"><div><h4 data-i18n="pr.w1t">Ton snippet, prêt à poster</h4><p data-i18n="pr.w1p">Fini les heures sur un logiciel de montage. Tu importes ton son et tes prises, Stalak fait le montage : coupes sur le rythme, lèvres parfaitement synchro, effets, sans filigrane. Tu n’as plus qu’à poster.</p></div></li><li class="pr-why-i"><img data-emo="hype" alt="" width="72" height="72"><div><h4 data-i18n="pr.w2t">Poste tous les jours, sans effort</h4><p data-i18n="pr.w2p">Un pack, c’est 5, 10 ou 30 vidéos toutes différentes du même son, créées d’un coup. De quoi nourrir ton TikTok et tes Reels pendant un mois, en une seule séance.</p></div></li><li class="pr-why-i"><img data-emo="cool" alt="" width="72" height="72"><div><h4 data-i18n="pr.w3t">Ta vidéo, ta signature</h4><p data-i18n="pr.w3p">Sans le logo Stalak, tes vidéos se terminent sur toi. Le rendu fait pro, et c’est ton nom qu’on retient.</p></div></li><li class="pr-why-i"><img data-emo="love" alt="" width="72" height="72"><div><h4 data-i18n="pr.w4t">Des paroles qui font chanter</h4><p data-i18n="pr.w4p">Le karaoké s’allume au rythme de ta voix, mot après mot, en grand ou en discret. Ceux qui regardent lisent, chantent avec toi et retiennent ton refrain.</p></div></li></ul></section>
 
 
         <section class="pr-compare pl-compare" aria-labelledby="apCmpT">
@@ -1097,7 +1079,7 @@
               <tr><th scope="row" data-i18n="pr.r.size">Taille du texte</th><td class="pr-v"><span data-i18n="pr.v.m">M</span></td><td class="pr-v"><span data-i18n="pr.v.sml">S, M, L</span></td><td class="pr-colpro pr-v"><span data-i18n="pr.v.sml">S, M, L</span></td></tr>
               <tr><th scope="row" data-i18n="pr.r.anim">Apparition du texte</th><td class="pr-v"><span data-i18n="pr.v.line">Phrase entière</span></td><td class="pr-v"><span data-i18n="pr.v.all">+ mot par mot, karaoké</span></td><td class="pr-colpro pr-v"><span data-i18n="pr.v.all">+ mot par mot, karaoké</span></td></tr>
               <tr><th scope="row" data-i18n="pl.r.filters">Filtres vidéo</th><td class="pr-v">3</td><td class="pr-v"><span data-i18n="pl.v.all">Tous</span></td><td class="pr-colpro pr-v"><span data-i18n="pl.v.all">Tous</span></td></tr>
-              <tr><th scope="row" data-i18n="pl.r.clip">Clip YouTube 16:9 et effets premium</th><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td><td class="pr-colpro"><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td></tr>
+              <tr><th scope="row" data-i18n="pl.r.clip">Effets premium</th><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td><td class="pr-colpro"><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td></tr>
               <tr><th scope="row" data-i18n="pl.r.autoly">Paroles écrites et calées automatiquement</th><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td class="pr-v"><span data-i18n="pl.v.20d">20 par jour</span></td><td class="pr-colpro pr-v"><span data-i18n="pl.v.60d">60 par jour</span></td></tr>
               <tr><th scope="row" data-i18n="pl.r.pack">Packs de vidéos aux coupes différentes</th><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td class="pr-colpro pr-v"><span data-i18n="pl.v.5to30">5 à 30</span></td></tr>
               <tr><th scope="row" data-i18n="pl.r.cloud">Sauvegarde en ligne</th><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td class="pr-colpro pr-v"><span data-i18n="pl.v.100">100 Go</span></td></tr>
@@ -1132,7 +1114,6 @@
   <div class="pt-card card" id="ptCard" hidden>
     <div class="pt-track" id="ptTrack" aria-roledescription="carrousel" aria-label="Ce que Stalak Pro t’apporte" data-i18n-attr="aria-roledescription:pt.carousel;aria-label:pt.aria">
       <section class="pt-slide" aria-roledescription="diapositive" data-i18n-attr="aria-roledescription:pt.slide"><img data-emo="hype" alt="" width="112" height="112"><h3 data-i18n="pt.s1t">Plus de logo à la fin</h3><p data-i18n="pt.s1p">Tes vidéos se terminent sur toi, sans les 3 secondes Stalak.</p></section>
-      <section class="pt-slide" aria-roledescription="diapositive" data-i18n-attr="aria-roledescription:pt.slide"><img data-emo="cool" alt="" width="112" height="112"><h3 data-i18n="pt.s2t">Le mode Clip</h3><p data-i18n="pt.s2p">Le morceau entier en 16:9, avec les effets. Choisis « Clip » à l’étape Son.</p></section>
       <section class="pt-slide" aria-roledescription="diapositive" data-i18n-attr="aria-roledescription:pt.slide"><img data-emo="focus" alt="" width="112" height="112"><h3 data-i18n="pt.s5t">Les packs</h3><p data-i18n="pt.s5p">5, 10 ou 30 vidéos toutes différentes d’un coup, pour poster tous les jours. À l’étape Montage.</p></section>
       <section class="pt-slide" aria-roledescription="diapositive" data-i18n-attr="aria-roledescription:pt.slide"><img data-emo="coffee" alt="" width="112" height="112"><h3 data-i18n="pt.s3t">Sauvegarde en ligne</h3><p data-i18n="pt.s3p">Tes projets te suivront d’un appareil à l’autre.</p></section>
       <section class="pt-slide" aria-roledescription="diapositive" data-i18n-attr="aria-roledescription:pt.slide"><img data-emo="gg" alt="" width="112" height="112"><h3 data-i18n="pt.s4t">Paroles automatiques</h3><p data-i18n="pt.s4p">« Transcription auto » : Stalak écoute ta voix, écrit tes paroles et les cale tout seul.</p></section>

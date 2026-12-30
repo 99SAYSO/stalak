@@ -180,6 +180,7 @@ body.lite .tl .cut{box-shadow:none!important;text-shadow:none!important}
 .swatch.auto span{background:var(--surface);border-radius:6px;padding:0 3px}
 /* clip : choix TikTok / Reels ou Clip, écoute du son, poignées de coupe, aperçu paysage, timeline longue */
 .kindpick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.kindpick[hidden],.kindseg[hidden]{display:none!important}
 .kindpick .hint{flex:1 1 100%}
 .kindseg button{font-size:15px;padding-inline:18px}
 .listen{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:24px}

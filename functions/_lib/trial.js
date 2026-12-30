@@ -146,7 +146,8 @@ export async function trialAfterWebhook(env, data, r, now = Date.now()) {
     if (isOffer1(env, priceOf(data))) await refundTrialPayment(env, data.id).catch((e) => console.error('[stalak] refused 1 € offer not refunded', data.id, e && e.paddleStatus, e && e.paddleCode));
     return { trial: 'refused' };
   }
-  if (sub.trial_ends_at == null || sub.trial_result === 'refused') return null;
+  // 30/12: « upgraded » = Creator Plus bought during the 1 € week, which is being stopped (weekup.js): its last word
+  if (sub.trial_ends_at == null || sub.trial_result === 'refused' || sub.trial_result === 'upgraded') return null;
   // 2. what the trial became (one result; « paid » can come after « canceled » or « failed »: resumed, payment recovered)
   let result = null;
   if (status === 'active' && sub.trial_result !== 'paid') result = 'paid';
@@ -365,11 +366,12 @@ export async function trialCounts(env, fromMs, kind = 'free') {
   const offer = offer1Price(env) || '-';
   const r = await env.DB.prepare(`SELECT COUNT(*) AS started,
       SUM(trial_result = 'canceled') AS canceled, SUM(trial_result = 'paid') AS paid, SUM(trial_result = 'failed') AS failed,
-      SUM(trial_result IS NULL) AS running
+      SUM(trial_result = 'upgraded') AS upgraded, SUM(trial_result IS NULL) AS running
     FROM subscriptions WHERE env = ?1 AND trial_started_at >= ?2 AND COALESCE(trial_result, '') != 'refused'
       AND ${kind === 'offer1' ? 'price_id = ?3' : 'COALESCE(price_id, \'\') != ?3'}`).bind(payEnv(env), fromMs, offer).first().catch(() => null);
   const n = (k) => (r && r[k]) || 0;
-  const done = n('canceled') + n('paid') + n('failed');
-  return { started: n('started'), canceled: n('canceled'), paid: n('paid'), failed: n('failed'), running: n('running'),
-    paidRate: done ? Math.round((n('paid') / done) * 1000) / 10 : null };
+  const done = n('canceled') + n('paid') + n('failed') + n('upgraded');
+  // upgraded (30/12): moved to Creator Plus during the week; they pay, so they count in the share that pays
+  return { started: n('started'), canceled: n('canceled'), paid: n('paid'), failed: n('failed'), upgraded: n('upgraded'), running: n('running'),
+    paidRate: done ? Math.round(((n('paid') + n('upgraded')) / done) * 1000) / 10 : null };
 }

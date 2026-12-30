@@ -144,7 +144,8 @@ def run(b, base, lang, dev):
     segs = pg.evaluate("() => [...document.querySelectorAll('.m3-segs li')].map(l => l.classList.contains('on'))")
     check(tag + ' : étape 4 : la barre pleine, l’aperçu et sa lecture', segs == [True] * 4 and vis(pg, '#view') and vis(pg, '.m3-play'), segs)
     tools = pg.evaluate("() => [...document.querySelectorAll('.m3-tools button:not([hidden]) span')].map(s => s.textContent)")
-    check(tag + ' : 6 outils en Snippet : %s' % ', '.join(t['tools']), tools == t['tools'] and vis(pg, '.m3-tools'), tools)
+    five = [x for x in t['tools'] if x not in ('Effets', 'Effects')]
+    check(tag + ' : 5 outils en Snippet : %s' % ', '.join(five), tools == five and vis(pg, '.m3-tools'), tools)
     bb = bottom_button(pg, '#expFab .expbar-go')
     check(tag + ' : « %s » en bas, jaune (Sprint conversion, 7/12)' % t['exp'], pg.locator('#expFab .m3-el').inner_text().strip() == t['exp'] and bb and bb[0] == 'rgb(255, 210, 63)' and bb[2], bb)
     check(tag + ' : rien ne dépasse de l’écran (étape 4)', no_hscroll(pg))
@@ -164,8 +165,8 @@ def run(b, base, lang, dev):
             check(tag + ' : Rythme « Nerveux » choisi dans la feuille', ev(pg, 'S.pace') == 'nerveux'); shot(pg, 'm3-coupes-%s-%s' % (dev.replace(' ', ''), lang))
         pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
         check(tag + ' : Échap ferme la feuille « %s »' % k, not vis(pg, '#m3Sh_' + k))
-    # (28/12, owner) the effects of a subscriber's snippet: the tool is back (tests/ui/effets_snippet_ui.py)
-    check(tag + ' : en mode Snippet, l’outil « Effets » est là', pg.locator('.m3-tools button[data-tool="fx"]').is_visible())
+    # (26/11, owner) a snippet has no « Effets » tool at all (it comes back in Clip mode: tests/ui/retours_26_11_ui.py)
+    check(tag + ' : en mode Snippet, pas d’outil « Effets »', not pg.locator('.m3-tools button[data-tool="fx"]').is_visible())
     v0 = ev(pg, 'S.version'); pg.locator('.m3-tools button[data-tool="mix"]').click(); pg.wait_for_timeout(800)
     check(tag + ' : « Remixer » : un nouveau montage (version suivante)', ev(pg, 'S.version') == v0 + 1, (v0, ev(pg, 'S.version')))
     # (7/12) the lyrics are pasted in the panel; « Corriger une phrase » (once they are on the video) opens the lines one by one

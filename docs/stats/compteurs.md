@@ -17,6 +17,27 @@ Calculée par la page (`src/app.js` `VISIT_SRC`) à partir de `?ref=`, puis `utm
 seulement le temps de l'onglet (`sessionStorage` « stalak:vsrc »). Un `?ref=` qui contient le nom d'une plateforme
 (`seo-triller`, `ytshort`…) compte pour cette plateforme.
 
+## La V2 (29/12, 21 h 52)
+La caméra remplace l'accueil. Mêmes noms d'étapes que la V1 (`home_view`, `home_song`, `step_song`, `step_passage`, `step_take1`, `step_take3`, `step_lyrics`, `step_preview`, `step_export_*`), pour comparer. `visits.av` = `v9`, puis `v10` depuis les corrections du 30/12 (« v2.1 » dans le tableau de bord). La V1 et `/v1/` : `v8`.
+| Nom | Ce que c'est |
+|---|---|
+| `home_song` | le bouton jaune « Filmer ma 1re prise » (dans la V1 : « Créer mon snippet ») |
+| `take_cam_open` / `take_cam_denied` | la caméra s'est ouverte / a été refusée ou n'existe pas. **Après le son** depuis les corrections du 30/12, comme dans la V1 ; **avant le son** du 29/12, 21 h 52 jusque-là : ne pas comparer les deux périodes sur cette étape |
+| `take_import` | des vidéos déjà filmées ont été choisies |
+| `home_src_files` / `home_src_gallery` / `home_src_msg` | touché : « Mon fichier » (ou « Ouvrir Fichiers ») / « Une vidéo de ma galerie » / « Tu ne trouves pas ton son ? » (à partir de `v11` : « Choisir mon son » / « Mon son est dans une vidéo » / un onglet touché dans l'aide, qui s'ouvre seule quand on revient sans son) |
+| `home_pick_none` | le choix d'un son ouvert, puis refermé sans rien prendre |
+| `song_ko` | un son choisi que l'app n'a pas pu lire |
+| `song_back` | la flèche (ou « retour ») touchée sur la page de la cassette, sans avoir mis de son (à partir de `v11`) |
+| `home_out` | Android, dans Instagram, Facebook, Messenger, TikTok… : le bouton jaune a proposé le vrai navigateur (dans ces applis une vidéo ne s'enregistre pas) |
+| `home_in` | la même visite est arrivée dans le vrai navigateur. `home_in` / `home_out` = la part de ceux qui y arrivent |
+| `take_back` | la flèche touchée pendant le tournage (ou « retour ») |
+| `app_shown` / `app_go` / `app_ok` | la page « Mets Stalak sur ton téléphone » vue / le bouton « Ajouter Stalak » touché (Android) / Stalak installé (Android seulement, un iPhone ne le dit jamais) (à partir de `v11`) |
+| `app_in` | une visite ouverte depuis l'icône de l'écran d'accueil du téléphone, iPhone compris (à partir de `v11`) |
+| `nx_shown` / `nx_cut` / `nx_part` | la vidéo est récupérée (« C'est enregistré ! ») / « D'autres coupes » / « Un autre passage ». Mêmes noms que la V1 |
+
+« Éditeur ouvert » dans le tableau de bord = au moins une prise (`step_take1`), par visite. Une personne qui n'a pas accepté les cookies et recharge la page compte pour deux visites : les taux par visite de la V2 sont donc un peu plus bas que les taux par personne.
+**Toujours comparer le même public** : le 30/12 au matin, Instagram faisait 47 % des visites de la V2 et 5 % de celles de la V1 (8 au 29/12), et ces visiteurs vont beaucoup moins loin que ceux qui viennent en direct.
+
 ## Robots (23/12)
 | Nom | Ce que c'est |
 |---|---|
@@ -46,6 +67,7 @@ Une fois par visite, par appareil : `st:<nom>:<ios|android|desktop>` ; le détai
 | `ev_pro_offer` | offre Pro vue après la 1ʳᵉ vidéo |
 | `ev_plans_open`, `ev_plans_why_<raison>` | page des formules ouverte, et pourquoi : une fonction Pro (`filters`, `clip`, `fx`, `text`, `lyrics`, `pack`, `cloud`, `human`, `wm`) ou, **13/11**, d'où vient la personne sans fonction précise : `menu` (menu du compte ou bouton Pro en haut), `account` (page Mon compte), `pricing` (page Tarifs, « Choose Pro »), `link` (lien `#pro`) ; `other` = le reste (retour en arrière…) |
 | `ev_clip_ask_pro` / `_reel` / `_none` | **7/11** : réponse à la question « Clip sans Pro » (Pro / TikTok-Reels / Annuler). `ev_plans_why_clip` ne compte que ceux qui ont choisi « Pro » ici : c'est pourquoi il est tombé à 0 après le 7/11 |
+| `trial_upgraded` | **30/12**, passé à Creator Plus pendant la semaine à 1 € (`weekup.js`) : Creator Plus payé au prix normal, la semaine arrêtée tout de suite chez Paddle, Pro jamais prélevé. Compté une fois par semaine arrêtée. Dans les taux du tableau de bord, une semaine finie comme ça compte comme payée |
 | `trial_start`, `trial_paid`, `trial_canceled`, `trial_failed`, `trial_refused`, `trial_cancel_link` | **23/11**, essai gratuit de 7 jours de Pro (`trial.js`) : essai commencé, devenu payant, annulé pendant l'essai, 1er prélèvement raté, essai refusé (le compte y avait déjà eu droit), annulé depuis le lien de l'e-mail. Le tableau de bord compte à partir des abonnements (colonnes `trial_*`) |
 | `ev_consent_yes`, `ev_consent_no` | **23/11** : réponse au bandeau cookies (Accepter / Refuser), rien d'autre |
 | `tt_conv_ok`, `tt_conv_fail` | **23/11** : achats envoyés à l'API de conversion TikTok (avec accord), ou refusés par TikTok |

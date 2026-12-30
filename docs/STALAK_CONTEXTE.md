@@ -8,7 +8,7 @@
 **Stalak** (https://stalak.app) est une app web de montage de playback (lip sync), dans l'esprit de Triller.
 - L'utilisateur importe son son et plusieurs vidéos où il chante dessus.
 - Stalak coupe sur le rythme en passant d'une prise à l'autre, avec une synchro des lèvres parfaite.
-- Il exporte pour TikTok, Reels, Shorts, ou un clip YouTube en 16:9.
+- Il exporte pour TikTok, Reels, Shorts (le clip YouTube 16:9 a été retiré le 30/12/2026).
 - Le montage et l'export se font dans le navigateur, sur l'appareil.
 - Artiste : 99Sayso, collectif Alaska. Priorité : simple, iPhone Safari d'abord.
 - **Marché visé : les États-Unis d'abord (décision du 30/10 au soir).** L'anglais (américain) est la langue principale du site, des textes et du marketing ; le français reste disponible. **Adresses (31/10)** : l'anglais à la racine (`/`, `/pricing`, `/terms`…), le français dans `/fr/` ; anciennes adresses redirigées (301). Prix en dollars.
@@ -29,7 +29,7 @@
   - les filtres gratuits (Givre, Film 35 mm, Noir & blanc) ;
   - export avec un **filigrane** : seulement le logo Stalak, discret, dans l'esprit du filigrane de l'ancien Triller ; il change de place de temps en temps en apparaissant directement à un autre endroit, sans qu'on le voie glisser ;
   - **pub récompensée** : regarder une pub vidéo d'environ 30 s retire le filigrane de CETTE vidéo, gratuitement. Pubs « rewarded » web de Google Ad Manager (GPT), pas AdMob ni AppLovin, qui ne marchent que dans les applis installées.
-- **Stalak Pro** : 7,99 $/mois ou 49,99 $/an. Ni pub ni filigrane. Débloque le mode Clip 16:9, les effets premium, les paroles mot par mot et karaoké (et toutes les tailles), tous les filtres et les paroles automatiques.
+- **Stalak Pro** : 7,99 $/mois ou 49,99 $/an. Ni pub ni filigrane. Débloque les effets premium, les paroles mot par mot et karaoké (et toutes les tailles), tous les filtres et les paroles automatiques.
 - **Stalak Creator Plus** : 14,99 $/mois ou 99,99 $/an. Tout Pro, plus le générateur de packs (5 à 30 vidéos aux coupes différentes, à partir de 2 playbacks), la sauvegarde en ligne **automatique** (chaque projet s'enregistre tout seul, comme CapCut ; pas de bouton « Sauvegarder en ligne ») et « Parler à un humain » (chat en direct, ou réponse par e-mail sous 24 h ; ne jamais écrire « 24 h/24 »).
 - **Publier sur TikTok** depuis Stalak (et la liaison du compte TikTok) : **réservé à Pro et Creator Plus**, car TikTok interdit qu'une appli ajoute son filigrane aux vidéos publiées par son outil (décision du 21/11). « Mes stats » TikTok : aperçu (abonnés, vues des 10 dernières vidéos) pour tout compte relié, analyse détaillée en Pro.
 - La limite d'une vidéo gratuite par jour, l'e-mail de rappel et la fin de vidéo de 3 s sont **abandonnés**.

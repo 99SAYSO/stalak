@@ -687,7 +687,6 @@ function place(){
   pair('#modeSeg', R('cuts')); pair('#paceSeg', R('cuts')); var best = $('label[for="bestChk"]'); if (best){ var bl = best.previousElementSibling; if (bl && bl.classList.contains('label')) move(bl, R('cuts')); move(best, R('cuts')); }
   pair('#brollSeg', R('cuts'));
   pair('#fxSeg', R('fx'), $('.m3-fxno', sheets.fx)); move($('#fxHint'), R('fx'), $('.m3-fxno', sheets.fx));
-  pair('#fxsSeg', R('fx'), $('.m3-fxno', sheets.fx)); move($('#fxsHint'), R('fx'), $('.m3-fxno', sheets.fx));   // (28/12) the effects of a snippet
   move($('#filtBox'), R('filt'));
   move($('#lyStyle'), R('ly'));
   pair('#kindSeg4', R('fmt')); pair('#fmtSeg', R('fmt')); pair('#frameSeg', R('fmt')); pair('#badgeBox', R('fmt'));   // (2/12) the badge, at the Montage step
@@ -757,7 +756,7 @@ function sheet(k){
 }
 function sheetUi(k){
   var s = sheets[k]; if (!s) return; $('h3', s).textContent = t(k);
-  if (k === 'fx'){ var no = $('.m3-fxno', s); no.hidden = ['#fxSeg', '#fxsSeg'].some(function(q){ var n = $(q); return n && !n.hidden; }); no.textContent = t('fxNo'); }
+  if (k === 'fx'){ var fs = $('#fxSeg'), no = $('.m3-fxno', s); no.hidden = !!(fs && !fs.hidden); no.textContent = t('fxNo'); }
   if (k === 'ly') lqUi();
 }
 /* the lyrics' panel, three views and never another screen (7/12 evening, owner: « l'ancien affichage ne doit plus être utilisé »):
@@ -1006,7 +1005,8 @@ function rdyUi(){
   if (b){ var s = D.createElement('small'); s.textContent = b; rdy.appendChild(s); }
 }
 function refresh(){
-  // (26/11: no effects button for a snippet; 28/12, owner: a snippet has its own effects now, for subscribers) always there
+  // (26/11, owner) « Effets » only in Clip mode: a snippet has no effects button at all
+  var fxb = tools && $('button[data-tool="fx"]', tools), clip = E.kind() === 'clip'; if (fxb && fxb.hidden === clip){ fxb.hidden = !clip; if (!clip && cur === 'fx') sheet(0); }
   var s = E.step();
   root.classList.toggle('m3song', E.song());
   // the bar and the question of the step

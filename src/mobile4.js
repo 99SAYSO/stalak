@@ -26,14 +26,14 @@ fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', t1: 'Choisis ton s
   swM: 'Mensuel', swY: 'Annuel', swOff: '−{p}\u00a0%', swL: 'Facturation', billM: 'facturé au mois',
   pwT: 'Fais décoller {ts}', pwTs: 'ton son', codeS: '−{p} % le 1er mois', codeT: '−{p} % sur ton 1er mois avec {c}, puis {m} par mois. Annulable à tout moment.', or: 'ou', nothing: 'Rien à payer aujourd’hui · Annulable en 1 geste', payY: '{y} par an. Annulable à tout moment.', payM: '{m} par mois. Annulable à tout moment.', best: 'Meilleur prix · -{p} %', year: 'Pro · à l’année', month: 'Pro · au mois', free: '{n} jours gratuits',
   perM: '{m}/mois', perY: '{y} par an', creator: 'Voir Creator Plus (packs, sauvegarde en ligne)', tryF: 'Essayer gratuitement', choose: 'Choisir Pro',
-  most: 'Le plus choisi', nCr: 'Creator Plus', nPro: 'Pro', sCr: 'Packs de 10 vidéos · tout Pro', sPro: 'Sans logo · filtres · mode Clip', per12: '12 mois • {y}',
+  most: 'Le plus choisi', nCr: 'Creator Plus', nPro: 'Pro', sCr: 'Packs de 10 vidéos · tout Pro', sPro: 'Sans logo · filtres · effets', per12: '12 mois • {y}',
   rcToday: 'Aujourd’hui', rcThenY: 'Le {d}, puis chaque année', rcThenM: 'Le {d}, puis chaque mois', rcNowY: 'Aujourd’hui, puis chaque année', rcNowM: 'Aujourd’hui, puis chaque mois', keep: 'Garder la version gratuite',
   week: 'Commencer ma semaine gratuite', tryN: 'Essayer {n} jours gratuits', getPro: 'Prendre Pro', getCr: 'Prendre Creator Plus',
   legalY: 'Puis {a}/an dès le {d}, sauf si tu annules. Annulable à tout moment.',
   legalM: 'Puis {a}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
   paidY: '{a} par an. Annulable à tout moment en ligne.', paidM: '{a} par mois. Annulable à tout moment en ligne.', all: 'Voir toutes les formules', allT: 'Toutes les formules', secY: 'À l’année', secM: 'Au mois',
   termsY: 'Rien aujourd’hui. Puis {y} par an dans {n} jours. Annulable à tout moment.', termsM: 'Rien aujourd’hui. Puis {m} par mois dans {n} jours. Annulable à tout moment.',
-  reviews: 'Avis clients', home: 'Retour au menu principal', same: 'Même son, nouvelle version', pkT: 'Filme une fois. Poste tout le mois.', pkS: '30 snippets différents. 30 jours de contenu. Tout ça avec les prises que tu viens de filmer.', pkGo: 'Faire mes 30 vidéos', readyN: 'Tes {n} vidéos sont prêtes', ready: 'Ta vidéo est prête', of1T: 'Poste-la {b}', of1Tb: 'sans filigrane', of1A: 'Avec', of1B: 'Sans', of1Af: 'Gratuit', of1Bf: 'Pro', of1Pl: 'Lire la vidéo', of1P: '7 jours de Pro compris', of1P1: 'Tous les filtres et effets', of1P2: 'Paroles automatiques', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement', saveWmS: 'avec le filigrane', rmWm: 'Retirer le filigrane',
+  reviews: 'Avis clients', home: 'Retour au menu principal', same: 'Même son, nouvelle version', pkT: 'Filme une fois. Poste tout le mois.', pkS: '30 snippets différents. 30 jours de contenu. Tout ça avec les prises que tu viens de filmer.', pkGo: 'Faire mes 30 vidéos', readyN: 'Tes {n} vidéos sont prêtes', ready: 'Ta vidéo est prête', of1T: 'Poste-la {b}', of1Tb: 'sans filigrane', of1A: 'Avec', of1B: 'Sans', of1Pl: 'Lire la vidéo', of1P: '7 jours de Pro compris', of1P1: 'Tous les filtres et effets', of1P2: 'Paroles automatiques', of1Go: 'Retirer pour {p}', saveWm: 'Enregistrer gratuitement', saveWmS: 'avec le filigrane', rmWm: 'Retirer le filigrane',
   thxT: 'Bienvenue dans Stalak {plan} !', thxP: 'Plus de filigrane. Tous les effets et les paroles automatiques sont débloqués.',
   thxPc: 'Plus de filigrane. Les effets, les paroles automatiques, les packs et la sauvegarde en ligne sont débloqués.', thxGo: 'Faire un montage', thxPlan: 'Voir ma formule',
   thxPT: 'Ta vidéo. Sans filigrane.', thxPP: 'Stalak {plan} est activé. Exporte ton montage à nouveau : le logo n’y est plus.', thxPD: 'Ta vidéo vient d’être faite sans le logo.', thxEx: 'Exporter sans filigrane', thxSv: 'Enregistrer ma vidéo', thxBk: 'Retour à mon montage' },
@@ -44,14 +44,14 @@ en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', t1: 'Pick your song', p1: '
   swM: 'Monthly', swY: 'Yearly', swOff: '-{p}%', swL: 'Billing', billM: 'billed monthly',
   pwT: 'Make {ts} take off', pwTs: 'your song', codeS: '−{p} % on the 1st month', codeT: '−{p} % on your 1st month with {c}, then {m} a month. Cancel anytime.', or: 'or', nothing: 'Nothing to pay today · Cancel in 1 tap', payY: '{y} a year. Cancel anytime.', payM: '{m} a month. Cancel anytime.', best: 'Best price · -{p}%', year: 'Pro · yearly', month: 'Pro · monthly', free: '{n} days free',
   perM: '{m}/mo', perY: '{y} a year', creator: 'See Creator Plus (packs, online saving)', tryF: 'Try it free', choose: 'Choose Pro',
-  most: 'Most popular', nCr: 'Creator Plus', nPro: 'Pro', sCr: 'Packs of 10 videos · everything in Pro', sPro: 'No logo · all filters · Clip mode', per12: '12 mo • {y}',
+  most: 'Most popular', nCr: 'Creator Plus', nPro: 'Pro', sCr: 'Packs of 10 videos · everything in Pro', sPro: 'No logo · all filters · effects', per12: '12 mo • {y}',
   rcToday: 'Today', rcThenY: '{d}, then every year', rcThenM: '{d}, then every month', rcNowY: 'Today, then every year', rcNowM: 'Today, then every month', keep: 'Keep the free version',
   week: 'Start my free week', tryN: 'Try {n} days free', getPro: 'Get Pro', getCr: 'Get Creator Plus',
   legalY: 'Then {a}/year from {d} unless you cancel. Cancel anytime.',
   legalM: 'Then {a}/month from {d} unless you cancel. Cancel anytime.',
   paidY: '{a} a year. Cancel anytime online.', paidM: '{a} a month. Cancel anytime online.', all: 'View all plans', allT: 'All plans', secY: 'Yearly', secM: 'Monthly',
   termsY: 'Nothing today. Then {y} a year in {n} days. Cancel anytime.', termsM: 'Nothing today. Then {m} a month in {n} days. Cancel anytime.',
-  reviews: 'Customer reviews', home: 'Back to home', same: 'Same song, new version', pkT: 'Film once. Post all month.', pkS: '30 different snippets. 30 days of content. All from the takes you just filmed.', pkGo: 'Make my 30 videos', readyN: 'Your {n} videos are ready', ready: 'Your video is ready', of1T: 'Post it with {b}', of1Tb: 'no watermark', of1A: 'With', of1B: 'Without', of1Af: 'Free', of1Bf: 'Pro', of1Pl: 'Play the video', of1P: '7 days of Pro included', of1P1: 'All filters and effects', of1P2: 'Automatic lyrics', of1Go: 'Remove for {p}', saveWm: 'Save for free', saveWmS: 'with the watermark', rmWm: 'Remove the watermark',
+  reviews: 'Customer reviews', home: 'Back to home', same: 'Same song, new version', pkT: 'Film once. Post all month.', pkS: '30 different snippets. 30 days of content. All from the takes you just filmed.', pkGo: 'Make my 30 videos', readyN: 'Your {n} videos are ready', ready: 'Your video is ready', of1T: 'Post it with {b}', of1Tb: 'no watermark', of1A: 'With', of1B: 'Without', of1Pl: 'Play the video', of1P: '7 days of Pro included', of1P1: 'All filters and effects', of1P2: 'Automatic lyrics', of1Go: 'Remove for {p}', saveWm: 'Save for free', saveWmS: 'with the watermark', rmWm: 'Remove the watermark',
   thxT: 'Welcome to Stalak {plan}!', thxP: 'No more watermark. All the effects and the automatic lyrics are unlocked.',
   thxPc: 'No more watermark. The effects, the automatic lyrics, the packs and online saving are unlocked.', thxGo: 'Make an edit', thxPlan: 'See my plan',
   thxPT: 'Your video. No watermark.', thxPP: 'Stalak {plan} is on. Export your edit again: the logo is gone.', thxPD: 'Your video was just made without the logo.', thxEx: 'Export without watermark', thxSv: 'Save my video', thxBk: 'Back to my edit' }
@@ -497,8 +497,7 @@ function baOn(){
     v.addEventListener('play', function(){ ba.hidden = true; });
     v.addEventListener('ended', function(){ if (feWas === 'of1' && baFor === v.dataset.poster) ba.hidden = false; });
   }
-  var fx = D.documentElement.dataset.cmpfx ? 'f' : '';   // (28/12) the comparison shows an effect too (app.js cmpMove)
-  $('.m4-ba-x', ba).textContent = t('of1A' + fx); $('.m4-ba-y', ba).textContent = t('of1B' + fx); ba.setAttribute('aria-label', t('of1Pl'));
+  $('.m4-ba-x', ba).textContent = t('of1A'); $('.m4-ba-y', ba).textContent = t('of1B'); ba.setAttribute('aria-label', t('of1Pl'));
   if (ba.parentNode !== box) box.appendChild(ba);
   if (baFor === url) return;
   ba.hidden = true;   // never the pictures of the video before
@@ -512,7 +511,6 @@ function baOn(){
 }
 // the pictures are ready (or those of another video made)
 (function(){ var v = $('#resultVideo'); if (v) new MutationObserver(function(){ baOn(); }).observe(v, { attributes: true, attributeFilter: ['poster'] }); })();
-D.addEventListener('stalak:cmpfx', function(){ baOn(); });
 // mode: 'of1' (the offer), 'wm' (watermark, no offer this time), 'plain' (nothing to sell), '' (not the end of an export)
 function feOn(mode){
   var res = $('#result');

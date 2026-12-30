@@ -97,7 +97,7 @@ const S = {
   bestTake:false, cuts:[], locks:[], sel:-1, segStart:0, segEnd:0, playing:false, exporting:false, cancel:false, cursor:0, click:false,
   lyrics:{ mode:'paste', lines:[], style:{ pos:'mid', font:'tiktok', color:'#ffffff', deco:'outline', size:'m', anim:'line', hl:'auto' } },
   // effects and transitions (Clip only): level, effects placed by the site, the user's own choices, the one selected
-  fxLevel:'sobre', fxSnip:true, fxAuto:[], fxUser:[], fxSelT:null, fxVer:0, fxMusic:null, fx:[], frame:'fit', frameUser:false,
+  fxLevel:'sobre', fxAuto:[], fxUser:[], fxSelT:null, fxVer:0, fxMusic:null, fx:[], frame:'fit', frameUser:false,
   filter:'none',   // video filter of the project (FILTERS), the same for the whole video
   // Pro account (to come with the real site): true = the exported videos end without the 3 s Stalak ending
   pro:false
@@ -178,10 +178,6 @@ const ACCT = window.StalakAccount || null;
    the server offers no trial (Comptes' switch, /api/config → trial: null), before that switch is live */
 try { if (ACCT && ACCT.config && /\.pages\.dev$/.test(location.hostname) && /[?&]sansessai\b/.test(location.search)){
   const cf = ACCT.config.bind(ACCT); ACCT.config = (...a) => cf(...a).then(c => (c ? Object.assign({}, c, { trial: null }) : c)); } } catch(e){}
-/* (28/12) on this branch's mock-up only, where signing in does not work: ?abonne shows the effects and no watermark, as for a
-   subscriber. To remove when the branch goes live. */
-try { if (ACCT && location.hostname === 'claude-project-thread-f0o8r9.stalak-site.pages.dev' && /[?&]abonne\b/.test(location.search)){
-  const has = ACCT.has.bind(ACCT); ACCT.has = f => f === 'fx' || f === 'nowm' || has(f); } } catch(e){}
 const I18N_EN = /*@EN*/{
   "step.1": "<b>1</b>Sound",
   "step.2": "<b>2</b>Takes",
@@ -278,10 +274,6 @@ const I18N_EN = /*@EN*/{
   "broll.peu": "A little",
   "broll.beaucoup": "A lot",
   "p4.fx": "Effects",
-  "fxs.non": "Off", "fxs.oui": "On", "fxs.aria": "Snippet effects",
-  "fxs.hint": "The next shot blinks right before the drop, a shot slides into smooth slow motion and lands on a white flash, a moment replays, the same shot stacks up. Always on the bar.",
-  "fxs.st.on": "Effects on, placed on the bars of your song.",
-  "cmp.bfx": "No logo, with effects", "cmp.notefx": "Your edit: on the left as you exported it, on the right with Pro.",
   "fxl.aucun": "None",
   "fxl.sobre": "Subtle",
   "fxl.intense": "Intense",
@@ -805,7 +797,7 @@ const I18N_EN = /*@EN*/{
   "acct.codeHint": "Check your spam folder too. The code works for 10 minutes.",
   "acct.proT": "Stalak plans",
   "acct.perk1": "No Stalak logo at the end of your videos",
-  "acct.perk2": "Music video mode: the whole song in 16:9",
+  "acct.perk2": "Every filter and the premium effects",
   "acct.perk3": "Your projects saved online",
   "acct.perk4": "Your lyrics written and synced automatically",
   "acct.month": "€9.99 a month",
@@ -879,8 +871,6 @@ const I18N_EN = /*@EN*/{
   "pt.slide": "slide",
   "pt.s1t": "No more logo at the end",
   "pt.s1p": "Your videos end on you, without the 3 Stalak seconds.",
-  "pt.s2t": "Music video mode",
-  "pt.s2p": "The whole song in 16:9, with effects. Pick “Music video” at the Sound step.",
   "pt.s3t": "Cloud saving",
   "pt.s3p": "Your projects will follow you from one device to another.",
   "pt.s4t": "Automatic lyrics",
@@ -1067,8 +1057,8 @@ const I18N_EN = /*@EN*/{
   "pr.q.videos": "Are my videos sent to your servers?",
   "pr.a.videos": "No: editing and export happen on your device. Only the projects you choose to save online (Creator Plus) are kept in your account, privately.",
   "pr.w.t": "What Pro does for you",
-  "pr.w1t": "Your music video, ready for YouTube",
-  "pr.w1p": "No more hours in editing software. Import your song and your takes, and Stalak edits the whole track in 16:9: cuts on the beat, lips perfectly in sync, effects. All that’s left is to post.",
+  "pr.w1t": "Your snippet, ready to post",
+  "pr.w1p": "No more hours in editing software. Import your song and your takes, and Stalak does the edit: cuts on the beat, lips perfectly in sync, effects, no watermark. All that’s left is to post.",
   "pr.w2t": "Post every day, effortlessly",
   "pr.w2p": "A pack is 5, 10 or 30 all-different videos from the same song, made in one go. Enough to feed your TikTok and Reels for a month, from a single session.",
   "pr.w3t": "Your video, your signature",
@@ -1105,7 +1095,7 @@ const I18N_EN = /*@EN*/{
   "cl.fetching": "Reading the project…",
   "cl.restoring": "Putting your edit back together…",
   "cl.opened": "“{name}” is open, just as you left it.",
-  "cl.clipNoPro": "“{name}” is a music video: music video mode is for subscribers, so it opens as a TikTok / Reels. Your clip is kept: it comes back when you go Pro and pick Clip.",
+  "cl.clipNoPro": "“{name}” is a music video. Stalak no longer makes them, so it opens as a TikTok / Reels. Your song and your takes are all there.",
   "cl.openAskT": "Open this project?",
   "cl.openAskP": "The current project will be replaced. Save it first if you want to keep it.",
   "cl.openYes": "Open",
@@ -1182,7 +1172,6 @@ const I18N_EN = /*@EN*/{
   "gd.pp.t": "10 different edits of this song for the week", "gd.pp.s": "Same takes, 10 new cuts to post. And no Stalak logo on your videos.", "gd.pp.go": "Get Creator Plus", "gd.pp.goT": "Try Creator Plus free for {n} days", "gd.pp.legal": "Then {m}/month from {d} unless you cancel. Cancel anytime.", "gd.pp.billM": "Billed monthly · cancel anytime", "gd.pp.billT": "{n} days free, then {m}/month · cancel anytime before", "gd.pp.pro": "Just remove the logo — Pro", "of1.fine": "{p} today, then {m}/month in 7 days. Cancel anytime.",
   "hero.make": "Make my video", "gd.home": "Tap here, pick your song", "gd.homeS": "Tap here to make your first snippet!", "gd.x": "Close the guide", "gd.again": "See the guide again", "gd.newP": "Your song + 2 takes → a TikTok",
   "hb.bub": "Tap here to make your first snippet!", "hb.tag": "From 3 takes",
-  "hero.clip": "<b>Music video mode</b>: your whole song in 16:9, for subscribers",
   "hero.song": "Choose my song",
   "hero.demo": "See an example",
   "ap.noacct": "You don’t need an account to make videos. It’s only for subscribing and getting your projects back.",
@@ -1241,7 +1230,7 @@ const I18N_EN = /*@EN*/{
   "pl.res.c2": "Your projects on all your devices",
   "pl.res.c3": "A human answers you, live or within 24 h",
   "pl.res.p1": "Your videos end on you: no watermark, or your badge",
-  "pl.res.p2": "Your 16:9 YouTube music video, edited by itself",
+  "pl.res.p2": "Every filter and the effects, right on the beat",
   "pl.res.p3": "Word-by-word lyrics that get people singing your hook",
   "pl.res.f1": "Make as many videos as you want, cut on the beat",
   "pl.res.f2": "A random watermark badge on every video",
@@ -1283,7 +1272,6 @@ const I18N_EN = /*@EN*/{
   "pl.f.cloud": "<strong>Online saving</strong>: 100 GB, on all your devices",
   "pl.f.human": "<strong>Talk to a human</strong>: live, or an answer by email within 24 hours",
   "pl.f.nowm": "<strong>Choose your watermark, or none</strong>",
-  "pl.f.clip": "<strong>Music video mode</strong>: your 16:9 YouTube video, edited for you",
   "pl.f.fx": "<strong>Premium effects</strong>",
   "pl.f.text": "<strong>Word-by-word and karaoke lyrics</strong>, every size",
   "pl.f.filters": "<strong>Every video filter</strong>",
@@ -1297,7 +1285,7 @@ const I18N_EN = /*@EN*/{
   "pl.v.ad": "With watermark",
   "pl.r.filters": "Video filters",
   "pl.v.all": "All",
-  "pl.r.clip": "16:9 YouTube music video and premium effects",
+  "pl.r.clip": "Premium effects",
   "pl.r.autoly": "Lyrics written and synced for you",
   "pl.v.20d": "20 a day",
   "pl.v.60d": "60 a day",
@@ -1317,6 +1305,15 @@ const I18N_EN = /*@EN*/{
   "pl.p.human": "Talk to a human, right from the help bubble",
   "acct.e.same_plan": "That’s already your plan.",
   "acct.e.no_subscription": "No running subscription to change: pick a plan to subscribe.",
+  "acct.e.in_trial": "You’re in your first week: you can change plans as soon as it’s over.",
+  "pl.wait": "From {d}",
+  "pl.waitP": "Your first week ends on {d}: you can go to {plan} that day.",
+  "pl.waitEnd": "Your subscription stops on {d}: you can take {plan} after that.",
+  "pl.upWeek": "You pay {a} today (plus any tax), then every month. Your first week stops, and you won’t be charged for Pro.",
+  "pl.upWeekY": "You pay {a} today (plus any tax), then every year. Your first week stops, and you won’t be charged for Pro.",
+  "pl.upPaid": "Paid. {plan} will be here in a few seconds.",
+  "pl.upLate": "It’s paid, but {plan} isn’t here yet. Reload the page in a minute, or write to contact@stalak.app.",
+  "pl.upDone": "Done, you have {plan}. Paddle’s cancellation email is about your first week, not about {plan}.",
   "acct.e.subscription_ending": "Your subscription is ending: you can take a new plan once it has stopped.",
   "acct.e.change_at_renewal": "Going to monthly (or to a smaller plan billed differently) starts at the end of your current period: turn off the renewal in “Manage my subscription”, then pick the new plan when it ends.",
   "_bloc.app.audit": "App & montage : audit du 30/10 (projet gardé, mémoire, export, partage, offre Pro, erreurs)",
@@ -1398,7 +1395,7 @@ const I18N_EN = /*@EN*/{
   "pp.b": "Without the logo",
   "pp.b.alt": "The same frame of your video, without the logo",
   "pp.bill": "{y} billed once a year · cancel anytime",
-  "pp.also": "Also with Pro: Music video mode (16:9) and every filter.",
+  "pp.also": "Also with Pro: every filter and the premium effects.",
   "pp.go": "Go Pro",
   "tr.go": "Try Pro free for {n} days",
   "of1.go": "Remove the watermark for {p}",
@@ -1735,10 +1732,6 @@ const I18N_FR = /*@FR*/{
   "broll.st.prep": "Tes plans d’ambiance sont en préparation : ils s’ajouteront dès qu’ils sont prêts.",
   "broll.st.n": "{n} plan d’ambiance dans le montage.",
   "broll.st.n_p": "{n} plans d’ambiance dans le montage.",
-  "fxs.non": "Sans", "fxs.oui": "Avec", "fxs.aria": "Effets du snippet",
-  "fxs.hint": "Le plan suivant clignote juste avant le drop, un plan glisse vers un ralenti fluide et finit en flash blanc, un moment se rejoue, le même plan se répète. Toujours calé sur la mesure.",
-  "fxs.st.on": "Effets activés, calés sur les mesures de ton son.",
-  "cmp.bfx": "Sans le logo, avec les effets", "cmp.notefx": "Ton montage, à gauche tel que tu l’as exporté, à droite avec Pro.",
   "fxl.st.none": "Aucun effet : que des coupes franches.",
   "fxl.st.mine": " Tes effets ajoutés à la main reviendront si tu choisis Sobre ou Intense.",
   "fxl.st.sobre": "Effets sobres",
@@ -2013,7 +2006,7 @@ const I18N_FR = /*@FR*/{
   "cl.fetching": "Lecture du projet…",
   "cl.restoring": "Remise en place du montage…",
   "cl.opened": "« {name} » est ouvert, comme tu l’avais laissé.",
-  "cl.clipNoPro": "« {name} » est un clip : le mode Clip est réservé aux abonnés, il s’ouvre donc en TikTok / Reels. Ton clip est gardé : il revient quand tu passes à Pro et choisis Clip.",
+  "cl.clipNoPro": "« {name} » est un clip. Stalak n’en fait plus, il s’ouvre donc en TikTok / Reels. Ton son et tes prises sont tous là.",
   "cl.openAskT": "Ouvrir ce projet ?",
   "cl.openAskP": "Le projet en cours sera remplacé. Sauvegarde-le d’abord si tu veux le garder.",
   "cl.openYes": "Ouvrir",
@@ -2159,6 +2152,15 @@ const I18N_FR = /*@FR*/{
   "pl.p.human": "Parler à un humain, depuis la bulle d’aide",
   "acct.e.same_plan": "C’est déjà ta formule.",
   "acct.e.no_subscription": "Aucun abonnement en cours à changer : choisis une formule pour t’abonner.",
+  "acct.e.in_trial": "Tu es dans ta première semaine : tu pourras changer de formule dès qu’elle sera finie.",
+  "pl.wait": "Dès le {d}",
+  "pl.waitP": "Ta première semaine se termine le {d} : tu pourras passer à {plan} ce jour-là.",
+  "pl.waitEnd": "Ton abonnement s’arrête le {d} : tu pourras prendre {plan} après.",
+  "pl.upWeek": "Tu paies {a} aujourd’hui (plus les taxes éventuelles), puis chaque mois. Ta première semaine s’arrête, et Pro ne te sera pas prélevé.",
+  "pl.upWeekY": "Tu paies {a} aujourd’hui (plus les taxes éventuelles), puis chaque année. Ta première semaine s’arrête, et Pro ne te sera pas prélevé.",
+  "pl.upPaid": "C’est payé. {plan} arrive dans quelques secondes.",
+  "pl.upLate": "C’est payé, mais {plan} n’est pas encore là. Recharge la page dans une minute, ou écris à contact@stalak.app.",
+  "pl.upDone": "C’est fait, tu as {plan}. L’e-mail d’annulation de Paddle parle de ta première semaine, pas de {plan}.",
   "acct.e.subscription_ending": "Ton abonnement s’arrête bientôt : tu pourras prendre une nouvelle formule une fois qu’il sera fini.",
   "acct.e.change_at_renewal": "Passer au mensuel (ou à une formule plus petite facturée autrement) commence à la fin de ta période : arrête le renouvellement dans « Gérer mon abonnement », puis choisis la nouvelle formule à la fin.",
   "_bloc.app.audit": "App & montage : audit du 30/10 (projet gardé, mémoire, export, partage, offre Pro, erreurs)",
@@ -2840,32 +2842,6 @@ function muBase(P, a, b, xa, xb, spb, need){
 /* is there an attack in list T (seconds, sorted) within tol of t ? returns its index or -1 */
 function muNear(T, t, tol){ const i = muLB(T, t - tol); return i < T.length && T[i] <= t + tol ? i : -1; }
 
-/* where the bar one FEELS starts (28/12, for the effects of a snippet: always right before the « 1 »). The grid's own bars are only
-   counted from the loudest attacks, and can be a beat or two off; here three things vote, for each place of the bar (to 10 ms):
-   the kick / 808 on the 1, the snare on the 2 and the 4, and the bass coming back after a silence.
-   env: muEnvelopes. Returns { t0, bar, back } (back: the moments the bass comes back) or null (no bass at all). */
-const feltBeats = spb => 60 / spb >= 115 ? 8 : 60 / spb < 57 ? 2 : 4;   // a rap song is often counted at twice its tempo
-function feltOne(env, spb){
-  const q = MU_EFPS / 100, n = Math.floor(env.Ne / q), bar = feltBeats(spb) * spb, B = bar / 8 * 100, bf = bar * 100, M = Math.floor(bf); if (n < bf * 1.5) return null;
-  const amp = E => { const o = new Float64Array(n + 1); for (let i=0; i<n; i++){ let v = 0; for (let k=0; k<q; k++) v += Math.pow(10, E[i*q+k] / 10); o[i+1] = o[i] + Math.sqrt(v / q); } return o; };
-  const mean = (c, a, b) => { a = Math.max(0, Math.min(n, Math.round(a))); b = Math.max(0, Math.min(n, Math.round(b))); return b > a ? (c[b] - c[a]) / (b - a) : 0; };
-  // attacks: the 60 ms after against the 50 ms before, then the best within 30 ms
-  const attacks = (c, cap) => { const l = []; for (let i=0; i<n; i++) l.push(c[i+1] - c[i]); const ref = muPct(l, 0.95) || 1e-9, a = new Float32Array(n), m = new Float32Array(n);
-    for (let i=0; i<n; i++) a[i] = Math.min(cap, Math.max(0, mean(c, i, i + 6) - mean(c, i - 5, i)) / ref);
-    for (let i=0; i<n; i++) for (let k=Math.max(0, i-3); k<=Math.min(n-1, i+3); k++) if (a[k] > m[i]) m[i] = a[k];
-    return { a, m, ref }; };
-  const lo = amp(env.lo), L = attacks(lo, 1.5), C = attacks(amp(env.mid), 3);
-  const fold = m => { const o = new Float32Array(M); for (let i=0; i<M; i++){ let v = 0, k = 0; for (let x=i; x<n; x+=bf){ v += m[Math.floor(x)]; k++; } o[i] = k ? v / k : 0; } return o; };
-  const K = fold(L.m), c0 = fold(C.m), S2 = K.map((_, i) => (c0[Math.floor(i + bf / 4) % M] + c0[Math.floor(i + 3 * bf / 4) % M]) / 2), En = new Float32Array(M), back = [];
-  for (let i=Math.ceil(3*B); i<n-2*B; i++){
-    if (L.a[i] < 0.35) continue; let top = true; for (let k=Math.max(0, i-20); k<=Math.min(n-1, i+20); k++) if (L.a[k] > L.a[i]){ top = false; break; } if (!top) continue;
-    const af = mean(lo, i, i + 2*B); if (af < 0.2 * L.ref || mean(lo, i - 3*B, i - 4) >= 0.25 * af) continue;
-    back.push(i / 100); for (let d=-3; d<=3; d++) En[Math.floor(((i + d) % bf + bf) % bf) % M]++;
-  }
-  const mx = a => a.reduce((x, y) => Math.max(x, y), 0) || 1, mk = mx(K), ms = mx(S2), me = mx(En); if (mk < 0.05) return null;
-  let best = -1, i0 = 0, i1 = 0; for (let i=0; i<M; i++){ const v = K[i] / mk + 0.8 * S2[i] / ms + 1.2 * En[i] / me; if (v > best + 1e-6){ best = v; i0 = i1 = i; } else if (v > best - 1e-6 && i === i1 + 1) i1 = i; }
-  return { t0: (i0 + i1) / 200, bar, back };
-}
 async function musicAnalyse(sg, mono, pause){
   const t00 = performance.now(), sr = sg.buffer.sampleRate, dur = sg.duration;
   let last = performance.now();
@@ -3387,7 +3363,7 @@ async function musicAnalyse(sg, mono, pause){
   for (const g of gapsV) push(g.t, 'vocalgap', g.s, g.d);
 
   ev.sort((a, b) => a.t - b.t || (a.type < b.type ? -1 : 1));
-  const out = { version: 1, ready: true, sections, events: ev, energy, downShift: shift, felt: feltOne(env, spb), ms: Math.round(performance.now() - t00) };
+  const out = { version: 1, ready: true, sections, events: ev, energy, downShift: shift, ms: Math.round(performance.now() - t00) };
   if (sg.debugMusic) out.debug = dbg;
   return out;
 }
@@ -4183,11 +4159,9 @@ function rebuild(newSeed){
   S.keepEdit = false;   // the edit is made again: a project opened from the account is now edited like any other
   if (newSeed){ S.seed++; S.version++; }
   updateSegment();
-  // a clip also gets its effects (same seed), and the cuts they need; TikTok / Reels: the edit as always, and where its effects go (snipBuild)
+  // a clip also gets its effects (same seed), and the cuts they need; TikTok / Reels: the edit only, as always
   { let cuts = segClamp(generate(S.seed, true));
-    if (isClip()){ const r = fxBuild(cuts, S.seed); cuts = r.cuts; S.fxAuto = r.auto; }
-    // (a subscriber sees the cut of each blinking on the timeline too; a free edit is left as it is)
-    else { S.fxAuto = snipBuild(cuts, S.seed); if (snipOn()) for (const e of S.fxAuto) cuts = snipWith(cuts, e) || cuts; }
+    if (isClip()){ const r = fxBuild(cuts, S.seed); cuts = r.cuts; S.fxAuto = r.auto; } else S.fxAuto = [];
     S.cuts = cuts; S.fxVer++; }
   S.sel = -1; S.genWords = wordsKey();
   renderTakes(); renderWave(); renderTimeline(); renderCutBar(); renderFxBar(); songMeta(); renderLines();
@@ -4199,7 +4173,7 @@ function rebuild(newSeed){
   showFrame(S.cursor);
   if (S.click) buildClickWav();
   if (S.step === 4) renderLyState();
-  updateNav(); setTimeout(sloLook, 450);
+  updateNav();
 }
 
 /* ---------- effects and transitions (Clip only) ----------
@@ -4212,8 +4186,7 @@ function rebuild(newSeed){
    The preview and the export both draw from fxPlan / fxAt, so they show the same thing. Outside the effect windows each
    frame is exactly the frame planned before (a sung take always shows the picture of the song's time). A slow motion is
    only allowed on a b-roll shot or where nobody sings (see voiceFree); the take is back in time on the next shot.
-   TikTok / Reels have effects of their own (snipBuild, below), for subscribers; without them fxPlan returns null and
-   nothing changes.
+   TikTok / Reels never get any of this (fxPlan returns null, nothing is shown, nothing changes).
 
    Automatic placement (fxCands), from S.song.music = { sections, events, energy } (or musicFallback() when the music
    analysis is not there):
@@ -4251,166 +4224,6 @@ const FX_NONE = [];
 const fxOn = () => isClip() && S.fxLevel !== 'aucun' && !!S.song;
 /* the effect controls are shown: a clip, effects not turned off */
 const fxUi = () => fxOn() && S.cuts.length > 0;
-/* ---- the effects of a snippet (28/12, chosen by the owner on 6 trial videos: docs/handoff/claude-project-thread-f0o8r9.md) ----
-   For subscribers (the « fx » right); a free snippet keeps its plain cuts. Never at random:
-   - clin: the NEXT shot blinks over the one playing, 3 times, on the last beat before a cut, then the cut lands on it. Always at
-     the end of the bar, right before the 1 (before the drop), and always with the shot that comes right after.
-     3 times and no more: the usual limit for photosensitive viewers is 3 flashes a second (WCAG 2.3.1);
-   - replay: the last moment is shown a second time, same size, same speed;
-   - pile: the same shot repeated 2 then 3 times, one above the other, no line between them, a step per beat;
-   - glisse, lent: smooth slow motions that end in a white flash (see SLOW).
-   One effect per bar AS IT IS FELT: a rap song is often counted at twice its tempo (157 for 78), so above 115 BPM a felt bar is two
-   bars of the grid, and the music says where it starts (feltOne). u = an eighth of that bar.
-   Where they go is worked out for everyone (S.fxAuto), and shown with the right only: a free video made
-   again after paying is the same edit with its effects, and the end screen can show the difference (fxPeek). */
-const SNIP = ['clin', 'replay', 'pile', 'glisse', 'lent'];
-let fxPeek = false;
-const snipOn = () => !isClip() && !!S.song && (fxPeek || (S.fxSnip && can('fx')));
-/* the bars as they are felt; the analysis finds them (feltOne), the grid's own bars stand in until it is there */
-function feltBars(){
-  const sg = S.song, spb = spbNow(), bar = feltBeats(spb) * spb, f = sg.music && sg.music.ready && sg.music.felt, ok = f && Math.abs(f.bar / bar - 1) < 0.01, at = [];
-  const t0 = ok ? f.t0 : barTime(S.startBar); for (let t = t0 - Math.floor(t0 / bar) * bar; t <= sg.duration; t += bar) at.push(t);
-  return { at, bar, u: bar / 8, back: ok ? f.back : [] };
-}
-/* the blinking lands on a cut, right on the 1: the cut that is there, moved onto it when it is a hair off; else one more cut
-   (null when no other take can come in) */
-function snipCut(cuts, t){ const out = snipCut1(cuts, t); return out && snipCalm(out, t); }
-/* the shot under the blinking has been there for a second: a cut just before would add to the flashes (see SNIP). It comes in a
-   beat or two earlier when it can */
-const snipBack = u => Math.ceil(1.02 / u) * u;
-function snipCalm(cuts, t){
-  const i = cuts.findIndex(c => Math.abs(c.t0 - t) < 0.02), u = feltBeats(spbNow()) * spbNow() / 8, a = t - snipBack(u); if (i < 2 || cuts[i-1].t0 <= a + 0.02) return cuts;
-  return snipEarly(cuts, i, t, a, t - 2.5 * snipBack(u)) || cuts;
-}
-/* the shot that ends at t (the one before cut i) starts at a instead, or takes the whole place of a short one before (not before lim) */
-function snipEarly(cuts, i, t, a, lim){
-  const A = cuts[i-1], P = cuts[i-2]; if (!P || A.locked || P.locked) return null;
-  const out = cuts.slice(), has = x => A.take.kind === 'demo' || covers(A.take, x, t);
-  // too little would be left of the shot before: it gives its place
-  if (a - P.t0 < 0.3){ if (P.t0 < lim || !has(P.t0) || (i > 2 && cuts[i-3].take === A.take)) return null; out.splice(i - 2, 2, Object.assign({}, A, { t0: P.t0 })); return out; }
-  if (!has(a)) return null;
-  out[i-2] = Object.assign({}, P, { t1: a }); out[i-1] = Object.assign({}, A, { t0: a }); return out;
-}
-/* the repeated shot stays on one take: as the edit is, else that take comes in a little earlier, else the one before stays until
-   the end of the effect; the first of these where the whole face is seen (null: none) */
-function snipHold(cuts, t, p){
-  const end = p.end || t, w0 = t - 3 * p.u; if (snipFit('pile', t, p, cuts)) return cuts;
-  const j = cutIdx(cuts, end - 0.03), ok = c => snipFit('pile', t, p, c) ? c : null, has = (c, a, b) => c.take.kind === 'demo' || covers(c.take, a, b), B = cuts[j], A = cuts[j-1];
-  if (!A || !B || A.locked || B.locked || A.take === B.take || B.t0 <= w0 || A.t0 > w0 - 0.3) return null;
-  let r = null; if (has(B, w0, B.t1)){ const c = cuts.slice(); c[j-1] = Object.assign({}, A, { t1: w0 }); c[j] = Object.assign({}, B, { t0: w0 }); r = ok(c); }
-  if (!r && has(A, A.t0, end) && (B.t1 - end > 0.4 || B.t1 - end < 0.03 && end >= S.segEnd - 0.03)){ const c = cuts.slice(); c[j-1] = Object.assign({}, A, { t1: end }); if (B.t1 - end > 0.4) c[j] = Object.assign({}, B, { t0: end }); else c.splice(j, 1); r = ok(c); }
-  return r;
-}
-// the edit with the cuts an effect needs
-const snipWith = (cuts, e) => e.type === 'clin' ? snipCut(cuts, e.t) : e.type === 'pile' ? snipHold(cuts, e.t, e.p) : SLOW.includes(e.type) ? snipSlow(cuts, e.type, e.t, e.p) : cuts;
-/* the slow motions (29/12, chosen by the owner on 8 trial videos, from a Reel made with Triller): a shot that starts at its normal speed
-   and slides little by little (glisse, never at once: « au fur et à mesure ça descend »), or a whole shot slowed down (lent). Both end
-   on a cut on the 1, in a white flash that hides the way back to the song's time. One of each at most, never two in a row: the
-   lips are late on the voice meanwhile. The pictures in between are made (SLO, further down). */
-const SLOW = ['glisse', 'lent'], WHITE_IN = 0.45, WHITE_OUT = 0.5, SLOW_K = { glisse: 0.35, lent: 0.4 };
-/* how far the take has gone, dt after the start of the slow motion */
-function sloT(it, dt){
-  const k = SLOW_K[it.type]; if (it.type === 'lent') return dt * k;
-  const R = 0.78 * (it.t - it.w0), q = Math.min(1, dt / R); return Math.min(dt, R) - (1 - k) * R * q*q*q*q * (q*q - 3*q + 2.5) + Math.max(0, dt - R) * k;
-}
-/* its shot: up to a cut on the 1; too short or too long, one take (its own first) holds the 6 or 4 eighths of a bar before t alone */
-function snipSlow(cuts, type, t, p){
-  const c = snipCut1(cuts, t); if (!c) return null; if (snipFit(type, t, p, c)) return c;
-  const i = c.findIndex(x => Math.abs(x.t0 - t) < 0.02); if (i < 1) return null;
-  let a = Math.max(S.segStart, t - (type === 'glisse' ? 6 : 4) * p.u), j = cutIdx(c, a + 1e-3); if (a - c[j].t0 < 0.4) a = c[j].t0; else j++;
-  if (c.slice(Math.max(0, j - 1), i + 1).some(x => x.locked)) return null;
-  const mine = c.slice(Math.min(j, i - 1), i).reverse(), list = mine.concat(readyTakes().filter(k => !mine.some(x => baseOf(x.take) === k)).map(take => ({ take })));
-  for (const x of list){
-    if (x.take.kind !== 'demo' && !covers(x.take, a, t)) continue;
-    const pv = c[j-1], out = c.slice(0, j); if (pv) out[j-1] = Object.assign({}, pv, { t1: a });
-    // the same take just before: one shot
-    if (pv && pv.take === x.take){ out[j-1] = Object.assign({}, pv, { t1: t }); } else out.push(Object.assign({}, x, { t0: a, t1: t }));
-    out.push(...c.slice(i)); if (snipFit(type, t, p, out)) return out;
-  }
-  return null;
-}
-function snipCut1(cuts, t){
-  const i = cuts.findIndex(c => Math.abs(c.t0 - t) < Math.min(0.14, spbNow() * 0.35));
-  if (i < 0){
-    const r = splitAt(cuts, t); if (r) return r;
-    // only the next shot's take is left: that shot comes in earlier, right on the 1 (a felt bar long at most)
-    const j = cutIdx(cuts, t), A = cuts[j], B = cuts[j+1]; if (!B || A.locked || B.locked || t - A.t0 < 0.25 || B.take === A.take || B.t1 - t > feltBeats(spbNow()) * spbNow() * 1.05 || (B.take.kind !== 'demo' && !covers(B.take, t, B.t1))) return null;
-    const out = cuts.slice(); out[j] = Object.assign({}, A, { t1: t }); out[j+1] = Object.assign({}, B, { t0: t }); return out;
-  }
-  if (!i || Math.abs(cuts[i].t0 - t) < 1e-4) return i ? cuts : null;
-  const A = cuts[i-1], B = cuts[i]; if (t - A.t0 < 0.1 || B.t1 - t < 0.1 || (B.take.kind !== 'demo' && !covers(B.take, t, B.t1)) || (A.take.kind !== 'demo' && !covers(A.take, A.t0, t))) return null;
-  const out = cuts.slice(); out[i-1] = Object.assign({}, A, { t1: t }); out[i] = Object.assign({}, B, { t0: t }); return out;
-}
-/* does this effect fit right before t, in these shots? null, or what fxAt needs */
-function snipFit(type, t, p, cuts){
-  if (SLOW.includes(type)){
-    const i = cuts.findIndex(c => Math.abs(c.t0 - t) < 0.02), A = cuts[i-1], B = cuts[i], u = p.u; if (i < 1 || baseOf(A.take) === baseOf(B.take) || !sloCan()) return null;
-    const w0 = type === 'lent' ? A.t0 : Math.max(A.t0, t - 5.4 * u), L = t - w0; if (w0 < S.segStart - 0.02 || L < Math.max(0.8, (type === 'lent' ? 2.2 : 4) * u) || L > 6.2 * u) return null;
-    return A.take.kind === 'demo' || covers(A.take, w0, t) ? { w0, w1: Math.min(S.segEnd, t + WHITE_OUT), A, B: null } : null;
-  }
-  const u = p.u, end = p.end || t, w0 = t - (type === 'clin' ? 2 * u : type === 'pile' ? 3 * u : p.len);
-  if (w0 < S.segStart + 0.2) return null;
-  if (type === 'clin'){
-    const i = cuts.findIndex(c => Math.abs(c.t0 - t) < 0.02); if (i < 1) return null;
-    const B = cuts[i], A = cuts[i-1], over = cuts.filter(c => c.t0 < t - 0.02 && c.t1 > t - 1.5 * u + 0.02);   // (from its first appearance on)
-    if (over.some(c => baseOf(c.take) === baseOf(B.take)) || !(B.take.kind === 'demo' || covers(B.take, w0, t))) return null;
-    // 7 changes of picture in any second at most (3 flashes and the cut), the cuts around counted: else 2 blinks, else none
-    const ins = (a, b) => cuts.filter(c => c.t0 > a && c.t0 < b).length, n = Math.min(3, Math.floor((6 - Math.max(ins(t - 1, t - 0.02), ins(t + 0.02, t + 1 - 1.5 * u))) / 2)); if (n < 2) return null;
-    return { w0, w1: B.t0, A, B, n };
-  }
-  // the other two stay inside one shot (a shot that came in a hair later is fine: it is the same take that is read)
-  const from = type === 'replay' ? t - 2 * p.len : w0, c = cuts[cutIdx(cuts, end - 0.03)];
-  if (from < S.segStart - 0.02 || !c || c.t0 > from + 0.3 * u || c.t1 < end - 0.02 || !(c.take.kind === 'demo' || covers(c.take, from, end))) return null;
-  if (type !== 'pile') return { w0, w1: end, A: c, B: null };
-  if (H < W * 1.2) return null;
-  // the whole face in each band, seen on the pictures themselves; not looked at (a project opened again): as it was placed
-  let fy = pileFace(c.take, w0 - c.take.offset, end - c.take.offset);
-  if (fy === undefined && p.fy != null && (S.keepEdit || p.id === baseOf(c.take).id)) fy = p.fy;
-  return fy == null ? null : { w0, w1: end, A: c, B: null, fy };
-}
-/* (29/12, owner: « on voit que le haut de mon crâne sur les 3 plans ») the height of the face for the repeated shot between two
-   times of a take: null = it does not fit whole in a band all along (then no repeated shot there), undefined = not looked at yet */
-const PSTEP = 0.2, PILE_AT = 0.56;
-const pileIdx = (tk, a, b) => { const o = [], n = Math.floor(Math.max(0, tk.duration - 0.05) / PSTEP); for (let i = Math.max(0, Math.floor(a / PSTEP)); i <= Math.min(n, Math.ceil(b / PSTEP)); i++) o.push(i); return o; };
-function pileFace(tk, a, b){
-  const t = baseOf(tk); if (t.kind !== 'video') return null;
-  const idx = pileIdx(t, a, b), V = t.faces; if (!V || idx.some(i => V[i] === undefined)) return undefined;
-  const got = idx.map(i => V[i]).filter(f => f && f.sc >= 0.5); if (got.length < 2 || got.length < idx.length - 1) return null;
-  // the picture covers the frame: how high it is there, and what is cut on its sides
-  const ih = Math.max(H, W / V.ar), iw = ih * V.ar, h = H / 3, top = Math.min(...got.map(f => f.y)) * ih, bot = Math.max(...got.map(f => f.y + f.h)) * ih;
-  if (got.some(f => { const x = W / 2 + (f.x + f.w / 2 - 0.5) * iw; return x < W * 0.22 || x > W * 0.78; })) return null;
-  const mid = (top + bot) / 2, off = (ih - H) / 2, from = Math.max(0, Math.min(H - h, mid - off - h * PILE_AT));
-  return top - off >= from + h * 0.04 && bot - off <= from + h * 0.99 ? mid / ih : null;
-}
-/* (29/12, owner: « je tombe sur aucun ralenti, c'est normal ? ») every edit gets a slow motion as soon as one fits somewhere: when the
-   turn of the effects gives none, it is put first on one of the bars, and the others come around it */
-function snipBuild(cuts, seed){
-  const L = snipTry(cuts, seed); if (!S.song || L.some(e => SLOW.includes(e.type)) || !sloCan()) return L;
-  const at = feltBars().at.filter(t => t > S.segStart + 0.3 && t < S.segEnd - 5 * feltBars().u), n = at.length;
-  for (let k=0; k<n; k++) for (const type of seed % 2 ? SLOW : ['lent', 'glisse']){ const M = snipTry(cuts, seed, { t: at[(k + seed) % n], type }); if (M.some(e => e.type === type)) return M; }
-  return L;
-}
-function snipTry(cuts, seed, want){
-  const sg = S.song; S.fxMusic = sg && sg.music && sg.music.ready ? sg.music : null;
-  if (!sg || !cuts.length || sg.beats.length < 5) return [];
-  const F = feltBars(), u = F.u, seg0 = S.segStart, seg1 = S.segEnd, out = [], drop = t => F.back.some(x => Math.abs(x - t) < u);
-  // the end of the passage, on a beat: the snippet can end on the repeated shot
-  let last = F.at[0] + Math.floor((seg1 + 0.03 - F.at[0]) / (2 * u)) * 2 * u; last = Math.min(last, seg1);
-  const spots = F.at.filter(t => t > seg0 + 0.3 && t < seg1 - 5 * u);
-  const len = u >= 0.33 ? u : 2 * u, turn = [['glisse', 'clin', 'lent', 'replay'], ['clin', 'glisse', 'replay', 'lent'], ['clin', 'lent', 'clin', 'glisse']][Math.max(0, seed - 1) % 3];
-  const put = (type, t, end) => { if (SLOW.includes(type) && (out.some(e => e.type === type) || out.length && SLOW.includes(out[out.length-1].type))) return false;
-    const p = type === 'replay' ? { u, len } : end ? { u, end } : { u }, c = snipWith(cuts, { type, t, p }), f = c && snipFit(type, t, p, c); if (!f) return false;
-    if (type === 'pile'){ if (out.some(e => e.type === 'pile')) return false; p.fy = f.fy; p.id = baseOf(f.A.take).id; } cuts = c; out.push({ t, type, p, tag: 'snippet' }); return true; };
-  // (29/12, owner: « ne le mets pas forcément que à la fin ») the repeated shot: once in a snippet,
-  // 2 edits out of 3 in the middle (never on the drop), else as an ending; Régénérer moves it
-  const free = spots.filter(t => !drop(t)), mid = seed % 3 && free.length ? free[seed % free.length] : null; let k = 0;
-  for (const t of spots){
-    const first = drop(t) ? turn[0] : mid != null && t >= mid && !out.some(e => e.type === 'pile') ? 'pile' : turn[k % 4];
-    for (const type of [want && Math.abs(want.t - t) < 0.02 ? want.type : first, first, turn[k % 4], 'clin', 'replay']) if (put(type, t)){ if (type !== 'pile') k++; break; }
-  }
-  if (seg1 - last < 2.2 * u && !put('pile', last, seg1) && !(out.length && out[out.length-1].type === 'replay')) put('replay', last);
-  return out;
-}
 function spbNow(){ const bt = S.song.beats; return bt.length > 1 ? bt[1] - bt[0] : 60 / S.song.bpm; }
 /* the beat nearest to t, if it is closer than tol (else null) */
 function beatNear(t, tol){
@@ -4514,7 +4327,6 @@ function fxParams(e){
     case 'file': return { d: 0.16 };
     case 'rafale': return e.p && e.p.len ? e.p : { len: 2 * spb, accel: false };
     case 'ralenti': return { k: 0.5 };
-    case 'clin': case 'replay': case 'pile': case 'glisse': case 'lent': return e.p;
     default: return {};
   }
 }
@@ -4728,7 +4540,6 @@ function fxResolve(cuts, list, mm){
   const items = list.map(e => ({ e, t: e.t, type: e.type, p: fxParams(e), ok: true, why: '', user: !!e.user, w0: e.t, w1: e.t }));
   const bad = (it, why) => { it.ok = false; it.why = why; };   // why: a key, said with _t('why.' + why)
   const seg0 = S.segStart, seg1 = S.segEnd;
-  for (const it of items) if (SNIP.includes(it.type)) R = snipWith(R, it) || R;
   for (const it of items){ if (it.t < seg0 - 0.02 || it.t > seg1 + 0.02) bad(it, 'out'); }
   // slow motion: from its spot to the end of its shot
   for (const it of items.filter(x => x.ok && x.type === 'ralenti').sort((a, b) => a.t - b.t)){
@@ -4784,15 +4595,13 @@ function fxResolve(cuts, list, mm){
       }
       it.A = A; it.B = B;
     }
-    if (SNIP.includes(it.type)){ const f = snipFit(it.type, it.t, it.p, R); if (!f){ bad(it, 'nocut'); continue; } Object.assign(it, f); }
-    else if (it.type !== 'ralenti' && it.type !== 'rafale'){ const w = fxWin(it.type, it.t, it.p, R); it.w0 = Math.max(seg0, w[0]); it.w1 = Math.min(seg1, w[1]); }
+    if (it.type !== 'ralenti' && it.type !== 'rafale'){ const w = fxWin(it.type, it.t, it.p, R); it.w0 = Math.max(seg0, w[0]); it.w1 = Math.min(seg1, w[1]); }
     if (!(it.w1 > it.w0)) bad(it, 'edge');
   }
   return { R, items };
 }
 /* the effects of the edit on screen (S.fxAuto, minus the spots the user took over, plus the user's own) */
 function fxActive(){
-  if (!isClip()) return snipOn() ? S.fxAuto.filter(a => SNIP.includes(a.type)) : FX_NONE;
   if (!fxOn()) return FX_NONE;
   const tol = Math.max(0.2, spbNow() * 0.5), seg0 = S.segStart, seg1 = S.segEnd;
   const U = S.fxUser.filter(u => u.t >= seg0 - 0.01 && u.t <= seg1 + 0.01);
@@ -4802,14 +4611,14 @@ function fxActive(){
 let fxMemo = { sig: null, P: null };
 function fxSig(){
   const sg = S.song;
-  let s = S.segStart.toFixed(3) + '|' + S.segEnd.toFixed(3) + '|' + (isClip() ? S.fxLevel : 'snip' + S.fmt) + '|' + S.fxVer + '|' + (sg.music ? 'm' : 'f') + '|' + wordsKey() + '|' + (sg.vmap ? 'v' : '') + '|';
+  let s = S.segStart.toFixed(3) + '|' + S.segEnd.toFixed(3) + '|' + S.fxLevel + '|' + S.fxVer + '|' + (sg.music ? 'm' : 'f') + '|' + wordsKey() + '|' + (sg.vmap ? 'v' : '') + '|';
   for (const c of S.cuts) s += c.t0.toFixed(3) + ',' + c.t1.toFixed(3) + ',' + baseOf(c.take).id + (c.take.view ? 'v' + c.take.offset.toFixed(3) : '') + (c.locked ? 'L' : '') + ';';
   for (const t of S.takes) s += t.id + ':' + t.offset.toFixed(4) + ':' + t.excl.length + ':' + (t.live ? 1 : 0) + ':' + (t.duration || 0).toFixed(2) + ';';
   return s;
 }
-/* null when nothing changes (effects off, none here, a free snippet): every caller then does exactly what it did before */
+/* null when nothing changes (TikTok / Reels, effects off, none here): every caller then does exactly what it did before */
 function fxPlan(){
-  if (!(isClip() ? S.fxLevel !== 'aucun' : snipOn()) || !S.song || !S.cuts.length || (!S.fxAuto.length && !S.fxUser.some(u => u.type !== 'none'))){
+  if (!isClip() || S.fxLevel === 'aucun' || !S.song || !S.cuts.length || (!S.fxAuto.length && !S.fxUser.some(u => u.type !== 'none'))){
     if (S.fx !== FX_NONE){ S.fx = FX_NONE; S.fxR = null; fxMemo = { sig: null, P: null }; }
     return null;
   }
@@ -4819,7 +4628,7 @@ function fxPlan(){
     const r = fxResolve(S.cuts, list);
     P = { R: r.R, items: r.items, comp: r.items.filter(it => it.ok && it.type !== 'rafale' && it.type !== 'ralenti').sort((a, b) => a.w0 - b.w0) };
     // a cross-fade needs the next shot's take a little before its cut: the preview asks for it from then on
-    for (const it of P.comp) if (it.type === 'fondu' || it.type === 'clin') it.B.need0 = it.w0;
+    for (const it of P.comp) if (it.type === 'fondu') it.B.need0 = it.w0;
     P.fxView = { fxPlan: P, kind: 'fx', id: -1, offset: 0, color: '#000' };
   }
   fxMemo = { sig, P };
@@ -4852,13 +4661,6 @@ function fxAt(P, x, tImg){
         if (u < 0){ const q = clamp01((u + dd) / dd); d.dx -= m * q * q; d.blur = Math.max(d.blur, Math.min(W * 0.18, 2 * m * q / dd / 60)); }
         else { const q = clamp01(1 - u / dd); d.dx += m * q * q; d.blur = Math.max(d.blur, Math.min(W * 0.18, 2 * m * q / dd / 60)); }
         d.wrap = true; break; }
-      // (also: the shot not shown right now, kept ready by the preview)
-      case 'clin': { const on = Math.min(0.1, p.u * 0.3), blink = [0.5, 1, 1.5].slice(0, it.n).some(h => x >= it.t - h * p.u - 1e-4 && x < it.t - h * p.u + on), a = d.A, b = { cut: it.B, lt: localT(it.B, tImg) };
-        if (blink){ d.A = b; d.also = a; } else d.also = b; break; }
-      case 'replay': d.A = { cut: rc, lt: localT(rc, tImg) - p.len, back: p.len, it }; break;
-      case 'glisse': case 'lent': d.white = Math.max(d.white, u < 0 ? clamp01(1 + u / WHITE_IN) : clamp01(1 - u / WHITE_OUT));
-        if (u < 0) d.A = { cut: it.A, lt: it.w0 - it.A.take.offset + sloT(it, Math.max(0, tImg - it.w0)), slow: it }; break;
-      case 'pile': d.split = x < it.t - 2 * p.u ? 2 : 3; d.fy = it.fy; break;
     }
   }
   return d;
@@ -4868,56 +4670,14 @@ const fxLt = L => { const tk = L.cut.take; return Math.max(0, Math.min((tk.durat
    picture (preview), else the video player */
 function fxImg(c, L, pic){
   const tk = L.cut.take;
-  if (L.back && !pic && S.playing && !S.exporting){ const q = tapeAt(L); if (q){ c.drawImage(q, 0, 0, W, H); return; } }
   if (tk.kind === 'demo'){ drawDemo(c, tk, L.lt + tk.offset); return; }
-  // a slow motion: its picture is made, already framed (SLO)
-  const mk = pic ? pic.slo && pic.img : L.slow && !S.exporting && sloAt(L); if (mk){ c.drawImage(mk, 0, 0, W, H); return; }
   const mir = isMirror(tk);
   const fy = faceY(tk, fxLt(L));
   if (pic){ drawCover(c, pic.img, pic.w, pic.h, pic.rot, mir, fy); return; }
   if (!S.exporting && tk.live){ const ls = liveSrc(tk, fxLt(L), 0.25); if (ls) drawCover(c, ls.img, ls.w, ls.h, 0, mir, fy); return; }
   const ve = S.exporting ? fullEl(tk) : tk.el; if (ve && ve.readyState >= 2) drawCover(c, ve, ve.videoWidth, ve.videoHeight, 0, mir, fy);
 }
-/* the replay while playing: the pictures of the moment are kept as it goes by (small copies), so nothing has to be looked for
-   again in the file. A phone never has to go back in a video while the song runs. */
-const tape = { it: null, n: 0, cv: [], t: [] };
-function tapeAt(L){
-  if (tape.it !== L.it || !tape.n) return null;
-  const x = L.lt + L.cut.take.offset; if (tape.t[0] > x + 0.06) return null;
-  let i = 0; while (i + 1 < tape.n && tape.t[i+1] <= x + 0.008) i++;
-  return tape.cv[i];
-}
-function tapeRec(P, x){
-  const it = P.comp.find(e => e.type === 'replay' && x >= e.w0 - e.p.len - 0.04 && x < e.w0); if (!it) return;
-  if (tape.it !== it){ tape.it = it; tape.n = 0; }
-  if (tape.n && (x < tape.t[tape.n-1] || tape.n >= 40)){ if (x < tape.t[tape.n-1]) tape.n = 0; else return; }
-  if (tape.n && x - tape.t[tape.n-1] < 0.024) return;
-  const tk = it.A.take, L = { cut: it.A, lt: localT(it.A, x) };
-  if (tk.kind === 'video' && !(tk.live ? liveSrc(tk, fxLt(L), 0.12) : tk.el && tk.el.readyState >= 2 && !tk.el.seeking && !tk.el.paused)) return;
-  const w = Math.round(Math.min(432, W * PREV)), h = Math.round(w * H / W); let cv = tape.cv[tape.n];
-  if (!cv) cv = tape.cv[tape.n] = document.createElement('canvas'); if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
-  const c = cv.getContext('2d'); c.setTransform(w / W, 0, 0, h / H, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, W, H); fxImg(c, L, null);
-  tape.t[tape.n++] = x;
-}
-/* the height of the picture of a take once it covers the frame (to find the face on it) */
-function fxPicH(L, pic){
-  const tk = L.cut.take; let w = 0, h = 0, rot = 0;
-  if (pic){ w = pic.w; h = pic.h; rot = pic.rot || 0; }
-  else if (!S.exporting && tk.live && tk.live.cv){ w = tk.live.cv.width; h = tk.live.cv.height; }
-  else { const v = S.exporting ? fullEl(tk) : tk.el; if (v){ w = v.videoWidth; h = v.videoHeight; } }
-  if (rot % 180) [w, h] = [h, w];
-  return w && h ? h * Math.max(W / w, H / h) : H;
-}
-/* the same picture d.split times, one above the other: each band shows the face, nothing is drawn between them */
-function fxSplit(c, L, pic, d){
-  const n = d.split, ih = fxPicH(L, pic), face = H / 2 + (d.fy - 0.5) * ih, r = i => Math.round(H * i / n);
-  for (let i=0; i<n; i++){
-    const y0 = r(i), h = r(i + 1) - y0, from = Math.round(Math.max(0, Math.min(H - h, face - h * PILE_AT)));
-    c.save(); c.beginPath(); c.rect(0, y0, W, h); c.clip(); c.translate(0, y0 - from); fxImg(c, L, pic); c.restore();
-  }
-}
 function fxLayer(c, L, pic, d, alpha){
-  if (d.split){ fxSplit(c, L, pic, d); return; }
   // the whip's blur: the same picture drawn 5 times along the move, each one weighed so they average out
   const n = d.blur > 2 ? 5 : 1;
   for (let k=0; k<n; k++){
@@ -5069,12 +4829,6 @@ function renderFxBar(){
 }
 /* the music analysis can arrive after the edit was made: the effects are placed again then (never while playing) */
 setInterval(() => {
-  // a snippet: the cuts never move, only the places of its effects
-  pileLook(); sloLook();
-  if (S.song && !isClip() && S.cuts.length && !S.playing && !S.exporting && !preparing && !tlDrag && (S.pileNew && !PILE.busy || S.song.music && S.song.music.ready && S.fxMusic !== S.song.music)){
-    const faces = S.pileNew; S.pileNew = false;
-    if (S.keepEdit) S.fxMusic = S.song.music; else if (faces && !demoOnly()){ const at = S.cursor; rebuild(false); if (S.step === 4) showFrame(at); } else { S.fxAuto = snipBuild(S.cuts, S.seed); S.fxVer++; if (S.step === 4 && snipOn()) showFrame(S.cursor); }
-  }
   const sg = S.song; if (!sg || !isClip() || S.fxLevel === 'aucun' || S.playing || S.exporting || preparing || S.step < 3 || !S.cuts.length) return;
   const m = sg.music && sg.music.ready ? sg.music : null;
   if (m === S.fxMusic || tlDrag || scrubBusy || typing(document.activeElement)) return;
@@ -6170,7 +5924,13 @@ function filtOverlay(c, idx, t, lw, lh){
    removes from one video. */
 const FEAT_PLAN = { nowm: 'pro', clip: 'pro', fx: 'pro', text: 'pro', filters: 'pro', lyrics: 'pro', pack5: 'creator', pack10: 'creator', pack30: 'creator', cloud: 'creator', human: 'creator', tiktok: 'pro' /* Réseaux sociaux, 21/11 */ };
 const PLAN_TAG = { pro: 'PRO', creator: 'CREATOR+' };
+/* (30/12, owner: « le truc clip, il faudrait l'enlever de stalak ») the Clip mode is no longer offered to anyone. Until CLIP_UNTIL,
+   someone who already subscribes still finds it in the previous version (/v1/), because the terms promise 30 days' notice; after
+   that date it goes away by itself. 0 = gone for everyone at once. The code stays (Stalak Clip): docs/clip/RETRAIT.md. */
+const CLIP_UNTIL = Date.UTC(2027, 0, 31, 23, 0);   // 1/02/2027, 0 h in Paris
+const clipLeft = () => Date.now() < CLIP_UNTIL;
 function can(feat){
+  if (feat === 'clip' && !clipLeft()) return false;
   if (!ACCT) return feat !== 'nowm';
   if (typeof acctHas === 'function') return !!acctHas(feat);
   return acctPro();
@@ -6182,18 +5942,15 @@ function planTag(el, feat, on){
   if (!el) return; const locked = on == null ? !!ACCT && !can(feat) : !!on;
   el.classList.toggle('protag', locked); if (locked) el.dataset.plan = PLAN_TAG[FEAT_PLAN[feat]] || 'PRO'; else delete el.dataset.plan;
 }
-let snipWas = false;
 const packFeat = n => +n >= 30 ? 'pack30' : +n >= 10 ? 'pack10' : 'pack5';
 /* the padlocks drawn again when the account or the pack size changes */
 function planTags(){
+  clipSeg();
   planTag($('#kindSeg button[data-v="clip"]'), 'clip'); planTag($('#kindSeg4 button[data-v="clip"]'), 'clip');
   $$('#frameSeg button').forEach(b => planTag(b, 'clip', !!ACCT && !can('clip') && b.dataset.v !== 'fit'));
   planTag($('#packBtn'), packFeat($('#packSel') ? $('#packSel').value : 10));
   $$('#stSize button, #stAnim button').forEach(b => { const k = b.closest('#stSize') ? 'size' : 'anim'; planTag(b, 'text', !!ACCT && !can('text') && b.dataset.v !== TEXT_FREE[k]); });
   $$('#fxSeg button').forEach(b => planTag(b, 'fx', !!ACCT && !can('fx') && b.dataset.v !== 'aucun'));
-  snipUi();
-  // the right to the effects came (or went) while a snippet is on screen: its picture is drawn again
-  if (snipOn() !== snipWas){ snipWas = snipOn(); if (S.step === 4 && S.cuts.length && !S.playing && !S.exporting) showFrame(S.cursor); }
   wmUI();
 }
 
@@ -7121,23 +6878,6 @@ class FrameSource {
     this.lastUs = us; this.lastTs = pick.timestamp; this.lastPick = pick;
     return pick;
   }
-  /* the two pictures around t (slow motion): { a, b, s: how far t is from a to b }; b null at the very end of the take */
-  async pairAt(t){
-    const us = t * 1e6, q = this.queue; this.lastUs = null;
-    if (!this.canGo(us) || (this.dropTo != null && us < this.dropTo)) this.reset(us);
-    for (let idle = 0, seen = this.outN; ; ){
-      if (this.err) throw this.err;
-      if (this.outN !== seen){ seen = this.outN; idle = 0; } else if (++idle > 200) throw new Error('le décodeur ne répond plus');
-      while (q.length >= 2 && q[1].timestamp <= us) q.shift().close();
-      this.feed();
-      if (q.length >= 2 && q[q.length-1].timestamp > us || this.done) break;
-      if (this.next < this.samples.length && !this.samples[this.next].data && this.dec.decodeQueueSize + q.length < (this.depth || 8)){ await (this.pf || this.ensure(this.next)); continue; }
-      if (this.next >= this.samples.length && !this.flushed){ this.flushed = true; this.dec.flush().then(() => { this.done = true; this.wake(); }, () => { this.done = true; this.wake(); }); }
-      await this.wait();
-    }
-    if (!q.length) return null; const a = q[0], b = q[1] || null;
-    return { a, b, s: b ? Math.max(0, Math.min(1, (us - a.timestamp) / Math.max(1, b.timestamp - a.timestamp))) : 0 };
-  }
   /* keeps the decoder busy a few pictures ahead (8 at most decoded or being decoded, so a graphics chip's decoder never runs
      out of room), with the pictures already read from the file: playback never waits for a read */
   feed(){
@@ -7550,7 +7290,7 @@ function livePreheat(i, tt, CU){
     const c = CU[j], dt = (c.need0 != null ? c.need0 : c.t0) - tt; if (dt > 12) break;
     const b = baseOf(c.take); if (seen.has(b)) continue; seen.add(b);
     if (!b.live || c.take.kind !== 'video') continue;
-    const lt = (c.need0 != null ? localT(c, Math.max(c.need0, tt)) : c.t0 - c.take.offset) + LIVE_LEAD + loopDt;
+    const lt = (c.need0 != null ? localT(c, c.need0) : c.t0 - c.take.offset) + LIVE_LEAD + loopDt;
     if (dt < liveLead(c.take, lt)) liveReq(c.take, lt);
   }
 }
@@ -7776,242 +7516,8 @@ async function voitEngine(){
   const m = await import(VDIR + '/look.mjs'); await m.init(base);
   return VOIT.eng = { how: 'dans la page', look: async (cv, first) => m.look(cv, first) };
 }
-/* ---- where the face is, for the repeated shot of a snippet (pileFace) ----
-   For a subscriber with the effects on only: nothing is downloaded otherwise. The few pictures where that effect could come are
-   looked at while nothing plays, then the effects are placed again. Anything fails: the other effects, never a badly framed one. */
-const PILE = { st: '', eng: null, busy: false };
-function pileEngine(){
-  const w = new Worker(VDIR + '/face.mjs', { type: 'module' }), wait = new Map(); let id = 0;
-  const fail = m => { for (const p of wait.values()) p.no(new Error(m)); wait.clear(); };
-  w.onmessage = e => { const p = wait.get(e.data.id); if (!p) return; wait.delete(e.data.id); e.data.ok ? p.ok(e.data.r) : p.no(new Error(e.data.err)); };
-  w.onerror = e => fail(e.message || 'worker');
-  const call = (m, tr) => new Promise((ok, no) => { const k = ++id; wait.set(k, { ok, no }); w.postMessage(Object.assign({ id: k }, m), tr || []); });
-  const E = { ready: call({ base: location.origin + VDIR }), look: async cv => { const img = await createImageBitmap(cv); return call({ img }, [img]); }, end: () => { w.terminate(); if (PILE.eng === E) PILE.eng = null; fail('arrêt'); } };
-  E.ready.catch(() => {}); return PILE.eng = E;
-}
-/* the pictures still to look at: every place of the edit where the repeated shot could come */
-function pileMissing(){
-  const m = new Map(); if (!VOIT_SITE || PILE.st === 'no' || !snipOn() || fxPeek || !S.cuts.length || S.keepEdit || H < W * 1.2 || S.song.beats.length < 5) return m;
-  const F = feltBars(), u = F.u, seg0 = S.segStart, seg1 = S.segEnd;
-  const win = F.at.filter(t => t > seg0 + 0.3 && t < seg1 - 5 * u).map(t => [t - 3 * u, t]); { const last = Math.min(seg1, F.at[0] + Math.floor((seg1 + 0.03 - F.at[0]) / (2 * u)) * 2 * u); win.push([last - 3 * u, seg1]); }
-  for (const [a, b] of win) for (const c of S.cuts){ if (c.t1 <= a - 3 * u || c.t0 >= b + u || !covers(c.take, a, b)) continue; const t = baseOf(c.take); if (t.kind !== 'video') continue;
-    for (const i of pileIdx(t, a - c.take.offset, b - c.take.offset)) if (!t.faces || t.faces[i] === undefined){ if (!m.has(t)) m.set(t, new Set()); m.get(t).add(i); } }
-  return m;
-}
-const pileFree = () => qualIdle() && !qualBusy && !VOIT.busy && S.step === 4;
-async function pileLook(){
-  if (PILE.busy || !pileFree()) return; const M = pileMissing(), tk = [...M.keys()].find(t => t.live); if (!tk) return;
-  PILE.busy = true; let fs = null, n = 0; const T0 = performance.now(), E = pileEngine();
-  try {
-    await E.ready;
-    for (const [t, set] of M){
-      if (!t.live) continue; const sp = t.live.spec, rot = sp.rot || 0, side = rot % 180 !== 0, cw = (side ? sp.vH : sp.vW) || 360, ch = (side ? sp.vW : sp.vH) || 640, k = Math.min(1, 640 / Math.max(cw, ch)), w = Math.round(cw * k), h = Math.round(ch * k);
-      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d');
-      for (const i of [...set].sort((a, b) => a - b)){
-        if (!pileFree() || !S.takes.includes(t) || !t.live) throw new Error('arrêt');
-        if (!fs) fs = new FrameSource(Object.assign({}, sp, { samples: sp.file ? sp.samples.map(x => Object.assign({}, x, { data: null })) : sp.samples }));
-        const f = await fs.frameAt(i * PSTEP); let r = null;
-        if (f){ if (rot){ const sw = side ? h : w, sh = side ? w : h; c.save(); c.translate(w/2, h/2); c.rotate(rot * Math.PI / 180); c.drawImage(f, -sw/2, -sh/2, sw, sh); c.restore(); } else c.drawImage(f, 0, 0, w, h); r = await E.look(cv); }
-        if (!t.faces){ t.faces = []; t.faces.ar = cw / ch; } t.faces[i] = r; n++;
-      }
-      if (fs){ fs.close(); fs = null; }
-    }
-  } catch(e){ const m = e && e.message || String(e); if (m !== 'arrêt'){ PILE.st = 'no'; diag('effets : visage non repéré ici (' + m + '), pas de plan répété'); } }
-  finally { if (fs) fs.close(); E.end(); PILE.busy = false; }
-  if (n){ S.pileNew = true; diag('effets : ' + n + ' images regardées pour le visage en ' + ((performance.now() - T0) / 1000).toFixed(1) + ' s'); }
-}
-/* ---- the smooth slow motion of a snippet (29/12, owner: « un ralenti fluide comme CapCut », trial n° 8) ----
-   A take has 30 pictures a second: slowed down, each one would stay on screen 2 or 3 times and it stutters. The pictures in between
-   are made instead: the movement between two pictures of the take is measured both ways (flowKit, on small grey copies, in a
-   worker), then both are moved to the moment asked for and blended by the graphics chip (SLO_FS).
-   The export makes them one by one (SloMaker). The preview gets them ready while nothing plays (sloLook); not ready, or a
-   device that cannot: the plain shot, never a picture that sticks. */
-function flowKit(){
-  /* a small grey picture, then half its size again and again, each with its slopes */
-  function pyr(G, w, h){
-    const P = [{ I: G, w, h }];
-    while (P.length < 5 && Math.min(P[P.length-1].w, P[P.length-1].h) >= 40){ const p = P[P.length-1], W2 = p.w >> 1, H2 = p.h >> 1, o = new Float32Array(W2 * H2);
-      for (let y=0; y<H2; y++) for (let x=0; x<W2; x++){ const i = 2*y*p.w + 2*x; o[y*W2+x] = (p.I[i] + p.I[i+1] + p.I[i+p.w] + p.I[i+p.w+1]) / 4; }
-      P.push({ I: o, w: W2, h: H2 }); }
-    for (const p of P){ const n = p.w * p.h, gx = p.gx = new Float32Array(n), gy = p.gy = new Float32Array(n), I = p.I;
-      for (let y=0; y<p.h; y++) for (let x=0; x<p.w; x++){ const i = y*p.w + x; gx[i] = (I[x < p.w-1 ? i+1 : i] - I[x ? i-1 : i]) / 2; gy[i] = (I[y < p.h-1 ? i+p.w : i] - I[y ? i-p.w : i]) / 2; } }
-    return P;
-  }
-  function flowBlur(F, w, h){   // a 7-tap bell, both ways, on the two parts of the movement
-    const K = [0.27, 0.216, 0.111, 0.037], T = new Float32Array(F.length);
-    for (let y=0; y<h; y++) for (let x=0; x<w; x++) for (let c=0; c<2; c++){ let s = K[0] * F[2*(y*w+x)+c]; for (let k=1; k<4; k++) s += K[k] * (F[2*(y*w+Math.max(0, x-k))+c] + F[2*(y*w+Math.min(w-1, x+k))+c]); T[2*(y*w+x)+c] = s; }
-    for (let y=0; y<h; y++) for (let x=0; x<w; x++) for (let c=0; c<2; c++){ let s = K[0] * T[2*(y*w+x)+c]; for (let k=1; k<4; k++) s += K[k] * (T[2*(Math.max(0, y-k)*w+x)+c] + T[2*(Math.min(h-1, y+k)*w+x)+c]); F[2*(y*w+x)+c] = s; }
-  }
-  /* for each pixel of a, where it is in b. Dense inverse search (Kroeger 2016): small squares are followed from the smallest copy up
-     to the largest, each from where the squares of the copy before had gone, then averaged by how well they match, and smoothed */
-  function flowOf(A, B, iters){
-    const S = 8, ST = 4; let F = null, fw = 0, fh = 0;
-    const T = new Float32Array(64), DX = new Float32Array(64), DY = new Float32Array(64);
-    for (let l=A.length-1; l>=0; l--){
-      const a = A[l], b = B[l], w = a.w, h = a.h, I = a.I, J = b.I, N = new Float32Array(2*w*h), WT = new Float32Array(w*h);
-      const nx = Math.floor((w - S) / ST) + 1, ny = Math.floor((h - S) / ST) + 1, U = new Float32Array(nx * ny), V = new Float32Array(nx * ny);
-      // how badly a square matches when it is moved by (u, v), and optionally the push to give it
-      let pu = 0, pv = 0;
-      const err = (x0, y0, u, v, mean) => {
-        let X = x0 + u, Y = y0 + v; X = X < 0 ? 0 : X > w - S - 1.001 ? w - S - 1.001 : X; Y = Y < 0 ? 0 : Y > h - S - 1.001 ? h - S - 1.001 : Y;
-        const ix = X | 0, iy = Y | 0, fx = X - ix, fy = Y - iy, k00 = (1-fx)*(1-fy), k10 = fx*(1-fy), k01 = (1-fx)*fy, k11 = fx*fy; let s = 0, m = 0, bx = 0, by = 0;
-        for (let y=0, k=0; y<S; y++){ let j = (iy + y) * w + ix; for (let x=0; x<S; x++, k++, j++){ const d = k00*J[j] + k10*J[j+1] + k01*J[j+w] + k11*J[j+w+1] - T[k]; m += d; s += d*d; bx += d * DX[k]; by += d * DY[k]; } }
-        m /= 64; pu = bx - m * mean[0]; pv = by - m * mean[1]; return s - 64 * m * m;
-      }, mean = [0, 0];
-      for (let q=0; q<ny; q++) for (let p=0; p<nx; p++){
-        const x0 = p * ST, y0 = q * ST; let hxx = 0, hyy = 0, hxy = 0, sx = 0, sy = 0;
-        for (let y=0, k=0; y<S; y++) for (let x=0; x<S; x++, k++){ const i = (y0+y)*w + x0 + x, gx = a.gx[i], gy = a.gy[i]; T[k] = I[i]; DX[k] = gx; DY[k] = gy; hxx += gx*gx; hyy += gy*gy; hxy += gx*gy; sx += gx; sy += gy; }
-        mean[0] = sx; mean[1] = sy; hxx -= sx*sx/64; hyy -= sy*sy/64; hxy -= sx*sy/64; hxx += 8; hyy += 8;
-        const det = hxx*hyy - hxy*hxy; let u = 0, v = 0;
-        if (F){ const cx = Math.min(fw-1, (x0 + 4) >> 1), cy = Math.min(fh-1, (y0 + 4) >> 1), i = 2*(cy*fw+cx); u = 2*F[i]; v = 2*F[i+1]; }
-        let best = err(x0, y0, u, v, mean), bu = u, bv = v, ppu = pu, ppv = pv;
-        // a neighbour already followed may know better
-        for (const i of [p ? q*nx+p-1 : -1, q ? (q-1)*nx+p : -1]) if (i >= 0){ const e = err(x0, y0, U[i], V[i], mean); if (e < best * 0.9){ best = e; bu = U[i]; bv = V[i]; ppu = pu; ppv = pv; } }
-        const u0 = bu, v0 = bv; u = bu; v = bv;
-        if (det > 1e-3 && best > 64) for (let it=0; it<iters; it++){
-          const du = (hyy*ppu - hxy*ppv) / det, dv = (hxx*ppv - hxy*ppu) / det; u -= du; v -= dv;
-          if (Math.abs(u-u0) > S || Math.abs(v-v0) > S) break;
-          const e = err(x0, y0, u, v, mean); ppu = pu; ppv = pv; if (e < best){ best = e; bu = u; bv = v; } else if (e > best * 1.3) break;
-          if (du*du + dv*dv < 0.0025) break;
-        }
-        U[q*nx+p] = bu; V[q*nx+p] = bv;
-      }
-      for (let q=0; q<ny; q++) for (let p=0; p<nx; p++){ const u = U[q*nx+p], v = V[q*nx+p], iu = Math.round(u), iv = Math.round(v), x0 = p*ST, y0 = q*ST;
-        for (let y=y0; y<y0+S; y++) for (let x=x0; x<x0+S; x++){ const i = y*w+x, X = Math.max(0, Math.min(w-1, x+iu)), Y = Math.max(0, Math.min(h-1, y+iv)), d = Math.abs(J[Y*w+X] - I[i]), k = 1 / Math.max(1, d); N[2*i] += k*u; N[2*i+1] += k*v; WT[i] += k; } }
-      for (let y=0; y<h; y++) for (let x=0; x<w; x++){ const i = y*w+x; if (WT[i] > 0){ N[2*i] /= WT[i]; N[2*i+1] /= WT[i]; } else { const j = Math.min(y, (ny-1)*ST+S-1)*w + Math.min(x, (nx-1)*ST+S-1); N[2*i] = N[2*j]; N[2*i+1] = N[2*j+1]; } }
-      flowBlur(N, w, h); F = N; fw = w; fh = h;
-    }
-    return F;
-  }
-  /* both ways, side by side: [to b x, y, to a x, y] per pixel, as parts of the picture */
-  return (a, b, w, h) => { const A = pyr(a, w, h), B = pyr(b, w, h), f = flowOf(A, B, 5), g = flowOf(B, A, 5), o = new Float32Array(4 * w * h);
-    for (let i=0; i<w*h; i++){ o[4*i] = f[2*i] / w; o[4*i+1] = f[2*i+1] / h; o[4*i+2] = g[2*i] / w; o[4*i+3] = g[2*i+1] / h; } return o; };
-}
-const SLO = { gl: null, no: false, w: null, wait: new Map(), id: 0, set: new Map(), busy: false, use: null, sm: null };
-const SLO_VS = '#version 300 es\nout vec2 p; void main(){ vec2 q = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); p = vec2(q.x, 1. - q.y); gl_Position = vec4(q * 2. - 1., 0., 1.); }';
-// where the two moved pictures disagree (a hand hidden, too fast), the nearest one in time wins: no double contour
-const SLO_FS = `#version 300 es
-precision highp float; precision highp sampler2D; in vec2 p; out vec4 o; uniform sampler2D A, B, F; uniform float s;
-void main(){ vec4 f = texture(F, p); vec2 a = p - (1. - s) * s * f.xy + s * s * f.zw, b = p + (1. - s) * (1. - s) * f.xy - s * (1. - s) * f.zw;
-  float e = 0.; for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++){ vec2 d = vec2(i, j) * vec2(.0075, .0042); e += dot(abs(textureLod(A, a + d, 1.).rgb - textureLod(B, b + d, 1.).rgb), vec3(85. / 9.)); }
-  float k = clamp((e - 14.) / 30., 0., 1.), w = mix(s, 1. / (1. + exp(-(s - .5) * 14.)), k);
-  o = vec4(mix(textureLod(A, a, 0.).rgb, textureLod(B, b, 0.).rgb, w), 1.); }`;
-/* the graphics chip: one canvas for the preview and the export. null: this device cannot (then no slow motion is placed) */
-function sloGl(){
-  if (SLO.gl || SLO.no) return SLO.gl;
-  try {
-    const cv = document.createElement('canvas'), gl = window.VideoDecoder && cv.getContext('webgl2', { alpha: false, antialias: false, depth: false }); if (!gl) throw new Error('pas de WebGL2');
-    const pr = gl.createProgram(); for (const [k, src] of [[gl.VERTEX_SHADER, SLO_VS], [gl.FRAGMENT_SHADER, SLO_FS]]){ const x = gl.createShader(k); gl.shaderSource(x, src); gl.compileShader(x); gl.attachShader(pr, x); }
-    gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('programme refusé');
-    gl.useProgram(pr); ['A', 'B', 'F'].forEach((n, i) => gl.uniform1i(gl.getUniformLocation(pr, n), i)); const s = gl.getUniformLocation(pr, 's');
-    const G = { cv, gl, s, lost: false }; cv.addEventListener('webglcontextlost', () => { G.lost = true; if (SLO.gl === G){ SLO.gl = null; SLO.set.clear(); SLO.lostN = (SLO.lostN || 0) + 1; if (SLO.lostN > 2) SLO.no = true; } });
-    SLO.gl = G;
-  } catch(e){ SLO.no = true; diag('effets : pas de ralenti fluide ici (' + (e && e.message || e) + ')'); }
-  return SLO.gl;
-}
-const sloCan = () => !!sloGl();
-function sloTex(G, img, fw, fh){
-  const gl = G.gl, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t);
-  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, fw ? gl.LINEAR : gl.LINEAR_MIPMAP_NEAREST);
-  if (fw) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, fw, fh, 0, gl.RGBA, gl.FLOAT, img); else { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D); }
-  return t;
-}
-function sloDraw(G, a, b, f, s, w, h){
-  const gl = G.gl; if (G.cv.width !== w || G.cv.height !== h){ G.cv.width = w; G.cv.height = h; } gl.viewport(0, 0, w, h);
-  [a, b, f].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.uniform1f(G.s, s); gl.drawArrays(gl.TRIANGLES, 0, 3); return G.cv;
-}
-/* the movement, in a worker (the page stays free); no worker here: on the page */
-let sloHere = null;
-function sloFlow(a, b, w, h){
-  if (SLO.w === null) try {
-    const u = URL.createObjectURL(new Blob(['const F = (' + flowKit + ')(); onmessage = e => { const d = e.data, r = F(d.a, d.b, d.w, d.h); postMessage({ id: d.id, r }, [r.buffer]); };'], { type: 'text/javascript' }));
-    const k = SLO.w = new Worker(u); k.onmessage = e => { const q = SLO.wait.get(e.data.id); SLO.wait.delete(e.data.id); if (q) q.ok(e.data.r); };
-    k.onerror = () => { SLO.w = false; for (const q of SLO.wait.values()) q.here(); SLO.wait.clear(); };
-  } catch(e){ SLO.w = false; }
-  const here = () => (sloHere = sloHere || flowKit())(a, b, w, h); if (!SLO.w) return Promise.resolve(here());
-  return new Promise(ok => { const id = ++SLO.id; SLO.wait.set(id, { ok, here: () => ok(here()) }); SLO.w.postMessage({ id, a, b, w, h }); });
-}
-/* one picture of a take as it covers the frame (w×h), its texture and its small grey copy */
-function sloShot(G, img, iw, ih, rot, tk, lt, w, h){
-  const m = SLO.sm = SLO.sm || { big: document.createElement('canvas'), sm: document.createElement('canvas') }, b = m.big, s = m.sm; if (b.width !== w || b.height !== h){ b.width = w; b.height = h; }
-  const c = b.getContext('2d'); c.setTransform(w / W, 0, 0, h / H, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, W, H); drawCover(c, img, iw, ih, rot, isMirror(tk), faceY(tk, lt));
-  const k = 320 / Math.max(W, H), gw = Math.round(W * k / 4) * 4, gh = Math.round(H * k / 4) * 4; if (s.width !== gw || s.height !== gh){ s.width = gw; s.height = gh; }
-  const x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, gw, gh); const d = x.getImageData(0, 0, gw, gh).data, g = new Float32Array(gw * gh);
-  for (let i=0; i<g.length; i++) g[i] = 0.299 * d[4*i] + 0.587 * d[4*i+1] + 0.114 * d[4*i+2];
-  return { ts: img.timestamp, tex: sloTex(G, b), g, gw, gh };
-}
-/* the export: the picture at any moment between two pictures of the take (pic: what the decoder gave, pic.two the pair) */
-class SloMaker {
-  constructor(){ this.a = this.b = this.f = null; this.G = sloGl(); this.n = 0; }
-  drop(t){ if (t && !this.G.lost) this.G.gl.deleteTexture(t.tex || t); }
-  async make(L, pic){
-    const G = this.G, two = pic.two; if (!G || G.lost || !two || !two.b || two.s < 0.02) return pic;
-    if (two.s > 0.98) return Object.assign({}, pic, { img: two.b });
-    const tk = L.cut.take, w = view.width, h = view.height, shot = f => sloShot(G, f, f.displayWidth, f.displayHeight, pic.rot, tk, f.timestamp / 1e6, w, h);
-    if (this.tk !== tk || !this.b || this.a.ts !== two.a.timestamp || this.b.ts !== two.b.timestamp){
-      const old = [this.a, this.b], keep = this.tk === tk && this.b && this.b.ts === two.a.timestamp ? this.b : null; this.a = keep || shot(two.a); this.b = shot(two.b); this.tk = tk;
-      for (const x of old) if (x !== keep) this.drop(x); this.drop(this.f); this.f = null;
-      this.f = sloTex(G, await sloFlow(this.a.g, this.b.g, this.a.gw, this.a.gh), this.a.gw, this.a.gh);
-    }
-    if (G.lost) return pic; this.n++;
-    return { img: sloDraw(G, this.a.tex, this.b.tex, this.f, two.s, w, h), w, h, rot: 0, slo: true };
-  }
-  close(){ if (this.G){ this.drop(this.a); this.drop(this.b); this.drop(this.f); } this.a = this.b = this.f = null; if (this.n) diag('effets : ' + this.n + ' images de ralenti créées'); }
-}
-/* ---- the preview: the pictures of each slow motion (small) and their movement, kept ready ---- */
-const sloKey = it => { const tk = it.A.take; return [baseOf(tk).id, it.type, (it.w0 - tk.offset).toFixed(3), (it.t - it.w0).toFixed(3), W, H, S.frame || '', isMirror(tk) ? 1 : 0].join('|'); };
-const sloItems = () => { const P = snipOn() && !fxPeek && !S.exporting ? fxPlan() : null; return P ? P.comp.filter(it => SLOW.includes(it.type) && it.A.take.kind === 'video') : []; };
-function sloFree(o){ const G = SLO.gl; if (G && !G.lost) for (const x of o.p){ G.gl.deleteTexture(x.tex); if (x.f) G.gl.deleteTexture(x.f); } }
-function sloClear(keep){ for (const [k, o] of SLO.set) if (!keep || !keep.has(k)){ sloFree(o); SLO.set.delete(k); } }
-/* the picture of a slow motion at its moment, or null */
-function sloAt(L){
-  const o = SLO.gl && SLO.set.get(sloKey(L.slow)); if (!o) return null;
-  const us = fxLt(L) * 1e6, p = o.p; let i = 0; while (i + 2 < p.length && p[i+1].ts <= us) i++;
-  return sloDraw(SLO.gl, p[i].tex, p[i+1].tex, p[i].f, clamp01((us - p[i].ts) / (p[i+1].ts - p[i].ts)), o.w, o.h);
-}
-/* while playing: used from its first picture on or not at all (it never comes in halfway) */
-function sloUse(it, x){ const u = SLO.use, key = sloKey(it); if (!u || u.key !== key || x < u.x - 0.01) SLO.use = { key, x, ok: SLO.set.has(key) }; else u.x = x; return SLO.use.ok && SLO.set.has(key); }
-const sloIdle = () => S.step === 4 && !S.exporting && !tapping && !recStream && (SLO.hold || !preparing && (S.playing ? !PHONE_DEV : !liveRecent() && !PILE.busy && !S.pileNew));
-/* Lecture pressed right after a new edit: the song waits for the slow motions still ahead (all of them on a phone, which makes none while
-   it plays; the next one on a computer), 3 s at most (see play) */
-async function sloHold(from){
-  const todo = () => sloItems().filter(it => it.w0 >= from - 0.05 && baseOf(it.A.take).live && !SLO.set.has(sloKey(it))).slice(0, PHONE_DEV ? 9 : 1), sess = playSession, t0 = performance.now();
-  if (!sloCan()) return; SLO.hold = true;
-  try { const first = todo().map(sloKey); while (first.some(k => !SLO.set.has(k)) && todo().length && sess === playSession && S.playing && !SLO.no && performance.now() - t0 < 3000){ if (!SLO.busy) await sloLook(); await sleep(15); } }
-  finally { if (sess === playSession) SLO.hold = false; }
-}
-async function sloLook(){
-  if (SLO.busy || !sloIdle()) return; const items = sloItems(); if (!items.length && !SLO.set.size) return;
-  const keys = new Set(items.map(sloKey)); if (!S.playing) sloClear(keys);
-  const it = items.find(i => !SLO.set.has(sloKey(i)) && baseOf(i.A.take).live); if (!it || !sloGl()) return;
-  SLO.busy = true; const T0 = performance.now(), key = sloKey(it), tk = it.A.take, sp = baseOf(tk).live.spec, G = SLO.gl, o = { p: [] }; let fs = null, ok = false;
-  const k = Math.min(1, (PHONE_DEV ? 640 : 960) / Math.max(W, H)); o.w = Math.round(W * k); o.h = Math.round(H * k);
-  try {
-    fs = new FrameSource(Object.assign({}, sp, { samples: sp.file ? sp.samples.map(x => Object.assign({}, x, { data: null })) : sp.samples }));
-    const a = it.w0 - tk.offset, end = a + sloT(it, it.t - it.w0); let prev = null, x = Math.max(0, a);
-    for (;;){
-      if (!sloIdle() || G.lost || !snipOn()) return;
-      const two = await fs.pairAt(x); if (!two) throw new Error('aucune image');
-      for (const f of prev ? [two.b] : [two.a, two.b]){
-        if (!f || prev && f.timestamp <= prev.ts) continue;
-        const q = sloShot(G, f, f.displayWidth, f.displayHeight, sp.rot || 0, tk, f.timestamp / 1e6, o.w, o.h); o.p.push(q);
-        if (prev){ prev.f = sloTex(G, await sloFlow(prev.g, q.g, q.gw, q.gh), q.gw, q.gh); prev.g = null; } prev = q;
-      }
-      if (!two.b || prev.ts >= end * 1e6) break;
-      // (a take filmed at 60 pictures a second: one out of two is enough here)
-      x = Math.max(prev.ts / 1e6 + 1e-4, prev.ts / 1e6 + 0.028 - 1 / Math.max(1, fs.fps));
-      if (S.playing) await sleep(20);
-    }
-    if (o.p.length < 3) throw new Error('trop court'); prev.g = null; SLO.set.set(key, o); ok = true;
-    diag('effets : ralenti préparé (' + o.p.length + ' images, ' + ((performance.now() - T0) / 1000).toFixed(1) + ' s)');
-    if (!S.playing && S.step === 4 && S.cursor >= it.w0 && S.cursor < it.t) showFrame(S.cursor);
-  } catch(e){ SLO.bad = (SLO.bad || 0) + 1; if (SLO.bad > 2) SLO.no = true; diag('effets : ralenti non préparé (' + (e && e.message || e) + ')'); }
-  finally { if (fs) fs.close(); if (!ok) sloFree(o); SLO.busy = false; }
-  if (ok) setTimeout(sloLook, 0);   // the next one at once
-}
 /* before an export on a phone: the worker and its model (about 100 MB) are let go of, and loaded again if they are needed later */
-function voitRest(){ if (PILE.eng) PILE.eng.end(); if (PHONE_DEV) sloClear(); if (SLO.busy) return false; const e = VOIT.eng; if (!e || !e.end || VOIT.st === 'load') return true; if (!e.idle()) return false; e.end(); VOIT.eng = null; return true; }
+function voitRest(){ const e = VOIT.eng; if (!e || !e.end || VOIT.st === 'load') return true; if (!e.idle()) return false; e.end(); VOIT.eng = null; return true; }
 async function voitRun(){
   if (VOIT.busy) return; VOIT.busy = true; const T0 = performance.now(); let seen = 0;
   try {
@@ -8230,22 +7736,14 @@ function loop(){
   // a clip with effects: the shots really drawn (bursts, slow motions) and the effects over them (see fxPlan)
   const P = fxPlan(), CU = P ? P.R : S.cuts, fd = P && !pre ? fxAt(P, tt, tt) : null;
   if (CU.length && fd){
-    const ci = cutIdx(CU, tt), cut = CU[ci], made = fd.A.slow && cut.take.kind === 'video' && sloUse(fd.A.slow, tt);
-    // a slow motion not ready yet: the plain shot, in time
-    if (fd.A.slow && !made && cut.take.kind === 'video') fd.A = { cut, lt: localT(cut, tt) };
-    const lay = [fd.A, fd.B].filter(L => L && !(made && L.slow));
+    const ci = cutIdx(CU, tt), cut = CU[ci], lay = [fd.A, fd.B].filter(Boolean);
     steerTakes(tt, cut.take, started);
     livePreheat(ci, tt, CU);
     // each picture of the frame is asked for a little ahead, as for a plain shot (asked after the preheat: it wins)
-    if (fd.also) lay.unshift(fd.also);
     for (const L of lay){ const tk = L.cut.take; if (tk.kind === 'video' && tk.live) liveReq(tk, Math.max(0, Math.min(tk.duration - 0.02, localT(L.cut, tt + LIVE_LEAD + loopDt)))); }
-    const lost = L => { const tk = L.cut.take; if (tk.kind !== 'video' || L.back && tapeAt(L) || made && L.slow) return false; if (tk.live) return !liveSrc(tk, fxLt(L), 0.12); const v = tk.el; return v.paused || v.seeking || v.readyState < 2; };
-    // a snippet's effect whose picture is not there in time gives way to the plain shot: the picture never freezes for it
-    if (fd.A.back && lost(fd.A)) fd.A = { cut, lt: localT(cut, tt) }; else if (fd.also && lost(fd.A)) fd.A = fd.also;
-    const miss = [fd.A, fd.B].some(L => L && lost(L));
+    const miss = lay.some(L => { const tk = L.cut.take; if (tk.kind !== 'video') return false; if (tk.live) return !liveSrc(tk, fxLt(L), 0.12); const v = tk.el; return v.paused || v.seeking || v.readyState < 2; });
     if (frameN === 1) loopCut = ci; else if (ci !== loopCut){ loopCut = ci; if (cut.take.live) liveOnCut(cut.take, !miss); }
     if (!miss) drawComposite(g, fd, null, S.step === 4 && !tapping, tt);
-    tapeRec(P, tt);
   }
   else if (CU.length){
     const ci = P ? cutIdx(CU, tt) : cutAt(tt), cut = CU[ci];
@@ -8268,7 +7766,6 @@ function loop(){
     trace('i' + frameN + ' dessin');
     drawFrame(g, cut, tt, S.step === 4 && !tapping);
     if (pre){ g.setTransform(RES, 0, 0, RES, 0, 0); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, W, H); }
-    if (P && !pre) tapeRec(P, tt);
     }
   }
   if (started && !pre) pvWatch(tt, CU.length ? CU[P ? cutIdx(CU, tt) : cutAt(tt)] : null);
@@ -8288,7 +7785,7 @@ function play(from, opts){
   if (!WA) try { player.currentTime = target; } catch(e){}
   clockPerf = false; S.mute = false; wa.ended = false; S.playing = true; cur = -1; endHook = opts && opts.onEnd;
   $('#playBtn').textContent = '■ Stop'; $('#songPlay').textContent = '■ Stop';
-  const sess = ++playSession; preparing = true; lastLoop = 0; frameN = 0; SLO.use = null; SLO.hold = false;
+  const sess = ++playSession; preparing = true; lastLoop = 0; frameN = 0;
   bb.trace = []; traceLeft = 110;
   bb.state = 'playing'; crumb('Lecture depuis ' + fmt(playFrom) + ' · étape ' + S.step + (tapping ? ' (Tap)' : '') + (S.safe ? ' · simplifiée' : '') + ' · ' + usedTakes().map(takeState).join(' | '), true);
   if (WA){ trace('son : Web Audio, contexte ' + waCtx().state); }
@@ -8323,8 +7820,7 @@ function play(from, opts){
   // while it plays (they are seen later)
   const firstTakes = new Set(); if (ci0 >= 0) for (let j = ci0; j < S.cuts.length && S.cuts[j].t0 < Math.max(S.segStart, playFrom) + 3; j++) firstTakes.add(S.cuts[j].take);
   const need = usedTakes().map((tk, i) => firstTakes.has(tk) || tk === onScr ? waits[i] : null).filter(Boolean);
-  const slows = sloItems().some(it => it.w0 >= Math.max(S.segStart, playFrom) - 0.05 && !SLO.set.has(sloKey(it))); if (slows && S.step === 4) need.push(sloHold(Math.max(S.segStart, playFrom)));
-  const waitFirst = Math.max(waitCap, slows ? 3100 : need.length ? 2500 : 0);
+  const waitFirst = Math.max(waitCap, need.length ? 2500 : 0);
   trace('attente des prises (' + need.length + ' pour le départ)');
   Promise.race([Promise.all(need.length ? need : waits), sleep(need.length ? waitFirst : waitCap)]).then(() => {
     if (sess !== playSession || !S.playing) return;
@@ -9170,16 +8666,16 @@ class RenderTakes {
   }
   /* the page was left since this round began: the round is over, it is not the take's fault */
   gone(){ return pageHidden() || pageLeft !== this.left; }
-  async frame(tk, lt, slow){
+  async frame(tk, lt){
     const s = this.open(tk);
     for (;;){
       try {
         if (s.warm){ await s.warm; s.warm = null; }
         const fs = await this.source(tk, s); if (!fs) return null;
-        const two = slow ? await fs.pairAt(lt) : null, vf = slow ? two && two.a : await fs.frameAt(lt); if (!vf) throw new Error('décodeur : aucune image');
+        const vf = await fs.frameAt(lt); if (!vf) throw new Error('décodeur : aucune image');
         if (!tk.framesOk){ tk.framesOk = true; diagT(tk, 'images : décodées une par une (' + fs.codec + ', ' + Math.round(fs.fps) + ' i/s, rotation ' + fs.rot + '°)'); }
         if (PHONE_DEV) elPark(tk);
-        return { img: vf, w: vf.displayWidth, h: vf.displayHeight, rot: fs.rot, two };
+        return { img: vf, w: vf.displayWidth, h: vf.displayHeight, rot: fs.rot };
       } catch(e){
         if (s.fs) s.fs.close(); s.fs = null; s.warm = null;
         if (this.gone() || S.cancel) throw e;
@@ -9256,7 +8752,7 @@ async function renderMp4(vcfg, acfg, onProg, cutsIn){
   let at = 0, slow = 0, made = false, tries = 0, lastAt = 0, again = 0, prep = 0, restarted = false;
   /* one round: the pictures from at to the end, or until something breaks */
   const round = async () => {
-    const src = new RenderTakes(need, { gentle, depth: PHONE_DEV ? 5 : 0 }), left = pageLeft; let err = null, piece = null, out = 0, venc = null, slo = null;
+    const src = new RenderTakes(need, { gentle, depth: PHONE_DEV ? 5 : 0 }), left = pageLeft; let err = null, piece = null, out = 0, venc = null;
     // the encoder's silence, counted in short steps (a phone asleep does not count)
     let hush = 0, seen = 0;
     const quietStep = ms => { if (out !== seen){ seen = out; hush = 0; } else if (!pageHidden()) hush += Math.min(ms, 100); if (hush > 12000) throw new Error('encodeur : plus de réponse'); };
@@ -9285,7 +8781,7 @@ async function renderMp4(vcfg, acfg, onProg, cutsIn){
             const pics = [null, null];
             for (let k=0; k<2; k++){
               const L = k ? fd.B : fd.A; if (!L || L.cut.take.kind !== 'video') continue;
-              pics[k] = await src.frame(baseOf(L.cut.take), fxLt(L), L.slow); if (L.slow && pics[k]) pics[k] = await (slo = slo || new SloMaker()).make(L, pics[k]);
+              pics[k] = await src.frame(baseOf(L.cut.take), fxLt(L));
               if (!pics[k]){ slow++; await reloadEl(L.cut.take); await seekTo(fullEl(L.cut.take), fxLt(L), true); }
             }
             drawComposite(g, fd, pics, false, t);
@@ -9309,7 +8805,7 @@ async function renderMp4(vcfg, acfg, onProg, cutsIn){
       if (err) throw err;
       commit();
     } catch(e){ throw (err && err.fresh ? err : e); }
-    finally { if (slo) slo.close(); src.close(); try { if (venc) venc.close(); } catch(e){} err = err || new Error('fini'); }
+    finally { src.close(); try { if (venc) venc.close(); } catch(e){} err = err || new Error('fini'); }
   };
   setRes(1);
   try {
@@ -9563,17 +9059,13 @@ function passOk(pic, tk, t, job){
 async function encodeFxStream(s, vcfg, job){
   const P = s.view.fxPlan, total = job.total, seg0 = S.segStart, dur = Math.round(1e6/OUT_FPS);
   // one decoder per shot source (a b-roll clip seen through two views has two), made when first needed
-  const srcs = new Map(); let slo = null;
+  const srcs = new Map();
   const srcOf = async tk => {
     if (srcs.has(tk)) return srcs.get(tk);
     let fs = null; const base = baseOf(tk);
     try { const d = await videoSpec(base); if (d){ fs = new FrameSource(d.file ? Object.assign({}, d, { samples: d.samples.map(x => Object.assign({}, x)) }) : d); fs.seqOnly = SEQ_DECODE; } }
     catch(e){ diagT(base, 'images : ' + (e && e.message || e) + ', lecteur vidéo utilisé'); }
     srcs.set(tk, fs); return fs;
-  };
-  const get = async (fs, L, lt) => {
-    const two = L.slow ? await fs.pairAt(lt) : null, vf = L.slow ? two && two.a : await fs.frameAt(lt); if (!vf) return null;
-    const pic = { img: vf, w: vf.displayWidth, h: vf.displayHeight, rot: fs.rot, two }; return two ? (slo = slo || new SloMaker()).make(L, pic) : pic;
   };
   s.chunks = new Array(total); s.order = []; s.meta = null;
   let err = null, lastKey = -1e9;
@@ -9593,12 +9085,12 @@ async function encodeFxStream(s, vcfg, job){
         const L = k ? d.B : d.A; if (!L || L.cut.take.kind !== 'video') continue;
         const tk = L.cut.take, lt = fxLt(L), fs = await srcOf(tk);
         if (fs){
-          try { pics[k] = await get(fs, L, lt); }
+          try { const vf = await fs.frameAt(lt); if (vf) pics[k] = { img: vf, w: vf.displayWidth, h: vf.displayHeight, rot: fs.rot }; }
           catch(e){
             fs.close(); srcs.delete(tk); const why = e && e.message || e;
             // started again once, like the shot streams; only then the video player
             let again = null;
-            if (!s.restarted){ s.restarted = true; await soloWait(s, job); try { again = await srcOf(tk); pics[k] = again && await get(again, L, lt); } catch(e2){ if (again) again.close(); again = null; } }
+            if (!s.restarted){ s.restarted = true; await soloWait(s, job); try { again = await srcOf(tk); const vf = again && await again.frameAt(lt); if (vf) pics[k] = { img: vf, w: vf.displayWidth, h: vf.displayHeight, rot: again.rot }; } catch(e2){ if (again) again.close(); again = null; } }
             if (!again){ srcs.set(tk, null); diagT(baseOf(tk), 'images (effets) : décodeur en échec (' + why + '), lecteur vidéo utilisé'); }
           }
         }
@@ -9614,7 +9106,7 @@ async function encodeFxStream(s, vcfg, job){
       if (performance.now() - job.yieldT > 60){ job.yieldT = performance.now(); job.prog(); await nextFrame(); }
     }
     await enc.flush(); if (err) throw err;
-  } finally { if (slo) slo.close(); srcs.forEach(fs => fs && fs.close()); try { enc.close(); } catch(e){} }
+  } finally { srcs.forEach(fs => fs && fs.close()); try { enc.close(); } catch(e){} }
 }
 /* one frame of the Stalak ending, in the encoder of the stream that carries it (its first frame is a key frame) */
 async function outroFrame(enc, f, job, errOf){
@@ -9829,6 +9321,8 @@ async function renderRealtime(){
 /* why an export failed, as a category only, for the funnel of the dashboard (acctEvent) */
 function expFailCat(e){
   const m = String(e && (e.name + ' ' + e.message) || e);
+  // (30/12) cancelled by the person, even after a moment away: « hidden » would make it again by itself (in real time, S.cancel is set by the page when it is left)
+  if (S.cancel && !S.realtime && m.includes('annulé')) return 'cancel';
   // left Stalak during the export (another app, the screen locked): said first, even when that stopped it like a cancel
   if (S.leftDuring || document.hidden) return 'hidden';
   if (m.includes('annulé')) return 'cancel';
@@ -9930,10 +9424,10 @@ document.addEventListener('visibilitychange', () => {
 // the message of an export that stopped
 function expFailSay(e, cancelKey, failKey){
   const m = e && e.message || String(e);
-  const cat = S.leftDuring ? 'hidden' : m === 'annulé' ? 'cancel' : /mémoire|memory|quota|allocation/i.test(m) ? 'memory' : /decod|décod/i.test(m) ? 'decoder' : /codec|reclaim|encod/i.test(m) ? 'encoder' : 'other';
+  const gone = S.leftDuring && !(S.cancel && !S.realtime && m === 'annulé'), cat = gone ? 'hidden' : m === 'annulé' ? 'cancel' : /mémoire|memory|quota|allocation/i.test(m) ? 'memory' : /decod|décod/i.test(m) ? 'decoder' : /codec|reclaim|encod/i.test(m) ? 'encoder' : 'other';
   // (7/11) made from the end screen (« Enregistrer sans filigrane »): the message goes there, the editing screen is hidden
   const at = expNearAt();
-  if (S.leftDuring) sayNear(at, 'exp.left');
+  if (gone) sayNear(at, 'exp.left');
   else if (m === 'annulé') say(cancelKey);
   else if (cat === 'memory') sayNear(at, 'exp.failMem');
   else sayNear(at, failKey, { msg: m });
@@ -10437,7 +9931,8 @@ $('#dvNoWm').onclick = () => { if (!S.exporting) exportOne(); };
    video without the watermark. Counters: paid_proj (such a purchase), paid_proj_clean (then a video without the watermark made in
    the same visit; the aim is 95 %). A purchase from the Tarifs page, with no edit open, keeps the usual thank-you. */
 const projOpen = () => !!(S.song && S.cuts && S.cuts.length && !(S.done && S.lastDemo));
-window.addEventListener('stalak:purchase', () => { if (projOpen() && !S.paidProj){ S.paidProj = true; acctEvent('paid_proj'); }
+window.addEventListener('stalak:purchase', e => { if (e.detail && e.detail.upgrade) return;   // (30/12) already a subscriber: Creator Plus during the first week
+  if (projOpen() && !S.paidProj){ S.paidProj = true; acctEvent('paid_proj'); }
   // paid from the question before the export: its export comes first, the thank-you after it (proThanksMaybe)
   if (SPRINT.asking && SPRINT.asking()) S.paidAskAt = Date.now();
   paidAutoArm(); });
@@ -10511,46 +10006,9 @@ async function cmpShots(){
   showFrame(back);
   const url = await new Promise(r => cA.toBlob(b => r(b ? URL.createObjectURL(b) : null), 'image/jpeg', 0.85));
   if (url){ const v = $('#resultVideo'); if (v.dataset.poster) URL.revokeObjectURL(v.dataset.poster); v.dataset.poster = url; v.poster = url; }
-  cmpReady = lastBlob; cmpEdit = lpQuick(); cmpMove().catch(e => diag('fin d’export : effets non montrés (' + (e && e.message || e) + ')'));
+  cmpReady = lastBlob; cmpEdit = lpQuick();
   diag('fin d’export : images avec / sans logo prêtes (' + fmt(t) + ')');
   proOfferUi();
-}
-/* (28/12, owner: « un non-abonné, il a un filigrane, pas d'effet ; un abonné, il a des effets, pas de filigrane ») the comparison
-   moves: two seconds of the person's own edit around its best effect, as exported (logo, plain cuts) and as a subscriber gets it
-   (no logo, the effect). About 40 small pictures, made once the video is ready, thrown away with it. Not with « reduce motion ». */
-let cmpFilm = null, cmpTick = 0;
-function cmpStop(){ clearInterval(cmpTick); cmpTick = 0; cmpFilm = null; if (document.documentElement.dataset.cmpfx){ delete document.documentElement.dataset.cmpfx; cmpWords(); } }
-function cmpWords(){ const f = !!document.documentElement.dataset.cmpfx; setT('#dvCmp .cmp-pro figcaption span', f ? 'cmp.bfx' : 'cmp.b'); setT('#cmpNote', f ? 'cmp.notefx' : 'cmp.note'); document.dispatchEvent(new Event('stalak:cmpfx')); }
-async function cmpMove(){
-  cmpStop();
-  if (isClip() || !S.fxAuto.length || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  const blob = lastBlob, same = () => lastBlob === blob && !S.exporting && !S.playing && !$('#result').hidden;
-  let P; fxPeek = true; try { P = fxPlan(); } finally { fxPeek = false; }
-  const ok = P ? P.comp : [], it = ok.find(e => e.type === 'clin') || ok.find(e => e.type === 'pile') || ok.find(e => e.type === 'replay') || ok[0]; if (!it) return;
-  const a = Math.max(S.segStart, it.w0 - 0.6), b = Math.min(S.segEnd - 0.02, it.t + 0.8), w = 270, h = Math.round(w * H / W), step = 0.05, film = [];
-  const big = document.createElement('canvas'); big.width = view.width; big.height = view.height; const bc = big.getContext('2d');
-  const pic = async (d, t) => {
-    for (const L of [d.A, d.B]){ if (!L || L.cut.take.kind !== 'video') continue; const tk = L.cut.take; if (tk.live) await liveWait(tk, fxLt(L)); else { tk.el.pause(); await seekTo(tk.el, fxLt(L)); } if (!same()) return null; }
-    drawComposite(bc, d, null, false, t);
-    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(big, 0, 0, w, h); return c;
-  };
-  for (let t = a; t < b; t += step){
-    const x = t + 1e-3, cut = S.cuts[cutAt(x)], d = fxAt(P, x, x);
-    const free = await pic({ A: { cut, lt: localT(cut, x) }, B: null, white: 0, black: 0, s: 1, dx: 0, dy: 0, blur: 0 }, x); if (!free) return;
-    const pro = d && (d.split || d.A.cut.take !== cut.take || d.A.back || d.A.slow || d.white) ? await pic(d, x) : free; if (!pro) return;
-    film.push([free, pro]);
-  }
-  if (!same() || film.length < 8) return;
-  const logo = document.createElement('canvas'); logo.width = w * 2; logo.height = h * 2; { const c = logo.getContext('2d'); c.setTransform(logo.width / W, 0, 0, logo.height / H, 0, 0); wmDraw(c, a, W, H); }
-  cmpFilm = { blob, film, logo }; document.documentElement.dataset.cmpfx = it.type; cmpWords();
-  diag('fin d’export : effet montré dans la comparaison (' + it.type + ' ' + fmt(it.t) + ', ' + film.length + ' images)');
-  let i = 0;
-  cmpTick = setInterval(() => {
-    if (!cmpFilm || lastBlob !== blob){ cmpStop(); return; }
-    const box = $('#dvCmp'); if (document.hidden || !box || !box.getClientRects().length) return;
-    const [free, pro] = film[i++ % film.length], put = (c, p, l) => { if (!c || !c.width) return; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(p, 0, 0, c.width, c.height); if (l) x.drawImage(l, 0, 0, c.width, c.height); };
-    put($('#cmpB'), pro); const m = $('.m4-ba'); if (m && !m.hidden){ const cs = m.querySelectorAll('canvas'); put(cs[0], pro); put(cs[1], free, logo); }
-  }, step * 1000);
 }
 /* the logo: a new project, everything cleared (asked first when there is something to lose) */
 function homeGo(){ endOff(); S.cancel = true; try { LP.home = true; } catch(e){} try { stop(true); } catch(e){} location.reload(); }   // LP.home: going home on purpose, nothing comes back by itself (lpBackMark)
@@ -11093,10 +10551,7 @@ function renderModeUI(){
   // effects: a clip only
   $('#fxLbl').hidden = $('#fxSeg').hidden = !isClip();
   $$('#fxSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.fxLevel));
-  $('#fxsLbl').hidden = $('#fxsSeg').hidden = $('#fxsHint').hidden = isClip(); snipUi();
 }
-/* the effects of a snippet: with or without (« with » opens the plans for a free account) */
-function snipUi(){ const on = S.fxSnip && can('fx'); $$('#fxsSeg button').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.v === 'oui') === on)); planTag(b, 'fx', !!ACCT && !can('fx') && b.dataset.v === 'oui'); }); }
 const wordsKey = () => timedLines().map(l => l.t.toFixed(2)).join(',');
 function go(n){
   if (!canGo(n) || S.exporting) return;
@@ -11123,8 +10578,11 @@ function setFormat(f){ S.fmt = f; [W, H] = FORMATS[f]; try { frameUI(); } catch(
   filtUI(); showFrame(S.cursor); }
 
 /* ---------- what is being made: a TikTok / Reels (vertical, a few bars) or a clip (the whole song, 16:9 landscape) ---------- */
+// the choice « TikTok / Reels » or « Clip »: only for a subscriber, as long as the Clip mode is still there for them
+function clipSeg(){ const k = $('#kindPick'); if (k) k.hidden = !isClip() && !(ACCT && can('clip')); }
 function kindUI(){
   const clip = isClip();
+  clipSeg();
   $$('#kindSeg button, #kindSeg4 button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.kind));
   // (audit 13/11, n° 1) never written again when it already says that: a text written again is « painted » again, and on the
   // home page it counted as its biggest picture, only once the app had loaded (4.5 s on a slow phone instead of 1.4)
@@ -11392,12 +10850,6 @@ function initPickers(){
     say(() => v === 'aucun' ? _t('broll.st.none') : !brollPool().length ? _t('broll.st.prep') : tn('broll.st.n', n));
   });
   bindSeg('#fmtSeg', v => { stop(true); setFormat(v); });
-  bindSeg('#fxsSeg', v => {
-    if (v === 'oui' && !can('fx')){ snipUi(); lockOpen('fx'); return; }
-    S.fxSnip = v === 'oui'; store.set('stalak:fxsnip', S.fxSnip ? '1' : '0'); snipUi(); const was = S.playing; stop(true); showFrame(S.cursor);
-    say(S.fxSnip ? 'fxs.st.on' : 'fxl.st.none');
-    if (was) play(startPoint());
-  });
   bindSeg('#fxSeg', v => {
     S.fxLevel = v; store.set('stalak:fx', v); const was = S.playing; stop(true); rebuild(false);
     const n = fxItems().filter(it => it.ok).length, mine = S.fxUser.filter(u => u.type !== 'none').length;
@@ -11698,7 +11150,6 @@ const songPick = () => { homeEv('home_song'); if (guideOn()){ gd2Done('home'); d
 $('#songFile').addEventListener('cancel', () => homeEv('home_pick_none'));
 $('#heroSong').onclick = songPick;
 $('#songDrop').addEventListener('click', e => { homeEv('home_song'); if (window.StalakM3 && MOB.matches && window.StalakM3.son && window.StalakM3.son()) e.preventDefault(); });
-if ($('#heroClip')) $('#heroClip').onclick = () => kindPick('clip');
 $('#heroDemo').onclick = () => { homeEv('home_demo'); $('#demoBtn').click(); };
 /* (23/11, maquette A) the pill under them: the average note of the customer reviews (written in the page by build_site.py from
    site_src/avis.json) and the real number of videos made (/api/stats/exports, asked once). The number missing: the note
@@ -11854,7 +11305,7 @@ async function demoLoad(){
 
 /* ---------- boot ---------- */
 const st = store.get('lyrStyle'); if (st && typeof st === 'object') Object.assign(S.lyrics.style, st);
-{ const fl = store.get('stalak:fx'); if (['aucun', 'sobre', 'intense'].includes(fl)) S.fxLevel = fl; if (store.get('stalak:fxsnip') === '0') S.fxSnip = false; }
+{ const fl = store.get('stalak:fx'); if (['aucun', 'sobre', 'intense'].includes(fl)) S.fxLevel = fl; }
 { const fr = store.get('stalak:frame'); if (['fit', 'face', 'zoom'].includes(fr)){ S.frame = fr; S.frameUser = true; } }
 initPickers();
 ['#stPos','#stDeco','#stSize','#stAnim'].forEach((sel, i) => { const key = ['pos','deco','size','anim'][i]; $$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.lyrics.style[key])); });
@@ -11896,7 +11347,7 @@ function crashBarUi(){
     diag('export précédent jamais fini (onglet fermé par le navigateur' + (left ? ', après avoir quitté Stalak' : '') + ') : le prochain sera plus léger'); setTimeout(() => say('exp.crashed'), 800); setTimeout(crashBarUi, 900); } }
 { let t = null; try { t = sessionStorage.getItem('stalak:trySong'); sessionStorage.removeItem('stalak:trySong'); } catch(e){}
   if (t){ const d = [$('#songDrop'), $('#mhNew'), $('#heroSong')].find(e => e && e.getClientRects().length) || $('#songDrop'); /* (refonte mobile) on a phone the import square is not on the home screen: its main button is put forward */ d.classList.add('try'); try { d.scrollIntoView({ block: 'center' }); (d.id === 'songDrop' ? $('#songFile') : d).focus({ preventScroll: true }); } catch(e){} say('dv.tryNow'); setTimeout(() => d.classList.remove('try'), 6000); } }
-if (store.get('stalak:kind') === 'clip' && !window.StalakAccount && !guideOn()) setKind('clip', true); else kindUI();
+if (store.get('stalak:kind') === 'clip' && clipLeft() && !window.StalakAccount && !guideOn()) setKind('clip', true); else kindUI();
 diag('navigateur : ' + navigator.userAgent);
 diag('WebCodecs : décodeur vidéo ' + (window.VideoDecoder ? 'oui' : 'non') + ', encodeur vidéo ' + (window.VideoEncoder ? 'oui' : 'non') + ', décodeur audio ' + (window.AudioDecoder ? 'oui' : 'non') + ', encodeur audio ' + (window.AudioEncoder ? 'oui' : 'non'));
 player.addEventListener('error', () => diag('lecteur audio : erreur ' + (player.error && player.error.code)));
@@ -12052,7 +11503,7 @@ passant d'une prise à l'autre, avec une synchro des lèvres parfaite, puis expo
 
 LE SITE, EN 4 ÉTAPES (onglets en haut : 1 Son, 2 Prises, 3 Paroles, 4 Montage)
 1. Son
-- « Je fais » : « TikTok / Reels » (vidéo verticale 9:16, tout le son ou 4, 8, 12 mesures) ou « Clip » (vidéo 16:9 sur tout le morceau, avec des effets).
+- La vidéo est verticale (9:16), sur tout le son ou sur 4, 8, 12 mesures.
 - « Importer la musique » : MP3, WAV, M4A, ou directement une vidéo (MP4, MOV) : Stalak prend le son de la vidéo. « ▶ Écouter » pour l'entendre.
 - Choisir le passage : par défaut « Tout le son » (le morceau entier). « Durée » : Tout le son, 4, 8 ou 12 mesures. Toucher la forme d'onde déplace le début du passage (avec Tout le son, ça va alors jusqu'à la fin).
 - « Les coupes ne tombent pas en rythme ? » : toucher TAP lance le son, puis taper TAP en rythme sur chaque temps, en commençant sur un temps fort (au moins 8 fois) ; le BPM s'affiche ; « Valider » règle le rythme (une pause de plus de 2 secondes recommence les taps). « ▶ Vérifier avec des bips » fait entendre un bip sur chaque temps pour vérifier ; il se lance aussi tout seul après « Valider ».
@@ -12063,15 +11514,13 @@ LE SITE, EN 4 ÉTAPES (onglets en haut : 1 Son, 2 Prises, 3 Paroles, 4 Montage)
 - Sur iPhone, Stalak peut s'installer comme une app : bouton Partager de Safari, puis « Sur l'écran d'accueil ». Le son sort même quand l'iPhone est en mode silencieux.
 - « + Plans d'ambiance » (optionnel) : des vidéos sans chant glissées entre les prises.
 3. Paroles
-- « Coller mes paroles » (une phrase par ligne), « Importer un .txt », ou « Sans paroles » (par défaut en Clip).
+- « Coller mes paroles » (une phrase par ligne), « Importer un .txt », ou « Sans paroles ».
 - « Caler automatiquement » écoute la voix et place chaque phrase ; c'est une proposition : écouter chaque phrase avec ▶ et la décaler avec − / + ; les phrases « à vérifier » sont les moins sûres. « Caler au tap » : toucher TAP (ou la barre espace) au début de chaque phrase.
 - « Transcription auto » (Stalak Pro, sur stalak.app) : choisir la langue chantée (Auto, Français, English), puis « Écrire mes paroles » : Stalak écoute la voix du passage choisi à l'étape 1 et écrit les paroles, déjà calées (karaoké et mot par mot compris). Ensuite on relit : toucher une phrase pour corriger un mot, ▶ pour écouter, − / + pour décaler. « Les réécrire » recommence. Pour un meilleur résultat : choisir la bonne langue chantée plutôt qu'Auto, et si on a la voix seule de la chanson (a cappella), l'importer avec le lien « Tu as la voix seule (a cappella) ? » sous le bouton : elle sert seulement à écrire les paroles (le son du montage ne change pas). Limites : 8 minutes de passage au plus, 20 transcriptions par jour. Sans Stalak Pro, le bouton porte un badge PRO et ouvre la page Stalak Pro. Sur la page claude.ai, la transcription n'est pas disponible : coller ses paroles.
 - Style : position (haut, milieu, bas), police, couleur, contour, taille S/M/L, apparition (mot par mot, phrase entière, karaoké, surlignage).
 4. Montage
 - Coupes : Auto, Sur les mots, Par mesure. Rythme : Posé, Normal, Nerveux. Ambiance (plans d'ambiance) : Aucun, Un peu, Beaucoup.
-- Effets d'un snippet (TikTok / Reels, avec Pro ou Creator Plus) : « Avec » ou « Sans », à l'étape Montage. Calés sur la mesure : le plan suivant clignote juste avant le drop, un plan glisse petit à petit vers un ralenti fluide (ou passe tout au ralenti) et finit dans un flash blanc, un moment se rejoue, le même plan se répète 2 ou 3 fois l'un au-dessus de l'autre. Pas encore dans les packs.
-- Effets du Clip : Aucun, Sobre, Intense. Les ronds au-dessus des plans sont les effets : en toucher un pour le changer ou le supprimer, « + Effet » pour en ajouter. Effets : flash blanc, flash + zoom, zoom, secousse, noir, rafale, ralenti.
-- Format : en TikTok / Reels 9:16, 4:5 ou 1:1 ; en Clip 16:9 (ou 9:16). « Meilleure prise auto ». « ↻ Régénérer » donne un autre montage.
+- Format : 9:16, 4:5 ou 1:1. « Meilleure prise auto ». « ↻ Régénérer » donne un autre montage.
 - Toucher un plan : « Changer de prise », « Garder ce plan », « Exclure ce passage » ; « Ajouter un plan » coupe ce plan en deux sur le temps le plus proche de l'endroit touché, la deuxième moitié passe sur une autre prise.
 - L'aperçu est allégé pour rester fluide ; la vidéo exportée est en pleine qualité, à partir des vidéos originales.
 - Pendant l'export, un écran montre la mascotte qui construit un igloo : il avance avec l'export, « Annuler » l'arrête.
@@ -12106,7 +11555,7 @@ switching from one take to another, with perfect lip sync, then exports the vide
 
 THE SITE, IN 4 STEPS (tabs at the top: 1 Sound, 2 Takes, 3 Lyrics, 4 Edit)
 1. Sound
-- "I'm making": "TikTok / Reels" (vertical 9:16 video, the whole song or 4, 8, 12 bars) or "Music video" (16:9 video of the whole song, with effects).
+- The video is vertical (9:16), with the whole song or 4, 8, 12 bars.
 - "Import your music": MP3, WAV, M4A, or a video directly (MP4, MOV): Stalak takes the video's sound. "▶ Listen" to hear it.
 - Picking the part: by default "Whole song". "Length": Whole song, 4, 8 or 12 bars. Tapping the waveform moves the start of the part (with Whole song, it then goes to the end).
 - "Cuts not on the beat?": tapping TAP starts the song, then tap TAP in time on every beat, starting on a strong beat (at least 8 times); the BPM shows up; "Apply" sets the tempo (a pause of more than 2 seconds starts the taps over). "▶ Check with beeps" plays a beep on every beat to check; it also starts by itself after "Apply".
@@ -12117,15 +11566,13 @@ THE SITE, IN 4 STEPS (tabs at the top: 1 Sound, 2 Takes, 3 Lyrics, 4 Edit)
 - On iPhone, Stalak can be installed as an app: Safari's Share button, then "Add to Home Screen". The sound plays even when the iPhone is on silent.
 - "+ B-roll" (optional): videos without singing, slipped between the takes.
 3. Lyrics
-- "Paste my lyrics" (one line per row), "Import a .txt", or "No lyrics" (the default for a music video).
+- "Paste my lyrics" (one line per row), "Import a .txt", or "No lyrics".
 - "Sync automatically" listens to the voice and places each line; it's a suggestion: listen to each line with ▶ and nudge it with − / +; lines marked "check" are the least sure. "Sync by tapping": tap TAP (or the space bar) at the start of each line.
 - "Auto transcription" (Stalak Pro, on stalak.app): pick the sung language (Auto, Français, English), then "Write my lyrics": Stalak listens to the voice in the part picked in step 1 and writes the lyrics, already synced (karaoke and word by word included). Then read them over: tap a line to fix a word, ▶ to listen, − / + to nudge. "Write them again" starts over. For the best result: pick the right sung language rather than Auto, and if you have the song's vocals alone (a cappella), import them with the "Got the vocals alone (a cappella)?" link under the button: they're only used to write the lyrics (the sound of the edit doesn't change). Limits: a part of 8 minutes at most, 20 transcriptions a day. Without Stalak Pro, the button has a PRO badge and opens the Stalak Pro page. On the claude.ai page, transcription isn't available: paste the lyrics.
 - Style: position (top, middle, bottom), font, color, outline, size S/M/L, reveal (word by word, whole line, karaoke, highlight).
 4. Edit
 - Cuts: Auto, On the words, Every bar. Pace: Chill, Normal, Punchy. B-roll: None, A little, A lot.
-- Effects of a snippet (TikTok / Reels, with Pro or Creator Plus): On or Off at the Edit step. On the bars: the next shot blinks right before the drop, a shot slides little by little into smooth slow motion (or plays all in slow motion) and ends in a white flash, a moment replays, the same shot repeats 2 or 3 times, stacked. Not in packs yet.
-- Effects of a music video: None, Subtle, Intense. The dots above the shots are the effects: tap one to change or remove it, "+ Effect" to add one. Effects: white flash, flash + zoom, zoom, shake, black, burst, slow-mo.
-- Format: for TikTok / Reels 9:16, 4:5 or 1:1; for a music video 16:9 (or 9:16). "Auto best take". "↻ Shuffle" makes another edit.
+- Format: 9:16, 4:5 or 1:1. "Auto best take". "↻ Shuffle" makes another edit.
 - Tapping a shot: "Swap take", "Keep this shot", "Exclude this part"; "Add a shot" splits the shot in two on the beat nearest to where you tapped, the second half uses another take.
 - The preview is lighter so it stays smooth; the exported video is full quality, from the original videos.
 - During the export, a screen shows the mascot building an igloo: it moves along with the export, "Cancel" stops it.
@@ -13045,11 +12492,33 @@ function trialUi(){
   offer1Ui(cmpGo);
 }
 
+/* (30/12, owner's « oui ») Creator Plus during the first week (the 1 € offer): bought in Paddle's window at its usual price; once it is
+   paid the server stops the week, so that Pro is never billed (functions/_lib/weekup.js). A card refused or a window closed changes
+   nothing. subscription.buyNow = the server allows it now (not in the last hour of the week). The mark « paid » (this browser, this
+   account, one day) keeps the button off until the plan is there: nobody pays twice, even after a reload. */
+const PL_UP_KEY = 'stalak:upPaid';
+function plUpNow(p){ const sub = ACCT && ACCT.state.subscription, wk = trialLeft(); return !!(wk && Array.isArray(sub.buyNow) && sub.buyNow.includes(p) && new Date(wk.d) - Date.now() > 3600e3); }
+function plUpMark(){ const m = store.get(PL_UP_KEY), u = ACCT && ACCT.state.user; return m && u && m.u === u.id && Date.now() - m.t < 864e5 ? m : null; }
+const plUpWaits = p => { const m = plUpMark(); return !!m && m.p === p && !m.ok; };
+// paid and the plan not there yet: the server is asked every 10 s for 5 minutes (after a reload too), then the page says so (pl.upLate)
+let plUpT = 0;
+function plUpWatch(n){ clearTimeout(plUpT); plUpT = 0; const m = plUpMark(); if (n > 0 && m && !m.ok) plUpT = setTimeout(() => ACCT.me().catch(() => {}).then(() => { plUpWatch(n - 1); plRender(); }), 10e3); }
+window.addEventListener('stalak:purchase', e => { const d = e.detail || {}, u = ACCT && ACCT.state.user; if (d.upgrade && u){ store.set(PL_UP_KEY, { u: u.id, p: d.plan, t: Date.now() }); plUpWatch(30); plRender(); } });
+function plUpBuy(plan){
+  if (plUpWaits(plan)) return;
+  const int = plInt;
+  // asked again just before: a page left open since yesterday must not open a payment that is already made or no longer possible
+  apRun(async () => { apSay('acct.paying'); await ACCT.me(); if (!plUpNow(plan)){ apSay(plNorm(acctPlan()) === plan ? 'acct.e.same_plan' : trialLeft() ? 'acct.e.in_trial' : null); return; }
+    diag('compte : ' + plan + ' ' + int + ' pendant la première semaine'); await ACCT.checkout(plan, int, { kind: 'upgrade' }); apSay(null); });
+}
 function plAmounts(p){ const P = (plCfg && plCfg.plans && plCfg.plans[p]) || PL_DEFAULT[p]; return { m: +P.month.amount, y: +P.year.amount, cur: P.month.currency || 'USD' }; }
 function plRender(){
   if (!ACCT) return;
   const cur = plNorm(acctPlan()), paid = cur !== 'free', sub = ACCT.state.subscription, curInt = sub && sub.interval;
   const prices = plCfg && plCfg.paddle && plCfg.paddle.prices;
+  // (30/12) the first week: Creator Plus can be taken at once (plUpNow); anything else waits for its end (functions/_lib/paddle.js, in_trial),
+  // said on the card instead of an error at each tap
+  const wk = paid ? trialLeft() : null, wkDay = wk ? new Date(wk.d).toLocaleDateString(LANG === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'long' }) : '';
   $$('#plInt button').forEach(b => { const on = b.dataset.int === plInt; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
   $$('#apBuy .pl-card').forEach(c => {
     const p = c.dataset.plan;
@@ -13067,11 +12536,16 @@ function plRender(){
     if (plCodeOn() && !year){ pill.hidden = false; pill.classList.add('pr-save'); setT(pill, 'pl.code.pill', { pct: plPart.pct }); }
     const b = c.querySelector('[data-buy]'), note = c.querySelector('[data-pl="note"]');
     const onSale = !!(prices && prices[p] && typeof prices[p] === 'object' && prices[p][plInt]);
-    const mine = p === cur && (!curInt || curInt === plInt);
-    b.disabled = mine || !onSale; b.classList.toggle('primary', p === 'creator' && !mine);   // the full button on Creator Plus (owner, 22/11)
-    setT(b, mine ? 'pl.mine' : !onSale ? 'pl.soon' : paid ? (plConfirm === p ? 'pl.confirm' : 'pl.switch') : p === 'pro' && trialOn() ? 'tr.go' : 'pl.cta.' + p, { plan: _t('pl.n.' + p), n: trialDays() });
-    note.hidden = !(paid && plConfirm === p && onSale && !mine);
+    const mine = p === cur && (!curInt || curInt === plInt), mark = plUpMark(), up = plUpNow(p);
+    if (mark && mark.p === cur && !mark.ok){ mark.ok = true; store.set(PL_UP_KEY, mark); }
+    if (mark && !mark.ok && !plUpT && Date.now() - mark.t < 300e3) plUpWatch(30);
+    const waits = plUpWaits(p), upSay = waits ? (Date.now() - mark.t > 40e3 ? 'pl.upLate' : 'pl.upPaid') : mine && mark && mark.p === p ? 'pl.upDone' : up && onSale ? (year ? 'pl.upWeekY' : 'pl.upWeek') : null;
+    b.disabled = mine || !onSale || waits || (!!wk && !up); b.classList.toggle('primary', p === 'creator' && !mine);   // the full button on Creator Plus (owner, 22/11)
+    setT(b, mine ? 'pl.mine' : !onSale ? 'pl.soon' : wk && !up ? 'pl.wait' : paid ? (plConfirm === p ? 'pl.confirm' : 'pl.switch') : p === 'pro' && trialOn() ? 'tr.go' : 'pl.cta.' + p, { plan: _t('pl.n.' + p), n: trialDays(), d: wkDay });
+    note.hidden = !upSay && !(paid && (wk || plConfirm === p) && onSale && !mine);
     if (note.hidden) setT(note, null);
+    else if (upSay) setT(note, upSay, { a: plMoney(year ? a.y : a.m, a.cur), plan: _t('pl.n.' + p) });
+    else if (wk) setT(note, wk.cancel ? 'pl.waitEnd' : 'pl.waitP', { d: wkDay, plan: _t('pl.n.' + p) });
     else if (plPreview && plPreview.to === p && plPreview.interval === plInt){
       const pv = plPreview, amt = pv.amount == null ? null : plMoneyC(pv.amount, pv.currency);
       setT(note, pv.kind === 'down' ? 'pl.downAt' : amt ? 'pl.upNow' : 'pl.prorata', { a: amt, d: pv.effectiveAt ? acctDate(pv.effectiveAt) : '', plan: _t('pl.n.' + pv.from) });
@@ -13091,7 +12565,7 @@ function plRender(){
       fs.forEach(f => { if (!hasT('pl.p.' + f)) return; const li = document.createElement('li'); li.textContent = _t('pl.p.' + f, { n: f === 'lyrics' ? ACCT.state.entitlements.limits.lyricsPerDay : f === 'cloud' ? Math.round(ACCT.state.entitlements.limits.cloudBytes / 1073741824) : '' }); ul.append(li); });
     }
   }
-  const ch = $('#plChange'); if (ch) ch.hidden = !paid;
+  const ch = $('#plChange'); if (ch) ch.hidden = !paid || !!wk;   // (30/12) « the difference, prorated » is not true during the first week
   plCodeUi();
   trialUi();
   try { document.dispatchEvent(new Event('stalak:plans')); } catch(e){}
@@ -13139,6 +12613,7 @@ function plBuy(plan, btn, recapOk){
   }
   if (!ACCT.state.user){ plWant(plan, plInt); apAfter = 'pro'; apGo('login', { mode: store.get('stalak:hadAcct') ? 'in' : 'up' }); return; }
   if (acctPaid()){
+    if (plUpNow(plan)){ flurry(btn); plUpBuy(plan); return; }
     // a subscriber: another plan on the same subscription. First tap: what it costs today (Paddle's preview) or when it
     // starts (a smaller plan: at the renewal); second tap: the change.
     if (plConfirm !== plan){
@@ -13204,7 +12679,7 @@ function acctSync(){
   planTags();   // the padlocks of the plans (App & montage)
   textGate();
   if (S.done) doneUi();
-  if (pro && !acctWasPro && !guideOn() && store.get('stalak:kind') === 'clip' && !isClip() && !S.song && !S.exporting) setKind('clip', true);
+  if (pro && can('clip') && !acctWasPro && !guideOn() && store.get('stalak:kind') === 'clip' && !isClip() && !S.song && !S.exporting) setKind('clip', true);
   if (pro) apWhyK = null;
   if (apWhyK && apWhyHas(apWhyK)) apWhyK = null;
   acctWasPro = pro;
@@ -14278,7 +13753,7 @@ async function clApply(st, files){
   if (clip || !wantClip){
     const back = cutsBack;
     const cuts = back(st.cuts);
-    if (cuts.length){ S.cuts = cuts; S.locks = back(st.locks); S.fxAuto = Array.isArray(st.fxAuto) ? st.fxAuto.filter(e => e && SNIP.includes(e.type) !== isClip()) : []; S.fxVer++; S.keepEdit = true; }
+    if (cuts.length){ S.cuts = cuts; S.locks = back(st.locks); S.fxAuto = isClip() && Array.isArray(st.fxAuto) ? st.fxAuto : []; S.fxVer++; S.keepEdit = true; }
   } else S.fxUser = [];
   S.version = set.version || S.version; S.sel = -1;
   // the pickers show what is set

@@ -4,6 +4,10 @@
 TikTok). Enregistrement d'écran d'ordinateur, sans montage compliqué, 3 à 5 minutes, en anglais à l'écran (`stalak.app`, langue EN)
 pour les relecteurs de TikTok.
 
+> **Depuis le 29/12 à 21 h 52, stalak.app est la V2 : les chemins changent, pas les écrans de TikTok.** À lire à la place de ce qui est écrit plus bas :
+> plan 1, l'accueil est la caméra ; plans 2, 4, 15 et 17, le logo en haut, puis « My account », puis « My Stalak account » (c'est la page du compte d'avant) ;
+> plan 5, « Save my video », puis « Save », puis sur « It's saved! » le bouton « TikTok » ; plan 13, le même bouton. Pas encore refait en entier avec un compte TikTok relié : à essayer avant de filmer.
+
 ## Avant de filmer
 
 - Appli TikTok en mode **Sandbox**, clés du bac à sable dans Cloudflare (déjà fait), `SOCIAL_CONNECT_ENABLED = "1"`, migration 0018 appliquée.

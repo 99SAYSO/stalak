@@ -34,7 +34,7 @@ SOCIAL = FOOT.SOCIAL
 # pages FR / EN du plan du site (en plus de l'accueil) ; l'anglais est à la racine, le français dans /fr/ (31/10).
 # Confidentialité et mentions légales n'y sont pas : elles sont en « noindex » (choix Juridique), Google ne doit pas les recevoir.
 SITEMAP_PAIRS = [('/fr/tarifs', '/pricing'), ('/fr/conditions', '/terms'), ('/fr/remboursement', '/refunds'), ('/fr/taux-de-drop', '/drop-rates'),
-                 ('/fr/alternative-triller', '/triller-alternative'), ('/fr/clip', '/music-video')]
+                 ('/fr/alternative-triller', '/triller-alternative')]
 # (25/11, point SEO/AEO) les 6 guides existent aussi en français (src/footer.py, GUIDES_FR) : ils passent dans les paires FR / EN,
 # et GUIDES ne garde que les guides sans page française (aucun aujourd'hui) ; les pages « percer » aussi (src/footer.py, PERCER)
 SITEMAP_PAIRS += [('/fr/' + fr, '/' + en) for fr, en, _ in FOOT.GUIDES_FR] + [('/fr/' + fr, '/' + en) for fr, en, _, _ in FOOT.PERCER]
@@ -126,12 +126,11 @@ PAGE = {
     'path': '/fr/', 'locale': 'fr_FR',
     'title': 'Stalak — ton playback monté sur le rythme',
     'desc': 'Ton son est prêt, pas ton snippet ? Importe ton son et tes prises : Stalak monte ton playback sur le rythme, lèvres synchro. Prêt à poster ce soir. Gratuit.',   # (23/11) the result first, as on the page
-    'ld': 'Stalak est un site de montage de playback (lip sync) : il coupe tes prises sur le rythme de ton son, garde la synchro des lèvres parfaite et exporte pour TikTok, Reels, Shorts et YouTube.',
+    'ld': 'Stalak est un site de montage de playback (lip sync) : il coupe tes prises sur le rythme de ton son, garde la synchro des lèvres parfaite et exporte pour TikTok, Reels et Shorts.',
     'about': """
     <h2 id="aboutT">Stalak, c’est quoi ?</h2>
     <p><strong>Stalak</strong> est un site de <strong>montage de playback</strong> (lip sync) : tu importes ton son et quelques prises où tu rappes dessus,
-    Stalak passe d’une prise à l’autre sur le rythme, lèvres synchro, et tu exportes pour <strong>TikTok, Reels et Shorts</strong>,
-    ou tout ton morceau en clip <strong>YouTube</strong> 16:9 avec le <a href="/fr/clip">mode Clip</a> (export avec Stalak Pro).</p>
+    Stalak passe d’une prise à l’autre sur le rythme, lèvres synchro, et tu exportes pour <strong>TikTok, Reels et Shorts</strong>.</p>
     <p>Gratuit, dans ton navigateur, sans compte ni téléchargement. <a href="/fr/comment-faire-un-playback">Comment faire un playback, pas à pas</a></p>
   """,
   },
@@ -139,12 +138,11 @@ PAGE = {
     'path': '/', 'locale': 'en_US',
     'title': 'Stalak: free lip-sync video editor that cuts to the beat',   # ≤ 60 characters for Google (13/11 audit; before: « …that cuts your takes to the beat », 67)
     'desc': 'Song done, no snippet yet? Drop in your song and a few takes: Stalak cuts them on the beat, lips in sync. Ready to post tonight. Free, no sign-up.',
-    'ld': 'Stalak is a free, browser-based lip-sync video editor for rappers and singers. It cuts between your takes on the beat of your song, keeps the lip sync tight and exports for TikTok, Reels, YouTube Shorts and YouTube.',
+    'ld': 'Stalak is a free, browser-based lip-sync video editor for rappers and singers. It cuts between your takes on the beat of your song, keeps the lip sync tight and exports for TikTok, Reels and YouTube Shorts.',
     'about': """
     <h2 id="aboutT">What is Stalak?</h2>
     <p><strong>Stalak</strong> is a <strong>lip-sync video editor</strong> for rappers and singers: drop in your song and a few takes of you performing it,
-    and Stalak cuts between them on the beat, lips in sync. Export for <strong>TikTok, Reels and Shorts</strong>,
-    or your whole song as a 16:9 <strong>YouTube</strong> video with <a href="/music-video">Music video mode</a> (export with Stalak Pro).</p>
+    and Stalak cuts between them on the beat, lips in sync. Export for <strong>TikTok, Reels and Shorts</strong>.</p>
     <p>Free, in your browser, no account, no download. <a href="/how-to-make-a-lip-sync-video">How to make a lip-sync video, step by step</a></p>
   """,
   },
@@ -247,7 +245,7 @@ PROOF = ('<section class="proof">'
          '<div class="ba-c ba-yes"><div class="ba-yt"><h3 data-i18n="ba.yes.t">Avec Stalak</h3><p data-i18n="ba.yes">Ton son et tes prises, c’est tout. Stalak coupe sur le rythme, garde tes lèvres synchro, et c’est prêt pour TikTok, Reels et Shorts.</p></div>' + BA_VIDEO + '</div></div>'
          + '</section>\n  ')
 RV_BAND = (('<section class="band band-night rv-band" aria-labelledby="rvT"><div class="band-in"><h2 id="rvT" data-i18n="rv.t">Avis clients</h2><p class="rv-avg" id="rvAvg" data-v="' + ('%.2f' % RV_MEAN) + '"><span class="rv-fill" aria-hidden="true" style="--w:' + ('%.1f' % (RV_MEAN * 20)) + '%">★★★★★<em>★★★★★</em></span> <b id="rvNum">' + ('%.1f' % RV_MEAN).replace('.', ',') + '</b> <span data-i18n="rv.avg">' + rv_avg('fr') + '</span></p>' + RV_NUM_JS + '</div>' +
-            '<div class="rv-edge"><div class="rv-view"><ul class="rv-list">' + ''.join(rv_item(r, 'fr') for r in AVIS) + '</ul></div>' + RV_JS + '</div></section>') if AVIS else '')
+            '<div class="rv-edge"><div class="rv-view"><ul class="rv-list">' + ''.join(rv_item(r, 'fr') for r in AVIS if not r.get('masque')) + '</ul></div>' + RV_JS + '</div></section>') if AVIS else '')
 # (23/11, the owner's choice « Bandes de glace »; stalak-da: each part of a page has its own full-width band, each band starts
 # with a row of icicles in the colour of the band above). Under the editor: the counter and « Sans / Avec Stalak » stay on the
 # blue with the snow (in .wrap); then, as children of <body> like the footer (outside the column, so nothing clips them): the
@@ -584,7 +582,7 @@ for p in [f for f in list(out.glob('*.html')) + list((out / 'fr').glob('*.html')
     t = t.replace('<!--DEMO-->', '').replace('<!--/DEMO-->', '') if DEMO else re.sub(r'<!--DEMO-->.*?<!--/DEMO-->', '', t, flags=re.S)
     # (22/11) one customer review under each plan of Pricing: the first one of avis.json for that plan, or nothing
     for _k in PLAN_NAME:
-        _r = next((r for r in AVIS if r['formule'] == _k), None)
+        _r = next((r for r in AVIS if r['formule'] == _k and not r.get('masque')), None)
         t = t.replace('<!--AVIS:' + _k + '-->', rv_item(_r, 'fr' if fr else 'en', 'div', 'pr-rv') if _r else '')
     if '<!--DROPRATES-->' in t: t = t.replace('<!--DROPRATES-->', drop_table('fr' if fr else 'en'))   # Juridique (02/12)
     assert '{{' not in t, 'a {{…}} is left in ' + str(p)
@@ -620,6 +618,13 @@ for _f in list(out.glob('*.html')) + list((out / 'fr').glob('*.html')) + list(ou
     _t = _f.read_text(encoding='utf-8')
     if '/site.css' not in _t or '</head>' not in _t or 'Marketing: page transitions' in _t or 'var L=["' in _t: continue   # not the 2 app pages (no transition there, and their HTML is kept under 400 KB)
     _f.write_text(_t.replace('</head>', VT_JS + '\n</head>', 1), encoding='utf-8')
+# The V2 (29/12, « ca sera la v2 »): the camera is the home, the app above stays behind it and at /v1/ (src/v2/fabrique.py says how it
+# is made). STALAK_V2=0 python3 build_site.py: the V1 alone, to the last byte as before
+import os
+if os.environ.get('STALAK_V2', '1') != '0':
+    sys.path.insert(0, str(src / 'v2')); import fabrique
+    fabrique.make(out=out, src=src, meta=meta, PAGE=PAGE, VENDOR=VENDOR, ASSETS=ASSETS, app_js=js, css=css, markup={'en': markup_en, 'fr': markup}, consent=_cn, fonts_v=_v['fonts/fonts.css'],
+                  note={'fr': ('%.1f' % RV_MEAN).replace('.', ',') + '/5', 'en': '%.1f/5' % RV_MEAN}, icon=re.search(r'<link rel="icon"[^\n]*(?:\n<link rel="icon"[^\n]*)*', head).group(0), phone_mq=phone_mq, version=STALAK_VERSION, rot=ROT_HTML)
 (out / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n', encoding='utf-8')
 today = datetime.date.today().isoformat()
 # plan du site : l'anglais à la racine, le français dans /fr/ ; chaque page listée doit exister (pas de lien mort envoyé à Google)

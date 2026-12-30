@@ -530,7 +530,7 @@ header .stepper{margin-left:auto}
 @media (pointer:coarse){ .langsw button{min-height:44px} }
 
 /* the PRO tag on the Clip button and the link under the outro note (gating stays in app.js: acctSync) */
-#kindSeg button.protag::after,#kindSeg4 button.protag::after,#frameSeg button.protag::after,#fxsSeg button.protag::after{content:attr(data-plan);font:700 10px/1 var(--body);letter-spacing:.04em;margin-left:6px;padding:3px 5px;border-radius:6px;background:var(--ink);color:#fff;vertical-align:2px}
+#kindSeg button.protag::after,#kindSeg4 button.protag::after,#frameSeg button.protag::after{content:attr(data-plan);font:700 10px/1 var(--body);letter-spacing:.04em;margin-left:6px;padding:3px 5px;border-radius:6px;background:var(--ink);color:#fff;vertical-align:2px}
 .outro-note .linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;font-weight:600}
 
 .vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -986,6 +986,7 @@ header .stepper{margin-left:auto}
 #apBuy .pl-creator .pr-name{color:#c8186a}
 #apBuy .pl-pro .pr-name{color:var(--sky-deep)}
 .pl-note{margin:2px 0 0;color:var(--muted);font-size:14px;line-height:1.4}
+.pl-card .btn + .pl-note{margin-top:9px}   /* (30/12) clear of the button's icicles or hard shadow: always there during the first week and just after */
 .pl-change{margin:6px 0 0;color:var(--muted);font-size:14.5px;line-height:1.4;text-align:center}
 .pl-cmpwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
 .pl-compare .pr-table{min-width:560px}
@@ -1266,10 +1267,6 @@ body.endsolo #dvEdit,body.endsolo .m4-same,body.endsolo .m4-pk{display:none !imp
   .hero-h1{font-size:clamp(30px,3vw,38px);margin-bottom:10px}
   .hero-s{font-size:16px}
 }
-/* Marketing & croissance (07/11, rapport chiffres) : sous la phrase d'accueil, le bouton « Essaie le mode Clip », qui choisit
-   « Clip » à l'étape 1 ; une pastille blanche à contour encre, avec un petit écran 16:9 */
-.hero-clip{display:inline-block;min-height:38px;margin:10px 0 0;padding:7px 13px 6px 10px;border:2.5px solid var(--ink);border-radius:999px;background:var(--snow);color:var(--ink);box-shadow:0 3px 0 var(--ink);font:600 13.5px/1.25 var(--body);text-align:left;cursor:pointer;transition:transform var(--dur-1,.12s) var(--ease-out,ease-out)}
-.hero-clip b{font-weight:800}
 /* (22/11, audit mobile n° 1) « Choisir mon son » and « Voir un exemple », in the first screen of a phone */
 .hero-go{display:flex;flex-direction:column;gap:10px;margin:12px 0 2px}
 .hero-go .btn{width:100%;justify-content:center;gap:10px}
@@ -1279,10 +1276,8 @@ body.endsolo #dvEdit,body.endsolo .m4-same,body.endsolo .m4-pk{display:none !imp
 .hero-go .hero-demo{min-height:48px;font-size:16.5px}
 /* a computer: the song card and « Essayer avec un exemple » are already in its first screen */
 @media (min-width:900px){ .hero-go{display:none} }
-.hero-clip::before{content:"";display:inline-block;vertical-align:-3px;margin-right:8px;width:24px;height:15px;box-sizing:border-box;border:2px solid var(--ink);border-radius:4px;background:var(--sky-deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 15'%3E%3Cpath d='M10 4.2v6.6l5.4-3.3z' fill='%23fff'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-.hero-clip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-@media (prefers-reduced-motion:reduce){ .hero-clip{transition:none} .hero-clip:active{transform:none} }
-@media (min-width:900px){ .hero-clip{font-size:14.5px;margin-top:4px} }
+/* (30/12) the « mode Clip » pill is gone: its height is kept on a computer, where the mascot's head stands under the line */
+@media (min-width:900px){ #p1 > .hero{padding-bottom:42px} }
 
 /* Marketing & croissance (22/11 and 23/11, sales audit + the owner's notes on the mock-up): the before / after, the customer
    reviews and the counter (build_site.py builds them; reviews from site_src/avis.json, counter from /api/stats/exports).
@@ -1376,7 +1371,7 @@ body.isdone > .bands{display:none}
 @media (min-width:900px){
   #p1:has(#songBox[hidden]):not(:has(> .lpoffer:not([hidden]))):has(> .hero){display:flex;max-width:700px}
   #p1:has(#songBox[hidden]):not(:has(> .lpoffer:not([hidden]))):has(> .hero) > .hero{align-self:center;width:min(960px,calc(100vw - 64px));margin:-58px 0 92px;flex-direction:column;align-items:center;text-align:center;gap:0}
-  #p1 > .hero .hero-v,#p1 > .hero .hero-clip{display:none}
+  #p1 > .hero .hero-v{display:none}
   .hero-h1{font-size:clamp(36px,3.6vw,46px);margin-bottom:12px}
   .hero-s{font-size:17.5px;max-width:46em;margin-left:auto;margin-right:auto}
   .ba{grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:16px}
@@ -1453,7 +1448,7 @@ body.isdone > .bands{display:none}
 .hero-br{display:none}
 @media (max-width:899px){
   #p1 > .hero{flex-direction:column;align-items:center;text-align:center;gap:0;margin:-18px 0 26px}
-  #p1 > .hero .hero-v,#p1 > .hero .hero-clip{display:none}
+  #p1 > .hero .hero-v{display:none}
   .hero-m{display:block;width:90px;aspect-ratio:118/142;margin:0 auto -4px;background:var(--mascot) center bottom/contain no-repeat;transform-origin:50% 100%;animation:al-hello 1.2s var(--ease-out) .3s 1 both;pointer-events:none}
   .hero-txt{width:100%}
   .hero-br{display:inline}

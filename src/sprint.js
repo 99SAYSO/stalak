@@ -32,7 +32,7 @@ var TX = {
 en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most: 'Most popular', perM: '{m}/mo',
   unl: 'Unlimited exports', wm: 'With Stalak watermark', nowm: 'No watermark', goFree: 'Export for free',
   week: 'Start my free week', tryN: 'Try {n} days free', getPro: 'Get Pro', o1Go: 'Remove the watermark for {p}',
-  fine: '{n} days free then {m}/month. Auto-renews until canceled.', fine1: '{n} days free, then {m}/month from {d}. Auto-renews until canceled.', filt: 'Unlock all filters', clipm: 'Make a real music video (Clip mode)',
+  fine: '{n} days free then {m}/month. Auto-renews until canceled.', fine1: '{n} days free, then {m}/month from {d}. Auto-renews until canceled.', filt: 'Unlock all filters',
   legalY: 'Then {a}/year from {d} unless you cancel. Cancel anytime.', legalM: 'Then {a}/month from {d} unless you cancel. Cancel anytime.',
   paidM: '{a} a month. Cancel anytime online.', all: 'See all plans',
   rcT: 'How your free week works', rcTn: 'How your {n} free days work', rc1: 'Today: {z}', rc2: 'Before {d}: a reminder email',
@@ -46,7 +46,7 @@ en: { back: 'Back', expT: 'Export your snippet', free: 'Free', pro: 'Pro', most:
 fr: { back: 'Retour', expT: 'Exporte ton snippet', free: 'Gratuit', pro: 'Pro', most: 'Le plus choisi', perM: '{m}/mois',
   unl: 'Exports illimités', wm: 'Avec le filigrane Stalak', nowm: 'Sans filigrane', goFree: 'Exporter gratuitement',
   week: 'Commencer ma semaine gratuite', tryN: 'Essayer {n} jours gratuits', getPro: 'Prendre Pro', o1Go: 'Retire le filigrane pour {p}',
-  fine: '{n} jours gratuits puis {m}/mois. Renouvelé automatiquement jusqu’à l’annulation.', fine1: '{n} jours gratuits, puis {m}/mois à partir du {d}. Renouvelé automatiquement jusqu’à l’annulation.', filt: 'Tous les filtres débloqués', clipm: 'Fais un vrai clip (mode Clip)',
+  fine: '{n} jours gratuits puis {m}/mois. Renouvelé automatiquement jusqu’à l’annulation.', fine1: '{n} jours gratuits, puis {m}/mois à partir du {d}. Renouvelé automatiquement jusqu’à l’annulation.', filt: 'Tous les filtres débloqués',
   legalY: 'Puis {a}/an dès le {d}, sauf si tu annules. Annulable à tout moment.', legalM: 'Puis {a}/mois dès le {d}, sauf si tu annules. Annulable à tout moment.',
   paidM: '{a} par mois. Annulable à tout moment en ligne.', all: 'Voir toutes les formules',
   rcT: 'Comment marche ta semaine gratuite', rcTn: 'Comment marchent tes {n} jours gratuits', rc1: 'Aujourd’hui : {z}', rc2: 'Avant le {d} : un e\u2011mail de rappel',
@@ -202,10 +202,10 @@ function askFill(){
     +   checks(['unl', 'wm']) + '<button type="button" class="sc-btn sc-gofree">' + esc(t('goFree')) + '</button></section>'
     + (o1
       ? '<section class="sc-card sc-pro sc-o1"><div class="sc-ch"><span class="sc-ic">' + I.crown + '</span><b>' + esc(t('pro')) + '</b><em class="sc-tag">' + esc(t('most')) + '</em><strong>' + esc(o1.today) + '</strong></div>'
-        + checks(['nowm', 'unl', 'filt', 'clipm']) + '<button type="button" class="sc-btn sc-y sc-gopro sc-goo1"><span>' + esc(t('o1Go', { p: o1.today })) + '</span>' + I.go + '</button>'
+        + checks(['nowm', 'unl', 'filt']) + '<button type="button" class="sc-btn sc-y sc-gopro sc-goo1"><span>' + esc(t('o1Go', { p: o1.today })) + '</span>' + I.go + '</button>'
         + '<p class="sc-fine">' + esc(P.of1Fine()) + '</p></section>'
       : '<section class="sc-card sc-pro"><div class="sc-ch"><span class="sc-ic">' + I.crown + '</span><b>' + esc(t('pro')) + '</b><em class="sc-tag">' + esc(t('most')) + '</em><strong>' + esc(t('perM', { m: m })) + '</strong></div>'
-        + checks(['nowm', 'unl', 'filt', 'clipm']) + '<button type="button" class="sc-btn sc-y sc-gopro"><span>' + esc(n === 7 ? t('week') : n > 0 ? t('tryN', { n: n }) : t('getPro')) + '</span>' + I.go + '</button>' + fine + '</section>')
+        + checks(['nowm', 'unl', 'filt']) + '<button type="button" class="sc-btn sc-y sc-gopro"><span>' + esc(n === 7 ? t('week') : n > 0 ? t('tryN', { n: n }) : t('getPro')) + '</span>' + I.go + '</button>' + fine + '</section>')
     + '<button type="button" class="sc-lnk sc-all">' + esc(t('all')) + '</button>';
   $('.sc-bk', box).onclick = function(){ askDone(null); };
   $('.sc-gofree', box).onclick = function(){ H.ev('export_ask_free'); askDone('free'); };

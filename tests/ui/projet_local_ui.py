@@ -135,8 +135,8 @@ def run_clip(b, base, site, lang, iphone):
     pg.reload(wait_until='load'); ready(pg); pg.wait_for_selector('#lpOffer:not([hidden])', timeout=10000)
     pg.locator('#lpYes').click(); pg.wait_for_function('() => __ev("S.step === 4 && S.cuts.length > 0 && !LP.applying")', timeout=90000)
     st = pg.locator('#status').inner_text()
-    check(tag + ' : sans abonnement : il s’ouvre en TikTok / Reels 9:16, et le message dit que le clip est gardé', ev(pg, '[S.kind, S.fmt]') == ['reel', '916']
-          and (('kept' in st) if lang == 'en' else ('gardé' in st)), (ev(pg, '[S.kind, S.fmt]'), st))
+    check(tag + ' : sans abonnement : il s’ouvre en TikTok / Reels 9:16, et le message dit que Stalak ne fait plus de clip', ev(pg, '[S.kind, S.fmt]') == ['reel', '916']
+          and (('no longer makes them' in st) if lang == 'en' else ('n’en fait plus' in st)), (ev(pg, '[S.kind, S.fmt]'), st))
     pg.wait_for_function('() => __ev("!lpUnsaved() && !LP.running && LP.pending == null")', timeout=30000)
     # kept in the phone again (as a TikTok), opened again: the clip is still kept
     pg.reload(wait_until='load'); ready(pg); pg.wait_for_selector('#lpOffer:not([hidden])', timeout=10000)
@@ -145,8 +145,7 @@ def run_clip(b, base, site, lang, iphone):
     # « Clip » without a subscription: the plans page; with one: the clip as it was
     ev(pg, "S.__lock = [], lockOpen = (f, w) => S.__lock.push(f)")
     ev(pg, 'go(1)'); pg.wait_for_timeout(600)
-    pg.locator('#kindSeg button[data-v="clip"]').click(); pg.wait_for_timeout(600)
-    check(tag + ' : « Clip » sans abonnement : la page des formules, le clip reste gardé', ev(pg, '[S.kind, S.__lock, !!S.clipKept]') == ['reel', ['clip'], True])
+    check(tag + ' : sans abonnement : plus de choix « Clip », le clip reste gardé', ev(pg, "[$('#kindPick').hidden, S.kind, !!S.clipKept]") == [True, 'reel', True])
     ev(pg, "acctHas = f => true, planTags()")
     pg.locator('#kindSeg button[data-v="clip"]').click(); pg.wait_for_timeout(1500)
     ev(pg, 'go(4)'); pg.wait_for_function('() => __ev("S.step === 4 && S.cuts.length > 0")', timeout=60000); pg.wait_for_timeout(800)

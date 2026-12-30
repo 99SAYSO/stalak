@@ -79,7 +79,7 @@ const withWho = (message, who) => [message, who].filter(Boolean).join('\n');
 
 // Once per key (a subscription id), even when Paddle sends several events at once or again: the key goes into
 // webhook_events (same table as Paddle's event ids, with a prefix), and only the request that wrote it sends.
-async function once(env, key) {
+export async function once(env, key) {
   const r = await env.DB.prepare('INSERT OR IGNORE INTO webhook_events (event_id, event_type, received_at) VALUES (?1, ?2, ?3)')
     .bind(key, 'ntfy', Date.now()).run();
   return !!(r.meta && r.meta.changes === 1);
@@ -121,7 +121,7 @@ export async function trialNotice(env, sub, info, kind) {
 }
 
 // Called by the Paddle webhook after a subscription was written. sub: the Paddle data; info: {plan, interval, isNew,
-// wasCanceling, userId, test}. Returns the promise of the sending (or null when there is nothing to send).
+// wasCanceling, userId, test, upgrade (30/12: bought during the 1 € week, weekup.js)}. Returns the promise of the sending (or null when there is nothing to send).
 export async function subscriptionNotice(env, sub, info) {
   if (!anyChannel(env) || !sub || !sub.id) return null;
   const plan = PLAN_NAME[normPlan(info.plan)] || 'Pro';
@@ -137,7 +137,7 @@ export async function subscriptionNotice(env, sub, info) {
     }
     const item = (sub.items || []).find((i) => i && i.status !== 'inactive') || (sub.items || [])[0];
     const price = priceText(item, info.interval) || (info.interval === 'year' ? 'annuel' : 'mensuel');
-    return notifyOwner(env, { title: `${test}💸 Nouvel abonné ${plan}`, message: withWho([price, country].filter(Boolean).join(' · '), await whoText(env, info.userId)), tags: ['moneybag'] });
+    return notifyOwner(env, { title: `${test}💸 Nouvel abonné ${plan}`, message: withWho([price, country].filter(Boolean).join(' · ') + (info.upgrade ? '\nVient de sa semaine à 1 €.' : ''), await whoText(env, info.userId)), tags: ['moneybag'] });
   }
   // cancelled: when the person stops it (end of the paid period planned) or it ends at once; once per subscription
   const sc = sub.scheduled_change;

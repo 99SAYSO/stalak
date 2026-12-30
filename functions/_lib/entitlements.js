@@ -1,6 +1,7 @@
 // What each plan unlocks. The server is the source of truth; the client only reads this (GET /api/me → entitlements).
 import { HttpError } from './http.js';
 import { trialEligible, offer1Eligible, offeredTrialPlans, TRIAL_DAYS } from './trial.js';
+import { weekUpgrade } from './weekup.js';
 
 // Offer of 30/10/2026 (evening), STALAK_CONTEXTE.md section 2: Gratuit (no account needed, unlimited, watermark that a
 // rewarded ad removes for one video) + Stalak Pro + Stalak Creator Plus.
@@ -165,6 +166,8 @@ export async function entitlementsFor(env, user) {
   // offer1Eligible (23/11, evening): the « 1 € » offer of the end screen with the watermark (same right: one trial per person)
   if (!user) return { entitlements: { ...FREE, features: [...FREE.features], limits: { ...FREE.limits }, trialEligible: false, offer1Eligible: false, trialDays: TRIAL_DAYS, trialPlans: [] }, subscription: null };
   const { plan, sub, comp } = await planFor(env, user);
+  // 30/12: the plans that can be bought now although a subscription is running (Creator Plus during the 1 € week, weekup.js)
+  const buyNow = weekUpgrade(env, sub).filter((p) => rank(p) > rank(plan));
   return {
     entitlements: { ...entitlementsOf(plan), trialEligible: plan === 'free' ? await trialEligible(env, user) : false,
       offer1Eligible: plan === 'free' ? await offer1Eligible(env, user) : false, trialDays: TRIAL_DAYS, trialPlans: plan === 'free' ? offeredTrialPlans(env) : [],
@@ -178,6 +181,7 @@ export async function entitlementsFor(env, user) {
       cancelAt: sub.cancel_at ? new Date(sub.cancel_at).toISOString() : null,
       // « en essai jusqu'au … »: the date of the first payment (or of the end, if cancelled: cancelAt)
       trialEndsAt: sub.status === 'trialing' && sub.trial_ends_at ? new Date(sub.trial_ends_at).toISOString() : null,
+      ...(buyNow.length ? { buyNow } : {}),
     } : null,
   };
 }
