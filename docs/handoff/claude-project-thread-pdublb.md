@@ -3,12 +3,39 @@
 Statut : **EN LIGNE sur stalak.app, pour tout le monde, depuis le 29/12 à 21 h 52** (« Mets en ligne » du propriétaire à 21 h 26), version `v9`. Petite correction à 22 h 04 (le badge, ci-dessous). `main` : `d844332` puis `0a588a2`. Migration : aucune. Fonctions du serveur : seule l'aide a changé (elle connaît les écrans de la V2), et le numéro de version.
 Adresse de test de la branche : https://claude-project-thread-pdublb.stalak-site.pages.dev/fr/ (maquette : `/maquette/?test`, prêtée à un ami du propriétaire, à garder).
 
-## Prêt, PAS ENCORE PUBLIÉ : le geste « retour » (30/12, 0 h 20)
+## Prêt, PAS ENCORE PUBLIÉ : les corrections de la première nuit (30/12, 10 h 35), version `v10`, « v2.1 » dans le tableau de bord
+Demande du propriétaire (30/12, 9 h 12) : « Faut vrm qu'elle soit parfaite. Faut perdre le moins de personne tout le long […] regarde toutes les datas possible […] faut savoir exactement quoi faire sans un seul doute ». Branche, commit `6813c38`. Publication : attend son oui (carte dans la conversation).
+
+**D'où ça vient** : compteurs de chaque visite (D1), 54 enregistrements Clarity de la nuit, journaux des paiements. Du 29/12 21 h 52 au 30/12 10 h 45, 168 visites.
+
+| Public (part des visites qui…) | touchent le bouton | mettent un son | 1re prise |
+|---|---|---|---|
+| iPhone en direct, V1 (8 au 29/12, 1 136) | 52 % | 42 % | 32 % |
+| iPhone en direct, V2 (51) | 53 % | 33 % | 22 % |
+| iPhone depuis Instagram, V1 (94) | 30 % | 16 % | 7 % |
+| iPhone depuis Instagram, V2 (43) | 79 % | 23 % | 21 % |
+| Android depuis Instagram, V1 (11) | 64 % | 45 % | 45 % |
+| Android depuis Instagram, V2 (45) | 62 % | 38 % | 36 % |
+
+« Éditeur ouvert » dans son tableau de bord = au moins une prise. V1 31,8 %, V2 24,7 % : exact, mais Instagram fait 47 % des visites de la V2 et 5 % de celles de la V1. À public égal sur téléphone : Instagram 11 % puis 28 %, direct 32 % puis 19 % (petit nombre).
+
+1. **La question du son** (là où on perd le plus : du bouton au son, 79 % dans la V1, 49 % dans la V2). La V2 ouvrait la caméra d'abord ; beaucoup l'acceptaient puis partaient sans rien toucher. Le son passe avant la caméra (`begin`), l'aide « Tu ne trouves pas ton son ? » s'ouvre seule au premier fichier non choisi, « neva die » n'est plus proposé (décision du 7/12, pas respectée dans la première V2). Que l'ordre soit LA cause est très probable, pas prouvé.
+2. **Android dans Instagram, Facebook, Messenger, Threads, Telegram, LINE, TikTok** : leur navigateur n'a ni feuille de partage ni téléchargement d'un fichier fait dans la page. Vu : une personne a payé, touché cinq fois « Enregistrer » et « Partager », puis tout refait dans Chrome. Le bouton jaune ouvre le vrai navigateur (`intent://`, même visite, `?go=`) avant de commencer ; si l'appli refuse, une page montre les deux gestes à faire (TikTok : cette page tout de suite). Simulé, jamais essayé sur un vrai Android : `home_out` et `home_in` le diront. Sources : github.com/shalanah/inapp-debugger, plugwith.me (ce qui sort d'Instagram en 2026).
+3. **Le tournage** : 5 personnes coincées, vues à l'image (aucune sortie visible, pause pas claire, cases touchées pour rien, prise trop courte qui repart seule). Flèche en haut à gauche, pause avec le bouton rouge, « Refaire » garde l'ancienne prise tant que la nouvelle n'est pas finie, rien ne repart seul après une prise trop courte.
+4. **Creator Plus pendant la première semaine à 1 $** : refusé par le serveur depuis le 23/11 (Paddle ne facture rien pendant un essai), avec « Une erreur est survenue » ; deux clientes ou clients, 15 refus le 30/12. La page des formules donne maintenant le jour. **Décision à prendre par le propriétaire** : laisser passer tout de suite (Paddle : changer l'article en `do_not_bill`, puis `POST /subscriptions/{id}/activate`, qui facture le plein prix aussitôt), avec les conditions de vente et un essai en bac à sable.
+5. **Bouton « TikTok »** : pour un abonné il ouvrait la connexion à TikTok, qui n'aboutit pas tant que l'appli n'est pas validée (`TIKTOK_PUBLIC = 0`). Il ouvre la feuille de partage (`D.ttk`).
+6. **« Annuler »** : après être sorti de la page un instant, l'export repartait tout seul (reproduit sur la version en ligne). Obéi maintenant (`v2Off`, `expFailCat`).
+
+**Essayé** (simulé : iPhone, Android, Mac ; français, anglais) : 24 parcours, 178 essais du serveur, le moteur de Safari (WebKitGTK : tout le parcours et le geste « retour »). Jamais un vrai iPhone ni un vrai Android.
+**Pas touché, à surveiller** : la fenêtre des cookies posée au-dessus de la question du son (dans la V1 elle attend que le son soit choisi). Si le passage du bouton au son ne remonte pas vers 79 %, c'est le suspect suivant.
+**À regarder après** : du bouton au son, par public ; `home_out` / `home_in` ; `take_back` ; `song_ko`. Premier contrôle le 1/01.
+
+## Le geste « retour » (en ligne depuis le 30/12, 9 h 10, `main` `9a9265a`)
 - **Le défaut** : la V2 n'avait aucune étape dans l'historique du navigateur. Glisser depuis le bord (iPhone), le bouton retour (Android) ou la flèche du navigateur quittait le site, ou le rechargeait, un montage en main. Trouvé dans les premières visites : un iPhone en France a chargé la page trois fois en dix secondes (la cause exacte de cette visite-là n'est pas prouvée, le défaut l'est).
 - **La correction** (branche, commit `dc436d7`) : `src/v2/retour.js` pose une étape par écran, seulement pendant que la personne touche la page (Safari et Chrome sautent les étapes posées toutes seules). « Retour » fait ce que fait la flèche ou la croix de l'écran (`upOne` dans `src/v2/app.js`). Le montage en cours part dans « Mes snippets », « À finir » ; les prises attendent le bouton. Pendant un export, une fabrication ou un paiement, « retour » ne coupe rien. Les pages de la V1 (compte, aide) gardent leurs propres étapes. Les compteurs de Cloudflare et de Google ne voient pas ces étapes : un écran n'est pas une page.
 - Aussi : le lien « Stalak » en bas de « À propos » ferme la page au lieu de tout recharger.
 - **Essayé** : 33 contrôles du geste par langue et taille (téléphone, ordinateur), le tournage, le rechargement, le moteur de Safari (WebKitGTK), puis tout le reste (compte, Google, aide, paiement, pack, export, 177 essais du serveur). Pas sur un vrai iPhone.
-- **Pour publier** : la recette « Publier la suite » plus bas. Aucune migration. La publication attend le oui du propriétaire (carte posée dans la conversation le 30/12 à 0 h 20).
+- Publié sur son oui du 30/12 à 9 h 08 (carte), vérifié sur stalak.app dans son Chrome.
 
 ## Le premier soir (29/12, de 22 h 08 à 23 h 43, Paris)
 - 11 visites, toutes sur iPhone : bouton 7, caméra ouverte 7 fois sur 7, son 3, prises 3, montage 4, 3 exports par 2 personnes, 0 raté.
