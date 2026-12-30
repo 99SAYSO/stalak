@@ -1,4 +1,31 @@
-# Effets sur les snippets, pour les abonnés (28/12/2026)
+# Les effets du reel, à poser sur un snippet (30/12/2026)
+
+Branche `claude/project-thread-f0o8r9`, code `86878833`, partie de `main` `2868f453` (v12). Test : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne&v=30 . Aucune migration. **PAS EN LIGNE : attend l'essai et le oui du propriétaire.**
+
+## Sa demande
+30/12, 17 h 46 : « on devrait aussi l'ajouter à stalak enfaite mdrrr ils sont super stylé » (les 15 effets du reel recréés pour Stalak Clip).
+
+## Ce qui est fait
+- 14 styles dans le panneau Effets, après les 4 d'avant : Chaleur, Code, Nuit, Clones, Éclats, Glace, Feu, Rouge, Repérage, Fantôme, Paillettes, Acide, Étoiles, Négatif. 13 viennent du reel, le Négatif est un ajout.
+- Écartés : n° 11 (datamosh, visage illisible) et n° 14 (cadre des mains, il faut filmer le geste exprès).
+- Un style = un look sur UN plan, 0,5 à 2 s, qui part d'une coupe ou d'un temps. Jamais deux à la suite, jamais juste après un clignotement.
+- Choix de Claude, à valider : aucun style allumé d'office ; réservés aux abonnés comme les 4 autres (essai libre dans l'aperçu) ; quand il n'y a plus de place, le premier choisi s'éteint avec un message.
+
+## Où
+`src/v2/styles.js` (dessin WebGL2, le même pour l'aperçu et l'export), `visage.mjs` (visage, silhouette, points, dans un worker), `montage.js` (`looks()` : où ils tombent), `lecteur.js`, `sortie.js`, `app.js`, `page.html`, `app.css`, `fabrique.py`. Modèle ajouté : `site_src/vendor/voit-1/seg.tflite` (250 Ko, chargé seulement si besoin). `src/app.js` non touché. Les anciens effets de la V1 (jamais publiés) sont retirés de la branche.
+
+## Vérifié
+- 5 124 montages au hasard : 0 faute de placement. 19 sans aucune place ; dans 268, un effet d'avant perd sa place au profit du style alors que son bouton reste allumé (toléré).
+- Son Chrome (Mac), avec l'exemple de l'appli : 60 images/s, 0 image en retard ; 1er style prêt en 1 s, puis 0,3 s ; export 1080x1920 de 15 s en 7,5 s, styles aux bons moments.
+- iPhone simulé 390x844, ordinateur, parcours gratuit 375x667 (sans effet, avec filigrane) : sans erreur.
+- PAS essayé sur un vrai iPhone : fluidité et temps d'export à regarder là en premier.
+
+## Avant de publier
+Refabriquer SANS `STALAK_ABONNE` (`python3 build_site.py --domain stalak.app --email contact@stalak.app`, puis `python3 build.py`), monter le numéro de version (encore `v12` ici), refusionner `main`. Outils d'essai : `/mnt/project-files/effets-abonnement/styles-du-reel/outils/`.
+
+---
+
+# Avant : les 4 premiers effets (28 et 29/12), EN LIGNE dans la V2 depuis le 29/12
 
 Branche `claude/project-thread-f0o8r9`. Maquette : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne (vue abonné) et /fr/ (vue gratuite). Aucune migration. **Ne pas publier sans l'ok du propriétaire.**
 
