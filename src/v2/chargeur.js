@@ -13,5 +13,7 @@
   V.root.addEventListener('click', soon, { once: true, capture: true });
   /* « À propos de Stalak » */
   var about = d.getElementById('v2about'); V.about = function () { soon(); about.hidden = false; about.scrollTop = 0; about.querySelector('.v2x').focus({ preventScroll: true }); };
-  about.querySelector('.v2x').addEventListener('click', function () { about.hidden = true; });
+  V.about.on = function () { return !about.hidden; }; V.about.off = function () { about.hidden = true; }; about.querySelector('.v2x').addEventListener('click', V.about.off);
+  // its link to the home: this very page. It is not loaded again, the app is under it with what is being made
+  about.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.host !== location.host || a.pathname !== location.pathname || a.hash || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); V.about.off(); if (V.home) V.home(); });
 })();
