@@ -1,8 +1,8 @@
-// « Two rappers. Both say “2027 my year.” »
+// « Two rappers. “2027 my year.” » (30/12 au soir : « Both say » enlevé, la comparaison commence à 2,3 s, comme dans « 97 views »)
 import { creerDuel, tempsCommuns, W, H, C, TEMPS, TAU, clamp, lerp, inv, doux, sortie, entree, surgit, claque, hasard, HA, HB, COTES } from './duel.js';
 import MOTS from './mots-11.json';
-const SOUS = 'Two *rappers.|Both say|*“2027 my year.”|Rapper *A|said that|*last year too.|By January *second,|he already|*messed up.|*“2028 my year.”|Rapper *B|*doesn\'t wait.|Three *takes,|dropped into *Stalak|to *sync his lips|and *cut every take|on the *beat.|A has|a new *excuse.|B has|a new *snippet.|Comment *“SNIPPET”|to get the *website.';
-export const creer = ({ base }) => creerDuel({ base, MOTS, TEMPSFILM: 43, SOUS, fete: true, histoire: k => {
+const SOUS = 'Two *rappers.|*“2027 my year.”|Rapper *A|said that|*last year too.|By January *second,|he already|*messed up.|*“2028 my year.”|Rapper *B|*doesn\'t wait.|Three *takes,|dropped into *Stalak|to *sync his lips|and *cut every take|on the *beat.|A has|a new *excuse.|B has|a new *snippet.|Comment *“SNIPPET”|to get the *website.';
+export const creer = ({ base }) => creerDuel({ base, MOTS, TEMPSFILM: 41, SOUS, fete: true, histoire: k => {
   const { w, texte, etiquette, telephone, prise, fondA, carteA, pochette, eclat, halo, DM } = k, c = tempsCommuns(w);
   const T = { ...c, snip: w('SNIPPET', 2), prises: [w('Three') - .06, w('Three') + .14, w('takes') + .02], tombe: w('dropped'), fin: w('B', 2) - .06 }, Q = { an27: w('2027'), my: w('my', 1), dit: w('said'), last: w('last'), too: w('too'), by: w('By'), deux: w('second'), deja: w('already'), rate: w('messed'), up: w('up'), an28: w('2028'), my2: w('my', 2), pas: w("doesn't"), att: w('wait'), exA0: w('A', 2), exA: w('has', 1), Ba: w('has', 2), Bn: w('new', 2), exc: w('excuse'), snip: w('snippet', 1) };
   // la pancarte tenue à deux mains ; A : du carton gris, B : une belle pancarte

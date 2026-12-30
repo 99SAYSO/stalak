@@ -128,7 +128,7 @@ export async function creerDuel({ base, MOTS, TEMPSFILM, SOUS, histoire, fete = 
 
   const fige = [null, null];                                              // la première image de chaque case : la dernière y revient, la vidéo tourne en boucle
   function dessine(t) {
-    const boucle = inv(t, FIN - .19, FIN - .02), ra = versA(t), noir = [.44 * inv(t, T.B, T.B + .35) * (1 - ra), Math.max(.52 * inv(t, T.A, T.A + .3) * (1 - inv(t, T.B - .02, T.B + .2)), .6 * ra)];
+    const boucle = inv(t, FIN - .19, FIN - .02), ra = versA(t), [d0, d1] = h.deux || [1e9, 1e9], seul = 1 - inv(t, d0 - .1, d0 + .16) * (1 - inv(t, d1 - .06, d1 + .2)), noir = [.44 * inv(t, T.B, T.B + .35) * (1 - ra) * seul, Math.max(.52 * inv(t, T.A, T.A + .3) * (1 - inv(t, T.B - .02, T.B + .2)), .6 * ra) * seul];          // h.deux : la voix parle des deux, les deux cases sont éclairées
     if (boucle > 0 && !fige[0]) for (const q of [0, 1]) { const c = demi(HA); piece(q, 0, c.getContext('2d')); fige[q] = c; }
     [a, b].forEach((x, q) => { piece(q, t, x); if (noir[q] > 0) { x.fillStyle = `rgba(${q ? '4,8,26' : '6,8,14'},${noir[q]})`; x.fillRect(0, 0, W, HA); } if (q && t > T.com - .1) barre(x, t); if (!q && h.surA && zoom[0](t) < .02) h.surA(x, t, noir[0]); if (q && h.surB && zoom[1](t) < .9) h.surB(x, t, ch.vu[1]); if (boucle > 0) { x.save(); x.globalAlpha = boucle; x.drawImage(fige[q], 0, 0); x.restore(); } });
     // la page : la case de A, la bande des sous-titres, la case de B
