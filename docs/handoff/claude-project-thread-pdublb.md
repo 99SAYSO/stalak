@@ -3,14 +3,14 @@
 Statut : **EN LIGNE sur stalak.app, pour tout le monde, depuis le 29/12 à 21 h 52** (« Mets en ligne » du propriétaire à 21 h 26), version `v9`. Petite correction à 22 h 04 (le badge, ci-dessous). `main` : `d844332` puis `0a588a2`. Migration : aucune. Fonctions du serveur : seule l'aide a changé (elle connaît les écrans de la V2), et le numéro de version.
 Adresse de test de la branche : https://claude-project-thread-pdublb.stalak-site.pages.dev/fr/ (maquette : `/maquette/?test`, prêtée à un ami du propriétaire, à garder).
 
-## Creator Plus pendant la semaine à 1 $ : PRÊT sur la branche, pas publié (30/12)
-Demande : son « oui » du 30/12, 10 h 48 (« la personne voit le prix, clique, paie 14,99 $ tout de suite, et sa semaine à 1 $ s'arrête »). À publier seulement sur son oui. Migration : aucune. Version : reste `v10` (rien ne change dans le parcours des visiteurs, et la comparaison du 31/12 reste propre).
+## Creator Plus pendant la semaine à 1 $ : EN LIGNE depuis le 30/12, 11 h 50 (`main` `ee743b7`)
+Demande : son « oui » du 30/12, 10 h 48 (« la personne voit le prix, clique, paie 14,99 $ tout de suite, et sa semaine à 1 $ s'arrête »). Publié sur son oui du 30/12 à 11 h 49 (carte). Migration : aucune. Version : reste `v10` (rien ne change dans le parcours des visiteurs, et la comparaison du 31/12 reste propre). Retour en arrière : déploiement Cloudflare `ddc819a9-6140-4df0-b84d-515dea1855e9` (`e14ecf9`) ; quelqu'un qui aurait déjà pris Creator Plus le garde.
 
 - **Comment** : Creator Plus s'achète dans la fenêtre habituelle de Paddle, comme un abonnement à part, au prix normal. Une fois payé (message signé de Paddle), le serveur arrête la semaine tout de suite (`functions/_lib/weekup.js`). Carte refusée ou fenêtre fermée : rien ne change. L'autre voie (changer l'abonnement en essai puis l'activer) est écartée : les pages de Paddle se contredisent, et rien n'y est dit sur une carte refusée.
 - **Si Paddle ne répond pas** : réponse 425, Paddle renvoie son message pendant deux jours ; en plus un essai par heure (`GET /api/me`, `trialmail.js`) ; au bout de 2 h, un avis sur son téléphone pour l'arrêter à la main.
 - **Page des formules** : `subscription.buyNow` dans `/api/me` rend le bouton actif, avec le prix et « ta première semaine s'arrête, et Pro ne te sera pas prélevé » dessous. Après le paiement, bouton éteint (`stalak:upPaid`), puis « C'est fait » et un mot sur l'e-mail d'annulation que Paddle envoie pour la semaine. Dernière heure de la semaine : comme avant, « Dès le … ».
 - **Textes** : conditions (sections 5 et 6), remboursement, aide, compteur `trial_upgraded`.
-- **Relu** : `docs/appsec-review-creator-plus-semaine.md`. **Pas prouvé** : l'arrêt immédiat chez le vrai Paddle (pas de compte d'essai). Premier vrai cas à suivre.
+- **Relu** : `docs/appsec-review-creator-plus-semaine.md`. **Pas prouvé** : l'arrêt immédiat chez le vrai Paddle (pas de compte d'essai). Premier vrai cas à suivre : `subscriptions.trial_result = 'upgraded'`, compteur `trial_upgraded`, avis sur son téléphone si ça coince.
 - **Pas fait, à savoir** : quelqu'un dont la carte a été refusée après la semaine, et qui rachète plus de 3 jours après, garde son ancien abonnement en retard chez Paddle (décision du 28/12 : ne rien changer).
 - **Outils** : `plus.js` et `vrai-serveur.mjs` (vraie page, vrai code du serveur, faux Paddle), dans les outils d'essai du projet.
 
