@@ -1,6 +1,6 @@
 # La page du son de la V2 : la cassette (30/12/2026)
 
-Statut : PRÊT (code `9ee5dce`, 30/12, 14 h 25). Il a dit « tout est nickel » à 13 h 05 et demandé un passage global (fait, voir plus bas) avant de publier. **Ne pas publier avant son oui sur la carte de 14 h 30.** Conseil : dès aujourd'hui, parce que la version en ligne a encore le décalage des prises (50 ms, 230 ms en Bluetooth) ; prévenir le fil « Refaire Stalak de A à Z » si c'est avant son contrôle du 31/12, 10 h 45 (comparer par la colonne `av`, `v10` contre `v11`).
+Statut : PRÊT (code `9ee5dce`, 30/12, 14 h 25). Il a dit « tout est nickel » à 13 h 05 et demandé un passage global (fait, voir plus bas) avant de publier. **SON OUI : « Oui, aujourd'hui », sur la carte, le 30/12 à 14 h 26.** À publier par le Chef de projet. Conseil : dès aujourd'hui, parce que la version en ligne a encore le décalage des prises (50 ms, 230 ms en Bluetooth) ; prévenir le fil « Refaire Stalak de A à Z » si c'est avant son contrôle du 31/12, 10 h 45 (comparer par la colonne `av`, `v10` contre `v11`).
 Branche `claude/project-thread-snyygn`, partie de `main` `e14ecf9`, `main` `ee743b7` (Creator Plus pendant la semaine à 1 $) refusionné et site refabriqué le 30/12 vers 11 h 55. Pas de migration. Adresse de test : https://claude-project-thread-snyygn.stalak-site.pages.dev/fr/
 
 ## Ce qu'il a demandé
@@ -53,6 +53,6 @@ Branche `claude/project-thread-snyygn`, partie de `main` `e14ecf9`, `main` `ee74
 
 ## Pour le Chef de projet, après son oui
 1. Si `main` a encore bougé depuis `ee743b7` : fusionner, puis refabriquer avec `python3 build_site.py --domain stalak.app --email contact@stalak.app` et `python3 build.py` (sans reprendre les fichiers de `public/` de l'autre côté). Vérifier le site une bonne minute après la publication, pas avant : un fichier neuf peut manquer un instant chez Cloudflare.
-2. Mettre le jour de la mise en ligne dans `functions/_lib/releases.js` (ligne `v11`).
+2. Le jour (30/12) est déjà mis dans `functions/_lib/releases.js`. Si `main` est toujours à `ee743b7`, il n'y a rien à fusionner ni à refabriquer : `main` avance simplement jusqu'au bout de cette branche (dernier commit sans « [CF-Pages-Skip] », donc Cloudflare publie).
 3. **Le contrôle des chiffres de la `v10` est prévu le 31/12 à 10 h 45** : publier après laisse une journée entière de `v10` à comparer. Si c'est avant, prévenir la conversation « Refaire Stalak de A à Z ».
 4. Juger ensuite sur la première prise (`step_take1`) par bouton touché (`home_song`), sur téléphone, Instagram à part.
