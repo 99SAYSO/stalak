@@ -120,5 +120,5 @@ function faceFits(rows, a, b, h = 1 / 3){ const l = []; for (let i = Math.max(0,
 function faceIn(rows, a, b, h = 1 / 3){ const x = faceFits(rows, a, b, h); if (x !== null) return x === undefined ? x : { fy: x, n: 3 }; const y = faceFits(rows, a, b, h * 1.5); return y == null ? null : { fy: y, n: 2 }; }
 // the first picture shown from this moment on (30 a second): the looks are worked out on exactly the pictures that are shown, a flash in the take would show it
 const onFrame = t => Math.ceil(t * 30 - .5 - 1e-3) / 30;
-root.Montage = { onFrame, STYLES, TYPES, SPEED, plan, dress, at, band, faceFits, faceIn, slowT, eighth, rng };
+root.Montage = { onFrame, STYLES, NEEDS, TYPES, SPEED, plan, dress, at, band, faceFits, faceIn, slowT, eighth, rng };
 })(typeof window === 'undefined' ? globalThis : window);

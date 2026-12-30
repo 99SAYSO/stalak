@@ -576,9 +576,12 @@ async function replan(at){ const run = S.run; if (!OLD) await settle(run); if (r
 async function setFx(k){ S.fxUser = true; const on = !S.fx.has(k), run = S.run, id = ++S.fxId, no = () => toast(t(k === 'cadre' ? 'tFxHand' : k === 'entrees' || k === 'panneaux' ? 'tFxClean' : k === 'cale' || k === 'eclat' ? 'tFxFace' : 'tFxNo'), 2600); if (on && S.fit && S.fit[k] === null) return no(); on ? S.fx.add(k) : S.fx.delete(k); fxBtns(); trial(); dress(); if (!on || OLD){ if (!OLD && Lecteur.film) Lecteur.film.change(S.plan2); if (!ph) showPv(true); if (on) playPv(0); return; }
   // the first time, some of them have something to fetch: said when it is long
   const slowOne = setTimeout(() => { if (run === S.run && id === S.fxId) toast(t('tFxLoad'), 15000); }, 900), quiet = () => clearTimeout(slowOne);
-  await settle(run); if (run !== S.run || id !== S.fxId) return quiet(); const e = S.plan2.fx.find(e => KIND[k].includes(e.type)); if (!e){ S.fx.delete(k); S.fit[k] = null; fxBtns(); trial(); dress(); if (Lecteur.film) Lecteur.film.change(S.plan2); return (quiet(), no()); }
+  await settle(run); if (run !== S.run || id !== S.fxId) return quiet(); let e = S.plan2.fx.find(e => KIND[k].includes(e.type)), gone = [];
+  // only a few moments suit some styles (the person well cut out, two hands…): the one already there gives its place, or is put back when that does not help
+  if (!e && Montage.NEEDS[k]){ gone = [...S.fx].filter(x => x !== k && Montage.NEEDS[x]); if (gone.length){ const all = [...S.fx]; for (const x of gone) S.fx.delete(x); dress(); await settle(run); if (run !== S.run || id !== S.fxId) return quiet(); e = S.plan2.fx.find(e => KIND[k].includes(e.type)); if (!e){ gone = []; S.fx = new Set(all); } } }
+  if (!e){ S.fx.delete(k); S.fit[k] = null; fxBtns(); trial(); dress(); if (Lecteur.film) Lecteur.film.change(S.plan2); return (quiet(), no()); }
   // more styles than places: the one chosen first gives its own
-  { const on = new Set(S.plan2.fx.map(e => e.type)), l = [...S.fx].filter(x => isSt(x) && !on.has(x)); for (const x of l) S.fx.delete(x); if (l.length) fxBtns(); const far = ['relief', 'flash', 'cadre'].includes(k); let ok = [];
+  { const on = new Set(S.plan2.fx.map(e => e.type)), l = [...S.fx].filter(x => isSt(x) && !on.has(x)); for (const x of l) S.fx.delete(x); l.push(...gone); if (l.length) fxBtns(); const far = ['relief', 'flash', 'cadre'].includes(k); let ok = [];
     if (Montage.SPEED[e.type] || e.style) ok = await Promise.race([Lecteur.slows(S.takes.map(forFilm), S.plan2), wait(far ? 25000 : 3000)]); quiet(); if (run !== S.run || id !== S.fxId) return;
     // what it needs could not be fetched: said, and turned off
     if (far && !(ok && Lecteur.shown(S.takes.map(forFilm), S.plan2, k))){ S.fx.delete(k); fxBtns(); trial(); dress(); if (Lecteur.film) Lecteur.film.change(S.plan2); return toast(t('tFxKo'), 2600); }
