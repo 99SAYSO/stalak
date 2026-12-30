@@ -1,7 +1,6 @@
 # La page du son de la V2 : la cassette (30/12/2026)
 
 Statut : EN COURS (en attente du ok du propriétaire). Ne pas publier avant son oui.
-L'adresse de test montre le commit f87d65b (la page, avant cette refusion) : rien n'y a été renvoyé pour ne pas gêner son essai.
 Branche `claude/project-thread-snyygn`, partie de `main` `e14ecf9`, `main` `ee743b7` (Creator Plus pendant la semaine à 1 $) refusionné et site refabriqué le 30/12 vers 11 h 55. Pas de migration. Adresse de test : https://claude-project-thread-snyygn.stalak-site.pages.dev/fr/
 
 ## Ce qu'il a demandé
@@ -15,16 +14,17 @@ Branche `claude/project-thread-snyygn`, partie de `main` `e14ecf9`, `main` `ee74
 3. **L'aide** (« Tu ne trouves pas ton son ? ») ne s'affiche plus d'avance : elle s'ouvre seule à chaque retour des fichiers sans son (iPhone et Android).
 4. **Le passage** : rien ne bouge (choisi tout seul, 15 s), le texte dit « Passage déjà choisi. Glisse pour changer. »
 5. **Retour** : une flèche en haut à gauche ; toucher le haut de l'écran ne renvoie plus à l'accueil.
-6. **Cookies, sur téléphone** : la fenêtre n'est plus posée sur la page du son, elle attend « Ta vidéo se prépare ». **Conséquence : moins de personnes à qui on pose la question, donc moins de visites dans Clarity et Google Analytics.** Nos propres compteurs ne dépendent pas de cet accord. Ordinateur : inchangé.
+6. **Cookies, sur téléphone** : demandés dès la page du son, donc au premier appui, comme dans la version en ligne, mais dans le ciel au-dessus de la cassette. Si l'écran est court, la cassette se fait plus petite pour laisser la place, puis reprend sa taille une fois la réponse donnée : ni le titre, ni la cassette, ni le bouton ne sont cachés. Pas de réponse : la question revient sur « Ta vidéo se prépare ». **Sa décision du 30/12, 11 h 58 : « les cookies doivent etre demandé bien plus tot ça sert pour les vidéos »** (les enregistrements de Clarity) ; une première version, qui les demandait seulement pendant la préparation, est abandonnée. Ordinateur : inchangé (à côté du téléphone, dès l'accueil).
 7. Nouveau compteur `song_back` (flèche ou « retour » depuis la page du son), `VERSION` `v11` (« v2.2 »). Guide de l'aide en ligne mis à jour.
-8. Reprise de la branche `claude/project-thread-pdublb` (commit `1a77d66`, `src/v2/chargeur.js`) : si le programme de l'accueil n'arrive pas (réseau faible, ou la minute qui suit une publication), il est redemandé tout seul, de plus en plus tard, et l'appui déjà fait est obéi. Avant, après deux échecs, le premier bouton restait mort. Essayé avec 2 et 3 échecs de suite (téléphone et ordinateur). **À dire au propriétaire au moment de son oui : ce n'est pas dans la version qu'il essaie.**
+8. Reprise de la branche `claude/project-thread-pdublb` (commit `1a77d66`, `src/v2/chargeur.js`) : si le programme de l'accueil n'arrive pas (réseau faible, ou la minute qui suit une publication), il est redemandé tout seul, de plus en plus tard, et l'appui déjà fait est obéi. Avant, après deux échecs, le premier bouton restait mort. Essayé avec 2 et 3 échecs de suite (téléphone et ordinateur).
 
 ## Fichiers
-`src/v2/page.html`, `app.css`, `app.js`, `cookies.js`, `img/cassette.webp`, `img/bobine.webp`, `functions/_lib/metrics.js`, `help-guide.js`, `releases.js`, `VERSION`, `tests/backend/run.mjs`, `docs/stats/compteurs.md`, `public/`. `src/app.js` n'est pas modifié.
+`src/v2/page.html`, `app.css`, `app.js`, `cookies.js`, `dehors.css`, `chargeur.js`, `img/cassette.webp`, `img/bobine.webp`, `functions/_lib/metrics.js`, `help-guide.js`, `releases.js`, `VERSION`, `tests/backend/run.mjs`, `docs/stats/compteurs.md`, `public/`. `src/app.js` n'est pas modifié.
 
 ## Essayé (simulé, jamais sur un vrai iPhone)
 - Son mis puis caméra : 393, 320, 375 et 430 px, tablette, ordinateur 1440 px, français et anglais, caméra jamais demandée, déjà acceptée, refusée.
 - Son dans une vidéo, son illisible, son changé, choix annulé, retour, départ pendant l'écoute, mouvements réduits, double appui.
+- Fenêtre des cookies sur 7 tailles de téléphone et de tablette, et sur ordinateur : rien de caché, accepter, refuser, ne pas répondre, revenir, changer de son.
 - Jusqu'au montage : son + 3 vidéos déjà filmées (mp4 et mov), caméra refusée + 3 vidéos, 3 prises filmées.
 - MP3 de 3 min 15 sur un téléphone ralenti 4 fois : 2,2 s entre le choix et l'écran de la caméra.
 - Serveur : `node tests/backend/run.mjs`, 184 sur 184. `python3 build.py` passe.

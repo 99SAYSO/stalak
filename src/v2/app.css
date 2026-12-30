@@ -193,7 +193,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #k7{--k:min(calc(var(--u)*350),calc((100cqh - var(--st) - var(--sb) - var(--u)*296)*1.33));position:absolute;inset:0;pointer-events:none}
 #tSong{position:absolute;left:12px;right:12px;bottom:calc(var(--u)*150 + var(--sb) + var(--k)*.7522 + clamp(var(--u)*8,(100cqh - var(--u)*620)*.22,var(--u)*30));text-align:center;color:#fff;font-size:calc(var(--u)*43.500);line-height:1.02;letter-spacing:0;white-space:nowrap;-webkit-text-stroke:calc(var(--u)*6) var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity 140ms ease,transform var(--d3) var(--out),visibility 0s 140ms}
 :host([lang=fr]) #tSong{font-size:calc(var(--u)*39)}
-#app:is([data-p=song],[data-p=got]) #tSong{opacity:1;visibility:visible;transform:none;transition:opacity var(--d3) ease 200ms,transform var(--d4) var(--out) 200ms}
+#app:is([data-p=song],[data-p=got]) #tSong{opacity:1;visibility:visible;transform:translateY(calc(var(--k)*.7522*(1 - var(--kc,1))));transition:opacity var(--d3) ease 200ms,transform var(--d4) var(--out) 200ms}
 #app[data-p=got] #tSong{transition-delay:0s}
 #cas{position:absolute;left:calc(50% - var(--k)/2);bottom:calc(var(--u)*150 + var(--sb));width:var(--k);height:calc(var(--k)*.7522);transform-origin:50% 100%;transform:translateY(-130cqh) rotate(-12deg);visibility:hidden}
 #cas *{position:absolute;display:block}
@@ -202,7 +202,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #cas .rl{top:44.8%;width:13.78%;height:auto;animation:reel 2.4s linear infinite paused}
 #cas .r1{left:24.8%}#cas .r2{left:61.3%}
 #cas .lab{left:9.6%;top:25.6%;width:81%;height:14.2%;border-radius:calc(var(--k)*.026);font:400 calc(var(--k)*.082)/calc(var(--k)*.107) 'Lilita One','DM Sans',sans-serif;text-align:center;color:var(--sky);white-space:nowrap;overflow:hidden}
-#app.k7 #cas{visibility:visible;transform:translateY(var(--kl,0px)) scale(var(--ks,1));transition:transform 560ms cubic-bezier(.34,1.3,.5,1) 60ms}
+#app.k7 #cas{visibility:visible;transform:translateY(var(--kl,0px)) scale(calc(var(--ks,1)*var(--kc,1)));transition:transform 560ms cubic-bezier(.34,1.3,.5,1) 60ms}
 #app.k7:is(.got,[data-p=find],[data-p=wait]) #cas{transition:transform 420ms var(--move)}
 #app.k7[data-p=song] #cas{pointer-events:auto}
 #app.k7 #cas .bd{animation:land 400ms ease-out 480ms}

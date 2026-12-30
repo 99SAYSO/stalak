@@ -46,7 +46,7 @@
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-fr.27db7f2e5d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.1157e77172.js">
+<link rel="preload" as="script" href="/assets/v2.2f5910c84b.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -61,12 +61,13 @@ html.v2 .v2x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-wid
 html.v2 .st-cc{left:24px;right:auto;bottom:24px;width:min(380px,calc(50vw - 254px));transform:none}
 /* on a phone: a card in the free part of a calm page, out of sight the rest of the time (cookies.js says when and where) */
 @media not all and (min-width:1000px) and (min-height:560px){
-html.v2:not(.v2ck) .st-cc{left:12px;right:12px;top:var(--cct,12px);bottom:auto;width:auto;max-width:480px;margin:0 auto;padding:12px 14px 14px;font-size:13.5px;line-height:1.38;border-width:3px;border-radius:18px;box-shadow:0 4px 0 #0a0d14;animation:none;visibility:hidden!important;opacity:0;transform:translateY(10px)}
+html.v2:not(.v2ck) .st-cc{left:12px;right:12px;top:var(--cct,12px);bottom:auto;width:auto;max-width:480px;margin:0 auto;padding:12px 14px 14px;font-size:13px;line-height:1.38;border-width:3px;border-radius:18px;box-shadow:0 4px 0 #0a0d14;animation:none;visibility:hidden!important;opacity:0;transform:translateY(10px)}
 html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:none;transition:opacity .18s ease,transform .24s cubic-bezier(.165,.84,.44,1)}
+@media (max-height:600px){html.v2:not(.v2ck) .st-cc{padding:9px 12px 11px;font-size:12.5px;line-height:1.34}html.v2:not(.v2ck) .st-cc p{margin-bottom:8px}html.v2:not(.v2ck) .st-cc button{min-height:40px;font-size:15px;padding:6px 10px}}
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "fr", "v": "v11", "note": "4,7/5", "core": "/assets/core-fr.1553b80011.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.1157e77172.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.e0f5e11c3d.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.ba24bc8c5f.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "fr", "v": "v11", "note": "4,7/5", "core": "/assets/core-fr.1553b80011.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.2f5910c84b.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.e0f5e11c3d.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.ba24bc8c5f.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="fr"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -264,7 +265,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #k7{--k:min(calc(var(--u)*350),calc((100cqh - var(--st) - var(--sb) - var(--u)*296)*1.33));position:absolute;inset:0;pointer-events:none}
 #tSong{position:absolute;left:12px;right:12px;bottom:calc(var(--u)*150 + var(--sb) + var(--k)*.7522 + clamp(var(--u)*8,(100cqh - var(--u)*620)*.22,var(--u)*30));text-align:center;color:#fff;font-size:calc(var(--u)*43.500);line-height:1.02;letter-spacing:0;white-space:nowrap;-webkit-text-stroke:calc(var(--u)*6) var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity 140ms ease,transform var(--d3) var(--out),visibility 0s 140ms}
 :host([lang=fr]) #tSong{font-size:calc(var(--u)*39)}
-#app:is([data-p=song],[data-p=got]) #tSong{opacity:1;visibility:visible;transform:none;transition:opacity var(--d3) ease 200ms,transform var(--d4) var(--out) 200ms}
+#app:is([data-p=song],[data-p=got]) #tSong{opacity:1;visibility:visible;transform:translateY(calc(var(--k)*.7522*(1 - var(--kc,1))));transition:opacity var(--d3) ease 200ms,transform var(--d4) var(--out) 200ms}
 #app[data-p=got] #tSong{transition-delay:0s}
 #cas{position:absolute;left:calc(50% - var(--k)/2);bottom:calc(var(--u)*150 + var(--sb));width:var(--k);height:calc(var(--k)*.7522);transform-origin:50% 100%;transform:translateY(-130cqh) rotate(-12deg);visibility:hidden}
 #cas *{position:absolute;display:block}
@@ -273,7 +274,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #cas .rl{top:44.8%;width:13.78%;height:auto;animation:reel 2.4s linear infinite paused}
 #cas .r1{left:24.8%}#cas .r2{left:61.3%}
 #cas .lab{left:9.6%;top:25.6%;width:81%;height:14.2%;border-radius:calc(var(--k)*.026);font:400 calc(var(--k)*.082)/calc(var(--k)*.107) 'Lilita One','DM Sans',sans-serif;text-align:center;color:var(--sky);white-space:nowrap;overflow:hidden}
-#app.k7 #cas{visibility:visible;transform:translateY(var(--kl,0px)) scale(var(--ks,1));transition:transform 560ms cubic-bezier(.34,1.3,.5,1) 60ms}
+#app.k7 #cas{visibility:visible;transform:translateY(var(--kl,0px)) scale(calc(var(--ks,1)*var(--kc,1)));transition:transform 560ms cubic-bezier(.34,1.3,.5,1) 60ms}
 #app.k7:is(.got,[data-p=find],[data-p=wait]) #cas{transition:transform 420ms var(--move)}
 #app.k7[data-p=song] #cas{pointer-events:auto}
 #app.k7 #cas .bd{animation:land 400ms ease-out 480ms}
