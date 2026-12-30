@@ -146,6 +146,86 @@ def film3(p, w):
     p.pose(w('rollout') + .08, eclats(40, 1.1), -22); p.pose(w('rollout') + .2, A.foule(1.4, 30), -27)
 
 
+def duel(p, w, objet, trois, tombe, clic, fin):
+    """Ce que les reels « A contre B » (film-4 à film-9) ont en commun ; chaque histoire ajoute ses bruits."""
+    p.pose(w('Two') + .02, choc(150, 48, .2, .4), -15, -.4); p.pose(w('rappers'), choc(180, 54, .2, .4), -15, .4)
+    for d in (-.4, .4): p.pose(objet + (.05 if d > 0 else 0), plop(420 + 200 * (d > 0), .13), -15, d)
+    p.S(w('Rapper', 1) + .4, -18, d=.6, de=300, vers=2400, sommet=.8); p.pose(w('Rapper', 1), choc(300, 60, .12, .7), -17)
+    p.pose(w('Rapper', 2), choc(180, 50, .25, .8), -11); p.S(w('Rapper', 2) + .42, -16, d=.6, de=400, vers=3600, sommet=.8)
+    prises(p, trois)
+    for i in range(3): p.S(tombe + .25 + .08 * i, -23, d=.25, de=600, vers=2600)
+    p.pose(w('Stalak') + .04, choc(150, 44, .3, .3), -10); p.pose(w('Stalak') + .1, ting(2093, .6), -23)
+    cale(p, w('sync'), w('lips')); coupes(p, w('cut') + .02, w('beat') + .02, 4); p.pose(w('beat') + .04, choc(130, 40, .3, .5), -12)
+    melange(p, clic + .04, clic + .34); etiquette(p, clic + .4, -13); p.S(fin, -21, d=.3, de=400, vers=2400)
+    p.S(w('Comment'), -17, d=.45, de=2600, vers=500, sommet=.4); bulle(p, w('Comment') - .06, -15)
+    for i in range(7): p.pose(w('SNIPPET') + .055 * i, tic(1700 + 70 * (i % 3)), -19)
+    p.pose(w('website') + .05, plop(700, .1), -14); p.pose(w('website') + .1, ting(2637, .5), -24)
+
+
+def monte(p, temps, db=-18, base=440):
+    """Des images qui se posent l'une après l'autre : la note monte."""
+    for i, t in enumerate(temps): p.pose(t, plop(base * 1.06 ** (i % 14), .1), db, -.5 + (i % 7) / 6)
+
+
+def suite_t(a, b, n): return [a + (b - a) * i / n for i in range(n)]
+
+
+def film4(p, w):
+    duel(p, w, w('hundred', 1) - .03, [w('three') - .06, w('three') + .12, w('takes') + .02], w('drops'), w('remix'), w('posts') + .1)
+    p.S(w('promo'), -20, d=.35, de=500, vers=2600); p.pose(w('promo') + .16, A.caisse(), -17); t = w('Ten')
+    while t < w('swipe') + .4: p.S(t + .15, -20, d=.18, de=600, vers=3000, sommet=.5); t += .2
+    p.compte(w('Ten'), w('people', 1) + .1, 1300, 2300, 12, -31); etiquette(p, w('swipe') + .06, -9); p.lourd(w('swipe') + .06, -15)
+    p.pose(w('keeps') - .1, papier(.2), -17); etiquette(p, w('hundred', 2) + .06, -12); monte(p, [w('posts') + .1, w('posts') + .23, w('posts') + .36], -15)
+    p.compte(w('watch'), w('end'), 1200, 2400, 14, -28); etiquette(p, w('end') + .1, -9); p.pose(w('end') + .12, ting(2093, .6), -21); p.S(w('gets') + .05, -20, d=.4, de=400, vers=2600); p.pose(w('hundred', 3) + .02, A.caisse(), -15)
+
+
+def film5(p, w):
+    duel(p, w, w('spent') - .08, [w('three') - .06, w('three') + .12, w('takes') + .02], w('drops'), w('remix'), w('every', 2) + .05)
+    for t in suite_t(w('six', 1), w('song', 1), 6): p.pose(t, papier(.1), -18)
+    p.compte(w('promotes') + .1, w('minutes'), 1500, 2500, 20, -27); p.pose(w('minutes') + .04, choc(200, 60, .25, .5), -11); etiquette(p, w('minutes') + .3, -11)
+    monte(p, [w('every', 2) + .07] + suite_t(w('morning'), w('morning') + .36, 6), -17); p.S(w('month'), -19, d=.4, de=1800, vers=400); p.pose(w('later'), plop(220, .2), -16)
+    bulle(p, w('nobody') + .1, -16, True); bulle(p, w('song', 2) - .1, -16, True); monte(p, suite_t(w('month'), w('his', 2), 23), -25); etiquette(p, w('promoting') + .04, -9)
+
+
+def film6(p, w):
+    duel(p, w, w('release', 1) - .05, [w('drops') - .06, w('drops') + .12, w('three') + .06], w('into'), w('remix'), w('every', 2) + .06)
+    etiquette(p, w('out') + .06, -9); p.pose(w('out') + .1, eclats(12, .5), -26); bulle(p, w('Nobody') - .02, -15, True); bulle(p, w('song') - .1, -16, True)
+    for t in suite_t(w('starts'), w('early'), 14): p.pose(t, tic(1900), -22)
+    p.pose(w('early') + .05, ting(1568, .4), -21); p.S(w('just'), -21, d=.35, de=500, vers=2400); etiquette(p, w('hook') + .08, -11)
+    monte(p, suite_t(w('every', 2) + .08, w('release', 2), 14), -18); etiquette(p, w('On', 2) + .1, -12)
+    for i, t in enumerate((w('comments') - .08, w('comments') + .32, w('know') - .04)): bulle(p, t, -14 + (i == 2))
+
+
+def film7(p, w):
+    duel(p, w, w('song', 1) - .03, [w('drops') - .06, w('drops') + .12, w('three', 1) + .06], w('into'), w('remix'), w('posts') + .06)
+    for i in range(4): p.pose(w('saves') + .3 + .28 * i, ting(1760 + 120 * i, .3), -19); p.pose(w('saves') + .3 + .28 * i, plop(500, .08), -22)
+    p.S(w('leans') + .1, -21, d=.35, de=400, vers=2000); p.pose(w('phone') + .12, choc(420, 140, .14, .6), -13); p.pose(w('phone') + .13, ting(620, .3), -20); etiquette(p, w('trash') + .1, -11)
+    p.pose(w('tonight') + .04, plop(620, .12), -15); etiquette(p, w('tonight') + .24, -10); p.S(w('Three', 2), -19, d=.4, de=1800, vers=400); p.compte(w('Three', 2), w('money'), 1100, 2500, 22, -27)
+    p.pose(w('money') + .02, A.caisse(), -17); etiquette(p, w('money') + .06, -12)
+    for t in (w('B', 2) - .06, w('fans') + .04, w('asking') + .06): bulle(p, t, -14)
+
+
+def film8(p, w):
+    duel(p, w, w('seven', 1) - .09, [w('Three') - .06, w('Three') + .14, w('takes') + .06], w('dropped'), w('remix'), w('every', 2) + .05)
+    for i in range(7): p.pose(w('seven', 1) + .09 * i, papier(.08), -19)
+    p.compte(w('once'), w('refreshes') + .2, 1300, 2000, 12, -31)
+    for i in range(3): p.S(w('refreshes') + .1 + .33 * i, -26, d=.25, de=500, vers=1500)
+    etiquette(p, w('films') + .1, -14); etiquette(p, w('one', 1) + .08, -11); monte(p, [w('every', 2) + .08] + suite_t(w('morning'), w('morning') + .6, 6), -16)
+    p.S(w('By'), -19, d=.4, de=1800, vers=400); etiquette(p, w('shot') + .02, -10); p.lourd(w('shot') + .02, -15); p.pose(w('B', 2) - .04, plop(620, .12), -16); etiquette(p, w('seven', 2) - .02, -7); p.pose(w('seven', 2), eclats(24, .7), -23)
+
+
+def film9(p, w):
+    duel(p, w, w('Saturday', 1) - .05, [w('three', 1) - .06, w('three', 1) + .12, w('takes') + .02], w('drops'), w('remix'), w('One', 2))
+    p.pose(w('films', 1) + .02, tic(1000), -17); etiquette(p, w('perfect') + .1, -12); p.pose(w('Posted') - .02, plop(620, .12), -15); p.compte(w('Posted') + .05, w('Sunday') + .3, 1300, 2000, 12, -30)
+    etiquette(p, w('Forgotten') + .12, -8); p.lourd(w('Forgotten') + .12, -13); p.pose(w('Monday') + .04, plop(220, .2), -16)
+    monte(p, [w('One', 2) + .05, w('three', 2), w('days', 1) + .06], -18); monte(p, suite_t(w('Twenty-seven') - .05, w('edits') + .1, 27), -26)
+    p.compte(w('Saturday', 2) - .05, w('eighty-one') + .1, 1100, 2700, 30, -27); etiquette(p, w('eighty-one') + .24, -7); p.pose(w('eighty-one') + .28, eclats(30, .9), -22); p.pose(w('eighty-one') + .26, ting(2093, .6), -21)
+
+
+# film : (temps du film, durée de la voix, temps où part le refrain)
+DUELS = {'4': (42, 17.97, 12, film4), '5': (40, 17.10, 12, film5), '6': (41, 17.68, 12, film6), '7': (42, 17.97, 8, film7), '8': (40, 17.26, 12, film8), '9': (43, 18.55, 12, film9)}
+
+
 def main(n, voix, morceau, sortie):
     mots = json.loads((ICI / f'mots-{n}.json').read_text())
     A.TEMPS = BPM
@@ -155,6 +235,10 @@ def main(n, voix, morceau, sortie):
     elif n == '3':
         A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 90, 38.78, 90 * BPM - 38.78, 87 * BPM, 87.2 * BPM
         A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 64), (56, 96)], [], film3   # le refrain part sur « So you put your song on stalak »
+    elif n in DUELS:
+        A.BATTEMENTS, A.T_PAUSE, refrain, dessine = DUELS[n]
+        A.PAUSE, A.CLAC, A.BEAT = A.BATTEMENTS * BPM - A.T_PAUSE, A.T_PAUSE - .2, A.T_PAUSE - .05
+        A.MORCEAUX, A.SANS_BASSE = [(0, 64), (refrain, 96)], []
     else:
         A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 45, 18.83, 45 * BPM - 18.83, 41.9 * BPM, 42.25 * BPM
         A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 64), (12, 96)], [], film2      # le refrain part avec le rappeur B
