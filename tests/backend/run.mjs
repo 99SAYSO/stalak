@@ -853,6 +853,34 @@ test('10/12 fin de l’essai: TRIAL_OFFER = "0" → no trial offered, a new tria
   } finally { extraFetch = null; }
 });
 
+test('30/12 fin de l’offre à 1 €: OFFER1_OFFER = "0" → offered to nobody; the weeks already running keep Pro, their result and the move to Creator Plus; a week paid from an old page is honoured', async () => {
+  const env = makeEnv({ AUTH_SECRET: TRIAL_SECRET });
+  const calls = []; extraFetch = paddleFake(calls);
+  const week = (uid) => { const t = trialSub(uid); return { ...t, items: [{ ...t.items[0], price: { ...t.items[0].price, id: 'pri_pro_offer1' } }] }; };
+  try {
+    const a = await login(env, 'of1off1@example.com'), b = await login(env, 'of1off2@example.com'), c = await login(env, 'of1off3@example.com');
+    const wa = week(a.user.id);
+    assert.equal((await webhook(env, subEvent('subscription.created', wa))).data.trial, 'started');
+    assert.equal((await me(env, b)).entitlements.offer1Eligible, true);
+    env.OFFER1_OFFER = '0';
+    const cfg = (await call(env, 'GET', '/api/config')).data;
+    assert.equal(cfg.paddle.prices.proOffer1, null); assert.ok(cfg.paddle.prices.pro.month); assert.ok(cfg.paddle.prices.pro.year);
+    let d = await me(env, b);
+    assert.equal(d.entitlements.offer1Eligible, false); assert.equal(d.entitlements.plan, 'free');
+    // the week already running: still Pro, still « trialing », then its normal payment
+    d = await me(env, a);
+    assert.equal(d.entitlements.plan, 'pro'); assert.equal(d.subscription.status, 'trialing');
+    assert.equal((await webhook(env, subEvent('subscription.activated', { ...wa, status: 'active' }))).data.trial, 'paid');
+    assert.equal((await me(env, a)).entitlements.plan, 'pro');
+    // paid from a page opened before the switch: honoured, neither stopped nor refunded
+    assert.equal((await webhook(env, subEvent('subscription.created', week(c.user.id)))).data.trial, 'started');
+    assert.equal((await me(env, c)).entitlements.plan, 'pro');
+    assert.equal(calls.filter((x) => x[0] === 'cancel').length, 0);
+    env.OFFER1_OFFER = '1';
+    assert.equal((await call(env, 'GET', '/api/config')).data.paddle.prices.proOffer1, 'pri_pro_offer1');
+  } finally { extraFetch = null; }
+});
+
 test('10/12 trial_failed counted once: Paddle\'s two messages for one change (updated + past_due) at the same time', async () => {
   const env = makeEnv({ AUTH_SECRET: TRIAL_SECRET });
   const calls = []; extraFetch = paddleFake(calls);

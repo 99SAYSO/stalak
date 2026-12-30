@@ -30,11 +30,14 @@ PADDLE_PRICE_CREATOR_MONTH_TRIAL = "pri_01m8zek1rtncn869xp4xnp4mrt"   # Stalak C
 PADDLE_PRICE_CREATOR_YEAR_TRIAL = "pri_01m8zn37h45zjw5mkgcxdxaeqs"   # Stalak Creator Plus 99.99 USD / year, 7-day trial
 # 10/12 (owner's decision): no more free trial, back to buying directly. "0" = the trial is no longer offered (config.trial
 # null, no proTrial / creatorTrial, trialEligible false; a trial on a trial price is refused at once). KEEP the 4 trial prices
-# above: the trials already running keep Pro to their end. "1" (or absent) = the trial offered again. The 1 € offer stays.
+# above: the trials already running keep Pro to their end. "1" (or absent) = the trial offered again. The 1 € offer has its own switch below.
 TRIAL_OFFER = "0"
 # 23/11 (evening): « Retire le filigrane pour 1 € » (end screen with the watermark): Stalak Pro monthly with 7 days at 1 € (a paid
 # trial). Made by hand in Paddle on 24/11 (7,99 € in 25 countries, 7,99 $ elsewhere, trial 1 € / 1 $). Empty = no offer.
 PADDLE_PRICE_PRO_OFFER1 = "pri_01m85jpx3p0vmnxevfyysgtj1h"
+# 30/12 (owner's decision): the 1 € week is no longer offered. "0" = nowhere in the app any more. KEEP the price above: the weeks
+# already running need it (Pro to their end, e-mails, move to Creator Plus). "1" (or absent) = offered again.
+OFFER1_OFFER = "0"
 # 2/12 (Comptes, functions/_lib/trialmail.js): the e-mails of the trial (welcome at the start, « first video without the
 # watermark » on day 3) and « Pourquoi tu arrêtes ? » (a card in the app, or one short e-mail, after a cancel). Real payments only.
 # "1" only after the owner's « oui » on the preview and migration 0027 applied; "0" = nothing sent, nothing asked.

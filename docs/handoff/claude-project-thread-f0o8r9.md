@@ -16,7 +16,7 @@ Branche `claude/project-thread-f0o8r9`, code `7e2205b7`, partie de `main` `2868f
 - Téléphone simulé au doigt, ordinateur à la souris : sans erreur. Parcours gratuit pas rejoué. **PAS essayé sur un vrai iPhone ni sur Safari.** L'appareil de son essai n'est pas connu.
 
 ## Avant de publier
-Refabriquer SANS `STALAK_ABONNE`, monter le numéro de version (encore `v12`), refusionner `main`.
+`main` `000a104a` (v13, sans l'offre à 1 $) est déjà fusionnée ici le 31/12, après l'essai dans son Chrome ; parcours, glisser et export rejoués sur téléphone simulé. Reste : refabriquer SANS `STALAK_ABONNE`, ajouter `v14` en tête de `functions/_lib/releases.js`, refusionner `main` si elle a encore avancé.
 
 ---
 

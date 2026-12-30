@@ -12,7 +12,7 @@ import { partnerInfo, partnerCheckout } from './partners.js';
 import { getArtist, putArtist, putListeners, spotifyArtistId } from './artist.js';
 import { statsFor } from './stats.js';
 import { spotifyNow, spotifyWeekly, apifyOn } from './spotify.js';
-import { trialPrices, creatorTrialPrices, offeredTrialPlans, trialOffered, trialMarkOnDelete, cancelTrial, cancelPage, trialReminders, TRIAL_DAYS } from './trial.js';
+import { trialPrices, creatorTrialPrices, offeredTrialPlans, trialOffered, trialMarkOnDelete, cancelTrial, cancelPage, trialReminders, TRIAL_DAYS, offer1Offered } from './trial.js';
 import { social, socialWebhook, isSocialWebhook, socialProviders, socialVisible, deleteSocialAccounts } from './social.js';
 import { tiktok } from './tiktok.js';   // Réseaux sociaux: « Publier sur TikTok », « Mes stats »
 import { clarityDaily } from './clarity.js';
@@ -112,7 +112,8 @@ function config(env, social) {
         creatorTrial: creatorTrialPrices(env) } : {}),
         // 23/11 (evening): « Retire le filigrane pour 1 € » (end screen with the watermark only): 7 days of Pro for 1 €, then
         // Pro monthly. Only with entitlements.offer1Eligible (checked again by the server at the webhook)
-        proOffer1: env.PADDLE_PRICE_PRO_OFFER1 || null,
+        // 30/12: null when OFFER1_OFFER = "0" (no longer offered; the weeks already running go on, trial.js)
+        proOffer1: offer1Offered(env) ? env.PADDLE_PRICE_PRO_OFFER1 : null,
       },
       trialDays: TRIAL_DAYS,
     },
