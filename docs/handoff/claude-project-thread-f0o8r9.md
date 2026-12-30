@@ -7,7 +7,7 @@ Branche `claude/project-thread-f0o8r9`, code `7e2205b7`, partie de `main` `2868f
 
 ## Ce qui est fait
 - **Export** : l'export refaisait toute l'analyse de chaque effet au lieu de reprendre celle de l'aperçu ; au-delà de 6 effets analysés en même temps, ils se chassaient de la mémoire (effet perdu ou recalculé sans fin) ; ajouter ou enlever un effet déplaçait et recalculait les autres. Les trois sont corrigés : analyse partagée (`Lecteur.keyOf`, `Sortie.prepare`), deux analyses à la fois (`Styles.ready`), les effets posés ne bougent plus (`S.put`, `held()`).
-- **Depth map** : MiDaS remplacé par Depth Anything V2 Small, celui de la vidéo d'essai (`site_src/vendor/relief-1/`, 31 Mo plus 4 à 7 Mo de moteur, chargés seulement pour Depth map et Flash relief, dans un worker fermé après 12 s). Carte graphique si le navigateur le permet, sinon processeur, une image sur 3 ou 4 et le mouvement suivi entre les deux.
+- **Depth map** : MiDaS remplacé par Depth Anything V2 Small, celui de la vidéo d'essai (`site_src/vendor/relief-2/`, 31 Mo plus 4 à 7 Mo de moteur, chargés seulement pour Depth map et Flash relief, dans un worker fermé après 12 s). Carte graphique si le navigateur le permet, sinon processeur, une image sur 3 ou 4 et le mouvement suivi entre les deux.
 - **Placer soi-même** : dans Effets et sous la vidéo, chaque effet est un bloc rose sur la frise. On le glisse (il saute de temps en temps), on tire son bord blanc (1 à 4 temps). Rien à régler sinon. Rejoue et Ralenti se déplacent seulement là où une coupe le permet, sans changer de durée. Code : `Montage.places`, `ends`, `byHand`, et `slideFx`, `move1` dans `app.js`. Gardé dans le brouillon et dans « Mes snippets » (clé `put`). Un remix garde les effets déplacés à la main.
 
 ## Vérifié

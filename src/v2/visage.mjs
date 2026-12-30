@@ -3,7 +3,7 @@
    - what the styles need (styles.js), picture after picture of a short moment: d (light evened out, edges, person: 4 bytes a point, half the size of the picture),
      lut (the 6 x 10 tables that even the light out), pts (up to 11 points followed from the first picture on), face (when it is asked for)
      and, only for the looks that need it (want): z (how near each place is), bave and coule (where each place of the picture has slid to), quad (the frame made
-     by two hands), plate (what is behind the person). Two of them have a model of their own, fetched the first time: /vendor/relief-1/ (Depth Anything V2 Small, 31 MB, in a worker of its own), mains.task (8 MB) */
+     by two hands), plate (what is behind the person). Two of them have a model of their own, fetched the first time: /vendor/relief-2/ (Depth Anything V2 Small, 31 MB, in a worker of its own), mains.task (8 MB) */
 import { FaceDetector, ImageSegmenter, HandLandmarker } from '/vendor/voit-1/vision_bundle.mjs';
 const N = 256; let fd = null, cv = null, cx = null, sg = null, sgUp = null, dir = '';
 const wasm = () => ({ wasmLoaderPath: '', wasmBinaryPath: dir + '/wasm/vision_wasm_module_internal.wasm' });
@@ -26,11 +26,11 @@ const fingers = lazy(async () => { await engine(); return HandLandmarker.createF
 /* the frame two hands make: the highest and the lowest point of each. [x, y] four times, in parts of the picture; null: not two hands, one much higher than the other, or no room between them */
 async function quad(img){ const h = (await fingers()).detect(img).landmarks || []; if (h.length < 2) return null; const mid = q => q.reduce((s, p) => s + p.x, 0) / q.length, [a, b] = [...h].sort((p, q) => mid(p) - mid(q)), end = (q, k) => q.reduce((m, p) => k * p.y < k * m.y ? p : m), l = [end(a, 1), end(b, 1), end(b, -1), end(a, -1)].map(p => [p.x, p.y]); let s = 0; l.forEach((p, i) => { const q = l[(i + 1) % 4]; s += p[0] * q[1] - q[0] * p[1]; }); const y = q => q.reduce((s, p) => s + p.y, 0) / q.length, long = Math.max(...l.map((p, i) => Math.hypot(p[0] - l[(i + 2) % 4][0], (p[1] - l[(i + 2) % 4][1]) * 16 / 9))); return Math.abs(s) / 2 > .0065 && Math.abs(y(a) - y(b)) < .11 && Math.abs(s) * 8 / 9 / long / long > .2 ? l : null; }
 /* how near each place is: { z, w, h, step }, big is near, no unit (styles.js spreads them out); step: this device should look at one picture out of step. The engine is big: closed when
-   nobody has asked for 12 seconds, so that the video being saved has all the memory */
+   nobody has asked for a few seconds, so that the video being saved has all the memory */
 let rw = null, rn = 0, rt = 0; const rq = new Map();
 function shut(why){ if (rw) rw.terminate(); rw = null; for (const q of rq.values()) q.no(new Error(why)); rq.clear(); }
-async function near(img){ if (!rw){ rw = new Worker('/vendor/relief-1/worker.mjs', { type: 'module' }); rw.onmessage = e => { const q = rq.get(e.data.id); rq.delete(e.data.id); if (q) e.data.ok ? q.ok(e.data) : q.no(new Error(e.data.err)); }; rw.onerror = () => shut('relief'); }
-  clearTimeout(rt); const im = await createImageBitmap(img), id = ++rn; try { return await new Promise((ok, no) => { rq.set(id, { ok, no }); rw.postMessage({ id, img: im }, [im]); }); } finally { clearTimeout(rt); rt = setTimeout(() => shut('idle'), 12000); } }
+async function near(img, level){ if (!rw){ rw = new Worker('/vendor/relief-2/worker.mjs', { type: 'module' }); rw.onmessage = e => { const q = rq.get(e.data.id); rq.delete(e.data.id); if (q) e.data.ok ? q.ok(e.data) : q.no(new Error(e.data.err)); }; rw.onerror = () => shut('relief'); }
+  clearTimeout(rt); const im = await createImageBitmap(img), id = ++rn; try { return await new Promise((ok, no) => { rq.set(id, { ok, no }); rw.postMessage({ id, img: im, level }, [im]); }); } finally { clearTimeout(rt); rt = setTimeout(() => shut('idle'), self.navigator.userAgentData && !navigator.userAgentData.mobile ? 12000 : 4000); } }
 /* what moved between two pictures: for each square of 8, how far it went (in points of the picture). Then evened out with the squares around */
 function moves(p, q, w, h){ const gw = w >> 3, gh = h >> 3, f = new Float32Array(gw * gh * 2), R = 8; let vx = 0, vy = 0;
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++){ const X = Math.min(w - R - 1, Math.max(R, i * 8 + 4)), Y = Math.min(h - R - 1, Math.max(R, j * 8 + 4)); let best = 1e9, bx = 0, by = 0;
@@ -107,7 +107,7 @@ async function prep(img, key, i, look, want, n){
 }
 async function extra(img, i, want, n, { q, px, w, h, P, dw, dh, f }){
   const o = {}, W = want || {}; if (f) T.face = f;
-  if (W.z && (i % (T.step || 1) === 0 || i === n - 1)){ const p = near(img), put = r => { o.z = r.z; o.zw = r.w; o.zh = r.h; }; if (T.step){ p.catch(() => {}); o.z = p; } else { const r = await p; T.step = r.step; put(r); } }   // (after the first one, the next picture is looked at meanwhile)
+  if (W.z && (i % (T.step || 1) === 0 || i === n - 1)){ const p = near(img, W.z - 1), put = r => { o.z = r.z; o.zw = r.w; o.zh = r.h; }; if (T.step){ p.catch(() => {}); o.z = p; } else { const r = await p; T.step = r.step; put(r); } }   // (after the first one, the next picture is looked at meanwhile)
   if (W.z && T.step > 1 && T.q) o.mv = moves(T.q, q, w, h);   // (between two pictures that were looked at, what is near moves along)
   if (W.hands && (i % 2 === 0 || i === n - 1)) o.quad = await quad(img);
   if ((W.bave || W.coule) && T.q){ const s = W.coule, m = W.bave || i === s ? moves(T.q, q, w, h) : null;
