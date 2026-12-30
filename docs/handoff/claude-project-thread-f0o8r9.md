@@ -1,6 +1,13 @@
 # Export, depth map et effets à déplacer (30/12/2026, nuit)
 
-Branche `claude/project-thread-f0o8r9`, code `7e2205b7`, partie de `main` `2868f453` (v12). Test : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne&v=32 . Aucune migration. **PAS EN LIGNE : attend son essai et son oui.** Remplace la section suivante (v=31).
+Branche `claude/project-thread-f0o8r9`, code `96dc13a6`, partie de `main` `2868f453` (v12). Test : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne&v=33 . Aucune migration. **PAS EN LIGNE : attend son essai et son oui.** Remplace la section suivante (v=31).
+
+**31/12, 0 h 10, son essai de la v=32 : Depth map fermait la page, deux fois de suite.** Cause mesurée, pas prouvée sur un vrai appareil : la mémoire (moteur de Safari, WebKitGTK : page de 1 à 1,8 Go avec le calcul fin). Corrigé dans la v=33 :
+- Calcul fin (Depth Anything V2, `/vendor/relief-2/`) seulement sur ordinateur avec Chrome ou Edge (`roomy` dans `src/v2/visage.mjs`). iPhone, Android, Safari, Firefox : calcul léger (MiDaS, `/vendor/voit-1/relief.tflite`), environ +100 Mo au lieu de +240 (mesuré dans Chromium). Silhouette nette, mains fondues dans le corps.
+- Page fermée en plein calcul : marque `stalak:relief1` dans localStorage. La fois d'après, calcul léger ; encore une fois, l'effet est refusé avec un message.
+- Un visage introuvable (vieux Safari) ne fait plus échouer un effet.
+- `/vendor/*` est en cache un an : tout changement de `worker.mjs` demande un nouveau nom de dossier.
+- Contrôlé : son Chrome (calcul fin, export), téléphone simulé (calcul léger, export), réouverture d'un montage puis Depth map. Le calcul léger ne tourne pas dans WebKitGTK (pas de WebGL dans un worker) et l'export n'y a pas abouti en 30 s : **iPhone et Safari jamais essayés pour de vrai.**
 
 ## Sa demande
 30/12, 22 h 46 : l'export « a pas mal galéré » avec plusieurs effets, la depth map est « moins bien réussie qu'avant », et pouvoir placer l'effet où on veut, avec sa durée, « vraiment facilement ».
