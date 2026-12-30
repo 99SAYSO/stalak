@@ -107,7 +107,7 @@ async function prep(img, key, i, look, want, n){
 }
 async function extra(img, i, want, n, { q, px, w, h, P, dw, dh, f }){
   const o = {}, W = want || {}; if (f) T.face = f;
-  if (W.z && (i % (T.step || 1) === 0 || i === n - 1)){ const r = await near(img); T.step = r.step; o.z = r.z; o.zw = r.w; o.zh = r.h; }
+  if (W.z && (i % (T.step || 1) === 0 || i === n - 1)){ const p = near(img), put = r => { o.z = r.z; o.zw = r.w; o.zh = r.h; }; if (T.step){ p.catch(() => {}); o.z = p; } else { const r = await p; T.step = r.step; put(r); } }   // (after the first one, the next picture is looked at meanwhile)
   if (W.z && T.step > 1 && T.q) o.mv = moves(T.q, q, w, h);   // (between two pictures that were looked at, what is near moves along)
   if (W.hands && (i % 2 === 0 || i === n - 1)) o.quad = await quad(img);
   if ((W.bave || W.coule) && T.q){ const s = W.coule, m = W.bave || i === s ? moves(T.q, q, w, h) : null;
@@ -123,7 +123,7 @@ let line = Promise.resolve();   // one at a time, in order: the points are follo
 onmessage = e => { line = line.then(async () => {
   const { id, base, img } = e.data;
   try { if (base){ await init(base); postMessage({ id, ok: true }); return; }
-    if (e.data.prep){ const r = await prep(img, e.data.prep, e.data.i, e.data.look, e.data.want, e.data.n); img.close(); postMessage({ id, ok: true, r }, [r.d, r.lut, r.z, r.bave, r.coule, r.plate].filter(Boolean).map(a => a.buffer)); return; }
+    if (e.data.prep){ const r = await prep(img, e.data.prep, e.data.i, e.data.look, e.data.want, e.data.n), send = () => { img.close(); postMessage({ id, ok: true, r }, [r.d, r.lut, r.z, r.bave, r.coule, r.plate].filter(Boolean).map(a => a.buffer)); }; if (r.z && r.z.then) r.z.then(v => { r.z = v.z; r.zw = v.w; r.zh = v.h; send(); }).catch(x => postMessage({ id, ok: false, err: String(x && x.message || x).slice(0, 200) })); else send(); return; }
     // are they cut out well here? Nothing in front of them (a wheel, a table): they go down to the bottom of the picture
     if (e.data.clean){ const { P, got } = await body(img, 72, 128); img.close(); let c = 0; for (let y = 121; y < 127; y++) for (let x = 0; x < 72; x++) c += P[y * 72 + x] > .5; postMessage({ id, ok: true, r: got && c / 432 > .2 }); return; }
     if (e.data.hands){ const r = await quad(img); img.close(); postMessage({ id, ok: true, r }); return; }

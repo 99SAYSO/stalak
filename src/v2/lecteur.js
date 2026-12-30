@@ -192,7 +192,8 @@ const Lecteur = {
   look1(T, a, go){ const s = { T, a, b: Math.min(a + .4, T.sp.end), key: ['petit', T.id, +!!T.mir, a.toFixed(2)].join('|') }; return readyLook(s, go).then(ok => ok ? s.key : null); },
   // is this style ready in this edit?
   shown: (takes, P, type) => looks(P, takes).some(s => s.e.type === type && Styles.has(s.key)),
-  slows(takes, P){ return Promise.all([readyLooks(looks(P, takes), () => true), ...ways(P, takes).map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w: W, h: H, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go: () => true }))]); },
+  // (go: as long as somebody still wants them)
+  slows(takes, P, go = () => true){ return Promise.all([readyLooks(looks(P, takes), go), ...ways(P, takes).map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w: W, h: H, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go }))]); },
   close(){ for (const f of [film, next]) if (f) f.close(); film = next = null; for (const r of hands.values()) r.rest(); }
 };
 return Lecteur;

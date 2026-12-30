@@ -1175,7 +1175,7 @@ function draw(g, w, h, s, pro){ if (!s || !s.a) return; const im = pro && (s.b |
 // rows: one line every 0.2 s of the take, [x, y, w, h, score] in parts of the picture, null when nobody is seen, undefined when it was not looked at yet
 const Faces = (() => { let wk = null, id = 0; const asks = new Map(), rows = new Map();
   const ask = (m, tr) => new Promise((ok, no) => { const i = ++id; asks.set(i, { ok, no }); wk.postMessage(Object.assign({ id: i }, m), tr || []); });
-  function start(){ if (wk) return wk.up; wk = new Worker("/assets/visage.f3563ca9c3.mjs", { type: 'module' }); wk.onmessage = e => { const a = asks.get(e.data.id); asks.delete(e.data.id); if (a) e.data.ok ? a.ok(e.data.r || null) : a.no(new Error(e.data.err)); }; wk.onerror = () => { for (const a of asks.values()) a.no(new Error('worker')); asks.clear(); }; return wk.up = ask({ base: location.origin + '/vendor/voit-1' }); }
+  function start(){ if (wk) return wk.up; wk = new Worker("/assets/visage.386f87e8f5.mjs", { type: 'module' }); wk.onmessage = e => { const a = asks.get(e.data.id); asks.delete(e.data.id); if (a) e.data.ok ? a.ok(e.data.r || null) : a.no(new Error(e.data.err)); }; wk.onerror = () => { for (const a of asks.values()) a.no(new Error('worker')); asks.clear(); }; return wk.up = ask({ base: location.origin + '/vendor/voit-1' }); }
   async function find(T, a, b){ if (!rows.has(T.id)) rows.set(T.id, []); const l = rows.get(T.id), rd = new Reader(T.sp), c = document.createElement('canvas'); c.width = 288; c.height = 512; const g = c.getContext('2d');
     try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(Math.min(b, T.sp.end) / .2); i++){ if (l[i] !== undefined) continue; const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c), r = await ask({ img: im }, [im]); l[i] = r ? [r.x, r.y, r.w, r.h, r.sc] : null; } }
     catch(e){ console.warn('faces', e && e.message); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(b / .2); i++) if (l[i] === undefined) l[i] = null; } finally { rd.close(); } return l; }
@@ -1201,7 +1201,8 @@ const Lecteur = {
   look1(T, a, go){ const s = { T, a, b: Math.min(a + .4, T.sp.end), key: ['petit', T.id, +!!T.mir, a.toFixed(2)].join('|') }; return readyLook(s, go).then(ok => ok ? s.key : null); },
   // is this style ready in this edit?
   shown: (takes, P, type) => looks(P, takes).some(s => s.e.type === type && Styles.has(s.key)),
-  slows(takes, P){ return Promise.all([readyLooks(looks(P, takes), () => true), ...ways(P, takes).map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w: W, h: H, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go: () => true }))]); },
+  // (go: as long as somebody still wants them)
+  slows(takes, P, go = () => true){ return Promise.all([readyLooks(looks(P, takes), go), ...ways(P, takes).map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w: W, h: H, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go }))]); },
   close(){ for (const f of [film, next]) if (f) f.close(); film = next = null; for (const r of hands.values()) r.rest(); }
 };
 return Lecteur;
@@ -2037,7 +2038,7 @@ const show1 = e => { const b = S.song.beat; playPv(Math.max(0, Math.floor((e.a -
 async function move1(e, a, b){ const old = S.put, run = S.run, id = ++S.fxId, sig = sigOf(), me = { type: e.type, a, b, mine: true, sig }; S.fxUser = true; S.put = held(o => o.type === e.type && o.a === e.a ? me : null); dress();
   const slowOne = setTimeout(() => { if (run === S.run && id === S.fxId) toast(t('tFxLoad'), 15000); }, 900), late = () => run !== S.run || id !== S.fxId, back = m => { S.put = old; dress(); if (Lecteur.film) Lecteur.film.change(S.plan2); toast(t(m), 2600); };
   try { if (OLD) return show1(me); await settle(run); if (late()) return; if (!S.plan2.fx.some(x => x.fix === me)) return back(needs1(e.type));
-    const far = ['relief', 'flash', 'cadre'].includes(e.type), ok = await Promise.race([Lecteur.slows(S.takes.map(forFilm), S.plan2), wait(far ? 45000 : 5000)]); if (late()) return; if (far && !(ok && Lecteur.shown(S.takes.map(forFilm), S.plan2, e.type))) return back('tFxKo'); } finally { clearTimeout(slowOne); if (!late() && $('#toast').textContent === t('tFxLoad')) $('#toast').classList.remove('on'); }
+    const far = ['relief', 'flash', 'cadre'].includes(e.type), ok = await Promise.race([Lecteur.slows(S.takes.map(forFilm), Object.assign({}, S.plan2, { fx: S.plan2.fx.filter(x => x.fix === me) }), () => !late()), wait(far ? 45000 : 5000)]); if (late()) return; if (far && !(ok && Lecteur.shown(S.takes.map(forFilm), S.plan2, e.type))) return back('tFxKo'); } finally { clearTimeout(slowOne); if (!late() && $('#toast').textContent === t('tFxLoad')) $('#toast').classList.remove('on'); }
   if (S.s === 'pv') show1(me); }
 const needs1 = k => k === 'cadre' ? 'tFxHand' : k === 'entrees' || k === 'panneaux' ? 'tFxClean' : k === 'cale' || k === 'eclat' ? 'tFxFace' : 'tFxNo';
 // opens the takes, works out the edit, and gets its first pictures ready
@@ -2087,7 +2088,7 @@ function remix(){ S.seed += 13; makePlan(); toast(t('tRemixed'), 1200); replan(0
 // the edit has changed: from the start, or from a place of the part
 async function replan(at){ const run = S.run; if (!OLD) await settle(run); if (run === S.run && S.s === 'pv') playPv(at); }
 /* an effect is turned on: its first place is played at once, one or two beats before it. Turned off, nothing stops: the next pictures simply come without it */
-async function setFx(k){ S.fxUser = true; const on = !S.fx.has(k), run = S.run, id = ++S.fxId, no = () => toast(t(needs1(k)), 2600); if (on && S.fit && S.fit[k] === null) return no(); if (on && S.fx.size && S.plan2 && !S.plan2.wait) S.put = held(); on ? S.fx.add(k) : S.fx.delete(k); S.put = S.put.filter(p => !KIND[k].includes(p.type)); fxBtns(); trial(); dress(); if (!on || OLD){ if (!OLD && Lecteur.film) Lecteur.film.change(S.plan2); if (!ph) showPv(true); if (on) playPv(0); return; }
+async function setFx(k){ S.fxUser = true; const on = !S.fx.has(k), run = S.run, id = ++S.fxId, no = () => toast(t(needs1(k)), 2600); if (on && S.fit && S.fit[k] === null) return no(); if (S.fx.size && S.plan2 && !S.plan2.wait) S.put = held(); on ? S.fx.add(k) : S.fx.delete(k); S.put = S.put.filter(p => !KIND[k].includes(p.type)); fxBtns(); trial(); dress(); if (!on || OLD){ if (!OLD && Lecteur.film) Lecteur.film.change(S.plan2); if (!ph) showPv(true); if (on) playPv(0); return; }
   // the first time, some of them have something to fetch: said when it is long
   const slowOne = setTimeout(() => { if (run === S.run && id === S.fxId) toast(t('tFxLoad'), 15000); }, 900), quiet = () => clearTimeout(slowOne);
   await settle(run); if (run !== S.run || id !== S.fxId) return quiet(); let e = S.plan2.fx.find(e => KIND[k].includes(e.type)), gone = [];
@@ -2098,7 +2099,7 @@ async function setFx(k){ S.fxUser = true; const on = !S.fx.has(k), run = S.run, 
   if (!e){ S.fx.delete(k); if (S.put.length) return fxBtns(), trial(), dress(), Lecteur.film && Lecteur.film.change(S.plan2), quiet(), toast(t('tFxRoom'), 3200); S.fit[k] = null; fxBtns(); trial(); dress(); if (Lecteur.film) Lecteur.film.change(S.plan2); return (quiet(), no()); }
   // more styles than places: the one chosen first gives its own
   { const on = new Set(S.plan2.fx.map(e => e.type)), l = [...S.fx].filter(x => isSt(x) && !on.has(x)); for (const x of l) S.fx.delete(x); l.push(...gone); if (l.length) fxBtns(); const far = ['relief', 'flash', 'cadre'].includes(k); let ok = [];
-    if (Montage.SPEED[e.type] || e.style) ok = await Promise.race([Lecteur.slows(S.takes.map(forFilm), S.plan2), wait(far ? 45000 : 3000)]); quiet(); if (run !== S.run || id !== S.fxId) return;
+    if (Montage.SPEED[e.type] || e.style) ok = await Promise.race([Lecteur.slows(S.takes.map(forFilm), Object.assign({}, S.plan2, { fx: [e] }), () => run === S.run && id === S.fxId), wait(far ? 45000 : 3000)]); quiet(); if (run !== S.run || id !== S.fxId) return;
     // what it needs could not be fetched: said, and turned off
     if (far && !(ok && Lecteur.shown(S.takes.map(forFilm), S.plan2, k))){ S.fx.delete(k); fxBtns(); trial(); dress(); if (Lecteur.film) Lecteur.film.change(S.plan2); return toast(t('tFxKo'), 2600); }
     toast(l.length ? t('tFxOut', { n: l.map(x => t('n_' + x)).join(', ') }) : t('tFxOn'), l.length ? 2600 : 1800); }

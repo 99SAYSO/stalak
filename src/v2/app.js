@@ -552,7 +552,7 @@ const show1 = e => { const b = S.song.beat; playPv(Math.max(0, Math.floor((e.a -
 async function move1(e, a, b){ const old = S.put, run = S.run, id = ++S.fxId, sig = sigOf(), me = { type: e.type, a, b, mine: true, sig }; S.fxUser = true; S.put = held(o => o.type === e.type && o.a === e.a ? me : null); dress();
   const slowOne = setTimeout(() => { if (run === S.run && id === S.fxId) toast(t('tFxLoad'), 15000); }, 900), late = () => run !== S.run || id !== S.fxId, back = m => { S.put = old; dress(); if (Lecteur.film) Lecteur.film.change(S.plan2); toast(t(m), 2600); };
   try { if (OLD) return show1(me); await settle(run); if (late()) return; if (!S.plan2.fx.some(x => x.fix === me)) return back(needs1(e.type));
-    const far = ['relief', 'flash', 'cadre'].includes(e.type), ok = await Promise.race([Lecteur.slows(S.takes.map(forFilm), S.plan2), wait(far ? 45000 : 5000)]); if (late()) return; if (far && !(ok && Lecteur.shown(S.takes.map(forFilm), S.plan2, e.type))) return back('tFxKo'); } finally { clearTimeout(slowOne); if (!late() && $('#toast').textContent === t('tFxLoad')) $('#toast').classList.remove('on'); }
+    const far = ['relief', 'flash', 'cadre'].includes(e.type), ok = await Promise.race([Lecteur.slows(S.takes.map(forFilm), Object.assign({}, S.plan2, { fx: S.plan2.fx.filter(x => x.fix === me) }), () => !late()), wait(far ? 45000 : 5000)]); if (late()) return; if (far && !(ok && Lecteur.shown(S.takes.map(forFilm), S.plan2, e.type))) return back('tFxKo'); } finally { clearTimeout(slowOne); if (!late() && $('#toast').textContent === t('tFxLoad')) $('#toast').classList.remove('on'); }
   if (S.s === 'pv') show1(me); }
 const needs1 = k => k === 'cadre' ? 'tFxHand' : k === 'entrees' || k === 'panneaux' ? 'tFxClean' : k === 'cale' || k === 'eclat' ? 'tFxFace' : 'tFxNo';
 // opens the takes, works out the edit, and gets its first pictures ready
@@ -602,7 +602,7 @@ function remix(){ S.seed += 13; makePlan(); toast(t('tRemixed'), 1200); replan(0
 // the edit has changed: from the start, or from a place of the part
 async function replan(at){ const run = S.run; if (!OLD) await settle(run); if (run === S.run && S.s === 'pv') playPv(at); }
 /* an effect is turned on: its first place is played at once, one or two beats before it. Turned off, nothing stops: the next pictures simply come without it */
-async function setFx(k){ S.fxUser = true; const on = !S.fx.has(k), run = S.run, id = ++S.fxId, no = () => toast(t(needs1(k)), 2600); if (on && S.fit && S.fit[k] === null) return no(); if (on && S.fx.size && S.plan2 && !S.plan2.wait) S.put = held(); on ? S.fx.add(k) : S.fx.delete(k); S.put = S.put.filter(p => !KIND[k].includes(p.type)); fxBtns(); trial(); dress(); if (!on || OLD){ if (!OLD && Lecteur.film) Lecteur.film.change(S.plan2); if (!ph) showPv(true); if (on) playPv(0); return; }
+async function setFx(k){ S.fxUser = true; const on = !S.fx.has(k), run = S.run, id = ++S.fxId, no = () => toast(t(needs1(k)), 2600); if (on && S.fit && S.fit[k] === null) return no(); if (S.fx.size && S.plan2 && !S.plan2.wait) S.put = held(); on ? S.fx.add(k) : S.fx.delete(k); S.put = S.put.filter(p => !KIND[k].includes(p.type)); fxBtns(); trial(); dress(); if (!on || OLD){ if (!OLD && Lecteur.film) Lecteur.film.change(S.plan2); if (!ph) showPv(true); if (on) playPv(0); return; }
   // the first time, some of them have something to fetch: said when it is long
   const slowOne = setTimeout(() => { if (run === S.run && id === S.fxId) toast(t('tFxLoad'), 15000); }, 900), quiet = () => clearTimeout(slowOne);
   await settle(run); if (run !== S.run || id !== S.fxId) return quiet(); let e = S.plan2.fx.find(e => KIND[k].includes(e.type)), gone = [];
@@ -613,7 +613,7 @@ async function setFx(k){ S.fxUser = true; const on = !S.fx.has(k), run = S.run, 
   if (!e){ S.fx.delete(k); if (S.put.length) return fxBtns(), trial(), dress(), Lecteur.film && Lecteur.film.change(S.plan2), quiet(), toast(t('tFxRoom'), 3200); S.fit[k] = null; fxBtns(); trial(); dress(); if (Lecteur.film) Lecteur.film.change(S.plan2); return (quiet(), no()); }
   // more styles than places: the one chosen first gives its own
   { const on = new Set(S.plan2.fx.map(e => e.type)), l = [...S.fx].filter(x => isSt(x) && !on.has(x)); for (const x of l) S.fx.delete(x); l.push(...gone); if (l.length) fxBtns(); const far = ['relief', 'flash', 'cadre'].includes(k); let ok = [];
-    if (Montage.SPEED[e.type] || e.style) ok = await Promise.race([Lecteur.slows(S.takes.map(forFilm), S.plan2), wait(far ? 45000 : 3000)]); quiet(); if (run !== S.run || id !== S.fxId) return;
+    if (Montage.SPEED[e.type] || e.style) ok = await Promise.race([Lecteur.slows(S.takes.map(forFilm), Object.assign({}, S.plan2, { fx: [e] }), () => run === S.run && id === S.fxId), wait(far ? 45000 : 3000)]); quiet(); if (run !== S.run || id !== S.fxId) return;
     // what it needs could not be fetched: said, and turned off
     if (far && !(ok && Lecteur.shown(S.takes.map(forFilm), S.plan2, k))){ S.fx.delete(k); fxBtns(); trial(); dress(); if (Lecteur.film) Lecteur.film.change(S.plan2); return toast(t('tFxKo'), 2600); }
     toast(l.length ? t('tFxOut', { n: l.map(x => t('n_' + x)).join(', ') }) : t('tFxOn'), l.length ? 2600 : 1800); }
