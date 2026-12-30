@@ -46,7 +46,7 @@
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-fr.27db7f2e5d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.377e21e563.js">
+<link rel="preload" as="script" href="/assets/v2.83c43d68f2.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -67,7 +67,7 @@ html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "fr", "v": "v12", "note": "4,7/5", "core": "/assets/core-fr.d0cb6c1f32.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.377e21e563.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.535cc2afd6.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "fr", "v": "v12", "note": "4,7/5", "core": "/assets/core-fr.d0cb6c1f32.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.83c43d68f2.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.535cc2afd6.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="fr"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -1230,24 +1230,34 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
       <h2 id="tFx"><span data-t="fxT"></span> <em class="pro">Pro</em></h2>
       <p class="pp" data-t="fxP"></p>
       <div class="fxs">
-        <button type="button" data-fx="clin" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="fx1"></b></button>
         <button type="button" data-fx="replay" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="fx2"></b></button>
-        <button type="button" data-fx="pile" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="fx3"></b></button>
         <button type="button" data-fx="slow" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="fx4"></b></button>
+        <button type="button" data-fx="relief" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_relief"></b></button>
+        <button type="button" data-fx="billets" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_billets"></b></button>
         <button type="button" data-fx="chaleur" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_chaleur"></b></button>
+        <button type="button" data-fx="entrees" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_entrees"></b></button>
         <button type="button" data-fx="code" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_code"></b></button>
-        <button type="button" data-fx="nuit" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_nuit"></b></button>
+        <button type="button" data-fx="cale" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_cale"></b></button>
         <button type="button" data-fx="clones" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_clones"></b></button>
+        <button type="button" data-fx="nuit" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_nuit"></b></button>
+        <button type="button" data-fx="panneaux" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_panneaux"></b></button>
         <button type="button" data-fx="eclat" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_eclat"></b></button>
+        <button type="button" data-fx="miroir" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_miroir"></b></button>
         <button type="button" data-fx="glace" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_glace"></b></button>
+        <button type="button" data-fx="papier" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_papier"></b></button>
         <button type="button" data-fx="feu" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_feu"></b></button>
+        <button type="button" data-fx="tele" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_tele"></b></button>
         <button type="button" data-fx="vide" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_vide"></b></button>
         <button type="button" data-fx="reperage" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_reperage"></b></button>
+        <button type="button" data-fx="saccade" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_saccade"></b></button>
         <button type="button" data-fx="fantome" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_fantome"></b></button>
+        <button type="button" data-fx="coule" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_coule"></b></button>
         <button type="button" data-fx="paillettes" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_paillettes"></b></button>
-        <button type="button" data-fx="fonte" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_fonte"></b></button>
+        <button type="button" data-fx="flash" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_flash"></b></button>
         <button type="button" data-fx="etoiles" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_etoiles"></b></button>
+        <button type="button" data-fx="bave" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_bave"></b></button>
         <button type="button" data-fx="negatif" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_negatif"></b></button>
+        <button type="button" data-fx="cadre" class="sty" aria-pressed="false"><canvas width="156" height="208" aria-hidden="true"></canvas><i><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><b data-t="n_cadre"></b></button>
       </div>
     </section>
 

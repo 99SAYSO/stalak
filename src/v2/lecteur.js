@@ -102,8 +102,8 @@ function program(P, takes){ const L = P.L, N = Math.max(1, Math.ceil(L * FPS - .
 const ways = (P, takes) => P.fx.filter(e => Montage.SPEED[e.type]).map(e => { const T = takes[e.k], a = T.at(e.w0 + 1e-4), len = e.t - e.w0; return { e, T, a, b: a + Montage.slowT(e.type, len, len), key: [T.id, +!!T.mir, e.type, a.toFixed(3), len.toFixed(3)].join('|') }; });
 
 // the styles: which take, between which seconds of it, and what finds out who is there (styles.js)
-const looks = (P, takes) => P.fx.filter(e => e.style && !e.wait).map(e => { const T = takes[e.k], a = T.at(e.w0 + 1e-4), len = e.t - e.w0; return { e, T, a, b: a + len, key: [T.id, +!!T.mir, 'style', a.toFixed(3), len.toFixed(3)].join('|') }; });
-const readyLook = (s, go, w = W, h = H, key = s.key) => Styles.ready(key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w, h, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go, ask: Faces.ask });
+const looks = (P, takes) => P.fx.filter(e => e.style && !e.wait).map(e => { const T = takes[e.k], a = T.at(Montage.onFrame(e.w0)), len = e.t - e.w0; return { e, T, a, b: a + len, key: [T.id, +!!T.mir, 'style' + Styles.needs(e.type), a.toFixed(3), len.toFixed(3)].join('|') }; });
+const readyLook = (s, go, w = W, h = H, key = s.key) => Styles.ready(key, { type: s.e ? s.e.type : 'petit', reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w, h, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go, ask: Faces.ask });
 const readyLooks = (l, go) => Promise.all(l.map(s => { Styles.tune(s.e.type); return readyLook(s, go); }));
 
 const pool = []; function canvas(){ const c = pool.pop() || document.createElement('canvas'); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } c.g = c.g || c.getContext('2d', { alpha: false }); return c; }
@@ -170,7 +170,13 @@ const Faces = (() => { let wk = null, id = 0; const asks = new Map(), rows = new
     try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(Math.min(b, T.sp.end) / .2); i++){ if (l[i] !== undefined) continue; const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c), r = await ask({ img: im }, [im]); l[i] = r ? [r.x, r.y, r.w, r.h, r.sc] : null; } }
     catch(e){ console.warn('faces', e && e.message); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(b / .2); i++) if (l[i] === undefined) l[i] = null; } finally { rd.close(); } return l; }
   // for the styles: the same worker, a picture after the other
-  return { rows, find, ask: async (m, tr) => { await start(); return ask(m, tr); } }; })();
+  // are two hands making a frame (what: hands), is the person well cut out (clean), between two moments of a take? One line every 0.2 s, as for the faces: true, false, undefined when nobody has looked; 0 when the film itself cuts to another shot just before (an already edited video): the cut-out of one would land on the other
+  const saw = { hands: new Map(), clean: new Map() }; async function check(what, T, a, b){ const m = saw[what]; if (!m.has(T.id)) m.set(T.id, []); const l = m.get(T.id), rd = new Reader(T.sp), c = document.createElement('canvas'); c.width = 288; c.height = 512; const g = c.getContext('2d'), i1 = Math.ceil(Math.min(b, T.sp.end) / .2);
+    const s = document.createElement('canvas'); s.width = 18; s.height = 32; const sg = s.getContext('2d', { willReadFrequently: true }); let was = null; const jump = f => { paint(sg, f, 18, 32, T.sp, T.mir); const d = sg.getImageData(0, 0, 18, 32).data; let n = 0; if (was) for (let k = 0; k < d.length; k += 4) n += Math.abs(d[k] + d[k + 1] + d[k + 2] - was[k] - was[k + 1] - was[k + 2]) / 3; was = d; return n / 576 > 35; };
+    try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= i1; i++){ if (l[i] !== undefined){ was = null; continue; } let cut = false; for (const x of [i * .2 - .2, i * .2 - 2 / 15, i * .2 - 1 / 15]) if (x >= 0 && (x > i * .2 - .19 || !was)){ const f = await rd.frameAt(Math.min(x, T.sp.end)); if (f && jump(f)) cut = true; }
+      const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; if (jump(f) || cut){ l[i] = 0; continue; } paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c); l[i] = !!await ask({ img: im, [what]: true }, [im]); } }
+    catch(e){ console.warn(what, e && e.message); } finally { rd.close(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(b / .2); i++) if (l[i] === undefined) l[i] = false; } }
+  return { rows, find, saw, check, ask: async (m, tr) => { await start(); return ask(m, tr); } }; })();
 
 /* ---------------- what the page uses ---------------- */
 let film = null, next = null;
@@ -183,6 +189,8 @@ const Lecteur = {
   // the slow motions of an edit, measured before it is shown
   // the look of a small picture of a take, for the buttons of the styles. a: seconds in the take
   look1(T, a, go){ const s = { T, a, b: Math.min(a + .4, T.sp.end), key: ['petit', T.id, +!!T.mir, a.toFixed(2)].join('|') }; return readyLook(s, go).then(ok => ok ? s.key : null); },
+  // is this style ready in this edit?
+  shown: (takes, P, type) => looks(P, takes).some(s => s.e.type === type && Styles.has(s.key)),
   slows(takes, P){ return Promise.all([readyLooks(looks(P, takes), () => true), ...ways(P, takes).map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w: W, h: H, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go: () => true }))]); },
   close(){ for (const f of [film, next]) if (f) f.close(); film = next = null; for (const r of hands.values()) r.rest(); }
 };
