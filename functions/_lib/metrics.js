@@ -34,6 +34,7 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   // save a video; home_in, that same visit has arrived there; take_back, the arrow touched while filming; song_back,
   // the question of the song left without a song (the arrow, « back »)
   'home_out', 'home_in', 'take_back', 'song_back',
+  'song_later',   // 30/12 (the V2), once per visit: « Pas maintenant ? Garde le lien » touched in the help of the song
   // 30/12 (the V2), once per visit: « Mets Stalak sur ton téléphone » shown; Android's own window asked for by the yellow button; installed
   // (Android only, an iPhone never says it); a visit opened from the icon of the home screen (iPhone too)
   'app_shown', 'app_go', 'app_ok', 'app_in',
@@ -84,7 +85,7 @@ export const TAKE_STEPS = ['take_cam_open', 'take_cam_denied', 'take_cam_none', 
 // the A/B test of the phone's home screen (App draws a version per device and sends it as body.ab with home_* and step_*):
 // one counter per step and version, once per visit: ab:<step>:<a|b>. Nothing else is kept.
 export const AB = ['a', 'b'];
-export const HOME_STEPS = ['home_view', 'home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none', 'song_ko', 'home_out', 'home_in', 'take_back', 'song_back', 'app_shown', 'app_go', 'app_ok', 'app_in'];
+export const HOME_STEPS = ['home_view', 'home_song', 'home_demo', 'home_src_files', 'home_src_gallery', 'home_src_msg', 'home_src_voice', 'home_src_demo', 'home_pick_none', 'song_ko', 'home_out', 'home_in', 'take_back', 'song_back', 'song_later', 'app_shown', 'app_go', 'app_ok', 'app_in'];
 export const STEPS = ['step_song', 'step_passage', 'step_take1', 'step_take3', 'step_preview', 'step_lyrics', 'step_export_start', 'step_export_ok'];
 export const DEVICES = ['ios', 'android', 'desktop'];
 // the time from the arrival to step_preview (cat), a bucket only (app/activation-rapide); the exact seconds go in wow_times ({ms})

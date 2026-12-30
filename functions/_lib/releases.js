@@ -17,6 +17,7 @@ export const RELEASES = [
   { v: 'v11', name: 'v2.2', d: '2026-12-30', title: 'La cassette : la page du son refaite', notes: 'Une cassette et un seul bouton pour mettre son son, puis la caméra s’ouvre toute seule ; les cookies demandés dans le ciel au-dessus de la cassette (téléphone), sans rien cacher ; la nuit qui danse autour de la cassette ; les pages du compte, des formules et de l’aide au nouveau look ; « Filmer un nouveau snippet » repart sans son ; la barre avant / après fluide ; une page pour mettre Stalak sur l’écran du téléphone ; les prises filmées calées sur le son à moins d’une image (avant : 50 ms de retard, 230 en Bluetooth), tout plus fluide, nouvelle mascotte du compte' },
   { v: 'v12', name: 'v2.3', d: '2026-12-30', title: 'Le mode Clip retiré', notes: 'Plus de « Clip » ni de 16:9, dans l’appli, les formules, les pages et les mails ; les personnes déjà abonnées le gardent dans l’ancienne version jusqu’au 31 janvier et reçoivent un mail' },
   { v: 'v13', name: 'v2.4', d: '2026-12-30', title: 'L’offre à 1 $ retirée', notes: 'Plus de première semaine à 1 $ : avant l’export et sur l’écran de fin, le bouton mène aux formules (7,99 $ par mois ou 49,99 $ par an) ; les semaines déjà commencées vont au bout' },
+  { v: 'v14', name: 'v2.5', d: '2026-12-31', title: 'Le son depuis une vidéo', notes: 'Page du son : « Mon son est dans une vidéo » devient un vrai bouton, l’aide commence par BandLab et n’a plus besoin de Fichiers, « Garde le lien » pour plus tard' },
 ];
 
 // the version live on a day ('YYYY-MM-DD')

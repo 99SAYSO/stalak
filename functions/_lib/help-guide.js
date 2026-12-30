@@ -147,7 +147,7 @@ const SITE_V2_FR = `LE SITE (nouvelle version : la caméra est l'accueil)
 1. Accueil : un seul bouton, « Filmer ma 1re prise ». Toucher la vidéo d'exemple met son son, ou le coupe.
 - Sur Android, dans Instagram, Facebook, Messenger ou TikTok, une vidéo ne peut pas être enregistrée : le bouton ouvre Stalak dans le vrai navigateur du téléphone. Si rien ne s'ouvre : toucher ••• en haut à droite, puis « Ouvrir dans le navigateur ».
 2. Le son : sur la page de la cassette (« Mets ton son dedans. »), toucher « Choisir mon son » (MP3, WAV ou M4A), ou « Mon son est dans une vidéo » (on garde juste le son de la vidéo). La caméra s'ouvre ensuite toute seule.
-- Sur téléphone, si on revient sans avoir choisi de son, une aide s'ouvre toute seule et dit comment le récupérer depuis WhatsApp, BandLab ou AirDrop. Sur iPhone, il doit d'abord être dans l'app Fichiers.
+- Sur téléphone, si on revient sans avoir choisi de son, une aide s'ouvre toute seule et dit comment le récupérer depuis BandLab, WhatsApp, une autre appli ou AirDrop. Depuis BandLab : la flèche, « Télécharger », puis la vidéo, et dans Stalak « Mon son est dans une vidéo ». Pour toute autre appli : un enregistrement d'écran pendant que le son joue. Un fichier audio, sur iPhone, doit d'abord être dans l'app Fichiers.
 - Le passage est choisi tout seul. Pour le changer : glisser la forme du son vers la gauche ou la droite, et choisir 15, 30 ou 60 secondes.
 - Mettre Stalak sur l'écran du téléphone comme une appli : « Mes snippets », puis « Compte », puis « Installer sur mon téléphone ». Android : un seul bouton. iPhone : la page montre chaque bouton à toucher dans Safari (« Partager », « Sur l'écran d'accueil », « Ajouter »). Les snippets déjà faits restent dans le navigateur.
 - Une fois le son choisi, le navigateur demande la caméra et le micro : toucher « Autoriser ». Pour changer de son ensuite : toucher la petite cassette, en bas à droite.
@@ -169,7 +169,7 @@ const SITE_V2_EN = `THE SITE (new version: the camera is the home)
 1. Home: one button, "Film my first take". Tapping the example video turns its sound on or off.
 - On Android, inside Instagram, Facebook, Messenger or TikTok, a video cannot be saved: the button opens Stalak in the phone's own browser. If nothing opens: tap ••• at the top right, then "Open in browser".
 2. The song: on the cassette page ("Drop your song in."), tap "Choose my song" (MP3, WAV or M4A), or "My song is in a video" (we only keep the video's sound). The camera then opens by itself.
-- On a phone, coming back without a song opens a help by itself: how to get it from WhatsApp, BandLab or AirDrop. On an iPhone, it first has to be in the Files app.
+- On a phone, coming back without a song opens a help by itself: how to get it from BandLab, WhatsApp, another app or AirDrop. From BandLab: the arrow, “Download”, then “Download as Video”, and in Stalak “My song is in a video”. Any other app: a screen recording while the song plays. An audio file, on an iPhone, first has to be in the Files app.
 - The part is picked by itself. To change it: slide the sound's shape left or right, and pick 15, 30 or 60 seconds.
 - Put Stalak on the phone's screen like an app: "My snippets", then "Account", then "Install on my phone". Android: a single button. iPhone: the page shows each button to tap in Safari ("Share", "Add to Home Screen", "Add"). Snippets already made stay in the browser.
 - Once the song is picked, the browser asks for the camera and the microphone: tap "Allow". To change the song later: tap the small cassette, at the bottom right.

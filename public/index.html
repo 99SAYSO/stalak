@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Song done, no snippet yet? Drop in your song and a few takes: Stalak cuts them on the beat, lips in sync. Ready to post tonight. Free, no sign-up.">
 <meta name="theme-color" content="#0b2f73">
-<meta name="stalak-version" content="v13">
+<meta name="stalak-version" content="v14">
 <meta name="google-adsense-account" content="ca-pub-2317718448369640">
 <link rel="canonical" href="https://stalak.app/">
 <link rel="alternate" hreflang="fr" href="https://stalak.app/fr/">
@@ -46,7 +46,7 @@
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-en.0489012d8d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.9b9b628572.js">
+<link rel="preload" as="script" href="/assets/v2.8cae96988d.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -67,7 +67,7 @@ html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "en", "v": "v13", "note": "4.7/5", "core": "/assets/core-en.65e06080b6.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.9b9b628572.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.d272e0dbd3.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "en", "v": "v14", "note": "4.7/5", "core": "/assets/core-en.65e06080b6.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.8cae96988d.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.d272e0dbd3.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="en"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -269,12 +269,12 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 
 /* ---------- the question of the song: a cassette falls on the snow ----------
    --k: its width. --kl: how much higher the snow is than for the question (help, videos being read), --ks: smaller then, if the room is short */
-#k7{--k:min(calc(var(--u)*350),calc((100cqh - var(--st) - var(--sb) - var(--u)*296)*1.33));position:absolute;inset:0;pointer-events:none}
-#tSong{position:absolute;left:12px;right:12px;bottom:calc(var(--u)*150 + var(--sb) + var(--k)*.7522 + clamp(var(--u)*8,(100cqh - var(--u)*620)*.22,var(--u)*30));text-align:center;color:#fff;font-size:calc(var(--u)*43.500);line-height:1.02;letter-spacing:0;white-space:nowrap;-webkit-text-stroke:calc(var(--u)*6) var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity 140ms ease,transform var(--d3) var(--out),visibility 0s 140ms}
+#k7{--k:min(calc(var(--u)*350),calc((100cqh - var(--st) - var(--sb) - var(--u)*314)*1.33));position:absolute;inset:0;pointer-events:none}
+#tSong{position:absolute;left:12px;right:12px;bottom:calc(var(--u)*168 + var(--sb) + var(--k)*.7522 + clamp(var(--u)*8,(100cqh - var(--u)*620)*.22,var(--u)*30));text-align:center;color:#fff;font-size:calc(var(--u)*43.500);line-height:1.02;letter-spacing:0;white-space:nowrap;-webkit-text-stroke:calc(var(--u)*6) var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity 140ms ease,transform var(--d3) var(--out),visibility 0s 140ms}
 :host([lang=fr]) #tSong{font-size:calc(var(--u)*39)}
 #app:is([data-p=song],[data-p=got]) #tSong{opacity:1;visibility:visible;transform:translateY(calc(var(--k)*.7522*(1 - var(--kc,1))));transition:opacity var(--d3) ease 200ms,transform var(--d4) var(--out) 200ms}
 #app[data-p=got] #tSong{transition-delay:0s}
-#cas{position:absolute;left:calc(50% - var(--k)/2);bottom:calc(var(--u)*150 + var(--sb));width:var(--k);height:calc(var(--k)*.7522);transform-origin:50% 100%;transform:translateY(-130cqh) rotate(-12deg);visibility:hidden}
+#cas{position:absolute;left:calc(50% - var(--k)/2);bottom:calc(var(--u)*168 + var(--sb));width:var(--k);height:calc(var(--k)*.7522);transform-origin:50% 100%;transform:translateY(-130cqh) rotate(-12deg);visibility:hidden}
 #cas *{position:absolute;display:block}
 #cas .bd,#cas .cs{inset:0;width:100%;height:100%}
 #cas .bd{transform-origin:50% 92%}
@@ -303,19 +303,22 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app.kf #bR .ic{animation:sit 420ms cubic-bezier(.3,1.45,.5,1) 470ms}
 @keyframes sit{45%{scale:1.2}}
 /* while the camera is asked for: the cassette stays on its snow, nothing else to touch */
-#app.k7[data-s=ask] #dock{--dh:calc(var(--u)*178 + var(--sb))}
+#app.k7[data-s=ask] #dock{--dh:calc(var(--u)*196 + var(--sb))}
 #app.k7[data-s=ask]:not(.open) :is(.row,#foot){opacity:0;visibility:hidden}
 /* a phone lying on its side: the sentence and the button */
 @container (min-aspect-ratio:1/1) or (max-height:430px){
   #cas{display:none}
-  #k7 #tSong{bottom:calc(var(--u)*196 + var(--sb));font-size:calc(var(--u)*38)}
+  #k7 #tSong{bottom:calc(var(--u)*214 + var(--sb));font-size:calc(var(--u)*38)}
 }
 
 /* ---------- panels: what rises with the snow ---------- */
 .pan{position:absolute;left:0;right:0;top:0;padding:14px 18px calc(20px + var(--sb));display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity var(--d1) ease,transform var(--d3) var(--out),visibility 0s var(--d2)}
 .pan.on{opacity:1;visibility:visible;transform:none;transition:opacity var(--d3) ease 90ms,transform var(--d4) var(--out) 60ms}
-.pan:is([data-p=song],[data-p=got]){height:calc(var(--u)*178 + var(--sb));padding:0}
-.pan[data-p=song] .lnk{position:absolute;left:50%;bottom:calc(var(--u)*9 + var(--sb));transform:translateX(-50%);font-size:calc(var(--u)*16.500);min-height:46px;white-space:nowrap}
+.pan:is([data-p=song],[data-p=got]){height:calc(var(--u)*196 + var(--sb));padding:0}
+.pan[data-p=song] .sv{position:absolute;left:calc(50% - var(--u)*176);width:calc(var(--u)*352);bottom:calc(var(--u)*14 + var(--sb));height:calc(var(--u)*60);min-height:0;padding:0 8px;gap:calc(var(--u)*3);font-size:calc(var(--u)*20);white-space:nowrap}
+.pan[data-p=song] .sv small{font:600 calc(var(--u)*13.500)/1.2 'DM Sans',sans-serif;color:#3d4a63}
+.pan[data-p=find] .tb{gap:clamp(4px,1.4cqw,8px)}
+.pan[data-p=find] .tb button{min-width:0;flex:0 0 auto;padding:0 clamp(4px,1.8cqw,11px);font-size:clamp(11.500px,3.6cqw,15px);white-space:nowrap}
 .pan h2{font-size:27px;line-height:1.1;margin:2px 0 4px;display:flex;align-items:center;justify-content:center;text-align:center;gap:10px;text-wrap:balance}
 .pp{font-size:16px;line-height:1.4;color:var(--soft);font-weight:600;text-align:center;text-wrap:balance}
 .fine{font-size:12.5px;line-height:1.4;color:var(--soft);font-weight:600;text-align:center;text-wrap:balance}
@@ -514,8 +517,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #go .gs{inset:calc(var(--u)*9);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*12);font:400 calc(var(--u)*25)/1 'Lilita One',sans-serif;letter-spacing:.01em;white-space:nowrap;color:var(--ink);opacity:0;transform:translateY(46%);transition:opacity 90ms ease,transform 90ms ease}
 #go .gs svg{width:calc(var(--u)*29);height:calc(var(--u)*29);stroke-width:2.600}
 #go .gs u{text-decoration:none}
-#app[data-p=song] #go{opacity:1;visibility:visible;transform:translateY(calc(var(--u)*-29));clip-path:inset(-44px -12px -14px -12px round 30px);transition:clip-path var(--d4) var(--out),opacity var(--d2) ease,transform 420ms cubic-bezier(.3,1.45,.5,1)}
-#app[data-p=song] #go:active{transform:translateY(calc(var(--u)*-27)) scale(.975);transition-duration:var(--d1)}
+#app[data-p=song] #go{opacity:1;visibility:visible;transform:translateY(calc(var(--u)*-47));clip-path:inset(-44px -12px -14px -12px round 30px);transition:clip-path var(--d4) var(--out),opacity var(--d2) ease,transform 420ms cubic-bezier(.3,1.45,.5,1)}
+#app[data-p=song] #go:active{transform:translateY(calc(var(--u)*-45)) scale(.975);transition-duration:var(--d1)}
 #app[data-p=song] #go :is(.hl,.hr){opacity:1}
 #app[data-p=song] #go .gs{opacity:1;transform:none;transition:opacity 160ms ease 90ms,transform 340ms var(--out) 60ms}
 #go .lt{inset:calc(var(--u)*8.500);border-radius:calc(var(--u)*13);overflow:hidden}
@@ -1172,13 +1175,14 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
       </ol>
       <button type="button" class="btn y big" data-a="start" data-t="hwGo"></button>
     </section>
-    <section class="pan" data-p="song" aria-labelledby="tSong"><button type="button" class="lnk" data-a="song-video" data-t="k7V"></button></section>
+    <section class="pan" data-p="song" aria-labelledby="tSong"><button type="button" class="btn sv" data-a="song-video"><span data-t="k7V"></span><small data-t="k7Vs"></small></button></section>
     <section class="pan" data-p="got" aria-labelledby="tSong"></section>
     <section class="pan" data-p="find" aria-labelledby="tFind">
       <h2 id="tFind" data-t="sg4"></h2><p class="pp" id="sfP"></p>
-      <div class="lens tb" role="group" aria-labelledby="tFind"><button type="button" data-find="wa">WhatsApp</button><button type="button" data-find="bl">BandLab</button><button type="button" data-find="ad">AirDrop</button></div>
+      <div class="lens tb" role="group" aria-labelledby="tFind"><button type="button" data-find="bl">BandLab</button><button type="button" data-find="wa">WhatsApp</button><button type="button" data-find="re" data-t="sfRe"></button><button type="button" data-find="ad">AirDrop</button></div>
       <ol class="how stp"><li><i class="ic">1</i><span></span></li><li><i class="ic">2</i><span></span></li><li><i class="ic">3</i><span></span></li></ol>
       <button type="button" class="btn y big" data-a="song-file" id="sfGo"></button>
+      <button type="button" class="lnk" data-a="later" data-t="ltGo"></button>
     </section>
     <section class="pan" data-p="back" aria-labelledby="tBk">
       <h2 id="tBk" data-t="bkQ"></h2><p class="pp" id="bkP"></p>
