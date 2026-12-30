@@ -24,8 +24,9 @@ import { payEnv, intervalOf, planOfPrice } from './entitlements.js';
 import { bump, today } from './metrics.js';
 import { timingSafeEqual } from './crypto.js';
 import { hit } from './ratelimit.js';
-import { TRIAL_DAYS, isOffer1, cancelLink, nextAmount, dayOf, whyToken, whyLink, trialReminderEmail, trialPlanOf } from './trial.js';
+import { TRIAL_DAYS, isOffer1, offer1Price, cancelLink, nextAmount, dayOf, whyToken, whyLink, trialReminderEmail, trialPlanOf } from './trial.js';
 import { THANKS_FROM, THANKS_REPLY_TO } from './thanks.js';
+import { stopReplacedWeeks } from './weekup.js';
 
 const H = 3600e3, DAY = 864e5;
 export const MID_AFTER_MS = 2 * DAY;          // day 3 of the trial starts 48 h after its start
@@ -121,7 +122,8 @@ export async function cancelAsk(env, user, now = Date.now()) {
 
 // ---- the webhook: when a cancel is seen -----------------------------------------------------------------------------------
 // After each subscription.* message already written (paddle.js handleWebhook, after trial.js): the moment of the cancel, once.
-// Not for: a trial refused by the server, a payment that failed (Paddle cancels after past_due: not a choice), an account deleted.
+// Not for: a trial refused by the server, a payment that failed (Paddle cancels after past_due: not a choice), an account deleted,
+// a 1 € week stopped because the person took Creator Plus (30/12, weekup.js).
 // A cancel undone before any question: forgotten.
 export async function cancelAfterWebhook(env, data, r, now = Date.now()) {
   if (!r || !r.applied || !data || !data.id) return null;
@@ -131,7 +133,7 @@ export async function cancelAfterWebhook(env, data, r, now = Date.now()) {
   const sc = data.scheduled_change, status = String(data.status || '');
   const cancelled = status === 'canceled' || !!(sc && sc.action === 'cancel');
   if (cancelled && !s.cancel_seen_at) {
-    if (s.trial_result === 'refused' || s.trial_result === 'failed' || r.prevStatus === 'past_due') return null;
+    if (s.trial_result === 'refused' || s.trial_result === 'failed' || s.trial_result === 'upgraded' || r.prevStatus === 'past_due') return null;
     const w = await env.DB.prepare('UPDATE subscriptions SET cancel_seen_at = ?2 WHERE id = ?1 AND cancel_seen_at IS NULL').bind(data.id, now).run();
     if (w.meta && w.meta.changes === 1) await bump(env, 'cancel_seen').catch(() => {});
     return { cancel: 'seen' };
@@ -342,11 +344,15 @@ export async function trialMails(env, now = Date.now(), { max = 20 } = {}) {
 // site, at most once an hour, from GET /api/me (the app opened while signed in; the trial users themselves open it). Never on a
 // branch preview (shared database: no real e-mail from a preview), and only while on. After the answer (waitUntil).
 export const TRIAL_MAILS_EVERY_MS = 3600e3;
+// 30/12: the same hour also stops the 1 € weeks replaced by Creator Plus that the webhook could not stop (weekup.js), with or
+// without the e-mails (its own key when they are off).
 export async function maybeTrialMails(env, ctx, now = Date.now()) {
   try {
-    if (!trialMailsOn(env)) return false;
-    if ((await hit(env, 'cron:trialmails', TRIAL_MAILS_EVERY_MS, now)).count !== 1) return false;
-    const p = trialMails(env, now).catch((e) => console.error('[stalak] trial mails', e && e.message ? e.message : e));
+    const mails = trialMailsOn(env);
+    if (!mails && !offer1Price(env)) return false;
+    if ((await hit(env, mails ? 'cron:trialmails' : 'cron:weekstop', TRIAL_MAILS_EVERY_MS, now)).count !== 1) return false;
+    const p = stopReplacedWeeks(env, now).then(() => (mails ? trialMails(env, now) : null))
+      .catch((e) => console.error('[stalak] trial mails', e && e.message ? e.message : e));
     if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p); else await p;
     return true;
   } catch { return false; }

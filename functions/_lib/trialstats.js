@@ -44,7 +44,8 @@ export async function trialStats(env, now = Date.now()) {
     const rows = byUser.get(s.user_id) || [], end = s.end_at || s.start + 7 * DAY, upto = Math.min(end, now);
     const in24 = rows.filter((r) => overlaps(r, s.start, s.start + DAY));
     const during = rows.filter((r) => overlaps(r, s.start, upto));
-    const ended = end <= now;
+    // 30/12: « upgraded » = Creator Plus taken during the 1 € week (weekup.js): over at once, and it pays
+    const up = s.result === 'upgraded', ended = up || end <= now;
     return {
       id: s.id, start: s.start, end, ended,
       j1Done: now >= s.start + DAY,                                    // the 24 h are over: the J1 figure is final
@@ -53,7 +54,7 @@ export async function trialStats(env, now = Date.now()) {
       exports: during.filter((r) => r.name === 'export_ok').reduce((t, r) => t + r.n, 0),
       exportsNowm: during.filter((r) => r.name === 'export_nowm').reduce((t, r) => t + r.n, 0),
       active3: rows.some((r) => r.day >= last3),
-      result: ended ? (s.result || 'pending') : (s.result === 'canceled' ? 'canceled_running' : 'running'),
+      result: up ? 'paid' : ended ? (s.result || 'pending') : (s.result === 'canceled' ? 'canceled_running' : 'running'),
       month2: s.result === 'paid' && end <= now - 32 * DAY ? (paidCount.get(s.id) || 0) >= 2 : null,
       source: s.signup_source || null, heard: heard.get(s.user_id) || null, email: maskEmail(s.email),
     };
