@@ -14,9 +14,9 @@ Test : https://claude-project-thread-vyth9j.stalak-site.pages.dev/fr/
 | Son mis | 46 | **48 %** |
 | 1re prise | 33 | 72 % (V1, tous les autres iPhone : 75 %) |
 
-- La fuite est la page du son. Sur les 96 : 73 ouvrent Fichiers, dont 31 reviennent au moins une fois sans rien ; 23 partent sans ouvrir ni Fichiers ni galerie.
-- « Mon son est dans une vidéo » : 4 personnes sur 96. Dans la V1, où c'était un gros bouton, 198 iPhone sur 576 hors d'Instagram (8 au 30/12) touchaient la galerie, et 130 sur 137 de ceux qui ne prenaient qu'elle mettaient un son.
-- Clarity (lecture seule) : 11 enregistrements d'Instagram du 30/12 ouverts. 3 touchent « BandLab » dans l'aide puis quittent la page dans les 15 secondes, sans retour vu. Même constat dans la V1 le 25/11 (`src/mobile3.js`, « Où est ton son ? »).
+- La fuite est la page du son. Sur les 96 : 71 ouvrent Fichiers, dont 31 reviennent au moins une fois sans rien ; 23 partent sans ouvrir ni Fichiers ni galerie.
+- « Mon son est dans une vidéo » : 4 personnes sur 96. Dans la V1, où c'était un gros bouton, 249 iPhone sur 853 hors d'Instagram (29 %, 8 au 30/12) touchaient la galerie, et 153 sur 163 de ceux qui ne prenaient qu'elle mettaient un son.
+- Clarity (lecture seule) : 13 enregistrements d'Instagram du 30/12 ouverts. 3 touchent « BandLab » dans l'aide puis quittent la page dans les 15 secondes, sans retour vu. Même constat dans la V1 le 25/11 (`src/mobile3.js`, « Où est ton son ? »).
 - Pas de perte cachée avant le compteur : 168 pages servies à Instagram pour environ 160 visites comptées, même période.
 
 ## Ce qui change
