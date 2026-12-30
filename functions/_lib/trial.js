@@ -45,9 +45,14 @@ export const offer1Price = (env) => env.PADDLE_PRICE_PRO_OFFER1 || null;
 // 10/12 (owner's decision: back to buying directly): TRIAL_OFFER = "0" in wrangler.toml stops offering the free trial
 // (config.trial null, no proTrial / creatorTrial, trialEligible false) and a new trial on a trial price is refused at once.
 // The 4 trial prices stay set: the trials already running keep their plan (entitlements.js), results, e-mails, cancel page.
-// The 1 € offer (PADDLE_PRICE_PRO_OFFER1) is not concerned.
+// The 1 € offer (PADDLE_PRICE_PRO_OFFER1) is not concerned: it has its own switch, OFFER1_OFFER below.
 export const trialOffered = (env) => String(env.TRIAL_OFFER == null ? '1' : env.TRIAL_OFFER).trim() !== '0';
 export const offeredTrialPlans = (env) => (trialOffered(env) ? trialPlans(env) : []);
+// 30/12 (owner's decision: « on abandonne l'offre à 1$ »): OFFER1_OFFER = "0" in wrangler.toml stops offering the 1 € week
+// (config.paddle.prices.proOffer1 null, offer1Eligible false). Its price stays set: the weeks already running keep Pro, their
+// result, their e-mails and the move to Creator Plus. Unlike the free trial, a week PAID from a page opened before the switch is
+// honoured (the terms say so: « an offer already taken is honoured »), never refused after the payment.
+export const offer1Offered = (env) => !!offer1Price(env) && String(env.OFFER1_OFFER == null ? '1' : env.OFFER1_OFFER).trim() !== '0';
 export const isOffer1 = (env, id) => !!id && id === env.PADDLE_PRICE_PRO_OFFER1;
 
 // One form per mailbox: « +anything » removed before the @, and the dots of a Gmail address.
@@ -73,7 +78,7 @@ export async function trialEligible(env, user) {
 }
 // the 1 € offer: the same right (one trial of either kind per person) and its price set
 export async function offer1Eligible(env, user) {
-  if (!user || !user.id || !offer1Price(env)) return false;
+  if (!user || !user.id || !offer1Offered(env)) return false;
   return trialRight(env, user);
 }
 async function trialRight(env, user) {
