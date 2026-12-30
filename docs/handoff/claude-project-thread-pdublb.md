@@ -3,6 +3,9 @@
 Statut : **EN LIGNE sur stalak.app, pour tout le monde, depuis le 29/12 à 21 h 52** (« Mets en ligne » du propriétaire à 21 h 26), version `v9`. Petite correction à 22 h 04 (le badge, ci-dessous). `main` : `d844332` puis `0a588a2`. Migration : aucune. Fonctions du serveur : seule l'aide a changé (elle connaît les écrans de la V2), et le numéro de version.
 Adresse de test de la branche : https://claude-project-thread-pdublb.stalak-site.pages.dev/fr/ (maquette : `/maquette/?test`, prêtée à un ami du propriétaire, à garder).
 
+## Prêt sur la branche, à publier avec la prochaine mise en ligne (30/12, midi)
+- **Un programme qui n'arrive pas** (`src/v2/chargeur.js`, commit `1a77d66`, à reprendre par `git cherry-pick`). Vu en vérifiant la mise en ligne de 11 h 50 : pendant la minute qui suit une publication, un fichier neuf peut manquer chez Cloudflare. L'accueil ne redemandait son programme qu'une fois ; raté deux fois (réseau faible aussi), le premier bouton restait mort. Reproduit sur la version en ligne, corrigé : redemandé tout seul, de 1,5 s à 48 s, et l'appui déjà fait est obéi. Personne ne le voit dans les compteurs : la visite est comptée par ce même programme. Essai : `manque.js`.
+
 ## Creator Plus pendant la semaine à 1 $ : EN LIGNE depuis le 30/12, 11 h 50 (`main` `ee743b7`)
 Demande : son « oui » du 30/12, 10 h 48 (« la personne voit le prix, clique, paie 14,99 $ tout de suite, et sa semaine à 1 $ s'arrête »). Publié sur son oui du 30/12 à 11 h 49 (carte). Migration : aucune. Version : reste `v10` (rien ne change dans le parcours des visiteurs, et la comparaison du 31/12 reste propre). Retour en arrière : déploiement Cloudflare `ddc819a9-6140-4df0-b84d-515dea1855e9` (`e14ecf9`) ; quelqu'un qui aurait déjà pris Creator Plus le garde.
 

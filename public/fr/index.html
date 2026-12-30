@@ -1253,9 +1253,11 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   function ahead(src) { var l = d.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = src; d.head.appendChild(l); }
   function page() { return once('page', function () { return fetch(C.core).then(function (r) { if (!r.ok) throw new Error('not loaded: ' + r.status); return r.text(); }).then(function (t) { var x = d.createElement('template'); x.innerHTML = t; d.body.appendChild(x.content); }); }); }
   V.core = function () { return once('core', function () { C.app.forEach(ahead); return C.app.reduce(function (p, s) { return p.then(function () { return script(s); }); }, page()).then(function () { if (!window.StalakV2) throw new Error('no door'); V.got = 1; if (V.ready) V.ready(); return window.StalakV2; }); }); };
-  V.up = Promise.all(C.prog.map(script)); V.up.catch(function (e) { console.warn(e && e.message); setTimeout(function () { C.prog.forEach(function (s) { script(s).catch(function () {}); }); }, 1500); });
-  var soon = function () { V.core().catch(function (e) { console.warn(e && e.message); }); };
-  V.up.then(function () { setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(soon, { timeout: 2000 }); }, 1200); });
+  // asked for again by itself, later and later (1.5 s to 48 s): a weak network, or the minute after a release, when a new file is not everywhere yet. Otherwise the first button stays dead
+  function again(f, s) { return f().catch(function (e) { console.warn(e && e.message); if (s > 48) throw e; return new Promise(function (ok) { setTimeout(ok, s * 1000); }).then(function () { return again(f, s * 2); }); }); }
+  V.up = again(function () { return Promise.all(C.prog.map(script)); }, 1.5);
+  var soon = function () { again(V.core, 1.5).catch(function () {}); };
+  V.up.then(function () { setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(soon, { timeout: 2000 }); }, 1200); }, function () {});
   V.root.addEventListener('click', soon, { once: true, capture: true });
   /* « À propos de Stalak » */
   var about = d.getElementById('v2about'); V.about = function () { soon(); about.hidden = false; about.scrollTop = 0; about.querySelector('.v2x').focus({ preventScroll: true }); };
