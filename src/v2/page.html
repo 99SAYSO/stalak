@@ -30,6 +30,10 @@
 <g id="i-flake"><path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9"/></g>
 <g id="i-sound"><path d="M4 9.800v4.400h3.400L12 18V6L7.400 9.800z"/><path d="M15.600 9a4.200 4.200 0 010 6"/></g>
 <g id="i-mute"><path d="M4 9.800v4.400h3.400L12 18V6L7.400 9.800z"/><path d="M16 9.600l4.600 4.800M20.600 9.600L16 14.400"/></g>
+<g id="i-lines"><path d="M4.500 7.500h15M4.500 12h15M4.500 16.500h15"/></g>
+<g id="i-add"><rect x="3.600" y="3.600" width="16.800" height="16.800" rx="4.600"/><path d="M12 8v8M8 12h8"/></g>
+<g id="i-more"><path d="M12 5.500h.01M12 12h.01M12 18.500h.01"/></g>
+<g id="i-tel"><rect x="6" y="2.600" width="12" height="18.800" rx="2.800"/><path d="M12 7v7.200M9 11.400l3 3 3-3"/></g>
 <g id="i-share"><path d="M12 14.600V3.600M8 7.200l4-3.800 4 3.800"/><path d="M5 12v6.600c0 1 .8 1.800 1.800 1.800h10.400c1 0 1.800-.8 1.800-1.800V12"/></g>
 <g id="i-dots"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01"/></g>
 <g id="i-part"><path d="M4 9v6M8 5.600v12.800M12 8.600v6.800M16 4.600v14.800M20 9.600v4.800"/></g>
@@ -298,6 +302,7 @@
       <div class="who"><img data-src="a/logo.webp" alt=""><p><b data-t="ofA"></b><span data-t="acF"></span></p><button type="button" data-a="pro" data-t="acP"></button></div>
       <div class="acc">
         <button type="button" data-a="acc-log"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg><span id="acL"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
+        <button type="button" data-a="acc-app" hidden><svg viewBox="0 0 24 24"><use href="#i-tel"/></svg><span data-t="acX"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
         <button type="button" data-a="acc-how" aria-expanded="false" aria-controls="stp"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg><span data-t="howS"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
         <div class="stp" id="stp"><ol class="how"><li><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></i><span><b data-t="hw1"></b><small data-t="hw1s"></small></span></li><li><i class="ic" style="--c:#ffb9b9"><svg viewBox="0 0 24 24"><use href="#i-rec"/></svg></i><span><b data-t="hw2"></b><small data-t="hw2s"></small></span></li><li><i class="ic" style="--c:#a8efc4"><svg viewBox="0 0 24 24"><use href="#i-cut"/></svg></i><span><b data-t="hw3"></b><small data-t="hw3s"></small></span></li></ol></div>
         <button type="button" data-a="acc-help"><svg viewBox="0 0 24 24"><use href="#i-words"/></svg><span data-t="acW"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
@@ -308,6 +313,30 @@
     </div>
   </section>
 
+
+  <!-- Stalak on the phone's home screen: a small phone shows each tap, the lines say it (app.js, appDraw) -->
+  <section class="page" id="pApp"><canvas class="snowc"></canvas>
+    <div class="sc">
+      <div class="lh"><button type="button" class="rb" data-a="app-back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button><button type="button" class="lnk" data-a="app-back" data-t="apL"></button></div>
+      <div class="hs" aria-hidden="true">
+        <div class="tel" data-k="hom">
+          <i class="wb"><img data-src="a/logo.webp" alt=""></i>
+          <i class="top"><b>stalak.app</b><svg viewBox="0 0 24 24"><use href="#i-more"/></svg></i>
+          <i class="bar"><svg class="l" viewBox="0 0 24 24"><use href="#i-lines"/></svg><b>stalak.app</b><svg class="r" viewBox="0 0 24 24"><use href="#i-dots"/></svg><svg class="c" viewBox="0 0 24 24"><use href="#i-share"/></svg></i>
+          <i class="mnu"><b><svg viewBox="0 0 24 24"><use href="#i-share"/></svg><span></span></b><u></u><u></u></i>
+          <i class="sht"><u></u><b><svg viewBox="0 0 24 24"><use href="#i-add"/></svg><span></span></b><u></u></i>
+          <i class="adc"><b></b><em><img data-src="a/logo.webp" alt="">Stalak</em></i>
+          <i class="hom"><u></u><u></u><u></u><u></u><u></u><em><img data-src="a/logo.webp" alt=""><s>Stalak</s></em><u></u><u></u><u></u><q><u></u><u></u><u></u></q></i>
+        </div>
+        <img class="ma" data-src="a/m-pointe.webp" alt=""><img class="mb" data-src="a/m-pouce.webp" alt="">
+      </div>
+      <h2></h2><p class="okp"></p>
+      <button type="button" class="btn y big" data-a="app-go"></button>
+      <ol class="ist"></ol>
+      <p class="fine" data-t="apN"></p>
+    </div>
+    <svg class="apr" viewBox="0 0 48 60" aria-hidden="true"><path d="M17 4h14v27h13L24 56 4 31h13z"/></svg>
+  </section>
 
   <div id="toast" role="status"></div>
 

@@ -46,7 +46,7 @@
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-en.0489012d8d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.18d18cbbb5.js">
+<link rel="preload" as="script" href="/assets/v2.e8260c39e4.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -67,7 +67,7 @@ html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "en", "v": "v11", "note": "4.7/5", "core": "/assets/core-en.8f9b631710.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.18d18cbbb5.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.e0f5e11c3d.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.ba24bc8c5f.js", "old": "/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "en", "v": "v11", "note": "4.7/5", "core": "/assets/core-en.99a02cb7a2.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.e8260c39e4.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.e0f5e11c3d.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.ba24bc8c5f.js", "old": "/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="en"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -195,8 +195,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #sky{pointer-events:none}
 #app[data-s=build] #sky,#app[data-s=pv] #sky,#app[data-s=wrap]:not(.auto) #sky{opacity:1;visibility:visible;transition:opacity var(--d5) ease}
 #app[data-s=ask] #sky{opacity:1;visibility:visible;transition:opacity 150ms ease}
-/* the question of the song, and all that is said before the camera is on: a plain night and a few flakes, nobody's face (30/12, the owner: « les gens s'arrêtent systématiquement sur ma tête ») */
-.nt{position:absolute;inset:0;background:linear-gradient(180deg,#0a2766,#1350a6 78%);opacity:0;transition:opacity 0s var(--d5)}
+/* the question of the song, and all that is said before the camera is on: the night (nuit.js), nobody's face (30/12, the owner: « les gens s'arrêtent systématiquement sur ma tête ») */
+.nt{position:absolute;inset:0;background:linear-gradient(180deg,#081e5a 0,#081e5a 26%,#09388a 41%,#0e4dae 54%,#146adb 73%);opacity:0;transition:opacity 0s var(--d5)}
 #app.k7 .nt,#app[data-s=live]:not(.cam) .nt{opacity:1;transition:none}
 #app.k7 #sky,#app[data-s=live]:not(.cam) #sky{opacity:1;visibility:visible;transition:opacity 260ms ease}
 #snow,.snowc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -995,6 +995,87 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #pLib.pk .gob svg{display:block}
 #pLib.pk .gob i{display:none}
 @media (max-width:350px){.shr{gap:6px}.shr button{gap:4px;font-size:12.500px;padding:0 3px}.shr svg{width:18px;height:18px}}
+
+/* ---------- Stalak on the phone's home screen: the small phone, the lines, the arrow to the browser's own button ---------- */
+#pApp .sc{gap:0;align-items:center;justify-content:safe center;padding-top:calc(72px + var(--st));padding-bottom:calc(20px + var(--sb))}
+#pApp .sc>*{position:relative;max-width:440px}
+#pApp .lh{position:absolute;left:18px;right:18px;top:calc(13px + var(--st));height:46px;max-width:none}
+#pApp .lh .lnk{margin-left:auto;color:#fff;font-size:16.500px;text-decoration-color:rgba(255,255,255,.55)}
+#pApp h2{text-align:center;margin-top:16px;text-wrap:balance}
+#pApp .okp{margin-top:6px}
+#pApp .btn{margin-top:20px;font-size:23px;animation:apb 1.500s ease-in-out infinite}
+@keyframes apb{0%,100%{scale:1}50%{scale:1.025}}
+.hs{display:flex;align-items:flex-end;gap:4px;--th:clamp(150px,calc(100cqh - 520px),236px)}
+.hs>img{height:calc(var(--th)*.74);width:auto;margin-bottom:-4px}
+.hs .mb,[data-w=ok] .hs .ma{display:none}
+[data-w=ok] .hs .mb{display:block}
+.tel{--k:calc(var(--th)/236);position:relative;height:var(--th);width:calc(var(--k)*150);overflow:hidden;background:#cfe6ff;border:4px solid var(--ink);border-radius:calc(var(--k)*24);box-shadow:0 5px 0 var(--ink);font-size:calc(var(--k)*10.500);font-weight:800;font-style:normal}
+.tel i,.tel em{font-style:normal}
+.tel>i{position:absolute;inset:0;opacity:0;transition:opacity var(--d2) ease}
+.tel svg{width:calc(var(--k)*19);height:calc(var(--k)*19);stroke-width:2.600;flex:none}
+/* Stalak in the browser, and the browser's bar */
+.tel .wb{opacity:1;background:linear-gradient(#0b2f73,#1f6fd6 60%,#8cc6ff);display:grid;place-items:center}
+.tel .wb img{width:42%;margin-bottom:18%}
+.tel .bar,.tel .top{inset:auto 6% calc(var(--k)*9);height:calc(var(--k)*31);border-radius:99px;background:#fff;border:2.500px solid var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--k)*6)}
+.tel .top{inset:calc(var(--k)*9) 6% auto}
+.tel .bar .c{display:none}
+[data-w=i18] .bar .l,[data-w=i18] .bar .r,[data-w=i18] .bar b,[data-w=i27] .bar .r,[data-w=i26] .bar .l{display:none}
+[data-w=i27] .bar b,[data-w=i26] .bar b{margin:0 auto}
+[data-w=i18] .bar{justify-content:center}
+[data-w=i18] .bar .c{display:block}
+.tel[data-k=bar] .bar,.tel[data-k=mnu] .bar,.tel[data-k=top] .top{opacity:1}
+/* what is to be touched: yellow, and it is pressed again and again */
+[data-w=i27] .bar .l,[data-w=i26] .bar .r,[data-w=i18] .bar .c,.top svg,.mnu b,.sht b,.adc b{background:var(--y);border-radius:calc(var(--k)*8);box-shadow:0 0 0 2.500px var(--ink);animation:tap 700ms ease-in-out infinite alternate}
+@keyframes tap{0%{scale:1}100%{scale:1.13}}
+.tel .mnu,.tel .sht{inset:auto 6% calc(var(--k)*48);background:#fff;border:2.500px solid var(--ink);border-radius:calc(var(--k)*13);padding:calc(var(--k)*9);display:grid;gap:calc(var(--k)*8);translate:0 14px;transition:opacity var(--d2) ease,translate var(--d3) var(--out)}
+.tel .sht{inset:auto 0 0;border-width:2.500px 0 0;border-radius:calc(var(--k)*16) calc(var(--k)*16) 0 0;padding:calc(var(--k)*14) calc(var(--k)*10) calc(var(--k)*18);gap:calc(var(--k)*11)}
+[data-w=in] .sht{inset:calc(var(--k)*48) 6% auto;border-width:2.500px;border-radius:calc(var(--k)*13);padding:calc(var(--k)*10)}
+.tel[data-k=mnu] .mnu,.tel[data-k=sht] .sht{opacity:1;translate:0 0}
+.mnu b,.sht b{display:flex;align-items:center;gap:calc(var(--k)*5);padding:calc(var(--k)*5);line-height:1.1;animation-name:tap2}
+@keyframes tap2{0%{scale:.98}100%{scale:1.04}}
+.tel u{display:block;height:calc(var(--k)*9);border-radius:9px;background:#d5dfee}
+.tel u:last-child{width:70%}
+.tel .adc{background:#eef5ff;display:block}
+.tel[data-k=adc] .adc,.tel[data-k=hom] .hom{opacity:1}
+.adc b{position:absolute;right:8%;top:calc(var(--k)*14);padding:calc(var(--k)*6) calc(var(--k)*9)}
+.adc em{position:absolute;left:8%;right:8%;top:calc(var(--k)*62);display:flex;align-items:center;gap:calc(var(--k)*8);padding:calc(var(--k)*8);background:#fff;border:2.500px solid var(--ink);border-radius:calc(var(--k)*12);font-size:calc(var(--k)*13)}
+.adc img{width:calc(var(--k)*32);height:auto}
+/* the home screen: the icon falls into its place */
+.tel .hom{display:grid;grid-template-columns:repeat(3,1fr);align-content:start;gap:calc(var(--k)*17) calc(var(--k)*13);padding:calc(var(--k)*16) calc(var(--k)*14);background:linear-gradient(#9fd0ff,#e6f3ff)}
+.hom u,.hom u:last-child{width:auto;height:auto;aspect-ratio:1;border-radius:26%;background:rgba(255,255,255,.72)}
+.hom em{position:relative;z-index:1}
+.hom em img{display:block;width:142%;margin:-21%;max-width:none;filter:drop-shadow(0 3px 0 rgba(10,13,20,.5))}
+.hom s{position:absolute;left:50%;top:calc(100% + var(--k)*7);translate:-50% 0;text-decoration:none;font:400 calc(var(--k)*11.500)/1 'Lilita One',sans-serif}
+.tel[data-k=hom] .hom em img{animation:apd 900ms cubic-bezier(.3,.7,.4,1) both}
+.tel[data-k=hom] .hom s{animation:aps 260ms ease 640ms both}
+@keyframes apd{0%{transform:translateY(-190%) scale(1.5) rotate(-14deg);opacity:0}38%{transform:none;opacity:1}46%{transform:scale(1.16,.82) translateY(8%)}64%{transform:translateY(-24%) scale(.97,1.05)}82%{transform:scale(1.05,.95) translateY(2%)}100%{transform:none}}
+@keyframes aps{0%{opacity:0;translate:-50% -4px}}
+.hom q::before,.hom q::after{content:none}
+.hom q{position:absolute;left:6%;right:6%;bottom:calc(var(--k)*8);display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--k)*13);padding:calc(var(--k)*7) calc(var(--k)*10);border-radius:calc(var(--k)*15);background:rgba(255,255,255,.55)}
+/* the lines: the one shown on the small phone is lit */
+.ist{align-self:center;width:100%;margin-top:16px;background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:0 4px 0 var(--ink);overflow:hidden}
+.ist li{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 14px;font-size:16.500px;font-weight:800;line-height:1.2;transition:background-color var(--d3) ease}
+.ist li+li{border-top:2.500px solid var(--ice)}
+.ist li.on{background:#ffe27a}
+.ist small{display:block;font-size:14px;font-weight:700;color:var(--soft);line-height:1.3}
+.ist .ic{width:38px;height:38px;border-radius:12px;border-width:2.500px;box-shadow:none;background:#fff}
+.ist .ic svg{width:24px;height:24px;stroke-width:2.500}
+.ist .ic .d{stroke-width:4.200}
+.tel .top svg,.tel .bar .r{stroke-width:3.600}
+[data-w=cr] .top svg,[data-w=pad] .top svg{stroke-width:2.600}
+.ist .ic img{width:30px;height:auto}
+#pApp .fine{color:var(--ink);font-size:13.500px;font-weight:700;text-align:center;margin-top:10px}
+/* the arrow bounces over the browser's own button, while the first tap is shown */
+.apr{position:absolute;bottom:calc(6px + var(--sb));left:50%;width:34px;height:43px;margin-left:-17px;fill:#ffd025;stroke:var(--ink);stroke-width:5;opacity:0;transition:opacity var(--d3) ease;pointer-events:none;animation:apf 640ms cubic-bezier(.4,0,.6,1) infinite alternate}
+#pApp:is([data-w=i27],[data-w=i26],[data-w=i18]) .sc{padding-bottom:calc(58px + var(--sb))}
+#pApp.one:is([data-w=i27],[data-w=i26],[data-w=i18]) .apr{opacity:1}
+[data-w=i27] .apr{left:19%}
+[data-w=i26] .apr{left:86%}
+@keyframes apf{0%{transform:translateY(-9px)}100%{transform:none}}
+@container (max-height:700px){#pApp .sc{padding-top:calc(58px + var(--st))}#pApp h2{font-size:26px;margin-top:12px}#pApp .okp{font-size:15px;margin-top:3px}.hs{--th:clamp(126px,calc(100cqh - 470px),190px)}.ist{margin-top:11px}.ist li{min-height:47px;padding:4px 13px;font-size:15.500px}.ist small{font-size:13px}.ist .ic{width:34px;height:34px}#pApp .fine{margin-top:7px;font-size:13px}}
+@container (max-height:540px){#pApp .sc{justify-content:flex-start}}
+@container (max-width:350px){#pApp h2{font-size:22px}#pApp .okp{font-size:14px}#pApp .fine{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.apr,#pApp .btn,.tel *{animation:none!important}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1028,6 +1109,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 <g id="i-flake"><path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9"/></g>
 <g id="i-sound"><path d="M4 9.800v4.400h3.400L12 18V6L7.400 9.800z"/><path d="M15.600 9a4.200 4.200 0 010 6"/></g>
 <g id="i-mute"><path d="M4 9.800v4.400h3.400L12 18V6L7.400 9.800z"/><path d="M16 9.600l4.600 4.800M20.600 9.600L16 14.400"/></g>
+<g id="i-lines"><path d="M4.500 7.500h15M4.500 12h15M4.500 16.500h15"/></g>
+<g id="i-add"><rect x="3.600" y="3.600" width="16.800" height="16.800" rx="4.600"/><path d="M12 8v8M8 12h8"/></g>
+<g id="i-more"><path d="M12 5.500h.01M12 12h.01M12 18.500h.01"/></g>
+<g id="i-tel"><rect x="6" y="2.600" width="12" height="18.800" rx="2.800"/><path d="M12 7v7.200M9 11.400l3 3 3-3"/></g>
 <g id="i-share"><path d="M12 14.600V3.600M8 7.200l4-3.800 4 3.800"/><path d="M5 12v6.600c0 1 .8 1.800 1.800 1.800h10.400c1 0 1.800-.8 1.800-1.800V12"/></g>
 <g id="i-dots"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01"/></g>
 <g id="i-part"><path d="M4 9v6M8 5.600v12.800M12 8.600v6.800M16 4.600v14.800M20 9.600v4.800"/></g>
@@ -1266,6 +1351,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
       <div class="who"><img data-src="/img/v2/logo.d17dbd33ff.webp" alt=""><p><b data-t="ofA"></b><span data-t="acF"></span></p><button type="button" data-a="pro" data-t="acP"></button></div>
       <div class="acc">
         <button type="button" data-a="acc-log"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg><span id="acL"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
+        <button type="button" data-a="acc-app" hidden><svg viewBox="0 0 24 24"><use href="#i-tel"/></svg><span data-t="acX"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
         <button type="button" data-a="acc-how" aria-expanded="false" aria-controls="stp"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg><span data-t="howS"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
         <div class="stp" id="stp"><ol class="how"><li><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></i><span><b data-t="hw1"></b><small data-t="hw1s"></small></span></li><li><i class="ic" style="--c:#ffb9b9"><svg viewBox="0 0 24 24"><use href="#i-rec"/></svg></i><span><b data-t="hw2"></b><small data-t="hw2s"></small></span></li><li><i class="ic" style="--c:#a8efc4"><svg viewBox="0 0 24 24"><use href="#i-cut"/></svg></i><span><b data-t="hw3"></b><small data-t="hw3s"></small></span></li></ol></div>
         <button type="button" data-a="acc-help"><svg viewBox="0 0 24 24"><use href="#i-words"/></svg><span data-t="acW"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
@@ -1275,7 +1361,28 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
       </div>
     </div>
   </section>
-
+  <section class="page" id="pApp"><canvas class="snowc"></canvas>
+    <div class="sc">
+      <div class="lh"><button type="button" class="rb" data-a="app-back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button><button type="button" class="lnk" data-a="app-back" data-t="apL"></button></div>
+      <div class="hs" aria-hidden="true">
+        <div class="tel" data-k="hom">
+          <i class="wb"><img data-src="/img/v2/logo.d17dbd33ff.webp" alt=""></i>
+          <i class="top"><b>stalak.app</b><svg viewBox="0 0 24 24"><use href="#i-more"/></svg></i>
+          <i class="bar"><svg class="l" viewBox="0 0 24 24"><use href="#i-lines"/></svg><b>stalak.app</b><svg class="r" viewBox="0 0 24 24"><use href="#i-dots"/></svg><svg class="c" viewBox="0 0 24 24"><use href="#i-share"/></svg></i>
+          <i class="mnu"><b><svg viewBox="0 0 24 24"><use href="#i-share"/></svg><span></span></b><u></u><u></u></i>
+          <i class="sht"><u></u><b><svg viewBox="0 0 24 24"><use href="#i-add"/></svg><span></span></b><u></u></i>
+          <i class="adc"><b></b><em><img data-src="/img/v2/logo.d17dbd33ff.webp" alt="">Stalak</em></i>
+          <i class="hom"><u></u><u></u><u></u><u></u><u></u><em><img data-src="/img/v2/logo.d17dbd33ff.webp" alt=""><s>Stalak</s></em><u></u><u></u><u></u><q><u></u><u></u><u></u></q></i>
+        </div>
+        <img class="ma" data-src="/img/v2/m-pointe.67e29aab3f.webp" alt=""><img class="mb" data-src="/img/v2/m-pouce.4aa524d6ee.webp" alt="">
+      </div>
+      <h2></h2><p class="okp"></p>
+      <button type="button" class="btn y big" data-a="app-go"></button>
+      <ol class="ist"></ol>
+      <p class="fine" data-t="apN"></p>
+    </div>
+    <svg class="apr" viewBox="0 0 48 60" aria-hidden="true"><path d="M17 4h14v27h13L24 56 4 31h13z"/></svg>
+  </section>
 
   <div id="toast" role="status"></div>
   <input type="file" id="fSong" accept=".mp3,.wav,.m4a,.aac,.flac,.aif,.aiff,.ogg,.oga,.caf,audio/mpeg,audio/wav,audio/x-m4a,audio/aac,audio/flac,audio/aiff" hidden>
@@ -1291,6 +1398,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   /* a picture that came damaged or not at all (a weak network, a new version being put online): asked for again, up to three times, the last ones past what the browser had kept */
   R.addEventListener('error', function (e) { var i = e.target, n; if (i.tagName !== 'IMG' || !i.getAttribute('src') || (n = i.again = (i.again || 0) + 1) > 3) return; var s = i.getAttribute('src').split('?again')[0]; setTimeout(function () { i.src = n > 1 ? s + '?again' + n : s; }, 500 * n); }, true);
   V.root = R; V.host = host;
+  /* Chrome on Android offers to put Stalak with the apps: kept for the button of « Mets Stalak sur ton téléphone » (app.js) */
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); V.bip = e; }); addEventListener('appinstalled', function () { V.bip = null; V.inst = 1; if (V.onapp) V.onapp(); });
   /* « go »: sent here by the browser of an app that cannot save a video (app.js, « outside »). It is the same visit, and the button has already been touched. The address loses it at once */
   var q = new URLSearchParams(location.search), on = q.get('go'); if (/^[0-9a-f]{24}$/.test(on || '')) { V.on = on; q.delete('go'); try { history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) {} }
   V.vid = V.on || Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return b.toString(16).padStart(2, '0'); }).join(''); var app = R.getElementById('app'), go = R.getElementById('go');

@@ -8,6 +8,9 @@ Branche `claude/project-thread-snyygn`, partie de `main` `e14ecf9`, `main` `ee74
 - 30/12, 11 h 17 : il préfère la cassette, « les autres je trouve c'est trop » ; il aime que la caméra s'active vite ; « Je veux juste optimiser un maximum mon funnel ».
 - 30/12, 11 h 29 : il choisit « Son, puis caméra aussitôt » (une adresse de test, la caméra s'ouvre toute seule dès que le son est mis).
 
+- 30/12, 11 h 58 : « les cookies doivent etre demandé bien plus tot ».
+- 30/12, 12 h 03, après son essai : le décor de la cassette « un peu trop simple », la barre de comparaison pas fluide, refaire les pages « crée ton compte Stalak » etc., « Filmer un nouveau snippet » sans le son d'avant, « un truc ultra simple » pour mettre Stalak sur le téléphone. 12 h 26 : il choisit le décor « La nuit qui danse ».
+
 ## Ce qui change
 1. **La page du son** : son visage n'y est plus. Fond de nuit et neige, « Mets ton son dedans. », la cassette (étiquette « TON SON »), un seul bouton jaune « Choisir mon son », un petit lien « Mon son est dans une vidéo ». Toucher la cassette ouvre aussi les fichiers. Listes `accept` inchangées.
 2. **Le son choisi** : son nom s'écrit sur l'étiquette, les bobines tournent, « À ton tour. », et la caméra est demandée toute seule pendant que l'app écoute le son (0,5 s après, l'écran suivant au bout de 1 s au moins). La cassette va se ranger dans le bouton du son, en bas à droite, qui a maintenant son dessin.
@@ -18,8 +21,14 @@ Branche `claude/project-thread-snyygn`, partie de `main` `e14ecf9`, `main` `ee74
 7. Nouveau compteur `song_back` (flèche ou « retour » depuis la page du son), `VERSION` `v11` (« v2.2 »). Guide de l'aide en ligne mis à jour.
 8. Reprise de la branche `claude/project-thread-pdublb` (commit `1a77d66`, `src/v2/chargeur.js`) : si le programme de l'accueil n'arrive pas (réseau faible, ou la minute qui suit une publication), il est redemandé tout seul, de plus en plus tard, et l'appui déjà fait est obéi. Avant, après deux échecs, le premier bouton restait mort. Essayé avec 2 et 3 échecs de suite (téléphone et ordinateur).
 
+9. **Le décor « La nuit qui danse »** (`src/v2/nuit.js`, sur le canevas de la neige) : lune, collines, barres de son dans le ciel. Elles évitent la flèche et la lune, et s'effacent tant que la question des cookies est là. 0,44 ms par image sur un processeur ralenti 4 fois.
+10. **« Ta vidéo est prête »** : la barre avant / après est fluide, à la main aussi, avec effets et filtre.
+11. **« Filmer un nouveau snippet »** : la cassette, sans son.
+12. **Les pages du compte** (connexion, création, mot de passe, code, « Ton compte », formules, « Merci », aide) au look de la V2 : `src/v2/compte.css` et `compte.js`, chargés par la V2 seulement ; `/v1/` ne change pas. Google d'abord, « Plutôt avec mon e-mail » ouvre le reste. Aucun champ, aucun texte de prix, aucun appel au serveur n'est changé.
+13. **« Mets Stalak sur ton téléphone »** (`#pApp` ; `appDraw`, `appWay` dans `app.js`) : proposée UNE fois, après le premier snippet enregistré, en quittant « C'est enregistré ! » (« Plus tard » en haut), puis toujours dans « Mon compte », « Installer sur mon téléphone ». Android / Chrome : un bouton, la fenêtre du téléphone, fini. iPhone : un petit téléphone montre chaque appui et une flèche rebondit vers le bouton de Safari, selon la version (18 et avant : Partager en bas au milieu ; 26 : trois points à droite ; 27 : trois traits à gauche). Dans Instagram, TikTok… : seulement dans « Mon compte », où elle dit d'ouvrir d'abord le navigateur. Jamais sur ordinateur ni dans l'app déjà installée. Compteurs `app_shown`, `app_go`, `app_ok`, `app_in`.
+
 ## Fichiers
-`src/v2/page.html`, `app.css`, `app.js`, `cookies.js`, `dehors.css`, `chargeur.js`, `img/cassette.webp`, `img/bobine.webp`, `functions/_lib/metrics.js`, `help-guide.js`, `releases.js`, `VERSION`, `tests/backend/run.mjs`, `docs/stats/compteurs.md`, `public/`. `src/app.js` n'est pas modifié.
+`src/v2/page.html`, `app.css`, `app.js`, `cookies.js`, `entree.js`, `nuit.js`, `compte.css`, `compte.js`, `fabrique.py`, `dehors.css`, `chargeur.js`, `img/lune.webp`, `img/monts.webp`, `img/m-passe.webp`, `img/cassette.webp`, `img/bobine.webp`, `functions/_lib/metrics.js`, `help-guide.js`, `releases.js`, `VERSION`, `tests/backend/run.mjs`, `docs/stats/compteurs.md`, `public/`. `src/app.js` n'est pas modifié.
 
 ## Essayé (simulé, jamais sur un vrai iPhone)
 - Son mis puis caméra : 393, 320, 375 et 430 px, tablette, ordinateur 1440 px, français et anglais, caméra jamais demandée, déjà acceptée, refusée.

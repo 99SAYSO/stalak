@@ -14,7 +14,7 @@
     if (q < .45){ K7.style.removeProperty('--kc'); return null; } K7.style.setProperty('--kc', q.toFixed(3)); return y0;
   }
   function put(){ const k = calm(), y = box() && k && !wide.matches ? room(k) : null; if (y == null) return show(false); box().style.setProperty('--cct', Math.round(y) + 'px'); show(true); }
-  function look(){ clearTimeout(t); const b = box(), k = b && !wide.matches ? calm() : ''; if (k !== 'song') K7.style.removeProperty('--kc'); else room(k);   // at once, so that the cassette comes at the right size
+  function look(){ clearTimeout(t); const b = box(), k = b && !wide.matches ? calm() : ''; const y = k === 'song' ? room(k) : K7.style.removeProperty('--kc') && null; V2.host.classList.toggle('ckw', k === 'song' && y != null);   // at once, so that the cassette comes at the right size
     if (!b){ h.classList.remove('v2ck'); return show(false); } if (!k) show(false); else t = setTimeout(put, 520); }   // 520 ms: the page is in place
   window.__stalakCcNow = 1;   // it is this file that waits for the right moment
   new MutationObserver(look).observe(document.body, { childList: true });

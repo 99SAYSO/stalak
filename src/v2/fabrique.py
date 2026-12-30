@@ -17,7 +17,7 @@ import porte
 
 IMG = '/img/v2/'
 LAST_V1 = 'v8'   # the version (functions/_lib/releases.js) that the pages /v1/ count their visits with: the two can be told apart
-JS = ['engine', 'offre', 'montage', 'ralenti', 'lecteur', 'caler', 'importer', 'garde', 'sortie', 'retour', 'app', 'cookies']
+JS = ['engine', 'offre', 'montage', 'ralenti', 'lecteur', 'caler', 'importer', 'garde', 'sortie', 'retour', 'nuit', 'app', 'cookies', 'compte']
 
 
 def ver(name, data):
@@ -73,7 +73,7 @@ def make(out, src, meta, PAGE, VENDOR, ASSETS, app_js, css, markup, consent, fon
     # STALAK_ABONNE=1: for the test address of a branch, with ?abonne to see the app as a subscriber does. Never on main
     app2 = asset('app2.js', phone_mq.rewrite(porte.patch(app_js, read('porte.js'), os.environ.get('STALAK_ABONNE') == '1')))
     sheet = paths(read('app.css'), 'app.css'); body = no_notes(paths(read('page.html'), 'page.html'))
-    entry = paths(read('entree.js'), 'entree.js'); light = read('dehors.css'); boot = read('chargeur.js')
+    entry = paths(read('entree.js'), 'entree.js'); light = read('dehors.css'); boot = read('chargeur.js'); dress = paths(read('compte.css'), 'compte.css')
     hide = 'html.v2 body>*:not(#v2)' + ''.join(':not(' + s + ')' for s in OVER) + '{display:none!important}'
     for lang in ('en', 'fr'):
         t = markup[lang]; P = PAGE[lang]
@@ -82,7 +82,7 @@ def make(out, src, meta, PAGE, VENDOR, ASSETS, app_js, css, markup, consent, fon
         for mark in ('<section class="proof"', '<div class="bands"', '<footer class="ft"'):
             assert t.count(mark) == 1, 'the home of the V1: ' + mark + ' found ' + str(t.count(mark)) + ' times'
             i = t.index(mark); e = element(t, i); t = t[:i] + t[i + len(e):]; about.append(e)
-        core = asset('core-' + lang + '.txt', no_notes('<style>' + css + '</style>\n' + t + rot(lang)))
+        core = asset('core-' + lang + '.txt', no_notes('<style>' + css + '</style>\n<style>' + dress + '</style>\n' + t + rot(lang)))   # compte.css after the V1's sheet: its pages that open over the V2 look like it
         fr = lang == 'fr'; screen = body.replace('4,7/5', note['fr'])
         if not fr:
             for a, b in HOME_EN: assert screen.count(a) == 1, 'page.html: ' + a[:60]; screen = screen.replace(a, b.replace('4.7/5', note['en']))

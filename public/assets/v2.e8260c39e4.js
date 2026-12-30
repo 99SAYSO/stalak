@@ -1102,6 +1102,42 @@ const Retour = (() => {
   return { set(o){ app = o; }, step, get at(){ return at; }, get before(){ return before; } };
 })();
 
+/* nuit.js */
+/* ---------- the night around the cassette: « La nuit qui danse », chosen by the owner on 30/12 (« le décor est un peu trop simple là ») ----------
+   His drawing (made with ChatGPT), taken apart so that it lives: the moon and the hills are cut from it (lune.webp, monts.webp), the bars and the stars are drawn here at the same places
+   and in the same colours. The bars go up and down by themselves, on a slow beat. Drawn on the canvas of the snow, behind the flakes (app.js, snowRun) */
+V2.night = (() => {
+  const app = V2.root.getElementById('app'), q = s => V2.root.querySelector(s), INK = '#0a0d14';
+  const pic = s => { const i = new Image(); i.decoding = 'async'; i.src = s; return i; }; let moon, hills;
+  // each bar in the drawing (941 wide): left, right, top, bottom (from the highest one), colour
+  const B = [[2,31,128,338,'#81c9fd'],[42,68,170,354,'#aedfff'],[78,101,214,375,'#87cefe'],[111,133,246,392,'#92d2ff'],[144,166,226,377,'#9bd7fd'],[176,201,181,351,'#aedfff'],[212,240,120,324,'#addefe'],[251,282,61,299,'#acdefe'],[294,328,7,316,'#abddfe'],[340,372,67,348,'#79c8fe'],[383,411,136,382,'#9dd7fd'],[422,448,203,410,'#addefe'],[459,484,264,439,'#8cd0fd'],[494,517,316,464,'#b1dffe'],[528,551,353,471,'#9ed7fd'],[562,586,333,456,'#92d2fe'],[597,625,286,435,'#afdfff'],[636,667,235,409,'#aedfff'],[679,712,191,382,'#a5dafe'],[723,758,162,362,'#a4dafe'],[769,801,207,384,'#82cbfd'],[811,837,263,410,'#aedfff'],[848,871,305,435,'#afdfff'],[882,903,331,444,'#8bcffb'],[913,935,304,423,'#92d2fd']], TALL = 478;
+  // the stars: x (0 to 1), y (0 to 1, from the top to the title), size; 4 branches or a dot, yellow or white
+  const ST = [[.225,.15,22,4],[.633,.39,30,4],[.26,.92,17,4],[.74,.93,18,4],[.257,.09,4.6],[.053,.26,4.6],[.156,.42,5.4],[.444,.26,4.8],[.55,.54,4.4],[.692,.08,4.6],[.962,.5,4.6],[.917,.61,4.6],[.042,.93,4.6],[.95,.95,4.6],[.42,.97,4.6],[.512,.14,8,0,1],[.84,.97,7,0,1]];
+  let up = 0, mu = 0;   // how much the bars and the moon are there: 0 while the cookie card holds their place
+  return (g, w, h, t, dt, calm) => {
+    if (!moon){ moon = pic('/img/v2/lune.d808277884.webp'); hills = pic('/img/v2/monts.8c60809cf1.webp'); }
+    const u = Math.max(Math.min(w / 390, h / 614), w / 470), title = q('#tSong'), cas = q('#cas'), arrow = q('#tL').getBoundingClientRect(), y0 = arrow.top - V2.host.getBoundingClientRect().top, song = app.classList.contains('k7');
+    const low = title.offsetTop - 9 * u, foot = (cas.offsetHeight ? cas.offsetTop + cas.offsetHeight : h - 178 * u) - 27 * u, sky = !V2.host.classList.contains('ckw'), free = song && sky, ease = calm ? 1 : Math.min(1, dt * 5);
+    up += ((free ? 1 : 0) - up) * ease; mu += ((sky ? 1 : 0) - mu) * ease; if (up < .01) up = 0;
+    // the hills, on each side of the cassette, their feet in the snow
+    if (song && hills.naturalWidth){ const k = u * 390 / 941, y = foot - 146 * k; g.globalAlpha = 1; g.drawImage(hills, 0, 0, 266, 150, 0, y, 266 * k, 150 * k); g.drawImage(hills, 668, 0, 273, 150, w - 273 * k, y, 273 * k, 150 * k); }
+    // the stars, each at its own pace
+    for (let i = 0; i < ST.length; i++){ const [x, y, s, b, gold] = ST[i], X = x * w, Y = Math.max(8, low * y), r = b ? s * u * .22 : s * u * .4, z = calm ? 1 : .5 + .5 * Math.sin(t * (.9 + i % 5 * .23) + i * 1.9); g.fillStyle = gold ? '#ffd23f' : '#fff'; g.globalAlpha = .45 + .55 * z; g.beginPath();
+      if (b){ const R = r * 2.1 * (.82 + .18 * z), n = R * .16; g.moveTo(X, Y - R); g.quadraticCurveTo(X + n, Y - n, X + R, Y); g.quadraticCurveTo(X + n, Y + n, X, Y + R); g.quadraticCurveTo(X - n, Y + n, X - R, Y); g.quadraticCurveTo(X - n, Y - n, X, Y - R); } else g.arc(X, Y, r, 0, 7); g.fill(); }
+    // the moon, in the corner: as big as the room allows
+    const mr = Math.min(.1125 * w, low * .17, 64 * u), mx = w - mr - 20 * u, my = y0 + mr + Math.max(0, (low - y0) * .04); if (moon.naturalWidth && mr > 8){ g.globalAlpha = mu; g.drawImage(moon, mx - mr, my - mr, mr * 2, mr * 2); }
+    if (!up || low < 40) return void (g.globalAlpha = 1); g.globalAlpha = up;
+    // the bars: between the top of the screen and the title, never over the arrow nor the moon
+    const kx = w / 941, H = Math.min(TALL * kx, low - 10), top = low - H, ax = arrow.right - V2.host.getBoundingClientRect().left + 7, ay = y0 + arrow.height + 8, edge = Math.max(3.2, 6.6 * kx), beat = (t * 1.55) % 1, hit = Math.exp(-beat * 4.2), turn = Math.floor(t * 1.55), got = app.dataset.p === 'got' ? 1.18 : 1;
+    g.lineCap = 'round';
+    for (let i = 0; i < B.length; i++){ const [x1, x2, a, b, c] = B[i], x = (x1 + x2) / 2 * kx, r = (x2 - x1) / 2 * kx; let ya = top + a / TALL * H, yb = top + b / TALL * H; const mid = (ya + yb) / 2;
+      const live = calm ? 1 : (.66 + .2 * Math.sin(t * 2.1 + i * .62) * Math.sin(t * .83 + i * .37 + 1) + .3 * hit * (.45 + .55 * Math.abs(Math.sin(i * 2.4 + turn * 1.7)))) * got, half = (yb - ya) / 2 * Math.min(1, live) * (.25 + .75 * up), drift = calm ? 0 : Math.sin(t * .9 + i * .45) * 4 * u * Math.min(1, H / 160);
+      ya = Math.max(mid - half + drift, edge + 4); yb = Math.min(mid + half + drift, low - edge); if (x - r - edge < ax) ya = Math.max(ya, ay + edge); { const dx = Math.max(0, Math.abs(x - mx) - r); if (dx < mr + 6) ya = Math.max(ya, my + Math.sqrt((mr + 6) ** 2 - dx * dx) + edge); }
+      if (yb - ya < r * 2) continue; g.beginPath(); g.moveTo(x, ya + r); g.lineTo(x, yb - r); g.lineWidth = 2 * (r + edge); g.strokeStyle = INK; g.stroke(); g.lineWidth = 2 * r; g.strokeStyle = c; g.stroke(); }
+    g.globalAlpha = 1;
+  };
+})();
+
 /* app.js */
 /* Stalak V2 (29/12/2026, « ca sera la v2 »): the camera is the home screen. Its look is the mock-up the owner approved (site_src/maquette/).
    This page listens to the song, films, places the takes, cuts on the beat and shows the edit (engine.js, montage.js, lecteur.js…). What comes after is the app's own,
@@ -1152,7 +1188,12 @@ fr: {
   mkT: 'Ta vidéo se prépare', mkP: 'Reste sur cette page, ça va vite.', mkX: 'Annuler', mkS: 'J’arrête…', doT: 'Ta vidéo est prête', ofT: 'Poste-la', ofTb: 'sans filigrane', ofA: 'Gratuit', ofP: '7 jours de Pro compris', ofGo: 'Retirer pour {p}', ofGo0: 'Passer Pro', ofS: 'Enregistrer gratuitement', ofSs: 'avec le filigrane', ofSsfx: 'avec le filigrane, sans les effets', ofSslk: 'avec le filigrane, sans le filtre', ofSsal: 'avec le filigrane, sans effet ni filtre',
   ft1: 'Sans filigrane', ft2: 'Effets', ft3: 'Paroles', ft4: 'Filtres', avT: 'Les filtres premium et l’absence de watermark font toute la différence.', ofE: 'et', ofEb: 'avec les effets', edGo: 'La version Pro pour {p}', edGo0: 'Avoir la version Pro', okT: 'C’est enregistré !', okP: 'Ton snippet est sur ton téléphone. Poste-le.', okPd: 'Ton snippet est dans tes téléchargements. Poste-le.', okS: 'Partager', nxT: 'On en fait un deuxième ?', nxP: 'Ton son est déjà là. Choisis la suite.', nx1: 'D’autres coupes', nx2: 'Un autre passage', nx3: '10 vidéos d’un coup', okE: 'Voir mes snippets', tryT: 'Tu essaies les effets Pro', tryL: 'Tu essaies un filtre Pro', tryG: 'Garder pour {p}', tryG0: 'Passer Pro',
   nwK: 'Garder le filigrane', aNw: 'Retirer le filigrane', aEdit: 'Retour au montage',
-  lbT: 'Mes snippets', lbA: 'Mon compte', lbC: 'Compte', lbGo: 'Filmer un nouveau snippet', lbGo1: 'Filmer mon 1er snippet', lbN: 'Nouveau', lbNx: '\nTon prochain\nsnippet', lbN1: '\nTon premier\nsnippet', lbTod: 'Aujourd’hui', lbYes: 'Hier', lbS: '{s} s', snE: 'Modifier le montage', acF: 'Ta formule', acP: 'Passer Pro', acPm: 'Gérer', acL: 'Me connecter', acLm: 'Mon compte Stalak', acO: 'L’ancienne version', acOs: 'Clip entier, coupes à la main', acA: 'À propos de Stalak', acW: 'Nous écrire', acG: 'Langue', acGn: 'Français',
+  apT: 'Mets Stalak sur ton téléphone', apP: 'Il s’ouvre en un appui, comme une appli.', apL: 'Plus tard', apGo: 'Ajouter Stalak', apD: 'C’est fait !', apDp: 'Stalak est avec tes applis.', apI: 'Ouvre d’abord Stalak dans ton navigateur', apIp: 'Ensuite, reviens ici : « Mon compte ».', apN: 'Tes snippets déjà faits restent dans ton navigateur.',
+  apS: 'Partager', apH: 'Sur l’écran d’accueil', apHa: 'Ajouter à l’écran d’accueil', apA: 'Ajouter', apO: 'Ouvrir dans le navigateur',
+  ap: { i27: [['lines', 'Touche les trois traits', 'en bas, à gauche de l’adresse'], ['share', 'Touche « Partager »', 'puis « Afficher plus »'], ['add', 'Touche « Sur l’écran d’accueil »'], ['', 'Touche « Ajouter »']], i26: [['dots', 'Touche les trois points', 'en bas, à droite de l’adresse'], ['share', 'Touche « Partager »', 'puis « Afficher plus »'], ['add', 'Touche « Sur l’écran d’accueil »'], ['', 'Touche « Ajouter »']],
+    i18: [['share', 'Touche « Partager »', 'en bas de l’écran, au milieu'], ['add', 'Touche « Sur l’écran d’accueil »', 'descends un peu dans la liste'], ['', 'Touche « Ajouter »']], pad: [['share', 'Touche « Partager »', 'en haut, à droite'], ['add', 'Touche « Sur l’écran d’accueil »', 'descends un peu dans la liste'], ['', 'Touche « Ajouter »']], cr: [['share', 'Touche « Partager »', 'à côté de l’adresse'], ['add', 'Touche « Sur l’écran d’accueil »', 'descends un peu dans la liste'], ['', 'Touche « Ajouter »']],
+    and: [['more', 'Touche les trois points', 'en haut, à droite'], ['add', 'Touche « Ajouter à l’écran d’accueil »'], ['', 'Touche « Installer »']], in: [['dots', 'Touche les trois points', 'en haut, à droite'], ['go', 'Touche « Ouvrir dans le navigateur »']] },
+  lbT: 'Mes snippets', lbA: 'Mon compte', lbC: 'Compte', lbGo: 'Filmer un nouveau snippet', lbGo1: 'Filmer mon 1er snippet', lbN: 'Nouveau', lbNx: '\nTon prochain\nsnippet', lbN1: '\nTon premier\nsnippet', lbTod: 'Aujourd’hui', lbYes: 'Hier', lbS: '{s} s', snE: 'Modifier le montage', acF: 'Ta formule', acP: 'Passer Pro', acPm: 'Gérer', acL: 'Me connecter', acLm: 'Mon compte Stalak', acX: 'Installer sur mon téléphone', acO: 'L’ancienne version', acOs: 'Clip entier, coupes à la main', acA: 'À propos de Stalak', acW: 'Nous écrire', acG: 'Langue', acGn: 'Français',
   tNet: 'Pas de connexion pour l’instant. Réessaie dans un moment.', xMem: 'Pas assez de mémoire ici pour une vidéo aussi longue. Choisis un passage plus court.', xHid: 'Tu as quitté Stalak pendant l’export. Relance-le et reste sur la page.', xOff: 'L’export n’a pas marché. Réessaie, et si ça recommence, écris-nous depuis « Mon compte ».',
   tKeepE: 'Ton montage est gardé dans «\u00a0Mes\u00a0snippets\u00a0»', tKeepN: 'Tes prises sont gardées', tKeep1: 'Ta prise est gardée',
   tPaid: 'C’est payé ! Je refais ta vidéo sans filigrane.', tSub: 'Tu es abonné : je refais ta vidéo sans filigrane.', bkT: 'Je retrouve ta vidéo…', bkQ: 'On reprend ton montage ?', bkP: '« {n} », avec tes {x} vidéos. Rien n’est perdu.', bkY: 'Reprendre', bkN: 'Non, je recommence', lbD: 'À finir', tPaid2: 'C’est payé ! Plus de filigrane, et les effets sont à toi.', tPost: 'Ouvre {n} et choisis ta vidéo : elle est dans tes téléchargements.', tPostS: 'ton application', tOpen: 'Je rouvre ton montage…', tGone: 'Ce montage n’est plus sur cet appareil.',
@@ -1193,7 +1234,12 @@ en: {
   mkT: 'Getting your video ready', mkP: 'Stay on this page, it’s quick.', mkX: 'Cancel', mkS: 'Stopping…', doT: 'Your video is ready', ofT: 'Post it', ofTb: 'without the watermark', ofA: 'Free', ofP: '7 days of Pro included', ofGo: 'Remove it for {p}', ofGo0: 'Go Pro', ofS: 'Save for free', ofSs: 'with the watermark', ofSsfx: 'with the watermark, no effects', ofSslk: 'with the watermark, no filter', ofSsal: 'with the watermark, no effects or filter',
   ft1: 'No watermark', ft2: 'Effects', ft3: 'Lyrics', ft4: 'Filters', avT: 'The premium filters and no watermark make all the difference.', ofE: 'and', ofEb: 'with the effects', edGo: 'The Pro version for {p}', edGo0: 'Get the Pro version', okT: 'It’s saved!', okP: 'Your snippet is on your phone. Post it.', okPd: 'Your snippet is in your downloads. Post it.', okS: 'Share', nxT: 'Make a second one?', nxP: 'Your song is ready. Pick what’s next.', nx1: 'Other cuts', nx2: 'Another part', nx3: '10 videos at once', okE: 'See my snippets', tryT: 'You’re trying the Pro effects', tryL: 'You’re trying a Pro filter', tryG: 'Keep for {p}', tryG0: 'Go Pro',
   nwK: 'Keep the watermark', aNw: 'Remove the watermark', aEdit: 'Back to the edit',
-  lbT: 'My snippets', lbA: 'My account', lbC: 'Account', lbGo: 'Film a new snippet', lbGo1: 'Film my first snippet', lbN: 'New', lbNx: '\nYour next\nsnippet', lbN1: '\nYour first\nsnippet', lbTod: 'Today', lbYes: 'Yesterday', lbS: '{s}s', snE: 'Change the edit', acF: 'Your plan', acP: 'Go Pro', acPm: 'Manage', acL: 'Log in', acLm: 'My Stalak account', acO: 'The previous version', acOs: 'Full clip, cutting by hand', acA: 'About Stalak', acW: 'Contact us', acG: 'Language', acGn: 'English',
+  apT: 'Put Stalak on your phone', apP: 'It opens in one tap, like an app.', apL: 'Later', apGo: 'Add Stalak', apD: 'Done!', apDp: 'Stalak is with your apps.', apI: 'First, open Stalak in your browser', apIp: 'Then come back here: “My account”.', apN: 'The snippets you already made stay in your browser.',
+  apS: 'Share', apH: 'Add to Home Screen', apHa: 'Add to Home screen', apA: 'Add', apO: 'Open in browser',
+  ap: { i27: [['lines', 'Tap the three lines', 'at the bottom, left of the address'], ['share', 'Tap “Share”', 'then “View More”'], ['add', 'Tap “Add to Home Screen”'], ['', 'Tap “Add”']], i26: [['dots', 'Tap the three dots', 'at the bottom, right of the address'], ['share', 'Tap “Share”', 'then “View More”'], ['add', 'Tap “Add to Home Screen”'], ['', 'Tap “Add”']],
+    i18: [['share', 'Tap “Share”', 'at the bottom, in the middle'], ['add', 'Tap “Add to Home Screen”', 'a little further down the list'], ['', 'Tap “Add”']], pad: [['share', 'Tap “Share”', 'at the top right'], ['add', 'Tap “Add to Home Screen”', 'a little further down the list'], ['', 'Tap “Add”']], cr: [['share', 'Tap “Share”', 'next to the address'], ['add', 'Tap “Add to Home Screen”', 'a little further down the list'], ['', 'Tap “Add”']],
+    and: [['more', 'Tap the three dots', 'at the top right'], ['add', 'Tap “Add to Home screen”'], ['', 'Tap “Install”']], in: [['dots', 'Tap the three dots', 'at the top right'], ['go', 'Tap “Open in browser”']] },
+  lbT: 'My snippets', lbA: 'My account', lbC: 'Account', lbGo: 'Film a new snippet', lbGo1: 'Film my first snippet', lbN: 'New', lbNx: '\nYour next\nsnippet', lbN1: '\nYour first\nsnippet', lbTod: 'Today', lbYes: 'Yesterday', lbS: '{s}s', snE: 'Change the edit', acF: 'Your plan', acP: 'Go Pro', acPm: 'Manage', acL: 'Log in', acLm: 'My Stalak account', acX: 'Install on my phone', acO: 'The previous version', acOs: 'Full clip, cutting by hand', acA: 'About Stalak', acW: 'Contact us', acG: 'Language', acGn: 'English',
   tNet: 'No connection right now. Try again in a moment.', xMem: 'Not enough memory here for a video this long. Pick a shorter part.', xHid: 'You left Stalak while the video was being made. Start it again and stay on the page.', xOff: 'The export didn’t work. Try again, and if it keeps failing, contact us from “My account”.',
   tKeepE: 'Your edit is kept in “My\u00a0snippets”', tKeepN: 'Your takes are kept', tKeep1: 'Your take is kept',
   tPaid: 'Paid! I’m making your video again, no watermark.', tSub: 'You’re on a plan: I’m making your video again, no watermark.', bkT: 'Getting your video back…', bkQ: 'Pick up your edit?', bkP: '“{n}”, with your {x} videos. Nothing is lost.', bkY: 'Pick it up', bkN: 'No, start over', lbD: 'Unfinished', tPaid2: 'Paid! No more watermark, and the effects are yours.', tPost: 'Open {n} and pick your video: it’s in your downloads.', tPostS: 'your app', tOpen: 'Opening your edit…', tGone: 'This edit is no longer on this device.',
@@ -1366,7 +1412,7 @@ const beside = () => Math.random() < .86 ? (Math.random() * .29 + (Math.random()
 const snows = [$('#snow'), $('#hsn'), ...$$('.snowc')].map(c => ({ c, f: Array.from({ length: 34 }, () => { const z = Math.random() ** 2.2; if (c.id === 'hsn'){ const r = [1.2, 1.2, 1.2, 1.7, 1.7, 1.7, 2.3, 2.3, 3][Math.random() * 9 | 0]; return [beside(), Math.random(), r, .012 + r * .024, Math.random() * 6]; } return [Math.random(), Math.random(), 1.2 + Math.random() * 2.4, .03 + Math.random() * .05, Math.random() * 6]; }) }));
 let snowOn = 0;
 function snowRun(){ const vis = s => s.c.id === 'snow' ? ['build', 'pv', 'ask', 'wrap'].includes(S.s) || app.classList.contains('k7') || S.s === 'live' && !app.classList.contains('cam') : s.c.id === 'hsn' ? S.s === 'home' && !app.classList.contains('paged') : s.c.parentElement.classList.contains('on'); if (snowOn || !snows.some(vis)) return; snowOn = 1; let l = performance.now();
-  const f = n => { const dt = Math.min(.05, (n - l) / 1000); l = n; let any = 0; for (const s of snows){ if (!vis(s)) continue; any = 1; const c = s.c, d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d)){ c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.9)';
+  const f = n => { const dt = Math.min(.05, (n - l) / 1000); l = n; let any = 0; for (const s of snows){ if (!vis(s)) continue; any = 1; const c = s.c, d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d)){ c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); if (c.id === 'snow' && (app.classList.contains('k7') || S.s === 'live')) V2.night(g, w, h, n / 1000, dt, RM); g.fillStyle = 'rgba(255,255,255,.9)';
       for (const p of s.f){ if (!RM){ p[1] += p[3] * dt * 1.5; p[4] += dt; if (p[1] > 1.02){ p[1] = -.02; p[0] = c.id === 'hsn' ? beside() : Math.random(); } } g.globalAlpha = c.id === 'hsn' ? .95 : .35 + p[2] / 6; g.beginPath(); g.arc(p[0] * w + Math.sin(p[4]) * 9, p[1] * h, p[2], 0, 7); g.fill(); } }
     if (any && !RM) requestAnimationFrame(f); else snowOn = 0; }; requestAnimationFrame(f); }
 
@@ -1829,6 +1875,26 @@ async function jump(k){ reset(); S.mode = 'demo'; if (k === 'home') return go('h
   if (k === 'ready'){ camDemo(0); go('ready'); return loopReady(); } if (k === 'rec'){ camDemo(0); return session(); } if (k === 'between'){ demoTakes(); S.takes.length = 1; return session(null, ''); }
   demoTakes(); if (k === 'build') return build(); S.seed = 7; if (k === 'fx') S.fx = new Set(['clin', 'replay', 'pile']); await prepare(run); if (run !== S.run) return; if (k === 'pv') return preview(); if (k === 'fx'){ fxBtns(); preview(); return openPan('fx'); } if (k === 'mark'){ preview(); return openPan('mark'); } go('pv'); setLook(); setFmt(); if (k === 'done') return done(); await playPv(0, 0, true); saved(); if (k === 'lib') lib(null); }
 
+/* ================= Stalak on the phone's home screen (30/12, « un truc ultra simple ») =================
+   offered once, after the first video is saved, then from « Mon compte ». Android's Chrome does it by itself, from one button (V2.bip, kept by entree.js). An iPhone leaves it to the person:
+   the small phone shows each tap in turn, and the arrow points at Safari's own button. APW: which browser this is */
+const ALONE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, APPABLE = !ALONE && (IOS || DROID);
+const appSeen = v => { try { if (!v) return localStorage.getItem('stalak:app'); localStorage.setItem('stalak:app', v); } catch(e){} return 'x'; };
+const appWay = () => APP || inApp() ? 'in' : DROID ? (V2.bip ? 'go' : 'and') : !/iP(hone|od)/.test(UA) ? 'pad' : /CriOS|FxiOS|EdgiOS|OPT\//.test(UA) ? 'cr' : (v => v > 26 ? 'i27' : v > 25 ? 'i26' : 'i18')(+(UA.match(/Version\/(\d+)/) || [])[1] || 0);
+let apI = 0, apT = 0;
+function appDraw(done){ const P = $('#pApp'), w = done ? 'ok' : appWay(), L = t('ap')[w] || [], tel = $('.tel', P), K = { i27: 'bar mnu sht adc hom', i26: 'bar mnu sht adc hom', i18: 'bar sht adc hom', pad: 'top sht adc hom', cr: 'top sht adc hom', and: 'top sht adc hom', in: 'top sht' }[w];
+  P.dataset.w = w; $('h2', P).textContent = t(done ? 'apD' : w === 'in' ? 'apI' : 'apT'); $('.okp', P).textContent = t(done ? 'apDp' : w === 'in' ? 'apIp' : 'apP'); $('.btn', P).hidden = !(w === 'go' || done); $('.btn', P).textContent = done && S.apF === 'acc' ? 'OK' : t(done ? 'okE' : 'apGo'); $('.fine', P).hidden = !/^(i|cr|pad)/.test(w) || w === 'in';
+  $('.rb', P).hidden = S.apF !== 'acc' || done; $('.lnk', P).hidden = S.apF === 'acc' || done; $('.top use', P).setAttribute('href', w === 'and' ? '#i-more' : w === 'in' ? '#i-dots' : '#i-share');
+  $('.mnu span', P).textContent = t('apS'); $('.sht span', P).textContent = t(w === 'in' ? 'apO' : w === 'and' ? 'apHa' : 'apH'); $('.sht use', P).setAttribute('href', w === 'in' ? '#i-go' : '#i-add'); $('.adc b', P).textContent = t('apA');
+  $('.ist', P).hidden = !L.length; $('.ist', P).innerHTML = L.map(([i, a, b]) => '<li><i class="ic">' + (i ? '<svg viewBox="0 0 24 24"' + (/dots|more/.test(i) ? ' class="d"' : '') + '><use href="#i-' + i + '"/></svg>' : '<img src="/img/v2/logo.d17dbd33ff.webp" alt="">') + '</i><span>' + a + (b ? '<small>' + b + '</small>' : '') + '</span></li>').join('');
+  clearInterval(apT); const k = (K || 'hom').split(' '), li = $$('.ist li', P); let n = -1; const turn = () => { if (!isOn('pApp')) return clearInterval(apT); n = (n + 1) % k.length; tel.dataset.k = k[n]; li.forEach((e, q) => e.classList.toggle('on', q === n)); P.classList.toggle('one', !n && k.length > 1); };
+  if (k.length < 2 || RM){ tel.dataset.k = 'hom'; P.classList.toggle('one', RM && k.length > 1); if (!RM) apT = setInterval(() => { tel.dataset.k = ''; void tel.offsetWidth; tel.dataset.k = 'hom'; }, 3600); return; } setTimeout(turn, 60); apT = setInterval(turn, 2100); }
+function appShow(from){ S.apF = from; appSeen() || appSeen('vu'); count('app_shown'); page('pApp'); appDraw(); }
+function appOut(){ clearInterval(apT); if (S.apF === 'acc'){ me(); page('pAcc'); } else lib(null); }
+const appOffer = () => { if (!APPABLE || S.mode === 'demo' || appSeen() || appWay() === 'in') return false; appShow('ok'); return true; };
+function appIn(){ if (appSeen() === 'ok') return; appSeen('ok'); count('app_ok'); if (isOn('pApp')) appDraw(true); }
+$('[data-a=acc-app]').hidden = !APPABLE; V2.onapp = appIn; if (V2.inst) appIn(); if (ALONE) count('app_in');
+
 const ACT = {
   'bk-yes'(){ const x = S.dr; actx(); closePan(true); S.made = S.made.filter(m => !m.draft); back1(x); }, 'bk-no'(){ S.dr = null; tab(null); closePan(); },
   menu(){ $('#toast').classList.remove('on'); if (S.s === 'ready') stopSong(.25); lib({ s: S.s, st: snap(), live: !!S.stream }); }, back(){ pausePv(); app.classList.remove('paused'); if (S.takes.length > 2) return wrap(); if (S.mode === 'demo' || S.stream){ go('ready'); camOn().then(loopReady).catch(() => {}); } else askCam(); }, all(){ S.takes = []; if (S.mode === 'demo' || S.stream) session(); else askCam(); }, out(){ if (S.s === 'ask') return goHome(); count('take_back'); outTake(); }, async take(e){ const i = $$('.slot').indexOf(e);
@@ -1845,7 +1911,8 @@ const ACT = {
   'words-auto'(){ put1(true); }, 'words-type'(){ openPan('paste'); if (!HAND) $('#wdA').focus({ preventScroll: true }); }, 'words-put'(){ put1(false); }, 'words-off'(){ words1(false); closePan(); },
   save(){ exportIt(); }, stop(){ if (S.off) return; stopping(true); making(t('mkS'), '\u00a0'); if (D) D.cancel(); }, 'pan-mark'(){ openPan('mark'); offered(true); }, async buy(){ const w = isOn('pDone') ? 'done' : 'ask'; pausePv(); try { await door(); if (D.offer()) D.offerEv('go', w); D.buy('nowm'); } catch(e){ toast(t('tNet')); } }, keep: saveIt, 'done-back'(){ page(''); playPv(0); }, again, pack: packIt,
   clip(){ location.href = CFG.old; },
-  post, 'nx-cuts'(){ count('nx_cut'); S.mine = null; page(''); remix(); }, 'nx-part'(){ count('nx_part'); again(); }, 'ok-end'(){ lib(null, spot(okG.canvas)); },
+  post, 'nx-cuts'(){ count('nx_cut'); S.mine = null; page(''); remix(); }, 'nx-part'(){ count('nx_part'); again(); }, 'ok-end'(){ appOffer() || lib(null, spot(okG.canvas)); },
+  'acc-app'(){ appShow('acc'); }, 'app-back': appOut, async 'app-go'(){ const e = V2.bip; if ($('#pApp').dataset.w === 'ok' || !e) return appOut(); count('app_go'); V2.bip = null; try { e.prompt(); const c = await e.userChoice; if (c && c.outcome === 'accepted') return appIn(); } catch(x){} if (isOn('pApp')) appDraw(appSeen() === 'ok'); },
   'lib-back': leave, 'lib-film'(e){ if (S.pack && e.classList.contains('gob')) return savePack(); const c = S.came; told(); if (!c || c.s === 'pv' || c.s === 'home' || !c.st.takes.length) return fresh(); leave(); }, snip(e){ snip(e.m, $('.hg', e)); }, 'sn-back': unsee, 'sn-play'(){ if (S.see.old) return old1.paused ? (app.classList.remove('paused'), old1.play().catch(() => {})) : (old1.pause(), app.classList.add('paused')); if (S.mine === S.see) ph ? pausePv() : playPv(S.at || 0); },
   'sn-edit'(){ if (S.see.old) return reopen(S.see); page(''); const go_ = S.mine === S.see; S.mine = null; drS = drSig(); if (go_){ showPv(true); ph ? fade(1) : playPv(S.at || 0); } },
   acc(){ me(); page('pAcc'); }, 'acc-log'(){ door().then(() => D.account(), () => toast(t('tNet'))); }, 'acc-help'(){ door().then(() => D.help(), () => toast(t('tNet'))); }, 'acc-about'(){ V2.about(); Retour.step(); }, 'acc-back'(){ hang(); page('pLib'); }, 'acc-how'(e){ e.setAttribute('aria-expanded', e.getAttribute('aria-expanded') !== 'true'); },
@@ -1855,7 +1922,7 @@ const ACT = {
    how many screens there are under this one, and what « back » does on it: what its arrow or its cross does, and nothing is ever lost on the way */
 const LEVEL = { home: 0, live: 1, ask: 1, ready: 1, build: 3, pv: 3 }, level = s => s in LEVEL ? LEVEL[s] : 2;   // the others are the takes: 2
 const pageOn = () => { const p = app.classList.contains('paged') && $('.page.on'); return p ? p.id : ''; };
-const deep = () => { const id = pageOn(), n = { pLib: 1, pAcc: 2, pSn: 2 }[id]; return (n ? (S.came ? level(S.came.s) : 0) + n : level(S.s) + (id ? 1 : 0)) + (S.pan ? 1 : 0) + (V2.about.on() ? 1 : 0); };
+const deep = () => { const id = pageOn(), n = { pLib: 1, pAcc: 2, pSn: 2, pApp: S.apF === 'acc' ? 3 : 0 }[id]; return (n ? (S.came ? level(S.came.s) : 0) + n : level(S.s) + (id ? 1 : 0)) + (S.pan ? 1 : 0) + (V2.about.on() ? 1 : 0); };
 // the home again. The edit under way hangs on the line, « À finir »; the takes that have no edit yet wait for the button
 function goHome(){ S.run++; stopSong(.2); $('#cd').innerHTML = ''; const e = !!dr; if (e || S.mine || pageOn()){ clean(); S.song = null; } if (S.stream || app.classList.contains('cam')) camOff(); go('home'); if (e || S.takes.length) toast(t(e ? 'tKeepE' : S.takes.length > 1 ? 'tKeepN' : 'tKeep1'), 4000); }
 const outLib = () => { S.came ? leave() : goHome(); };
@@ -1865,7 +1932,7 @@ function upOne(e){
   const q = s => { const x = document.querySelector(s); return x && !x.hidden ? x : null; }, tk = q('.ttk-layer'), id = pageOn(), s = S.s;
   if (D && D.checkout || q('#proThx') || q('#acctPage')) return;   // a payment, its thanks: they have their own way out
   if (tk) return tk._busy ? null : $('.ttk-x', tk).click(); if (q('#helpPanel')) return $('#helpClose', document).click(); if (V2.about.on()) return V2.about.off();
-  if (id) return id === 'pMake' ? null : id === 'pLib' ? outLib() : ACT[{ pDone: 'done-back', pOk: 'ok-end', pSn: 'sn-back', pAcc: 'acc-back' }[id]]();
+  if (id) return id === 'pMake' ? null : id === 'pLib' ? outLib() : ACT[{ pDone: 'done-back', pOk: 'ok-end', pSn: 'sn-back', pAcc: 'acc-back', pApp: 'app-back' }[id]]();
   if (S.pan) return /denied|novid|insta/.test(S.pan) ? goHome() : outPan();
   if (s === 'build') return; if (s === 'pv') return S.takes.length > 2 || S.stream || S.mode === 'demo' ? ACT.back() : goHome();
   if (/^(count|rec|between)$/.test(s)) return outTake();   // as the arrow of the filming does
@@ -1974,10 +2041,27 @@ else if (S.mode === 'real' && navigator.permissions && navigator.permissions.que
     if (q < .45){ K7.style.removeProperty('--kc'); return null; } K7.style.setProperty('--kc', q.toFixed(3)); return y0;
   }
   function put(){ const k = calm(), y = box() && k && !wide.matches ? room(k) : null; if (y == null) return show(false); box().style.setProperty('--cct', Math.round(y) + 'px'); show(true); }
-  function look(){ clearTimeout(t); const b = box(), k = b && !wide.matches ? calm() : ''; if (k !== 'song') K7.style.removeProperty('--kc'); else room(k);   // at once, so that the cassette comes at the right size
+  function look(){ clearTimeout(t); const b = box(), k = b && !wide.matches ? calm() : ''; const y = k === 'song' ? room(k) : K7.style.removeProperty('--kc') && null; V2.host.classList.toggle('ckw', k === 'song' && y != null);   // at once, so that the cassette comes at the right size
     if (!b){ h.classList.remove('v2ck'); return show(false); } if (!k) show(false); else t = setTimeout(put, 520); }   // 520 ms: the page is in place
   window.__stalakCcNow = 1;   // it is this file that waits for the right moment
   new MutationObserver(look).observe(document.body, { childList: true });
   { const o = new MutationObserver(look); o.observe(app, { attributes: true, attributeFilter: ['class', 'data-p', 'data-s'] }); o.observe(V2.host, { attributes: true, attributeFilter: ['inert'] }); }
   addEventListener('resize', look); document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-ck]')){ h.classList.add('v2ck'); setTimeout(look, 1500); } }, true);
+})();
+
+/* compte.js */
+/* ---------- the pages of the account over the V2: what the sheet compte.css cannot do alone ----------
+   The mascot who holds up a pass above « Crée ton compte », and the e-mail kept folded under Google: one tap for most people, the fields for the others. */
+(() => {
+  const $ = s => document.querySelector(s);
+  function dress() {
+    const box = $('#apLogin'), card = box && box.querySelector('.ap-auth'), form = $('#apStepForm'), soc = $('#apSocial'); if (!card || !form || !soc || box.querySelector('.v2m')) return;
+    const m = new Image(625, 614); m.className = 'v2m'; m.alt = ''; m.decoding = 'async'; m.src = '/img/v2/m-passe.3501e525d0.webp'; card.before(m);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn v2mail'; soc.after(b);
+    const say = () => { b.textContent = document.documentElement.lang === 'en' ? 'Use my e-mail instead' : 'Plutôt avec mon e-mail'; }; say(); new MutationObserver(say).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    b.addEventListener('click', () => { form.classList.add('v2open'); const f = [...form.querySelectorAll('form')].find(x => !x.hidden), i = f && f.querySelector('input'); if (i) i.focus(); });
+    // folded again each time the page is opened anew, unless an address is already there
+    new MutationObserver(() => { if ($('#acctPage').hidden && !$('#apInMail').value && !$('#apUpMail').value) form.classList.remove('v2open'); }).observe($('#acctPage'), { attributes: true, attributeFilter: ['hidden'] });
+  }
+  const was = V2.ready; V2.ready = () => { if (was) was(); dress(); }; if (V2.got) dress();
 })();
