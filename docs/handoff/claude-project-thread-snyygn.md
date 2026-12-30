@@ -36,6 +36,9 @@ Branche `claude/project-thread-snyygn`, partie de `main` `e14ecf9`, `main` `ee74
 - Fenêtre des cookies sur 7 tailles de téléphone et de tablette, et sur ordinateur : rien de caché, accepter, refuser, ne pas répondre, revenir, changer de son.
 - Jusqu'au montage : son + 3 vidéos déjà filmées (mp4 et mov), caméra refusée + 3 vidéos, 3 prises filmées.
 - MP3 de 3 min 15 sur un téléphone ralenti 4 fois : 2,2 s entre le choix et l'écran de la caméra.
+- Pages du compte : 8 pages en 320, 393, 430, 768 et 1280 px, français et anglais, connecté ou non, abonné, erreurs, merci. Jamais une vraie connexion ni un vrai paiement avec ce look (impossible sur une adresse de test) : **à vérifier en ligne juste après la publication**.
+- « Mets Stalak sur ton téléphone » : iPhone (Safari 18, 26, 27, Chrome), Android avec et sans la fenêtre d'installation, Instagram, ordinateur (absente) ; proposée une seule fois ; « retour » revient au bon écran. Simulé, jamais une vraie installation.
+- Dans le Chrome du propriétaire, sur l'adresse de test (12 h 55) : barre avant / après avec 4 effets et un filtre, seule et à la main : 60 images par seconde à l'écran, 30 pour la vidéo, aucun trou.
 - Serveur : `node tests/backend/run.mjs`, 184 sur 184. `python3 build.py` passe.
 
 ## Pour le Chef de projet, après son oui
