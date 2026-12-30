@@ -1,0 +1,137 @@
+/* the pages of the V1 that open over the V2 (the account, the plans, the help, « Merci ! »), dressed like the V2: the night, the snow, the mascot, one yellow button.
+   Only the V2 loads this sheet (fabrique.py puts it after the V1's): /v1/ keeps its look. compte.js adds the mascot and « avec mon e-mail » */
+html.v2 :is(#acctPage,#proThx,#helpPanel,#homeAsk){--ink:#0a0d14}
+html.v2 :is(#acctPage,#proThx){background:linear-gradient(180deg,#081e5a 0%,#0e4dae 62%,#146adb 100%) #081e5a}
+html.v2 #acctPage{scrollbar-width:none;padding-bottom:0!important}
+
+/* ---------- the buttons: one is yellow ---------- */
+html.v2 :is(#acctPage,#proThx,#helpPanel,#homeAsk) .btn{border:3px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 5px 0 var(--ink);color:var(--ink);font:400 18px/1.15 "Lilita One",system-ui,sans-serif;letter-spacing:.1px;text-shadow:none;filter:none}
+html.v2 :is(#acctPage,#proThx,#helpPanel,#homeAsk) .btn.primary{background:#ffd025;box-shadow:inset 0 3px 0 #fff08a,inset 0 -4px 0 #ff9a0a,0 5px 0 var(--ink)}
+html.v2 :is(#acctPage,#proThx,#helpPanel,#homeAsk) .btn::before{display:none}
+html.v2 :is(#acctPage,#proThx,#helpPanel,#homeAsk) .btn:active:not([disabled]){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+html.v2 :is(#acctPage,#proThx,#helpPanel,#homeAsk) .btn.primary:active:not([disabled]){box-shadow:inset 0 3px 0 #fff08a,inset 0 -4px 0 #ff9a0a,0 1px 0 var(--ink)}
+html.v2 :is(#acctPage,#proThx,#helpPanel,#homeAsk) .btn[disabled]{background:#e6edf6;color:#5d6b84;border-color:#8c9bb5;box-shadow:0 5px 0 #8c9bb5}
+html.v2 :is(#acctPage,#proThx,#helpPanel,#homeAsk) .btn.sm{min-height:44px;font-size:16px;border-radius:15px;box-shadow:0 3px 0 var(--ink)}
+html.v2 #acctPage .ap-go{min-height:60px;font-size:21px;border-radius:20px;margin-bottom:6px}
+@media (hover:hover){html.v2 :is(#acctPage,#proThx,#helpPanel,#homeAsk) .btn:hover:not([disabled]){background-color:#eef7ff}html.v2 :is(#acctPage,#proThx,#helpPanel,#homeAsk) .btn.primary:hover:not([disabled]){background-color:#ffda4f}}
+
+/* ---------- the white cards: straight edges, no icicles ---------- */
+html.v2 :is(#acctPage,#proThx,#homeAsk) .card{border:3px solid var(--ink);border-radius:24px;box-shadow:0 5px 0 var(--ink);background:#fff}
+html.v2 :is(#acctPage,#proThx,#homeAsk) .card::before{display:none}
+html.v2 #acctPage .ap-card{padding:20px 18px 18px}
+
+/* ---------- the head: a round arrow, a title with its black edge ---------- */
+html.v2 #acctPage .ap-in{gap:14px;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+html.v2 #acctPage .ap-back{width:46px;height:46px;min-height:0;padding:0;justify-content:center;border-width:3px;box-shadow:0 3px 0 var(--ink)}
+html.v2 #acctPage .ap-back svg{width:24px;height:24px;margin-left:-2px;stroke-width:3.4}
+html.v2 #acctPage .ap-back span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html.v2 #acctPage .ap-view{gap:16px}
+html.v2 #acctPage .ap-view>:is(h2,x-h2){font:400 clamp(28px,8.4vw,36px)/1.12 "Lilita One",system-ui,sans-serif;letter-spacing:.2px;color:#fff;text-shadow:none;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-wrap:balance;text-align:center}
+
+html.v2 #acctPage #apAccount>:is(h2,x-h2){text-align:center;margin-top:0}
+/* the small white lines, readable under the falling snow (build_site.py turns the h2 of the V1 into x-h2) */
+html.v2 #acctPage :is(#apWhy,.ap-noacct,.pr-sub,.ap-danger .linkbtn,.ap-small){-webkit-text-stroke:5px #0f3f93;paint-order:stroke fill}
+/* the ground: every page ends in the snow */
+html.v2 #acctPage .ap-in{padding-bottom:0}
+html.v2 #acctPage .ap-msg{margin-top:0;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+html.v2 #acctPage .ap-in::after{content:"";flex:none;height:clamp(84px,15vh,132px);margin:auto calc(50% - 50vw) 0;background:linear-gradient(#fbfcff,#fbfcff) 0 100%/100% 45% no-repeat,url(a/neige.webp) 50% 0/max(100vw,740px) 100% no-repeat;pointer-events:none}
+
+/* ---------- the fields ---------- */
+html.v2 #acctPage :is(input[type=email],input[type=text],input[type=password]){min-height:54px;border:3px solid var(--ink);border-radius:16px;font-size:17px;box-shadow:none}
+html.v2 #acctPage .ap-eye{border-width:3px;border-radius:16px;min-height:54px}
+html.v2 #acctPage .linkbtn{color:#1558b4;font-weight:700}
+
+/* ---------- sign in, create an account ---------- */
+html.v2 #acctPage:has(#apLogin:not([hidden])) .ap-in{max-width:440px}
+html.v2 #acctPage #apLogin{margin-top:-8px;gap:0}
+html.v2 #acctPage #apLogin>:is(h2,x-h2){margin:0 0 6px;order:1}
+html.v2 #acctPage #apWhy{order:2;background:none;border:0;box-shadow:none;padding:0;margin:0 0 4px;color:#fff;font-size:15.5px;line-height:1.4;text-align:center;text-wrap:balance}
+html.v2 #acctPage #apLogin .v2m{order:3;align-self:center;width:clamp(112px,24vh,196px);height:auto;margin:6px 0 calc(clamp(112px,24vh,196px)*-.035) 0;position:relative;z-index:1;pointer-events:none;transform-origin:50% 97%;animation:v2wave 3.4s cubic-bezier(.645,.045,.355,1) infinite}
+@keyframes v2wave{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.8deg)}}
+html.v2 #acctPage #apLogin .ap-auth{order:4;gap:12px;padding:22px 18px 12px}
+html.v2 #acctPage #apLogin .ap-noacct{order:5;margin:20px 6px 0;color:#fff;font-size:14.5px;line-height:1.42;font-weight:600;text-wrap:balance}
+html.v2 #acctPage #apLogin:has(#apStepForm[hidden]) .ap-noacct{display:none}   /* true once is enough: not under the code, nor under the new password */
+html.v2 #acctPage .ap-tabs{display:none}                                         /* the line at the bottom of the card already goes from one to the other */
+html.v2 #acctPage #apStepForm{gap:12px}
+html.v2 #acctPage .ap-social{gap:12px}
+html.v2 #acctPage .ap-sso{min-height:58px;font-size:17px;border-radius:18px;box-shadow:0 0 0 2.500px var(--ink),0 7px 0 1.500px var(--ink)}
+html.v2 #acctPage .ap-sso:active{transform:translateY(4px);box-shadow:0 0 0 2.500px var(--ink),0 3px 0 1.500px var(--ink)}
+html.v2 #acctPage .ap-sso svg{width:23px;height:23px}
+html.v2 #acctPage .ap-or{margin:8px 0 0}
+html.v2 #acctPage .ap-or::before,html.v2 #acctPage .ap-or::after{background:#d6ecff}
+/* Google in one tap first; the e-mail's fields come when they are asked for */
+html.v2 #acctPage .v2mail{display:none;align-self:center;min-height:46px;padding:0 14px;font-size:16.5px}
+html.v2 #acctPage #apStepForm:not(.v2open)>.ap-social:not([hidden])~form{display:none}
+html.v2 #acctPage #apStepForm:not(.v2open)>.ap-social:not([hidden])~.v2mail{display:block}
+html.v2 #acctPage #apStepForm:not(.v2open)>.ap-social:not([hidden])>.ap-or{display:none}
+html.v2 #acctPage #apStepForm:not(.v2open)>.ap-social:not([hidden])~.ap-switch{margin-top:0}
+html.v2 #acctPage #apStepForm.v2open form{animation:v2in .24s cubic-bezier(.165,.84,.44,1) both}
+@keyframes v2in{from{opacity:0;transform:translateY(10px)}}
+html.v2 #acctPage .ap-field:has(#apUpName){display:none}                        /* the name is asked for in « Ton compte », not at the door */
+html.v2 #acctPage :is(.ap-switch,.ap-note){font-size:15px;color:#3d4a63}
+html.v2 #acctPage .ap-switch{padding-top:8px;border-top-color:#d6ecff}
+html.v2 #acctPage :is(.ap-switch,.ap-note) .linkbtn{font-size:15px}
+html.v2 #acctPage .ap-lead{font-size:16px;text-align:center}
+html.v2 #acctPage #apCode{min-height:64px;text-align:center;font:400 32px/1 "Lilita One",system-ui,sans-serif;letter-spacing:.28em;text-indent:.28em}
+html.v2 #acctPage #apCodeF label{text-align:center}
+html.v2 #acctPage #apCodeF .hint{text-align:center;padding-bottom:8px}
+
+/* ---------- « Ton compte » ---------- */
+html.v2 #acctPage #apAccount{gap:14px;margin-top:-8px}
+html.v2 #acctPage #apAccount>.ap-card:has(.ap-prof){margin-top:48px;padding-top:0}
+html.v2 #acctPage #apAccount>.ap-card:has(.ap-prof)>h3{display:none}
+html.v2 #acctPage .ap-prof{flex-direction:column;flex-wrap:nowrap;gap:14px;margin-top:-52px}
+html.v2 #acctPage .ap-av{width:112px;height:112px;background:#d6ecff;font-size:46px}
+html.v2 #acctPage .ap-name{flex:none;width:100%;display:flex;flex-direction:column;gap:8px}
+html.v2 #acctPage .ap-name label{text-align:center}
+html.v2 #acctPage .ap-namerow .btn{min-height:54px;border-radius:16px;font-size:17px;box-shadow:none}
+html.v2 #acctPage .ap-namerow .btn:active{transform:none;background:#d6ecff}
+html.v2 #acctPage .ap-line .btn{min-height:44px;border-radius:14px;font-size:16px;box-shadow:0 3px 0 var(--ink)}
+html.v2 #acctPage .ap-line+.ap-line{border-top-color:#d6ecff}
+html.v2 #acctPage .ap-card h3{font:400 21px/1.15 "Lilita One",system-ui,sans-serif}
+html.v2 #acctPage .ap-foot{justify-content:center;flex-direction:column;gap:6px;margin-top:8px}
+html.v2 #acctPage .ap-foot .btn{width:100%;justify-content:center;min-height:54px}
+html.v2 #acctPage .ap-danger{margin-top:0}
+html.v2 #acctPage .ap-danger .linkbtn{color:#fff}
+
+/* ---------- the plans ---------- */
+html.v2 #acctPage .ap-proview{gap:18px;margin-top:-8px}
+html.v2 #acctPage .ap-proview>:is(h2,x-h2){font-size:clamp(34px,10vw,54px);-webkit-text-stroke-width:8px}
+html.v2 #acctPage .pr-plan{border-radius:24px;box-shadow:0 5px 0 var(--ink)}
+html.v2 #acctPage :is(.pr-plan,.pr-compare,.pr-faq)::before{display:none}
+html.v2 #acctPage :is(.pr-compare,.pr-faq){padding-top:20px}
+html.v2 #acctPage :is(.pl-code-open,.pl-code-x){color:#fff}
+html.v2 #acctPage .pr-cta{min-height:58px;font-size:20px}
+
+/* ---------- the help: the whole phone, a card on a computer ---------- */
+html.v2 #helpPanel{border-width:3px;background:#eaf5ff}
+html.v2 #helpPanel .hp-head{background:linear-gradient(180deg,#0a2766,#1350a6);border-bottom-width:3px;padding:12px 14px 12px 18px}
+html.v2 #helpPanel .hp-head b{font-size:23px;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+html.v2 #helpPanel .hp-x{width:46px;height:46px;border-radius:50%;border-width:3px;box-shadow:0 3px 0 var(--ink)}
+html.v2 #helpPanel .hp-log{background:#eaf5ff;padding:16px 14px;gap:12px}
+html.v2 #helpPanel .hp-msg{font-size:16px;border-width:3px;border-radius:18px;padding:11px 14px}
+html.v2 #helpPanel .hp-msg.bot{border-bottom-left-radius:6px}
+html.v2 #helpPanel .hp-chips{gap:8px}
+html.v2 #helpPanel .hp-chips button{min-height:44px;padding:8px 14px;font-size:15px;border-width:2.500px;box-shadow:0 3px 0 var(--ink)}
+html.v2 #helpPanel .hp-chips button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+html.v2 #helpPanel .hp-form{border-top-width:3px;padding:12px;align-items:stretch}
+html.v2 #helpPanel .hp-form textarea{min-height:50px;border:3px solid var(--ink);border-radius:16px;background:#fff}
+html.v2 #helpPanel .hp-form .btn{min-height:50px;box-shadow:inset 0 3px 0 #fff08a,inset 0 -4px 0 #ff9a0a}
+html.v2 #helpPanel :is(.hp-human,.hp-diag){flex:none}
+html.v2 #helpPanel .hp-human{background:#fff;color:var(--ink);border-width:3px;border-radius:16px;margin:0 12px;box-shadow:none;font:400 17px/1.15 "Lilita One",system-ui,sans-serif}
+html.v2 #helpPanel .hp-form+.hp-human{margin-top:0}
+html.v2 #helpPanel .hp-form:has(+.hp-human:not([hidden])){background:none}
+html.v2 #helpPanel .hp-diag{min-height:40px;margin-bottom:env(safe-area-inset-bottom,0px)}
+@media not all and (min-width:1000px) and (min-height:560px){
+html.v2 #helpPanel{inset:0;width:auto;height:auto;max-width:none;border:0;border-radius:0;box-shadow:none}
+html.v2 #helpPanel .hp-head{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+}
+
+/* ---------- « Merci ! » ---------- */
+html.v2 #proThx .pt-merci{-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:none}
+html.v2 #proThx .pt-card{padding-top:26px}
+html.v2 #proThx .pt-dots button[aria-current="true"]::before{background:#ffd025}
+
+@media (prefers-reduced-motion:reduce){html.v2 #acctPage #apLogin .v2m,html.v2 #acctPage #apStepForm.v2open form{animation:none}}
+/* the smallest phones */
+@media (max-width:350px){html.v2 #acctPage .pl-int button{padding-left:12px;padding-right:9px;font-size:14px}html.v2 #acctPage .pl-int-save{font-size:10.5px;padding-left:6px;padding-right:6px}html.v2 #acctPage .ap-sso{font-size:15px;padding-left:10px;padding-right:10px;white-space:nowrap}}

@@ -66,6 +66,29 @@ async function v2OnTime(blob, late){
   const fr = new Uint8Array(8); new DataView(fr.buffer).setUint32(0, free.n - ADD); fr.set([102, 114, 101, 101], 4);
   return new Blob([h.slice(0, s.tkhd.b), edts, h.slice(s.tkhd.b, stbl.b), sgpd, sbgp, h.slice(stbl.b, moov.b), fr, blob.slice(moov.b + ADD + 8)], { type: blob.type });
 }
+/* ---- the noise put before the sound that is recorded (browsers without a sound encoder: an iPhone before iOS 26), found again. It was looked for where the recording gets loud, and a song
+   mixed very loud is louder than it: the search began in the song, the noise was « not found », and the whole export went the last way, below. Now: everywhere, by its likeness ---- */
+function v2Mark(mono, sr, mk){
+  const lim = Math.min(mono.length - mk.length, Math.round((REC_LEAD_S + 2.5) * sr)); if (lim <= 0) return -1; let mE = 0; for (const v of mk) mE += v * v;
+  const like = (at, s) => { let d = 0, e = 1e-9; for (let i = 0; i < mk.length; i += s){ const v = mono[at + i]; d += mk[i] * v; e += v * v; } return d / Math.sqrt(e * mE / s); };
+  let b = -1, at = 0; for (let k = 0; k <= lim; k += 3){ const q = like(k, 5); if (q > b){ b = q; at = k; } }
+  let c = -1, a1 = at; for (let k = Math.max(0, at - 6); k <= Math.min(lim, at + 6); k++){ const q = like(k, 1); if (q > c){ c = q; a1 = k; } }
+  diag('V2 : repère du son à ' + (a1 / sr).toFixed(3) + ' s (ressemblance ' + c.toFixed(2) + ')'); return c > .5 ? a1 : -1;
+}
+/* ---- the last way: no encoder for the pictures here, the edit is played and recorded as it plays. The takes' own players came late at each cut, and later and later on the song.
+   Their pictures are now read one by one, as the montage does: the one drawn is the one the song asks for at that moment, and the next take is made ready before its turn ---- */
+async function v2Live(e){
+  if (!window.VideoDecoder || !window.Lecteur) return null; const ed = v2Edit(e), rd = new Map(), a = S.segStart, n = Math.floor((S.segEnd - a) * OUT_FPS + 1e-6), shut = () => rd.forEach(r => r.close()); let cost = .02, last = -1, aimed = ''; const within = (v, x, y) => Math.max(x, Math.min(y, v));
+  const src = { frame: async (tk, t) => { const r = rd.get(tk), f = await r.frameAt(within(t - tk.back, 0, r.sp.end)); return f && { img: f, w: r.sp.w, h: r.sp.h, rot: r.sp.rot }; } }, one = f => ed.draw(f, a + (f + .5) / OUT_FPS, src);
+  try { for (const c of e.cuts){ const tk = v2Takes.get(c.k); if (rd.has(tk)) continue; const sp = await Lecteur.open(tk.elSrc, tk.file); if (!sp) throw new Error('prise illisible'); rd.set(tk, new Lecteur.Reader(sp)); } await one(0); }
+  catch(x){ diag('V2 : temps réel par les lecteurs du navigateur (' + (x && x.message || x) + ')'); shut(); return null; }
+  diag('V2 : temps réel, images lues une par une');
+  return { async play(pos, endT){ try {
+    for (let t = pos(); t < endT && !S.cancel; t = pos()){ const f = Math.max(0, Math.min(n - 1, Math.floor((t + cost - a) * OUT_FPS)));
+      if (f !== last){ last = f; const t0 = performance.now(); await one(f); cost += (Math.min(.15, (performance.now() - t0) / 1000) - cost) * .15; const p = within((t - a) / (endT - a), 0, 1); progress(p); if (v2Job) v2Job.on(p);
+        const now = e.need(f)[0]; for (let i = f + 1; now && i < Math.min(n, f + 40); i += 3){ const x = e.need(i)[0]; if (!x || x.k === now.k) continue; let j = i; while (j > f + 1 && (e.need(j - 1)[0] || now).k === x.k) j--; const id = x.k + '|' + j; if (id !== aimed){ aimed = id; const r = rd.get(v2Takes.get(x.k)); if (r) r.aim(e.need(j)[0].t); } break; } }
+      await new Promise(r => requestAnimationFrame(r)); } } finally { shut(); } } };
+}
 if (window.STALAK_V2) window.StalakV2 = (() => {
   S.lyrics.style.pos = 'bot';                               // the words are low on the picture, never over the face
   S.noTiles = true; S.segUser = true;                       // each video is drawn whole, from the edit it is given
@@ -94,7 +117,7 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
     /* ---- the song, as the V2 has listened to it: nothing is analysed a second time ---- */
     song(s){
       if (S.song && S.song.buffer === s.buf) return; stop(true);
-      S.song = { name: s.name, demo: !!s.demo, buffer: s.buf, duration: s.buf.duration, on: s.an.on, rms: s.an.rms, bands: s.an.bands, beats: s.beats.slice(), down: s.down || 0, bpm: s.bpm, lyr: s.raw || null };
+      S.song = { name: s.name, demo: !!s.demo, buffer: s.buf, duration: s.buf.duration, on: s.an.on, rms: s.an.rms, get bands(){ return s.an.bands; }, beats: s.beats.slice(), down: s.down || 0, bpm: s.bpm, lyr: s.raw || null };
       padGrid(S.song); if (S.song.lyr) padGrid(S.song.lyr);
       S.locks = []; S.cursor = 0; S.fxUser = []; S.segA = S.segB = null; S.segPick = null; S.segUser = true; S.listenAt = null; S.lyrics.lines = []; S.lyrics.mode = 'none';
     },

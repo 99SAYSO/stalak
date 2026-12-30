@@ -18,17 +18,28 @@ const withTimeout = (p, ms, what) => Promise.race([p, new Promise((_, rej) => se
 const BAND_SAME = 0.21, BLACK_MIN = 0.3;
 function decoder(){ return decCtx || (decCtx = new OfflineAudioContext(1, 1, 44100)); }
 function decode(ab){ return new Promise((res, rej) => { try { const p = decoder().decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); } catch(e){ rej(e); } }); }
-function toMono(buf){ const n = buf.length, c = buf.numberOfChannels, out = new Float32Array(n); for (let ch=0; ch<c; ch++){ const d = buf.getChannelData(ch); for (let i=0;i<n;i++) out[i] += d[i]/c; } return out; }
-function analyse(mono, sr){
+/* The long calculations on a whole song (1.6 s in one go on a slow phone: the page froze, its decor and its buttons with it) are written as steps. whole() does them at a stretch,
+   soft() lets the page draw and answer every 10 ms. The numbers are the same */
+const whole = g => { for (;;){ const r = g.next(); if (r.done) return r.value; } };
+const breathe = (() => { if (typeof MessageChannel === 'undefined') return () => sleep(0); const c = new MessageChannel(), q = []; c.port1.onmessage = () => { const f = q.shift(); f && f(); }; return () => new Promise(r => { q.push(r); c.port2.postMessage(0); }); })();
+async function soft(g){ for (;;){ const t = performance.now(); let r; do r = g.next(); while (!r.done && performance.now() - t < 10); if (r.done) return r.value; await breathe(); } }
+const toMono = buf => whole(monoSteps(buf)), analyse = (mono, sr) => whole(analyseSteps(mono, sr)), findBeats = (on, dur) => whole(beatSteps(on, dur)), align = (song, take) => whole(alignSteps(song, take));
+function* monoSteps(buf){ const n = buf.length, c = buf.numberOfChannels, out = new Float32Array(n), add = (d, a, b) => { for (let i=a;i<b;i++) out[i] += d[i]/c; };
+  if (c === 2){ const l = buf.getChannelData(0), r = buf.getChannelData(1), both = (a, b) => { for (let i=a;i<b;i++) out[i] = l[i]/2 + r[i]/2; }; for (let a=0;a<n;a+=131072){ both(a, Math.min(n, a+131072)); yield; } return out; }
+  for (let ch=0; ch<c; ch++){ const d = buf.getChannelData(ch); for (let a=0;a<n;a+=65536){ add(d, a, Math.min(n, a+65536)); yield; } } return out; }
+// later: the 8 bands, 60 % of the time, only say where an imported video goes when its waves have not: they are done if they are asked for
+function* analyseSteps(mono, sr, later){
   const hop = Math.round(sr/FPS), N = Math.floor(mono.length/hop);
   const en = new Float32Array(N), rms = new Float32Array(N); let prev = 0;
-  for (let f=0; f<N; f++){ let e=0, r=0; const a=f*hop; for (let i=a;i<a+hop;i++){ const x=mono[i], d=x-prev; prev=x; e+=d*d; r+=x*x; } en[f]=Math.log(1+1000*e/hop); rms[f]=Math.sqrt(r/hop); }
+  const loud = f => { let e=0, r=0; const a=f*hop; for (let i=a;i<a+hop;i++){ const x=mono[i], d=x-prev; prev=x; e+=d*d; r+=x*x; } en[f]=Math.log(1+1000*e/hop); rms[f]=Math.sqrt(r/hop); };
+  for (let f=0; f<N; f++){ loud(f); if (f % 128 === 127) yield; }
   const on = new Float32Array(N); for (let f=1; f<N; f++) on[f] = Math.max(0, en[f]-en[f-1]);
   const w = 15, ps = new Float64Array(N+1); for (let f=0; f<N; f++) ps[f+1] = ps[f] + on[f];
   const out = new Float32Array(N);
   for (let f=0; f<N; f++){ const a=Math.max(0,f-w), b=Math.min(N,f+w+1); out[f] = Math.max(0, on[f] - (ps[b]-ps[a])/(b-a)); }
   let mx = 0; for (const v of rms) if (v>mx) mx=v; if (mx>0) for (let f=0; f<N; f++) rms[f] /= mx;
-  return { on: out, rms, bands: bandFeatures(mono, sr) };
+  if (!later) return { on: out, rms, bands: yield* bandSteps(mono, sr) };
+  let bands = null; return { on: out, rms, get bands(){ return bands || (bands = whole(bandSteps(mono, sr))); }, ready: async () => { bands = bands || await soft(bandSteps(mono, sr)); } };
 }
 function fft(re, im){
   const n = re.length;
@@ -39,19 +50,21 @@ function fft(re, im){
       for (let k=0; k<h; k++){ const p = i+k+h, ar = re[p]*cr - im[p]*ci, ai = re[p]*ci + im[p]*cr; re[p] = re[i+k]-ar; im[p] = im[i+k]-ai; re[i+k] += ar; im[i+k] += ai; const t = cr*wr - ci*wi; ci = cr*wi + ci*wr; cr = t; } }
   }
 }
-function bandFeatures(mono, sr){
+function* bandSteps(mono, sr){
   const D = Math.max(1, Math.round(sr / 11025)), r = sr / D, len = Math.floor(mono.length / D), x = new Float32Array(len);
-  for (let i=0; i<len; i++){ let v = 0; for (let k=0; k<D; k++) v += mono[i*D+k]; x[i] = v / D; }
+  const less = (a, b) => { for (let i=a; i<b; i++){ let v = 0; for (let k=0; k<D; k++) v += mono[i*D+k]; x[i] = v / D; } };
+  for (let a=0; a<len; a+=16384){ less(a, Math.min(len, a+16384)); yield; }
   const hop = r / FPS, n = 256, NB = 8, N = Math.floor(len / hop);
   const win = new Float32Array(n); for (let i=0; i<n; i++) win[i] = 0.5 - 0.5*Math.cos(2*Math.PI*i/n);
   const edges = []; for (let b=0; b<=NB; b++) edges.push(Math.max(2, Math.round(n * 90 * Math.pow(5000/90, b/NB) / r)));
   const re = new Float32Array(n), im = new Float32Array(n), le = new Float32Array(N*NB);
-  for (let f=0; f<N; f++){
+  const one = f => {
     const c = Math.round(f*hop) - n/2;
     for (let i=0; i<n; i++){ const j = c + i; re[i] = (j >= 0 && j < len ? x[j] : 0) * win[i]; im[i] = 0; }
     fft(re, im);
     for (let b=0; b<NB; b++){ let e = 0; for (let k=edges[b]; k<edges[b+1] && k<n/2; k++) e += re[k]*re[k] + im[k]*im[k]; le[f*NB+b] = Math.log(1e-6 + e); }
-  }
+  };
+  for (let f=0; f<N; f++){ one(f); if (f % 32 === 31) yield; }
   // change from one frame to the next, normalised band by band (a phone speaker's missing bass does not matter)
   const z = new Float32Array(N*NB);
   for (let b=0; b<NB; b++){
@@ -66,10 +79,10 @@ function bandScore(A, B, lag){
   for (let f=f0; f<f1; f++){ const ia = (f+lag)*NB, ib = f*NB; for (let b=0; b<NB; b++) v += A.z[ia+b] * B.z[ib+b]; n++; }
   return n > 50 ? v / (n*NB) : -1;
 }
-function findBeats(on, duration){
+function* beatSteps(on, duration){
   const N = on.length; const sc = []; let bestLag = 50, best = -1;
   for (let lag=30; lag<=90; lag++){ let s=0; for (let i=0;i+lag<N;i++) s += on[i]*on[i+lag]; s /= (N-lag);
-    const bpm = 6000/lag; const wt = Math.exp(-0.5*Math.pow(Math.log2(bpm/105)/0.8, 2)); sc[lag]=s*wt; if (sc[lag]>best){best=sc[lag]; bestLag=lag;} }
+    const bpm = 6000/lag; const wt = Math.exp(-0.5*Math.pow(Math.log2(bpm/105)/0.8, 2)); sc[lag]=s*wt; if (sc[lag]>best){best=sc[lag]; bestLag=lag;} if (lag % 8 === 0) yield; }
   const rawLag = bestLag;
   // a right beat also explains its half (8ths), its double and its bar; a period 3/2 or 4/3 off (150 BPM trap read as
   // 100 because of its 8th hats) explains them badly: the period that explains them best is kept
@@ -84,11 +97,10 @@ function findBeats(on, duration){
     for (const r of [2/3, 3/4, 4/3, 3/2]){ const c = Math.round(bestLag * r); if (c < 30 || c > 100 || 4*c >= N/2) continue; const v = metric(c); if (v > base && v * wtOf(c) > pickS){ pick = c; pickS = v * wtOf(c); } }
     bestLag = pick;
   }
-  const track = lag => {
+  const track = function*(lag){
     let bP = lag, bPh = 0, bS = -1;
-    for (let P = lag-0.6; P <= lag+0.6; P += 0.02){
-      for (let ph = 0; ph < P; ph += 1){ let s = 0; for (let x = ph; x < N; x += P) s += sampleAt(on, x); if (s > bS){ bS = s; bP = P; bPh = ph; } }
-    }
+    const tryP = P => { for (let ph = 0; ph < P; ph += 1){ let s = 0; for (let x = ph; x < N; x += P) s += sampleAt(on, x); if (s > bS){ bS = s; bP = P; bPh = ph; } } };
+    for (let P = lag-0.6; P <= lag+0.6; P += 0.02){ tryP(P); yield; }
     for (let ph = bPh-1; ph <= bPh+1; ph += 0.1){ let s=0; for (let x=ph; x<N; x+=bP) s += sampleAt(on, x); if (s > bS){ bS=s; bPh=ph; } }
     if (bPh < 0) bPh += bP;
     const beats = []; for (let x = bPh; x/FPS <= duration + bP/FPS; x += bP) beats.push(x/FPS);
@@ -96,18 +108,19 @@ function findBeats(on, duration){
     for (let o=0; o<4; o++){ let s=0; for (let k=o; k<beats.length; k+=4) s += sampleAt(on, beats[k]*FPS) + sampleAt(on, beats[k]*FPS+1); if (s>dS){dS=s; down=o;} }
     return { beats, down, bpm: 6000/bP };
   };
-  const out = track(bestLag);
+  const out = yield* track(bestLag);
   // the automatic timing of lyrics was tuned with the first reading of the tempo: it keeps it (see autoSync)
-  if (bestLag !== rawLag) out.raw = track(rawLag);
+  if (bestLag !== rawLag) out.raw = yield* track(rawLag);
   return out;
 }
-function align(song, take){
+function* alignSteps(song, take){
   const z = a => { let m=0; for (const v of a) m+=v; m/=a.length; let sd=0; for (const v of a) sd+=(v-m)*(v-m); sd=Math.sqrt(sd/a.length)||1; const o=new Float32Array(a.length); for (let i=0;i<a.length;i++) o[i]=(a[i]-m)/sd; return o; };
   const A = z(song.on), B = z(take.on), S_ = A.length, L = B.length;
   const minOv = Math.min(L, 250);
   const lo = -(L - minOv), hi = S_ - minOv; const scores = new Float32Array(hi-lo+1);
   let best=-Infinity, bi=0;
-  for (let lag=lo; lag<=hi; lag++){ const i0=Math.max(0,-lag), i1=Math.min(L, S_-lag); let s=0; for (let i=i0;i<i1;i++) s += B[i]*A[i+lag]; scores[lag-lo]=s; if (s>best){best=s; bi=lag-lo;} }
+  const at = lag => { const i0=Math.max(0,-lag), i1=Math.min(L, S_-lag); let s=0; for (let i=i0;i<i1;i++) s += B[i]*A[i+lag]; scores[lag-lo]=s; if (s>best){best=s; bi=lag-lo;} };
+  for (let lag=lo; lag<=hi; lag++){ at(lag); if (lag % 32 === 0) yield; }
   let m=0; for (const v of scores) m+=v; m/=scores.length; let sd=0; for (const v of scores) sd+=(v-m)*(v-m); sd=Math.sqrt(sd/scores.length)||1;
   const refine = i => { let x = i; if (i>0 && i<scores.length-1){ const a=scores[i-1], b=scores[i], c=scores[i+1], d=a-2*b+c; if (d<0) x += 0.5*(a-c)/d; } return (x+lo)/FPS; };
   // every strong peak is a candidate: drums repeat, so several positions can look right on rhythm alone
@@ -438,8 +451,8 @@ async function remuxTake(file){
   muxer.finalize();
   const buf = muxer.target.buffer, vStart = us(vs[0].cts / vs[0].timescale), dur = (end - vStart) / 1e6;
   diag('tournage : MP4 remis en ordre (' + vc + ' ' + r.vW + '×' + r.vH + ', ' + vs.length + ' images, ' + dur.toFixed(1) + ' s, ' + keys + ' images clés, écart max ' + (gap / 1e6).toFixed(1) + ' s' + (ak ? ', son ' + ak : ', sans son') + ', ' + (buf.byteLength / 1048576).toFixed(1) + ' Mo, ' + Math.round(performance.now() - T0) + ' ms)');
-  return { buf, dur };
+  return { buf, dur, fps: vs.length / Math.max(.1, dur) };
 }
 function rng(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; }
-window.Engine = { FPS, BAND_SAME, decode, toMono, analyse, findBeats, align, readMp4, readMp4Indexed, readIndex, indexedSpec, fullSpec, trackAudio, remuxTake, isMp4Like, withTimeout, rng, pickW, PACES };
+window.Engine = { FPS, BAND_SAME, decode, toMono, analyse, findBeats, align, soft, monoSteps, analyseSteps, beatSteps, alignSteps, readMp4, readMp4Indexed, readIndex, indexedSpec, fullSpec, trackAudio, remuxTake, isMp4Like, withTimeout, rng, pickW, PACES };
 })();

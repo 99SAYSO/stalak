@@ -12,7 +12,8 @@ html.v2 .v2x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-wid
 html.v2 .st-cc{left:24px;right:auto;bottom:24px;width:min(380px,calc(50vw - 254px));transform:none}
 /* on a phone: a card in the free part of a calm page, out of sight the rest of the time (cookies.js says when and where) */
 @media not all and (min-width:1000px) and (min-height:560px){
-html.v2:not(.v2ck) .st-cc{left:12px;right:12px;top:var(--cct,12px);bottom:auto;width:auto;max-width:480px;margin:0 auto;padding:12px 14px 14px;font-size:13.5px;line-height:1.38;border-width:3px;border-radius:18px;box-shadow:0 4px 0 #0a0d14;animation:none;visibility:hidden!important;opacity:0;transform:translateY(10px)}
+html.v2:not(.v2ck) .st-cc{left:12px;right:12px;top:var(--cct,12px);bottom:auto;width:auto;max-width:480px;margin:0 auto;padding:12px 14px 14px;font-size:13px;line-height:1.38;border-width:3px;border-radius:18px;box-shadow:0 4px 0 #0a0d14;animation:none;visibility:hidden!important;opacity:0;transform:translateY(10px)}
 html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:none;transition:opacity .18s ease,transform .24s cubic-bezier(.165,.84,.44,1)}
+@media (max-height:600px){html.v2:not(.v2ck) .st-cc{padding:9px 12px 11px;font-size:12.5px;line-height:1.34}html.v2:not(.v2ck) .st-cc p{margin-bottom:8px}html.v2:not(.v2ck) .st-cc button{min-height:40px;font-size:15px;padding:6px 10px}}
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }

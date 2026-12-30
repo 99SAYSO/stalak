@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Ton son est prêt, pas ton snippet ? Importe ton son et tes prises : Stalak monte ton playback sur le rythme, lèvres synchro. Prêt à poster ce soir. Gratuit.">
 <meta name="theme-color" content="#0b2f73">
-<meta name="stalak-version" content="v10">
+<meta name="stalak-version" content="v11">
 <meta name="google-adsense-account" content="ca-pub-2317718448369640">
 <link rel="canonical" href="https://stalak.app/fr/">
 <link rel="alternate" hreflang="fr" href="https://stalak.app/fr/">
@@ -46,7 +46,7 @@
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-fr.27db7f2e5d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.698f823fb0.js">
+<link rel="preload" as="script" href="/assets/v2.9a8f439905.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -61,12 +61,13 @@ html.v2 .v2x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-wid
 html.v2 .st-cc{left:24px;right:auto;bottom:24px;width:min(380px,calc(50vw - 254px));transform:none}
 /* on a phone: a card in the free part of a calm page, out of sight the rest of the time (cookies.js says when and where) */
 @media not all and (min-width:1000px) and (min-height:560px){
-html.v2:not(.v2ck) .st-cc{left:12px;right:12px;top:var(--cct,12px);bottom:auto;width:auto;max-width:480px;margin:0 auto;padding:12px 14px 14px;font-size:13.5px;line-height:1.38;border-width:3px;border-radius:18px;box-shadow:0 4px 0 #0a0d14;animation:none;visibility:hidden!important;opacity:0;transform:translateY(10px)}
+html.v2:not(.v2ck) .st-cc{left:12px;right:12px;top:var(--cct,12px);bottom:auto;width:auto;max-width:480px;margin:0 auto;padding:12px 14px 14px;font-size:13px;line-height:1.38;border-width:3px;border-radius:18px;box-shadow:0 4px 0 #0a0d14;animation:none;visibility:hidden!important;opacity:0;transform:translateY(10px)}
 html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:none;transition:opacity .18s ease,transform .24s cubic-bezier(.165,.84,.44,1)}
+@media (max-height:600px){html.v2:not(.v2ck) .st-cc{padding:9px 12px 11px;font-size:12.5px;line-height:1.34}html.v2:not(.v2ck) .st-cc p{margin-bottom:8px}html.v2:not(.v2ck) .st-cc button{min-height:40px;font-size:15px;padding:6px 10px}}
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "fr", "v": "v10", "note": "4,7/5", "core": "/assets/core-fr.3b011274e4.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.698f823fb0.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.2f7a2284cd.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "fr", "v": "v11", "note": "4,7/5", "core": "/assets/core-fr.d0cb6c1f32.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.9a8f439905.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.d272e0dbd3.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="fr"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -95,6 +96,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 
 /* ---------- viewfinder ---------- */
 #vf{position:absolute;inset:0;overflow:hidden;background:#0a0d14 url(/img/v2/home.a3d20b8291.jpg) 50% 22%/cover}
+#app:not([data-s=home]) #vf{background:#0c2c72}   /* the night, never the face of the home, while the camera comes or turns */
 #vf video,#pv video,#scr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
 #app:not([data-s=home]) #ex{opacity:0}
 #cam{opacity:0;transform:scaleX(-1);transition:opacity var(--d5) ease}
@@ -103,7 +105,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,13,20,.62) 0,rgba(10,13,20,0) 110px),linear-gradient(0deg,rgba(10,13,20,.66) 0,rgba(10,13,20,.5) 38%,rgba(10,13,20,0) 66%);transition:opacity var(--d4) ease}
 #app[data-s=rec] .shade,#app[data-s=pv] .shade{opacity:.55}
 
-.brk{position:absolute;left:14px;right:14px;top:calc(94px + var(--st));bottom:calc(var(--bb,352px) + var(--sb));pointer-events:none;transition:opacity var(--d3) ease,bottom var(--d4) var(--move)}
+.brk{position:absolute;left:14px;right:14px;top:calc(94px + var(--st));bottom:calc(var(--b0) + var(--sb));--b0:352px;pointer-events:none;transition:opacity var(--d3) ease}
+.brk i:nth-child(n+3){translate:0 calc(var(--b0) - var(--bb,var(--b0)));transition:translate var(--d4) var(--move)}
 .brk i{position:absolute;width:30px;height:30px;border:0 solid #fff;filter:drop-shadow(0 0 1.5px rgba(10,13,20,.9))}
 .brk i:nth-child(1){left:0;top:0;border-width:4px 0 0 4px;border-radius:14px 0 0 0}
 .brk i:nth-child(2){right:0;top:0;border-width:4px 4px 0 0;border-radius:0 14px 0 0}
@@ -156,14 +159,19 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 :host([lang=en]) #ttl p{font-size:calc(var(--u)*30.500)}
 #ttl p+p{color:#a5daff}
 #ttl s{display:inline-block;position:relative;text-decoration:none}
-#ttl svg{position:absolute;left:-3%;bottom:calc(var(--u)*-3.200);width:103%;height:calc(var(--u)*8);overflow:visible}
-#ttl path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:140}
+#ttl s>i{position:absolute;left:-3%;bottom:calc(var(--u)*-3.200);width:103%;height:calc(var(--u)*8);overflow:hidden}   /* the line is drawn by its window that opens: a window moves without being painted again */
+#ttl svg{display:block;width:100%;height:100%;overflow:visible}
+#ttl path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #app[data-s=home]:not(.open,.pre) #ttl s{animation:wi 460ms cubic-bezier(.2,1.35,.4,1) calc(250ms + var(--i)*182.7ms) both,wk calc(var(--bar)*3) linear calc(var(--bar) + var(--i)*365.3ms) infinite}
-#app[data-s=home]:not(.open,.pre) #ttl path{animation:un0 500ms cubic-bezier(.5,0,.3,1) 2050ms both,un calc(var(--bar)*3) linear calc(var(--bar) + 2922ms) infinite}
+#app[data-s=home]:not(.open,.pre) #ttl s>i{animation:un0 500ms cubic-bezier(.5,0,.3,1) 2050ms both,un calc(var(--bar)*3) linear calc(var(--bar) + 2922ms) infinite}
+#app[data-s=home]:not(.open,.pre) #ttl svg{animation:up0 500ms cubic-bezier(.5,0,.3,1) 2050ms both,up calc(var(--bar)*3) linear calc(var(--bar) + 2922ms) infinite}
+#app.paged #ttl :is(s,i,svg){animation-play-state:paused!important}
 @keyframes wi{0%{opacity:0;transform:translateY(calc(var(--u)*17)) rotate(5deg) scale(.86)}100%{opacity:1;transform:none}}
-@keyframes wk{0%{translate:0 0;color:inherit}2.200%{translate:0 calc(var(--u)*-3.600);color:#fff}6.500%,100%{translate:0 0;color:inherit}}
-@keyframes un0{0%{stroke-dashoffset:140}100%{stroke-dashoffset:0}}
-@keyframes un{0%{stroke-dashoffset:140}6%,100%{stroke-dashoffset:0}}
+@keyframes wk{0%{translate:0 0}2.200%{translate:0 calc(var(--u)*-3.600)}6.500%,100%{translate:0 0}}
+@keyframes un0{0%{transform:translateX(-100%)}100%{transform:none}}
+@keyframes un{0%{transform:translateX(-100%)}6%,100%{transform:none}}
+@keyframes up0{0%{transform:translateX(100%)}100%{transform:none}}
+@keyframes up{0%{transform:translateX(100%)}6%,100%{transform:none}}
 #app:is(:not([data-s=home]),.open) #ttl{opacity:0;transition:opacity var(--d1) ease}
 #say[data-k=home]{opacity:0!important}
 #app[data-s=home]:not(.open) #dock{--dh:-40px}   /* no snow on the sea: it comes up to give choices, and when the camera opens */
@@ -193,12 +201,17 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #sky{pointer-events:none}
 #app[data-s=build] #sky,#app[data-s=pv] #sky,#app[data-s=wrap]:not(.auto) #sky{opacity:1;visibility:visible;transition:opacity var(--d5) ease}
 #app[data-s=ask] #sky{opacity:1;visibility:visible;transition:opacity 150ms ease}
+/* the question of the song, and all that is said before the camera is on: the night (nuit.js), nobody's face (30/12, the owner: « les gens s'arrêtent systématiquement sur ma tête ») */
+.nt{position:absolute;inset:0;background:linear-gradient(180deg,#081e5a 0,#081e5a 26%,#09388a 41%,#0e4dae 54%,#146adb 73%);opacity:0;transition:opacity 0s var(--d5)}
+#app.k7 .nt,#app[data-s=live]:not(.cam) .nt{opacity:1;transition:none}
+#app.k7 #sky,#app[data-s=live]:not(.cam) #sky{opacity:1;visibility:visible;transition:opacity 260ms ease}
 #snow,.snowc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* ---------- the snippet, whole, on the sky ---------- */
-#card{position:absolute;left:0;top:0;width:var(--cw,280px);height:var(--ch,498px);transform-origin:0 0;transform:translate(var(--cx,14px),calc(var(--cy,12px) + 34px)) scale(var(--ck,1));opacity:0;visibility:hidden;border:3.5px solid var(--ink);border-radius:14px;overflow:hidden;background:#0a0d14;box-shadow:0 5px 0 var(--ink);transition:transform 420ms var(--move),opacity var(--d3) ease,width var(--d4) var(--move),height var(--d4) var(--move),visibility 0s var(--d4)}
+#card{position:absolute;left:0;top:0;width:var(--cw,280px);height:var(--ch,498px);transform-origin:0 0;transform:translate(var(--cx,14px),calc(var(--cy,12px) + 34px)) scale(var(--ck,1));opacity:0;visibility:hidden;border:3.5px solid var(--ink);border-radius:14px;overflow:hidden;background:#0a0d14;box-shadow:0 5px 0 var(--ink);transition:transform 420ms var(--move),opacity var(--d3) ease,visibility 0s var(--d4)}
 #card:focus-visible{border-radius:14px;outline-color:#fff}
-#app[data-s=pv] #card{opacity:1;visibility:visible;transform:translate(var(--cx,14px),var(--cy,12px)) scale(var(--ck,1));transition:transform 420ms var(--move),opacity var(--d3) ease,width var(--d4) var(--move),height var(--d4) var(--move)}
+#app[data-s=pv] #card{opacity:1;visibility:visible;transform:translate(var(--cx,14px),var(--cy,12px)) scale(var(--ck,1));transition:transform 420ms var(--move),opacity var(--d3) ease}
+#app[data-p=format] #card{transition:transform 420ms var(--move),opacity var(--d3) ease,width var(--d4) var(--move),height var(--d4) var(--move)}
 #pv{position:absolute;inset:0;display:block}
 #scr{pointer-events:none;object-fit:fill;background:#0a0d14}
 /* the watermark: where it is in the video that is saved, at that moment (app.js, mark). Its cross holds on to its corner */
@@ -254,9 +267,55 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app[data-s=ask] #say:not([data-k=home]){transform:translateY(calc(-78cqh + var(--dh) + 40px))}
 @media (max-width:350px){#app[data-s=ask] #say .c{font-size:14px}}   /* on one line: the words stay under the arrow */
 
+/* ---------- the question of the song: a cassette falls on the snow ----------
+   --k: its width. --kl: how much higher the snow is than for the question (help, videos being read), --ks: smaller then, if the room is short */
+#k7{--k:min(calc(var(--u)*350),calc((100cqh - var(--st) - var(--sb) - var(--u)*296)*1.33));position:absolute;inset:0;pointer-events:none}
+#tSong{position:absolute;left:12px;right:12px;bottom:calc(var(--u)*150 + var(--sb) + var(--k)*.7522 + clamp(var(--u)*8,(100cqh - var(--u)*620)*.22,var(--u)*30));text-align:center;color:#fff;font-size:calc(var(--u)*43.500);line-height:1.02;letter-spacing:0;white-space:nowrap;-webkit-text-stroke:calc(var(--u)*6) var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity 140ms ease,transform var(--d3) var(--out),visibility 0s 140ms}
+:host([lang=fr]) #tSong{font-size:calc(var(--u)*39)}
+#app:is([data-p=song],[data-p=got]) #tSong{opacity:1;visibility:visible;transform:translateY(calc(var(--k)*.7522*(1 - var(--kc,1))));transition:opacity var(--d3) ease 200ms,transform var(--d4) var(--out) 200ms}
+#app[data-p=got] #tSong{transition-delay:0s}
+#cas{position:absolute;left:calc(50% - var(--k)/2);bottom:calc(var(--u)*150 + var(--sb));width:var(--k);height:calc(var(--k)*.7522);transform-origin:50% 100%;transform:translateY(-130cqh) rotate(-12deg);visibility:hidden}
+#cas *{position:absolute;display:block}
+#cas .bd,#cas .cs{inset:0;width:100%;height:100%}
+#cas .bd{transform-origin:50% 92%}
+#cas .rl{top:44.8%;width:13.78%;height:auto;animation:reel 2.4s linear infinite paused}
+#cas .r1{left:24.8%}#cas .r2{left:61.3%}
+#cas .lab{left:9.6%;top:25.6%;width:81%;height:14.2%;border-radius:calc(var(--k)*.026);font:400 calc(var(--k)*.082)/calc(var(--k)*.107) 'Lilita One','DM Sans',sans-serif;text-align:center;color:var(--sky);white-space:nowrap;overflow:hidden}
+#app.k7 #cas{visibility:visible;transform:translateY(var(--kl,0px)) scale(calc(var(--ks,1)*var(--kc,1)));transition:transform 560ms cubic-bezier(.34,1.3,.5,1) 60ms}
+#app.k7:is(.got,[data-p=find],[data-p=wait]) #cas{transition:transform 420ms var(--move)}
+#app.k7[data-p=song] #cas{pointer-events:auto}
+#app.k7 #cas .bd{animation:land 400ms ease-out 480ms}
+#app.k7 #k7.no #cas{opacity:0}
+#cas .lab{isolation:isolate}
+#cas .lab::before{content:"";position:absolute;inset:0;z-index:-1;background:#ffe07a;opacity:0}
+#app.k7[data-p=song]:not(.got) .lab::before{animation:labl calc(var(--bar)/2) ease-in-out 900ms infinite}
+#app:is(.got,.kf) .lab{color:var(--ink);font-size:calc(var(--k)*.064)}
+#app.got .rl{animation-play-state:running}
+#app[data-p=got] .lab{animation:writ 480ms steps(12) both}
+#app[data-p=song] #cas:active .bd{scale:.98}
+@keyframes land{0%{transform:none}35%{transform:scale(1.05,.9)}70%{transform:scale(.985,1.03)}100%{transform:none}}
+@keyframes reel{to{transform:rotate(360deg)}}
+@keyframes labl{50%{opacity:1}}
+@keyframes writ{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
+/* the camera is on: it goes and sits in the button of the song */
+#app.kf #k7{z-index:3}
+#app.kf #cas{visibility:visible;opacity:0;transform-origin:50% 50%;transform:translate(var(--fx),var(--fy)) scale(.13);transition:transform 520ms cubic-bezier(.5,0,.25,1),opacity 110ms ease 430ms,transform-origin 0s}
+#app.kf #bR .ic{animation:sit 420ms cubic-bezier(.3,1.45,.5,1) 470ms}
+@keyframes sit{45%{scale:1.2}}
+/* while the camera is asked for: the cassette stays on its snow, nothing else to touch */
+#app.k7[data-s=ask] #dock{--dh:calc(var(--u)*178 + var(--sb))}
+#app.k7[data-s=ask]:not(.open) :is(.row,#foot){opacity:0;visibility:hidden}
+/* a phone lying on its side: the sentence and the button */
+@container (min-aspect-ratio:1/1) or (max-height:430px){
+  #cas{display:none}
+  #k7 #tSong{bottom:calc(var(--u)*196 + var(--sb));font-size:calc(var(--u)*38)}
+}
+
 /* ---------- panels: what rises with the snow ---------- */
 .pan{position:absolute;left:0;right:0;top:0;padding:14px 18px calc(20px + var(--sb));display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity var(--d1) ease,transform var(--d3) var(--out),visibility 0s var(--d2)}
 .pan.on{opacity:1;visibility:visible;transform:none;transition:opacity var(--d3) ease 90ms,transform var(--d4) var(--out) 60ms}
+.pan:is([data-p=song],[data-p=got]){height:calc(var(--u)*178 + var(--sb));padding:0}
+.pan[data-p=song] .lnk{position:absolute;left:50%;bottom:calc(var(--u)*9 + var(--sb));transform:translateX(-50%);font-size:calc(var(--u)*16.500);min-height:46px;white-space:nowrap}
 .pan h2{font-size:27px;line-height:1.1;margin:2px 0 4px;display:flex;align-items:center;justify-content:center;text-align:center;gap:10px;text-wrap:balance}
 .pp{font-size:16px;line-height:1.4;color:var(--soft);font-weight:600;text-align:center;text-wrap:balance}
 .fine{font-size:12.5px;line-height:1.4;color:var(--soft);font-weight:600;text-align:center;text-wrap:balance}
@@ -303,7 +362,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .fxs [aria-pressed=true] canvas{box-shadow:0 0 0 4px var(--sky);translate:0 2px}
 .fxs [aria-pressed=true] i{opacity:1;scale:1}
 .fxs [aria-pressed=true] b{color:var(--sky2)}
-.fmts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;padding-bottom:4px}
+.fmts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end;padding-bottom:4px}
 .fmts button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:14px;font-weight:800;min-height:104px;justify-content:flex-end}
 .fmts i{display:block;border:3px solid var(--ink);border-radius:10px;background:#fff;position:relative}
 .fmts .on i{background:var(--ice2);box-shadow:0 0 0 4px var(--sky)}
@@ -345,7 +404,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .side span{max-width:118px;height:32px;overflow:hidden;text-overflow:ellipsis;white-space:pre;text-align:center}
 .side .ic{width:52px;height:52px;transition:background-color var(--d3) ease,transform var(--d1) var(--out),box-shadow var(--d1) var(--out)}
 .side:active .ic,#rail button:active .ic{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-.side .ic.ok::after{content:"";position:absolute;right:-7px;top:-7px;width:20px;height:20px;border-radius:50%;border:2.5px solid var(--ink);background:var(--ok) center/12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.6l4.600 4.600L19.400 7'/%3E%3C/svg%3E")}
+.side .ic .kc{display:none;position:absolute;left:50%;top:50%;width:92%;max-width:none;transform:translate(-50%,-50%)}
+.side .ic.ok svg{display:none}
+.side .ic.ok .kc{display:block}
 .rw{display:flex;flex-direction:column;align-items:center;gap:11px;font:400 18px/1.05 'Lilita One',sans-serif}
 #recL{height:19px;white-space:nowrap;transition:opacity var(--d2) ease}
 #rec{position:relative;width:84px;height:84px;border-radius:50%;background:var(--y);border:3.5px solid var(--ink);box-shadow:0 5px 0 var(--ink);transition:transform var(--d1) var(--out),box-shadow var(--d1) var(--out),background-color var(--d3) ease}
@@ -449,17 +510,25 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .ha,.ond{left:calc(var(--u)*-185.33);bottom:calc(var(--u)*33.33);width:calc(var(--u)*372);height:calc(var(--u)*72.67);border-radius:calc(var(--u)*21);opacity:0}
 .ha{box-shadow:0 0 calc(var(--u)*30) calc(var(--u)*5) rgba(255,208,60,.9)}
 .ond{border:calc(var(--u)*2.4) solid #8cc4ff}
+/* the question of the song: the same button, in the same place, says « Choisir mon son » */
+#go .gs{inset:calc(var(--u)*9);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*12);font:400 calc(var(--u)*25)/1 'Lilita One',sans-serif;letter-spacing:.01em;white-space:nowrap;color:var(--ink);opacity:0;transform:translateY(46%);transition:opacity 90ms ease,transform 90ms ease}
+#go .gs svg{width:calc(var(--u)*29);height:calc(var(--u)*29);stroke-width:2.600}
+#go .gs u{text-decoration:none}
+#app[data-p=song] #go{opacity:1;visibility:visible;transform:translateY(calc(var(--u)*-29));clip-path:inset(-44px -12px -14px -12px round 30px);transition:clip-path var(--d4) var(--out),opacity var(--d2) ease,transform 420ms cubic-bezier(.3,1.45,.5,1)}
+#app[data-p=song] #go:active{transform:translateY(calc(var(--u)*-27)) scale(.975);transition-duration:var(--d1)}
+#app[data-p=song] #go :is(.hl,.hr){opacity:1}
+#app[data-p=song] #go .gs{opacity:1;transform:none;transition:opacity 160ms ease 90ms,transform 340ms var(--out) 60ms}
 #go .lt{inset:calc(var(--u)*8.500);border-radius:calc(var(--u)*13);overflow:hidden}
 #go .lt::before{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:26%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.92) 50%,transparent);transform:translateX(-150%) skewX(-14deg)}
 #go i::after{content:"";position:absolute;inset:calc(var(--u)*-1);border-radius:50%;border:calc(var(--u)*2.2) solid var(--red);opacity:0}
-#app[data-s=home]:not(.open,.pre) #go{animation:hop var(--bar) linear infinite}
-#app[data-s=home]:not(.open,.pre) #go:active{animation-play-state:paused}
+#app:is([data-s=home]:not(.open,.pre),[data-p=song]) #go{animation:hop var(--bar) linear infinite}
+#app:is([data-s=home]:not(.open,.pre),[data-p=song]) #go:active{animation-play-state:paused}
 #app[data-s=home]:not(.open,.pre) .ha{animation:ha var(--bar) linear infinite}
 #app[data-s=home]:not(.open,.pre) .ond{animation:ond var(--bar) cubic-bezier(.15,.6,.4,1) infinite}
 #app[data-s=home]:not(.open,.pre) .r2{animation-delay:.170s}
-#app[data-s=home]:not(.open,.pre) #go .lt::before{animation:lt var(--bar) linear infinite}
-#app[data-s=home]:not(.open,.pre) #go .hl{animation:hp var(--bar) linear infinite}
-#app[data-s=home]:not(.open,.pre) #go .hr{animation:hp var(--bar) linear .035s infinite}
+#app:is([data-s=home]:not(.open,.pre),[data-p=song]) #go .lt::before{animation:lt var(--bar) linear infinite}
+#app:is([data-s=home]:not(.open,.pre),[data-p=song]) #go .hl{animation:hp var(--bar) linear infinite}
+#app:is([data-s=home]:not(.open,.pre),[data-p=song]) #go .hr{animation:hp var(--bar) linear .035s infinite}
 #app[data-s=home]:not(.open,.pre) #go i{animation:rec calc(var(--bar)/4) cubic-bezier(.2,.7,.3,1) infinite}
 #app[data-s=home]:not(.open,.pre) #go i::after{animation:rcr calc(var(--bar)/2) ease-out infinite}
 @keyframes hop{0%{translate:0 calc(var(--u)*2.400);scale:1.022 .92;animation-timing-function:cubic-bezier(.3,0,.3,1)}5%{translate:0 calc(var(--u)*-1.600);scale:.99 1.035;animation-timing-function:ease-in-out}10%{translate:0 0;scale:1.004 .99}14%,46%{translate:0 0;scale:1}50.500%{translate:0 calc(var(--u)*-1);scale:1.022 1.030;animation-timing-function:ease-in-out}59%,76%{translate:0 0;scale:1;animation-timing-function:cubic-bezier(.4,0,.5,1)}85.500%{translate:0 calc(var(--u)*2.600);scale:1.020 .915;animation-timing-function:cubic-bezier(.15,.65,.35,1)}92.500%{translate:0 calc(var(--u)*-10.500);scale:.988 1.045;animation-timing-function:cubic-bezier(.6,0,.85,.4)}100%{translate:0 calc(var(--u)*2.400);scale:1.022 .92}}
@@ -474,8 +543,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app[data-s=home] #foot .st svg{width:calc(var(--u)*15);height:calc(var(--u)*15);stroke:none}
 
 /* ---------- top and right ---------- */
-#top{position:absolute;left:12px;right:12px;top:calc(10px + var(--st));height:46px;transition:top 420ms var(--move)}
-#tL{position:absolute;left:0;top:0;display:flex;align-items:center;gap:9px;font:400 22px/1 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:4.2px var(--ink);paint-order:stroke fill;min-height:46px;transition:opacity var(--d2) ease,left 420ms var(--move),transform 420ms var(--move)}
+#top{position:absolute;left:12px;right:12px;top:calc(10px + var(--st));height:46px;transition:translate 420ms var(--move)}
+#tL{position:absolute;left:0;top:0;display:flex;align-items:center;gap:9px;font:400 22px/1 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:4.2px var(--ink);paint-order:stroke fill;min-height:46px;transition:opacity var(--d2) ease,translate 420ms var(--move),transform 420ms var(--move)}
 #tL img{display:block;width:46px;height:46px;border:2.5px solid var(--ink);border-radius:13px;background:var(--ink)}
 #tL .bk{display:none;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);place-items:center}
 #tL .bk svg{width:25px;height:25px;stroke-width:3.200;-webkit-text-stroke:0}
@@ -494,13 +563,13 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #chip.off,#app.open #chip{opacity:0}
 #app[data-s=build] #tL,#app[data-s=wrap].auto #tL{opacity:0;pointer-events:none}
 /* the way out while the camera is asked for and while it films: the arrow of the edit, under the three bars. There was none (30/12, Clarity: five people in one night loaded the page again) */
-#app:is([data-s=ask],[data-s=count],[data-s=rec],[data-s=between]) #tL :is(img,span){display:none}
-#app:is([data-s=ask],[data-s=count],[data-s=rec],[data-s=between]) #tL .bk{display:grid}
+#app:is([data-s=ask],[data-s=count],[data-s=rec],[data-s=between],[data-p=song],[data-p=find],[data-p=got]) #tL :is(img,span){display:none}
+#app:is([data-s=ask],[data-s=count],[data-s=rec],[data-s=between],[data-p=song],[data-p=find],[data-p=got]) #tL .bk{display:grid}
 #app:is([data-s=count],[data-s=rec],[data-s=between]) #tL{top:24px}
 #app:is([data-s=count],[data-s=rec],[data-s=between]) #chip{top:29px}
 /* arrival: the name in the middle, alone; it goes to its corner when the camera opens */
-#app[data-s=home] #top{top:calc(var(--u)*31 - 23px + var(--st))}
-#app[data-s=home] #tL{left:50%;transform:translateX(-50%)}
+#app[data-s=home] #top{translate:0 calc(var(--u)*31 - 33px)}
+#app[data-s=home] #tL{translate:calc(50cqw - 12px) 0;transform:translateX(-50%)}
 #app[data-s=home] #tL{gap:calc(var(--u)*9);font-size:calc(var(--u)*20);-webkit-text-stroke:0;text-shadow:0 1px 5px rgba(5,18,50,.5)}
 #app[data-s=home] #tL img{width:calc(var(--u)*34);height:calc(var(--u)*34);border:0;border-radius:calc(var(--u)*9);background:none;box-shadow:0 0 0 calc(var(--u)*1.600) #fff}
 
@@ -549,6 +618,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 
 
 #toast{position:absolute;left:50%;top:calc(66px + var(--st));transform:translate(-50%,-10px);width:max-content;max-width:min(340px,88cqw);background:var(--ink);color:#fff;border-radius:16px;padding:11px 17px;font-size:15px;line-height:1.35;font-weight:700;text-align:center;text-wrap:balance;opacity:0;visibility:hidden;transition:opacity var(--d2) ease,transform var(--d2) var(--out),visibility 0s var(--d2);pointer-events:none}
+/* while filming: under the arrow and between the four corners, it touches neither */
+#app:is([data-s=ready],[data-s=between],[data-s=wrap]) #toast{top:calc(104px + var(--st));max-width:min(282px,71cqw)}
 #app.paged #toast{top:auto;bottom:calc(98px + var(--sb))}
 /* on the montage, the words are a label on the lower edge of the video: they never hide the effect */
 #app[data-s=pv]:not(.paged) #toast{left:var(--labx,50%);top:calc(var(--lab,300px) - 18px);max-width:min(340px,var(--labw,88cqw));padding:8px 15px;font-size:14.500px;border-radius:12px}
@@ -577,7 +648,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   #uPart{bottom:calc(145px + var(--sb));height:104px}
   #app[data-s=ready] #dock{--dh:calc(258px + var(--sb))}
   .wave{height:44px;margin-top:7px}
-  .brk{--bb:330px}
+  .brk{--b0:330px}
   .side{margin-top:15px;gap:8px}
   .rl{gap:7px}
   .rl .ic{width:42px;height:42px}
@@ -594,6 +665,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   #pDone .sc{gap:11px;padding-top:calc(9px + var(--st));padding-bottom:calc(14px + var(--sb))}
 }
 @container (max-width:370px){
+  .wl.hint{font-size:12.500px}
+  .wl.hint::before,.wl.hint::after{margin:0 5px}
   #chip{left:calc(50% + 13px)}
   #say .a,#say .b{font-size:29px}
   .res{min-width:104px;padding:0 11px 0 8px;font-size:16px}
@@ -800,24 +873,29 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 @keyframes mp{0%,100%{rotate:0deg}30%{rotate:-5deg}65%{rotate:2.500deg}}
 
 /* 2. the end */
-#pDone{--x:0;background:#081a4c;--bh:266px;--sh:calc(100cqh - var(--bh) - var(--sb));--vt:calc(60px + var(--st));--vh:min(calc(var(--sh) - var(--vt) - 34px),calc(76cqw/var(--ar,.5625)))}
+#pDone{background:#081a4c;--bh:266px;--sh:calc(100cqh - var(--bh) - var(--sb));--vt:calc(60px + var(--st));--vh:min(calc(var(--sh) - var(--vt) - 34px),calc(76cqw/var(--ar,.5625)))}
 #pDone>*{position:absolute}
 .stg{left:0;right:0;top:0;height:calc(var(--sh) + 40px);overflow:hidden;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
 .stg>*{position:absolute}
 .stg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,18,56,.86),rgba(6,18,56,.35) 60px,transparent 130px)}
-.dec{left:50%;top:-14px;width:max(640px,150cqw);aspect-ratio:943/560;transform:translateX(-50%);background:url(/img/v2/scene.73e9f6eacc.webp) 0 0/100% 100%;opacity:calc(.62 + .38*var(--x))}
-.bm{left:var(--l);top:4%;width:46cqw;height:88%;margin-left:-23cqw;transform-origin:50% 0;background:linear-gradient(rgba(200,230,255,.95),rgba(120,185,255,.3) 58%,transparent 92%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);mix-blend-mode:screen;opacity:calc(.12 + .5*var(--x));rotate:var(--r);animation:bm 5.200s ease-in-out var(--d) infinite alternate}
+.dec{left:50%;top:-14px;width:max(640px,150cqw);aspect-ratio:943/560;transform:translateX(-50%);background:url(/img/v2/scene.73e9f6eacc.webp) 0 0/100% 100%;opacity:.62;transition:opacity 300ms ease}
+.bm{left:var(--l);top:4%;width:46cqw;height:88%;margin-left:-23cqw;transform-origin:50% 0;background:linear-gradient(rgba(200,230,255,.95),rgba(120,185,255,.3) 58%,transparent 92%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);opacity:.1;transition:opacity 300ms ease;will-change:transform,opacity;rotate:var(--r);animation:bm 5.200s ease-in-out var(--d) infinite alternate}
+.lit .dec{opacity:1}.lit .bm{opacity:.46}#app.calm :is(.bm,.dec){animation:none;transition:none}
 @keyframes bm{0%{transform:rotate(-9deg)}100%{transform:rotate(9deg)}}
 .duo{left:50%;top:var(--vt);height:var(--vh);aspect-ratio:var(--ar,.5625);transform:translateX(-50%);touch-action:none;cursor:ew-resize}
-.duo canvas{position:absolute;inset:0;width:100%;height:100%;border:3.500px solid var(--ink);border-radius:12px;background:#0a0d14;box-shadow:0 0 0 2.500px #fff}
-.duo .gl{position:absolute;inset:-3px;border-radius:15px;box-shadow:0 0 46px 13px rgba(255,210,63,.86);opacity:var(--x)}
-.duo>.bn{position:absolute;inset:0;width:auto;animation:none;transform:translateX(calc(100%*(1 - var(--x))))}
+/* the Pro video, and the free one over it in a window (cv) that slides: moving the bar only moves layers, no picture is drawn again (30/12, the owner: « pas tres fluide »). app.js, setX */
+.duo .fr{position:absolute;inset:0;overflow:hidden;border:3.500px solid var(--ink);border-radius:12px;background:#0a0d14;box-shadow:0 0 0 2.500px #fff;isolation:isolate}
+.duo .cv{position:absolute;inset:0;overflow:hidden;will-change:transform}
+.duo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cv canvas{will-change:transform}
+.duo .gl{position:absolute;inset:-3px;border-radius:15px;box-shadow:0 0 46px 13px rgba(255,210,63,.86);opacity:0;will-change:opacity}
+.duo>.bn{position:absolute;inset:0;width:auto;animation:none;will-change:transform}
 .duo>.bn::before{content:"";position:absolute;left:-4px;top:1px;bottom:1px;width:8px;background:var(--y);border:2px solid var(--ink);box-shadow:none;border-radius:4px}
 .bn>i{position:absolute;left:-19px;top:58%;width:38px;height:38px;border-radius:50%;background:var(--y);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:grid;place-items:center}
 .bn svg{width:22px;height:22px;stroke-width:3.400}
 .duo .wA,.duo .wB{position:absolute;top:13px;bottom:auto;display:flex;align-items:center;gap:5px;height:29px;padding:0 10px;border-radius:9px;border:2.500px solid var(--ink);font:400 15px/1 'Lilita One',sans-serif;color:var(--ink);animation:none;letter-spacing:.2px}
-.duo .wA{left:13px;background:#fff;opacity:calc(3.4 - 4*var(--x))}
-.duo .wB{right:13px;background:var(--y);opacity:calc(4*var(--x) - .6)}
+.duo .wA{left:13px;background:#fff;will-change:opacity}
+.duo .wB{right:13px;background:var(--y);opacity:0;will-change:opacity}
 .wB svg{width:16px;height:16px;fill:#fff;stroke-width:2.600}
 .ms{right:calc(50% - var(--vh)*var(--ar,.5625)/2 - 58px);top:calc(var(--vt) + var(--vh) - 74px);height:104px;width:auto;transform-origin:50% 100%;animation:jmp calc(var(--beat,1.500s)) cubic-bezier(.3,0,.4,1) infinite}
 @keyframes jmp{0%,100%{translate:0 0;scale:1.04 .95}12%{scale:.98 1.04}45%{translate:0 -11px;scale:1 1}88%{translate:0 0;scale:1 1}}
@@ -928,6 +1006,87 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #pLib.pk .gob svg{display:block}
 #pLib.pk .gob i{display:none}
 @media (max-width:350px){.shr{gap:6px}.shr button{gap:4px;font-size:12.500px;padding:0 3px}.shr svg{width:18px;height:18px}}
+
+/* ---------- Stalak on the phone's home screen: the small phone, the lines, the arrow to the browser's own button ---------- */
+#pApp .sc{gap:0;align-items:center;justify-content:safe center;padding-top:calc(72px + var(--st));padding-bottom:calc(20px + var(--sb))}
+#pApp .sc>*{position:relative;max-width:440px}
+#pApp .lh{position:absolute;left:18px;right:18px;top:calc(13px + var(--st));height:46px;max-width:none}
+#pApp .lh .lnk{margin-left:auto;color:#fff;font-size:16.500px;text-decoration-color:rgba(255,255,255,.55)}
+#pApp h2{text-align:center;margin-top:16px;text-wrap:balance}
+#pApp .okp{margin-top:6px}
+#pApp .btn{margin-top:20px;font-size:23px;animation:apb 1.500s ease-in-out infinite}
+@keyframes apb{0%,100%{scale:1}50%{scale:1.025}}
+.hs{display:flex;align-items:flex-end;gap:4px;--th:clamp(150px,calc(100cqh - 520px),236px)}
+.hs>img{height:calc(var(--th)*.74);width:auto;margin-bottom:-4px}
+.hs .mb,[data-w=ok] .hs .ma{display:none}
+[data-w=ok] .hs .mb{display:block}
+.tel{--k:calc(var(--th)/236);position:relative;height:var(--th);width:calc(var(--k)*150);overflow:hidden;background:#cfe6ff;border:4px solid var(--ink);border-radius:calc(var(--k)*24);box-shadow:0 5px 0 var(--ink);font-size:calc(var(--k)*10.500);font-weight:800;font-style:normal}
+.tel i,.tel em{font-style:normal}
+.tel>i{position:absolute;inset:0;opacity:0;transition:opacity var(--d2) ease}
+.tel svg{width:calc(var(--k)*19);height:calc(var(--k)*19);stroke-width:2.600;flex:none}
+/* Stalak in the browser, and the browser's bar */
+.tel .wb{opacity:1;background:linear-gradient(#0b2f73,#1f6fd6 60%,#8cc6ff);display:grid;place-items:center}
+.tel .wb img{width:42%;margin-bottom:18%}
+.tel .bar,.tel .top{inset:auto 6% calc(var(--k)*9);height:calc(var(--k)*31);border-radius:99px;background:#fff;border:2.500px solid var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--k)*6)}
+.tel .top{inset:calc(var(--k)*9) 6% auto}
+.tel .bar .c{display:none}
+[data-w=i18] .bar .l,[data-w=i18] .bar .r,[data-w=i18] .bar b,[data-w=i27] .bar .r,[data-w=i26] .bar .l{display:none}
+[data-w=i27] .bar b,[data-w=i26] .bar b{margin:0 auto}
+[data-w=i18] .bar{justify-content:center}
+[data-w=i18] .bar .c{display:block}
+.tel[data-k=bar] .bar,.tel[data-k=mnu] .bar,.tel[data-k=top] .top{opacity:1}
+/* what is to be touched: yellow, and it is pressed again and again */
+[data-w=i27] .bar .l,[data-w=i26] .bar .r,[data-w=i18] .bar .c,.top svg,.mnu b,.sht b,.adc b{background:var(--y);border-radius:calc(var(--k)*8);box-shadow:0 0 0 2.500px var(--ink);animation:tap 700ms ease-in-out infinite alternate}
+@keyframes tap{0%{scale:1}100%{scale:1.13}}
+.tel .mnu,.tel .sht{inset:auto 6% calc(var(--k)*48);background:#fff;border:2.500px solid var(--ink);border-radius:calc(var(--k)*13);padding:calc(var(--k)*9);display:grid;gap:calc(var(--k)*8);translate:0 14px;transition:opacity var(--d2) ease,translate var(--d3) var(--out)}
+.tel .sht{inset:auto 0 0;border-width:2.500px 0 0;border-radius:calc(var(--k)*16) calc(var(--k)*16) 0 0;padding:calc(var(--k)*14) calc(var(--k)*10) calc(var(--k)*18);gap:calc(var(--k)*11)}
+[data-w=in] .sht{inset:calc(var(--k)*48) 6% auto;border-width:2.500px;border-radius:calc(var(--k)*13);padding:calc(var(--k)*10)}
+.tel[data-k=mnu] .mnu,.tel[data-k=sht] .sht{opacity:1;translate:0 0}
+.mnu b,.sht b{display:flex;align-items:center;gap:calc(var(--k)*5);padding:calc(var(--k)*5);line-height:1.1;animation-name:tap2}
+@keyframes tap2{0%{scale:.98}100%{scale:1.04}}
+.tel u{display:block;height:calc(var(--k)*9);border-radius:9px;background:#d5dfee}
+.tel u:last-child{width:70%}
+.tel .adc{background:#eef5ff;display:block}
+.tel[data-k=adc] .adc,.tel[data-k=hom] .hom{opacity:1}
+.adc b{position:absolute;right:8%;top:calc(var(--k)*14);padding:calc(var(--k)*6) calc(var(--k)*9)}
+.adc em{position:absolute;left:8%;right:8%;top:calc(var(--k)*62);display:flex;align-items:center;gap:calc(var(--k)*8);padding:calc(var(--k)*8);background:#fff;border:2.500px solid var(--ink);border-radius:calc(var(--k)*12);font-size:calc(var(--k)*13)}
+.adc img{width:calc(var(--k)*32);height:auto}
+/* the home screen: the icon falls into its place */
+.tel .hom{display:grid;grid-template-columns:repeat(3,1fr);align-content:start;gap:calc(var(--k)*17) calc(var(--k)*13);padding:calc(var(--k)*16) calc(var(--k)*14);background:linear-gradient(#9fd0ff,#e6f3ff)}
+.hom u,.hom u:last-child{width:auto;height:auto;aspect-ratio:1;border-radius:26%;background:rgba(255,255,255,.72)}
+.hom em{position:relative;z-index:1}
+.hom em img{display:block;width:142%;margin:-21%;max-width:none;filter:drop-shadow(0 3px 0 rgba(10,13,20,.5))}
+.hom s{position:absolute;left:50%;top:calc(100% + var(--k)*7);translate:-50% 0;text-decoration:none;font:400 calc(var(--k)*11.500)/1 'Lilita One',sans-serif}
+.tel[data-k=hom] .hom em img{animation:apd 900ms cubic-bezier(.3,.7,.4,1) both}
+.tel[data-k=hom] .hom s{animation:aps 260ms ease 640ms both}
+@keyframes apd{0%{transform:translateY(-190%) scale(1.5) rotate(-14deg);opacity:0}38%{transform:none;opacity:1}46%{transform:scale(1.16,.82) translateY(8%)}64%{transform:translateY(-24%) scale(.97,1.05)}82%{transform:scale(1.05,.95) translateY(2%)}100%{transform:none}}
+@keyframes aps{0%{opacity:0;translate:-50% -4px}}
+.hom q::before,.hom q::after{content:none}
+.hom q{position:absolute;left:6%;right:6%;bottom:calc(var(--k)*8);display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--k)*13);padding:calc(var(--k)*7) calc(var(--k)*10);border-radius:calc(var(--k)*15);background:rgba(255,255,255,.55)}
+/* the lines: the one shown on the small phone is lit */
+.ist{align-self:center;width:100%;margin-top:16px;background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:0 4px 0 var(--ink);overflow:hidden}
+.ist li{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 14px;font-size:16.500px;font-weight:800;line-height:1.2;transition:background-color var(--d3) ease}
+.ist li+li{border-top:2.500px solid var(--ice)}
+.ist li.on{background:#ffe27a}
+.ist small{display:block;font-size:14px;font-weight:700;color:var(--soft);line-height:1.3}
+.ist .ic{width:38px;height:38px;border-radius:12px;border-width:2.500px;box-shadow:none;background:#fff}
+.ist .ic svg{width:24px;height:24px;stroke-width:2.500}
+.ist .ic .d{stroke-width:4.200}
+.tel .top svg,.tel .bar .r{stroke-width:3.600}
+[data-w=cr] .top svg,[data-w=pad] .top svg{stroke-width:2.600}
+.ist .ic img{width:30px;height:auto}
+#pApp .fine{color:var(--ink);font-size:13.500px;font-weight:700;text-align:center;margin-top:10px}
+/* the arrow bounces over the browser's own button, while the first tap is shown */
+.apr{position:absolute;bottom:calc(6px + var(--sb));left:50%;width:34px;height:43px;margin-left:-17px;fill:#ffd025;stroke:var(--ink);stroke-width:5;opacity:0;transition:opacity var(--d3) ease;pointer-events:none;animation:apf 640ms cubic-bezier(.4,0,.6,1) infinite alternate}
+#pApp:is([data-w=i27],[data-w=i26],[data-w=i18]) .sc{padding-bottom:calc(58px + var(--sb))}
+#pApp.one:is([data-w=i27],[data-w=i26],[data-w=i18]) .apr{opacity:1}
+[data-w=i27] .apr{left:19%}
+[data-w=i26] .apr{left:86%}
+@keyframes apf{0%{transform:translateY(-9px)}100%{transform:none}}
+@container (max-height:700px){#pApp .sc{padding-top:calc(58px + var(--st))}#pApp h2{font-size:26px;margin-top:12px}#pApp .okp{font-size:15px;margin-top:3px}.hs{--th:clamp(126px,calc(100cqh - 470px),190px)}.ist{margin-top:11px}.ist li{min-height:47px;padding:4px 13px;font-size:15.500px}.ist small{font-size:13px}.ist .ic{width:34px;height:34px}#pApp .fine{margin-top:7px;font-size:13px}}
+@container (max-height:540px){#pApp .sc{justify-content:flex-start}}
+@container (max-width:350px){#pApp h2{font-size:22px}#pApp .okp{font-size:14px}#pApp .fine{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.apr,#pApp .btn,.tel *{animation:none!important}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -961,6 +1120,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 <g id="i-flake"><path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9"/></g>
 <g id="i-sound"><path d="M4 9.800v4.400h3.400L12 18V6L7.400 9.800z"/><path d="M15.600 9a4.200 4.200 0 010 6"/></g>
 <g id="i-mute"><path d="M4 9.800v4.400h3.400L12 18V6L7.400 9.800z"/><path d="M16 9.600l4.600 4.800M20.600 9.600L16 14.400"/></g>
+<g id="i-lines"><path d="M4.500 7.500h15M4.500 12h15M4.500 16.500h15"/></g>
+<g id="i-add"><rect x="3.600" y="3.600" width="16.800" height="16.800" rx="4.600"/><path d="M12 8v8M8 12h8"/></g>
+<g id="i-more"><path d="M12 5.500h.01M12 12h.01M12 18.500h.01"/></g>
+<g id="i-tel"><rect x="6" y="2.600" width="12" height="18.800" rx="2.800"/><path d="M12 7v7.200M9 11.400l3 3 3-3"/></g>
 <g id="i-share"><path d="M12 14.600V3.600M8 7.200l4-3.800 4 3.800"/><path d="M5 12v6.600c0 1 .8 1.800 1.800 1.800h10.400c1 0 1.800-.8 1.800-1.800V12"/></g>
 <g id="i-dots"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01"/></g>
 <g id="i-part"><path d="M4 9v6M8 5.600v12.800M12 8.600v6.800M16 4.600v14.800M20 9.600v4.800"/></g>
@@ -980,7 +1143,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
     <div id="cd" aria-live="assertive"></div>
   </div>
 
-  <div id="sky" aria-hidden="true"><canvas id="snow"></canvas></div>
+  <div id="sky" aria-hidden="true"><i class="nt"></i><canvas id="snow"></canvas></div>
   <button type="button" id="card" aria-label=""><span id="pv" aria-hidden="true"></span><canvas id="scr" width="576" height="1024" aria-hidden="true"></canvas><img id="wm" alt="" aria-hidden="true"><i id="wipe" aria-hidden="true"></i><em id="isp" class="pro" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg>Pro</em><span id="playi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></span></button>
   <button type="button" id="nw" data-a="pan-mark"><i><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></i></button>
   <div id="raft" class="hz" aria-hidden="true">
@@ -988,7 +1151,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
     <img class="rd" src="/img/v2/rides.1c0abc88ac.webp" alt="">
     <div class="fl"><i class="m1"><img src="/img/v2/mascotte.6b2eb0bd03.webp" alt=""></i><img class="m2" src="/img/v2/bord.4383b7e00b.webp" alt=""><canvas id="hf"></canvas><img class="m3" src="/img/v2/banquise.f1d41f995e.webp" alt=""></div>
     <i class="ha"></i><i class="ond"></i><i class="ond r2"></i>
-    <div id="ttl"><p><s style="--i:0">Filme-toi</s> <s style="--i:1">sur</s> <s style="--i:2">ton</s> <s style="--i:3">son.</s></p><p><s style="--i:4">On</s> <s style="--i:5">te</s> <s style="--i:6">fait</s> <s style="--i:7">le</s> <s style="--i:8">montage.<svg viewBox="0 0 120 8" preserveAspectRatio="none"><path d="M2 5.500C24 2.200 52 1.600 78 3.200c14 .8 27 1.200 40-.6"/></svg></s></p></div>
+    <div id="ttl"><p><s style="--i:0">Filme-toi</s> <s style="--i:1">sur</s> <s style="--i:2">ton</s> <s style="--i:3">son.</s></p><p><s style="--i:4">On</s> <s style="--i:5">te</s> <s style="--i:6">fait</s> <s style="--i:7">le</s> <s style="--i:8">montage.<i><svg viewBox="0 0 120 8" preserveAspectRatio="none"><path d="M2 5.500C24 2.200 52 1.600 78 3.200c14 .8 27 1.200 40-.6"/></svg></i></s></p></div>
     <svg class="wv w1" viewBox="0 0 32 11"><path d="M1 3.100C5.700.7 10.600.9 15.700 3s10.200 2.300 15.100.2"/><path d="M5.200 8.200c3.700-1.900 7.600-1.700 11.500-.1s7.700 1.700 11.300.1"/></svg>
     <svg class="wv w2" viewBox="0 0 32 11"><path d="M1 3.100C5.700.7 10.600.9 15.700 3s10.200 2.300 15.100.2"/><path d="M5.200 8.200c3.700-1.900 7.600-1.700 11.500-.1s7.700 1.700 11.300.1"/></svg>
   </div>
@@ -1009,13 +1172,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
       </ol>
       <button type="button" class="btn y big" data-a="start" data-t="hwGo"></button>
     </section>
-
-    <section class="pan" data-p="song" aria-labelledby="tSong">
-      <h2 id="tSong" data-t="sgT"></h2>
-      <button type="button" class="opt" data-a="song-file"><i class="ic" style="--c:#a9d3ff"><svg viewBox="0 0 24 24"><use href="#i-file"/></svg></i><span><b data-t="sg1"></b><small data-t="sg1s"></small></span></button>
-      <button type="button" class="opt" data-a="song-video"><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></i><span><b data-t="sg2"></b><small data-t="sg2s"></small></span></button>
-      <button type="button" class="lnk" data-a="song-help" data-t="sg4"></button>
-    </section>
+    <section class="pan" data-p="song" aria-labelledby="tSong"><button type="button" class="lnk" data-a="song-video" data-t="k7V"></button></section>
+    <section class="pan" data-p="got" aria-labelledby="tSong"></section>
     <section class="pan" data-p="find" aria-labelledby="tFind">
       <h2 id="tFind" data-t="sg4"></h2><p class="pp" id="sfP"></p>
       <div class="lens tb" role="group" aria-labelledby="tFind"><button type="button" data-find="wa">WhatsApp</button><button type="button" data-find="bl">BandLab</button><button type="button" data-find="ad">AirDrop</button></div>
@@ -1107,6 +1265,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 
     <div id="bld" aria-live="polite"><h2 data-t="bdT"></h2><div class="bar"><i></i></div></div>
   </div>
+  <div id="k7" class="hz">
+    <h2 id="tSong" aria-live="polite"></h2>
+    <button type="button" id="cas" data-a="song-file" tabindex="-1" aria-hidden="true"><i class="bd"><img class="cs" data-src="/img/v2/cassette.8e5a841fb3.webp" alt=""><img class="rl r1" data-src="/img/v2/bobine.3436711885.webp" alt=""><img class="rl r2" data-src="/img/v2/bobine.3436711885.webp" alt=""><b class="lab"></b></i></button>
+  </div>
   <div id="ctl" class="hz">
     <div class="up" id="uSlots"><div class="slots"><button type="button" class="slot" data-a="take"><b>1</b></button><button type="button" class="slot" data-a="take"><b>2</b></button><button type="button" class="slot" data-a="take"><b>3</b></button></div><button type="button" class="res" data-a="build"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg><b></b></button></div>
     <div class="up" id="uPart">
@@ -1118,9 +1280,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
     <div class="row">
       <button type="button" class="side" id="bL"><i class="ic" style="--c:#a9d3ff"><svg viewBox="0 0 24 24"><use href="#i-gallery"/></svg></i><span></span></button>
       <div class="rw"><button type="button" id="rec"><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="42"/><circle class="pg" cx="50" cy="50" r="42" pathLength="100"/></svg><i class="core"></i><b class="num"></b></button><span id="recL"></span></div>
-      <button type="button" class="side" id="bR"><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></i><span></span></button>
+      <button type="button" class="side" id="bR"><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg><img class="kc" data-src="/img/v2/cassette.8e5a841fb3.webp" alt=""></i><span></span></button>
     </div>
-    <button type="button" id="go" data-a="start"><img class="bt" src="/img/v2/bouton.33c914914b.webp" alt=""><em class="lt"></em><img class="hl" src="/img/v2/tas-g.c854ed53ce.webp" alt=""><img class="hr" src="/img/v2/tas-d.da9c4bc6a5.webp" alt=""><i></i><b></b><span data-t="go">Filmer ma 1re prise</span></button>
+    <button type="button" id="go" data-a="start"><img class="bt" src="/img/v2/bouton.33c914914b.webp" alt=""><em class="lt"></em><img class="hl" src="/img/v2/tas-g.c854ed53ce.webp" alt=""><img class="hr" src="/img/v2/tas-d.da9c4bc6a5.webp" alt=""><i></i><b></b><strong class="gs" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg><u data-t="k7G"></u></strong><span data-t="go">Filmer ma 1re prise</span></button>
     <button type="button" id="see" class="btn y big" data-a="build" data-t="see"></button>
     <button type="button" id="all" class="lnk" data-a="all" data-t="all"></button>
     <button type="button" id="try" data-a="pan-mark"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg><span data-t="tryT"></span><b data-t="tryG"></b></button>
@@ -1156,7 +1318,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   <section class="page" id="pMake"><canvas class="snowc"></canvas><img class="wk" data-src="/img/v2/m-casque.38fd03d206.webp" alt=""><h2 data-t="mkT"></h2><div class="bar"><i></i></div><p class="pct">0 %</p><p class="pp" data-t="mkP"></p><button type="button" class="lnk" data-a="stop" data-t="mkX"></button></section>
   <section class="page" id="pDone">
     <div class="stg" aria-hidden="true"><i class="dec"></i><i class="bm" style="--l:12%;--r:-19deg;--d:0s"></i><i class="bm" style="--l:36%;--r:9deg;--d:-1.9s"></i><i class="bm" style="--l:64%;--r:-9deg;--d:-3.1s"></i><i class="bm" style="--l:88%;--r:19deg;--d:-.8s"></i></div>
-    <div class="duo" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"><i class="gl"></i><canvas width="576" height="1024"></canvas><i class="bn"><i><svg viewBox="0 0 24 24"><path d="M9 6.500L3.500 12 9 17.500M15 6.500l5.500 5.500-5.500 5.500"/></svg></i></i><b class="wA" data-t="ofA"></b><b class="wB"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg>Pro</b></div>
+    <div class="duo" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"><i class="gl"></i><i class="fr"><canvas width="576" height="1024"></canvas><i class="cv"><canvas width="576" height="1024"></canvas></i></i><i class="bn"><i><svg viewBox="0 0 24 24"><path d="M9 6.500L3.500 12 9 17.500M15 6.500l5.500 5.500-5.500 5.500"/></svg></i></i><b class="wA" data-t="ofA"></b><b class="wB"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg>Pro</b></div>
     <img class="ms" data-src="/img/v2/m-bravo.24f0284f37.webp" alt=""><span class="stk" aria-hidden="true"></span>
     <div class="crd" aria-hidden="true"><img data-src="/img/v2/foule.622f012aa3.webp" alt=""><canvas width="60" height="100"></canvas><canvas width="54" height="70"></canvas></div>
     <header class="eh"><button type="button" class="rb bkk" data-a="done-back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button><h2><svg viewBox="0 0 24 24"><use href="#i-check"/></svg><span data-t="doT"></span></h2></header>
@@ -1194,6 +1356,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
       <div class="who"><img data-src="/img/v2/logo.d17dbd33ff.webp" alt=""><p><b data-t="ofA"></b><span data-t="acF"></span></p><button type="button" data-a="pro" data-t="acP"></button></div>
       <div class="acc">
         <button type="button" data-a="acc-log"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg><span id="acL"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
+        <button type="button" data-a="acc-app" hidden><svg viewBox="0 0 24 24"><use href="#i-tel"/></svg><span data-t="acX"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
         <button type="button" data-a="acc-how" aria-expanded="false" aria-controls="stp"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg><span data-t="howS"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
         <div class="stp" id="stp"><ol class="how"><li><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></i><span><b data-t="hw1"></b><small data-t="hw1s"></small></span></li><li><i class="ic" style="--c:#ffb9b9"><svg viewBox="0 0 24 24"><use href="#i-rec"/></svg></i><span><b data-t="hw2"></b><small data-t="hw2s"></small></span></li><li><i class="ic" style="--c:#a8efc4"><svg viewBox="0 0 24 24"><use href="#i-cut"/></svg></i><span><b data-t="hw3"></b><small data-t="hw3s"></small></span></li></ol></div>
         <button type="button" data-a="acc-help"><svg viewBox="0 0 24 24"><use href="#i-words"/></svg><span data-t="acW"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
@@ -1203,7 +1366,28 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
       </div>
     </div>
   </section>
-
+  <section class="page" id="pApp"><canvas class="snowc"></canvas>
+    <div class="sc">
+      <div class="lh"><button type="button" class="rb" data-a="app-back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button><button type="button" class="lnk" data-a="app-back" data-t="apL"></button></div>
+      <div class="hs" aria-hidden="true">
+        <div class="tel" data-k="hom">
+          <i class="wb"><img data-src="/img/v2/logo.d17dbd33ff.webp" alt=""></i>
+          <i class="top"><b>stalak.app</b><svg viewBox="0 0 24 24"><use href="#i-more"/></svg></i>
+          <i class="bar"><svg class="l" viewBox="0 0 24 24"><use href="#i-lines"/></svg><b>stalak.app</b><svg class="r" viewBox="0 0 24 24"><use href="#i-dots"/></svg><svg class="c" viewBox="0 0 24 24"><use href="#i-share"/></svg></i>
+          <i class="mnu"><b><svg viewBox="0 0 24 24"><use href="#i-share"/></svg><span></span></b><u></u><u></u></i>
+          <i class="sht"><u></u><b><svg viewBox="0 0 24 24"><use href="#i-add"/></svg><span></span></b><u></u></i>
+          <i class="adc"><b></b><em><img data-src="/img/v2/logo.d17dbd33ff.webp" alt="">Stalak</em></i>
+          <i class="hom"><u></u><u></u><u></u><u></u><u></u><em><img data-src="/img/v2/logo.d17dbd33ff.webp" alt=""><s>Stalak</s></em><u></u><u></u><u></u><q><u></u><u></u><u></u></q></i>
+        </div>
+        <img class="ma" data-src="/img/v2/m-pointe.67e29aab3f.webp" alt=""><img class="mb" data-src="/img/v2/m-pouce.4aa524d6ee.webp" alt="">
+      </div>
+      <h2></h2><p class="okp"></p>
+      <button type="button" class="btn y big" data-a="app-go"></button>
+      <ol class="ist"></ol>
+      <p class="fine" data-t="apN"></p>
+    </div>
+    <svg class="apr" viewBox="0 0 48 60" aria-hidden="true"><path d="M17 4h14v27h13L24 56 4 31h13z"/></svg>
+  </section>
 
   <div id="toast" role="status"></div>
   <input type="file" id="fSong" accept=".mp3,.wav,.m4a,.aac,.flac,.aif,.aiff,.ogg,.oga,.caf,audio/mpeg,audio/wav,audio/x-m4a,audio/aac,audio/flac,audio/aiff" hidden>
@@ -1219,6 +1403,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   /* a picture that came damaged or not at all (a weak network, a new version being put online): asked for again, up to three times, the last ones past what the browser had kept */
   R.addEventListener('error', function (e) { var i = e.target, n; if (i.tagName !== 'IMG' || !i.getAttribute('src') || (n = i.again = (i.again || 0) + 1) > 3) return; var s = i.getAttribute('src').split('?again')[0]; setTimeout(function () { i.src = n > 1 ? s + '?again' + n : s; }, 500 * n); }, true);
   V.root = R; V.host = host;
+  /* Chrome on Android offers to put Stalak with the apps: kept for the button of « Mets Stalak sur ton téléphone » (app.js) */
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); V.bip = e; }); addEventListener('appinstalled', function () { V.bip = null; V.inst = 1; if (V.onapp) V.onapp(); });
   /* « go »: sent here by the browser of an app that cannot save a video (app.js, « outside »). It is the same visit, and the button has already been touched. The address loses it at once */
   var q = new URLSearchParams(location.search), on = q.get('go'); if (/^[0-9a-f]{24}$/.test(on || '')) { V.on = on; q.delete('go'); try { history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) {} }
   V.vid = V.on || Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return b.toString(16).padStart(2, '0'); }).join(''); var app = R.getElementById('app'), go = R.getElementById('go');
@@ -1246,9 +1432,11 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   function ahead(src) { var l = d.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = src; d.head.appendChild(l); }
   function page() { return once('page', function () { return fetch(C.core).then(function (r) { if (!r.ok) throw new Error('not loaded: ' + r.status); return r.text(); }).then(function (t) { var x = d.createElement('template'); x.innerHTML = t; d.body.appendChild(x.content); }); }); }
   V.core = function () { return once('core', function () { C.app.forEach(ahead); return C.app.reduce(function (p, s) { return p.then(function () { return script(s); }); }, page()).then(function () { if (!window.StalakV2) throw new Error('no door'); V.got = 1; if (V.ready) V.ready(); return window.StalakV2; }); }); };
-  V.up = Promise.all(C.prog.map(script)); V.up.catch(function (e) { console.warn(e && e.message); setTimeout(function () { C.prog.forEach(function (s) { script(s).catch(function () {}); }); }, 1500); });
-  var soon = function () { V.core().catch(function (e) { console.warn(e && e.message); }); };
-  V.up.then(function () { setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(soon, { timeout: 2000 }); }, 1200); });
+  // asked for again by itself, later and later (1.5 s to 48 s): a weak network, or the minute after a release, when a new file is not everywhere yet. Otherwise the first button stays dead
+  function again(f, s) { return f().catch(function (e) { console.warn(e && e.message); if (s > 48) throw e; return new Promise(function (ok) { setTimeout(ok, s * 1000); }).then(function () { return again(f, s * 2); }); }); }
+  V.up = again(function () { return Promise.all(C.prog.map(script)); }, 1.5);
+  var soon = function () { again(V.core, 1.5).catch(function () {}); };
+  V.up.then(function () { setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(soon, { timeout: 2000 }); }, 1200); }, function () {});
   V.root.addEventListener('click', soon, { once: true, capture: true });
   /* « À propos de Stalak » */
   var about = d.getElementById('v2about'); V.about = function () { soon(); about.hidden = false; about.scrollTop = 0; about.querySelector('.v2x').focus({ preventScroll: true }); };

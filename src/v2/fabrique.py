@@ -17,7 +17,7 @@ import porte
 
 IMG = '/img/v2/'
 LAST_V1 = 'v8'   # the version (functions/_lib/releases.js) that the pages /v1/ count their visits with: the two can be told apart
-JS = ['engine', 'offre', 'montage', 'ralenti', 'lecteur', 'caler', 'importer', 'garde', 'sortie', 'retour', 'app', 'cookies']
+JS = ['engine', 'offre', 'montage', 'ralenti', 'lecteur', 'caler', 'importer', 'garde', 'sortie', 'retour', 'nuit', 'app', 'cookies', 'compte']
 
 
 def ver(name, data):
@@ -67,13 +67,17 @@ def make(out, src, meta, PAGE, VENDOR, ASSETS, app_js, css, markup, consent, fon
     # 2. the programs of the V2, in one file; the face finder is a module of its own (a worker)
     face = asset('visage.mjs', read('visage.mjs'))
     js = '\n'.join('/* ' + n + '.js */\n' + read(n + '.js') for n in JS)
+    # two functions with one name in a file: the second one silently takes the place of the first (30/12: every video read by the page's own player wiped the montage)
+    for f in sorted(os.listdir(os.path.dirname(os.path.abspath(__file__)))):
+        if f.endswith('.js'):
+            names = re.findall(r'^(?:async )?function (\w+)', read(f), re.M); twice = sorted({n for n in names if names.count(n) > 1}); assert not twice, f + ': two functions named ' + ', '.join(twice)
     assert js.count("'visage.mjs'") == 1; js = js.replace("'visage.mjs'", json.dumps(face))
     prog = asset('v2.js', paths(js, 'v2.js'))
     # 3. the V1's program with the door of the V2 inside
     # STALAK_ABONNE=1: for the test address of a branch, with ?abonne to see the app as a subscriber does. Never on main
     app2 = asset('app2.js', phone_mq.rewrite(porte.patch(app_js, read('porte.js'), os.environ.get('STALAK_ABONNE') == '1')))
     sheet = paths(read('app.css'), 'app.css'); body = no_notes(paths(read('page.html'), 'page.html'))
-    entry = paths(read('entree.js'), 'entree.js'); light = read('dehors.css'); boot = read('chargeur.js')
+    entry = paths(read('entree.js'), 'entree.js'); light = read('dehors.css'); boot = read('chargeur.js'); dress = paths(read('compte.css'), 'compte.css')
     hide = 'html.v2 body>*:not(#v2)' + ''.join(':not(' + s + ')' for s in OVER) + '{display:none!important}'
     for lang in ('en', 'fr'):
         t = markup[lang]; P = PAGE[lang]
@@ -82,7 +86,7 @@ def make(out, src, meta, PAGE, VENDOR, ASSETS, app_js, css, markup, consent, fon
         for mark in ('<section class="proof"', '<div class="bands"', '<footer class="ft"'):
             assert t.count(mark) == 1, 'the home of the V1: ' + mark + ' found ' + str(t.count(mark)) + ' times'
             i = t.index(mark); e = element(t, i); t = t[:i] + t[i + len(e):]; about.append(e)
-        core = asset('core-' + lang + '.txt', no_notes('<style>' + css + '</style>\n' + t + rot(lang)))
+        core = asset('core-' + lang + '.txt', no_notes('<style>' + css + '</style>\n<style>' + dress + '</style>\n' + t + rot(lang)))   # compte.css after the V1's sheet: its pages that open over the V2 look like it
         fr = lang == 'fr'; screen = body.replace('4,7/5', note['fr'])
         if not fr:
             for a, b in HOME_EN: assert screen.count(a) == 1, 'page.html: ' + a[:60]; screen = screen.replace(a, b.replace('4.7/5', note['en']))

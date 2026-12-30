@@ -37,7 +37,7 @@ async function player(url){ const v = document.createElement('video'), on = (k, 
    same: from how close to the best one another place of the song is just as good */
 async function spot(song, s){ let w = null; try { w = await Caler.find(await (song.waves = song.waves || Caler.song(song.mono, song.sr)), s.mono, s.sr); } catch(e){ song.waves = null; note('waves', e); }
   if (w && w.sure) return { off: w.cands[0], conf: w.z, cands: w.cands, cs: w.cs, same: .985, found: true };
-  const al = E.align(song.an, E.analyse(s.mono, s.sr)); if (w && w.z > 9 && al.cands && al.cands.some((c, i) => al.cs[i] > .9 * al.cs[0] && Math.abs(c - w.cands[0]) < .04)) return { off: w.cands[0], conf: w.z, cands: w.cands, cs: w.cs, same: .985, found: true };
+  if (song.an.ready) await song.an.ready(); const al = await E.soft(E.alignSteps(song.an, await E.soft(E.analyseSteps(s.mono, s.sr)))); if (w && w.z > 9 && al.cands && al.cands.some((c, i) => al.cs[i] > .9 * al.cs[0] && Math.abs(c - w.cands[0]) < .04)) return { off: w.cands[0], conf: w.z, cands: w.cands, cs: w.cs, same: .985, found: true };
   return { off: al.offset, conf: al.conf, cands: al.cands, cs: al.cs, same: .97, found: al.band == null ? al.conf > 6 : al.band >= E.BAND_SAME || al.conf > 6 && al.cands.length < 2 }; }
 /* one video: { url, dur, thumb, off (where it starts in the song), conf, odd }. odd: '' its place is sure, 'sound' the song is not heard in it, 'none' it has no sound:
    it then starts with the part (free). Thrown with why: 'open' the file cannot be opened, 'pic' nothing here can show its pictures, 'short' less than a second */

@@ -31,6 +31,12 @@ SWAPS = [
     ("async function encodeAudio(acfg, total){\n", "function encodeAudio(acfg, total){ return v2Sound(() => encodeAudio1(acfg, total), acfg.rec); }\nasync function encodeAudio1(acfg, total){\n"),
     # the sound made by an AAC encoder comes out late: how late is measured on its pieces, then said in the file (porte.js: v2Late, v2OnTime)
     ("  return { chunks: out, meta, aac, sr };\n", "  if (v2Job){ v2Job.late = aac ? await v2Late(out, sr, (p, n) => exportAudioData(sp, a0 + p, n), a1 - a0).catch(e => (diag('V2 : son pas mesuré, ' + (e && e.message || e)), null)) : null; if (aac) diag('V2 : le son sort de l’encodeur ' + (v2Job.late == null ? '? ms' : (v2Job.late / sr * 1000).toFixed(1) + ' ms') + ' trop tard'); }\n  return { chunks: out, meta, aac, sr };\n"),
+    # the noise put before a recorded sound, found even before a very loud song (porte.js: v2Mark)
+    ("function recFindMark(mono, sr){\n", "function recFindMark(mono, sr){\n  if (window.STALAK_V2) return v2Mark(mono, sr, recMark(sr));\n"),
+    # the last way to export, played and recorded: the pictures of the V2's edit, read one by one (porte.js: v2Live)
+    ("  for (const tk of new Set(S.cuts.map(c => baseOf(c.take)))) if (tk.kind === 'video'){ await reloadEl(tk);", "  const live = v2Job ? await v2Live(v2Job.list[0]) : null;\n  if (!live) for (const tk of new Set(S.cuts.map(c => baseOf(c.take)))) if (tk.kind === 'video'){ await reloadEl(tk);"),
+    ("  const first = S.cuts[0].take; if (first.kind === 'video') await seekTo(", "  const first = S.cuts[0].take; if (!live && first.kind === 'video') await seekTo("),
+    ("  await new Promise(res => { const tick = () => { const t = S.segStart + (c.currentTime - t0); if (t >= endT || S.cancel)", "  if (live) await live.play(() => S.segStart + (c.currentTime - t0), endT); else await new Promise(res => { const tick = () => { const t = S.segStart + (c.currentTime - t0); if (t >= endT || S.cancel)"),
     # a pack of the V2 is made one video after the other: it counts as one export, as in the V1
     ("function acctEvent(name, extra){ try {\n", "function acctEvent(name, extra){ try {\n  if (v2Job && v2Job.quiet && (name === 'export_start' || name === 'export_ok')) return;\n"),
     # one visit, one number: the V2 has already counted its home with it

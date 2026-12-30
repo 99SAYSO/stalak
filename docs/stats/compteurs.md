@@ -24,12 +24,15 @@ La caméra remplace l'accueil. Mêmes noms d'étapes que la V1 (`home_view`, `ho
 | `home_song` | le bouton jaune « Filmer ma 1re prise » (dans la V1 : « Créer mon snippet ») |
 | `take_cam_open` / `take_cam_denied` | la caméra s'est ouverte / a été refusée ou n'existe pas. **Après le son** depuis les corrections du 30/12, comme dans la V1 ; **avant le son** du 29/12, 21 h 52 jusque-là : ne pas comparer les deux périodes sur cette étape |
 | `take_import` | des vidéos déjà filmées ont été choisies |
-| `home_src_files` / `home_src_gallery` / `home_src_msg` | touché : « Mon fichier » (ou « Ouvrir Fichiers ») / « Une vidéo de ma galerie » / « Tu ne trouves pas ton son ? » |
+| `home_src_files` / `home_src_gallery` / `home_src_msg` | touché : « Mon fichier » (ou « Ouvrir Fichiers ») / « Une vidéo de ma galerie » / « Tu ne trouves pas ton son ? » (à partir de `v11` : « Choisir mon son » / « Mon son est dans une vidéo » / un onglet touché dans l'aide, qui s'ouvre seule quand on revient sans son) |
 | `home_pick_none` | le choix d'un son ouvert, puis refermé sans rien prendre |
 | `song_ko` | un son choisi que l'app n'a pas pu lire |
+| `song_back` | la flèche (ou « retour ») touchée sur la page de la cassette, sans avoir mis de son (à partir de `v11`) |
 | `home_out` | Android, dans Instagram, Facebook, Messenger, TikTok… : le bouton jaune a proposé le vrai navigateur (dans ces applis une vidéo ne s'enregistre pas) |
 | `home_in` | la même visite est arrivée dans le vrai navigateur. `home_in` / `home_out` = la part de ceux qui y arrivent |
 | `take_back` | la flèche touchée pendant le tournage (ou « retour ») |
+| `app_shown` / `app_go` / `app_ok` | la page « Mets Stalak sur ton téléphone » vue / le bouton « Ajouter Stalak » touché (Android) / Stalak installé (Android seulement, un iPhone ne le dit jamais) (à partir de `v11`) |
+| `app_in` | une visite ouverte depuis l'icône de l'écran d'accueil du téléphone, iPhone compris (à partir de `v11`) |
 | `nx_shown` / `nx_cut` / `nx_part` | la vidéo est récupérée (« C'est enregistré ! ») / « D'autres coupes » / « Un autre passage ». Mêmes noms que la V1 |
 
 « Éditeur ouvert » dans le tableau de bord = au moins une prise (`step_take1`), par visite. Une personne qui n'a pas accepté les cookies et recharge la page compte pour deux visites : les taux par visite de la V2 sont donc un peu plus bas que les taux par personne.
