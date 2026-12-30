@@ -2,6 +2,8 @@
    The V2 listens to the song, films, places the takes and cuts by itself (src/v2/app.js). Through this door it uses what is already here and proven:
    the export (memory, retries, a page left in the middle…), the filters, the lyrics, the watermark, the account, the payment, TikTok, the counters. */
 var v2Job, v2Hear;   // (var: read by lines above before this one has run) the export under way; what the V2 answers
+// « Cancel » touched: job.off() says it until the export has really stopped (beginExport starts with a clean S.cancel, a tap made before it was lost)
+function v2Off(){ return !!(v2Job && v2Job.off && v2Job.off()); }
 function v2Do(k){ try { return !!(v2Hear && v2Hear[k] && v2Hear[k]()); } catch(e){ return false; } }
 const v2Takes = new Map();
 /* what the help is told of the screen: the V2's, not the page of the V1 behind it */
@@ -74,14 +76,14 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
   { const host = document.getElementById('v2'), over = ['acctPage', 'proThx', 'helpPanel', 'v2about'].map(i => document.getElementById(i)).filter(Boolean), look = () => { const on = over.some(shown); if (host.inert === on) return; host.inert = on; if (!on) v2Do('back'); };
     const mo = new MutationObserver(look); over.forEach(o => mo.observe(o, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] })); }
   let endOf = null, thumbRun = null;
-  /* the export: one job at a time. job = { list: [{ cuts, need, draw }], on(p), quiet (not counted: the next ones of a pack) }. Gives { ok, blob, name, wm, cat } once it is over, retries included */
+  /* the export: one job at a time. job = { list: [{ cuts, need, draw }], on(p), off() (true once the person has cancelled), quiet (not counted: the next ones of a pack) }. Gives { ok, blob, name, wm, cat } once it is over, retries included */
   async function run(job){
     if (S.exporting || v2Job) return { ok: false, cat: 'busy' };
     v2Job = job; job.cat = null; S.cuts = job.list[0].cuts.map(c => ({ t0: c.a, t1: c.b, take: v2Takes.get(c.k) })); S.version = (S.version || 0) + 1;
     const over = new Promise(r => { endOf = r; });
     job.end = (made, retry) => { if (endOf && (made || !retry)) endOf({ ok: made }); };
     // refused before it began, or a second go that never starts: the V2 is told, it never waits for nothing
-    let idle = 0; const look = setInterval(() => { if (S.exporting || S.resumeF || exportGate) idle = 0; else if (++idle > 6) endOf({ ok: false }); }, 500);
+    let idle = 0; const look = setInterval(() => { if (v2Off()) S.cancel = true; if (S.exporting || S.resumeF || exportGate) idle = 0; else if (++idle > 6) endOf({ ok: false }); }, 500);
     exportOne().catch(e => { diag('V2 : ' + (e && e.message || e)); });
     const r = await over, cat = job.cat; clearInterval(look); v2Job = null; endOf = null;
     if (r.ok && job.late) try { const b = await v2OnTime(lastBlob, job.late); diag('V2 : son ' + (b === lastBlob ? 'laissé tel quel' : 'remis à l’heure')); lastBlob = b; } catch(e){ diag('V2 : son, ' + (e && e.message || e)); }
@@ -140,7 +142,9 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
     use(blob, name, wm){ lastBlob = blob; lastName = name; S.lastWm = !!wm; S.lastDemo = false; },
     // several videos in one file, for a computer: { name, blob } for each
     async zip(l){ const out = []; for (const x of l){ const u = new Uint8Array(await x.blob.arrayBuffer()); out.push({ name: x.name, blob: x.blob, size: u.length, crc: crc32(u) }); } return makeZip(out); },
-    tiktok(){ const k = window.StalakTikTok; if (!k || !k.publishOpen) return false; k.publishOpen(); return true; },
+    // is TikTok's own page open to this person? (it is not while TikTok checks the app: the share sheet is used instead)
+    get ttk(){ const k = window.StalakTikTok; return !!(k && k.publishOpen && k.offered); },
+    tiktok(){ const k = window.StalakTikTok; if (!k || !k.publishOpen || !k.offered) return false; k.publishOpen(); return true; },
     /* ---- the counters: the same names as the V1, so that the two can be compared ---- */
     ev, step(n, x){ if (sent.has(n)) return; sent.add(n); if (n === 'step_preview'){ const s = performance.now() / 1000; x = { cat: s < 30 ? 's30' : s < 60 ? 's60' : s < 120 ? 's120' : s < 300 ? 's300' : 'slong', ms: Math.round(s * 1000) }; } ev(n, x); },
     diag: x => diag(x), log: () => DIAG.slice(), t: (k, v) => _t(k, v),

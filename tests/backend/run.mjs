@@ -3393,6 +3393,19 @@ test('home screen steps (2/12): home_* accepted, once per visit and per device, 
   assert.equal(n('st:step_song:ios'), 0, 'the steps of the editor are not touched');
 });
 
+test('the V2 (30/12): out of the browser of an app, song that cannot be read, arrow of the filming: once per visit and per device', async () => {
+  const env = makeEnv(ADMIN_ENV);
+  const android = { 'user-agent': 'Mozilla/5.0 (Linux; Android 14; SM-S911U) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36 Instagram 360.0.0.30.109 Android' };
+  const vid = 'aabbccddeeff001122334455';
+  for (const name of ['home_view', 'home_song', 'home_out', 'home_in', 'home_view', 'home_song', 'song_ko', 'take_back', 'take_back']) {
+    const r = await call(env, 'POST', '/api/event', { body: { name, vid, av: 'v9' }, ip: '10.64.0.1', headers: android });
+    assert.equal(r.status, 200, name + JSON.stringify(r.data));
+  }
+  const n = (k) => (env.DB.raw.prepare('SELECT SUM(n) AS n FROM daily_counts WHERE name = ?').get(k) || {}).n || 0;
+  for (const k of ['home_view', 'home_song', 'home_out', 'home_in', 'song_ko', 'take_back']) assert.equal(n('st:' + k + ':android'), 1, k);
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM step_visits WHERE vid = ?').get(vid).n, 6, 'one visit, both browsers');
+});
+
 test('A/B test of the home screen (2/12): ab:<step>:<a|b> once per visit, for home_* and step_*, known versions only', async () => {
   const env = makeEnv(ADMIN_ENV);
   const post = (name, vid, ab) => call(env, 'POST', '/api/event', { body: { name, vid, ab }, ip: '10.63.0.1' });

@@ -32,7 +32,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,13,20,.62) 0,rgba(10,13,20,0) 110px),linear-gradient(0deg,rgba(10,13,20,.66) 0,rgba(10,13,20,.5) 38%,rgba(10,13,20,0) 66%);transition:opacity var(--d4) ease}
 #app[data-s=rec] .shade,#app[data-s=pv] .shade{opacity:.55}
 
-.brk{position:absolute;left:14px;right:14px;top:calc(68px + var(--st));bottom:calc(var(--bb,352px) + var(--sb));pointer-events:none;transition:opacity var(--d3) ease,bottom var(--d4) var(--move)}
+.brk{position:absolute;left:14px;right:14px;top:calc(94px + var(--st));bottom:calc(var(--bb,352px) + var(--sb));pointer-events:none;transition:opacity var(--d3) ease,bottom var(--d4) var(--move)}
 .brk i{position:absolute;width:30px;height:30px;border:0 solid #fff;filter:drop-shadow(0 0 1.5px rgba(10,13,20,.9))}
 .brk i:nth-child(1){left:0;top:0;border-width:4px 0 0 4px;border-radius:14px 0 0 0}
 .brk i:nth-child(2){right:0;top:0;border-width:4px 4px 0 0;border-radius:0 14px 0 0}
@@ -181,6 +181,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 
 /* the phone's own window opens in the middle: the words move above it */
 #app[data-s=ask] #say:not([data-k=home]){transform:translateY(calc(-78cqh + var(--dh) + 40px))}
+@media (max-width:350px){#app[data-s=ask] #say .c{font-size:14px}}   /* on one line: the words stay under the arrow */
 
 /* ---------- panels: what rises with the snow ---------- */
 .pan{position:absolute;left:0;right:0;top:0;padding:14px 18px calc(20px + var(--sb));display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity var(--d1) ease,transform var(--d3) var(--out),visibility 0s var(--d2)}
@@ -243,8 +244,12 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .paces i u:last-child{border-right:0}
 .paces .on i{box-shadow:0 0 0 4px var(--sky)}
 .how{display:flex;flex-direction:column;gap:12px}
+.how+.btn{margin-top:6px}
 .how li{display:flex;align-items:center;gap:14px;font-size:17px;font-weight:700;line-height:1.3}
 .st3{gap:14px;margin-bottom:6px}
+.stp{gap:11px;margin:2px 0 4px}
+.stp li{gap:12px;font-size:16px;text-wrap:pretty}
+.stp .ic{width:36px;height:36px;border-radius:50%;font:400 18px/1 'Lilita One',sans-serif}
 .st3 b{display:block;font:400 20px/1.15 'Lilita One',sans-serif}
 .st3 small{display:block;font-size:14.5px;line-height:1.35;color:var(--soft);font-weight:600;margin-top:2px;text-wrap:pretty}
 
@@ -289,12 +294,18 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app[data-s=between] #rec{background:#fff}
 #app[data-s=between] .core{opacity:0}
 #app[data-s=between] .num{opacity:1}
+/* it waits: the red button of the start is back, and nothing else asks to be touched. A take filmed again: « Refaire » would say the same thing twice */
+#app.hld #rec{background:var(--y);animation:breath 1.500s ease-in-out infinite}
+#app.hld .core{opacity:1}
+#app.hld .num,#app.hld .rg .pg{opacity:0}
+#app.hld #bR,#app.re #bL{visibility:hidden}
 #app[data-s=count] .side,#app[data-s=rec] .side,#app[data-s=count] #recL,#app[data-s=rec] #recL{opacity:0;pointer-events:none;transform:translateY(10px)}
 #app[data-s=count] #rec{opacity:1}
 
 .up{height:58px;bottom:calc(163px + var(--sb));display:flex;align-items:center}
 #uSlots{justify-content:center;gap:9px}
-#app:not([data-s=wrap]) .slot{pointer-events:none}
+#app:not([data-s=wrap],[data-s=between]) .slot{pointer-events:none}
+.slot:active{scale:.93}
 .slots{display:flex;gap:10px}
 .slot{position:relative;width:45px;height:58px;border-radius:13px;border:2.5px dashed #8197b8;background:#fff;display:grid;place-items:center;transition:border-color var(--d2) ease}
 .slot b{font:400 21px/1 'Lilita One',sans-serif;color:#62789a;transition:opacity var(--d2) ease}
@@ -303,6 +314,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .slot.on b{opacity:0}
 .slot.cur{border-style:solid;border-color:var(--red)}
 .slot.cur b{color:var(--red)}
+.slot.on.cur::before{border-color:var(--red)}
 .res{display:none;height:58px;padding:0 15px 0 11px;border-radius:15px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);align-items:center;justify-content:center;gap:6px;font:400 17px/1.05 'Lilita One',sans-serif;background:var(--y);margin-left:8px}
 .res b{font-weight:400}
 .res svg{width:22px;height:22px;fill:currentColor;flex:none}
@@ -409,10 +421,15 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #chip i{width:11px;height:11px;border-radius:50%;background:var(--red);animation:blk 1.200s steps(1) infinite}
 @keyframes blk{60%{opacity:.25}}
 #chip.off,#app.open #chip{opacity:0}
-#app[data-s=ask] #tL,#app[data-s=count] #tL,#app[data-s=rec] #tL,#app[data-s=build] #tL,#app[data-s=between] #tL,#app[data-s=wrap].auto #tL{opacity:0;pointer-events:none}
+#app[data-s=build] #tL,#app[data-s=wrap].auto #tL{opacity:0;pointer-events:none}
+/* the way out while the camera is asked for and while it films: the arrow of the edit, under the three bars. There was none (30/12, Clarity: five people in one night loaded the page again) */
+#app:is([data-s=ask],[data-s=count],[data-s=rec],[data-s=between]) #tL :is(img,span){display:none}
+#app:is([data-s=ask],[data-s=count],[data-s=rec],[data-s=between]) #tL .bk{display:grid}
+#app:is([data-s=count],[data-s=rec],[data-s=between]) #tL{top:24px}
+#app:is([data-s=count],[data-s=rec],[data-s=between]) #chip{top:29px}
 /* arrival: the name in the middle, alone; it goes to its corner when the camera opens */
-#app:is([data-s=home],[data-s=ask]) #top{top:calc(var(--u)*31 - 23px + var(--st))}
-#app:is([data-s=home],[data-s=ask]) #tL{left:50%;transform:translateX(-50%)}
+#app[data-s=home] #top{top:calc(var(--u)*31 - 23px + var(--st))}
+#app[data-s=home] #tL{left:50%;transform:translateX(-50%)}
 #app[data-s=home] #tL{gap:calc(var(--u)*9);font-size:calc(var(--u)*20);-webkit-text-stroke:0;text-shadow:0 1px 5px rgba(5,18,50,.5)}
 #app[data-s=home] #tL img{width:calc(var(--u)*34);height:calc(var(--u)*34);border:0;border-radius:calc(var(--u)*9);background:none;box-shadow:0 0 0 calc(var(--u)*1.600) #fff}
 
@@ -489,7 +506,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   #uPart{bottom:calc(145px + var(--sb));height:104px}
   #app[data-s=ready] #dock{--dh:calc(258px + var(--sb))}
   .wave{height:44px;margin-top:7px}
-  .brk{--bb:318px}
+  .brk{--bb:330px}
   .side{margin-top:15px;gap:8px}
   .rl{gap:7px}
   .rl .ic{width:42px;height:42px}

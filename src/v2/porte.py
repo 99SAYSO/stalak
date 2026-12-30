@@ -25,6 +25,8 @@ SWAPS = [
     ("function asOn(){ return !!CL", "function asOn(){ return !window.STALAK_V2 && !!CL"),
     ("\n  lpOffer();\n", "\n  if (!window.STALAK_V2) lpOffer();\n"),
     ("if (VOIT_SITE) setInterval(voitAsk, 700);", "if (VOIT_SITE && !window.STALAK_V2) setInterval(voitAsk, 700);"),
+    # « Cancel » touched while the export was getting ready (porte.js: v2Off)
+    ("S.cancel = false; setBusy(true); progress(0);", "S.cancel = v2Off(); setBusy(true); progress(0);"),
     # an encoder of the sound that refuses for a moment (Chrome on a Mac) is asked again (porte.js: v2Sound)
     ("async function encodeAudio(acfg, total){\n", "function encodeAudio(acfg, total){ return v2Sound(() => encodeAudio1(acfg, total), acfg.rec); }\nasync function encodeAudio1(acfg, total){\n"),
     # the sound made by an AAC encoder comes out late: how late is measured on its pieces, then said in the file (porte.js: v2Late, v2OnTime)
