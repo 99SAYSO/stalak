@@ -1,6 +1,6 @@
 # Retirer l'offre à 1 $ (30/12/2026)
 
-Statut : **PRÊT, attend le oui du propriétaire sur la version de test.** Branche `claude/project-thread-l6a83y`, partie de `main` `2868f453` (`v12`). `v13` (« v2.4 »). Pas de migration.
+Statut : **EN LIGNE le 30/12 vers minuit**, son oui sur la carte à 23 h 57 (« Mettre en ligne maintenant »). Branche `claude/project-thread-l6a83y`, partie de `main` `2868f453` (`v12`). `v13` (« v2.4 »). Pas de migration.
 Maquette : https://claude-project-thread-l6a83y.stalak-site.pages.dev/fr/
 
 Décision : 30/12, 23 h 23, « on abandonne l'offre à 1$ je pense je prefere sans parce que je me dis je perds des sous là avec le traffic que j'ai ».
@@ -20,7 +20,7 @@ Serveur 186/186 (un essai ajouté). V2 avec les réglages réels de `wrangler.to
 
 ## Pour publier, après son oui
 1. Si `main` a bougé : fusionner, refabriquer (`python3 build_site.py --domain stalak.app --email contact@stalak.app`, puis `python3 build.py`). La branche des effets (`f0o8r9`) touche aussi `src/v2/app.js` et prendra sans doute `v13` : la deuxième publiée passe à `v14`.
-2. Mettre la date du jour de publication dans `releases.js`.
+2. Date de `releases.js` : 2026-12-30 (jour UTC).
 
 ## Mesurer
 Comparer par la colonne `av` (`v13` contre `v11` et `v12`), sur l'argent encaissé par visite et pas sur le nombre de paiements. Repère : ventes web du 16 au 30/12, 3 abonnements au prix normal contre 20 semaines à environ 1 $.
