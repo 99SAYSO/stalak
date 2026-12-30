@@ -1313,6 +1313,11 @@ const I18N_EN = /*@EN*/{
   "pl.wait": "From {d}",
   "pl.waitP": "Your first week ends on {d}: you can go to {plan} that day.",
   "pl.waitEnd": "Your subscription stops on {d}: you can take {plan} after that.",
+  "pl.upWeek": "You pay {a} today (plus any tax), then every month. Your first week stops, and you won’t be charged for Pro.",
+  "pl.upWeekY": "You pay {a} today (plus any tax), then every year. Your first week stops, and you won’t be charged for Pro.",
+  "pl.upPaid": "Paid. {plan} will be here in a few seconds.",
+  "pl.upLate": "It’s paid, but {plan} isn’t here yet. Reload the page in a minute, or write to contact@stalak.app.",
+  "pl.upDone": "Done, you have {plan}. Paddle’s cancellation email is about your first week, not about {plan}.",
   "acct.e.subscription_ending": "Your subscription is ending: you can take a new plan once it has stopped.",
   "acct.e.change_at_renewal": "Going to monthly (or to a smaller plan billed differently) starts at the end of your current period: turn off the renewal in “Manage my subscription”, then pick the new plan when it ends.",
   "_bloc.app.audit": "App & montage : audit du 30/10 (projet gardé, mémoire, export, partage, offre Pro, erreurs)",
@@ -2155,6 +2160,11 @@ const I18N_FR = /*@FR*/{
   "pl.wait": "Dès le {d}",
   "pl.waitP": "Ta première semaine se termine le {d} : tu pourras passer à {plan} ce jour-là.",
   "pl.waitEnd": "Ton abonnement s’arrête le {d} : tu pourras prendre {plan} après.",
+  "pl.upWeek": "Tu paies {a} aujourd’hui (plus les taxes éventuelles), puis chaque mois. Ta première semaine s’arrête, et Pro ne te sera pas prélevé.",
+  "pl.upWeekY": "Tu paies {a} aujourd’hui (plus les taxes éventuelles), puis chaque année. Ta première semaine s’arrête, et Pro ne te sera pas prélevé.",
+  "pl.upPaid": "C’est payé. {plan} arrive dans quelques secondes.",
+  "pl.upLate": "C’est payé, mais {plan} n’est pas encore là. Recharge la page dans une minute, ou écris à contact@stalak.app.",
+  "pl.upDone": "C’est fait, tu as {plan}. L’e-mail d’annulation de Paddle parle de ta première semaine, pas de {plan}.",
   "acct.e.subscription_ending": "Ton abonnement s’arrête bientôt : tu pourras prendre une nouvelle formule une fois qu’il sera fini.",
   "acct.e.change_at_renewal": "Passer au mensuel (ou à une formule plus petite facturée autrement) commence à la fin de ta période : arrête le renouvellement dans « Gérer mon abonnement », puis choisis la nouvelle formule à la fin.",
   "_bloc.app.audit": "App & montage : audit du 30/10 (projet gardé, mémoire, export, partage, offre Pro, erreurs)",
@@ -9918,7 +9928,8 @@ $('#dvNoWm').onclick = () => { if (!S.exporting) exportOne(); };
    video without the watermark. Counters: paid_proj (such a purchase), paid_proj_clean (then a video without the watermark made in
    the same visit; the aim is 95 %). A purchase from the Tarifs page, with no edit open, keeps the usual thank-you. */
 const projOpen = () => !!(S.song && S.cuts && S.cuts.length && !(S.done && S.lastDemo));
-window.addEventListener('stalak:purchase', () => { if (projOpen() && !S.paidProj){ S.paidProj = true; acctEvent('paid_proj'); }
+window.addEventListener('stalak:purchase', e => { if (e.detail && e.detail.upgrade) return;   // (30/12) already a subscriber: Creator Plus during the first week
+  if (projOpen() && !S.paidProj){ S.paidProj = true; acctEvent('paid_proj'); }
   // paid from the question before the export: its export comes first, the thank-you after it (proThanksMaybe)
   if (SPRINT.asking && SPRINT.asking()) S.paidAskAt = Date.now();
   paidAutoArm(); });
@@ -12478,12 +12489,32 @@ function trialUi(){
   offer1Ui(cmpGo);
 }
 
+/* (30/12, owner's « oui ») Creator Plus during the first week (the 1 € offer): bought in Paddle's window at its usual price; once it is
+   paid the server stops the week, so that Pro is never billed (functions/_lib/weekup.js). A card refused or a window closed changes
+   nothing. subscription.buyNow = the server allows it now (not in the last hour of the week). The mark « paid » (this browser, this
+   account, one day) keeps the button off until the plan is there: nobody pays twice, even after a reload. */
+const PL_UP_KEY = 'stalak:upPaid';
+function plUpNow(p){ const sub = ACCT && ACCT.state.subscription, wk = trialLeft(); return !!(wk && Array.isArray(sub.buyNow) && sub.buyNow.includes(p) && new Date(wk.d) - Date.now() > 3600e3); }
+function plUpMark(){ const m = store.get(PL_UP_KEY), u = ACCT && ACCT.state.user; return m && u && m.u === u.id && Date.now() - m.t < 864e5 ? m : null; }
+const plUpWaits = p => { const m = plUpMark(); return !!m && m.p === p && !m.ok; };
+// paid and the plan not there yet: the server is asked every 10 s for 5 minutes (after a reload too), then the page says so (pl.upLate)
+let plUpT = 0;
+function plUpWatch(n){ clearTimeout(plUpT); plUpT = 0; const m = plUpMark(); if (n > 0 && m && !m.ok) plUpT = setTimeout(() => ACCT.me().catch(() => {}).then(() => { plUpWatch(n - 1); plRender(); }), 10e3); }
+window.addEventListener('stalak:purchase', e => { const d = e.detail || {}, u = ACCT && ACCT.state.user; if (d.upgrade && u){ store.set(PL_UP_KEY, { u: u.id, p: d.plan, t: Date.now() }); plUpWatch(30); plRender(); } });
+function plUpBuy(plan){
+  if (plUpWaits(plan)) return;
+  const int = plInt;
+  // asked again just before: a page left open since yesterday must not open a payment that is already made or no longer possible
+  apRun(async () => { apSay('acct.paying'); await ACCT.me(); if (!plUpNow(plan)){ apSay(plNorm(acctPlan()) === plan ? 'acct.e.same_plan' : trialLeft() ? 'acct.e.in_trial' : null); return; }
+    diag('compte : ' + plan + ' ' + int + ' pendant la première semaine'); await ACCT.checkout(plan, int, { kind: 'upgrade' }); apSay(null); });
+}
 function plAmounts(p){ const P = (plCfg && plCfg.plans && plCfg.plans[p]) || PL_DEFAULT[p]; return { m: +P.month.amount, y: +P.year.amount, cur: P.month.currency || 'USD' }; }
 function plRender(){
   if (!ACCT) return;
   const cur = plNorm(acctPlan()), paid = cur !== 'free', sub = ACCT.state.subscription, curInt = sub && sub.interval;
   const prices = plCfg && plCfg.paddle && plCfg.paddle.prices;
-  // (30/12) the first week: the server takes no other plan before its end (functions/_lib/paddle.js, in_trial). Said on the card, instead of an error at each tap
+  // (30/12) the first week: Creator Plus can be taken at once (plUpNow); anything else waits for its end (functions/_lib/paddle.js, in_trial),
+  // said on the card instead of an error at each tap
   const wk = paid ? trialLeft() : null, wkDay = wk ? new Date(wk.d).toLocaleDateString(LANG === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'long' }) : '';
   $$('#plInt button').forEach(b => { const on = b.dataset.int === plInt; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
   $$('#apBuy .pl-card').forEach(c => {
@@ -12502,11 +12533,15 @@ function plRender(){
     if (plCodeOn() && !year){ pill.hidden = false; pill.classList.add('pr-save'); setT(pill, 'pl.code.pill', { pct: plPart.pct }); }
     const b = c.querySelector('[data-buy]'), note = c.querySelector('[data-pl="note"]');
     const onSale = !!(prices && prices[p] && typeof prices[p] === 'object' && prices[p][plInt]);
-    const mine = p === cur && (!curInt || curInt === plInt);
-    b.disabled = mine || !onSale || !!wk; b.classList.toggle('primary', p === 'creator' && !mine);   // the full button on Creator Plus (owner, 22/11)
-    setT(b, mine ? 'pl.mine' : !onSale ? 'pl.soon' : wk ? 'pl.wait' : paid ? (plConfirm === p ? 'pl.confirm' : 'pl.switch') : p === 'pro' && trialOn() ? 'tr.go' : 'pl.cta.' + p, { plan: _t('pl.n.' + p), n: trialDays(), d: wkDay });
-    note.hidden = !(paid && (wk || plConfirm === p) && onSale && !mine);
+    const mine = p === cur && (!curInt || curInt === plInt), mark = plUpMark(), up = plUpNow(p);
+    if (mark && mark.p === cur && !mark.ok){ mark.ok = true; store.set(PL_UP_KEY, mark); }
+    if (mark && !mark.ok && !plUpT && Date.now() - mark.t < 300e3) plUpWatch(30);
+    const waits = plUpWaits(p), upSay = waits ? (Date.now() - mark.t > 40e3 ? 'pl.upLate' : 'pl.upPaid') : mine && mark && mark.p === p ? 'pl.upDone' : up && onSale ? (year ? 'pl.upWeekY' : 'pl.upWeek') : null;
+    b.disabled = mine || !onSale || waits || (!!wk && !up); b.classList.toggle('primary', p === 'creator' && !mine);   // the full button on Creator Plus (owner, 22/11)
+    setT(b, mine ? 'pl.mine' : !onSale ? 'pl.soon' : wk && !up ? 'pl.wait' : paid ? (plConfirm === p ? 'pl.confirm' : 'pl.switch') : p === 'pro' && trialOn() ? 'tr.go' : 'pl.cta.' + p, { plan: _t('pl.n.' + p), n: trialDays(), d: wkDay });
+    note.hidden = !upSay && !(paid && (wk || plConfirm === p) && onSale && !mine);
     if (note.hidden) setT(note, null);
+    else if (upSay) setT(note, upSay, { a: plMoney(year ? a.y : a.m, a.cur), plan: _t('pl.n.' + p) });
     else if (wk) setT(note, wk.cancel ? 'pl.waitEnd' : 'pl.waitP', { d: wkDay, plan: _t('pl.n.' + p) });
     else if (plPreview && plPreview.to === p && plPreview.interval === plInt){
       const pv = plPreview, amt = pv.amount == null ? null : plMoneyC(pv.amount, pv.currency);
@@ -12527,7 +12562,7 @@ function plRender(){
       fs.forEach(f => { if (!hasT('pl.p.' + f)) return; const li = document.createElement('li'); li.textContent = _t('pl.p.' + f, { n: f === 'lyrics' ? ACCT.state.entitlements.limits.lyricsPerDay : f === 'cloud' ? Math.round(ACCT.state.entitlements.limits.cloudBytes / 1073741824) : '' }); ul.append(li); });
     }
   }
-  const ch = $('#plChange'); if (ch) ch.hidden = !paid;
+  const ch = $('#plChange'); if (ch) ch.hidden = !paid || !!wk;   // (30/12) « the difference, prorated » is not true during the first week
   plCodeUi();
   trialUi();
   try { document.dispatchEvent(new Event('stalak:plans')); } catch(e){}
@@ -12575,6 +12610,7 @@ function plBuy(plan, btn, recapOk){
   }
   if (!ACCT.state.user){ plWant(plan, plInt); apAfter = 'pro'; apGo('login', { mode: store.get('stalak:hadAcct') ? 'in' : 'up' }); return; }
   if (acctPaid()){
+    if (plUpNow(plan)){ flurry(btn); plUpBuy(plan); return; }
     // a subscriber: another plan on the same subscription. First tap: what it costs today (Paddle's preview) or when it
     // starts (a smaller plan: at the renewal); second tap: the change.
     if (plConfirm !== plan){

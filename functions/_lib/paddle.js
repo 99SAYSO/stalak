@@ -4,10 +4,11 @@
 import { tiktokPurchase, tiktokConversionsOn } from './conversions.js';
 import { trialAfterWebhook } from './trial.js';
 import { cancelAfterWebhook, trialWelcome } from './trialmail.js';
+import { replacedWeeks, stopWeeks } from './weekup.js';
 import { claimPending } from './badges.js';
 import { HttpError, readText } from './http.js';
 import { hmacSha256Hex, timingSafeEqual } from './crypto.js';
-import { planOfPrice, normPlan, salePrices, priceTable, subscriptionActive, planOfSub, payEnv, intervalOf } from './entitlements.js';
+import { planOfPrice, normPlan, salePrices, priceTable, subscriptionActive, userSubscription, planOfSub, payEnv, intervalOf } from './entitlements.js';
 import { bump } from './metrics.js';
 import { subscriptionNotice, isNewPurchase, notifyOwner, trialNotice } from './notify.js';
 import { thanksAfterPurchase } from './thanks.js';
@@ -197,7 +198,7 @@ async function refundStopsSubscription(env, data, occurredAt) {
   const key = await env.DB.prepare('INSERT OR IGNORE INTO webhook_events (event_id, event_type, received_at) VALUES (?1, ?2, ?3)')
     .bind('refund-stop:' + data.id, 'refund_stop', Date.now()).run();
   if (!(key.meta && key.meta.changes === 1)) return { refundStop: 'already' };
-  const sub = await env.DB.prepare('SELECT id, plan, status FROM subscriptions WHERE id = ?1').bind(subId).first();
+  const sub = await env.DB.prepare('SELECT id, plan, status, user_id FROM subscriptions WHERE id = ?1').bind(subId).first();
   const plan = normPlan(sub && sub.plan) === 'creator' ? 'Creator Plus' : 'Pro';
   const test = payEnv(env) !== 'production' ? '[TEST] ' : '';
   const t = data.totals || {}, amount = cents(t.total) || 0, cur = String(t.currency_code || data.currency_code || 'USD').toUpperCase();
@@ -222,8 +223,12 @@ async function refundStopsSubscription(env, data, occurredAt) {
   // no second « Abonnement annulé » notice when Paddle's subscription.canceled arrives
   await env.DB.prepare('INSERT OR IGNORE INTO webhook_events (event_id, event_type, received_at) VALUES (?1, ?2, ?3)')
     .bind('ntfy:cancel:' + subId, 'ntfy', Date.now()).run().catch(() => {});
+  // 30/12: the 1 € week of someone who took Creator Plus since (weekup.js): their Creator Plus goes on
+  const other = sub && sub.user_id ? await userSubscription(env, sub.user_id).catch(() => null) : null;
+  const after = other && other.id !== subId && subscriptionActive(other)
+    ? `Son abonnement ${planOfSub(env, other) === 'creator' ? 'Creator Plus' : 'Pro'} continue` : 'Le compte est repassé en Gratuit';
   await notifyOwner(env, { title: `${test}↩️ Remboursement (${money}) : abonnement ${plan} arrêté`,
-    message: stopped ? 'Le compte est repassé en Gratuit.' : 'Le compte est repassé en Gratuit ici, mais Paddle n’a pas pu arrêter l’abonnement : arrête-le à la main dans Paddle (Subscriptions → Cancel → Immediately).' }).catch(() => {});
+    message: stopped ? `${after}.` : `${after} ici, mais Paddle n’a pas pu arrêter l’abonnement remboursé : arrête-le à la main dans Paddle (Subscriptions → Cancel → Immediately).` }).catch(() => {});
   return { refundStop: stopped ? 'stopped' : 'stop_failed' };
 }
 
@@ -262,11 +267,16 @@ export async function handleWebhook(request, env, ctx) {
       const u = await env.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(r.userId).first();
       if (u) { const n = await claimPending(env, u).catch(() => 0); if (n) r.badgesClaimed = n; }
     }
+    // 30/12 (weekup.js): Creator Plus bought during the 1 € week: that week has to be stopped now. Looked up for a message that
+    // came late too: the one sent again because the week could not be stopped the first time
+    const owner = !type.startsWith('subscription.') ? null : r.userId || (((await env.DB.prepare('SELECT user_id FROM subscriptions WHERE id = ?1').bind(event.data.id).first()) || {}).user_id);
+    const weeks = owner ? await replacedWeeks(env, owner) : [];
     // the owner's phone (ntfy): new subscription or cancellation, after the answer to Paddle; it can never fail the webhook
     if (type.startsWith('subscription.') && r.applied) {
       const item = (event.data.items || []).find((i) => i && i.status !== 'inactive') || (event.data.items || [])[0];
       const info = { plan: r.plan, interval: intervalOf(env, item && item.price && item.price.id) ||
-        (item && item.price && item.price.billing_cycle && item.price.billing_cycle.interval), isNew: r.isNew, userId: r.userId, test: payEnv(env) !== 'production', trial: r.trial };
+        (item && item.price && item.price.billing_cycle && item.price.billing_cycle.interval), isNew: r.isNew, userId: r.userId, test: payEnv(env) !== 'production', trial: r.trial,
+        upgrade: weeks.some((w) => w.id !== event.data.id) };
       const p = Promise.all([
         subscriptionNotice(env, event.data, info).catch((e) => console.warn('[stalak] ntfy notice', String(e && e.message || e).slice(0, 80))),
         // the thank-you e-mail (thanks.js): same trigger, real payments only, once per person, sent ~3 hours later
@@ -288,6 +298,14 @@ export async function handleWebhook(request, env, ctx) {
       if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p); else await p;
     }
     delete r.prevStatus;
+    // last, once the notices and e-mails have left. It goes on even if Paddle stops waiting (5 s); when the week could not be
+    // stopped it throws 425 (not a 5xx: nothing is broken here) and Paddle sends this message again
+    if (weeks.length) {
+      const p = stopWeeks(env, weeks);
+      if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p.catch(() => {}));
+      const n = await p;
+      if (n) r.weekStopped = n;
+    }
     return { ok: true, ...r };
   } catch (e) {
     // Let Paddle retry: forget the event id so the retry is not seen as a duplicate.
@@ -331,14 +349,19 @@ export async function paddleApi(env, method, path, body) {
 
 // POST /customers/{customer_id}/portal-sessions -> data.urls.general.overview (+ per-subscription deep links).
 export async function portalLinks(env, user) {
-  const subs = (await env.DB.prepare('SELECT id, customer_id FROM subscriptions WHERE user_id = ?1 AND env = ?2 ORDER BY updated_at DESC').bind(user.id, payEnv(env)).all()).results;
+  const rows = (await env.DB.prepare('SELECT id, customer_id FROM subscriptions WHERE user_id = ?1 AND env = ?2 ORDER BY updated_at DESC').bind(user.id, payEnv(env)).all()).results;
+  // 30/12: the subscription that gives the plan first. After Creator Plus bought during the 1 € week, the week is the row written
+  // last, and its Paddle customer is another one when the person paid with another e-mail: they could not manage Creator Plus
+  const counts = await userSubscription(env, user.id);
+  const subs = counts ? [counts, ...rows.filter((s) => s.id !== counts.id)] : rows;
   // the customer of a subscription of the Paddle environment in use first (a sandbox customer id means nothing in production)
   const customerId = (subs[0] && subs[0].customer_id) || user.paddle_customer_id;
   if (!customerId) throw new HttpError(404, 'no_customer', 'No Stalak Pro purchase found for this account.');
   const ids = subs.filter((s) => s.customer_id === customerId).map((s) => s.id).slice(0, 25);
   const r = await paddleApi(env, 'POST', `/customers/${encodeURIComponent(customerId)}/portal-sessions`, { subscription_ids: ids });
   const urls = (r.data && r.data.urls) || {};
-  const first = (urls.subscriptions || [])[0] || {};
+  const links = urls.subscriptions || [];
+  const first = links.find((u) => u && counts && u.id === counts.id) || links[0] || {};
   return {
     url: urls.general && urls.general.overview,
     cancelUrl: first.cancel_subscription || null,
@@ -372,7 +395,8 @@ export async function changePlan(env, user, body) {
   const priceId = env[`PADDLE_PRICE_${plan.toUpperCase()}_${interval === 'year' ? 'YEAR' : 'MONTH'}`];
   if (!priceId || !salePrices(env)[priceId]) throw new HttpError(409, 'not_configured', 'This plan cannot be bought yet.');
   const { results } = await env.DB.prepare('SELECT * FROM subscriptions WHERE user_id = ?1 AND env = ?2 ORDER BY updated_at DESC').bind(user.id, payEnv(env)).all();
-  const sub = results.find((s) => subscriptionActive(s) && s.status !== 'past_due');
+  // 30/12: a 1 € week replaced by Creator Plus (being stopped, weekup.js) is not the subscription to change
+  const sub = results.find((s) => subscriptionActive(s) && s.status !== 'past_due' && s.trial_result !== 'upgraded');
   if (!sub) throw new HttpError(404, 'no_subscription', 'No running subscription to change: buy a plan instead.');
   // 23/11: during the free trial the plan does not change (Creator Plus is paid from day 1, and Paddle bills nothing
   // during a trial): wait for the end of the trial, or cancel it and buy the other plan

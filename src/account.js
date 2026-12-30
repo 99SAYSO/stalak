@@ -264,14 +264,14 @@
   var PLANS = ['pro', 'creator'];
 
   /* Comptes (23/11): after a purchase seen by the page. GA4 « achat » (only after « Accepter », consent.js), and the event
-     « stalak:purchase » for the app's « Bienvenue dans Stalak Pro » screen (detail: plan, interval, offer, trial). The account
+     « stalak:purchase » for the app's « Bienvenue dans Stalak Pro » screen (detail: plan, interval, offer, trial, upgrade). The account
      becomes Pro a few seconds later (waitForPlan); « stalak:plan » is not needed: listen to StalakAccount.onChange too. */
   var buyingInfo = null;
   function purchased(d) {
     var info = buyingInfo || {}, t = d.totals || {}, cur = d.currency_code || (d.currency && d.currency.code) || null;
     try { if (window.StalakConsent) window.StalakConsent.track('achat', { formule: info.plan || null, periode: info.interval || null, offre: info.kind || 'normal',
       value: t.total != null ? Number(t.total) : undefined, currency: cur || undefined, transaction_id: d.transaction_id || undefined }); } catch (e) {}
-    try { window.dispatchEvent(new CustomEvent('stalak:purchase', { detail: { plan: info.plan || null, interval: info.interval || null, offer: info.kind === 'offer1', trial: info.kind === 'trial' } })); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent('stalak:purchase', { detail: { plan: info.plan || null, interval: info.interval || null, offer: info.kind === 'offer1', trial: info.kind === 'trial', upgrade: info.kind === 'upgrade' } })); } catch (e) {}
     buyingInfo = null;
   }
 
@@ -346,7 +346,9 @@
     });
   }
   /* checkout(plan, interval, opts): opts.kind = 'trial' (7 free days of Pro, only with entitlements.trialEligible) or 'offer1'
-     (« Retire le filigrane pour 1 € »: 7 days of Pro for 1 €, then Pro monthly; only with entitlements.offer1Eligible);
+     (« Retire le filigrane pour 1 € »: 7 days of Pro for 1 €, then Pro monthly; only with entitlements.offer1Eligible)
+     or 'upgrade' (30/12: Creator Plus during that week, at its usual price; only with subscription.buyNow. Once it is paid the
+     server stops the week, functions/_lib/weekup.js);
      opts.methods = the payment ways to show (Paddle allowedPaymentMethods, e.g. ['apple_pay'], ['google_pay'], ['card'],
      ['paypal']): Paddle shows only these, when they exist for this price and country (else its usual list). */
   function checkout(plan, interval, opts) {
