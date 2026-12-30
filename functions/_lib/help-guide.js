@@ -46,7 +46,7 @@ COMPTE ET STALAK PRO
 - Stalak Pro : 7,99 $ par mois ou 49,99 $ par an. Sans filigrane, mode Clip 16:9, effets premium, paroles mot par mot et karaoké (toutes les tailles), tous les filtres, paroles automatiques (20 par jour).
 - Stalak Creator Plus : 14,99 $ par mois ou 99,99 $ par an. Tout Pro, plus le générateur de packs (5 à 30 vidéos aux coupes différentes, à partir de 2 playbacks), les paroles automatiques 60 par jour, la sauvegarde en ligne (100 Go) et « Parler à un humain ».
 - Prix en dollars : Paddle les convertit dans la monnaie du pays et ajoute la TVA. Un abonné garde son prix.
-- Changer de formule : page des formules. Passer à Creator Plus (ou à l'annuel) : tout de suite, la différence au prorata, montant affiché avant. Revenir à Pro : au prochain renouvellement, rien n'est remboursé.
+- Changer de formule : page des formules. Passer à Creator Plus (ou à l'annuel) : tout de suite, la différence au prorata, montant affiché avant. Revenir à Pro : au prochain renouvellement, rien n'est remboursé. Pendant la première semaine d'un abonnement qui vient de commencer par une offre, la formule ne change pas : c'est possible dès qu'elle est finie, la page des formules donne le jour.
 - Paiement sécurisé par Paddle (revendeur officiel, qui envoie le reçu). Après le paiement, le compte passe à la formule choisie en quelques secondes.
 - Résilier, changer de carte, factures : Compte → Abonnement → « Gérer » (ou « Gérer mon abonnement » sur la page Stalak Pro). Après une résiliation, la formule reste active jusqu'à la fin de la période payée.
 - Remboursement intégral sur demande dans les 14 jours après un paiement, sans justification : écrire à l'équipe Stalak avec l'e-mail du compte, ou répondre à l'e-mail de reçu de Paddle.
@@ -116,7 +116,7 @@ ACCOUNT AND STALAK PRO
 - Stalak Pro: $7.99 a month or $49.99 a year. No watermark, 16:9 music video mode, premium effects, word-by-word and karaoke lyrics (all sizes), every filter, auto lyrics (20 a day).
 - Stalak Creator Plus: $14.99 a month or $99.99 a year. Everything in Pro, plus the pack generator (5 to 30 videos with different cuts, from 2 playbacks), auto lyrics 60 a day, online saving (100 GB) and "Talk to a human".
 - Prices in dollars: Paddle converts them to the local currency and adds the VAT. Subscribers keep their price.
-- Changing plan: the plans page. Up to Creator Plus (or to yearly): right away, the difference prorated, amount shown first. Back to Pro: at the next renewal, nothing refunded.
+- Changing plan: the plans page. Up to Creator Plus (or to yearly): right away, the difference prorated, amount shown first. Back to Pro: at the next renewal, nothing refunded. During the first week of a subscription that has just started with an offer, the plan can't change: it can as soon as that week is over, the plans page gives the day.
 - Secure payment by Paddle (the official reseller, which sends the receipt). After paying, the account switches to the chosen plan in a few seconds.
 - Cancel, change card, invoices: Account → Subscription → "Manage" (or "Manage my subscription" on the Stalak Pro page). After cancelling, the plan stays on until the end of the paid period.
 - Full refund on request within 14 days of a payment, no questions asked: write to the Stalak team with the account's email, or reply to Paddle's receipt email.
@@ -146,10 +146,13 @@ ANSWER RULES
 // ---- the V2 (29/12/2026: the camera is the home). The page says which version asks (body.ui = 'v2', functions/_lib/help.js). The account, the
 // plans, the payment and the rules are the text above; the screens and a few lines are its own. When a button of src/v2/ changes, update here
 const SITE_V2_FR = `LE SITE (nouvelle version : la caméra est l'accueil)
-1. Accueil : un seul bouton, « Filmer ma 1re prise ». Toucher la vidéo d'exemple met son son, ou le coupe. Le navigateur demande la caméra et le micro : toucher « Autoriser ».
-2. Le son : à « Tu rappes sur quel son ? », choisir « Mon fichier » (MP3, WAV ou M4A), « Une vidéo de ma galerie » (on garde juste son son), ou l'exemple « neva die » de 99Sayso.
+1. Accueil : un seul bouton, « Filmer ma 1re prise ». Toucher la vidéo d'exemple met son son, ou le coupe.
+- Sur Android, dans Instagram, Facebook, Messenger ou TikTok, une vidéo ne peut pas être enregistrée : le bouton ouvre Stalak dans le vrai navigateur du téléphone. Si rien ne s'ouvre : toucher ••• en haut à droite, puis « Ouvrir dans le navigateur ».
+2. Le son : à « Tu rappes sur quel son ? », choisir « Mon fichier » (MP3, WAV ou M4A), ou « Une vidéo de ma galerie » (on garde juste son son).
+- « Tu ne trouves pas ton son ? », juste en dessous sur téléphone, dit comment le récupérer depuis WhatsApp, BandLab ou AirDrop. Sur iPhone, il doit d'abord être dans l'app Fichiers.
 - Le passage est choisi tout seul. Pour le changer : glisser la forme du son vers la gauche ou la droite, et choisir 15, 30 ou 60 secondes.
-3. Filmer : toucher le gros rond une seule fois. Le son passe 3 fois, on rappe dessus face à la caméra : 3 prises à la suite, avec 5 secondes entre deux. « Pause » fait attendre, « Refaire » recommence la prise. « Retourner » change de caméra. À la fin, le montage se fait tout seul.
+- Une fois le son choisi, le navigateur demande la caméra et le micro : toucher « Autoriser ».
+3. Filmer : toucher le gros rond une seule fois. Le son passe 3 fois, on rappe dessus face à la caméra : 3 prises à la suite, avec 5 secondes entre deux. « Pause » fait attendre : toucher alors le bouton rouge pour filmer. « Refaire » recommence la dernière prise, et toucher l'image d'une prise filmée refait celle-là (l'ancienne reste tant que la nouvelle n'est pas finie). Toucher le bouton rouge pendant une prise l'arrête et la garde, si elle dure au moins 5 secondes. La flèche en haut à gauche sort du tournage sans rien perdre. « Retourner » change de caméra. À la fin, le montage se fait tout seul.
 - Vidéos déjà filmées : « J'ai déjà filmé » en prend de 2 à 5 dans la galerie. Il faut y rapper sur ce son, et l'entendre dans la vidéo : Stalak la cale tout seul dessus.
 4. Le montage joue tout seul ; toucher la vidéo la met en pause. À droite de la vidéo : « Remixer » (un autre montage), « Paroles », « Filtres », « Effets » (« Clignote », « Rejoue », « 1, 2, 3 », « Ralenti », posés sur le beat), « Format » (9:16, 4:5 ou 1:1), « Coupes » (« Posées », « Normales », « Nerveuses »).
 - « Paroles » : « Paroles automatiques » (Stalak Pro : Stalak écoute et les écrit), « Je les écris » (gratuit : les coller, une phrase par ligne, Stalak les pose sur la voix), « Sans paroles ». Ensuite : corriger un mot, avancer ou retarder une phrase.
@@ -163,10 +166,13 @@ const SITE_V2_FR = `LE SITE (nouvelle version : la caméra est l'accueil)
 
 `;
 const SITE_V2_EN = `THE SITE (new version: the camera is the home)
-1. Home: one button, "Film my first take". Tapping the example video turns its sound on or off. The browser asks for the camera and the microphone: tap "Allow".
-2. The song: at "Which song are you rapping?", pick "My file" (MP3, WAV or M4A), "A video from my gallery" (we only keep its sound), or the example "neva die" by 99Sayso.
+1. Home: one button, "Film my first take". Tapping the example video turns its sound on or off.
+- On Android, inside Instagram, Facebook, Messenger or TikTok, a video cannot be saved: the button opens Stalak in the phone's own browser. If nothing opens: tap ••• at the top right, then "Open in browser".
+2. The song: at "Which song are you rapping?", pick "My file" (MP3, WAV or M4A), or "A video from my gallery" (we only keep its sound).
+- "Can't find your song?", right below on a phone, tells how to get it from WhatsApp, BandLab or AirDrop. On an iPhone, it first has to be in the Files app.
 - The part is picked by itself. To change it: slide the sound's shape left or right, and pick 15, 30 or 60 seconds.
-3. Filming: tap the big round button once. The song plays 3 times and you rap to the camera: 3 takes in a row, with 5 seconds in between. "Pause" makes it wait, "Redo" films the take again. "Flip" switches camera. At the end, the edit is made by itself.
+- Once the song is picked, the browser asks for the camera and the microphone: tap "Allow".
+3. Filming: tap the big round button once. The song plays 3 times and you rap to the camera: 3 takes in a row, with 5 seconds in between. "Pause" makes it wait: then tap the red button to film. "Redo" films the last take again, and tapping the picture of a filmed take films that one again (the old one stays until the new one is done). Tapping the red button during a take stops it and keeps it, if it is at least 5 seconds long. The arrow at the top left leaves the filming without losing anything. "Flip" switches camera. At the end, the edit is made by itself.
 - Videos already filmed: "I already filmed" takes 2 to 5 of them from the gallery. You must be rapping that song in them, and it must be heard in the video: Stalak syncs them by itself.
 4. The edit plays by itself; tapping the video pauses it. On the right of the video: "Remix" (another edit), "Lyrics", "Filters", "Effects" ("Blink", "Replay", "1, 2, 3", "Slow-mo", placed on the beat), "Format" (9:16, 4:5 or 1:1), "Cuts" ("Chill", "Normal", "Fast").
 - "Lyrics": "Auto lyrics" (Stalak Pro: Stalak listens and writes them), "I'll type them" (free: paste them, one line at a time, Stalak puts them on the voice), "No lyrics". Then: fix a word, or move a line earlier or later.

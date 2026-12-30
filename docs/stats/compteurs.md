@@ -18,12 +18,22 @@ seulement le temps de l'onglet (`sessionStorage` « stalak:vsrc »). Un `?ref=` 
 (`seo-triller`, `ytshort`…) compte pour cette plateforme.
 
 ## La V2 (29/12, 21 h 52)
-La caméra remplace l'accueil. Mêmes noms d'étapes que la V1 (`home_view`, `home_song`, `step_song`, `step_passage`, `step_take1`, `step_take3`, `step_lyrics`, `step_preview`, `step_export_*`), pour comparer. `visits.av` = `v9` (la V1 et `/v1/` : `v8`).
+La caméra remplace l'accueil. Mêmes noms d'étapes que la V1 (`home_view`, `home_song`, `step_song`, `step_passage`, `step_take1`, `step_take3`, `step_lyrics`, `step_preview`, `step_export_*`), pour comparer. `visits.av` = `v9`, puis `v10` depuis les corrections du 30/12 (« v2.1 » dans le tableau de bord). La V1 et `/v1/` : `v8`.
 | Nom | Ce que c'est |
 |---|---|
 | `home_song` | le bouton jaune « Filmer ma 1re prise » (dans la V1 : « Créer mon snippet ») |
-| `take_cam_open` / `take_cam_denied` | la caméra s'est ouverte / a été refusée ou n'existe pas. **Avant le son**, contrairement à la V1 |
+| `take_cam_open` / `take_cam_denied` | la caméra s'est ouverte / a été refusée ou n'existe pas. **Après le son** depuis les corrections du 30/12, comme dans la V1 ; **avant le son** du 29/12, 21 h 52 jusque-là : ne pas comparer les deux périodes sur cette étape |
 | `take_import` | des vidéos déjà filmées ont été choisies |
+| `home_src_files` / `home_src_gallery` / `home_src_msg` | touché : « Mon fichier » (ou « Ouvrir Fichiers ») / « Une vidéo de ma galerie » / « Tu ne trouves pas ton son ? » |
+| `home_pick_none` | le choix d'un son ouvert, puis refermé sans rien prendre |
+| `song_ko` | un son choisi que l'app n'a pas pu lire |
+| `home_out` | Android, dans Instagram, Facebook, Messenger, TikTok… : le bouton jaune a proposé le vrai navigateur (dans ces applis une vidéo ne s'enregistre pas) |
+| `home_in` | la même visite est arrivée dans le vrai navigateur. `home_in` / `home_out` = la part de ceux qui y arrivent |
+| `take_back` | la flèche touchée pendant le tournage (ou « retour ») |
+| `nx_shown` / `nx_cut` / `nx_part` | la vidéo est récupérée (« C'est enregistré ! ») / « D'autres coupes » / « Un autre passage ». Mêmes noms que la V1 |
+
+« Éditeur ouvert » dans le tableau de bord = au moins une prise (`step_take1`), par visite. Une personne qui n'a pas accepté les cookies et recharge la page compte pour deux visites : les taux par visite de la V2 sont donc un peu plus bas que les taux par personne.
+**Toujours comparer le même public** : le 30/12 au matin, Instagram faisait 47 % des visites de la V2 et 5 % de celles de la V1 (8 au 29/12), et ces visiteurs vont beaucoup moins loin que ceux qui viennent en direct.
 
 ## Robots (23/12)
 | Nom | Ce que c'est |

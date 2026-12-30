@@ -1309,6 +1309,10 @@ const I18N_EN = /*@EN*/{
   "pl.p.human": "Talk to a human, right from the help bubble",
   "acct.e.same_plan": "That’s already your plan.",
   "acct.e.no_subscription": "No running subscription to change: pick a plan to subscribe.",
+  "acct.e.in_trial": "You’re in your first week: you can change plans as soon as it’s over.",
+  "pl.wait": "From {d}",
+  "pl.waitP": "Your first week ends on {d}: you can go to {plan} that day.",
+  "pl.waitEnd": "Your subscription stops on {d}: you can take {plan} after that.",
   "acct.e.subscription_ending": "Your subscription is ending: you can take a new plan once it has stopped.",
   "acct.e.change_at_renewal": "Going to monthly (or to a smaller plan billed differently) starts at the end of your current period: turn off the renewal in “Manage my subscription”, then pick the new plan when it ends.",
   "_bloc.app.audit": "App & montage : audit du 30/10 (projet gardé, mémoire, export, partage, offre Pro, erreurs)",
@@ -2147,6 +2151,10 @@ const I18N_FR = /*@FR*/{
   "pl.p.human": "Parler à un humain, depuis la bulle d’aide",
   "acct.e.same_plan": "C’est déjà ta formule.",
   "acct.e.no_subscription": "Aucun abonnement en cours à changer : choisis une formule pour t’abonner.",
+  "acct.e.in_trial": "Tu es dans ta première semaine : tu pourras changer de formule dès qu’elle sera finie.",
+  "pl.wait": "Dès le {d}",
+  "pl.waitP": "Ta première semaine se termine le {d} : tu pourras passer à {plan} ce jour-là.",
+  "pl.waitEnd": "Ton abonnement s’arrête le {d} : tu pourras prendre {plan} après.",
   "acct.e.subscription_ending": "Ton abonnement s’arrête bientôt : tu pourras prendre une nouvelle formule une fois qu’il sera fini.",
   "acct.e.change_at_renewal": "Passer au mensuel (ou à une formule plus petite facturée autrement) commence à la fin de ta période : arrête le renouvellement dans « Gérer mon abonnement », puis choisis la nouvelle formule à la fin.",
   "_bloc.app.audit": "App & montage : audit du 30/10 (projet gardé, mémoire, export, partage, offre Pro, erreurs)",
@@ -9300,6 +9308,8 @@ async function renderRealtime(){
 /* why an export failed, as a category only, for the funnel of the dashboard (acctEvent) */
 function expFailCat(e){
   const m = String(e && (e.name + ' ' + e.message) || e);
+  // (30/12) cancelled by the person, even after a moment away: « hidden » would make it again by itself (in real time, S.cancel is set by the page when it is left)
+  if (S.cancel && !S.realtime && m.includes('annulé')) return 'cancel';
   // left Stalak during the export (another app, the screen locked): said first, even when that stopped it like a cancel
   if (S.leftDuring || document.hidden) return 'hidden';
   if (m.includes('annulé')) return 'cancel';
@@ -9401,10 +9411,10 @@ document.addEventListener('visibilitychange', () => {
 // the message of an export that stopped
 function expFailSay(e, cancelKey, failKey){
   const m = e && e.message || String(e);
-  const cat = S.leftDuring ? 'hidden' : m === 'annulé' ? 'cancel' : /mémoire|memory|quota|allocation/i.test(m) ? 'memory' : /decod|décod/i.test(m) ? 'decoder' : /codec|reclaim|encod/i.test(m) ? 'encoder' : 'other';
+  const gone = S.leftDuring && !(S.cancel && !S.realtime && m === 'annulé'), cat = gone ? 'hidden' : m === 'annulé' ? 'cancel' : /mémoire|memory|quota|allocation/i.test(m) ? 'memory' : /decod|décod/i.test(m) ? 'decoder' : /codec|reclaim|encod/i.test(m) ? 'encoder' : 'other';
   // (7/11) made from the end screen (« Enregistrer sans filigrane »): the message goes there, the editing screen is hidden
   const at = expNearAt();
-  if (S.leftDuring) sayNear(at, 'exp.left');
+  if (gone) sayNear(at, 'exp.left');
   else if (m === 'annulé') say(cancelKey);
   else if (cat === 'memory') sayNear(at, 'exp.failMem');
   else sayNear(at, failKey, { msg: m });
@@ -12473,6 +12483,8 @@ function plRender(){
   if (!ACCT) return;
   const cur = plNorm(acctPlan()), paid = cur !== 'free', sub = ACCT.state.subscription, curInt = sub && sub.interval;
   const prices = plCfg && plCfg.paddle && plCfg.paddle.prices;
+  // (30/12) the first week: the server takes no other plan before its end (functions/_lib/paddle.js, in_trial). Said on the card, instead of an error at each tap
+  const wk = paid ? trialLeft() : null, wkDay = wk ? new Date(wk.d).toLocaleDateString(LANG === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'long' }) : '';
   $$('#plInt button').forEach(b => { const on = b.dataset.int === plInt; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
   $$('#apBuy .pl-card').forEach(c => {
     const p = c.dataset.plan;
@@ -12491,10 +12503,11 @@ function plRender(){
     const b = c.querySelector('[data-buy]'), note = c.querySelector('[data-pl="note"]');
     const onSale = !!(prices && prices[p] && typeof prices[p] === 'object' && prices[p][plInt]);
     const mine = p === cur && (!curInt || curInt === plInt);
-    b.disabled = mine || !onSale; b.classList.toggle('primary', p === 'creator' && !mine);   // the full button on Creator Plus (owner, 22/11)
-    setT(b, mine ? 'pl.mine' : !onSale ? 'pl.soon' : paid ? (plConfirm === p ? 'pl.confirm' : 'pl.switch') : p === 'pro' && trialOn() ? 'tr.go' : 'pl.cta.' + p, { plan: _t('pl.n.' + p), n: trialDays() });
-    note.hidden = !(paid && plConfirm === p && onSale && !mine);
+    b.disabled = mine || !onSale || !!wk; b.classList.toggle('primary', p === 'creator' && !mine);   // the full button on Creator Plus (owner, 22/11)
+    setT(b, mine ? 'pl.mine' : !onSale ? 'pl.soon' : wk ? 'pl.wait' : paid ? (plConfirm === p ? 'pl.confirm' : 'pl.switch') : p === 'pro' && trialOn() ? 'tr.go' : 'pl.cta.' + p, { plan: _t('pl.n.' + p), n: trialDays(), d: wkDay });
+    note.hidden = !(paid && (wk || plConfirm === p) && onSale && !mine);
     if (note.hidden) setT(note, null);
+    else if (wk) setT(note, wk.cancel ? 'pl.waitEnd' : 'pl.waitP', { d: wkDay, plan: _t('pl.n.' + p) });
     else if (plPreview && plPreview.to === p && plPreview.interval === plInt){
       const pv = plPreview, amt = pv.amount == null ? null : plMoneyC(pv.amount, pv.currency);
       setT(note, pv.kind === 'down' ? 'pl.downAt' : amt ? 'pl.upNow' : 'pl.prorata', { a: amt, d: pv.effectiveAt ? acctDate(pv.effectiveAt) : '', plan: _t('pl.n.' + pv.from) });

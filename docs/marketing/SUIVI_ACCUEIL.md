@@ -13,7 +13,7 @@ But : savoir si le nouvel accueil et les nouvelles formules marchent mieux que l
 | 14 au 20/12 (7 jours) | 716 | 121 | 102 | 74 | 18 | 9 | 14,2 | 10,3 |
 | 21 au 27/12 (7 jours) | 569 | 93 | 76 | 79 | 8 | 6 | 13,4 | 13,9 |
 
-Mises en ligne : écran d'app et formules le 23/11 à 0 h 30 ; accueil et Tarifs (Marketing) le 23/11 à 1 h 35. **La V2 (la caméra remplace l'accueil) le 29/12 à 21 h 52** : à partir de là, comparer par la colonne `av` de `visits` (`v9` = la V2, `v8` = avant, et l'ancienne version à `/v1/`), et pas seulement par semaine.
+Mises en ligne : écran d'app et formules le 23/11 à 0 h 30 ; accueil et Tarifs (Marketing) le 23/11 à 1 h 35. **La V2 (la caméra remplace l'accueil) le 29/12 à 21 h 52** : à partir de là, comparer par la colonne `av` de `visits` (`v9` = la V2, `v10` = la V2 corrigée, le 30/12 à 10 h 45, `v8` = avant, et l'ancienne version à `/v1/`), et pas seulement par semaine.
 
 Lecture du 30/11 (Chef) : par visite, les exports ont presque été divisés par 2 (16,7 → 9,7 pour 100 visites) ; les exports lancés baissent (19,4 → 12,3 pour 100 visites) et la réussite aussi (86 % → 78 %). Les formules ouvertes et les paiements ouverts montent (9,8 → 10,7 et 1,5 → 2,4 pour 100 visites). Enquête demandée à App : `docs/handoff/chef-exports-par-visite.md`.
 

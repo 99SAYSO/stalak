@@ -546,5 +546,6 @@ watch('doneView', () => doneButton());
 new MutationObserver(() => paint()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 refresh();
 // for the tests (tests/ui/tiktok_ui.py)
-window.StalakTikTok = Object.freeze({ publishOpen, statsOpen, refresh, link });
+// offered: TikTok is open to this account (known once /api/config has answered)
+window.StalakTikTok = Object.freeze({ publishOpen, statsOpen, refresh, link, get offered(){ return !!TT.offered; } });
 })();

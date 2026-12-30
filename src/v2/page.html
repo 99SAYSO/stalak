@@ -90,7 +90,15 @@
       <h2 id="tSong" data-t="sgT"></h2>
       <button type="button" class="opt" data-a="song-file"><i class="ic" style="--c:#a9d3ff"><svg viewBox="0 0 24 24"><use href="#i-file"/></svg></i><span><b data-t="sg1"></b><small data-t="sg1s"></small></span></button>
       <button type="button" class="opt" data-a="song-video"><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></i><span><b data-t="sg2"></b><small data-t="sg2s"></small></span></button>
-      <button type="button" class="lnk" data-a="song-demo" data-t="sg4"></button>
+      <button type="button" class="lnk" data-a="song-help" data-t="sg4"></button>
+    </section>
+
+    <!-- where a song hides in a phone. The idea and the words are those of the V1 (« Add your song », owner's « ok » of 7/12), with BandLab, where many record -->
+    <section class="pan" data-p="find" aria-labelledby="tFind">
+      <h2 id="tFind" data-t="sg4"></h2><p class="pp" id="sfP"></p>
+      <div class="lens tb" role="group" aria-labelledby="tFind"><button type="button" data-find="wa">WhatsApp</button><button type="button" data-find="bl">BandLab</button><button type="button" data-find="ad">AirDrop</button></div>
+      <ol class="how stp"><li><i class="ic">1</i><span></span></li><li><i class="ic">2</i><span></span></li><li><i class="ic">3</i><span></span></li></ol>
+      <button type="button" class="btn y big" data-a="song-file" id="sfGo"></button>
     </section>
 
     <!-- the page has been loaded again with an edit on it (the phone, or a finger): it asks once -->
@@ -175,6 +183,14 @@
       <h2 id="tIn" data-t="inT"></h2>
       <ol class="how"><li><i class="ic" style="--c:#a9d3ff"><svg viewBox="0 0 24 24"><use href="#i-dots"/></svg></i><span data-t="in1"></span></li><li><i class="ic" style="--c:#ffe28a"><svg viewBox="0 0 24 24"><use href="#i-share"/></svg></i><span data-t="in2"></span></li></ol>
       <button type="button" class="btn y" data-a="gallery" data-t="dnGo"></button>
+    </section>
+
+    <!-- the browser of an app, on an Android, that cannot save a video (app.js, « outside ») -->
+    <section class="pan" data-p="out" aria-labelledby="tOutT">
+      <h2 id="tOutT" data-t="ouT"></h2><p class="pp" id="ouP"></p>
+      <ol class="how"><li><i class="ic" style="--c:#a9d3ff"><svg viewBox="0 0 24 24"><use href="#i-dots"/></svg></i><span data-t="in1"></span></li><li><i class="ic" style="--c:#ffe28a"><svg viewBox="0 0 24 24"><use href="#i-share"/></svg></i><span data-t="in2"></span></li></ol>
+      <button type="button" class="btn y big" data-a="out-go" data-t="ouGo"></button>
+      <button type="button" class="lnk" data-a="out-no" data-t="ouNo"></button>
     </section>
 
     <div id="bld" aria-live="polite"><h2 data-t="bdT"></h2><div class="bar"><i></i></div></div>
@@ -291,8 +307,9 @@
 
   <div id="toast" role="status"></div>
 
-  <!-- Each kind of song by its name, no "audio/*": an iPhone takes it for video and brings its menu up (photos, camera) instead of opening Files. app.js widens the list on the other devices -->
-  <input type="file" id="fSong" accept=".mp3,.wav,.m4a,.aac,.flac,.aif,.aiff,audio/mpeg,audio/wav,audio/x-m4a,audio/aac,audio/flac,audio/aiff" hidden>
+  <!-- Each kind of song by its name, no "audio/*": an iPhone takes it for video and brings its menu up (photos, camera) instead of opening Files. app.js widens the list on the other devices.
+       (30/12, read in Safari's own source, WKFileUploadPanel.mm and MIMETypeRegistry.cpp: an ending becomes a kind of file, and only « audio/* », a film or a picture brings the menu up. ogg and caf are sounds) -->
+  <input type="file" id="fSong" accept=".mp3,.wav,.m4a,.aac,.flac,.aif,.aiff,.ogg,.oga,.caf,audio/mpeg,audio/wav,audio/x-m4a,audio/aac,audio/flac,audio/aiff" hidden>
   <input type="file" id="fSongV" accept="video/*" hidden>
   <input type="file" id="fTakes" accept="video/*" multiple hidden>
 </div>
