@@ -1,7 +1,8 @@
 # La page du son de la V2 : la cassette (30/12/2026)
 
 Statut : EN COURS (en attente du ok du propriétaire). Ne pas publier avant son oui.
-Branche `claude/project-thread-snyygn`, partie de `main` `e14ecf9`. Pas de migration. Adresse de test : https://claude-project-thread-snyygn.stalak-site.pages.dev/fr/
+L'adresse de test montre le commit f87d65b (la page, avant cette refusion) : rien n'y a été renvoyé pour ne pas gêner son essai.
+Branche `claude/project-thread-snyygn`, partie de `main` `e14ecf9`, `main` `ee743b7` (Creator Plus pendant la semaine à 1 $) refusionné et site refabriqué le 30/12 vers 11 h 55. Pas de migration. Adresse de test : https://claude-project-thread-snyygn.stalak-site.pages.dev/fr/
 
 ## Ce qu'il a demandé
 - 30/12, 10 h 51 : revoir la page du choix du son, « les gens s'arrêtent systématiquement sur ma tête », ce qui convertit le plus.
@@ -25,10 +26,10 @@ Branche `claude/project-thread-snyygn`, partie de `main` `e14ecf9`. Pas de migra
 - Son dans une vidéo, son illisible, son changé, choix annulé, retour, départ pendant l'écoute, mouvements réduits, double appui.
 - Jusqu'au montage : son + 3 vidéos déjà filmées (mp4 et mov), caméra refusée + 3 vidéos, 3 prises filmées.
 - MP3 de 3 min 15 sur un téléphone ralenti 4 fois : 2,2 s entre le choix et l'écran de la caméra.
-- Serveur : `node tests/backend/run.mjs`, 178 sur 178. `python3 build.py` passe.
+- Serveur : `node tests/backend/run.mjs`, 184 sur 184. `python3 build.py` passe.
 
 ## Pour le Chef de projet, après son oui
-1. Si `main` a bougé (la branche `claude/project-thread-pdublb` attend aussi un oui, une ligne dans `wired()` de `src/v2/app.js`) : fusionner, puis refabriquer avec `python3 build_site.py --domain stalak.app --email contact@stalak.app` et `python3 build.py`.
+1. Si `main` a encore bougé depuis `ee743b7` : fusionner, puis refabriquer avec `python3 build_site.py --domain stalak.app --email contact@stalak.app` et `python3 build.py` (sans reprendre les fichiers de `public/` de l'autre côté). Vérifier le site une bonne minute après la publication, pas avant : un fichier neuf peut manquer un instant chez Cloudflare.
 2. Mettre le jour de la mise en ligne dans `functions/_lib/releases.js` (ligne `v11`).
 3. **Le contrôle des chiffres de la `v10` est prévu le 31/12 à 10 h 45** : publier après laisse une journée entière de `v10` à comparer. Si c'est avant, prévenir la conversation « Refaire Stalak de A à Z ».
 4. Juger ensuite sur la première prise (`step_take1`) par bouton touché (`home_song`), sur téléphone, Instagram à part.

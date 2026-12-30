@@ -737,7 +737,7 @@ test('23/11 free trial: paid after 7 days, or 1st payment failed (Pro stops unti
     assert.equal(r.data.trial, 'canceled');
     assert.equal((await me(env, c)).entitlements.plan, 'pro');
     let s = (await adminCall(env, 'GET', '/api/admin/stats?days=7', { token })).data.usage.funnel.trial;
-    assert.deepEqual(s, { started: 3, canceled: 1, paid: 1, failed: 1, running: 0, paidRate: 33.3 });
+    assert.deepEqual(s, { started: 3, canceled: 1, paid: 1, failed: 1, upgraded: 0, running: 0, paidRate: 33.3 });
     r = await webhook(env, subEvent('subscription.activated', { ...tb, status: 'active' }));
     assert.equal(r.data.trial, 'paid');
     assert.equal((await me(env, b)).entitlements.plan, 'pro');
@@ -745,7 +745,7 @@ test('23/11 free trial: paid after 7 days, or 1st payment failed (Pro stops unti
     r = await webhook(env, subEvent('subscription.updated', { ...tc, scheduled_change: null }));
     assert.equal(r.data.trial, 'resumed');
     s = (await adminCall(env, 'GET', '/api/admin/stats?days=7', { token })).data.usage.funnel.trial;
-    assert.deepEqual(s, { started: 3, canceled: 0, paid: 2, failed: 0, running: 1, paidRate: 100 });
+    assert.deepEqual(s, { started: 3, canceled: 0, paid: 2, failed: 0, upgraded: 0, running: 1, paidRate: 100 });
   } finally { extraFetch = null; }
 });
 
@@ -989,6 +989,280 @@ test('23/11 the 1 € offer: own price (Pro monthly, 7 paid days), one trial of 
     assert.equal(r.data.trial, 'paid');
     r = await adminCall(env, 'GET', '/api/admin/stats?days=7', { token });
     assert.equal(r.data.usage.funnel.offer1.paid, 1);
+  } finally { extraFetch = null; }
+});
+
+// ---- 30/12: Creator Plus during the 1 € week (functions/_lib/weekup.js) ----
+const WEEK_ENV = { AUTH_SECRET: TRIAL_SECRET, PADDLE_ENV: 'production', TRIAL_EMAILS: '1', NTFY_TOPIC: 'stalak-test-topic' };
+let creatorN = 0;
+// a 1 € week that started 2 days ago
+function weekSub(userId, over = {}) {
+  const start = Date.now() - 2 * 864e5, end = new Date(start + 7 * 864e5).toISOString(), o = trialSub(userId);
+  return { ...o, started_at: new Date(start).toISOString(), next_billed_at: end, current_billing_period: { starts_at: new Date(start).toISOString(), ends_at: end },
+    items: [{ status: 'trialing', quantity: 1, price: { id: 'pri_pro_offer1', product_id: 'pro_pro', billing_cycle: { interval: 'month', frequency: 1 }, unit_price: { amount: '799', currency_code: 'USD' } },
+      trial_dates: { starts_at: new Date(start).toISOString(), ends_at: end } }], ...over };
+}
+// Creator Plus bought in Paddle's window: a subscription of its own, active because it is paid
+function creatorSub(userId, over = {}) {
+  const now = Date.now();
+  return sub(userId, { id: 'sub_creator' + String(++creatorN).padStart(8, '0'), customer_id: 'ctm_up' + creatorN, started_at: new Date(now).toISOString(), first_billed_at: new Date(now).toISOString(),
+    items: [{ status: 'active', quantity: 1, price: { id: 'pri_creator_m', product_id: 'pro_creator', billing_cycle: { interval: 'month', frequency: 1 }, unit_price: { amount: '1499', currency_code: 'USD' } } }], ...over });
+}
+// Paddle and the phone notices, both fake. cancel: what Paddle answers to « cancel » (a function), else it accepts
+function weekFake(calls, notes, box = {}) {
+  const paddle = paddleFake(calls, { amount: '799' });
+  return async (url, init) => {
+    if (url === 'https://ntfy.sh') { notes.push(JSON.parse(init.body)); return Response.json({}); }
+    if (/\/subscriptions\/sub_\w+\/cancel$/.test(url) && box.cancel) { calls.push(['refused', url.match(/sub_\w+/)[0]]); return box.cancel(); }
+    return paddle(url, init);
+  };
+}
+const weekTick = () => new Promise((res) => setTimeout(res, 60));
+const paddleNo = (status, code) => () => Response.json({ error: { type: 'request_error', code, detail: 'x' } }, { status });
+const weekRow = (env, id) => ({ ...env.DB.raw.prepare('SELECT status, trial_result, cancel_at, cancel_seen_at FROM subscriptions WHERE id = ?').get(id) });
+const countOf = (env, name) => env.DB.raw.prepare('SELECT COALESCE(SUM(n), 0) AS n FROM daily_counts WHERE name = ?').get(name).n;
+
+test('30/12 Creator Plus during the 1 € week: /api/me says it can be bought now; once paid, the week is stopped at Paddle at once, one time; nobody « leaves »; portal, figures', async () => {
+  const env = makeEnv({ ...ADMIN_ENV, ...WEEK_ENV }), token = await accessToken(), calls = [], notes = [];
+  extraFetch = weekFake(calls, notes);
+  try {
+    const a = await login(env, 'week-up@example.com'), w = weekSub(a.user.id);
+    let r = await webhook(env, subEvent('subscription.created', w)); await weekTick();
+    assert.equal(r.data.trial, 'started');
+    let d = await me(env, a);
+    assert.equal(d.entitlements.plan, 'pro'); assert.equal(d.subscription.status, 'trialing');
+    assert.deepEqual(d.subscription.buyNow, ['creator']);
+    // someone else in their week at the same moment: never touched
+    const b = await login(env, 'week-other@example.com'), wb = weekSub(b.user.id);
+    await webhook(env, subEvent('subscription.created', wb)); await weekTick();
+    notes.length = 0; calls.length = 0;
+    // paid: Paddle sends « created » and « activated » together (another e-mail in Paddle's window: another customer)
+    const c = creatorSub(a.user.id);
+    const rs = await Promise.all([webhook(env, subEvent('subscription.created', c)), webhook(env, subEvent('subscription.activated', c))]);
+    assert.deepEqual(rs.map((x) => x.status), [200, 200], JSON.stringify(rs.map((x) => x.data)));
+    assert.equal(rs.reduce((n, x) => n + (x.data.weekStopped || 0), 0), 1);
+    assert.deepEqual(calls.filter((x) => x[0] === 'cancel'), [['cancel', w.id, { effective_from: 'immediately' }]]);
+    d = await me(env, a);
+    assert.equal(d.entitlements.plan, 'creator'); assert.equal(d.subscription.plan, 'creator'); assert.equal(d.subscription.status, 'active');
+    assert.equal('buyNow' in d.subscription, false);
+    assert.equal(weekRow(env, w.id).status, 'canceled'); assert.equal(weekRow(env, w.id).trial_result, 'upgraded');
+    // Paddle confirms the stop, then an older message of the week arrives late: still stopped, and nobody asks why
+    await webhook(env, subEvent('subscription.canceled', { ...w, status: 'canceled', canceled_at: new Date().toISOString() })); await weekTick();
+    r = await webhook(env, subEvent('subscription.updated', w, new Date(Date.now() - 60e3).toISOString()));
+    assert.equal(r.data.applied, false);
+    assert.equal(weekRow(env, w.id).status, 'canceled'); assert.equal(weekRow(env, w.id).trial_result, 'upgraded'); assert.equal(weekRow(env, w.id).cancel_seen_at, null);
+    assert.equal(countOf(env, 'cancel_seen'), 0); assert.equal(countOf(env, 'trial_canceled'), 0); assert.equal(countOf(env, 'trial_upgraded'), 1);
+    assert.equal((await me(env, a)).cancelAsk || null, null);
+    const { trialMails } = await import('../../functions/_lib/trialmail.js');
+    assert.equal((await trialMails(env, Date.now() + 4 * 3600e3)).trialMails.why, 0);
+    // the owner's phone: one new Creator Plus, coming from the 1 € week, and no « annulée »
+    assert.equal(notes.length, 1, JSON.stringify(notes.map((x) => x.title)));
+    assert.match(notes[0].title, /Nouvel abonné Creator Plus/); assert.match(notes[0].message, /Vient de sa semaine à 1 €\./); assert.match(notes[0].message, /week-up@example\.com/);
+    // « Gérer mon abonnement » opens the customer of Creator Plus, not the one of the stopped week (its row was written last)
+    r = await call(env, 'POST', '/api/paddle/portal', { cookie: a.cookie });
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    assert.ok(outbound.at(-1).url.endsWith(`/customers/${c.customer_id}/portal-sessions`), outbound.at(-1).url);
+    assert.equal(r.data.cancelUrl, 'https://portal.example/cancel/' + c.id);
+    // later messages of Creator Plus (a renewal…): nothing to stop any more
+    calls.length = 0;
+    await webhook(env, subEvent('subscription.updated', c));
+    assert.equal(calls.length, 0);
+    // the other one: their week goes on
+    assert.equal(weekRow(env, wb.id).status, 'trialing'); assert.equal((await me(env, b)).entitlements.plan, 'pro');
+    // the dashboard: 2 weeks started, one moved up (it counts among those who pay), one going on
+    assert.deepEqual((await adminCall(env, 'GET', '/api/admin/stats?days=7', { token })).data.usage.funnel.offer1,
+      { started: 2, canceled: 0, paid: 0, failed: 0, upgraded: 1, running: 1, paidRate: 100 });
+    const t = (await adminCall(env, 'GET', '/api/admin/trials', { token })).data;
+    assert.deepEqual([t.d7.conversion.ended, t.d7.conversion.paid, t.now.running], [1, 1, 1]);
+  } finally { extraFetch = null; }
+});
+
+test('30/12 Creator Plus during the 1 € week: a payment refused or not finished changes nothing; the renewal already stopped works too; yearly; a free trial forced in the page stays refused', async () => {
+  const env = makeEnv(WEEK_ENV), calls = [], notes = [];
+  extraFetch = weekFake(calls, notes);
+  try {
+    const a = await login(env, 'week-refused@example.com'), w = weekSub(a.user.id);
+    await webhook(env, subEvent('subscription.created', w));
+    for (const status of ['past_due', 'paused', 'canceled']) await webhook(env, subEvent('subscription.created', creatorSub(a.user.id, { status })));
+    assert.equal(calls.filter((x) => x[0] === 'cancel').length, 0);
+    assert.equal(weekRow(env, w.id).status, 'trialing'); assert.equal(weekRow(env, w.id).trial_result, null);
+    // stopped the renewal, then takes Creator Plus for a year: Creator Plus starts, the week stops, the stop is no longer a departure
+    const b = await login(env, 'week-stopped@example.com'), wb = weekSub(b.user.id);
+    await webhook(env, subEvent('subscription.created', wb));
+    await webhook(env, subEvent('subscription.updated', { ...wb, scheduled_change: { action: 'cancel', effective_at: wb.next_billed_at, resume_at: null } }));
+    assert.equal(weekRow(env, wb.id).trial_result, 'canceled'); assert.ok(weekRow(env, wb.id).cancel_seen_at > 0);
+    assert.deepEqual((await me(env, b)).subscription.buyNow, ['creator']);
+    const cb = creatorSub(b.user.id, { items: [{ status: 'active', quantity: 1, price: { id: 'pri_creator_y', product_id: 'pro_creator', billing_cycle: { interval: 'year', frequency: 1 }, unit_price: { amount: '9999', currency_code: 'USD' } } }] });
+    const r = await webhook(env, subEvent('subscription.activated', cb));
+    assert.equal(r.data.weekStopped, 1);
+    assert.deepEqual(calls.filter((x) => x[0] === 'cancel').map((x) => x[1]), [wb.id]);
+    assert.equal(weekRow(env, wb.id).trial_result, 'upgraded'); assert.equal(weekRow(env, wb.id).cancel_seen_at, null);
+    const d = await me(env, b);
+    assert.equal(d.entitlements.plan, 'creator'); assert.equal(d.subscription.interval, 'year'); assert.equal(d.subscription.cancelAt, null);
+    const { trialMails } = await import('../../functions/_lib/trialmail.js');
+    assert.equal((await trialMails(env, Date.now() + 4 * 3600e3)).trialMails.why, 0, 'no « why are you stopping? »');
+    // the free trial price of Creator Plus forced in Paddle's window (prices are public): refused as before, Pro stays, the week goes on
+    const envT = makeEnv({ ...WEEK_ENV, PADDLE_PRICE_CREATOR_MONTH_TRIAL: 'pri_creator_m_trial' }), c = await login(envT, 'week-forced@example.com'), wc = weekSub(c.user.id);
+    await webhook(envT, subEvent('subscription.created', wc)); calls.length = 0;
+    const end = new Date(Date.now() + 7 * 864e5).toISOString(), forced = creatorSub(c.user.id, { status: 'trialing', next_billed_at: end, current_billing_period: { starts_at: new Date().toISOString(), ends_at: end },
+      items: [{ status: 'trialing', quantity: 1, price: { id: 'pri_creator_m_trial', product_id: 'pro_creator', billing_cycle: { interval: 'month', frequency: 1 } }, trial_dates: { starts_at: new Date().toISOString(), ends_at: end } }] });
+    const rf = await webhook(envT, subEvent('subscription.created', forced));
+    assert.equal(rf.data.trial, 'refused');
+    assert.deepEqual(calls.filter((x) => x[0] === 'cancel').map((x) => x[1]), [forced.id]);
+    assert.equal(weekRow(envT, wc.id).status, 'trialing'); assert.equal(weekRow(envT, wc.id).trial_result, null);
+    const dc = await me(envT, c);
+    assert.equal(dc.entitlements.plan, 'pro'); assert.deepEqual(dc.subscription.buyNow, ['creator']);
+  } finally { extraFetch = null; }
+});
+
+test('30/12 Creator Plus during the 1 € week: Paddle down, no answer or the week locked → « not yet » (425), sent again, then stopped; no error e-mail; the owner is told after 2 hours', async () => {
+  const calls = [], notes = [], box = {};
+  extraFetch = weekFake(calls, notes, box);
+  try {
+    for (const [name, answer] of [['down', paddleNo(503, 'service_unavailable')], ['locked', paddleNo(409, 'subscription_locked_renewal')], ['consent', paddleNo(409, 'subscription_locked_consent_review_period')],
+      ['many', paddleNo(429, 'too_many_requests')], ['cut', () => { throw new TypeError('network'); }]]) {
+      const env = makeEnv(WEEK_ENV), a = await login(env, `week-${name}@example.com`), w = weekSub(a.user.id), from = outbound.length;
+      await webhook(env, subEvent('subscription.created', w)); await weekTick();
+      notes.length = 0; calls.length = 0; box.cancel = answer;
+      const c = creatorSub(a.user.id), t0 = Date.now();
+      const created = subEvent('subscription.created', c, new Date(t0 - 200).toISOString()), activated = subEvent('subscription.activated', c, new Date(t0 - 100).toISOString());
+      let r = await webhook(env, created);
+      assert.equal(r.status, 425, name + ' ' + JSON.stringify(r.data)); assert.equal(r.data.error, 'week_not_stopped');
+      r = await webhook(env, activated);
+      assert.equal(r.status, 425, name);
+      // meanwhile the person already has Creator Plus, and cannot buy it twice
+      let d = await me(env, a);
+      assert.equal(d.entitlements.plan, 'creator', name); assert.equal('buyNow' in d.subscription, false);
+      // Paddle sends the first message again (older than the last one written): the week is stopped all the same
+      box.cancel = null;
+      r = await webhook(env, created);
+      assert.equal(r.status, 200, name + ' ' + JSON.stringify(r.data)); assert.equal(r.data.applied, false); assert.equal(r.data.weekStopped, 1);
+      r = await webhook(env, activated);
+      assert.equal(r.status, 200); assert.equal(r.data.weekStopped, undefined);
+      assert.equal(calls.filter((x) => x[0] === 'cancel').length, 1); assert.equal(calls.filter((x) => x[0] === 'refused').length, 3, 'the two messages, and once from /api/me');
+      assert.equal(weekRow(env, w.id).status, 'canceled'); assert.equal(countOf(env, 'trial_upgraded'), 1);
+      await weekTick();
+      assert.deepEqual(notes.map((x) => x.title), ['💸 Nouvel abonné Creator Plus'], name);
+      assert.equal(countOf(env, 'err_5xx'), 0); assert.equal(outbound.slice(from).filter((o) => /Server error/.test((o.body && o.body.subject) || '')).length, 0);
+    }
+    // bought 3 hours ago and still not stopped: the owner is told once, Paddle goes on trying
+    const env = makeEnv(WEEK_ENV), a = await login(env, 'week-long@example.com'), w = weekSub(a.user.id);
+    await webhook(env, subEvent('subscription.created', w)); await weekTick();
+    notes.length = 0; box.cancel = paddleNo(503, 'service_unavailable');
+    const c = creatorSub(a.user.id, { started_at: new Date(Date.now() - 3 * 3600e3).toISOString() });
+    for (let i = 0; i < 2; i++) assert.equal((await webhook(env, subEvent('subscription.activated', c))).status, 425);
+    await weekTick();
+    const warn = notes.filter((x) => /à arrêter à la main/.test(x.title));
+    assert.equal(warn.length, 1); assert.match(warn[0].message, /Cancel → Immediately/); assert.match(warn[0].message, /week-long@example\.com/);
+  } finally { extraFetch = null; }
+});
+
+test('30/12 Creator Plus during the 1 € week: refused for good by Paddle → said once, tried again every hour; already over at Paddle → fine', async () => {
+  const calls = [], notes = [], box = {};
+  extraFetch = weekFake(calls, notes, box);
+  try {
+    for (const extra of [{}, { TRIAL_EMAILS: '' }]) {   // the hourly net works with and without the e-mails of the trial
+      const env = makeEnv({ ...WEEK_ENV, ...extra }), a = await login(env, 'week-403@example.com'), w = weekSub(a.user.id);
+      await webhook(env, subEvent('subscription.created', w)); await weekTick();
+      notes.length = 0; calls.length = 0; box.cancel = paddleNo(403, 'forbidden');
+      const c = creatorSub(a.user.id);
+      assert.equal((await webhook(env, subEvent('subscription.created', c))).status, 200, 'nothing Paddle could do by sending it again');
+      assert.equal((await webhook(env, subEvent('subscription.activated', c))).status, 200);
+      await weekTick();
+      assert.equal(notes.filter((x) => /à arrêter à la main/.test(x.title)).length, 1);
+      assert.equal(weekRow(env, w.id).status, 'trialing'); assert.equal(weekRow(env, w.id).trial_result, 'upgraded');
+      // the change of plan works on Creator Plus, not on the week that is being stopped
+      let r = await call(env, 'POST', '/api/paddle/change', { cookie: a.cookie, body: { plan: 'creator', interval: 'year', preview: true } });
+      assert.equal(r.status, 200, JSON.stringify(r.data)); assert.ok(outbound.at(-1).url.includes(c.id));
+      // the hour after, anybody opening the app: tried again, and now Paddle accepts. Even if Creator Plus has gone since
+      box.cancel = null; calls.length = 0;
+      env.DB.raw.prepare("DELETE FROM rate_limits WHERE key IN ('cron:trialmails', 'cron:weekstop')").run();
+      env.DB.raw.prepare("UPDATE subscriptions SET status = 'canceled' WHERE id = ?").run(c.id);
+      const other = await login(env, 'week-anybody@example.com');
+      await me(env, other); await weekTick();
+      assert.deepEqual(calls.filter((x) => x[0] === 'cancel').map((x) => x[1]), [w.id]);
+      assert.equal(weekRow(env, w.id).status, 'canceled');
+      await me(env, other); await weekTick();
+      assert.equal(calls.filter((x) => x[0] === 'cancel').length, 1);
+    }
+    // stopped by hand in Paddle meanwhile, or gone: the same as stopped
+    for (const code of ['subscription_is_canceled_action_invalid', 'subscription_update_when_canceled', 'subscription_is_inactive_action_invalid']) {
+      const env = makeEnv(WEEK_ENV), a = await login(env, 'week-gone@example.com'), w = weekSub(a.user.id);
+      await webhook(env, subEvent('subscription.created', w)); await weekTick();
+      notes.length = 0; box.cancel = paddleNo(400, code);
+      const r = await webhook(env, subEvent('subscription.activated', creatorSub(a.user.id))); await weekTick();
+      assert.equal(r.status, 200); assert.equal(r.data.weekStopped, 1); assert.equal(weekRow(env, w.id).status, 'canceled');
+      assert.equal(notes.length, 1);
+    }
+  } finally { extraFetch = null; }
+});
+
+test('30/12 Creator Plus at the very end of the 1 € week: Pro billed just before is stopped and the owner told to refund it; an old Pro subscriber is never stopped', async () => {
+  const env = makeEnv(WEEK_ENV), calls = [], notes = [], H = 3600e3, D = 24 * H, now = Date.now();
+  extraFetch = weekFake(calls, notes);
+  const weekEnding = (uid, endedAgo, over = {}) => {
+    const start = now - endedAgo - 7 * D, end = new Date(start + 7 * D).toISOString(), w = weekSub(uid);
+    return { ...w, started_at: new Date(start).toISOString(), next_billed_at: end, items: [{ ...w.items[0], trial_dates: { starts_at: new Date(start).toISOString(), ends_at: end } }], ...over };
+  };
+  const paid = (w, uid, id) => webhook(env, subEvent('transaction.completed', { id, status: 'completed', customer_id: w.customer_id, subscription_id: w.id, origin: 'subscription_recurring', billed_at: w.next_billed_at,
+    custom_data: { user_id: uid }, items: [{ price: { id: 'pri_pro_offer1' } }], details: { totals: { grand_total: '799', total: '799', tax: '0', currency_code: 'USD' } } }));
+  try {
+    // the window opened during the week, paid 1 hour after its end: Pro was billed
+    const a = await login(env, 'week-late@example.com'), w = weekEnding(a.user.id, H);
+    await webhook(env, subEvent('subscription.created', w, new Date(now - 7 * D).toISOString()));
+    await webhook(env, subEvent('subscription.activated', { ...w, status: 'active' }, new Date(now - H).toISOString()));
+    await paid(w, a.user.id, 'txn_weeklate1');
+    // someone whose week ended 20 days ago, a Pro subscriber since
+    const b = await login(env, 'week-old@example.com'), wb = weekEnding(b.user.id, 20 * D);
+    await webhook(env, subEvent('subscription.created', wb, new Date(now - 27 * D).toISOString()));
+    await webhook(env, subEvent('subscription.activated', { ...wb, status: 'active' }, new Date(now - 20 * D).toISOString()));
+    await paid(wb, b.user.id, 'txn_weekold1');
+    await weekTick(); notes.length = 0; calls.length = 0;
+    let r = await webhook(env, subEvent('subscription.activated', creatorSub(a.user.id))); await weekTick();
+    assert.equal(r.data.weekStopped, 1); assert.equal(weekRow(env, w.id).status, 'canceled'); assert.equal(weekRow(env, w.id).trial_result, 'paid');
+    const back = notes.filter((x) => /à rembourser/.test(x.title));
+    assert.equal(back.length, 1); assert.match(back[0].message, /7,99 \$/); assert.match(back[0].message, /week-late@example\.com/);
+    assert.equal((await me(env, a)).entitlements.plan, 'creator');
+    r = await webhook(env, subEvent('subscription.activated', creatorSub(b.user.id)));
+    assert.equal(r.data.weekStopped, undefined); assert.equal(weekRow(env, wb.id).status, 'active');
+    assert.deepEqual(calls.filter((x) => x[0] === 'cancel').map((x) => x[1]), [w.id]);
+    // the owner refunds that month of Pro in Paddle: the notice says that Creator Plus goes on, and it does
+    notes.length = 0;
+    const adj = (id, txn, subId) => webhook(env, subEvent('adjustment.updated', { id, transaction_id: txn, subscription_id: subId, action: 'refund', type: 'full', status: 'approved', currency_code: 'USD', totals: { total: '799', currency_code: 'USD' } }));
+    await adj('adj_week1', 'txn_weeklate1', w.id); await weekTick();
+    assert.equal(notes.length, 1); assert.equal(notes[0].message, 'Son abonnement Creator Plus continue.');
+    assert.equal((await me(env, a)).entitlements.plan, 'creator');
+    // refunding Creator Plus itself: back to Free, the week does not come back
+    const c = env.DB.raw.prepare("SELECT id FROM subscriptions WHERE user_id = ? AND plan = 'creator'").get(a.user.id).id;
+    notes.length = 0; await adj('adj_week2', 'txn_creator1', c); await weekTick();
+    assert.equal(notes[0].message, 'Le compte est repassé en Gratuit.');
+    assert.equal((await me(env, a)).entitlements.plan, 'free');
+  } finally { extraFetch = null; }
+});
+
+test('30/12 Creator Plus now: only during a 1 € week with more than an hour left; not on a free trial, a normal month, a refused offer, an offered account, or without a price', async () => {
+  const { weekUpgrade } = await import('../../functions/_lib/weekup.js');
+  const env = makeEnv(WEEK_ENV), now = Date.now(), H = 3600e3;
+  const s = (over) => ({ id: 'sub_x', status: 'trialing', price_id: 'pri_pro_offer1', trial_ends_at: now + 5 * 24 * H, trial_result: null, ...over });
+  assert.deepEqual(weekUpgrade(env, s(), now), ['creator']);
+  assert.deepEqual(weekUpgrade(env, s({ trial_result: 'canceled', cancel_at: now + 5 * 24 * H }), now), ['creator']);
+  assert.deepEqual(weekUpgrade(env, s({ trial_ends_at: now + H + 1000 }), now), ['creator']);
+  for (const over of [{ trial_ends_at: now + H - 1000 }, { trial_ends_at: now - 1 }, { trial_ends_at: null }, { status: 'active' }, { status: 'past_due' }, { price_id: 'pri_pro_m' }, { price_id: 'pri_pro_m_trial' },
+    { trial_result: 'refused' }, { trial_result: 'upgraded' }]) assert.deepEqual(weekUpgrade(env, s(over), now), [], JSON.stringify(over));
+  assert.deepEqual(weekUpgrade(env, null, now), []);
+  assert.deepEqual(weekUpgrade(makeEnv({ PADDLE_PRICE_CREATOR_MONTH: '', PADDLE_PRICE_CREATOR_YEAR: '' }), s(), now), []);
+  extraFetch = weekFake([], []);
+  try {
+    // Creator Plus offered by the owner (COMP_EMAILS): nothing to buy
+    const comp = makeEnv({ ...WEEK_ENV, COMP_EMAILS: 'week-comp@example.com' }), a = await login(comp, 'week-comp@example.com');
+    await webhook(comp, subEvent('subscription.created', weekSub(a.user.id)));
+    const d = await me(comp, a);
+    assert.equal(d.entitlements.plan, 'creator'); assert.equal('buyNow' in d.subscription, false);
+    // the change of plan on the week itself is still refused (an older page): nothing changes
+    const b = await login(env, 'week-change@example.com');
+    await webhook(env, subEvent('subscription.created', weekSub(b.user.id)));
+    const r = await call(env, 'POST', '/api/paddle/change', { cookie: b.cookie, body: { plan: 'creator', interval: 'month', preview: true } });
+    assert.equal(r.status, 409); assert.equal(r.data.error, 'in_trial');
   } finally { extraFetch = null; }
 });
 
@@ -6420,11 +6694,14 @@ test('versements 5/12: month by month what customers paid and what comes back (P
 });
 
 // ---- runner --------------------------------------------------------------------------
+// ONLY="1 € week" runs the tests whose name matches; PART=1/4 runs one quarter of them (4 parts at once finish sooner)
+const only = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null, [part, parts] = String(process.env.PART || '1/1').split('/').map(Number);
+const chosen = tests.filter((t, i) => (!only || only.test(t.name)) && i % parts === part - 1);
 let failed = 0;
-for (const t of tests) {
+for (const t of chosen) {
   try { await t.fn(); origLog('ok   -', t.name); }
   catch (e) { failed++; origLog('FAIL -', t.name, '\n      ', e.stack || e); }
 }
-origLog(`\n${tests.length - failed}/${tests.length} passed`);
+origLog(`\n${chosen.length - failed}/${chosen.length} passed`);
 console.warn = origWarn;
 process.exit(failed ? 1 : 0);
