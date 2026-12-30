@@ -790,24 +790,29 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 @keyframes mp{0%,100%{rotate:0deg}30%{rotate:-5deg}65%{rotate:2.500deg}}
 
 /* 2. the end */
-#pDone{--x:0;background:#081a4c;--bh:266px;--sh:calc(100cqh - var(--bh) - var(--sb));--vt:calc(60px + var(--st));--vh:min(calc(var(--sh) - var(--vt) - 34px),calc(76cqw/var(--ar,.5625)))}
+#pDone{background:#081a4c;--bh:266px;--sh:calc(100cqh - var(--bh) - var(--sb));--vt:calc(60px + var(--st));--vh:min(calc(var(--sh) - var(--vt) - 34px),calc(76cqw/var(--ar,.5625)))}
 #pDone>*{position:absolute}
 .stg{left:0;right:0;top:0;height:calc(var(--sh) + 40px);overflow:hidden;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
 .stg>*{position:absolute}
 .stg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,18,56,.86),rgba(6,18,56,.35) 60px,transparent 130px)}
-.dec{left:50%;top:-14px;width:max(640px,150cqw);aspect-ratio:943/560;transform:translateX(-50%);background:url(a/scene.webp) 0 0/100% 100%;opacity:calc(.62 + .38*var(--x))}
-.bm{left:var(--l);top:4%;width:46cqw;height:88%;margin-left:-23cqw;transform-origin:50% 0;background:linear-gradient(rgba(200,230,255,.95),rgba(120,185,255,.3) 58%,transparent 92%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);mix-blend-mode:screen;opacity:calc(.12 + .5*var(--x));rotate:var(--r);animation:bm 5.200s ease-in-out var(--d) infinite alternate}
+.dec{left:50%;top:-14px;width:max(640px,150cqw);aspect-ratio:943/560;transform:translateX(-50%);background:url(a/scene.webp) 0 0/100% 100%;opacity:.62;transition:opacity 300ms ease}
+.bm{left:var(--l);top:4%;width:46cqw;height:88%;margin-left:-23cqw;transform-origin:50% 0;background:linear-gradient(rgba(200,230,255,.95),rgba(120,185,255,.3) 58%,transparent 92%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);opacity:.1;transition:opacity 300ms ease;will-change:transform,opacity;rotate:var(--r);animation:bm 5.200s ease-in-out var(--d) infinite alternate}
+.lit .dec{opacity:1}.lit .bm{opacity:.46}#app.calm :is(.bm,.dec){animation:none;transition:none}
 @keyframes bm{0%{transform:rotate(-9deg)}100%{transform:rotate(9deg)}}
 .duo{left:50%;top:var(--vt);height:var(--vh);aspect-ratio:var(--ar,.5625);transform:translateX(-50%);touch-action:none;cursor:ew-resize}
-.duo canvas{position:absolute;inset:0;width:100%;height:100%;border:3.500px solid var(--ink);border-radius:12px;background:#0a0d14;box-shadow:0 0 0 2.500px #fff}
-.duo .gl{position:absolute;inset:-3px;border-radius:15px;box-shadow:0 0 46px 13px rgba(255,210,63,.86);opacity:var(--x)}
-.duo>.bn{position:absolute;inset:0;width:auto;animation:none;transform:translateX(calc(100%*(1 - var(--x))))}
+/* the Pro video, and the free one over it in a window (cv) that slides: moving the bar only moves layers, no picture is drawn again (30/12, the owner: « pas tres fluide »). app.js, setX */
+.duo .fr{position:absolute;inset:0;overflow:hidden;border:3.500px solid var(--ink);border-radius:12px;background:#0a0d14;box-shadow:0 0 0 2.500px #fff;isolation:isolate}
+.duo .cv{position:absolute;inset:0;overflow:hidden;will-change:transform}
+.duo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cv canvas{will-change:transform}
+.duo .gl{position:absolute;inset:-3px;border-radius:15px;box-shadow:0 0 46px 13px rgba(255,210,63,.86);opacity:0;will-change:opacity}
+.duo>.bn{position:absolute;inset:0;width:auto;animation:none;will-change:transform}
 .duo>.bn::before{content:"";position:absolute;left:-4px;top:1px;bottom:1px;width:8px;background:var(--y);border:2px solid var(--ink);box-shadow:none;border-radius:4px}
 .bn>i{position:absolute;left:-19px;top:58%;width:38px;height:38px;border-radius:50%;background:var(--y);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:grid;place-items:center}
 .bn svg{width:22px;height:22px;stroke-width:3.400}
 .duo .wA,.duo .wB{position:absolute;top:13px;bottom:auto;display:flex;align-items:center;gap:5px;height:29px;padding:0 10px;border-radius:9px;border:2.500px solid var(--ink);font:400 15px/1 'Lilita One',sans-serif;color:var(--ink);animation:none;letter-spacing:.2px}
-.duo .wA{left:13px;background:#fff;opacity:calc(3.4 - 4*var(--x))}
-.duo .wB{right:13px;background:var(--y);opacity:calc(4*var(--x) - .6)}
+.duo .wA{left:13px;background:#fff;will-change:opacity}
+.duo .wB{right:13px;background:var(--y);opacity:0;will-change:opacity}
 .wB svg{width:16px;height:16px;fill:#fff;stroke-width:2.600}
 .ms{right:calc(50% - var(--vh)*var(--ar,.5625)/2 - 58px);top:calc(var(--vt) + var(--vh) - 74px);height:104px;width:auto;transform-origin:50% 100%;animation:jmp calc(var(--beat,1.500s)) cubic-bezier(.3,0,.4,1) infinite}
 @keyframes jmp{0%,100%{translate:0 0;scale:1.04 .95}12%{scale:.98 1.04}45%{translate:0 -11px;scale:1 1}88%{translate:0 0;scale:1 1}}

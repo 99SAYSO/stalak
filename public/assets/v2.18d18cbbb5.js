@@ -1602,7 +1602,7 @@ async function build(same){ const run = ++S.run; stopSong(.2); go('build'); $$('
   camOff(); if (same !== true) S.seed = 7; await Promise.all([wait(2100), prepare(run)]); if (run !== S.run) return; bar.style.transition = 'transform 220ms linear'; bar.style.transform = 'scaleX(1)'; await wait(240); if (run !== S.run) return; preview(); if (same === true && !dr) drS = drSig(); }
 
 /* Playing the edit: one clock, the song. The pictures are ready before their turn (lecteur.js): here, one is only shown */
-let pvRaf = 0, ph = null, ck = 0, ckT = 0, pvId = 0, asked = null, seen = null; const endG = $('.duo canvas').getContext('2d'), onEnd = () => $('#pDone').classList.contains('on');
+let pvRaf = 0, ph = null, ck = 0, ckT = 0, pvId = 0, asked = null, seen = null; const [endB, endA] = $$('.duo canvas').map(c => c.getContext('2d', { alpha: false })), onEnd = () => $('#pDone').classList.contains('on');
 const pro = () => S.fx.size > 0 || S.pan === 'mark';
 // gets the pictures of a place of the part ready; the ones on screen go on meanwhile
 function cue(at){ if (asked && asked.at === at && asked.P === S.plan2) return asked.film; asked = { at, P: S.plan2, film: Lecteur.cue(S.takes.map(forFilm), S.plan2, at) }; return asked.film; }
@@ -1618,7 +1618,12 @@ function pausePv(){ pvId++; if (!ph) return; const L = S.b - S.a; S.at = ((ck % 
 if (window.Lecteur) Lecteur.onfail = async () => { if (OLD || !S.edit) return; OLD = true; const run = S.run, on = !!ph; Lecteur.close(); await loadVideos(); if (run !== S.run) return; makePlan(); fxBtns(); if (on) playPv(clamp(ck % (S.b - S.a), 0, S.b - S.a)); };
 /* the place in the part, the turns of the song included. The song's own clock goes forward by small steps on some phones: the pictures follow it smoothly */
 function clock(ts){ const raw = Math.max(ph.x0, ph.raw()), dt = ckT ? Math.min(.25, (ts - ckT) / 1000) : 0; ckT = ts; const d = raw - ck - dt; ck = !dt || Math.abs(d) > .12 ? raw : Math.max(ck, ck + dt + d * .08); return ck; }
-function tickPv(ts){ if (!ph || S.s !== 'pv') return; pvRaf = requestAnimationFrame(tickPv); const L = S.b - S.a, x = clock(ts), p = x % L, s = OLD ? oldSee(p) : Lecteur.film.see(x); if (!s) return; Two.p = p; const fresh = OLD || Two.s !== s; Two.s = s; showPv(); offers(ts, fresh);
+/* the movement before the detail: on a device that does not keep up (pictures missed, or a hole of more than 45 ms, several times in a second and a half), the video on the screen is
+   made a little smaller, twice at most, and the lights of the end screen stand still. The video that is saved is not concerned. 33 ms between two pictures is normal: a phone saving its battery */
+const PC = { w: 576, at: 0, n: 0, bad: 0, was: 0 };
+function pace(ts){ const d = ts - PC.at, L = Lecteur.stat, m = L.late + L.skip, late = m > PC.was; PC.at = ts; PC.was = m; if (OLD || PC.w <= 360 || d > 400) return; if (d > 45 || late) PC.bad++;
+  if (++PC.n < 60) return; if (PC.bad > 7){ PC.w = PC.w > 500 ? 432 : 360; app.classList.add('calm'); if (onEnd()) endSize(); else fitPv(); } PC.n = PC.bad = 0; }
+function tickPv(ts){ if (!ph || S.s !== 'pv') return; pvRaf = requestAnimationFrame(tickPv); pace(ts); const L = S.b - S.a, x = clock(ts), p = x % L, s = OLD ? oldSee(p) : Lecteur.film.see(x); if (!s) return; Two.p = p; const fresh = OLD || Two.s !== s; Two.s = s; showPv(); offers(ts, fresh); if (onEnd()) return;
   const u = $('.tl u'); u.style.transform = `translateX(${p / L * ($('.tl').clientWidth - 6)}px)`; }
 // the picture of the montage's screen: drawn when it changes, not at every refresh
 function showPv(force){ const s = Two.s, q = pro(); if (!s || onEnd() || !force && !OLD && seen && seen.s === s && seen.q === q) return; seen = { s, q }; Lecteur.draw(sg, scr.width, scr.height, s, q); if (D){ D.look(S.look); D.over(sg, S.a + Two.p, false); } mark(); }
@@ -1644,7 +1649,7 @@ function fitPv(){ if (S.s !== 'pv' && S.s !== 'build') return; const W = app.cli
   if (S.pan){ const a2 = H - $(`.pan[data-p=${S.pan}]`).offsetHeight - 36 - top - 6; k = clamp(Math.min(a2 / h, (W - 148) / w), .2, 1); x = Math.round((W - w * k) / 2); y = top + Math.max(0, Math.round((a2 - h * k) / 2)); }
   else if (app.classList.contains('trial')){ const a3 = av - 51; k = Math.min(1, a3 / h); x += (w - w * k) / 2; y = top + Math.max(0, Math.round((a3 - h * k) * .42)); }
   app.style.setProperty('--lab', Math.round(y + h * k) + 'px'); app.style.setProperty('--labx', Math.round(x + w * k / 2) + 'px'); app.style.setProperty('--labw', Math.round(2 * Math.min(x + w * k / 2, W - x - w * k / 2) - 20) + 'px');
-  for (const { style: c } of [$('#card'), $('#nw')]){ c.setProperty('--cw', w + 'px'); c.setProperty('--ch', h + 'px'); c.setProperty('--cx', x + 'px'); c.setProperty('--cy', y + 'px'); c.setProperty('--ck', k.toFixed(4)); } const ch = Math.round(576 * rh / rw); if (scr.width !== 576 || scr.height !== ch){ scr.width = 576; scr.height = ch; showPv(true); } }
+  for (const { style: c } of [$('#card'), $('#nw')]){ c.setProperty('--cw', w + 'px'); c.setProperty('--ch', h + 'px'); c.setProperty('--cx', x + 'px'); c.setProperty('--cy', y + 'px'); c.setProperty('--ck', k.toFixed(4)); } const ch = Math.round(PC.w * rh / rw); if (scr.width !== PC.w || scr.height !== ch){ scr.width = PC.w; scr.height = ch; showPv(true); } }
 function setFmt(){ if (D) D.size(FMT[S.fmt]); fitPv(); $$('.fmts button').forEach(b => b.classList.toggle('on', b.dataset.fmt === S.fmt)); if (S.edit){ dress(); if (!OLD && Lecteur.film) Lecteur.film.change(S.plan2); } }
 
 /* The other way, for a take that cannot be read picture by picture (a file this phone does not decode, an old phone): one <video> for each take, under the page.
@@ -1706,20 +1711,25 @@ async function exportIt(again){ const run = ++S.run; pausePv(); app.classList.re
   pct(1); made = { blob: r.blob, name: r.name, wm: r.wm }; if (r.wm && S.sub && again !== true) return exportIt(true); if (S.bought === 1 && !r.wm){ S.bought = 2; D.ev('paid_proj_clean'); } done(); draft(true); }
 // the two versions of the snippet at this moment, as the player has them: a, the free one, b, the Pro one
 const Two = { s: null, p: 0, x: 0, bar: null, free: 0, t0: 0 }, okG = $('.okt canvas').getContext('2d'), phG = $$('.crd canvas').map(c => c.getContext('2d')), tiles = $$('.ft canvas'), fxT = {}; $$('[data-fx]').forEach(b => { fxT[b.dataset.fx] = $('canvas', b); });
-function setX(x){ if (x === Two.x) return; Two.x = x; const e = $('#pDone'); e.style.setProperty('--x', x.toFixed(4)); $('.duo').setAttribute('aria-valuenow', Math.round(x * 100)); }
+const DUO = { e: $('#pDone'), d: $('.duo'), cv: $('.cv'), in: $('.cv canvas'), bn: $('.duo>.bn'), gl: $('.gl'), a: $('.wA'), b: $('.wB'), of: [null, null], lit: false, n: 0, now: -1 };
+// the bar goes to x: layers that move and nothing else (no picture drawn, no style worked out again for the rest of the page)
+function setX(x){ if (x === Two.x) return; Two.x = x; const v = x * 100, o = DUO, n = Math.round(v); o.cv.style.transform = `translateX(${(-v).toFixed(2)}%)`; o.in.style.transform = `translateX(${v.toFixed(2)}%)`; o.bn.style.transform = `translateX(${(100 - v).toFixed(2)}%)`;
+  o.gl.style.opacity = x.toFixed(2); o.a.style.opacity = clamp(3.4 - 4 * x, 0, 1).toFixed(2); o.b.style.opacity = clamp(4 * x - .6, 0, 1).toFixed(2); if (o.lit !== x > .5) o.e.classList.toggle('lit', o.lit = x > .5); if (n !== o.now) o.d.setAttribute('aria-valuenow', o.now = n); }
 // everything that shows an offer is drawn here, once for each new picture
 function offers(now, fresh){ const { s, p } = Two; if (!s) return; if (S.pan === 'fx' && fresh) Offer.fxs(fxT, now / 1000, S.song ? S.song.beat : .5, s, S.takes.map(k => k.pic || (k.pic = Object.assign(new Image(), { src: k.thumb }))), faceY(s.k, s.p), S.fit && S.fit.pile ? S.fit.pile.most : 3);
   if (S.pan === 'mark' && fresh) Offer.tiles(tiles, (now - Two.t0) / 1000, S.song ? S.song.beat : .5, s.a, S.words && D && D.words.some() || T[S.lang].words, faceY(s.k, s.p));
   if (fresh) shelf();
-  if (!onEnd()) return; const c = endG.canvas, x = Two.x; if (Two.bar && now > Two.free){ const z = Two.bar(p); if (Two.free && Math.abs(z - x) > .02) setX(x + (z - x) * .16); else { Two.free = 0; setX(z); } } if (!fresh && x === Two.x) return; duo(endG, c.width, c.height, s, p, Two.x); phG.forEach(g => { const w = g.canvas.width, h = g.canvas.height, iw = c.width, z = iw * h / w; g.drawImage(c, 0, c.height * .06, iw, z, 0, 0, w, h); });
+  if (!onEnd()) return; const x = Two.x; if (Two.bar && now > Two.free){ const z = Two.bar(p); if (Two.free && Math.abs(z - x) > .02) setX(x + (z - x) * .16); else { Two.free = 0; setX(z); } } sides(); if (!fresh) return; if (++DUO.n % 3 === 1) phG.forEach(g => { const c = (Two.x > .5 ? endB : endA).canvas, w = g.canvas.width, h = g.canvas.height, iw = c.width, z = iw * h / w; g.drawImage(c, 0, c.height * .06, iw, z, 0, 0, w, h); });
   const e = S.plan2 && S.plan2.fx.find(e => !e.wait && p >= e.w0 - .02 && p < e.t + (e.type === 'clin' || e.type === 'replay' ? .55 : .3)), k = $('.stk'), on = !!e && Two.x > .9; if (on !== k.classList.contains('on')){ if (on){ k.textContent = t('n_' + e.type); k.classList.toggle('l', !!(Two.k = !Two.k)); } k.classList.toggle('on', on); } }
 /* the snippet at this moment as it is saved for free (its cuts, its watermark, no Pro filter), or as a subscriber saves it (the effects, the filter that is on, no watermark) */
 const lay = [0, 1].map(() => document.createElement('canvas'));
-function version(p1, w, h, s, p){ const c = lay[+p1]; if (c.width !== w || c.height !== h){ c.width = w; c.height = h; } const g = c.getContext('2d', { alpha: false }); Lecteur.draw(g, w, h, s, p1); if (D){ D.look(p1 || !proLook(S.look) ? S.look : 'none'); D.over(g, S.a + p, !p1); } else if (!p1) Offer.mark(g, w, h); return c; }
-// both in one picture: the free one at the left of the bar, the Pro one at its right
-function duo(g, w, h, s, p, x){ const X = Math.round(w * (1 - x)); if (X < w) g.drawImage(version(true, w, h, s, p), 0, 0); if (X > 0) g.drawImage(version(false, w, h, s, p), 0, 0, X, h, 0, 0, X, h); }
+function face(g, w, h, s, p, p1){ Lecteur.draw(g, w, h, s, p1); if (D){ D.look(p1 || !proLook(S.look) ? S.look : 'none'); D.over(g, S.a + p, !p1); } else if (!p1) Offer.mark(g, w, h); }
+function version(p1, w, h, s, p){ const c = lay[+p1]; if (c.width !== w || c.height !== h){ c.width = w; c.height = h; } face(c.getContext('2d', { alpha: false }), w, h, s, p, p1); return c; }
+// the end screen: each version on its own canvas, once for each picture, and only when it can be seen
+function sides(){ const { s, p, x } = Two, one = (g, k) => { if (DUO.of[k] === s) return; DUO.of[k] = s; face(g, g.canvas.width, g.canvas.height, s, p, !!k); }; if (!s) return; if (x > 0) one(endB, 1); if (x < 1) one(endA, 0); }
 // the video that has just been made plays on the end screen, with its song: free on one side of the bar, Pro on the other. A subscriber's is there alone
-function done(){ const [w, h] = S.fmt.split(':').map(Number), c = endG.canvas, fx = !!(S.plan2 && S.plan2.fx.length), lk = proLook(S.look); c.height = Math.round(c.width * h / w); $('.duo').style.setProperty('--ar', (w / h).toFixed(4)); $('#pDone').style.setProperty('--ar', (w / h).toFixed(4)); $('#pDone [data-k=fx]').hidden = !fx; const s = $('#pDone [data-t^=ofSs]'); s.dataset.t = fx && lk ? 'ofSsal' : fx ? 'ofSsfx' : lk ? 'ofSslk' : 'ofSs'; s.textContent = t(s.dataset.t); { const b = $('#pDone [data-a=keep]'); b.firstElementChild.textContent = t(S.sub ? 'saveO' : 'ofS'); b.classList.toggle('y', S.sub); } prices();
+function endSize(){ const [w, h] = S.fmt.split(':').map(Number); for (const g of [endA, endB]){ g.canvas.width = PC.w; g.canvas.height = Math.round(PC.w * h / w); } DUO.of = [null, null]; sides(); }
+function done(){ const [w, h] = S.fmt.split(':').map(Number), fx = !!(S.plan2 && S.plan2.fx.length), lk = proLook(S.look); endSize(); $('.duo').style.setProperty('--ar', (w / h).toFixed(4)); $('#pDone').style.setProperty('--ar', (w / h).toFixed(4)); $('#pDone [data-k=fx]').hidden = !fx; const s = $('#pDone [data-t^=ofSs]'); s.dataset.t = fx && lk ? 'ofSsal' : fx ? 'ofSsfx' : lk ? 'ofSslk' : 'ofSs'; s.textContent = t(s.dataset.t); { const b = $('#pDone [data-a=keep]'); b.firstElementChild.textContent = t(S.sub ? 'saveO' : 'ofS'); b.classList.toggle('y', S.sub); } prices();
   Two.bar = S.plan2 && !S.sub ? Offer.path(S.plan2) : null; Two.x = -1; setX(+S.sub); Two.free = 0; page('pDone'); offered(true); playPv(0, undefined, true, S.quiet); }
 const freeDraw = g => { const c = g.canvas; if (Two.s) g.drawImage(version(S.sub, c.width, c.height, Two.s, Two.p), 0, 0); };
 const isOn = id => $('#' + id).classList.contains('on'), sized = (c, m) => { const [w, h] = m.fmt.split(':').map(Number); c.height = Math.round(c.width * h / w); return c; };
@@ -1808,6 +1818,8 @@ function unsee(){ const m = S.see, from = spot($('.snv>span')); unwatch(); app.c
 async function leave(){ const c = S.came; told(); page(''); if (!c || S.s === c.s) return loopReady(); put(c.st); if (c.s === 'wrap') return wrap(); if (c.s === 'home' || !S.song || S.mode !== 'demo' && !c.live) return go('home'); go('ready'); await camOn().catch(() => {}); loopReady(); }
 function clean(){ park(); pausePv(); app.classList.remove('paused', 'trial'); Lecteur.close(); S.mine = null; $('#toast').classList.remove('on'); S.takes = []; S.edit = S.plan2 = Two.s = null; S.fx.clear(); S.look = 'none'; words1(false); S.fxUser = false; made = null; $('#wdA').value = ''; fxBtns(); page(''); }
 async function again(){ clean(); if (S.song){ if (S.mode === 'demo' || S.stream){ go('ready'); await camOn().catch(() => {}); loopReady(); } else askCam(); } else go('home'); }
+// « Filmer un nouveau snippet »: from the very start, the cassette with no song in it (30/12, the owner: the song of the snippet before was still there). « Un autre passage » keeps the song (again)
+function fresh(){ clean(); stopSong(.2); S.song = S.came = null; S.pend = []; if (S.stream || app.classList.contains('cam')) camOff(); go('home'); enter(); }
 const fxBtns = () => $$('[data-fx]').forEach(b => { b.setAttribute('aria-pressed', S.fx.has(b.dataset.fx)); b.setAttribute('aria-disabled', !!S.fit && S.fit[b.dataset.fx] === null); b.hidden = !!S.edit && !KIND[b.dataset.fx].some(k => S.edit.can.includes(k)); });
 
 /* ================= the mock-up's own controls ================= */
@@ -1834,7 +1846,7 @@ const ACT = {
   save(){ exportIt(); }, stop(){ if (S.off) return; stopping(true); making(t('mkS'), '\u00a0'); if (D) D.cancel(); }, 'pan-mark'(){ openPan('mark'); offered(true); }, async buy(){ const w = isOn('pDone') ? 'done' : 'ask'; pausePv(); try { await door(); if (D.offer()) D.offerEv('go', w); D.buy('nowm'); } catch(e){ toast(t('tNet')); } }, keep: saveIt, 'done-back'(){ page(''); playPv(0); }, again, pack: packIt,
   clip(){ location.href = CFG.old; },
   post, 'nx-cuts'(){ count('nx_cut'); S.mine = null; page(''); remix(); }, 'nx-part'(){ count('nx_part'); again(); }, 'ok-end'(){ lib(null, spot(okG.canvas)); },
-  'lib-back': leave, 'lib-film'(e){ if (S.pack && e.classList.contains('gob')) return savePack(); const c = S.came; told(); if (!c || c.s === 'pv' || c.s === 'home' && S.song) return again(); leave(); if (S.s === 'home') enter(); }, snip(e){ snip(e.m, $('.hg', e)); }, 'sn-back': unsee, 'sn-play'(){ if (S.see.old) return old1.paused ? (app.classList.remove('paused'), old1.play().catch(() => {})) : (old1.pause(), app.classList.add('paused')); if (S.mine === S.see) ph ? pausePv() : playPv(S.at || 0); },
+  'lib-back': leave, 'lib-film'(e){ if (S.pack && e.classList.contains('gob')) return savePack(); const c = S.came; told(); if (!c || c.s === 'pv' || c.s === 'home' || !c.st.takes.length) return fresh(); leave(); }, snip(e){ snip(e.m, $('.hg', e)); }, 'sn-back': unsee, 'sn-play'(){ if (S.see.old) return old1.paused ? (app.classList.remove('paused'), old1.play().catch(() => {})) : (old1.pause(), app.classList.add('paused')); if (S.mine === S.see) ph ? pausePv() : playPv(S.at || 0); },
   'sn-edit'(){ if (S.see.old) return reopen(S.see); page(''); const go_ = S.mine === S.see; S.mine = null; drS = drSig(); if (go_){ showPv(true); ph ? fade(1) : playPv(S.at || 0); } },
   acc(){ me(); page('pAcc'); }, 'acc-log'(){ door().then(() => D.account(), () => toast(t('tNet'))); }, 'acc-help'(){ door().then(() => D.help(), () => toast(t('tNet'))); }, 'acc-about'(){ V2.about(); Retour.step(); }, 'acc-back'(){ hang(); page('pLib'); }, 'acc-how'(e){ e.setAttribute('aria-expanded', e.getAttribute('aria-expanded') !== 'true'); },
   lang(){ speak(S.lang === 'fr' ? 'en' : 'fr'); }
@@ -1845,7 +1857,7 @@ const LEVEL = { home: 0, live: 1, ask: 1, ready: 1, build: 3, pv: 3 }, level = s
 const pageOn = () => { const p = app.classList.contains('paged') && $('.page.on'); return p ? p.id : ''; };
 const deep = () => { const id = pageOn(), n = { pLib: 1, pAcc: 2, pSn: 2 }[id]; return (n ? (S.came ? level(S.came.s) : 0) + n : level(S.s) + (id ? 1 : 0)) + (S.pan ? 1 : 0) + (V2.about.on() ? 1 : 0); };
 // the home again. The edit under way hangs on the line, « À finir »; the takes that have no edit yet wait for the button
-function goHome(){ S.run++; stopSong(.2); $('#cd').innerHTML = ''; const e = !!dr; if (e || S.mine || pageOn()) clean(); if (S.stream || app.classList.contains('cam')) camOff(); go('home'); if (e || S.takes.length) toast(t(e ? 'tKeepE' : S.takes.length > 1 ? 'tKeepN' : 'tKeep1'), 4000); }
+function goHome(){ S.run++; stopSong(.2); $('#cd').innerHTML = ''; const e = !!dr; if (e || S.mine || pageOn()){ clean(); S.song = null; } if (S.stream || app.classList.contains('cam')) camOff(); go('home'); if (e || S.takes.length) toast(t(e ? 'tKeepE' : S.takes.length > 1 ? 'tKeepN' : 'tKeep1'), 4000); }
 const outLib = () => { S.came ? leave() : goHome(); };
 function upOne(e){
   // an iPhone has already slid the screen away under the finger: it is not moved a second time
@@ -1906,9 +1918,9 @@ function outPan(){ const p = S.pan; if (!p || p === 'wait') return; if (p === 'f
 $('#tapv').addEventListener('click', () => { if (S.pan) return /^(song|got)$/.test(S.pan) ? null : outPan(); if (S.s === 'home') homeSound(); });
 $('#card').addEventListener('click', () => { if (S.pan) return outPan(); ph && ac && ac.state === 'running' ? pausePv() : playPv(S.at || 0); });   // the sound held by the phone (a call, a page that came back by itself): the tap starts it, it does not pause
 $('.tl').addEventListener('click', () => ACT['pan-cuts']());
-{ const d = $('.duo'); let on = false; const at = e => { const r = d.getBoundingClientRect(); Two.free = Infinity; setX(clamp(1 - (e.clientX - r.left) / r.width, 0, 1)); if (Two.s) offers(performance.now(), true); }, off = () => { if (on){ on = false; Two.free = performance.now() + 2200; } };
-  d.addEventListener('pointerdown', e => { on = true; try { d.setPointerCapture(e.pointerId); } catch(x){} at(e); }); d.addEventListener('pointermove', e => { if (on) at(e); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(k, off);
-  d.addEventListener('keydown', e => { const s = { ArrowLeft: .1, ArrowRight: -.1 }[e.key]; if (!s) return; e.preventDefault(); Two.free = performance.now() + 4000; setX(clamp(Math.round((Two.x + s) * 10) / 10, 0, 1)); if (Two.s) offers(performance.now(), true); }); }
+{ const d = $('.duo'); let on = false, r; const at = e => { Two.free = Infinity; setX(clamp(1 - (e.clientX - r.left) / r.width, 0, 1)); sides(); }, off = () => { if (on){ on = false; Two.free = performance.now() + 2200; } };
+  d.addEventListener('pointerdown', e => { on = true; r = d.getBoundingClientRect(); try { d.setPointerCapture(e.pointerId); } catch(x){} at(e); }); d.addEventListener('pointermove', e => { if (on) at(e); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(k, off);
+  d.addEventListener('keydown', e => { const s = { ArrowLeft: .1, ArrowRight: -.1 }[e.key]; if (!s) return; e.preventDefault(); Two.free = performance.now() + 4000; setX(clamp(Math.round((Two.x + s) * 10) / 10, 0, 1)); sides(); }); }
 // « Mon fichier »: on an iPhone or an iPad the page's own list opens Files at once (never "audio/mp4" in it either, its kind is a video one there). The other devices take any sound
 if (!IOS) $('#fSong').accept = 'audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg';
 for (const i of ['#fSong', '#fSongV']) $(i).addEventListener('cancel', () => { count('home_pick_none'); if (i === '#fSong' && (IOS || DROID) && !S.song && S.pan === 'song'){ finder('wa'); openPan('find'); } });   // back from Files without a song: where it hides
@@ -1919,7 +1931,7 @@ $('#fTakes').addEventListener('change', e => { const f = [...e.target.files]; e.
 document.addEventListener('visibilitychange', () => { if (document.hidden){ if (S.s === 'pv' && ph) pausePv(); if (S.s === 'rec' || S.s === 'count') hold(); else if (S.s === 'between' && !S.paused) ACT.pause(); if (cur) stopSong(); if (S.s === 'home') homeEnd(); } else { if (S.s === 'home') startEx(); if (S.s === 'ready' && !app.classList.contains('paged')) loopReady(); if (onEnd()) playPv(0, 0); else if (isOn('pOk') || isOn('pLib') && S.mine) playPv(S.at || 0, 0); if (S.stream) cam.play().catch(() => {}); } });
 const zoom = () => host.style.setProperty('--z', Math.min(1, (innerHeight - 40) / 836).toFixed(4)); zoom();
 addEventListener('resize', () => { zoom(); filmSize(); filmDraw(); if (S.song) drawWave(); fitPan(); if (S.s === 'pv') setFmt(); });
-if (TEST) window.MQ = { variety, get D(){ return D; }, get made(){ return made; }, exportIt, film1, ACT, S, HF, jump, go, page, done, saved, T, Two, offers, setX, setFx, setFmt, openPan, pausePv, playPv, pos: () => ck, old: () => OLD };
+if (TEST) window.MQ = { variety, get D(){ return D; }, get made(){ return made; }, exportIt, film1, ACT, S, HF, jump, go, page, done, saved, T, Two, PC, offers, setX, setFx, setFmt, openPan, pausePv, playPv, pos: () => ck, old: () => OLD };
 addEventListener('pageshow', e => { if (e.persisted && S.s === 'home') startEx(); });
 // an iPhone saving its battery lets a <video> play only once a tap has touched that very player: the first tap does it for all of them, the montage's too
 addEventListener('click', () => { $$('video').forEach(v => { if (!v.src && !v.srcObject) v.load(); }); if ((HF.vid || !HF.seen) && ex.paused) homePlay(); }, { capture: true, once: true });
