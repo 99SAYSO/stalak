@@ -7,7 +7,7 @@ import numpy as np
 
 ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI.parent / 'questions-rap'))
-from son_bandlab import A, B, H, Piste, SR, choc, eclats, froisse, papier, plop, souffle, tic, ting  # noqa: E402
+from son_bandlab import A, B, G as G12, H, Piste, SR, choc, eclats, froisse, papier, plop, souffle, tic, ting  # noqa: E402
 
 # Pour le n° 2, allonger d'abord la voix d'une seconde et demie de silence (ffmpeg -af apad=pad_dur=1.5).
 BPM = 60 / 135        # la durée d'un temps : « Emotions », son choix du 29/12, est à 135 temps par minute
@@ -256,6 +256,69 @@ def film11(p, w):
     p.pose(w('has', 2) + .02, plop(620, .13), -14); etiquette(p, w('new', 2) + .06, -7); p.pose(w('new', 2) + .08, eclats(24, .7), -22); p.pose(w('new', 2) + .1, ting(2093, .6), -21)
 
 
+# « Le beat tombe à minuit » (film-12) : la musique joue ce que dit la voix. Elle part quand la mascotte tape sur le bouton, monte sans basse, tombe pile sur « midnight »,
+# s'arrête net (« But you're a rapper »), repart avec « yours », se tait une seconde, et tombe à minuit, au temps 37 du film.
+MINUIT, STOP12, REPRISE12, SILENCE12 = 37 * BPM, 5.50, 22 * BPM, 15.47
+
+
+def musique12(w):
+    def musique(f, n):
+        son, piste = A.lire(f), np.zeros((n, 2))
+        tombe = w('midnight'); monte_ = tombe - 8 * BPM                    # le morceau tombe à son temps 352, après huit temps sans basse
+        for t0, t1, m, force in ((w('play'), monte_, 320 - (monte_ - w('play')) / BPM, 1.), (monte_, STOP12, 344, 1.), (REPRISE12, SILENCE12, 339, 1.), (MINUIT, A.FIN, 96, 1.)):
+            i, j = round(t0 * SR), min(n, round(t1 * SR)); k = round((.092 + m * BPM) * SR); q = son[k:k + j - i].copy() * force
+            q[:96] *= np.linspace(0, 1, 96)[:, None]; q[-480:] *= np.linspace(1, 0, 480)[:, None]; piste[i:j] += q
+        # le disque qui freine : la même musique, de plus en plus lente, en 0,38 s
+        d = .38; u = np.arange(int(d * SR)) / (d * SR); pos = (.092 + (344 + (STOP12 - monte_) / BPM) * BPM) * SR + d * SR * (u - u ** 2 / 2); i0 = pos.astype(int); fr = (pos - i0)[:, None]
+        q = (son[i0] * (1 - fr) + son[i0 + 1] * fr) * ((1 - u) ** .7)[:, None]; i = round(STOP12 * SR); piste[i:i + len(q)] += q
+        t = np.arange(n) / SR; piste *= np.interp(t, [MINUIT - .001, MINUIT, MINUIT + .9, MINUIT + 1.5], [1, 1.45, 1.45, 1])[:, None]      # à minuit, un peu plus fort
+        basse = A.filtre(piste, 'lowpass', 150, 4)
+        return piste - basse, basse
+    return musique
+
+
+def film12(p, w):
+    M, FIN = MINUIT, A.FIN; bouton = lambda t, db: (p.pose(t, choc(160, 40, .34, .6), db), p.pose(t, plop(210, .12), db - 5), p.pose(t + .01, tic(1300), db - 6))
+    # 1. le bouton, l'heure, l'horloge qui file, le beat qui tombe
+    p.S(w('play'), -22, d=.22, de=500, vers=2600, sommet=.9); bouton(w('play'), -8)
+    for i, t in enumerate((1.10, 1.58, 2.29)): p.S(t, -25, d=.16, de=700, vers=2600); p.pose(t, plop([523, 659, 784][i], .14), -14, [-.3, 0, .3][i]); p.pose(t + .39, choc(240, 110, .08, .5), -19, [-.3, 0, .3][i])
+    a, b = w('tonight') - .04, w('midnight'); u = np.linspace(0, 1, 4000); e = np.round(44 * u * u * (3 - 2 * u))
+    for k in range(1, 45): t = a + (b - a) * u[np.argmax(e >= k)]; p.pose(t, tic(1500 + 26 * k), -27 + 3 * k / 44, .3 * np.sin(k))
+    p.pose(w('drops') + .02, plop(880, .1), -19); p.S(b, -21, d=1.7, de=260, vers=4200, sommet=.97)
+    p.pose(b, choc(110, 33, .5, .5), -9); p.pose(b + .02, eclats(12, .4), -24); [p.pose(b + .02 + .03 * i, plop(300 + 90 * i, .08), -21, [-.8, .8][i % 2]) for i in range(4)]
+    # 2. « But you're a rapper » : le disque s'arrête, la pancarte se retourne, l'écran te cherche
+    p.pose(STOP12, H.disque(.26), -13); p.S(STOP12 + .16, -20, d=.3, de=300, vers=1800); p.pose(STOP12 + .3, choc(170, 60, .14, .5), -17)
+    for i in (0, 1): p.pose(w("you're") + .02 + .12 * i, plop(980, .06), -20)
+    etiquette(p, w('rapper') + .1, -11)
+    # la vraie horloge : une seconde, un tic
+    for k in range(11, 0, -1): t = M - k; p.pose(t, choc(1150 if k % 2 else 850, 480, .05, .9), -19 if STOP12 < t < REPRISE12 or t > SILENCE12 - .1 else -25, .15)
+    # 3. sa chanson à lui, puis la tienne
+    p.pose(w('why') + .04, plop(392, .14), -17); p.pose(w('2027'), choc(190, 70, .16, .5), -16); p.pose(w('2027') + .24, plop(587, .12), -18)
+    etiquette(p, w('somebody') + .1, -9); p.S(w('somebody') + .24, -20, d=.3, de=500, vers=2600); p.pose(w('somebody') + .38, choc(260, 110, .1, .6), -18)
+    p.pose(w('song', 1) - .3, plop(300, .14), -15); [p.pose(w('song', 1) - .2 + .16 * i, choc(95, 45, .1, .3), -21 - i, .3 + .15 * i) for i in range(4)]
+    bouton(w('yours'), -7); etiquette(p, w('yours') + .12, -12); p.S(w('yours') + .3, -15, d=.46, de=350, vers=3200, sommet=.6)
+    # 4. trois prises jetées dans le téléphone, Stalak, les lèvres, les coupes
+    for i, t in enumerate((.02, .24, .46)): p.S(w('three') + t + .1, -21, d=.22, de=600, vers=2600)
+    prises(p, [w('three') + t for t in (.28, .5, .72)])
+    for i in range(3): p.S(w('dropped') + .34 + .05 * i, -24, d=.22, de=600, vers=2600)
+    p.pose(w('stalak') + .04, choc(150, 44, .3, .3), -10); p.pose(w('stalak') + .1, ting(2093, .6), -23)
+    cale(p, w('sync'), w('lips')); etiquette(p, w('lips') + .1, -14); coupes(p, w('cut') + .02, w('beat', 2) + .02, 4); etiquette(p, w('beat', 2) + .08, -12)
+    # 5. le téléphone se recouche, la boule descend, tout monte, puis plus rien
+    p.S(w('so') + .24, -17, d=.42, de=2600, vers=400, sommet=.5); p.pose(w('so') + .46, choc(150, 55, .16, .4), -16)
+    p.pose(w('ball') - .1, ting(1568, .5), -22); p.S(SILENCE12 - .01, -17, d=1.1, de=280, vers=4600, sommet=.985)
+    p.S(M - .01, -21, d=.62, de=240, vers=5200, sommet=.985)
+    # 6. minuit
+    bouton(M, -7); p.lourd(M, -4); p.pose(M, G12.explose(1.2), -10); p.pose(M + .01, B.glace(), -15, .3); p.pose(M + .03, eclats(34, .9), -21); p.pose(M + .1, A.foule(2.3, 60), -27)
+    for i, d in enumerate((.22, .44, .67, .89, 1.33, 1.78, 2.22)): c = .7 * (-1) ** i; p.pose(M + d, choc(130, 45, .3, .5), -20 - i, c); p.pose(M + d + .08, G12.cliquetis(14, .35, 2200, 5200), -31 - i, c)
+    p.S(M + BPM + .1, -17, d=.42, de=350, vers=3200, sommet=.6); etiquette(p, w('too') + .12, -9); p.pose(w('too') + .16, ting(2637, .5), -22)
+    # 7. la fin, puis tout revient à la première image
+    p.S(w('Comment'), -19, d=.4, de=2600, vers=500, sommet=.4); bulle(p, w('Comment') - .04, -15)
+    for i in range(7): p.pose(w('SNIPPET') + .055 * i, tic(1700 + 70 * (i % 3)), -19)
+    p.S(w('SNIPPET') + .22, -23, d=.3, de=400, vers=2000); p.pose(w('SNIPPET') + .38, choc(170, 60, .14, .5), -20)
+    p.pose(w('website') + .05, plop(700, .1), -14); p.pose(w('website') + .1, ting(2637, .5), -24)
+    p.S(FIN - .36, -19, d=.5, de=3400, vers=320, sommet=.35); [p.pose(FIN - .6 + .045 * i, tic(2600 - 150 * i), -25) for i in range(9)]; p.pose(FIN - .2, choc(150, 55, .14, .4), -17)
+
+
 # film : (temps du film, durée de la voix, temps où part le refrain)
 DUELS = {'4': (42, 17.97, 12, film4), '5': (40, 17.10, 12, film5), '6': (41, 17.68, 12, film6), '7': (42, 17.97, 8, film7), '8': (40, 17.26, 12, film8), '9': (43, 18.55, 12, film9),
          '10': (42, 17.97, 16, film10), '11': (43, 18.41, 20, film11)}
@@ -270,6 +333,9 @@ def main(n, voix, morceau, sortie):
     elif n == '3':
         A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 90, 38.78, 90 * BPM - 38.78, 87 * BPM, 87.2 * BPM
         A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 64), (56, 96)], [], film3   # le refrain part sur « So you put your song on stalak »
+    elif n == '12':
+        A.BATTEMENTS, A.T_PAUSE, A.PAUSE, A.CLAC, A.BEAT = 44, 15.44, 1.02, 15.47, MINUIT      # la voix se tait une seconde avant minuit ; mots-12.json compte déjà ce silence
+        dessine = film12
     elif n in DUELS:
         A.BATTEMENTS, A.T_PAUSE, refrain, dessine = DUELS[n]
         A.PAUSE, A.CLAC, A.BEAT = A.BATTEMENTS * BPM - A.T_PAUSE, A.T_PAUSE - .2, A.T_PAUSE - .05
@@ -279,7 +345,7 @@ def main(n, voix, morceau, sortie):
         A.MORCEAUX, A.SANS_BASSE, dessine = [(0, 64), (12, 96)], [], film2      # le refrain part avec le rappeur B
     A.BPM, A.DEBUT = 135., .092
     A.FIN = A.BATTEMENTS * BPM
-    decale = lambda v: v + A.PAUSE if v > A.T_PAUSE else v
+    decale = lambda v: v + A.PAUSE if v > A.T_PAUSE and n != '12' else v
     propre = lambda s: ''.join(c for c in s if c not in '“”.,?!:').lower()
 
     def w(mot, k=1):
@@ -289,7 +355,7 @@ def main(n, voix, morceau, sortie):
         p = Piste(nb)
         dessine(p, w)
         return p.son[:nb]
-    A.musique, A.bruitages = B.musique_a, bruitages          # le morceau seul, sans les silences des autres films
+    A.musique, A.bruitages = musique12(w) if n == '12' else B.musique_a, bruitages          # le morceau seul, sans les silences des autres films
     A.main(voix, morceau, sortie)
 
 
