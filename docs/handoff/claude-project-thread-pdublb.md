@@ -3,8 +3,8 @@
 Statut : **EN LIGNE sur stalak.app, pour tout le monde, depuis le 29/12 à 21 h 52** (« Mets en ligne » du propriétaire à 21 h 26), version `v9`. Petite correction à 22 h 04 (le badge, ci-dessous). `main` : `d844332` puis `0a588a2`. Migration : aucune. Fonctions du serveur : seule l'aide a changé (elle connaît les écrans de la V2), et le numéro de version.
 Adresse de test de la branche : https://claude-project-thread-pdublb.stalak-site.pages.dev/fr/ (maquette : `/maquette/?test`, prêtée à un ami du propriétaire, à garder).
 
-## Prêt, PAS ENCORE PUBLIÉ : les corrections de la première nuit (30/12, 10 h 35), version `v10`, « v2.1 » dans le tableau de bord
-Demande du propriétaire (30/12, 9 h 12) : « Faut vrm qu'elle soit parfaite. Faut perdre le moins de personne tout le long […] regarde toutes les datas possible […] faut savoir exactement quoi faire sans un seul doute ». Branche, commit `6813c38`. Publication : attend son oui (carte dans la conversation).
+## Les corrections de la première nuit : EN LIGNE depuis le 30/12, 10 h 45, version `v10`, « v2.1 » dans le tableau de bord
+Demande du propriétaire (30/12, 9 h 12) : « Faut vrm qu'elle soit parfaite. Faut perdre le moins de personne tout le long […] regarde toutes les datas possible […] faut savoir exactement quoi faire sans un seul doute ». Branche, commit `6813c38`. Publié sur son oui du 30/12 à 10 h 42 (carte).
 
 **D'où ça vient** : compteurs de chaque visite (D1), 54 enregistrements Clarity de la nuit, journaux des paiements. Du 29/12 21 h 52 au 30/12 10 h 45, 168 visites.
 
