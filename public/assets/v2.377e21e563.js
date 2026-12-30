@@ -507,10 +507,12 @@ const Offer = (() => {
    pile    the same shot 2 then 3 times, one above the other, the whole face in each
    glisse  a shot that starts at its normal speed and slows down little by little, up to a white flash
    lent    a whole shot slowed down, up to a white flash
-   They all end on the first beat of a bar, where a cut falls. Free or Pro: the cuts are the same. */
+   They all end on the first beat of a bar, where a cut falls. Free or Pro: the cuts are the same.
+   The styles (30/12, styles.js) are looks laid over one shot, from its cut or from a beat inside it, for about a second: see looks(). */
 (function(root){
 'use strict';
 const TYPES = ['clin', 'replay', 'pile', 'glisse', 'lent'], SPEED = { glisse: .35, lent: .4 }, WHITE_IN = .45, WHITE_OUT = .5, PILE_AT = .56, EPS = 1e-4;
+const STYLES = ['chaleur', 'code', 'nuit', 'clones', 'eclat', 'glace', 'feu', 'vide', 'reperage', 'fantome', 'paillettes', 'fonte', 'etoiles', 'negatif'], ISTYLE = new Set(STYLES);
 const TURN = [['glisse', 'clin', 'lent', 'replay'], ['clin', 'glisse', 'replay', 'lent'], ['clin', 'lent', 'replay', 'glisse']];
 function rng(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; }
 // an eighth of a bar as it is felt: above 115 BPM a rap song is counted twice too fast, a felt bar is two bars of the grid
@@ -525,7 +527,7 @@ function slowT(type, len, d){ const k = SPEED[type]; if (type === 'lent') return
    is needed (the example's song goes round). want: the effects asked for (a Set). n: how many takes. has(k, a, b): take k covers this moment.
    face(k, a, b): { fy, n }, the height of the face (0 to 1) and how many times the picture can be repeated with the whole face in it (3, or 2 for a face filmed from
    closer), null when it never fits, undefined when nobody has looked yet */
-function plan({ beat, L, one = 0, shots, marks = [], seed = 7, want, n, has, face }){
+function plan({ beat, L, one = 0, shots, marks = [], seed = 7, want, n, has, face, seen = () => true }){
   const u = eighth(beat), bar = 8 * u, near = .35 * u, len = u >= .33 ? u : 2 * u, HOLD = { clin: 3 * u, replay: 2 * len, pile: 3 * u, glisse: 5 * u, lent: 4 * u };
   let pts = [0], x = 0; for (const b of shots){ x += b * beat; if (x < L - .6 * u) pts.push(x); }
   const cutAt = t => { const i = pts.findIndex(q => Math.abs(q - t) < near && q > 0); if (i > 0) pts[i] = t; else if (t > near) pts.push(t); pts.sort((a, b) => a - b); }, clear = (a, b) => { pts = pts.filter(q => q <= a + near || q >= b - near); };
@@ -542,7 +544,7 @@ function plan({ beat, L, one = 0, shots, marks = [], seed = 7, want, n, has, fac
   // the shots they need: one shot before the first beat, a cut on it, nothing right after
   for (const e of todo){ clear(e.t - HOLD[e.type], e.t); pts = pts.filter(q => q <= e.t + near || q > e.t + .45); if (e.type === 'lent') cutAt(e.t - HOLD.lent); if (!e.end || e.t < L - near) cutAt(e.t); }
   // who is seen when: a few tries, the one where the most effects hold and the takes are the best shared is kept
-  const N = pts.length, B = i => i + 1 < N ? pts[i + 1] : L, env = { u, len, L, has, face };
+  const N = pts.length, B = i => i + 1 < N ? pts[i + 1] : L, env = { u, len, L, has, face, seen, f0, near };
   let best = null; const all = Array.from({ length: n }, (_, k) => k);
   for (let j = 0; j < 90; j++){ const r = rng(seed * 101 + j), use = all.map(() => 0), ks = []; let s = 0;
     for (let i = 0; i < N; i++){ const a = pts[i], b = B(i); let ok = all.filter(k => has(k, a, b)); if (!ok.length){ s -= 30; ok = all.filter(k => has(k, a, a + .3)); if (!ok.length) ok = all; }
@@ -566,19 +568,37 @@ function holds({ u, len, L, has, face }, pts, ks, e, type){
 /* the same shots with these effects only (a Set, or a list of names): nothing else moves when one is turned on or off. Never two slow motions in a row,
    one of each kind at most, the repeated shot once; an effect alone comes back every other bar */
 function dress(P, want){
-  const W = new Set(want), pts = P.cuts.map(c => c.a), ks = P.cuts.map(c => c.k), tn = TURN[Math.abs(P.seed) % 3].filter(k => W.has(k)), fx = []; let k = 0, pile = 0, left = -9; const alone = W.size === 1;
+  const all = [...want], W = new Set(all.filter(k => !ISTYLE.has(k))), pts = P.cuts.map(c => c.a), ks = P.cuts.map(c => c.k), tn = TURN[Math.abs(P.seed) % 3].filter(k => W.has(k)), fx = []; let k = 0, pile = 0, left = -9; const alone = W.size === 1;
   const first = P.spots.findIndex(e => W.has(e.type));
   P.spots.forEach((e, i) => { if (alone && P.spots.length > 2 && (left === i - 1 || i + 1 === first)) return; const l = fx.length && left === i - 1 ? fx[fx.length - 1].type : '', mine = W.has(e.type) ? [e.type] : [], order = turn(mine.concat(turn(tn, k, []), W.has('pile') && (alone || !pile) ? ['pile'] : []), 0, alone ? [] : fx);
     for (const type of order){ if (SPEED[type] && (SPEED[l] || fx.some(f => f.type === type)) || type === 'pile' && pile && !alone || type === l && tn.length > 1) continue; const f = holds(P.env, pts, ks, e, type); if (!f) continue; if (type === 'pile') pile++; else k = tn.indexOf(type) + 1; left = i; fx.push(f); return; } });
-  return Object.assign({}, P, { fx, wait: fx.some(e => e.wait) });
+  const got = looks(P, fx, all.filter(k => ISTYLE.has(k))); return Object.assign({}, P, { fx: got, wait: got.some(e => e.wait) });
+}
+/* where the styles go. list: the ones chosen, in the order they were. Each covers one shot, or its end from a beat inside it, and stops with the cut: from a bit more than half a second to
+   a bit more than a second. One on the first beat of a bar if nothing else is there, else in the middle of the bar; never over another effect nor right after a blink or a flash (3 flashes
+   a second at most), never two in a row without the plain picture in between, and the plain picture stays the rule: two styles for three bars at most, unless more were chosen.
+   Those that find no place are the first ones that were chosen: the page turns them off */
+function looks(P, fx, list){
+  if (!list.length) return fx; const { u, bar, L, env, cuts, seed } = P, half = bar / 2, near = env.near, shut = l => l.map(e => [e.w0 - .15, e.t + (SPEED[e.type] ? WHITE_OUT + .1 : e.type === 'clin' ? .5 : -.02)]);
+  const free = l => { const no = shut(l), out = []; for (let n = 0, t = env.f0 % half; t < L - u; t += half, n++){ if (t < 1.6 * u) continue; const c = cuts[Math.max(0, cuts.findIndex(c => t < c.b - near))]; if (!c || t < c.a - near) continue; const a = Math.abs(t - c.a) < near ? c.a : t, b = c.b <= a + 4 * u + near ? c.b : a + (u >= .3 ? 3 : 4) * u; if (b - a < Math.max(.5, 1.4 * u) || b > L + EPS || !env.has(c.k, a, b) || no.some(([x, y]) => a < y - EPS && b > x + EPS)) continue; out.push({ a, b, k: c.k, main: Math.abs((t - env.f0) / bar - Math.round((t - env.f0) / bar)) < .1 }); } return out; };
+  const pick = l => { const got = []; for (const gap of [2.6 * u, .9 * u]) for (const s of [...l.filter(s => s.main), ...l.filter(s => !s.main)]) if (gap > u || got.length < list.length) if (got.every(g => s.a >= g.b + gap || s.b <= g.a - gap)) got.push(s); return got; };
+  let base = fx.slice(), got = pick(free(base)); const twice = () => { for (let i = base.length - 1; i >= 0; i--) if (base.some((e, j) => j !== i && kind(e.type) === kind(base[i].type))) return i; return -1; };
+  // no room left: an effect that is there several times gives one of its places, then any of them if there is still no style at all
+  while (got.length < list.length && base.length){ let i = twice(); if (i < 0){ if (got.length) break; i = base.length - 1; } base.splice(i, 1); got = pick(free(base)); }
+  const most = Math.min(got.length, Math.max(list.length, Math.min(2 * list.length, Math.ceil(L / bar * .6)))), keep = []; got.sort((p, q) => q.main - p.main || p.a - q.a); const pool = got.slice(0, Math.max(most, got.filter(s => s.main).length)).sort((p, q) => p.a - q.a); for (let i = 0; i < most; i++) keep.push(pool[Math.min(pool.length - 1, Math.floor((i + .5) * pool.length / most))]);
+  const use = list.slice(-most), put = keep.map(() => null), name = (i, type) => { put[i] = { type, style: true, w0: keep[i].a, t: keep[i].b, u, k: keep[i].k }; };
+  // the head that bursts: only where a face is seen
+  if (use.includes('eclat')){ const o = keep.map((s, i) => i).sort((p, q) => (p + seed) % most - (q + seed) % most), i = o.find(i => env.seen(keep[i].k, keep[i].a, keep[i].b) !== null); if (i !== undefined){ name(i, 'eclat'); put[i].wait = env.seen(keep[i].k, keep[i].a, keep[i].b) === undefined; } }
+  const rest = use.filter(k => k !== 'eclat'); let j = 0; if (rest.length) put.forEach((e, i) => { if (!e) name(i, rest[(j++ + seed) % rest.length]); });
+  return [...base, ...put.filter(Boolean)].sort((p, q) => p.t - q.t);
 }
 const cutOf = (P, p) => { let i = P.cuts.findIndex(c => p < c.b - 1e-6); return i < 0 ? P.cuts.length - 1 : i; };
 /* what is shown at the moment p of the part. k: the take of the plain edit, at the song's time. fx: null, or what a subscriber sees there instead:
-   { k } another take, { back } the picture shown this long before, { bands, fy } the same shot several times, { slow, at } the take's own slowed time.
+   { k } another take, { back } the picture shown this long before, { bands, fy } the same shot several times, { slow, at } the take's own slowed time, { style, at } a look, since when.
    white: how white the picture is (0 to 1) */
 function at(P, p){
   const i = cutOf(P, p), o = { i, k: P.cuts[i].k, p, fx: null, white: 0 };
-  for (const e of P.fx){ if (e.wait) continue; const d = p - e.t;
+  for (const e of P.fx){ if (e.wait) continue; if (e.style){ if (p >= e.w0 - EPS && p < e.t - EPS) o.fx = { style: e, at: p - e.w0 }; continue; } const d = p - e.t;
     if (SPEED[e.type] && d > -WHITE_IN && d < WHITE_OUT) o.white = d < 0 ? 1 + d / WHITE_IN : 1 - d / WHITE_OUT;
     if (p < e.w0 - EPS || p >= e.t - EPS) continue;
     if (e.type === 'clin'){ const w = Math.min(.1, e.u * .3); if ([1.5, 1, .5].some(h => p >= e.t - h * e.u - EPS && p < e.t - h * e.u + w - EPS)) o.fx = { k: e.next }; }
@@ -595,7 +615,7 @@ function faceFits(rows, a, b, h = 1 / 3){ const l = []; for (let i = Math.max(0,
   const from = band(h, mid); return top >= from + .013 && bot <= from + h - .003 ? mid : null; }
 // three times if the face is small enough, else twice, else not at all
 function faceIn(rows, a, b, h = 1 / 3){ const x = faceFits(rows, a, b, h); if (x !== null) return x === undefined ? x : { fy: x, n: 3 }; const y = faceFits(rows, a, b, h * 1.5); return y == null ? null : { fy: y, n: 2 }; }
-root.Montage = { TYPES, SPEED, plan, dress, at, band, faceFits, faceIn, slowT, eighth, rng };
+root.Montage = { STYLES, TYPES, SPEED, plan, dress, at, band, faceFits, faceIn, slowT, eighth, rng };
 })(typeof window === 'undefined' ? globalThis : window);
 
 /* ralenti.js */
@@ -720,6 +740,149 @@ function at(key, us, two, paint){ const o = G && !G.lost && sets.get(key); if (!
 return Object.assign(me, { ready, at, warm, has: k => !!(G && sets.has(k)) });
 })();
 
+/* styles.js */
+/* The styles (asked for by the owner on 30/12: « on devrait aussi l'ajouter à stalak, ils sont super stylés »): 14 looks laid over a short moment of the snippet,
+   the ones of the reel he sent, made again from scratch (recipes: « Carnet de montage des clips de rap », fx.py). Each starts right on the beat (montage.js says where).
+   What a look needs to know of the pictures (who is there, what is bright, where the face is, a few points to follow) is worked out ahead of time, in the
+   background (visage.mjs), small: Styles.ready(key, …). Then Styles.at(key, …) draws any picture of the moment with the graphics chip: the same drawing for the preview
+   and for the video that is saved, at any size. All sizes below are those of a picture 1080 wide.
+   Nothing is asked of the person: no picture leaves the phone. */
+window.Styles = (() => {
+'use strict';
+const pal = (...l) => l.flatMap(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255));
+/* p: how far apart the dots are, rel: how high the bright ones rise, bg: how much of what is behind is seen, g: contrast, glow: [how wide, how strong], sp: sparkles [how many, how big, colour], sh: colours apart on the edges */
+const DOTS = {
+  chaleur: { p: 12, rel: 1.6, bg: .75, g: 1.5, pal: pal('#140028', '#5a0a96', '#e11446', '#ff6e0a', '#ffbe14', '#ffe15a'), glow: [16, .8], sp: [3, 46] },
+  fantome: { p: 10, rel: 1.6, bg: .5, g: 1.5, pal: pal('#0c0e16', '#323e5a', '#6e82aa', '#becdeb', '#ffffff'), glow: [16, .8], sp: [8, 46] },
+  paillettes: { p: 9, rel: 1.6, bg: .8, g: 1.5, pal: pal('#1e0808', '#782d2d', '#cd6e64', '#f5beaa', '#fff0e1'), glow: [20, .9], sp: [60, 95] },
+  glace: { p: 8, rel: 1.6, bg: .5, g: 1.5, pal: pal('#040e12', '#144655', '#4696a5', '#aae1e1', '#f5ffff'), glow: [16, .8], sh: 5, sp: [3, 46] },
+  vide: { p: 14, rel: 2, bg: .8, g: 1.5, pal: pal('#190008', '#820023', '#e10f3c', '#ff466e', '#ffc8d2'), glow: [26, 1], sh: 7, sp: [4, 46] },
+  etoiles: { p: 11, rel: 1.4, bg: .35, g: 1.5, pal: pal('#020823', '#0a3296', '#287deb', '#82d7ff', '#ffffff'), glow: [16, .8], sp: [9, 46] } };
+const FIRE = pal('#460000', '#be1405', '#f0500a', '#fa9619', '#ffe146', '#fffaaa'), PINK = pal('#5a0028', '#eb2878', '#ff96c3', '#ffebf5', '#ffffff'), CODE = 'ABCDEFGHIJKLMNPQRSTUVWXYZ0123456789', ASCII = ' .:-=+x%#&8@W';
+const FPS = 30, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), VS = '#version 300 es\nout vec2 p; void main(){ vec2 q = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); p = vec2(q.x, 1. - q.y); gl_Position = vec4(q * 2. - 1., 0., 1.); }';
+/* A: the picture. D: what is known of it, small (light, edges, person). M: the 6 x 10 tables that even out its light. L: how lit each place of the look is. R: V / 1080 pixels */
+const HEAD = `#version 300 es
+precision highp float; precision highp sampler2D; in vec2 p; out vec4 o; uniform sampler2D A, D, M, L, G; uniform vec2 S, V; uniform vec4 F; uniform vec3 P[6]; uniform int N; uniform float t, q, a, b, c, d;
+vec3 ramp(float x){ x = clamp(x, 0., 1.) * float(N - 1); int i = min(int(x), N - 2); return mix(P[i], P[i + 1], x - float(i)); }
+float hash(vec2 v){ vec3 z = fract(vec3(v.xyx) * .1031); z += dot(z, z.yzx + 33.33); return fract((z.x + z.y) * z.z); }
+float face(vec2 u){ vec2 e = (u - F.xy) / max(F.zw, vec2(.001)); return F.z > 0. ? 1. - smoothstep(.75, 1.2, length(e)) : 0.; }
+float even(vec2 u){ float l = dot(texture(A, u).rgb, vec3(.299, .587, .114)), x = (l * 255. + .5) / 256.; vec2 g = clamp(u * vec2(6., 10.) - .5, vec2(0.), vec2(5., 9.)), i = floor(g), f = g - i, j = min(i + 1., vec2(5., 9.));
+  #define TB(X, Y) texture(M, vec2(x, ((Y) * 6. + (X) + .5) / 60.)).r
+  return mix(mix(TB(i.x, i.y), TB(j.x, i.y), f.x), mix(TB(i.x, j.y), TB(j.x, j.y), f.x), f.y); }
+`;
+const FS = {
+  // how lit: the person stands out, what is behind is only its edges. a: how much of the back, b: contrast
+  lit: `void main(){ vec4 k = texture(D, p); float h = face(p), f = clamp((k.r - .12) / .75, 0., 1.), s = clamp((k.r - .2) / .72, 0., 1.); float per = pow(f, b) * (1. - h) * .8 + pow(s, b * 1.35) * .92 * h; o = vec4(vec3(clamp(mix(k.g * a, per, k.b), 0., 1.)), 1.); }`,
+  // round dots, bigger and higher where it is bright. a: how far apart, b: how high. (L is a drawing of ours: its top is at the bottom)
+  dots: `void main(){ vec2 x = p * V, n = floor(x / a); vec3 k = vec3(0.); float aa = V.x / S.x * .7; int up = int(ceil(b)); for (int j = -1; j <= up; j++) for (int i = -1; i < 2; i++){ vec2 e = n + vec2(i, j) + .5, u = e * a / V; if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.) continue; u.y = 1. - u.y; float l = textureLod(L, u, 0.).r; if (l < .07) continue; float z = textureLod(L, u, 1.6).r;
+    vec2 m = (e + vec2(b * .35 * (z - .5), -b * z)) * a; float r = a * (.17 + .36 * l); k = mix(k, ramp(l), 1. - smoothstep(r - aa, r + aa, length(x - m))); } o = vec4(k, 1.); }`,
+  // letters chosen by the light, the colours of a fire. a, b: size of a cell, c: how many letters
+  feu: `void main(){ vec2 x = p * V, e = vec2(a, b), n = floor(x / e), u = (n + .5) * e / V; float l = textureLod(L, vec2(u.x, 1. - u.y), 0.).r; l = clamp(pow(l, 1.05) * 1.18 + (hash(n + floor(t / 2.) * 7.13) - .5) * .06, 0., 1.); float i = floor(l * (c - 1.) + .5); vec2 f = fract(x / e); o = vec4(ramp(l) * texture(G, vec2((i + f.x) / c, f.y)).r, 1.); }`,
+  // green letters that fall in columns, over the light of the picture
+  code: `void main(){ vec2 x = p * V, e = vec2(a, b), n = floor(x / e), u = (n + .5) * e / V, f = fract(x / e); float l = clamp(textureLod(L, vec2(u.x, 1. - u.y), 0.).r * 1.5, 0., 1.), k = hash(n), rows = V.y / b, s = .7 + 1.1 * hash(vec2(n.x, 3.)), y0 = rows * hash(vec2(n.x, 9.)); float i = floor(mod(k * c + floor((t + k * 35.) / 5.), c)), z = mod(y0 + s * t - n.y, rows * .62), tr = exp(-z / 11.), v = pow(l, .8) * (.8 + .6 * tr) + .08 * tr;
+    vec3 w = vec3(v * .333, min(v * 1.12, 1.), v * .373); if (z < 1. && hash(n + 5.) < .8) w = vec3(.8, .96, .784); o = vec4(w * texture(G, vec2((i + f.x) / c, f.y)).r, 1.); }`,
+  nuit: `void main(){ float l = pow(clamp((even(p) - .08) * 1.05, 0., 1.), 1.25), g = max(4., 3.4 * V.x / S.x); vec2 n = floor(p * V / 2.); l += (hash(n + mod(t, 97.) * 13.7) + hash(n.yx + mod(t, 89.) * 5.3) - 1.) * .11; l *= .9 + .1 * cos(p.y * V.y / g * 6.2832); l = max(l, 0.); o = vec4(l * l * .588 + l * .118, l * .882 + .03, l * l * .588 + l * .137, 1.); }`,
+  negatif: `void main(){ o = vec4(ramp(1. - even(p)), 1.); }`,
+  // the picture melts around the face. q: 0 at the start of the moment, 1 at its end
+  fonte: `void main(){ float g = .25 + .75 * min(1., q * 1.6); vec2 x = p * V, k = F.z > 0. ? F.xy * V : V * vec2(.5, .36), w = x - k; float r = 2.3 * (F.z > 0. ? F.z * V.x : 170.), z = pow(clamp(1. - length(w) / r, 0., 1.), 1.4), h = g * z * sin(q * 2.5 + .9); vec2 m = k + vec2(w.x * cos(h) - w.y * sin(h), w.x * sin(h) + w.y * cos(h));
+    m.x += g * (26. * sin(x.y / 75. + q * 5.) + 11. * sin(x.y / 31. - q * 7.)); m.y += g * 20. * sin(x.x / 90. + q * 4.) - g * z * 70. * pow(sin(x.x / 60.), 2.); vec2 u = m / V; u = 1. - abs(1. - mod(u, 2.)); vec3 y = texture(A, u).rgb; float l = dot(y, vec3(.3333)); o = vec4(clamp((l + (y - l) * 1.45 - .502) * 1.12 + .478, 0., 1.), 1.); }`,
+  // the picture with the person as its transparency, half size: kept for the copies
+  tenue: `void main(){ o = vec4(texture(A, p).rgb, smoothstep(.25, .75, texture(D, p).b)); }`,
+  // big pixels, few colours, nothing behind the person
+  gros: `void main(){ vec3 y = texture(A, p).rgb; float l = dot(y, vec3(.299, .587, .114)), e = mix(l, even(p), .45); y *= clamp(e / max(l, .04), .8, 2.2); y = clamp((y - .22) * 1.38, 0., 1.); y = floor(y * 9.8 + .5) / 9.8; o = vec4(y * step(.5, texture(D, p).b), 1.); }`,
+  // L: the drawing, its halo is in G. a: how strong, b: how far the colours go apart
+  fin: `void main(){ vec2 u = vec2(p.x, 1. - p.y); vec3 y = texture(L, u).rgb + a * texture(G, u).rgb; if (b > 0.){ float x = b / V.x; y.r = texture(L, u + vec2(x, 0.)).r + a * texture(G, u + vec2(x, 0.)).r; y.b = texture(L, u - vec2(x, 0.)).b + a * texture(G, u - vec2(x, 0.)).b; } o = vec4(min(y, 1.), 1.); }`,
+  // one way of the halo. a, b: the step
+  flou: `void main(){ vec2 u = vec2(p.x, 1. - p.y), k = vec2(a, b); vec3 y = texture(L, u).rgb * .1964; y += (texture(L, u + k * 1.41).rgb + texture(L, u - k * 1.41).rgb) * .2969; y += (texture(L, u + k * 3.29).rgb + texture(L, u - k * 3.29).rgb) * .0945; y += (texture(L, u + k * 5.2).rgb + texture(L, u - k * 5.2).rgb) * .0104; o = vec4(y, 1.); }` };
+// five copies of the person behind them, each a little later
+const CLONES = `uniform sampler2D C1, C2, C3, C4, C5; void main(){ vec3 y = texture(A, p).rgb, w = y; vec4 k; vec2 u;
+  #define ONE(T, I) u = vec2(p.x + 52. * I * min(1., (t + 3.) / 8.) / V.x, 1. - p.y); k = u.x > 1. ? vec4(0.) : texture(T, u); y = mix(y, k.rgb * (1. - .09 * I), k.a);
+  ONE(C5, 5.) ONE(C4, 4.) ONE(C3, 3.) ONE(C2, 2.) ONE(C1, 1.) o = vec4(mix(y, w, smoothstep(.25, .75, texture(D, p).b)), 1.); }`;
+
+let G = null, no = !window.VideoDecoder, lost = 0, pace = null; const sets = new Map(), doing = new Map(), me = { force: false, ms: null };
+function chip(){ if (G || no) return G;
+  try { const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('no WebGL2'); G = { cv, gl, pr: {}, tx: {}, fb: gl.createFramebuffer(), ring: new Map(), ringOf: '', at: {} };
+    const g = G; cv.addEventListener('webglcontextlost', () => { g.lost = true; if (G === g){ G = null; if (++lost > 2) no = true; } }); } catch(e){ no = true; console.warn('styles', e.message); } return G; }
+const UNIT = { A: 0, D: 1, M: 2, L: 3, G: 4, C1: 5, C2: 6, C3: 7, C4: 8, C5: 9 };
+function prog(g, name){ if (g.pr[name]) return g.pr[name]; const gl = g.gl, pr = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, HEAD + (name === 'clones' ? CLONES : FS[name])]]){ const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(pr, x); }
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(name + ': ' + (gl.getAttachedShaders(pr).map(x => gl.getShaderInfoLog(x)).join(' ') || gl.getProgramInfoLog(pr))); const o = { pr, u: {} }; gl.useProgram(pr); for (const n in UNIT){ const l = gl.getUniformLocation(pr, n); if (l) gl.uniform1i(l, UNIT[n]); } for (const n of ['S', 'V', 'F', 'P', 'N', 't', 'q', 'a', 'b', 'c', 'd']) o.u[n] = gl.getUniformLocation(pr, n); return g.pr[name] = o; }
+// a texture of the chip, made once and filled again. fmt: 4 (colours) or 1 (one value); mip: its smaller copies too
+function tex(g, name, w, h, fmt, data, mip){ const gl = g.gl; let t = g.tx[name]; gl.activeTexture(gl.TEXTURE15); if (!t){ t = g.tx[name] = { t: gl.createTexture() }; gl.bindTexture(gl.TEXTURE_2D, t.t); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); } else gl.bindTexture(gl.TEXTURE_2D, t.t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); const [i, f] = fmt === 1 ? [gl.R8, gl.RED] : [gl.RGBA8, gl.RGBA];
+  if (data && data.byteLength === undefined) gl.texImage2D(gl.TEXTURE_2D, 0, i, f, gl.UNSIGNED_BYTE, data); else if (data || t.w !== w || t.h !== h) gl.texImage2D(gl.TEXTURE_2D, 0, i, w, h, 0, f, gl.UNSIGNED_BYTE, data || null); t.w = w; t.h = h; if (mip && data) gl.generateMipmap(gl.TEXTURE_2D); return t; }
+const bind = (g, unit, t) => { g.gl.activeTexture(g.gl.TEXTURE0 + UNIT[unit]); g.gl.bindTexture(g.gl.TEXTURE_2D, t ? t.t : null); };
+/* one drawing. to: a texture, or null for the canvas. u: { a, b, …, P: colours }, tx: { L: texture… } */
+function run(g, name, to, w, h, u, tx, F){ const gl = g.gl, pr = prog(g, name); if (tx) for (const k in tx) bind(g, k, tx[k]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, to ? g.fb : null); if (to) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, to.t, 0); gl.viewport(0, 0, w, h); gl.useProgram(pr.pr); const U = pr.u;
+  if (U.S) gl.uniform2f(U.S, w, h); if (U.V) gl.uniform2f(U.V, g.V[0], g.V[1]); if (U.F) gl.uniform4f(U.F, ...(F || g.F)); for (const k of ['t', 'q', 'a', 'b', 'c', 'd']) if (U[k]) gl.uniform1f(U[k], u[k] === undefined ? g[k] || 0 : u[k]); if (U.P && u.P){ gl.uniform3fv(U.P, u.P); gl.uniform1i(U.N, u.P.length / 3); } gl.drawArrays(gl.TRIANGLES, 0, 3); }
+// letters side by side, white on black
+function letters(g, id, ch, cw, chh, fs){ if (g.at[id] && g.tx['G' + id]) return g.tx['G' + id]; const k = 3, c = document.createElement('canvas'); c.width = ch.length * cw * k; c.height = chh * k; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#fff'; x.font = `bold ${fs * k}px ui-monospace,Menlo,Consolas,"DejaVu Sans Mono","Roboto Mono",monospace`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  [...ch].forEach((l, i) => { x.save(); x.beginPath(); x.rect(i * cw * k, 0, cw * k, chh * k); x.clip(); x.fillText(l, (i + .5) * cw * k, (chh / 2 + 1) * k); x.restore(); }); g.at[id] = true; return tex(g, 'G' + id, c.width, c.height, 4, c, true); }
+const rnd = n => { let s = Math.imul(n + 1, 0x9E3779B1) | 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+// how lit a place is, as the « lit » drawing says it
+function litAt(o, f, F, u, v, bg, g){ const i = 4 * (Math.min(o.dh - 1, v * o.dh | 0) * o.dw + Math.min(o.dw - 1, u * o.dw | 0)), l = f.d[i] / 255, P = f.d[i + 2] / 255, r = F[2] > 0 ? Math.hypot((u - F[0]) / F[2], (v - F[1]) / F[3]) : 9, h = 1 - clamp((r - .75) / .45, 0, 1); return clamp((Math.pow(clamp((l - .12) / .75, 0, 1), g) * (1 - h) * .8 + Math.pow(clamp((l - .2) / .72, 0, 1), g * 1.35) * .92 * h) * P + f.d[i + 1] / 255 * bg * (1 - P), 0, 1); }
+// little stars that open and close on the bright places: each stays where it is for as long as it lives
+function sparks(x, o, f, F, i, n, sz, w, h, bg, g){ const k = w / G.V[0], per = 9; x.lineCap = 'round'; x.strokeStyle = x.fillStyle = '#fff';
+  for (let j = 0; j < n; j++){ const ph = (i + j * 4) % per, r = rnd(j * 999 + Math.floor((i + j * 4) / per)); let u = -1, v = 0; for (let z = 0; z < 24 && u < 0; z++){ const a = r(), b = r(); if (litAt(o, f, F, a, b, bg, g) > .6){ u = a; v = b; } } const s = sz * k * Math.sin(Math.PI * (ph + .5) / per) * (.4 + .8 * r()); if (u < 0) continue; const X = u * w, Y = v * h;
+    x.globalAlpha = .55; x.lineWidth = 1.2 * k; x.beginPath(); x.moveTo(X - s, Y); x.lineTo(X + s, Y); x.moveTo(X, Y - s); x.lineTo(X, Y + s); x.stroke(); x.globalAlpha = 1; x.lineWidth = 2.4 * k; x.beginPath(); x.moveTo(X - s / 3, Y); x.lineTo(X + s / 3, Y); x.moveTo(X, Y - s / 3); x.lineTo(X, Y + s / 3); x.stroke(); x.beginPath(); x.arc(X, Y, Math.max(1.6 * k, s / 11), 0, 7); x.fill(); } }
+// where the face is at the picture i: between the two times it was looked at. [x, y, half width, half height] of the head, hair included; 0: nobody
+function headAt(o, i){ let a = null, b = null; for (const [j, f] of o.faces){ if (!f) continue; if (j <= i) a = [j, f]; else if (!b) b = [j, f]; } a = a || b; b = b || a; if (!a) return [0, 0, 0, 0]; const k = a[0] === b[0] ? 0 : clamp((i - a[0]) / (b[0] - a[0]), 0, 1), m = n => a[1][n] + (b[1][n] - a[1][n]) * k, x = m('x'), y = m('y'), w = m('w'), h = m('h'); return [x + w / 2, y + h * .36, w * .78, h * .92]; }
+
+/* the head bursts into long shards, on big pixels. x: a canvas of big pixels, t: pictures since the start */
+function shards(x, w, h, F, t, img){ const e = clamp((t - 5) / 4, 0, 1); if (!e || !(F[2] > 0)) return; const R = rnd(11), cx = F[0] * w, cy = F[1] * h, r = F[2] * w * 1.12, T = [], sm = shards.c = shards.c || Object.assign(document.createElement('canvas'), { width: 8, height: 8 }), sg = sm.getContext('2d', { willReadFrequently: true }); const iw = img.width, ih = img.height;
+  sg.drawImage(img, clamp((F[0] - F[2] / 2) * iw, 0, iw - 2), clamp((F[1] - F[3] / 2) * ih, 0, ih - 2), Math.max(2, F[2] * iw), Math.max(2, F[3] * ih), 0, 0, 8, 8); const px = sg.getImageData(0, 0, 8, 8).data, n01 = () => (R() + R() + R() + R() - 2) * 1.2;
+  for (let k = 0; k < 70; k++){ const an = R() * 6.2832 + .012 * t * (R() < .5 ? -1 : 1), l = r * (1.1 + 2.2 * R()) * (e * (2 - e)) * (1 + .13 * Math.sin(t * .5 + k)), wd = .07 + .17 * R(), X = cx + n01() * r * .28, Y = cy + n01() * r * .28, u = Math.cos(an), v = Math.sin(an), wh = R() < .45, m = wh ? .85 + .2 * R() : .7 + R(), j = 4 * (R() * 64 | 0), c = (wh ? [255, 245, 235] : [px[j], px[j + 1], px[j + 2]]).map(q => Math.min(255, q * m)); T.push([R(), X, Y, u, v, l, wd, c]); }
+  T.sort((a, b) => a[0] - b[0]); for (const [, X, Y, u, v, l, wd, c] of T){ const ax = X + v * l * wd, ay = Y - u * l * wd, bx = X - v * l * wd * .4, by = Y + u * l * wd * .4, tx = X + u * l, ty = Y + v * l; for (const [k, qx, qy] of [[1, bx, by], [.62, (ax + bx) / 2, (ay + by) / 2]]){ x.fillStyle = `rgb(${c.map(q => q * k | 0)})`; x.beginPath(); x.moveTo(ax, ay); x.lineTo(qx, qy); x.lineTo(tx, ty); x.fill(); } } }
+/* red frames that follow points of the picture, tied together, some filled with a piece of it. Never over the face */
+const TAGS = ['N-10', '801.334', 'UY8', '659.021', 'URB', '760', '508'];
+function marks(x, img, w, h, f, F, i){ const k = w / 1080, C = [], R = rnd(4), sx = img.width / w; x.lineWidth = 4 * k; x.strokeStyle = x.fillStyle = '#f0192d'; x.font = `600 ${22 * k}px "DM Sans",ui-monospace,Menlo,monospace`; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  f.pts.forEach(([u, v], j) => { const s = [44, 62, 88, 120][R() * 4 | 0] * k, tag = TAGS[R() * 7 | 0], X = u * w, Y = v * h, x0 = clamp(X - s, 2, w - 2 * s - 3), y0 = clamp(Y - s, 40 * k, h - 2 * s - 3); C.push([x0 + s, y0 + s]); if ((i + j * 3) % 11 === 0 && j % 3) return;
+    if (j % 3 === 0 && !(F[2] > 0 && Math.hypot((X - F[0] * w) / (F[2] * w + s), (Y - F[1] * h) / (F[3] * h + s)) < 1)){ x.save(); x.beginPath(); x.rect(x0, y0, 2 * s, 2 * s); x.clip(); x.drawImage(img, (x0 + s / 2) * sx, (y0 + s / 2) * sx, s * sx, s * sx, x0, y0, 2 * s, 2 * s); if (j % 2){ x.globalCompositeOperation = 'difference'; x.fillStyle = '#fff'; } else { x.globalCompositeOperation = 'saturation'; x.fillStyle = '#888'; } x.fillRect(x0, y0, 2 * s, 2 * s); x.restore(); }
+    x.strokeRect(x0, y0, 2 * s, 2 * s); x.fillText(tag, x0, y0 - 9 * k); }); x.lineWidth = 2.6 * k; x.beginPath(); for (let j = 1; j < C.length; j++){ const a = j % 2 ? C[0] : C[j - 1]; x.moveTo(...a); x.lineTo(...C[j]); } x.stroke(); }
+
+let out = null, low = null; const page = (c, w, h) => { c = c || document.createElement('canvas'); if (c.width !== w || c.height !== h){ c.width = w; c.height = h; } return c; };
+/* img: the picture (upright, filling a frame of w x h). i: how many pictures since the start of the moment, n: how many it has. Gives a canvas, or null */
+function paint(g, type, o, img, i, n, w, h, key, zoom = 1){ const gl = g.gl, f = o.f[clamp(i, 0, o.f.length - 1)], F = headAt(o, i), dot = DOTS[type]; g.V = [1080 / zoom, 1080 / zoom * h / w]; g.F = F; g.t = i; g.q = clamp(i / Math.max(1, n), 0, 1);
+  if (type === 'reperage'){ out = page(out, w, h); const x = out.getContext('2d'); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(img, 0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(0, 0, w, h); marks(x, img, w, h, f, F, i); return out; }
+  bind(g, 'D', tex(g, 'D', o.dw, o.dh, 4, f.d)); if (!dot && type !== 'feu' && type !== 'code') bind(g, 'A', tex(g, 'A', w, h, 4, img, type === 'eclat')); if (type === 'nuit' || type === 'negatif' || type === 'eclat') bind(g, 'M', tex(g, 'M', 256, 60, 1, f.lut));
+  if (type === 'eclat'){ const W = 216, H = Math.round(216 * h / w); size(g, W, H); run(g, 'gros', null, W, H, {}); low = page(low, W, H); const l = low.getContext('2d'); l.drawImage(g.cv, 0, 0); shards(l, W, H, F, i, img); out = page(out, w, h); const x = out.getContext('2d'); x.globalAlpha = 1; x.imageSmoothingEnabled = false; x.drawImage(low, 0, 0, w, h); x.imageSmoothingEnabled = true; return out; }
+  if (type === 'fonte'){ size(g, w, h); run(g, 'fonte', null, w, h, {}); return g.cv; }
+  if (type === 'clones'){ if (g.ringOf !== key){ g.ringOf = key; g.ring.clear(); } const rw = w >> 1, rh = h >> 1; if (!g.ring.has(i)){ let slot = 0; if (g.ring.size >= 17){ const [j, s] = [...g.ring.entries()].sort((a, b) => Math.abs(b[0] - i) - Math.abs(a[0] - i))[0]; g.ring.delete(j); slot = s; } else { const used = new Set(g.ring.values()); while (used.has(slot)) slot++; } run(g, 'tenue', tex(g, 'K' + slot, rw, rh, 4, null), rw, rh, {}); g.ring.set(i, slot); }
+    const near = j => { let b = i, d = 1e9; for (const k of g.ring.keys()){ const z = Math.abs(k - j); if (z < d){ d = z; b = k; } } return g.tx['K' + g.ring.get(b)]; }, tx = {}; for (let k = 1; k < 6; k++) tx['C' + k] = near(Math.max(f.from || 0, i - 3 * k)); size(g, w, h); run(g, 'clones', null, w, h, {}, tx); return g.cv; }
+  // the others: a drawing, its halo, then both together
+  const lit = dot || { bg: type === 'feu' ? .55 : .45, g: type === 'feu' ? 1.5 : 1 }; if (dot || type === 'feu' || type === 'code'){ const L = tex(g, 'L', o.dw, o.dh, 4, null, true); run(g, 'lit', L, o.dw, o.dh, { a: lit.bg, b: lit.g }, { L: null }); gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, L.t); gl.generateMipmap(gl.TEXTURE_2D); bind(g, 'L', L); }
+  // a whole number of pixels from one dot (or letter) to the next: a small picture has no wavy grid on top of the look
+  const px = w / g.V[0], whole = v => Math.max(3, Math.round(v * px)) / px, B = tex(g, 'B', w, h, 4, null); let glow = [16, .55], sh = 0, sp = null;
+  if (dot){ glow = dot.glow; sh = dot.sh || 0; sp = dot.sp; run(g, 'dots', B, w, h, { a: whole(dot.p), b: dot.rel, P: dot.pal }); }
+  else if (type === 'feu'){ glow = [16, .7]; sp = [4, 46]; run(g, 'feu', B, w, h, { a: whole(15), b: whole(17), c: ASCII.length, P: FIRE }, { G: letters(g, 'feu', ASCII, 15, 17, 18) }); }
+  else if (type === 'code'){ glow = [14, .55]; run(g, 'code', B, w, h, { a: whole(14), b: whole(18), c: CODE.length }, { G: letters(g, 'code', CODE, 14, 18, 17) }); }
+  else { glow = type === 'nuit' ? [30, .18] : [20, .12]; run(g, type, B, w, h, { P: PINK }); }
+  const qw = Math.max(2, w >> 2), qh = Math.max(2, h >> 2), H1 = tex(g, 'H1', qw, qh, 4, null), H2 = tex(g, 'H2', qw, qh, 4, null), s = glow[0] / 1080 / 2; run(g, 'flou', H1, qw, qh, { a: s, b: 0 }, { L: B, G: null }); run(g, 'flou', H2, qw, qh, { a: 0, b: s * w / h }, { L: H1 });
+  size(g, w, h); run(g, 'fin', null, w, h, { a: glow[1], b: sh }, { L: B, G: H2 }); if (!sp) return g.cv; out = page(out, w, h); const x = out.getContext('2d'); x.globalAlpha = 1; x.drawImage(g.cv, 0, 0); sparks(x, o, f, F, i, sp[0], sp[1], w, h, lit.bg, lit.g); x.globalAlpha = 1; return out; }
+function size(g, w, h){ if (g.cv.width !== w || g.cv.height !== h){ g.cv.width = w; g.cv.height = h; } }
+
+/* can this device draw them in time? Measured once on the dots, the longest to draw; slower, they are made smaller, and not at all under half the size */
+function warm(w, h){ if (pace != null) return pace > 0; const g = chip(); if (!g){ pace = 0; return false; }
+  try { const c = document.createElement('canvas'), W = c.width = w >> 1, H = c.height = h >> 1, o = { dw: 16, dh: 28, f: [{ d: new Uint8Array(16 * 28 * 4).fill(150), lut: new Uint8Array(256 * 60), pts: [] }], faces: [] }, px = new Uint8Array(4); let ms = Infinity; c.getContext('2d');
+    const go = () => { const t = performance.now(); paint(g, 'vide', o, c, 0, 1, W, H, '-'); g.gl.readPixels(0, 0, 1, 1, g.gl.RGBA, g.gl.UNSIGNED_BYTE, px); return performance.now() - t; }; go(); for (let i = 0; i < 3 && (i < 1 || ms < 40); i++) ms = Math.min(ms, go()); me.ms = ms; pace = me.force || ms * 4 < 14 ? 1 : ms * 2.25 < 14 ? .75 : ms < 14 ? .5 : 0; } catch(e){ console.warn('styles', e.message); pace = 0; }
+  if (!pace) no = true; return pace > 0; }
+/* what the looks need to know of a moment of a take. ask: speaks to the worker that finds the faces (lecteur.js). a, b: seconds in the take. paint(g, picture, w, h) */
+function ready(key, { reader, a, b, paint: put, w, h, go, ask }){ if (sets.has(key)) return Promise.resolve(true); if (doing.has(key)) return doing.get(key); if (!warm(w, h)) return Promise.resolve(false);
+  const job = (async () => { const n = Math.max(1, Math.round((b - a) * FPS)), z = 144 / Math.min(w, h), dw = Math.round(w * z / 2) * 2, dh = Math.round(h * z / 2) * 2, c = document.createElement('canvas'), x = c.getContext('2d', { alpha: false }), o = { dw, dh, f: [], faces: [] }; c.width = dw * 2; c.height = dh * 2; let rd = null, wait = [];
+    try { rd = reader(); for (let i = 0; i < n; i++){ if (!go()) return false; const f = await rd.frameAt(clamp(a + (i + .5) / FPS, 0, rd.sp.end)); if (!f) throw new Error('no picture'); put(x, f, c.width, c.height); const im = await createImageBitmap(c), look = i % 5 === 0 || i === n - 1;
+        wait.push(ask({ img: im, prep: key, i, look }, [im]).then(r => { o.f[i] = { d: r.d, lut: r.lut, pts: r.pts }; if (look) o.faces.push([i, r.face]); if (r.nb) o.nb = true; })); if (wait.length > 2) await wait.shift(); }
+      await Promise.all(wait); wait = [];
+      // a cut inside the take itself (a video that was already edited): the copies never come from before it
+      for (let i = 1, c = 0; i < n; i++){ const p = o.f[i - 1].d, q = o.f[i].d; let s = 0, m = 0; for (let j = 0; j < q.length; j += 52, m++) s += Math.abs(p[j] - q[j]); if (s / m > 42) c = i; o.f[i].from = c; } o.faces.sort((p, q) => p[0] - q[0]); o.seen = o.faces.some(q => q[1]); while (sets.size > 7) sets.delete(sets.keys().next().value); sets.set(key, o); return true; }
+    catch(e){ console.warn('styles', e && e.message); return false; } finally { await Promise.allSettled(wait); if (rd) rd.close(); doing.delete(key); } })(); doing.set(key, job); return job; }
+/* q: seconds since the start of the moment, len: how long it lasts */
+function at(key, type, img, q, len, w, h, whole, zoom){ const o = sets.get(key), g = o && chip(); if (!g || g.lost) return null; sets.delete(key); sets.set(key, o);
+  try { const k = whole ? 1 : pace || 1; return paint(g, type, o, img, Math.floor(q * FPS + 1e-3), Math.round(len * FPS), Math.round(w * k / 2) * 2, Math.round(h * k / 2) * 2, key, zoom); } catch(e){ console.warn('styles', type, e.message); no = true; G = null; return null; } }
+// the graphics chip gets the drawing ready ahead of time: the first picture of a look never waits
+function tune(type){ const g = chip(); if (g) try { const d = DOTS[type]; for (const n of d ? ['lit', 'dots', 'flou', 'fin'] : type === 'feu' || type === 'code' ? ['lit', type, 'flou', 'fin'] : type === 'clones' ? ['tenue', 'clones'] : type === 'eclat' ? ['gros'] : type === 'fonte' ? ['fonte'] : type === 'reperage' ? [] : [type, 'flou', 'fin']) prog(g, n); } catch(e){ console.warn('styles', e.message); no = true; } }
+return Object.assign(me, { ready, at, warm, tune, has: k => sets.has(k), seen: k => !!(sets.get(k) || {}).seen, size: () => pace, ok: () => !no });
+})();
+
 /* lecteur.js */
 /* The player of the edit. The owner, 29/12: « la vidéo, elle saccade grave quand on met des effets […] faut pas qu'il y ait des bugs au moment du montage ».
    Before, one <video> per take ran under the page and had to be caught up at every cut and every effect: that is what stuttered.
@@ -820,9 +983,14 @@ function program(P, takes){ const L = P.L, N = Math.max(1, Math.ceil(L * FPS - .
   for (const u of use) for (let i = N - 2; i >= 0; i--) if (u[i] < 0) u[i] = u[i + 1];
   // the next picture (turns included) where reader v is needed, from m on
   const next = (v, m) => { const i = m % N, u = use[v]; return u[i] >= 0 ? m - i + u[i] : u[0] >= 0 ? m - i + N + u[0] : Infinity; };
-  return { P, L, N, K, X, V, n, slow, ways: ways(P, takes), next, back, time }; }
+  return { P, L, N, K, X, V, n, slow, ways: ways(P, takes), sty: looks(P, takes), next, back, time }; }
 // the slow motions: which take, between which seconds of it
 const ways = (P, takes) => P.fx.filter(e => Montage.SPEED[e.type]).map(e => { const T = takes[e.k], a = T.at(e.w0 + 1e-4), len = e.t - e.w0; return { e, T, a, b: a + Montage.slowT(e.type, len, len), key: [T.id, +!!T.mir, e.type, a.toFixed(3), len.toFixed(3)].join('|') }; });
+
+// the styles: which take, between which seconds of it, and what finds out who is there (styles.js)
+const looks = (P, takes) => P.fx.filter(e => e.style && !e.wait).map(e => { const T = takes[e.k], a = T.at(e.w0 + 1e-4), len = e.t - e.w0; return { e, T, a, b: a + len, key: [T.id, +!!T.mir, 'style', a.toFixed(3), len.toFixed(3)].join('|') }; });
+const readyLook = (s, go, w = W, h = H, key = s.key) => Styles.ready(key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w, h, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go, ask: Faces.ask });
+const readyLooks = (l, go) => Promise.all(l.map(s => { Styles.tune(s.e.type); return readyLook(s, go); }));
 
 const pool = []; function canvas(){ const c = pool.pop() || document.createElement('canvas'); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } c.g = c.g || c.getContext('2d', { alpha: false }); return c; }
 const free = s => { for (const c of [s.a, s.b]) if (c && pool.length < 48) pool.push(c); s.a = s.b = s.o = null; };
@@ -837,8 +1005,10 @@ class Film {
   stop(){ this.alive = false; this.wake(); this.go(false); return this.over; }
   // the edit changes under way (an effect turned off, another format): the pictures already made are shown, the next ones follow the new one
   change(P){ this.pr = program(P, this.takes); this.aimed = []; this.firstSlow.clear(); this.slows(); }
+  // is this style shown this time? From its first picture, or not at all
+  styleOn(m, i, x){ const pr = this.pr, j = pr.sty.findIndex(s => s.e === x.style), id = 's' + j + '|' + Math.floor(m / pr.N); if (j < 0) return null; if (!this.firstSlow.has(id)) this.firstSlow.set(id, (i === 0 || !pr.X[i - 1] || pr.X[i - 1].style !== x.style) && Styles.has(pr.sty[j].key)); return this.firstSlow.get(id) ? pr.sty[j] : null; }
   // the movements of the slow motions, measured ahead of time
-  slows(){ const on = () => this.alive && !this.closed, [w, h] = [W, H]; return Promise.all(this.pr.ways.map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w, h, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go: on }))); }
+  slows(){ const on = () => this.alive && !this.closed, [w, h] = [W, H]; readyLooks(this.pr.sty, on); return Promise.all(this.pr.ways.map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w, h, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go: on }))); }
   async run(last){ if (last) await last.stop(); let t0 = performance.now();
     try { while (this.alive){ let m = this.made + 1; if (m > this.head + AHEAD){ await this.nap(); t0 = performance.now(); continue; }
         // too late for this one: straight to the pictures still to come, never a wrong one
@@ -851,6 +1021,7 @@ class Film {
     if (x){ if (x.k != null){ const C = this.takes[x.k], c = await this.hand(x.k).frameAt(clamp(C.at(p), 0, C.sp.end)); if (c && this.alive){ s.b = canvas(); paint(s.b.g, c, W, H, C.sp, C.mir); s.ub = c.timestamp; } }
       else if (x.back) s.o = this.slots.get(m - Math.round(x.back * FPS)) || null;
       else if (x.bands){ s.n = x.bands; s.fy = x.fy; }
+      else if (x.style){ const y = f && this.styleOn(m, i, x), c = y && Styles.at(y.key, x.style.type, s.a, x.at, y.b - y.a, W, H); if (c){ s.b = canvas(); s.b.g.drawImage(c, 0, 0, W, H); } }
       // a slow motion is there from its first picture, or not this time
       else if (x.slow){ const j = pr.slow.indexOf(x.slow), way = pr.ways[j];
         if (this.slowOn(m, i, x)){ const t = way.a + x.at - x.slow.w0, two = await this.hand(pr.n + j).pair(clamp(t, 0, T.sp.end)), c = this.alive && Ralenti.at(way.key, t * 1e6, two, (g, f, w, h) => paint(g, f, w, h, T.sp, T.mir)); if (c){ s.b = canvas(); s.b.g.drawImage(c, 0, 0, W, H); s.ub = t * 1e6; } } } }
@@ -880,11 +1051,12 @@ function draw(g, w, h, s, pro){ if (!s || !s.a) return; const im = pro && (s.b |
 // rows: one line every 0.2 s of the take, [x, y, w, h, score] in parts of the picture, null when nobody is seen, undefined when it was not looked at yet
 const Faces = (() => { let wk = null, id = 0; const asks = new Map(), rows = new Map();
   const ask = (m, tr) => new Promise((ok, no) => { const i = ++id; asks.set(i, { ok, no }); wk.postMessage(Object.assign({ id: i }, m), tr || []); });
-  function start(){ if (wk) return wk.up; wk = new Worker("/assets/visage.40f71f4fac.mjs", { type: 'module' }); wk.onmessage = e => { const a = asks.get(e.data.id); asks.delete(e.data.id); if (a) e.data.ok ? a.ok(e.data.r || null) : a.no(new Error(e.data.err)); }; wk.onerror = () => { for (const a of asks.values()) a.no(new Error('worker')); asks.clear(); }; return wk.up = ask({ base: location.origin + '/vendor/voit-1' }); }
+  function start(){ if (wk) return wk.up; wk = new Worker("/assets/visage.8810d83ce2.mjs", { type: 'module' }); wk.onmessage = e => { const a = asks.get(e.data.id); asks.delete(e.data.id); if (a) e.data.ok ? a.ok(e.data.r || null) : a.no(new Error(e.data.err)); }; wk.onerror = () => { for (const a of asks.values()) a.no(new Error('worker')); asks.clear(); }; return wk.up = ask({ base: location.origin + '/vendor/voit-1' }); }
   async function find(T, a, b){ if (!rows.has(T.id)) rows.set(T.id, []); const l = rows.get(T.id), rd = new Reader(T.sp), c = document.createElement('canvas'); c.width = 288; c.height = 512; const g = c.getContext('2d');
     try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(Math.min(b, T.sp.end) / .2); i++){ if (l[i] !== undefined) continue; const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c), r = await ask({ img: im }, [im]); l[i] = r ? [r.x, r.y, r.w, r.h, r.sc] : null; } }
     catch(e){ console.warn('faces', e && e.message); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(b / .2); i++) if (l[i] === undefined) l[i] = null; } finally { rd.close(); } return l; }
-  return { rows, find }; })();
+  // for the styles: the same worker, a picture after the other
+  return { rows, find, ask: async (m, tr) => { await start(); return ask(m, tr); } }; })();
 
 /* ---------------- what the page uses ---------------- */
 let film = null, next = null;
@@ -895,7 +1067,9 @@ const Lecteur = {
   // the film got ready becomes the one on screen
   show(f){ if (f !== next && f !== film) return; const o = film; film = f; if (next === f) next = null; if (o && o !== f) o.close(); f.slows(); },
   // the slow motions of an edit, measured before it is shown
-  slows(takes, P){ return Promise.all(ways(P, takes).map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w: W, h: H, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go: () => true }))); },
+  // the look of a small picture of a take, for the buttons of the styles. a: seconds in the take
+  look1(T, a, go){ const s = { T, a, b: Math.min(a + .4, T.sp.end), key: ['petit', T.id, +!!T.mir, a.toFixed(2)].join('|') }; return readyLook(s, go).then(ok => ok ? s.key : null); },
+  slows(takes, P){ return Promise.all([readyLooks(looks(P, takes), () => true), ...ways(P, takes).map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w: W, h: H, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go: () => true }))]); },
   close(){ for (const f of [film, next]) if (f) f.close(); film = next = null; for (const r of hands.values()) r.rest(); }
 };
 return Lecteur;
@@ -1091,11 +1265,14 @@ function film({ P, F, L, a, fx, frame }){
   const ways = new Map();
   function way(e, w, h){ let s = ways.get(e); if (s) return s; const T = F[e.k], len = e.t - e.w0, from = T.at(e.w0 + 1e-4); s = { T, from, rd: null, ok: false, up: null, paint: (g, f, w, h) => Lecteur.paint(g, f, w, h, T.sp, T.mir), key: ['export', T.id, +!!T.mir, e.type, from.toFixed(3), len.toFixed(3), w, h].join('|') }; ways.set(e, s);
     s.up = T.sp && window.Ralenti ? Ralenti.ready(s.key, { reader: () => new Lecteur.Reader(T.sp), a: from, b: from + Montage.slowT(e.type, len, len), w, h, paint: s.paint, go: () => !stopped }).then(ok => { s.ok = ok; }, () => {}) : Promise.resolve(); return s; }
+  // the styles: what they need to know of the pictures is worked out when their turn comes, then each is drawn at the size of the video
+  const sty = new Map(); function look(e, w, h){ let s = sty.get(e); if (s) return s; const T = F[e.k], len = e.t - e.w0, a = T.at(e.w0 + 1e-4); s = { ok: false, len, key: ['export', T.id, +!!T.mir, 'style', a.toFixed(3), len.toFixed(3)].join('|') }; sty.set(e, s); Styles.tune(e.type);
+    s.up = T.sp ? Styles.ready(s.key, { reader: () => new Lecteur.Reader(T.sp), a, b: a + len, w, h, paint: (g, f, w, h) => Lecteur.paint(g, f, w, h, T.sp, T.mir), go: () => !stopped, ask: Lecteur.Faces.ask }).then(ok => { s.ok = ok; }, () => {}) : Promise.resolve(); return s; }
   const full = document.createElement('canvas'), fg = full.getContext('2d', { alpha: false }); let stopped = false;
   async function draw(f, { g, w, h, pic }){ const { p, o, x, b } = what(f), vh = Math.round(w * frame[1] / frame[0]); let on = b, done = false;
     if (x && x.slow){ const s = way(x.slow, w, vh); await s.up; if (s.ok){ const t = end(s.T, s.from + x.at - x.slow.w0); on = { T: s.T, k: s.T.id, t }; s.rd = s.rd || new Lecteur.Reader(s.T.sp); const c = Ralenti.at(s.key, t * 1e6, await s.rd.pair(t), s.paint); if (c){ Lecteur.draw(g, w, h, { a: c }, false); done = true; } } }
-    if (!done){ const im = await pic(on.k, on.t);
-      if (x && x.bands){ if (full.width !== w || full.height !== vh){ full.width = w; full.height = vh; } Lecteur.paint(fg, im.img, w, vh, im, on.T.mir); Lecteur.draw(g, w, h, { a: full, n: x.bands, fy: x.fy }, true); }
+    if (!done){ const y = x && x.style ? look(x.style, w, vh) : null; if (y) await y.up; const im = await pic(on.k, on.t);
+      if (x && (x.bands || y && y.ok)){ if (full.width !== w || full.height !== vh){ full.width = w; full.height = vh; } Lecteur.paint(fg, im.img, w, vh, im, on.T.mir); Lecteur.draw(g, w, h, x.bands ? { a: full, n: x.bands, fy: x.fy } : { a: Styles.at(y.key, x.style.type, full, x.at, y.len, w, vh, true) || full }, true); }
       else { g.save(); g.translate(0, (h - vh) * .22); Lecteur.paint(g, im.img, w, vh, im, on.T.mir); g.restore(); } }
     // the white flash belongs to the slow motion: without it here, no flash either
     if (fx && o.white > 0){ const e = P.fx.find(e => Montage.SPEED[e.type] && !e.wait && p > e.w0 && p < e.t + .6), s = e && ways.get(e); if (!s || s.ok){ g.fillStyle = `rgba(255,255,255,${o.white.toFixed(3)})`; g.fillRect(0, 0, w, h); } } }
@@ -1215,7 +1392,7 @@ fr: {
   dnT: 'La caméra est bloquée', dnP: 'Pas grave : ton snippet marche aussi avec des vidéos déjà filmées.', dnGo: 'Choisir mes vidéos', dnRe: 'Réessayer la caméra', dnHow: 'Pour la rallumer : réglages du site dans ton navigateur, puis Caméra et Micro sur « Autoriser ».',
   inT: 'Filme dans ton navigateur', in1: 'Touche ••• en haut à droite', in2: 'Choisis « Ouvrir dans le navigateur »',
   ouT: 'Ouvre Stalak dans ton navigateur', ouP: '{n} ne laisse pas enregistrer une vidéo. Ton navigateur, si.', ouGo: 'Ouvrir mon navigateur', ouNo: 'Continuer ici quand même', ouA: 'Cette appli', tOut: 'J’ouvre ton navigateur…', tStuck: '{n} bloque l’enregistrement. Ouvre stalak.app dans ton navigateur.',
-  bdT: 'Je coupe sur ton beat', flip: 'Retourner', tRemix: 'Remixer', tWords: 'Paroles', tLook: 'Filtres', n_clin: 'Clignotement', n_replay: 'Replay', n_pile: 'Plan répété', n_glisse: 'Ralenti', n_lent: 'Ralenti', tFx: 'Effets', tFormat: 'Format', tCuts: 'Coupes', pace: { pose: 'Posées', normal: 'Normales', nerveux: 'Nerveuses' },
+  bdT: 'Je coupe sur ton beat', flip: 'Retourner', tRemix: 'Remixer', tWords: 'Paroles', tLook: 'Filtres', n_chaleur: 'Chaleur', n_code: 'Code', n_nuit: 'Nuit', n_clones: 'Clones', n_eclat: 'Éclats', n_glace: 'Glace', n_feu: 'Feu', n_vide: 'Rouge', n_reperage: 'Repérage', n_fantome: 'Fantôme', n_paillettes: 'Paillettes', n_fonte: 'Acide', n_etoiles: 'Étoiles', n_negatif: 'Négatif', tFxOut: '{n} laisse sa place : c’est plein.', n_clin: 'Clignotement', n_replay: 'Replay', n_pile: 'Plan répété', n_glisse: 'Ralenti', n_lent: 'Ralenti', tFx: 'Effets', tFormat: 'Format', tCuts: 'Coupes', pace: { pose: 'Posées', normal: 'Normales', nerveux: 'Nerveuses' },
   save: 'Enregistrer ma vidéo', saveO: 'Enregistrer',
   mkT: 'Ta vidéo se prépare', mkP: 'Reste sur cette page, ça va vite.', mkX: 'Annuler', mkS: 'J’arrête…', doT: 'Ta vidéo est prête', ofT: 'Poste-la', ofTb: 'sans filigrane', ofA: 'Gratuit', ofP: '7 jours de Pro compris', ofGo: 'Retirer pour {p}', ofGo0: 'Passer Pro', ofS: 'Enregistrer gratuitement', ofSs: 'avec le filigrane', ofSsfx: 'avec le filigrane, sans les effets', ofSslk: 'avec le filigrane, sans le filtre', ofSsal: 'avec le filigrane, sans effet ni filtre',
   ft1: 'Sans filigrane', ft2: 'Effets', ft3: 'Paroles', ft4: 'Filtres', avT: 'Les filtres premium et l’absence de watermark font toute la différence.', ofE: 'et', ofEb: 'avec les effets', edGo: 'La version Pro pour {p}', edGo0: 'Avoir la version Pro', okT: 'C’est enregistré !', okP: 'Ton snippet est sur ton téléphone. Poste-le.', okPd: 'Ton snippet est dans tes téléchargements. Poste-le.', okS: 'Partager', nxT: 'On en fait un deuxième ?', nxP: 'Ton son est déjà là. Choisis la suite.', nx1: 'D’autres coupes', nx2: 'Un autre passage', nx3: '10 vidéos d’un coup', okE: 'Voir mes snippets', tryT: 'Tu essaies les effets Pro', tryL: 'Tu essaies un filtre Pro', tryG: 'Garder pour {p}', tryG0: 'Passer Pro',
@@ -1261,7 +1438,7 @@ en: {
   dnT: 'Your camera is blocked', dnP: 'No problem: your snippet also works with videos you already filmed.', dnGo: 'Pick my videos', dnRe: 'Try the camera again', dnHow: 'To turn it back on: site settings in your browser, then Camera and Microphone on “Allow”.',
   inT: 'Film in your browser', in1: 'Tap ••• at the top right', in2: 'Choose “Open in browser”',
   ouT: 'Open Stalak in your browser', ouP: '{n} won’t let you save a video. Your browser will.', ouGo: 'Open my browser', ouNo: 'Stay here anyway', ouA: 'This app', tOut: 'Opening your browser…', tStuck: '{n} blocks saving. Open stalak.app in your browser.',
-  bdT: 'Cutting on your beat', flip: 'Flip', tRemix: 'Remix', tWords: 'Lyrics', tLook: 'Filters', n_clin: 'Blink', n_replay: 'Replay', n_pile: 'Repeated shot', n_glisse: 'Slow motion', n_lent: 'Slow motion', tFx: 'Effects', tFormat: 'Format', tCuts: 'Cuts', pace: { pose: 'Chill', normal: 'Normal', nerveux: 'Fast' },
+  bdT: 'Cutting on your beat', flip: 'Flip', tRemix: 'Remix', tWords: 'Lyrics', tLook: 'Filters', n_chaleur: 'Heat', n_code: 'Code', n_nuit: 'Night', n_clones: 'Clones', n_eclat: 'Burst', n_glace: 'Ice', n_feu: 'Fire', n_vide: 'Red', n_reperage: 'Tracking', n_fantome: 'Ghost', n_paillettes: 'Glitter', n_fonte: 'Acid', n_etoiles: 'Stars', n_negatif: 'Negative', tFxOut: '{n} makes room: it’s full.', n_clin: 'Blink', n_replay: 'Replay', n_pile: 'Repeated shot', n_glisse: 'Slow motion', n_lent: 'Slow motion', tFx: 'Effects', tFormat: 'Format', tCuts: 'Cuts', pace: { pose: 'Chill', normal: 'Normal', nerveux: 'Fast' },
   save: 'Save my video', saveO: 'Save',
   mkT: 'Getting your video ready', mkP: 'Stay on this page, it’s quick.', mkX: 'Cancel', mkS: 'Stopping…', doT: 'Your video is ready', ofT: 'Post it', ofTb: 'without the watermark', ofA: 'Free', ofP: '7 days of Pro included', ofGo: 'Remove it for {p}', ofGo0: 'Go Pro', ofS: 'Save for free', ofSs: 'with the watermark', ofSsfx: 'with the watermark, no effects', ofSslk: 'with the watermark, no filter', ofSsal: 'with the watermark, no effects or filter',
   ft1: 'No watermark', ft2: 'Effects', ft3: 'Lyrics', ft4: 'Filters', avT: 'The premium filters and no watermark make all the difference.', ofE: 'and', ofEb: 'with the effects', edGo: 'The Pro version for {p}', edGo0: 'Get the Pro version', okT: 'It’s saved!', okP: 'Your snippet is on your phone. Post it.', okPd: 'Your snippet is in your downloads. Post it.', okS: 'Share', nxT: 'Make a second one?', nxP: 'Your song is ready. Pick what’s next.', nx1: 'Other cuts', nx2: 'Another part', nx3: '10 videos at once', okE: 'See my snippets', tryT: 'You’re trying the Pro effects', tryL: 'You’re trying a Pro filter', tryG: 'Keep for {p}', tryG0: 'Go Pro',
@@ -1340,7 +1517,7 @@ function paint(){
 function go(s){ const k = app.classList.contains('k7'); if (k && s === 'ready') stow(); S.s = s; app.dataset.s = s; closePan(true); if (k && !/^(ask|ready)$/.test(s)) app.classList.remove('k7', 'got'); paint(); if (s === 'home') startEx(); else homeEnd(); snowRun(); Retour.step(); }
 function openPan(k){
   $$('.pan').forEach(p => p.classList.toggle('on', p.dataset.p === k)); const p = $(`.pan[data-p=${k}]`);
-  S.pan = app.dataset.p = k; tape(k); rise(p); app.classList.add('open'); app.classList.toggle('nowm', k === 'mark'); Two.t0 = performance.now(); fitPv(); if (k === 'fx') fits();
+  S.pan = app.dataset.p = k; tape(k); rise(p); app.classList.add('open'); app.classList.toggle('nowm', k === 'mark'); Two.t0 = performance.now(); fitPv(); if (k === 'fx'){ fits(); styRow(); }
   $$('video', p).forEach(v => { if (v.src) return v.play().catch(() => {}); whole(v.dataset.src).then(u => { v.src = u; if (S.pan === k) v.play().catch(() => {}); }); }); $$('.eq', p).forEach(e => e.classList.add('auto')); paint(); snowRun(); Retour.step();
 }
 function closePan(quiet){ if (!S.pan) return; if (!quiet && app.classList.contains('k7')) S.s === 'ready' ? stow() : app.classList.remove('k7', 'got'); $$(`.pan[data-p=${S.pan}] video`).forEach(v => v.pause()); S.pan = null; delete app.dataset.p; app.classList.remove('open', 'nowm'); fitPv(); $$('.pan').forEach(p => p.classList.remove('on')); if (!quiet) paint(); }
@@ -1668,9 +1845,10 @@ const demoTakes = () => { S.takes = DEMO.map(demoTake); };
 // where a take is, in its own file, at a moment of the song
 const inTake = (T_, s) => T_.loop ? ((s - T_.off) % T_.loop + T_.loop) % T_.loop : s - offOf(T_);
 // the four effects of the panel, and what they are made of in the edit
-const KIND = { clin: ['clin'], replay: ['replay'], pile: ['pile'], slow: ['glisse', 'lent'] };
+const KIND = { clin: ['clin'], replay: ['replay'], pile: ['pile'], slow: ['glisse', 'lent'] }, BASE = Object.keys(KIND), isSt = k => Montage.STYLES.includes(k); for (const k of Montage.STYLES) KIND[k] = [k];
 let OLD = false, faceRows = null;   // OLD: a take cannot be read picture by picture here, its <video> is used instead
 const canDo = () => OLD ? ['clin'] : window.Ralenti && Ralenti.warm(Lecteur.W, Lecteur.H) ? Montage.TYPES : Montage.TYPES.filter(k => !Montage.SPEED[k]);
+const styleDo = () => !OLD && !!window.Styles && Styles.warm(Lecteur.W, Lecteur.H) && Styles.ok();
 const forFilm = T_ => ({ id: T_.url, sp: T_.sp, mir: T_.mir, at: p => clamp(inTake(T_, S.a + p), 0, Math.max(0, T_.dur - .02)) });
 // a third of the frame, as a part of the height of a picture that fills a phone's screen: a repeated shot must hold the whole face in it
 const third = () => { const [w, h] = S.fmt.split(':').map(Number); return h / w * 9 / 16 / 3; };
@@ -1682,14 +1860,16 @@ function makePlan(){ const g = S.song, r = E.rng(S.seed), P = E.PACES[S.pace], L
   const loops = S.takes.some(T_ => T_.loop), R = S.a % LOOP, marks = []; if (loops) for (let m = LOOP - R; m < L; m += LOOP) marks.push(m);
   const has = (k, a, b) => { const T_ = S.takes[k], x = inTake(T_, S.a + a + .06), y = inTake(T_, S.a + b - .06); return x >= 0 && y <= T_.dur && Math.abs(y - x - (b - a - .12)) < .01; };
   const face = (k, a, b) => { if (OLD) return null; const T_ = S.takes[k], x = inTake(T_, S.a + a + 1e-3); return Montage.faceIn(rowsOf(T_), x, x + b - a, third()); };
-  S.edit = Montage.plan({ beat: g.beat, L, one: loops ? -R : 0, shots, marks, seed: S.seed, want: new Set(can), n: S.takes.length, has, face }); S.edit.can = can; S.fit = {}; S.plan = S.edit.cuts; dress(); }
-function dress(){ if (!S.edit) return; S.plan2 = Montage.dress(S.edit, S.fx.size ? [...S.fx].flatMap(k => KIND[k]).filter(k => S.edit.can.includes(k)) : S.edit.can); strip(); }
+  // is a face seen all along a moment of a take? undefined: nobody has looked yet
+  const seen = (k, a, b) => { const T_ = S.takes[k], x = inTake(T_, S.a + a + 1e-3), R = rowsOf(T_), l = []; for (let i = Math.floor(x / .2); i <= Math.ceil((x + b - a) / .2) && i * .2 <= T_.dur; i++) l.push(R[Math.max(0, i)]); return l.some(f => f === undefined) ? undefined : l.filter(f => f && f[4] >= .45).length >= l.length * .7 || null; };
+  S.edit = Montage.plan({ beat: g.beat, L, one: loops ? -R : 0, shots, marks, seed: S.seed, want: new Set(can), n: S.takes.length, has, face, seen }); S.edit.can = can; S.edit.sty = styleDo(); S.fit = {}; S.plan = S.edit.cuts; dress(); }
+function dress(){ if (!S.edit) return; S.plan2 = Montage.dress(S.edit, S.fx.size ? [...S.fx].flatMap(k => KIND[k]).filter(k => S.edit.can.includes(k) || S.edit.sty && isSt(k)) : S.edit.can); strip(); }
 // a repeated shot is only kept once its face has been looked at, in the take itself: this takes one or two tenths of a second
 const look = e => { const T_ = S.takes[e.k], x = inTake(T_, S.a + e.w0 + 1e-3); return Lecteur.Faces.find(forFilm(T_), x, x + e.t - e.w0); };
 async function settle(run){ for (let i = 0; i < 8 && S.plan2 && S.plan2.wait; i++){ await look(S.plan2.fx.find(e => e.wait)); if (run !== S.run || !S.edit) return; dress(); } }
 /* which effects have a place in these cuts: looked at when their panel opens, so that one that cannot be done is grey before anybody touches it.
    S.fit: the first place of each, null when it has none */
-async function fits(){ const P = S.edit, F = S.fit; if (!P || OLD) return; for (const k in KIND){ if (k in F || !KIND[k].some(x => P.can.includes(x))) continue; let l = []; for (let i = 0; i < 12; i++){ l = Montage.dress(P, KIND[k].filter(x => P.can.includes(x))).fx.filter(e => KIND[k].includes(e.type)); const e = l.find(e => e.wait); if (!e) break; await look(e); if (P !== S.edit) return; } F[k] = l[0] || null; } fxBtns(); }
+async function fits(){ const P = S.edit, F = S.fit; if (!P || OLD) return; for (const k of BASE){ if (k in F || !KIND[k].some(x => P.can.includes(x))) continue; let l = []; for (let i = 0; i < 12; i++){ l = Montage.dress(P, KIND[k].filter(x => P.can.includes(x))).fx.filter(e => KIND[k].includes(e.type)); const e = l.find(e => e.wait); if (!e) break; await look(e); if (P !== S.edit) return; } F[k] = l[0] || null; } fxBtns(); }
 // how high the face is on the picture shown now, or in this take
 const faceY = (k, p) => { const T_ = S.takes[k], R = T_ ? rowsOf(T_) : [], f = R[Math.round(inTake(T_, S.a + p) / .2)] || R.find(Boolean); return f ? f[1] + f[3] / 2 : .3; };
 // the timeline: one colour for each take, and in yellow the places of the effects that are on
@@ -1705,7 +1885,7 @@ async function prepare(run){ await Promise.all(S.takes.map(k => k.ready)); if (r
     if (!seenIn(S.a, Math.max(1, Math.round((S.b - S.a) / g.bar))).whole){ const a = S.a; bestPart(); if (Math.abs(S.a - a) > .1){ drawWave(); toast(t('tMoved'), 4000); } } }
   const sps = await Promise.all(S.takes.map(k => Lecteur.open(k.url))); if (run !== S.run) return; S.takes.forEach((k, i) => { k.sp = sps[i]; }); OLD = sps.some(x => !x); if (OLD) await loadVideos(); if (run !== S.run) return;
   makePlan(); if (S.sub && !S.fxUser) allFx(); fxBtns(); tune(); if (!OLD){ await settle(run); if (run === S.run) await cue(0); } }
-const allFx = () => { S.fx = new Set(Object.keys(KIND).filter(k => KIND[k].some(x => S.edit.can.includes(x)))); dress(); };
+const allFx = () => { S.fx = new Set(BASE.filter(k => KIND[k].some(x => S.edit.can.includes(x)))); dress(); };
 async function build(same){ const run = ++S.run; stopSong(.2); go('build'); $$('#jug i').forEach((e, i) => { const k = S.takes[i % S.takes.length]; e.style.backgroundImage = `url("${k.thumb}")`; }); const bar = $('#bld .bar i'); bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void bar.offsetWidth; bar.style.transition = 'transform 2100ms cubic-bezier(.3,.6,.4,1)'; bar.style.transform = 'scaleX(.92)';
   camOff(); if (same !== true) S.seed = 7; await Promise.all([wait(2100), prepare(run)]); if (run !== S.run) return; bar.style.transition = 'transform 220ms linear'; bar.style.transform = 'scaleX(1)'; await wait(240); if (run !== S.run) return; preview(); if (same === true && !dr) drS = drSig(); }
 
@@ -1744,7 +1924,14 @@ async function replan(at){ const run = S.run; if (!OLD) await settle(run); if (r
 /* an effect is turned on: its first place is played at once, one or two beats before it. Turned off, nothing stops: the next pictures simply come without it */
 async function setFx(k){ S.fxUser = true; const on = !S.fx.has(k), run = S.run, id = ++S.fxId, no = () => toast(t(k === 'pile' ? 'tFxFace' : 'tFxNo'), 2600); if (on && S.fit && S.fit[k] === null) return no(); on ? S.fx.add(k) : S.fx.delete(k); fxBtns(); trial(); dress(); if (!on || OLD){ if (!OLD && Lecteur.film) Lecteur.film.change(S.plan2); if (!ph) showPv(true); if (on) playPv(0); return; }
   await settle(run); if (run !== S.run || id !== S.fxId) return; const e = S.plan2.fx.find(e => KIND[k].includes(e.type)); if (!e){ S.fx.delete(k); S.fit[k] = null; fxBtns(); trial(); dress(); if (Lecteur.film) Lecteur.film.change(S.plan2); return no(); }
-  toast(t('tFxOn'), 1800); if (Montage.SPEED[e.type]) await Promise.race([Lecteur.slows(S.takes.map(forFilm), S.plan2), wait(3000)]); if (run !== S.run || id !== S.fxId || S.s !== 'pv') return; const b = S.song.beat; playPv(Math.max(0, Math.floor((e.w0 - 1) / b + .02) * b)); }
+  // more styles than places: the one chosen first gives its own
+  { const on = new Set(S.plan2.fx.map(e => e.type)), l = [...S.fx].filter(x => isSt(x) && !on.has(x)); for (const x of l) S.fx.delete(x); if (l.length) fxBtns(); toast(l.length ? t('tFxOut', { n: l.map(x => t('n_' + x)).join(', ') }) : t('tFxOn'), l.length ? 2600 : 1800); }
+  if (Montage.SPEED[e.type] || e.style) await Promise.race([Lecteur.slows(S.takes.map(forFilm), S.plan2), wait(3000)]); if (run !== S.run || id !== S.fxId || S.s !== 'pv') return; const b = S.song.beat; playPv(Math.max(0, Math.floor((e.w0 - 1) / b + .02) * b)); }
+/* the buttons of the styles: each look on the person's own video, one picture, drawn once the panel is up. The plain picture is there first */
+let sty0 = ''; async function styRow(){ const P = S.edit; if (!P || !P.sty) return; const c = P.cuts.find(c => c.b - c.a > .5) || P.cuts[0], T_ = S.takes[c.k], F = forFilm(T_), a = Math.max(0, F.at(c.a + .1)), k = [T_.url, a.toFixed(2), +!!T_.mir].join('|'); if (k === sty0) return; sty0 = k; const on = () => sty0 === k && S.edit;
+  const im = new Image(), put = (id, x, y, w, h) => { const g = fxT[id].getContext('2d'); g.drawImage(im.big || im, x, y, w, h, 0, 0, 156, 208); }; im.onload = () => { const w = im.naturalWidth, z = w * 4 / 3; if (on()) for (const id of Montage.STYLES) put(id, 0, Math.max(0, (im.naturalHeight - z) * .2), w, z); }; im.src = T_.thumb;
+  await wait(380); if (!on()) return; const key = await Lecteur.look1(F, a, on); if (!key || !on()) return; const rd = new Lecteur.Reader(T_.sp), b = document.createElement('canvas'); b.width = 288; b.height = 512; let f = null; try { f = await rd.frameAt(Math.min(a + .3, T_.sp.end)); if (f) Lecteur.paint(b.getContext('2d', { alpha: false }), f, 288, 512, F.sp, F.mir); } catch(e){} rd.close(); if (!f) return;
+  const y = clamp((faceY(c.k, c.a) - .42) * 512, 0, 512 - 384); for (const id of Montage.STYLES){ if (!on()) return; const s = Styles.at(key, id, b, .3, .4, 288, 512, true, 2.2); if (s) fxT[id].getContext('2d').drawImage(s, 0, y, 288, 384, 0, 0, 156, 208); await new Promise(r => setTimeout(r, 24)); } }
 // a Pro thing is on: a strip above the button says so, and what it costs to keep it
 let was1 = false; const trial = () => { const on = !S.sub && (S.fx.size > 0 || proLook(S.look)); if (on) $('#try [data-t]').textContent = t(S.fx.size ? 'tryT' : 'tryL'); if (app.classList.toggle('trial', on) !== was1){ was1 = on; if (on) prices(); fitPv(); } };
 function setLook(){ $$('.looks button').forEach(b => { const on = b.dataset.look === S.look; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); trial(); if (Two.s) showPv(true); }
@@ -1929,7 +2116,7 @@ function clean(){ park(); pausePv(); app.classList.remove('paused', 'trial'); Le
 async function again(){ clean(); if (S.song){ if (S.mode === 'demo' || S.stream){ go('ready'); await camOn().catch(() => {}); loopReady(); } else askCam(); } else go('home'); }
 // « Filmer un nouveau snippet »: from the very start, the cassette with no song in it (30/12, the owner: the song of the snippet before was still there). « Un autre passage » keeps the song (again)
 function anew(){ clean(); stopSong(.2); S.song = S.came = null; S.pend = []; if (S.stream || app.classList.contains('cam')) camOff(); go('home'); enter(); }
-const fxBtns = () => $$('[data-fx]').forEach(b => { b.setAttribute('aria-pressed', S.fx.has(b.dataset.fx)); b.setAttribute('aria-disabled', !!S.fit && S.fit[b.dataset.fx] === null); b.hidden = !!S.edit && !KIND[b.dataset.fx].some(k => S.edit.can.includes(k)); });
+const fxBtns = () => $$('[data-fx]').forEach(b => { b.setAttribute('aria-pressed', S.fx.has(b.dataset.fx)); b.setAttribute('aria-disabled', !!S.fit && S.fit[b.dataset.fx] === null); b.hidden = !!S.edit && !(isSt(b.dataset.fx) ? S.edit.sty : KIND[b.dataset.fx].some(k => S.edit.can.includes(k))); });
 
 /* ================= the mock-up's own controls ================= */
 function reset(){ S.run++; pvId++; stopSong(); ph = null; cancelAnimationFrame(pvRaf); Lecteur.close(); S.edit = S.plan2 = Two.s = S.mine = null; $('#cd').innerHTML = ''; page(''); closeStream(); app.classList.remove('cam', 'paused', 'nowm', 'trial'); S.takes = []; S.song = null; S.pend = []; S.look = 'none'; S.fmt = '9:16'; S.words = false; S.fx.clear(); S.timer = 3; fxBtns(); $('#tmr').textContent = '3 s'; }

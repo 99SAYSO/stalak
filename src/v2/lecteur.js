@@ -97,9 +97,14 @@ function program(P, takes){ const L = P.L, N = Math.max(1, Math.ceil(L * FPS - .
   for (const u of use) for (let i = N - 2; i >= 0; i--) if (u[i] < 0) u[i] = u[i + 1];
   // the next picture (turns included) where reader v is needed, from m on
   const next = (v, m) => { const i = m % N, u = use[v]; return u[i] >= 0 ? m - i + u[i] : u[0] >= 0 ? m - i + N + u[0] : Infinity; };
-  return { P, L, N, K, X, V, n, slow, ways: ways(P, takes), next, back, time }; }
+  return { P, L, N, K, X, V, n, slow, ways: ways(P, takes), sty: looks(P, takes), next, back, time }; }
 // the slow motions: which take, between which seconds of it
 const ways = (P, takes) => P.fx.filter(e => Montage.SPEED[e.type]).map(e => { const T = takes[e.k], a = T.at(e.w0 + 1e-4), len = e.t - e.w0; return { e, T, a, b: a + Montage.slowT(e.type, len, len), key: [T.id, +!!T.mir, e.type, a.toFixed(3), len.toFixed(3)].join('|') }; });
+
+// the styles: which take, between which seconds of it, and what finds out who is there (styles.js)
+const looks = (P, takes) => P.fx.filter(e => e.style && !e.wait).map(e => { const T = takes[e.k], a = T.at(e.w0 + 1e-4), len = e.t - e.w0; return { e, T, a, b: a + len, key: [T.id, +!!T.mir, 'style', a.toFixed(3), len.toFixed(3)].join('|') }; });
+const readyLook = (s, go, w = W, h = H, key = s.key) => Styles.ready(key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w, h, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go, ask: Faces.ask });
+const readyLooks = (l, go) => Promise.all(l.map(s => { Styles.tune(s.e.type); return readyLook(s, go); }));
 
 const pool = []; function canvas(){ const c = pool.pop() || document.createElement('canvas'); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } c.g = c.g || c.getContext('2d', { alpha: false }); return c; }
 const free = s => { for (const c of [s.a, s.b]) if (c && pool.length < 48) pool.push(c); s.a = s.b = s.o = null; };
@@ -114,8 +119,10 @@ class Film {
   stop(){ this.alive = false; this.wake(); this.go(false); return this.over; }
   // the edit changes under way (an effect turned off, another format): the pictures already made are shown, the next ones follow the new one
   change(P){ this.pr = program(P, this.takes); this.aimed = []; this.firstSlow.clear(); this.slows(); }
+  // is this style shown this time? From its first picture, or not at all
+  styleOn(m, i, x){ const pr = this.pr, j = pr.sty.findIndex(s => s.e === x.style), id = 's' + j + '|' + Math.floor(m / pr.N); if (j < 0) return null; if (!this.firstSlow.has(id)) this.firstSlow.set(id, (i === 0 || !pr.X[i - 1] || pr.X[i - 1].style !== x.style) && Styles.has(pr.sty[j].key)); return this.firstSlow.get(id) ? pr.sty[j] : null; }
   // the movements of the slow motions, measured ahead of time
-  slows(){ const on = () => this.alive && !this.closed, [w, h] = [W, H]; return Promise.all(this.pr.ways.map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w, h, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go: on }))); }
+  slows(){ const on = () => this.alive && !this.closed, [w, h] = [W, H]; readyLooks(this.pr.sty, on); return Promise.all(this.pr.ways.map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w, h, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go: on }))); }
   async run(last){ if (last) await last.stop(); let t0 = performance.now();
     try { while (this.alive){ let m = this.made + 1; if (m > this.head + AHEAD){ await this.nap(); t0 = performance.now(); continue; }
         // too late for this one: straight to the pictures still to come, never a wrong one
@@ -128,6 +135,7 @@ class Film {
     if (x){ if (x.k != null){ const C = this.takes[x.k], c = await this.hand(x.k).frameAt(clamp(C.at(p), 0, C.sp.end)); if (c && this.alive){ s.b = canvas(); paint(s.b.g, c, W, H, C.sp, C.mir); s.ub = c.timestamp; } }
       else if (x.back) s.o = this.slots.get(m - Math.round(x.back * FPS)) || null;
       else if (x.bands){ s.n = x.bands; s.fy = x.fy; }
+      else if (x.style){ const y = f && this.styleOn(m, i, x), c = y && Styles.at(y.key, x.style.type, s.a, x.at, y.b - y.a, W, H); if (c){ s.b = canvas(); s.b.g.drawImage(c, 0, 0, W, H); } }
       // a slow motion is there from its first picture, or not this time
       else if (x.slow){ const j = pr.slow.indexOf(x.slow), way = pr.ways[j];
         if (this.slowOn(m, i, x)){ const t = way.a + x.at - x.slow.w0, two = await this.hand(pr.n + j).pair(clamp(t, 0, T.sp.end)), c = this.alive && Ralenti.at(way.key, t * 1e6, two, (g, f, w, h) => paint(g, f, w, h, T.sp, T.mir)); if (c){ s.b = canvas(); s.b.g.drawImage(c, 0, 0, W, H); s.ub = t * 1e6; } } } }
@@ -161,7 +169,8 @@ const Faces = (() => { let wk = null, id = 0; const asks = new Map(), rows = new
   async function find(T, a, b){ if (!rows.has(T.id)) rows.set(T.id, []); const l = rows.get(T.id), rd = new Reader(T.sp), c = document.createElement('canvas'); c.width = 288; c.height = 512; const g = c.getContext('2d');
     try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(Math.min(b, T.sp.end) / .2); i++){ if (l[i] !== undefined) continue; const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c), r = await ask({ img: im }, [im]); l[i] = r ? [r.x, r.y, r.w, r.h, r.sc] : null; } }
     catch(e){ console.warn('faces', e && e.message); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(b / .2); i++) if (l[i] === undefined) l[i] = null; } finally { rd.close(); } return l; }
-  return { rows, find }; })();
+  // for the styles: the same worker, a picture after the other
+  return { rows, find, ask: async (m, tr) => { await start(); return ask(m, tr); } }; })();
 
 /* ---------------- what the page uses ---------------- */
 let film = null, next = null;
@@ -172,7 +181,9 @@ const Lecteur = {
   // the film got ready becomes the one on screen
   show(f){ if (f !== next && f !== film) return; const o = film; film = f; if (next === f) next = null; if (o && o !== f) o.close(); f.slows(); },
   // the slow motions of an edit, measured before it is shown
-  slows(takes, P){ return Promise.all(ways(P, takes).map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w: W, h: H, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go: () => true }))); },
+  // the look of a small picture of a take, for the buttons of the styles. a: seconds in the take
+  look1(T, a, go){ const s = { T, a, b: Math.min(a + .4, T.sp.end), key: ['petit', T.id, +!!T.mir, a.toFixed(2)].join('|') }; return readyLook(s, go).then(ok => ok ? s.key : null); },
+  slows(takes, P){ return Promise.all([readyLooks(looks(P, takes), () => true), ...ways(P, takes).map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w: W, h: H, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go: () => true }))]); },
   close(){ for (const f of [film, next]) if (f) f.close(); film = next = null; for (const r of hands.values()) r.rest(); }
 };
 return Lecteur;

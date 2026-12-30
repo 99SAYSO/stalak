@@ -278,9 +278,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .looks canvas{display:block;width:100%;height:auto;aspect-ratio:3/4;border:3px solid var(--ink);border-radius:9px;background:#0a0d14;margin-bottom:7px;transition:box-shadow var(--d2) ease}
 .looks .on canvas{box-shadow:0 0 0 4px var(--sky)}
 .looks .crw{position:absolute;right:6px;top:6px;width:19px;height:19px;fill:var(--y);stroke:var(--ink);stroke-width:1.500}
-.fxs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,112px);justify-content:center;gap:13px}
+.fxs{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;margin:0 -18px;padding:9px 18px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fxs::-webkit-scrollbar{display:none}
 .fxs button[hidden]{display:none}
-.fxs button{position:relative;text-align:center;font-size:13px;letter-spacing:-.01em;line-height:1.15}
+.fxs button{flex:none;width:73px;position:relative;text-align:center;font-size:13px;letter-spacing:-.01em;line-height:1.15}
 .fxs b{font-weight:800;display:block}
 .fxs canvas{display:block;width:100%;height:auto;aspect-ratio:3/4;border:3px solid var(--ink);border-radius:9px;background:#0a0d14;margin-bottom:8px;box-shadow:0 4px 0 var(--ink);transition:box-shadow var(--d2) ease,translate var(--d1) var(--out)}
 .fxs i{position:absolute;right:-5px;top:-7px;width:26px;height:26px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:50%;background:var(--sky);opacity:0;scale:.4;transition:opacity var(--d1) ease,scale var(--d2) cubic-bezier(.2,1.6,.4,1)}
