@@ -17,7 +17,7 @@ import porte
 
 IMG = '/img/v2/'
 LAST_V1 = 'v8'   # the version (functions/_lib/releases.js) that the pages /v1/ count their visits with: the two can be told apart
-JS = ['engine', 'offre', 'montage', 'ralenti', 'lecteur', 'caler', 'importer', 'garde', 'nuage', 'sortie', 'retour', 'nuit', 'app', 'cookies', 'compte']
+JS = ['engine', 'offre', 'montage', 'ralenti', 'styles', 'lecteur', 'caler', 'importer', 'garde', 'nuage', 'sortie', 'retour', 'nuit', 'app', 'cookies', 'compte']
 
 
 def ver(name, data):

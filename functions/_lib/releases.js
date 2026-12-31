@@ -20,6 +20,7 @@ export const RELEASES = [
   { v: 'v14', name: 'v2.5', d: '2026-12-31', title: 'Le son depuis une vidéo', notes: 'Page du son : « Mon son est dans une vidéo » devient un vrai bouton, l’aide commence par BandLab et n’a plus besoin de Fichiers, « Garde le lien » pour plus tard' },
   { v: 'v15', name: 'v2.6', d: '2026-12-31', title: 'Un bouton « Compte » bien visible', notes: 'En haut à droite de l’accueil et de la caméra : le compte en un appui, au lieu de passer par le logo puis « Mes snippets »' },
   { v: 'v16', name: 'v2.7', d: '2026-12-31', title: 'L’écran de fin sans bug', notes: 'Abonnés : la page « Ta vidéo est prête » lit la vidéo exportée elle-même et ne réagit plus au doigt en montrant la version gratuite ; l’export demande moins de mémoire au téléphone' },
+  { v: 'v17', name: 'v2.8', d: '2026-12-31', title: '28 effets', notes: 'Abonnés : 26 nouveaux effets calés sur le beat (Depth map, Panneaux, Miroir, Saccade, Coule…) en plus de Rejoue et Ralenti, à glisser et à étirer sur la frise ; Clignote et 1, 2, 3 retirés ; export et écrans d’après plus légers pour le téléphone' },
 ];
 
 // the version live on a day ('YYYY-MM-DD')
