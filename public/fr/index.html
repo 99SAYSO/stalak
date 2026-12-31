@@ -44,7 +44,7 @@
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-fr.27db7f2e5d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.910351182c.js">
+<link rel="preload" as="script" href="/assets/v2.ebf6e504b9.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -65,7 +65,7 @@ html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "fr", "v": "v17", "note": "4,7/5", "core": "/assets/core-fr.57e5c63e1f.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.910351182c.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.e992af5b01.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "fr", "v": "v17", "note": "4,7/5", "core": "/assets/core-fr.57e5c63e1f.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.ebf6e504b9.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.e992af5b01.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="fr"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -1171,8 +1171,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 /* ---------- 31/12: the paywall ----------
    the concert hall « Salle » of the previous version (src/mobile4.js, the owner's choice of 24/11, asked for again on 31/12): the hall, its lights, the mascot on the stage, the crowd, the title on the crowd, then the
    two offers and one button. Now in layers, so that the crowd jumps and the mascot dances on the person's song, and with the films of what a plan brings.
-   --h: the height of the hall, --f: of a film. On a short screen the hall and the films give up their room first: all that is needed to choose is seen without scrolling, the button always */
-#pPay{--h:clamp(112px,100cqh - 460px,min(32cqh,270px));--f:clamp(76px,80px + (100cqh - 664px)*.24,118px);position:absolute;inset:0;z-index:20;overflow:hidden;background:#081a45;color:#fff;outline:none;opacity:0;visibility:hidden;transform:translateY(26px);transition:opacity 180ms ease,transform 200ms ease,visibility 0s 200ms}
+   The films are upright, as the person's videos are (his remark of 31/12 at 13:21: squares on his iPhone, « trop petit »). --w, --f: the width and the height of a film, 9:16 as soon as there is room; --h: the height of the hall;
+   --r: the room that both share, once the rest (--k: from the title to the button) is there. So all that is needed to choose is seen without scrolling, the button always; the free way, in words, joins it when the screen
+   is tall enough (--l), the cross is always there. --o: what the hall hides of its scene; the crowd comes up by a part of it, so that it is still seen */
+#pPay{--g:9px;--k:346px;--l:44px;--w:calc((min(100cqw,462px) - 32px - 3*var(--g))/4);--r:calc(100cqh - var(--k) - var(--st) - var(--sb));--f:clamp(var(--w)*1.25,var(--r)*.47,var(--w)*16/9);--h:clamp(112px,max(min(var(--r) - var(--f),212px),var(--r) - var(--f) - var(--l)),270px);--o:max(0px,100cqw/1.5005 - var(--h) - var(--st));position:absolute;inset:0;z-index:20;overflow:hidden;background:#081a45;color:#fff;outline:none;opacity:0;visibility:hidden;transform:translateY(26px);transition:opacity 180ms ease,transform 200ms ease,visibility 0s 200ms}
 #pPay.on{opacity:1;visibility:visible;transform:none;transition:opacity var(--d3) ease,transform var(--d4) var(--out)}
 #app.walled #toast{z-index:21;top:calc(62px + var(--st))!important;bottom:auto!important;left:50%!important;max-width:min(340px,88cqw)!important}
 #pPay .sc{display:block;padding:0}
@@ -1180,7 +1182,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .ph>*{position:absolute}
 .sl{left:50%;top:30%;width:max(100cqw,calc((var(--h) + var(--st))*1.5005));aspect-ratio:1343/895;transform:translate(-50%,-30%);transform-origin:50% 40%}
 .sl img{position:absolute;left:0;width:100%;height:auto;display:block}
-.s1{top:0}.s2{bottom:0;transform-origin:50% 100%}
+.s1{top:0}.s2{bottom:calc(var(--o)*.35);transform-origin:50% 100%}
 .fd{left:0;right:0;bottom:-1px;height:46%;background:linear-gradient(rgba(8,26,69,0),#081a45)}
 .ry{top:-10%;left:8%;width:34%;height:95%;background:linear-gradient(rgba(190,225,255,.5),rgba(180,220,255,0) 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0;rotate:18deg;opacity:.75}
 .ry.r{left:auto;right:8%;rotate:-18deg}
@@ -1210,7 +1212,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #pPay h2>span{display:inline-block;transform-origin:50% 60%}
 #pPay h2 b{font-weight:900;color:#ffd23f}
 /* the films */
-.fs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:11px}
+.fs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g);margin-bottom:11px}
 .fs button{display:block;width:100%;text-align:center;border-radius:14px}
 .fs i{display:block;position:relative;height:var(--f);border:3px solid var(--ink);border-radius:13px;background:#0b2a6b;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 5px 0 2px var(--ink);overflow:hidden;transition:box-shadow var(--d2) ease,transform var(--d2) var(--out)}
 .fs canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1241,14 +1243,15 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .pl strong small{font-size:12px;letter-spacing:0;color:#6b7a95}
 .pl[aria-checked=true]{background:#eaf5ff;box-shadow:0 0 0 3px #4a93ea,0 4px 0 3px var(--ink)}
 .pl[aria-checked=true]>i::after{transform:none}
-/* what is paid, the one button, and the way to go on without paying: always on screen */
-.cta{position:sticky!important;bottom:0;z-index:2;margin:0 -16px;padding:3px 16px calc(2px + var(--sb));background:linear-gradient(rgba(8,26,69,0),#081a45 16px)}
+/* what is paid and the one button: always on screen */
+.cta{position:sticky!important;bottom:0;z-index:2;margin:0 -16px;padding:3px 16px calc(10px + var(--sb));background:linear-gradient(rgba(8,26,69,0),#081a45 16px)}
 .cta .fine{margin:0 0 7px;text-align:center;font-size:12.500px;line-height:1.42;font-weight:500;color:#dbe7ff;text-wrap:balance;min-height:1.42em}
 .cta .btn{min-height:58px;font-size:23px}
 .cta .btn.busy{animation:none;filter:saturate(.75) brightness(.94)}
 .cta .btn.busy::after{animation-duration:1.300s}
-#pPay .lnk{display:block;margin:6px auto 0;color:#fff;font-size:14px;text-decoration-thickness:1.500px;text-decoration-color:rgba(255,255,255,.55)}
+#pPay .lnk{display:block;margin:-4px auto 0;color:#fff;font-size:14px;text-decoration-thickness:1.500px;text-decoration-color:rgba(255,255,255,.55)}
 #pPay .lnk.alp{color:#9cc6f5;margin-top:0}
+#pPay .lnk[data-a=unwall]{z-index:3;margin-top:calc(-4px - var(--sb)*.5)}
 /* the real reviews, word for word (site_src/avis.json) */
 .rv{display:flex;gap:10px;margin:8px -16px 0;padding:2px 16px 8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain}
 .rv::-webkit-scrollbar{display:none}
@@ -1263,8 +1266,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .px svg{width:20px;height:20px;stroke-width:3}
 #pPay.on .pb>:not(.fs):not(.cta){animation:pbi 400ms cubic-bezier(.215,.61,.355,1) 350ms both}
 @keyframes pbi{0%{opacity:0;translate:0 16px}100%{opacity:1;translate:0 0}}
-@container (max-width:350px){.pl{gap:9px;padding-left:11px;padding-right:11px}.pl b,.pl strong{font-size:15.500px}.pl strong{min-width:80px}.per button{padding:0 12px}.cta .btn{font-size:21px}.fs{gap:7px}}
-@container (max-height:640px){#pPay h2{margin-bottom:7px}.fs{margin-bottom:9px}.fs span{margin-top:7px}.per{margin-bottom:7px}.pl{min-height:52px;padding-top:6px;padding-bottom:6px;margin-bottom:6px}.pl.pop{padding-top:10px}.cta .btn{min-height:54px;font-size:21px}#pPay .cta .lnk{min-height:38px;margin-top:4px}}
+@container (max-width:350px){.pl{gap:9px;padding-left:11px;padding-right:11px}.pl b,.pl strong{font-size:15.500px}.pl strong{min-width:80px}.per button{padding:0 12px}.cta .btn{font-size:21px}#pPay{--g:7px}}
+@container (max-height:640px){#pPay{--k:333px}#pPay h2{margin-bottom:7px}.fs{margin-bottom:9px}.fs span{margin-top:7px}.per{margin-bottom:7px}.pl{min-height:52px;padding-top:6px;padding-bottom:6px;margin-bottom:6px}.pl.pop{padding-top:10px}.cta .btn{min-height:54px;font-size:21px}}
+@container (max-width:350px) and (max-height:640px){#pPay{--k:362px}}
 @media (prefers-reduced-motion:reduce){#pPay *{animation:none!important}.ph .cf,.ph .fsh{display:none}}
 </style>
 
@@ -1617,7 +1621,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
           <button type="button" class="pl" role="radio" data-tier="creator"><i aria-hidden="true"></i><span><b>Creator Plus</b><small data-t="pyCr"></small></span><strong><span></span><small></small></strong></button>
           <button type="button" class="pl pop" role="radio" data-tier="pro"><em data-t="pyBest"></em><i aria-hidden="true"></i><span><b>Pro</b><small data-t="pyPr"></small></span><strong><span></span><small></small></strong></button>
         </div>
-        <div class="cta"><p class="fine"></p><button type="button" class="btn y big shine" data-a="pay"><span></span></button><button type="button" class="lnk" data-a="unwall" data-t="pyNo"></button></div>
+        <div class="cta"><p class="fine"></p><button type="button" class="btn y big shine" data-a="pay"><span></span></button></div>
+        <button type="button" class="lnk" data-a="unwall" data-t="pyNo"></button>
         <ul class="rv"></ul><div class="dts" aria-hidden="true"></div>
         <button type="button" class="lnk alp" data-a="plans" data-t="pyAll"></button>
       </div>
