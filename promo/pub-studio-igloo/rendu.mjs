@@ -1,6 +1,9 @@
 // Calcule les images des deux pubs : node promo/pub-studio-igloo/rendu.mjs <dossier> --film 1|2 [--t 0,3.2] [--de i --a j] [--liste i,j]
 // Il faut : npm install dans tools/mascotte3d, Playwright, et un dossier de travail (--w, /tmp/w par défaut) avec av/ et ap/ (les deux montages
 // tirés de /mnt/project-files/montage-qui-voit/avant-apres.mp4), et d/ (les fonds et personnages détourés, /mnt/project-files/pubs-adaptees/sources).
+// Il faut aussi sa vidéo du 29/12 (/mnt/project-files/exemples-stalak/stalak-v3-916.mp4) découpée en images dans le même dossier :
+//   nv/ : ffmpeg -i stalak-v3-916.mp4 -start_number 0 -q:v 2 nv/%04d.jpg   (450 images, 1080 x 1920)
+//   np/ : ffmpeg -start_number 0 -i nv/%04d.jpg -vf "crop=864:1536:108:384,scale=720:1280:flags=lanczos" -start_number 0 -q:v 2 np/%04d.jpg   (les mêmes, recadrées sur lui)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

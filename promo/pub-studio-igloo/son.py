@@ -10,6 +10,7 @@ sys.path.insert(0, str(ICI.parent / 'questions-rap'))
 from son_bandlab import A, B, G as G12, H, Piste, SR, choc, eclats, froisse, papier, plop, souffle, tic, ting  # noqa: E402
 
 # Pour le n° 2, allonger d'abord la voix d'une seconde et demie de silence (ffmpeg -af apad=pad_dur=1.5).
+# Pour le n° 14, ajouter 0,4 s de silence à la voix (apad=pad_dur=0.4) : elle doit durer plus longtemps que le moment où la musique revient, sinon le mélange s'arrête en erreur.
 BPM = 60 / 135        # la durée d'un temps : « Emotions », son choix du 29/12, est à 135 temps par minute
 
 
@@ -293,15 +294,15 @@ def film14(p, w):
     duel(p, w, w('song', 1) - .03, [w('three') - .06, w('three') + .12, w('takes') + .02], w('drops'), w('remix'), w('posts', 2) - .06)
     # la même pochette qui retombe, et le compteur qui reste à 41
     a, sort = w('again', 1), w('and', 1) - .07; p.pose(w('Rapper', 1) + .58, plop(440, .12), -18)
-    banque(p, 14, a - .06, -17); p.pose(a, choc(150, 46, .26, .4), -13); p.pose(a + .01, papier(.12), -21); p.compte(a + .06, a + .38, 1300, 1900, 9, -29); p.pose(a + .4, plop(220, .2), -16); p.pose(a + .5, plop(165, .25), -17)
+    banque(p, 14, a - .06, -9); p.pose(a, choc(170, 60, .26, .6), -8); p.pose(a + .01, papier(.12), -13); p.compte(a + .06, a + .38, 1300, 1900, 9, -20); p.pose(a + .4, plop(220, .2), -16); p.pose(a + .5, plop(165, .25), -17)
     # la caméra ressort, le grand chiffre bascule de 97 à 41
     p.S(sort + .16, -20, d=.42, de=2400, vers=420, sommet=.4); [p.pose(sort + t, choc(620, 240, .06, .8), -17, c) for t, c in ((.3, -.4), (.42, -.2))]; p.lourd(sort + .42, -17, -.3)
     # les bougies : deux, puis toutes les autres, chacune un peu plus haut ; à « harder » les flammes grandissent d'un coup
     allume = [w('prays') + .02, w('prays') + .13] + [w('harder') + .02 + .052 * i for i in range(10)]
-    for i, t in enumerate(allume): c = .6 * (-1) ** i; p.S(t + .2, -25, d=.15, de=900, vers=4200, sommet=.35); p.pose(t + .1, plop(392 * 1.06 ** i, .08), -21, c)
-    banque(p, 17, w('harder') + .34, -19); p.air(w('harder') + .3, w('films'), -33, 300, 900)
+    for i, t in enumerate(allume): c = .6 * (-1) ** i; p.S(t + .2, -25, d=.15, de=900, vers=4200, sommet=.35); p.pose(t + .1, plop(392 * 1.06 ** i, .08), -18, c)
+    banque(p, 17, w('harder') + .34, -14); p.air(w('harder') + .3, w('films'), -33, 300, 900)
     # il fond : quelques gouttes, la tête qui coule, les deux yeux qui ressortent
-    for i, t in enumerate((6.62, 7.52, 8.38, 9.32, 10.42)): p.pose(t, plop(1180 + 140 * (i % 3), .06), -25, [.3, -.3][i % 2])
+    for i, t in enumerate((6.62, 7.52, 8.38, 9.32, 10.42)): p.pose(t, plop(1180 + 140 * (i % 3), .06), -21, [.3, -.3][i % 2])
     for i in range(5): p.pose(13.34 + .13 * i, plop(330 - 38 * i, .13), -21 - i, .2)
     p.pose(13.98, plop(494, .12), -17, -.2); p.pose(14.12, plop(622, .12), -17, .2)
     p.pose(w('same', 2) - .08, ting(1568, .4), -25)
