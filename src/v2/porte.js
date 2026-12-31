@@ -156,6 +156,8 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
     can: f => can(f), get user(){ return user() || null; }, get paid(){ return !!ACCT && acctPaid(); }, plan: () => acctPlan(), me: () => ACCT ? ACCT.me() : Promise.resolve(null), get checkout(){ return !!(ACCT && ACCT.checkoutOpen); },
     // the previous version, closed since 31/12: still open to this account? (functions/_lib/oldversion.js)
     get old(){ return !!(ACCT && ACCT.state.entitlements && ACCT.state.entitlements.old); },
+    // the badges as « Ton compte » shows them (compte.js): every badge, the ones this account can wear, the one on its videos, the ones that wait 24 h
+    allBadges(){ const a = badgeAcct() || {}, own = badgeOwned(), won = badgeWon(), now = Date.now(); return { cur: acctPaid() ? badgeMine() : 'none', all: BADGES.slice().sort((x, y) => BADGE_RARS.indexOf(x.rare) - BADGE_RARS.indexOf(y.rare)).map(b => ({ id: b.id, src: b.src, name: LANG === 'en' ? b.en : b.fr, rar: _t('rar.' + b.rare), col: BADGE_COL[b.rare], own: own.includes(b.id) || won.includes(b.id), until: ((a.pending || []).map(p => p.id === b.id ? Date.parse(p.until) : 0).find(u => u > now)) || 0 })) }; },
     account(){ acctOpen(); }, plans(why, from){ if (why) lockOpen(why, why); else apGo('pro', { from: from || 'menu' }); }, gallery(){ apGo('gallery'); }, help(){ helpOpen(true); },
     change(f){ if (ACCT) ACCT.onChange(() => setTimeout(f, 0)); document.addEventListener('stalak:plans', f); window.addEventListener('stalak:purchase', () => setTimeout(f, 0)); },
     /* the 1 euro week: its amounts come from Paddle, or nothing (never a guessed amount next to a payment button) */

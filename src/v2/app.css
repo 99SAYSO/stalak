@@ -281,9 +281,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .looks canvas{display:block;width:100%;height:auto;aspect-ratio:3/4;border:3px solid var(--ink);border-radius:9px;background:#0a0d14;margin-bottom:7px;transition:box-shadow var(--d2) ease}
 .looks .on canvas{box-shadow:0 0 0 4px var(--sky)}
 .looks .crw{position:absolute;right:6px;top:6px;width:19px;height:19px;fill:var(--y);stroke:var(--ink);stroke-width:1.500}
-.fxs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,112px);justify-content:center;gap:13px}
+.fxs{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;margin:0 -18px;padding:9px 18px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fxs::-webkit-scrollbar{display:none}
 .fxs button[hidden]{display:none}
-.fxs button{position:relative;text-align:center;font-size:13px;letter-spacing:-.01em;line-height:1.15}
+.fxs button{flex:none;width:73px;position:relative;text-align:center;font-size:13px;letter-spacing:-.01em;line-height:1.15}
 .fxs b{font-weight:800;display:block}
 .fxs canvas{display:block;width:100%;height:auto;aspect-ratio:3/4;border:3px solid var(--ink);border-radius:9px;background:#0a0d14;margin-bottom:8px;box-shadow:0 4px 0 var(--ink);transition:box-shadow var(--d2) ease,translate var(--d1) var(--out)}
 .fxs i{position:absolute;right:-5px;top:-7px;width:26px;height:26px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:50%;background:var(--sky);opacity:0;scale:.4;transition:opacity var(--d1) ease,scale var(--d2) cubic-bezier(.2,1.6,.4,1)}
@@ -403,14 +404,24 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .wl.hint::after{content:"\203a";--d:1}
 @keyframes arw{50%{transform:translateX(calc(5px*(var(--d,-1))))}}
 #uTime{bottom:calc(91px + var(--sb));height:32px}
-.tl{position:relative;display:flex;width:100%;height:32px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;isolation:isolate;background:#fff}
+/* isolation: its cursor and the ends of its effects stay in it. Without it they were seen through every page that covers the montage (31/12) */
+.tl{position:relative;isolation:isolate;display:flex;width:100%;height:32px;border:3px solid var(--ink);border-radius:12px;background:#fff}
+.tl s:first-child{border-radius:9px 0 0 9px}.tl s:last-of-type{border-radius:0 9px 9px 0}
 .tl s{display:block;height:100%;border-right:2.500px solid var(--ink);text-decoration:none;transform-origin:50% 100%}
 .tl s:last-of-type{border-right:0}
 .tl s.t0{background:var(--t1)}.tl s.t1{background:var(--t2)}.tl s.t2{background:var(--t3)}.tl s.t3{background:#a8efc4}.tl s.t4{background:#d9c2ff}
-/* an effect on the song: the star of the Effects button, at its place */
-.tl b{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M11 1.800C12 7.700 14.300 10 20.200 11 14.300 12 12 14.300 11 20.200 10 14.300 7.700 12 1.800 11 7.700 10 10 7.700 11 1.800Z' fill='%23fff' stroke='%230a0d14' stroke-width='2.600' stroke-linejoin='round'/%3E%3C/svg%3E") 50%/contain no-repeat;animation:stp 380ms cubic-bezier(.2,1.7,.4,1) both}
-@keyframes stp{0%{scale:0;rotate:-50deg}100%{scale:1;rotate:0deg}}
-.tl u{position:absolute;left:0;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:var(--ink);will-change:transform}
+/* an effect on the song: a pink block (the colour of the Effects button) as long as it is, that is slid, or pulled by its white edge */
+.tl b{position:absolute;top:-6px;bottom:-6px;min-width:17px;border:3px solid var(--ink);border-radius:9px;background:#ff8cc3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M11 1.800C12 7.700 14.300 10 20.200 11 14.300 12 12 14.300 11 20.200 10 14.300 7.700 12 1.800 11 7.700 10 10 7.700 11 1.800Z' fill='%230a0d14'/%3E%3C/svg%3E") 50%/13px no-repeat;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;animation:stp 380ms cubic-bezier(.2,1.7,.4,1) backwards;transition:left var(--d1) var(--out),width var(--d1) var(--out)}
+.tl b.still{animation:none}
+.tl b::before{content:"";position:absolute;inset:-9px -3px}
+.tl b i{position:absolute;right:-6px;top:3px;bottom:3px;width:9px;border:2.500px solid var(--ink);border-radius:5px;background:#fff;cursor:ew-resize;touch-action:none;z-index:1}
+.tl b i::before{content:"";position:absolute;inset:-14px -17px -14px -3px}
+.tl b.held{z-index:3;cursor:grabbing;box-shadow:0 0 0 4px rgba(255,140,195,.5)}
+.tl b em{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);padding:5px 10px;border-radius:9px;background:var(--ink);color:#fff;font-weight:700;font-size:13px;line-height:1.1;font-style:normal;white-space:nowrap;pointer-events:none}
+.tl b:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.pan .tl{flex:none;margin:8px 0 5px}
+@keyframes stp{0%{scale:0}100%{scale:1}}
+.tl u{position:absolute;left:0;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:var(--ink);will-change:transform;z-index:2;pointer-events:none}
 #save{bottom:calc(19px + var(--sb));width:auto}
 #see{bottom:calc(24px + var(--sb));width:auto}
 #app[data-s=wrap]:not(.auto) #see{bottom:calc(60px + var(--sb))}
@@ -539,6 +550,13 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 :host(.ck) #pMake .wk{visibility:hidden}   /* the cookie notice takes its place for a moment (cookies.js) */
 #pMake h2{position:relative}
 #pMake .bar{width:100%;position:relative}
+/* while a video is made, nothing of ours is drawn by the program: the snow and the bar are moved by the phone's graphics chip, and stay smooth */
+#pMake .bar i{transition:transform 500ms linear}
+#pMake::before{content:"";position:absolute;left:0;right:0;top:-360px;bottom:0;pointer-events:none;background:radial-gradient(circle at 12% 14%,rgba(255,255,255,.75) 0 2.2px,transparent 3px),radial-gradient(circle at 71% 31%,rgba(255,255,255,.6) 0 1.6px,transparent 2.4px),radial-gradient(circle at 38% 52%,rgba(255,255,255,.85) 0 2.8px,transparent 3.6px),radial-gradient(circle at 88% 69%,rgba(255,255,255,.7) 0 2px,transparent 2.8px),radial-gradient(circle at 24% 88%,rgba(255,255,255,.55) 0 1.4px,transparent 2.2px);background-size:220px 360px;animation:mks 16s linear infinite}
+#pMake:not(.on)::before{animation:none}
+@keyframes mks{to{transform:translateY(360px)}}
+@media (prefers-reduced-motion:reduce){#pMake::before{animation:none}}
+#app.paged :is(#ctl,#card,#rail) *{animation-play-state:paused!important}
 .pct{position:relative;color:#fff;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(10,13,20,.6)}
 
 .lh{display:flex;align-items:center;gap:14px;position:relative}
@@ -858,6 +876,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #pOk .sc>.okv{z-index:0;flex:none}
 .okv{position:relative;height:clamp(150px,calc(100cqh - 520px),300px);aspect-ratio:9/16;margin-bottom:16px}
 .okt{position:absolute;inset:0;animation:okt 620ms cubic-bezier(.2,1.3,.4,1) both}
+.okt video{position:absolute;inset:3.500px;width:calc(100% - 7px);height:calc(100% - 7px);object-fit:cover;border-radius:9px;opacity:0}
+.okt video.on{opacity:1}
 .okt canvas{width:100%;height:100%;border:3.500px solid var(--ink);border-radius:12px;box-shadow:0 0 0 2.500px #fff inset,0 5px 0 var(--ink);background:#0a0d14}
 @keyframes okt{0%{transform:translateY(-46px) scale(1.24) rotate(3deg);opacity:0}100%{transform:rotate(-2.500deg);opacity:1}}
 .okc{position:absolute;right:-27px;bottom:-12px;width:58px;height:58px;border-radius:50%;background:var(--ok);border:3.500px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;color:#fff;animation:okc 520ms cubic-bezier(.2,1.9,.4,1) 420ms both}

@@ -153,6 +153,17 @@ html.v2 #acctPage .free .v2sub .btn{grid-column:1/-1;grid-row:3;justify-content:
 html.v2 #acctPage .nopw #apPwEdit{grid-column:2/-1;grid-row:3;justify-self:start;margin-top:9px}
 html.v2 #acctPage .ap-pwf{padding:14px 0;border-top-color:#d6ecff}
 html.v2 #acctPage .ap-card h3{font:400 21px/1.15 "Lilita One",system-ui,sans-serif}
+html.v2 #acctPage #apAccount .v2bdg{box-sizing:border-box;border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);background:#fff;color:var(--ink);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px 10px;padding:16px}
+html.v2 #acctPage .v2bdg h3{margin:0}
+html.v2 #acctPage .v2bdg .n{font-size:14.500px;color:#3d4a63}
+html.v2 #acctPage .v2bdg .btn{min-height:44px;padding:0 14px;border-radius:14px;font-size:16px;box-shadow:0 3px 0 var(--ink)}
+html.v2 #acctPage .v2bdg ul{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+html.v2 #acctPage .v2bdg li{position:relative;aspect-ratio:1;border-radius:13px;background:#d6ecff;overflow:hidden}
+html.v2 #acctPage .v2bdg li img{position:absolute;left:0;top:9%;width:100%;height:auto;filter:brightness(0);opacity:.16}
+html.v2 #acctPage .v2bdg li:is(.own,.wait){background:#1f6fd6;box-shadow:inset 0 -5px 0 var(--c)}
+html.v2 #acctPage .v2bdg li:is(.own,.wait) img{filter:none;opacity:1}
+html.v2 #acctPage .v2bdg li:is(.cur,.wait){outline:3px solid #ffd025;outline-offset:0}
+html.v2 #acctPage .v2bdg p{grid-column:1/-1;margin:0;font-size:14.500px;line-height:1.35;color:#3d4a63}
 html.v2 #acctPage .ap-foot{margin-top:2px}
 html.v2 #acctPage .ap-foot .btn{width:100%;justify-content:center;min-height:54px}
 html.v2 #acctPage .ap-foot .ap-small{display:none}
@@ -1159,7 +1170,8 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
               <li data-i18n="pl.f.lyr60"><strong>Paroles écrites pour toi</strong>, 60 fois par jour</li>
               <li data-i18n="pl.f.cloud"><strong>Sauvegarde en ligne</strong> : 100 Go, sur tous tes appareils</li>
               <li data-i18n="pl.f.human"><strong>Parler à un humain</strong> : en direct, ou réponse par e-mail sous 24 h</li>
-              </ul>
+              <li data-i18n="pl.f.excl"><strong>Badges exclusifs</strong> + collabs d’artistes en premier</li>
+            </ul>
             </details>
           </article>
           <article class="pr-plan pl-card pl-pro" data-plan="pro" aria-labelledby="plProN">
@@ -1175,14 +1187,15 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
             <div class="pl-res">
               <p class="pl-res-t" data-i18n="pl.res.t">Ce que ça change pour toi</p>
               <ul>
-                <li data-i18n="pl.res.p1">Tes vidéos sortent sans filigrane</li>
+                <li data-i18n="pl.res.p1">Tes vidéos finissent sur toi : sans filigrane, ou avec ton badge</li>
                 <li data-i18n="pl.res.p2">Tous les filtres et les effets, pile sur le beat</li>
                 <li data-i18n="pl.res.p3">Des paroles mot par mot qui font chanter ton refrain</li>
               </ul>
             </div>
             <details class="pl-all"><summary data-i18n="pl.all">Tout ce qui est inclus</summary>
             <ul class="pr-feats">
-              <li data-i18n="pl.f.nowm"><strong>Aucun filigrane</strong></li>
+              <li data-i18n="pl.f.nowm"><strong>Choisis ton filigrane, ou aucun</strong></li>
+              <li data-i18n="pl.f.keep"><strong>Garde chaque badge que tu drop</strong> : ta collection grandit à chaque export</li>
               <li data-i18n="pl.f.fx"><strong>Les effets premium</strong></li>
               <li data-i18n="pl.f.text"><strong>Paroles mot par mot et karaoké</strong></li>
               <li data-i18n="pl.f.filters"><strong>Tous les filtres</strong> vidéo</li>
@@ -1201,7 +1214,7 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
               <p class="pl-res-t" data-i18n="pl.res.t">Ce que ça change pour toi</p>
               <ul>
                 <li data-i18n="pl.res.f1">Monte autant de vidéos que tu veux, coupées sur le rythme</li>
-                <li class="is-minus" data-i18n="pl.res.f2">Un petit filigrane sur chaque vidéo</li>
+                <li class="is-minus" data-i18n="pl.res.f2">Un badge filigrane au hasard sur chaque vidéo</li>
               </ul>
             </div>
             <details class="pl-all"><summary data-i18n="pl.all">Tout ce qui est inclus</summary>
@@ -1209,8 +1222,9 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
               <li data-i18n="pl.f.free"><strong>Montage illimité</strong>, coupé sur le rythme</li>
               <li data-i18n="pr.f.lyr0">Paroles à l’écran, phrase par phrase</li>
               <li data-i18n="pl.f.filters3">3 filtres</li>
-              <li class="is-minus" data-i18n="pl.f.wm">Un petit filigrane sur chaque vidéo</li>
-              </ul>
+              <li class="is-minus" data-i18n="pl.f.wm">Un badge filigrane au hasard sur chaque vidéo</li>
+              <li data-i18n="pl.f.drop">1 export sur 3 fait tomber un badge : passe Pro dans les 24 h pour le garder</li>
+            </ul>
             </details>
           </article>
         </div>

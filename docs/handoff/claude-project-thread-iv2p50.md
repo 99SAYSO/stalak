@@ -17,7 +17,9 @@
 3. Pousser `main` avant la branche.
 
 ## Textes corrigés (31/12, version de test)
-- Seuls sont retirés : choix et collection de badges, tailles de texte, calage au tap. Packs, mot par mot, karaoké et sauvegarde en ligne restent vendus.
+- Badges : sa demande du 31/12, 10 h 01 (« remettes les badges […] même avec l'abonnement, tu peux choisir si tu mets ou pas »). Ils sont de nouveau dans les formules, tarifs et conditions ; ne sont plus vendus que : tailles de texte et calage au tap.
+- « Ton compte » a une carte « Tes badges » (compte.js, `D.allBadges()` dans porte.js). Son bouton « Choisir » n'apparaît que si `StalakV2.badges()` existe : c'est le fil « Remettre packs, paroles et sauvegarde » qui la fait, avec le gain en fin d'export et le choix.
+- **Ne pas publier ces textes avant ce fil, ou garder l'ancienne version ouverte aux abonnés** (elle a le choix du badge). main v17 (effets) est fusionnée ici.
 - Page des formules de la V2 : `src/v2/formules.json`, appliqué par `porte.py` et `fabrique.py` (`src/markup.html` et `src/app.js` ne changent pas). Et `site_src/fr/tarifs.html`, `pricing.html`, `fr/conditions.html`, `terms.html`.
 
 ## Reste

@@ -177,7 +177,7 @@ const ACCT0 = window.StalakAccount || null;
 const V2_ABO = !!window.STALAK_V2 && /^(localhost|127\.0\.0\.1)$|^claude-[\w-]+\.stalak-site\.pages\.dev$/.test(location.hostname) && /[?&]abonne\b/.test(location.search);
 const V2_VOIR = !!window.STALAK_V2 && /^(localhost|127\.0\.0\.1)$|^claude-[\w-]+\.stalak-site\.pages\.dev$/.test(location.hostname) && (/[?&]voir=(merci|compte)(-creator|-gratuit)?\b/.exec(location.search) || null);
 const ACCT = !V2_VOIR ? ACCT0 : (() => { const plan = V2_VOIR[2] === '-creator' ? 'creator' : V2_VOIR[2] === '-gratuit' ? 'free' : 'pro', F = ['nowm', 'fx', 'text', 'filters', 'lyrics', 'tiktok'];
-  const st = { user: { id: 'essai', email: 'ton-adresse@exemple.com', displayName: 'sayso', avatarUrl: null, hasPassword: true, passwordSetAt: '2026-11-26T10:00:00Z', providers: ['google'] }, session: {}, badges: { starter: [], owned: [], keep: false, pending: [] }, stats: {},
+  const st = { user: { id: 'essai', email: 'ton-adresse@exemple.com', displayName: 'sayso', avatarUrl: null, hasPassword: true, passwordSetAt: '2026-11-26T10:00:00Z', providers: ['google'] }, session: {}, badges: plan === 'free' ? { starter: [], owned: [], keep: false, pending: [{ id: 'grillz', until: new Date(Date.now() + 18e6).toISOString() }] } : { starter: ['glace', 'gun', 'dollars', 'spirale'], owned: ['lunettes', 'micro', 'grillz'], keep: true, pending: [] }, stats: {},
     entitlements: { plan, features: plan === 'free' ? ['unlimited'] : plan === 'pro' ? F : [...F, 'pack5', 'pack10', 'pack30', 'cloud', 'human'], limits: {} }, subscription: plan === 'free' ? null : { status: 'active', plan, interval: 'month', currentPeriodEnd: '2027-01-26T10:00:00Z', cancelAt: null } };
   return Object.create(ACCT0, { state: { get: () => st }, me: { value: () => Promise.resolve(st) }, has: { value: f => st.entitlements.features.includes(f) }, updateProfile: { value: p => { st.user = Object.assign({}, st.user, p); return Promise.resolve(st); } } }); })();
 /* (10/12, end of the free trial) on a mock-up only (*.pages.dev, never stalak.app): ?sansessai shows the app as it will be once
@@ -200,7 +200,7 @@ let LANG = (() => {
   const nl = (navigator.languages && navigator.languages[0]) || navigator.language || '';
   return /^fr/i.test(nl) ? 'fr' : 'en';
 })();
-Object.assign(I18N_FR, {"pl.res.p1": "Tes vidéos sortent sans filigrane", "pl.f.nowm": "<strong>Aucun filigrane</strong>", "pl.res.f2": "Un petit filigrane sur chaque vidéo", "pl.f.wm": "Un petit filigrane sur chaque vidéo", "pr.f.lyr0": "Paroles à l’écran, phrase par phrase", "pl.f.text": "<strong>Paroles mot par mot et karaoké</strong>", "pl.p.text": "Paroles mot par mot et karaoké"}); Object.assign(I18N_EN, {"pl.res.p1": "Your videos come out with no watermark", "pl.f.nowm": "<strong>No watermark</strong>", "pl.res.f2": "A small watermark on every video", "pl.f.wm": "A small watermark on every video", "pr.f.lyr0": "On-screen lyrics, one line at a time", "pl.f.text": "<strong>Word-by-word and karaoke lyrics</strong>", "pl.p.text": "Word-by-word and karaoke lyrics"});
+Object.assign(I18N_FR, {"pr.f.lyr0": "Paroles à l’écran, phrase par phrase", "pl.f.text": "<strong>Paroles mot par mot et karaoké</strong>", "pl.p.text": "Paroles mot par mot et karaoké"}); Object.assign(I18N_EN, {"pr.f.lyr0": "On-screen lyrics, one line at a time", "pl.f.text": "<strong>Word-by-word and karaoke lyrics</strong>", "pl.p.text": "Word-by-word and karaoke lyrics"});
 for (const k of ["pl.p.clip"]){ delete I18N_FR[k]; delete I18N_EN[k]; }
 if (!STATIC_FR){
   STATIC_FR = {};
@@ -12587,6 +12587,8 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
     can: f => can(f), get user(){ return user() || null; }, get paid(){ return !!ACCT && acctPaid(); }, plan: () => acctPlan(), me: () => ACCT ? ACCT.me() : Promise.resolve(null), get checkout(){ return !!(ACCT && ACCT.checkoutOpen); },
     // the previous version, closed since 31/12: still open to this account? (functions/_lib/oldversion.js)
     get old(){ return !!(ACCT && ACCT.state.entitlements && ACCT.state.entitlements.old); },
+    // the badges as « Ton compte » shows them (compte.js): every badge, the ones this account can wear, the one on its videos, the ones that wait 24 h
+    allBadges(){ const a = badgeAcct() || {}, own = badgeOwned(), won = badgeWon(), now = Date.now(); return { cur: acctPaid() ? badgeMine() : 'none', all: BADGES.slice().sort((x, y) => BADGE_RARS.indexOf(x.rare) - BADGE_RARS.indexOf(y.rare)).map(b => ({ id: b.id, src: b.src, name: LANG === 'en' ? b.en : b.fr, rar: _t('rar.' + b.rare), col: BADGE_COL[b.rare], own: own.includes(b.id) || won.includes(b.id), until: ((a.pending || []).map(p => p.id === b.id ? Date.parse(p.until) : 0).find(u => u > now)) || 0 })) }; },
     account(){ acctOpen(); }, plans(why, from){ if (why) lockOpen(why, why); else apGo('pro', { from: from || 'menu' }); }, gallery(){ apGo('gallery'); }, help(){ helpOpen(true); },
     change(f){ if (ACCT) ACCT.onChange(() => setTimeout(f, 0)); document.addEventListener('stalak:plans', f); window.addEventListener('stalak:purchase', () => setTimeout(f, 0)); },
     /* the 1 euro week: its amounts come from Paddle, or nothing (never a guessed amount next to a payment button) */
