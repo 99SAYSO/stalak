@@ -50,8 +50,10 @@ SWAPS = [
     ("const projOpen = () => !!(S.song", "const projOpen = () => !window.STALAK_V2 && !!(S.song"),
     # the projects saved online hang on the line of « Mes snippets » (nuage.js)
     ("  const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);\n", "  const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);\n  if (v === 'gallery' && window.STALAK_V2){ apHide(); v2Do('gallery'); return; }\n"),
-    # a subscriber's own badge is chosen in the V1: the V2 does not show it nor can it take it off, so its videos never carry it (no watermark, as promised)
-    ("function badgeMine(){\n", "function badgeMine(){\n  if (window.STALAK_V2) return 'none';\n"),
+    # the badges (collection, choice, drop) are shown by the V2; a pack drops one badge at most, with its first video, as in the V1
+    ("function dropUi(d){\n", "function dropUi(d){\n  if (window.STALAK_V2){ v2Drop(d); return; }\n"),
+    ("async function badgeRoll(){\n", "async function badgeRoll(){\n  if (v2Job && v2Job.quiet){ S.dropX = null; return; }\n"),
+    ("async function badgeClaim(){\n", "async function badgeClaim(){\n  if (v2Job && v2Job.quiet) return;\n"),
     # the language changed from the account page: the V2 behind it follows
     ("  diag('langue : ' + LANG);\n  applyLang();\n};\n", "  diag('langue : ' + LANG);\n  applyLang(); v2Do('lang');\n};\n"),
     # the help: what the person sees is the V2, and the guide of the server is the V2's (functions/_lib/help-guide.js)
@@ -62,6 +64,9 @@ SWAPS = [
 ABONNE = [
     ("const ACCT = window.StalakAccount || null;\n", "const ACCT = window.StalakAccount || null;\nconst V2_ABO = !!window.STALAK_V2 && /^(localhost|127\\.0\\.0\\.1)$|^claude-[\\w-]+\\.stalak-site\\.pages\\.dev$/.test(location.hostname) && /[?&]abonne\\b/.test(location.search);\n"),
     ("function acctHas(feature){ return ", "function acctHas(feature){ if (V2_ABO && ['nowm', 'fx', 'text', 'filters', 'lyrics', 'clip', 'tiktok', 'pack5', 'pack10', 'pack30', 'cloud'].includes(feature)) return true; return "),
+    # nobody can sign in there: three badges already won, and each export wins one more
+    ("function badgeWon(){ ", "var v2Won; function badgeWon(){ if (V2_ABO) return v2Won = v2Won || ['peace', 'micro', 'grillz']; "),
+    ("async function badgeClaim(){\n", "async function badgeClaim(){\n  if (V2_ABO && !(v2Job && v2Job.quiet)){ const l = BADGES.filter(b => b.rare !== 'depart' && !badgeWon().includes(b.id)), b = l[Math.floor(Math.random() * l.length)]; if (b) v2Won.push(b.id); dropUi(b ? { id: b.id, kept: true, isNew: true } : null); return; }\n"),
     ("function acctPlan(){ return ", "function acctPlan(){ if (V2_ABO) return 'creator'; return "),
 ]
 

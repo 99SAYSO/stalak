@@ -205,6 +205,14 @@
 
     <section class="pan" data-p="format" aria-labelledby="tFmt"><h2 id="tFmt" data-t="fmT"></h2><div class="fmts"></div></section>
 
+    <section class="pan" data-p="badge" aria-labelledby="tBg">
+      <h2 id="tBg"><span data-t="bgT"></span> <small class="bgn"></small></h2>
+      <div class="bgs" role="group" aria-labelledby="tBg"></div>
+      <p class="bgw" aria-live="polite"></p>
+      <button type="button" class="btn y big bgy" data-a="badge-pro" data-t="bgGo"></button>
+      <div class="lkk"><a class="lnk bgr" target="_blank" rel="noopener" data-t="bgR"></a><button type="button" class="lnk" data-a="unpan" data-t="bgX"></button></div>
+    </section>
+
     <section class="pan" data-p="denied" aria-labelledby="tDen">
       <h2 id="tDen" data-t="dnT"></h2><p class="pp" data-t="dnP"></p>
       <button type="button" class="btn y" data-a="gallery" data-t="dnGo"></button>
@@ -286,9 +294,12 @@
       <button type="button" data-a="pan-look"><i class="ic" style="--c:#ffe28a"><svg viewBox="0 0 24 24"><use href="#i-look"/></svg></i><span data-t="tLook"></span></button>
       <button type="button" data-a="pan-fx"><i class="ic" style="--c:#ffb9d6"><svg viewBox="0 0 24 24"><use href="#i-fx"/></svg><em class="pro">Pro</em></i><span data-t="tFx"></span></button>
       <button type="button" data-a="pan-format"><i class="ic" style="--c:#d9c2ff"><svg viewBox="0 0 24 24"><use href="#i-format"/></svg></i><span data-t="tFormat"></span></button>
+      <button type="button" data-a="pan-badge"><i class="ic" style="--c:#fff"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.500" r="6"/><path d="M8.300 14.500L6.800 21l5.200-2.600L17.200 21l-1.500-6.500"/></svg></i><span data-t="tBdg"></span></button>
     </div>
   </nav>
 
+
+  <button type="button" id="drp" role="status"><i><img alt=""></i><div><b></b><span></span></div><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-next"/></svg></button>
 
   <section class="page" id="pMake"><img class="wk" data-src="a/m-casque.webp" alt=""><h2 data-t="mkT"></h2><div class="bar"><i></i></div><p class="pct">0 %</p><p class="pp" data-t="mkP"></p><button type="button" class="lnk" data-a="stop" data-t="mkX"></button></section>
 

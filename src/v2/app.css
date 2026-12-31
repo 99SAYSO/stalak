@@ -145,7 +145,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 /* the watermark: where it is in the video that is saved, at that moment (app.js, mark). Its cross holds on to its corner */
 #wm{position:absolute;pointer-events:none;left:calc(var(--mx,0)*100%);top:calc(var(--my,0)*100%);width:calc(var(--mw,.13)*100%);height:auto;opacity:0;transition:opacity var(--d3) ease}
 #app.mk #wm{opacity:.85}
-#app.nowm #wm,#app.sub #wm{opacity:0}
+#app.nowm #wm{opacity:0}
 /* the watermark's own little cross: the offer is there for those who touch it, and only for them */
 #nw{--nx:calc((var(--cw,280px) - 7px)*(var(--mx,0) + var(--mw,0)));--ny:calc((var(--ch,498px) - 7px)*var(--my,0));position:absolute;left:0;top:0;width:44px;height:44px;display:grid;place-items:center;opacity:0;visibility:hidden;transform:translate(calc(var(--cx,14px) + var(--nx) - 17px),calc(var(--cy,12px) + var(--ny) - 22px));transition:opacity var(--d1) ease,visibility 0s var(--d1)}
 #app.mt #nw{--ny:calc((var(--ch,498px) - 7px)*(var(--my,0) + var(--mh,0)))}
@@ -1064,10 +1064,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .pks em[hidden],.pro.cr[hidden]{display:none}
 #app.sub [data-p=pack] em.pro.cr:not([hidden]){display:inline-block}
 /* over the page « C'est enregistré »: the panel comes above, the page is dimmed */
-#app.paged.open[data-p=pack] #dock{z-index:6}
-#pOk::after{content:"";position:absolute;inset:0;z-index:5;background:rgba(6,18,56,.72);opacity:0;pointer-events:none;transition:opacity var(--d3) ease}
-#app.open[data-p=pack] #pOk::after{opacity:1}
-#app.open[data-p=pack] #pOk{pointer-events:none}
+#app.paged.open:is([data-p=pack],[data-p=badge]) #dock{z-index:6}
+#pOk::after,#pLib::after{content:"";position:absolute;inset:0;z-index:5;background:rgba(6,18,56,.72);opacity:0;pointer-events:none;transition:opacity var(--d3) ease}
+#app.open:is([data-p=pack],[data-p=badge]) .page::after{opacity:1}
+#app.open:is([data-p=pack],[data-p=badge]) .page{pointer-events:none}
 /* the words: their look, their text */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:3px solid var(--ink);border-radius:16px;background:#fff}
@@ -1082,7 +1082,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .on [data-anim=word] u{animation:wsw 2.400s linear infinite both}
 .on [data-anim=kara] u{color:#fff}
 [data-anim=kara] u::after{position:absolute;left:0;top:0;color:#ffe14d;opacity:0}
-[data-anim=kara] u:nth-child(1)::after{content:"la"}[data-anim=kara] u:nth-child(2)::after{content:"nuit"}[data-anim=kara] u:nth-child(3)::after{content:"danse"}
+[data-anim=kara] u::after{content:attr(data-w)}
 .on [data-anim=kara] u::after{animation:wsw 2.400s linear infinite both}
 .wsa u:nth-child(2),.wsa u:nth-child(2)::after{animation-delay:.350s!important}.wsa u:nth-child(3),.wsa u:nth-child(3)::after{animation-delay:.700s!important}
 @keyframes wsw{0%,12%{opacity:0}15%,68%{opacity:1}72%,100%{opacity:0}}
@@ -1110,3 +1110,33 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #pSn.old .snb .shr,#pSn.old .snv i{display:none}
 @container (max-height:740px){.fan{height:78px}.fan i{width:42px;height:70px;margin-left:-21px}.pks button{min-height:100px;padding-top:8px}.wsa i{height:44px}}
 @media (prefers-reduced-motion:reduce){.fan i,.wsa u,.wsa u::after{animation:none!important}}
+
+/* ---------- 31/12: the badges ---------- */
+#tBg small{font:800 14px/1 "DM Sans",sans-serif;color:var(--soft);white-space:nowrap}
+.bgs{display:grid;grid-template-columns:repeat(5,1fr);gap:9px 8px;justify-items:center}
+.bgs button{position:relative;width:min(58px,100%);aspect-ratio:1;border-radius:50%;border:3px solid var(--ink);background:#1f6fd6;box-shadow:inset 0 0 0 3px var(--c,transparent);display:grid;place-items:center;overflow:hidden;transition:transform var(--d1) var(--out)}
+.bgs button:active{transform:scale(.94)}
+.bgs button:first-child{background:#fff}
+.bgs svg{width:30px;height:30px}
+.bgs img{width:86%;height:auto;align-self:start;margin-top:9%}
+.bgs .no{background:#123a80}
+.bgs .no img{filter:brightness(0) invert(.82);opacity:.42}
+.bgs [aria-pressed=true]{outline:4px solid var(--sky);outline-offset:1px}
+.bgs .see{outline:3px solid var(--y);outline-offset:1px}
+.bgw{text-align:center;font-size:15px;line-height:1.35;font-weight:600;min-height:41px;text-wrap:balance}
+.bgy[hidden],.bgn[hidden]{display:none}
+[data-p=badge] .lkk{align-items:center}.bgr{color:var(--ink);display:inline-flex;align-items:center;margin:0}[data-p=badge] .lkk .lnk{margin:0}
+#drp{position:absolute;z-index:30;left:14px;right:14px;top:calc(10px + var(--st));max-width:420px;margin:0 auto;display:flex;align-items:center;gap:13px;padding:10px 12px;border:3px solid var(--ink);border-radius:22px;background:#fff;box-shadow:0 5px 0 var(--ink);text-align:left;opacity:0;visibility:hidden;transform:translateY(calc(-100% - 24px));transition:transform 360ms var(--out),opacity 200ms ease,visibility 0s 360ms}
+#drp.on{opacity:1;visibility:visible;transform:none;transition:transform 460ms cubic-bezier(.2,1.1,.4,1),opacity 160ms ease}
+#drp i{flex:none;width:62px;height:62px;border-radius:50%;border:3px solid var(--ink);background:#1f6fd6;box-shadow:inset 0 0 0 4px var(--c);display:grid;place-items:center}
+#drp img{width:42px;height:46px;object-fit:contain}
+#drp.on img{animation:drp 620ms cubic-bezier(.2,1.2,.4,1) 260ms both}
+@keyframes drp{0%{opacity:0;transform:scale(.6) rotate(-14deg)}100%{opacity:1;transform:none}}
+#drp div{flex:1;min-width:0}
+#drp b{display:block;font:400 21px/1.1 'Lilita One',sans-serif}
+#drp span{display:block;margin-top:3px;font-size:14.500px;line-height:1.25;font-weight:700;color:#3d4a63}
+#drp svg{flex:none;width:22px;height:22px}
+@container (max-height:720px){.rl[data-r=pv]{gap:7px}.rl[data-r=pv] .ic{width:40px;height:40px;border-radius:14px}.rl[data-r=pv] .ic svg{width:23px;height:23px}.rl[data-r=pv] button{gap:3px;font-size:12px}}
+@container (max-height:620px){.rl[data-r=pv]{gap:4px}.rl[data-r=pv] .ic{width:34px;height:34px;border-radius:12px}.rl[data-r=pv] .ic svg{width:20px;height:20px}}
+@container (max-height:740px){.bgs{grid-template-columns:repeat(7,1fr);gap:7px 5px}.bgs svg{width:22px;height:22px}}
+@media (prefers-reduced-motion:reduce){#drp{transform:none}#drp.on img{animation:none}}
