@@ -145,8 +145,8 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
     markAt(t){ const m = wmMark(); if (!m) return null; let own = !!m.id, im = own ? badgeImg(m.id) : WM_IMG; if (own && !m.fixed && !badgeThere(im) && (BADGE_LOAD[m.id] || {}).ko){ own = false; im = WM_IMG; } if (!badgeThere(im)) return null;
       const w = Math.round(Math.min(W, H) * (own ? BADGE_W : WM_W)), h = Math.round(w * im.naturalHeight / im.naturalWidth), [x, y] = m.fixed ? [W * WM_SAFE.l, H * WM_SAFE.t] : wmPos(t, W, H, w, h); return { src: im.src, x: x / W, y: y / H, w: w / W, h: h / H }; },
     /* ---- the words: laid on the voice by the app (ed), corrected by the V2 ---- */
-    words: { get lines(){ return S.lyrics.lines; }, ed: () => window.StalakM.ed, none(){ S.lyrics.mode = 'none'; },
-      set(i, text){ const l = S.lyrics.lines[i]; if (!l) return; l.text = String(text); delete l.wo; saveLyrics(); }, shift(i, d){ const l = S.lyrics.lines[i]; if (!l || l.t == null) return; l.t = Math.max(0, l.t + d); l.chk = false; saveLyrics(); },
+    words: { style(o){ Object.assign(S.lyrics.style, { pos: 'bot', size: 'm', deco: 'outline', hl: 'auto', anim: 'line', color: '#ffffff', font: 'tiktok' }, o); }, get lines(){ return S.lyrics.lines; }, ed: () => window.StalakM.ed, none(){ S.lyrics.mode = 'none'; },
+      set(i, text){ const l = S.lyrics.lines[i]; if (!l) return; l.text = String(text); saveLyrics(); }, shift(i, d){ const l = S.lyrics.lines[i]; if (!l || l.t == null) return; l.t = Math.max(0, l.t + d); l.chk = false; saveLyrics(); },
       // no voice was heard to lay them on: one after the other over the part
       even(text){ const l = parseLyrics(text), d = (S.segEnd - S.segStart) / Math.max(1, l.length); l.forEach((x, i) => { x.t = S.segStart + i * d; }); S.lyrics.lines = l; S.lyrics.mode = 'paste'; saveLyrics(); },
       // the first words of the part, for the little film of the offer
@@ -154,7 +154,9 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
       keep: () => ({ mode: S.lyrics.mode, lines: S.lyrics.lines.map(l => Object.assign({}, l)) }), put(o){ S.lyrics.mode = o ? o.mode : 'none'; S.lyrics.lines = o ? o.lines.map(l => Object.assign({}, l)) : []; } },
     /* ---- the account and the plans ---- */
     can: f => can(f), get user(){ return user() || null; }, get paid(){ return !!ACCT && acctPaid(); }, plan: () => acctPlan(), me: () => ACCT ? ACCT.me() : Promise.resolve(null), get checkout(){ return !!(ACCT && ACCT.checkoutOpen); },
-    account(){ acctOpen(); }, plans(why, from){ if (why) lockOpen(why, why); else apGo('pro', { from: from || 'menu' }); }, gallery(){ apGo('gallery'); }, help(){ helpOpen(true); },
+    // where the online saving goes, for the account that has it (nuage.js)
+    cloud(){ const u = user(); return u && can('cloud') ? { id: String(u.id), projects: ACCT.projects, files: ACCT.cloud } : null; },
+    account(){ acctOpen(); }, plans(why, from){ if (why) lockOpen(why, why); else apGo('pro', { from: from || 'menu' }); }, help(){ helpOpen(true); },
     change(f){ if (ACCT) ACCT.onChange(() => setTimeout(f, 0)); document.addEventListener('stalak:plans', f); window.addEventListener('stalak:purchase', () => setTimeout(f, 0)); },
     /* the 1 euro week: its amounts come from Paddle, or nothing (never a guessed amount next to a payment button) */
     offer(){ if (ACCT && !acctPaid()) of1Fetch(); const p = of1Here(); return p ? { today: p.today, then: p.then, fine: of1Fine() } : null; },

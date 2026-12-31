@@ -1028,3 +1028,65 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 @container (max-height:540px){#pApp .sc{justify-content:flex-start}}
 @container (max-width:350px){#pApp h2{font-size:22px}#pApp .okp{font-size:14px}#pApp .fine{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.apr,#pApp .btn,.tel *{animation:none!important}}
+/* ================= 31/12: packs, the look of the words, the online saving ================= */
+/* 5, 10 or 30 videos: the person's own takes in a fan, then the three sizes */
+.fan{position:relative;height:104px;margin-top:4px}
+.fan i{position:absolute;left:50%;bottom:0;width:56px;height:96px;margin-left:-28px;border:3px solid var(--ink);border-radius:9px;background:#0a0d14 50%/cover;box-shadow:0 3px 0 var(--ink);transform-origin:50% 150%;transform:rotate(calc(var(--k)*13deg))}
+.on>.fan i{animation:fan 460ms cubic-bezier(.2,1.2,.4,1) both}
+@keyframes fan{0%{transform:rotate(0deg) translateY(16px);opacity:0}100%{transform:rotate(calc(var(--k)*13deg));opacity:1}}
+.pks{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:4px}
+.pks button{display:flex;flex-direction:column;align-items:center;min-height:112px;padding:11px 4px 9px;border:3px solid var(--ink);border-radius:18px;background:#d9ecff;box-shadow:0 4px 0 var(--ink);font-size:14px;font-weight:800;line-height:1.2;transition:transform var(--d1) var(--out),box-shadow var(--d1) var(--out)}
+.pks button:nth-child(2){background:#ffe58a}.pks button:nth-child(3){background:#e6d7ff}
+.pks button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.pks b{font:400 36px/1 'Lilita One',sans-serif}
+.pks small{font-size:13px;font-weight:700;margin-top:3px}
+.pks em{font-style:normal;font-size:12px;font-weight:700;color:#3d4a63;margin-top:4px}
+.pks em[hidden],.pro.cr[hidden]{display:none}
+#app.sub [data-p=pack] em.pro.cr:not([hidden]){display:inline-block}
+/* over the page « C'est enregistré »: the panel comes above, the page is dimmed */
+#app.paged.open[data-p=pack] #dock{z-index:6}
+#pOk::after{content:"";position:absolute;inset:0;z-index:5;background:rgba(6,18,56,.72);opacity:0;pointer-events:none;transition:opacity var(--d3) ease}
+#app.open[data-p=pack] #pOk::after{opacity:1}
+#app.open[data-p=pack] #pOk{pointer-events:none}
+/* the words: their look, their text */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:3px solid var(--ink);border-radius:16px;background:#fff}
+.seg button{min-height:44px;border-radius:10px;font:400 18px/1 'Lilita One',sans-serif}
+.seg .on{background:var(--ink);color:#fff}
+.wsa{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.wsa button{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:14.500px;font-weight:800;line-height:1.2}
+.wsa i{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;height:50px;border:3px solid var(--ink);border-radius:13px;background:#0f3f94;color:#fff;font:800 13.500px/1 "TikTok Sans","DM Sans",sans-serif;overflow:hidden}
+.wsa .on i{box-shadow:0 0 0 4px var(--sky)}
+.wsa u{position:relative;text-decoration:none}
+.wsa em{position:absolute;right:-3px;top:-8px}
+.on [data-anim=word] u{animation:wsw 2.400s linear infinite both}
+.on [data-anim=kara] u{color:#fff}
+[data-anim=kara] u::after{position:absolute;left:0;top:0;color:#ffe14d;opacity:0}
+[data-anim=kara] u:nth-child(1)::after{content:"la"}[data-anim=kara] u:nth-child(2)::after{content:"nuit"}[data-anim=kara] u:nth-child(3)::after{content:"danse"}
+.on [data-anim=kara] u::after{animation:wsw 2.400s linear infinite both}
+.wsa u:nth-child(2),.wsa u:nth-child(2)::after{animation-delay:.350s!important}.wsa u:nth-child(3),.wsa u:nth-child(3)::after{animation-delay:.700s!important}
+@keyframes wsw{0%,12%{opacity:0}15%,68%{opacity:1}72%,100%{opacity:0}}
+.wsc{display:flex;justify-content:space-between;max-width:320px;width:100%;margin:2px auto 0}
+.wsc button{position:relative;width:48px;height:44px;display:grid;place-items:center}
+.wsc button::before{content:"";width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);background:var(--c)}
+.wsc [aria-pressed=true]::before{box-shadow:0 0 0 4px var(--sky)}
+.wsf{display:flex;gap:9px;overflow-x:auto;margin:0 -18px;padding:4px 18px 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wsf::-webkit-scrollbar{display:none}
+.wsf button{flex:none;height:46px;padding:0 15px;border:3px solid var(--ink);border-radius:14px;background:#0f3f94;color:#fff;white-space:nowrap}
+.wsf [aria-pressed=true]{box-shadow:0 0 0 4px var(--sky)}
+[data-p=wstyle] .lnk{margin:-4px 0 -8px}
+/* the online saving says where it is, under the title of « Mes snippets » */
+#pLib #cld{left:calc(var(--u)*20);top:calc(var(--u)*52 + var(--st));display:flex;align-items:center;gap:5px;color:#fff;font-size:13px;line-height:1.2;font-weight:700;white-space:nowrap;text-shadow:0 1px 3px rgba(8,26,76,.7);opacity:0;transition:opacity var(--d3) ease}
+#pLib.bk #cld{left:calc(var(--u)*16 + 60px);top:calc(var(--u)*13 + 9px + var(--u)*31 + var(--st))}
+#pLib #cld.on{opacity:1}
+#cld svg{width:17px;height:17px;stroke-width:2.600}
+#cld[data-k=ok] svg{fill:#7be38f;stroke:#7be38f}
+#cld[data-k=full] svg{stroke:var(--y)}
+/* one of them: taken off in two taps */
+#pSn .lh div{flex:1}
+.rb.del{margin-left:auto;display:flex;align-items:center;justify-content:center;gap:6px}
+.rb.del span:empty{display:none}
+.rb.del.ask{width:auto;padding:0 13px 0 10px;background:var(--red);color:#fff;font-size:15px;font-weight:800;white-space:nowrap}
+#pSn.old .snb .shr,#pSn.old .snv i{display:none}
+@container (max-height:740px){.fan{height:78px}.fan i{width:42px;height:70px;margin-left:-21px}.pks button{min-height:100px;padding-top:8px}.wsa i{height:44px}}
+@media (prefers-reduced-motion:reduce){.fan i,.wsa u,.wsa u::after{animation:none!important}}

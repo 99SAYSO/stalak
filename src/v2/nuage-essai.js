@@ -1,0 +1,12 @@
+/* Only in the page of a branch's test address (STALAK_ABONNE=1, fabrique.py), with ?abonne: nobody can sign in there, so the online space is made up in this browser (nothing leaves it) */
+if (/^(localhost|127\.0\.0\.1)$|^claude-[\w-]+\.stalak-site\.pages\.dev$/.test(location.hostname) && /[?&]abonne\b/.test(location.search)) (() => {
+let db; const open = () => db || (db = new Promise((ok, no) => { const q = indexedDB.open('stalak-nuage-essai', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }));
+const tx = async (mode, f) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error); }); }, get = k => tx('readonly', s => s.get(k)), put = (k, v) => tx('readwrite', s => s.put(v, k)), del = k => tx('readwrite', s => s.delete(k)), wait = ms => new Promise(r => setTimeout(r, ms)), copy = o => JSON.parse(JSON.stringify(o));
+const all = async () => { const k = (await tx('readonly', s => s.getAllKeys())).filter(k => k.startsWith('p:')); return Promise.all(k.map(get)); };
+const faux = { id: 'essai',
+  projects: { listAll: async () => ({ projects: (await all()).map(p => ({ id: p.id, name: p.name, updatedAt: p.at, coverUrl: null })).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) }), get: async id => { const p = await get('p:' + id); if (!p) throw Object.assign(new Error('x'), { code: 'not_found' }); return { id, name: p.name, state: copy(p.state), files: [], updatedAt: p.at }; },
+    save: async (id, name, state) => { const o = await get('p:' + id); await put('p:' + id, { id, name: name || o && o.name || '', state: copy(state), at: new Date().toISOString() }); return { ok: true }; }, remove: id => del('p:' + id) },
+  files: { upload: async (p, f, id, o) => { if (!await get('f:' + p + id)){ for (let i = 1; i < 8; i++){ await wait(160); if (o.signal && o.signal.aborted) throw Object.assign(new Error('aborted'), { code: 'aborted' }); o.onProgress(f.size * i / 8); } await put('f:' + p + id, await f.arrayBuffer()); } o.onProgress(f.size); },
+    download: async (p, f, o) => { for (let i = 1; i < 6; i++){ await wait(120); o.onProgress(f.size * i / 6); } const b = await get('f:' + p + f.id); if (!b) throw new Error('gone'); return new File([b], f.name, { type: f.type }); } } };
+const me = Nuage.me; Nuage.me = who => me(who || faux);
+})();
