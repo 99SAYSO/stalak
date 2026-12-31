@@ -3,7 +3,7 @@
    payment. A file used by several of them is kept once. Some phones refuse to keep a file object: its bytes then. Whatever cannot be kept is simply not there */
 window.Garde = (() => {
 'use strict';
-const MAX = 12, SRC = 3, HEAVY = 500e6, BYTES = 160e6; let db = null, line = Promise.resolve();
+const MAX = 12, ALL = 60, SRC = 3, HEAVY = 500e6, BYTES = 160e6; let db = null, line = Promise.resolve();
 const open = () => db || (db = new Promise((ok, no) => { const q = indexedDB.open('stalak-v2', 1); q.onupgradeneeded = () => { q.result.createObjectStore('meta', { keyPath: 'id' }); q.result.createObjectStore('file'); };
   q.onsuccess = () => { const d = q.result; d.onversionchange = () => { d.close(); db = null; }; d.onclose = () => { db = null; }; ok(d); }; q.onerror = q.onblocked = () => no(q.error || new Error('blocked')); }).catch(e => { db = null; throw e; }));
 const tx = async (mode, f) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction(['meta', 'file'], mode); let r = null; t.oncomplete = () => ok(r ? r.result : undefined); t.onabort = t.onerror = () => no(t.error || new Error('not kept')); r = f(t.objectStore('meta'), t.objectStore('file')) || null; }); };
@@ -11,9 +11,11 @@ const tx = async (mode, f) => { const d = await open(); return new Promise((ok, 
 const job = f => { const r = line.then(f); line = r.catch(() => {}); return r; };
 const list = async () => ((await tx('readonly', m => m.getAll())) || []).sort((a, b) => b.at - a.at), get = id => tx('readonly', m => m.get(id));
 const files = m => [m.out, ...(m.from ? [m.from.song.key, ...m.from.takes.map(k => k.key)] : [])].filter(Boolean);
+// the videos made at once (m.pack) count for one, or a pack of 30 would push all the others out. Those cut from the same song and the same takes share their files: the edit stays open for all of them
+const firsts = (l, by, n) => { const s = new Set(); return l.filter(m => { const k = by(m); if (!s.has(k) && s.size >= n) return false; s.add(k); return true; }); }, made = m => m.from ? files({ from: m.from }).join() || m.id : m.id;
 // the limits, then the files that nothing uses any more
-async function tidy(){ const l = await list(), kept = l.filter(m => !m.draft), gone = [...kept.slice(MAX), ...l.filter(m => m.draft).slice(1)]; if (gone.length) await tx('readwrite', s => { gone.forEach(m => s.delete(m.id)); });
-  for (const m of kept.slice(0, MAX).filter(m => m.src).slice(SRC)) await light(m); const used = new Set((await list()).flatMap(files)), old = ((await tx('readonly', (s, f) => f.getAllKeys())) || []).filter(k => !used.has(k)); if (old.length) await tx('readwrite', (s, f) => { old.forEach(k => f.delete(k)); }); }
+async function tidy(){ const l = await list(), kept = l.filter(m => !m.draft), stay = firsts(kept, m => m.pack || m.id, MAX).slice(0, ALL), gone = [...kept.filter(m => !stay.includes(m)), ...l.filter(m => m.draft).slice(1)]; if (gone.length) await tx('readwrite', s => { gone.forEach(m => s.delete(m.id)); });
+  const w = stay.filter(m => m.src), open = firsts(w, made, SRC); for (const m of w) if (!open.includes(m)) await light(m); const used = new Set((await list()).flatMap(files)), old = ((await tx('readonly', (s, f) => f.getAllKeys())) || []).filter(k => !used.has(k)); if (old.length) await tx('readwrite', (s, f) => { old.forEach(k => f.delete(k)); }); }
 const light = m => tx('readwrite', s => { s.put(Object.assign(m, { src: false, from: null })); });
 // room is made by letting go of the oldest: what they were made of first, then (only for a video that is saved) the videos themselves
 async function room(draft){ const l = (await list()).filter(m => !m.draft), old = l.filter(m => m.src).pop(); if (old) await light(old); else if (!draft && l.length > 1) await tx('readwrite', s => { s.delete(l[l.length - 1].id); }); else return false; await tidy(); return true; }
@@ -32,5 +34,5 @@ const keep = (meta, blob, src) => job(async () => { try { const m = Object.assig
     if (dr && !m.src) return null; await put(s => { s.put(m); }, dr); await tidy(); return m; } catch(e){ console.warn('not kept', e && (e.name + ' ' + e.message)); return null; } });
 const video = async id => { const m = await get(id); return m ? read(m.out, m.type || 'video/mp4') : null; };
 const source = async id => { const m = await get(id); if (!m || !m.from) return null; const back = async o => { const c = Object.assign({}, o); if (o.key){ c.blob = await read(o.key, o.type); if (!c.blob) throw new Error('file gone'); } return c; }, song = await back(m.from.song), takes = []; for (const k of m.from.takes) takes.push(await back(k)); return { song, takes }; };
-return { list: () => list().catch(() => []), keep, video, source, drop: id => job(async () => { await tx('readwrite', s => { s.delete(id); }); await tidy(); }).catch(() => {}) };
+return { list: () => list().catch(() => []), get: id => get(id).catch(() => null), keep, video, source, drop: id => job(async () => { await tx('readwrite', s => { s.delete(id); }); await tidy(); }).catch(() => {}) };
 })();

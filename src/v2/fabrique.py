@@ -7,7 +7,7 @@ The V2 is the redesign he approved as a mock-up (site_src/maquette/): the camera
   copy of it (src/v2/porte.py + src/v2/porte.js): src/app.js itself is not touched, the V1 stays the same to the last byte.
 
 STALAK_V2=0 python3 build_site.py: only the V1, as before. Otherwise / and /fr/ are the V2, and the V1 stays at /v1/ and /fr/v1/
-(not for Google): « l'ancienne version », where subscribers find what the V2 does not have (cutting by hand, the cloud…)."""
+(not for Google): « l'ancienne version », where subscribers find what the V2 does not have (cutting by hand…)."""
 import hashlib
 import html as H
 import json
@@ -17,7 +17,7 @@ import porte
 
 IMG = '/img/v2/'
 LAST_V1 = 'v8'   # the version (functions/_lib/releases.js) that the pages /v1/ count their visits with: the two can be told apart
-JS = ['engine', 'offre', 'montage', 'ralenti', 'lecteur', 'caler', 'importer', 'garde', 'sortie', 'retour', 'nuit', 'app', 'cookies', 'compte']
+JS = ['engine', 'offre', 'montage', 'ralenti', 'styles', 'lecteur', 'caler', 'importer', 'garde', 'nuage', 'sortie', 'retour', 'nuit', 'app', 'cookies', 'compte']
 
 
 def ver(name, data):
@@ -67,7 +67,8 @@ def make(out, src, meta, PAGE, VENDOR, ASSETS, app_js, css, markup, consent, fon
         b = text.encode('utf-8'); n = ver(name, b); (out / 'assets' / n).write_bytes(b); return '/assets/' + n
     # 2. the programs of the V2, in one file; the face finder is a module of its own (a worker)
     face = asset('visage.mjs', read('visage.mjs'))
-    js = '\n'.join('/* ' + n + '.js */\n' + read(n + '.js') for n in JS)
+    # (nuage-essai.js: an online space made up in the browser, for ?abonne on the test address of a branch, where nobody can sign in)
+    js = '\n'.join('/* ' + n + '.js */\n' + read(n + '.js') for n in JS + (['nuage-essai'] if os.environ.get('STALAK_ABONNE') == '1' else []))
     # two functions with one name in a file: the second one silently takes the place of the first (30/12: every video read by the page's own player wiped the montage)
     for f in sorted(os.listdir(os.path.dirname(os.path.abspath(__file__)))):
         if f.endswith('.js'):
@@ -81,7 +82,7 @@ def make(out, src, meta, PAGE, VENDOR, ASSETS, app_js, css, markup, consent, fon
     entry = paths(read('entree.js'), 'entree.js'); light = read('dehors.css'); boot = read('chargeur.js'); dress = paths(read('compte.css'), 'compte.css')
     hide = 'html.v2 body>*:not(#v2)' + ''.join(':not(' + s + ')' for s in OVER) + '{display:none!important}'
     for lang in ('en', 'fr'):
-        t = markup[lang]; P = PAGE[lang]
+        t = porte.offer(markup[lang], lang); P = PAGE[lang]
         # 4. what Google reads and the links to the other pages: in the page itself, opened by « À propos de Stalak »
         about = []
         for mark in ('<section class="proof"', '<div class="bands"', '<footer class="ft"'):

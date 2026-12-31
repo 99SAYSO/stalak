@@ -1,28 +1,32 @@
-# Un seul paywall, au bon moment (31/12)
+# Un seul paywall pour les gratuits, à partir de « Salle » (31/12)
 
-Branche `claude/project-thread-rlajex`, à jour avec `main` `85d777bb` (v16). Test : https://claude-project-thread-rlajex.stalak-site.pages.dev/fr/?v=2 (vue abonné : `?abonne&v=2`). Aucune migration. **PAS EN LIGNE : attend l'essai et le oui du propriétaire.**
+Branche `claude/project-thread-rlajex`. Contient `main` v17 (`ab4edd4c`), `claude/project-thread-m1zpiu` (`95542302` : packs, mot par mot, sauvegarde en ligne, badges) et donc `claude/project-thread-iv2p50` (`a181998f` : « Ton compte », page de bienvenue, formules). **Publier cette branche publie les trois.** Aucune migration.
+Test : https://claude-project-thread-rlajex.stalak-site.pages.dev/fr/?v=3 (vue abonné : `?abonne&v=3`). **PAS EN LIGNE : attend l'essai et le oui du propriétaire.**
 
-## Demande
-« fais en sorte d'avoir les meilleures propositions d'abonnement lors de l'utilisation d'un utilisateur free […] au meilleur moment qui ramène sur un beau paywall » (31/12, 7 h 38).
+## Demandes
+- 7 h 38 : « les meilleures propositions d'abonnement […] au meilleur moment qui ramène sur un beau paywall ».
+- 9 h 46 : « je veux que tu gardes celui qu'on avait avant animés etc avec la foule et tout. Si ya un truc important à améliorer fais le mais sinon reprend le et personnalise selon où appuie l'utilisateur et ajoute le fait qu'on puisse voir visuellement les + des abonnements ».
+- 10 h 14, sur la v=2 (l'écran de fin de la V2 détourné en paywall) : « c'est un peu du n'importe quoi le paywall, refais le ». La v=2 est jetée. Ne pas refaire : onglets, pastilles, mots seuls sans sens, films minuscules collés aux bords.
 
-**31/12, 9 h 46, il a vu la première version et tranché** : « je veux que tu gardes celui qu'on avait avant animés etc avec la foule et tout. Si ya un truc important à améliorer fais le mais sinon reprend le et personnalise selon où appuie l'utilisateur et ajoute le fait qu'on puisse voir visuellement les + des abonnements comme ta fais dans ton paywall. » Le panneau de glace est donc retiré.
+## Le paywall (V2 seulement, `src/app.js` et `src/mobile4.js` intacts)
+- C'est « Salle », de l'ancienne version (`src/mobile4.js`, choix du propriétaire du 24/11) : salle, lumières, mascotte, titre DM Sans avec les mots en jaune, Creator Plus au-dessus, Pro dessous et choisi d'avance, annuel d'abord, un seul bouton, vrais avis (`site_src/avis.json`). `#pPay` dans `page.html`, bloc « the paywall » à la fin de `app.css`, bloc « the paywall: the concert hall » dans `app.js`.
+- Image coupée en deux couches (`img/salle.webp` sans la foule, `img/foule.webp` détourée) : la foule saute et la mascotte tombe puis danse sur le tempo de son morceau (`--ph`, `--beat`).
+- `wall(why, n)` l'ouvre, toujours sur un toucher, jamais seul ; `unwall()` le ferme et rend l'écran d'avant, son compris. `why` = `pro` (Mon compte), `mark` (croix du filigrane), `fx`, `look`, `words` (bande « Tu essaies… »), `lyrics` (paroles automatiques), `badge`, `pack`, `done` (écran de fin). Il donne le titre, le premier film et la formule choisie d'avance (Creator Plus pour les packs).
+- Quatre petits films de sa vidéo (`Offer.films` dans `offre.js`) : filigrane effacé, vrais effets (`styRow(first)` en prépare six), paroles, vrais filtres, ×30, nuage, badges. L'image est réduite une seule fois par image de la vidéo. Sans vidéo (Mon compte) : le film de l'accueil.
+- Prix : `D.price(formule, 'month' | 'year' | 'ym' | 'off')`. Le bouton ouvre le paiement tout de suite (`v2Pay`, `v2Open`, `v2Back` dans `porte.js`) ; pas connecté : connexion, puis paiement. Fermé ou refusé : le paywall repart. Payé : le bouton attend la formule et ne revient jamais (personne ne paie deux fois), avec un message au bout de 40 s.
+- Après le paiement, ce qui était demandé se fait : vidéo refaite sans filigrane, pack fabriqué, paroles écrites, badges ouverts. Puis la page « Bienvenue » (`V2.merci`) : `welcome()` dans `app.js` dit quand elle peut venir (jamais sur un paiement, une prise ou une vidéo qui se fabrique). Avant, elle ne s'ouvrait jamais quand un montage était là.
+- Un abonné Pro qui touche les packs va sur la page des formules, comme avant.
+- Écran de fin : inchangé, son bouton ouvre le paywall ; texte « 49,99 € par an, ou 7,99 € par mois ».
+- Compteurs, une fois par visite : `pw_shown_*` et `pw_go_*` (pro, mark, fx, look, words, lyrics, badge, pack, done).
 
-## Constat
-Depuis la fin de l'offre à 1 $ (v13 + v15) : 9 personnes sur la page des formules, 2 ont ouvert le paiement, 1 a payé. Le bouton disait 7,99 $ par mois et menait à une autre page, loin de la vidéo, qui montrait 4,17 $ facturés 49,99 $ par an.
-
-## Ce qui change (V2 seulement, `src/app.js` intact)
-- Un seul paywall : la scène de l'écran de fin (`#pDone` : foule, lumières, mascotte, barre gratuit / Pro), ouverte par un toucher, jamais seule : croix du filigrane, case Pro, bande « Tu essaies… », paroles automatiques, « 10 vidéos d'un coup ». `S.wall` = ouverte par un toucher (et d'où), `S.why` = ce qui a été touché, `S.tier` = Pro ou Creator Plus. Voir `wall()`, `unwall()`, `tier()`, `pw()`, `stage()` dans `src/v2/app.js`.
-- Titre, bouton, côté payant de la grande vidéo et premier petit film suivent ce qui a été touché.
-- Les plus en images : quatre petits films de sa vidéo (`Offer.tiles`). Pro : sans filigrane, effets, paroles, filtres. Creator Plus : 5 à 30 vidéos, mot par mot, sauvegarde en ligne, sans filigrane.
-- Mois ou année choisi sur place (mois d'abord), aussi sur l'écran de fin. Le bouton montre le prix exact et ouvre le paiement directement (`v2Pay`, `v2Open`, `v2Back` dans `src/v2/porte.js`).
-- Pas connecté : connexion, puis paiement par-dessus la vidéo. Paiement fermé : la vidéo repart. Paiement impossible : dit sur l'écran. Payé : le bouton attend la formule, impossible de payer deux fois. Paroles demandées : elles se lancent après le paiement.
-- « Toutes les formules » garde l'ancienne page (codes partenaires, Creator Plus). Le bouton de « Mon compte » n'a pas changé.
-- Compteurs, une fois par visite : `pw_shown_*` et `pw_go_*` (mark, fx, look, lyrics, pack, done). `plans_open` est envoyé au toucher du bouton.
-- Repris de `f0o8r9` : le correctif de `functions/_lib/spotify.js` (sans lui Cloudflare refuse la mise en place).
+## Règles de fusion
+- Garder les remplacements de `porte.py` : `plResume`, `plans_open`, et celui de `proThanksMaybe` (juste avant `ptOpen`).
+- Garder `#wm` visible pour un abonné qui a un badge (ne pas remettre `#app.sub #wm{opacity:0}`).
+- Ne jamais montrer Clignote ni 1, 2, 3 (retirés par lui). Pas d'essai gratuit, pas d'offre à 1 $.
 
 ## Vérifié
-186 tests serveur sur 186. Téléphone simulé 390x844, 390x664, 375, 320 et ordinateur, français et anglais : chaque porte d'entrée, paiement fermé, bloqué, réussi depuis l'écran de fin (vidéo refaite sans filigrane), connexion par mot de passe et par Google (retour simulé), abonné qui se connecte. Paddle remplacé par un faux : **aucun vrai paiement essayé, aucun vrai iPhone.**
+Tests serveur passés. Téléphone simulé 430x932, 390x844, 390x744, 390x664, 375x667, 375x553, 320x568 et ordinateur, français et anglais : les neuf entrées, paiement fermé, refusé, payé (montage, écran de fin, pack, paroles, badge, Mon compte), formule qui arrive en retard, connexion par mot de passe et retour de Google, abonné qui se connecte, retour arrière, Échap. Paddle remplacé par un faux : **aucun vrai paiement, aucun vrai iPhone.** Connexion et paiement ne marchent pas sur l'adresse de test.
 
-## Pour publier
-À mettre en ligne avec le retour des packs, du mot par mot et de la sauvegarde en ligne, ou avec leur accès dans l'ancienne version (`claude/project-thread-iv2p50`) : ce paywall les vend. À la fusion avec cette branche : `V2.merci` ne s'ouvre qu'une fois la vidéo refaite par `paid()` ; garder les deux remplacements de `porte.py` (`plResume`, `plans_open`).
-Refusionner `main` (deux autres fils touchent `src/v2`), refabriquer SANS `STALAK_ABONNE`, ajouter la version dans `functions/_lib/releases.js`. À juger ensuite : `pw_go_*` sur `pw_shown_*`, puis paiements ouverts et réussis (repère 9, 2, 1).
+## Pour publier (Chef de projet)
+Refusionner `main` s'il a bougé, prendre v18 (`VERSION` et une ligne dans `functions/_lib/releases.js`), refabriquer SANS `STALAK_ABONNE` (`grep -c V2_ABO public/assets/app2.*.js` = 0, `grep -c stalak-nuage-essai public/assets/v2.*.js` = 0), jamais avec `STALAK_V2=0`.
+À juger ensuite : `pw_go_*` sur `pw_shown_*`, puis paiements ouverts et réussis. Repère d'avant (v13 et v15) : 9 pages des formules, 2 paiements ouverts, 1 payé.
