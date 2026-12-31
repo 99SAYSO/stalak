@@ -1,0 +1,1 @@
+{ "name": "hook-bandlab", "private": true, "type": "module", "dependencies": { "three": "0.187.0" }, "devDependencies": { "esbuild": "0.28.2", "simple-icons": "*" } }
