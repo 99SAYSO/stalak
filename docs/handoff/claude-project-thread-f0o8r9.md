@@ -1,6 +1,13 @@
 # Export, depth map et effets à déplacer (30/12/2026, nuit)
 
-Branche `claude/project-thread-f0o8r9`, code `96dc13a6`, partie de `main` `2868f453` (v12). Test : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne&v=33 . Aucune migration. **PAS EN LIGNE : attend son essai et son oui.** Remplace la section suivante (v=31).
+Branche `claude/project-thread-f0o8r9`, code `021a2fde`, partie de `main` `2868f453` (v12). Test : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne&v=34 . Aucune migration. **PAS EN LIGNE : attend son essai et son oui.** Remplace la section suivante (v=31). À jour avec main v15 : publier en **v16**.
+
+**31/12, 6 h 59, son essai de la v=33 sur iPhone : « ça a l'air de bien marcher », mais il veut les mains détachées sur iPhone.** Fait dans la v=34 :
+- Le calcul détaillé (Depth Anything V2 Small) réécrit pour le moteur déjà chargé (MediaPipe) : `site_src/vendor/voit-1/proche.tflite`, 25,5 Mo (limite Cloudflare : 26,2 Mo par fichier), images de 196 x 350. Résultat identique à 99,98 % à l'original. Fabriqué par `tools/profondeur/vers-tflite.py`.
+- Mémoire de la page dans Chromium : 438 Mo, contre 430 avec le calcul léger de la v=33 et 570 avec le moteur de la v=32.
+- Le calcul léger (`relief.tflite`) ne sert plus qu'après une page fermée en plein calcul. Marque renommée `stalak:relief2`.
+- Contrôlé : parcours complet (son, 2 vidéos, Depth map, Flash relief, export) en forçant le calcul iPhone. Pas essayé sur un vrai iPhone.
+- Cette section remplace, pour iPhone et Safari, le calcul léger décrit dessous.
 
 **31/12, 0 h 10, son essai de la v=32 : Depth map fermait la page, deux fois de suite.** Cause mesurée, pas prouvée sur un vrai appareil : la mémoire (moteur de Safari, WebKitGTK : page de 1 à 1,8 Go avec le calcul fin). Corrigé dans la v=33 :
 - Calcul fin (Depth Anything V2, `/vendor/relief-2/`) seulement sur ordinateur avec Chrome ou Edge (`roomy` dans `src/v2/visage.mjs`). iPhone, Android, Safari, Firefox : calcul léger (MiDaS, `/vendor/voit-1/relief.tflite`), environ +100 Mo au lieu de +240 (mesuré dans Chromium). Silhouette nette, mains fondues dans le corps.
