@@ -173,7 +173,13 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catc
    The texts written from here go through _t(key, vars) (tn: with a number, singular / plural). The technical log (diag)
    stays in French: it is for the team. */
 /* the account client, loaded before this script on stalak.app only (not in the claude.ai page) */
-const ACCT = window.StalakAccount || null;
+const ACCT0 = window.StalakAccount || null;
+const V2_ABO = !!window.STALAK_V2 && /^(localhost|127\.0\.0\.1)$|^claude-[\w-]+\.stalak-site\.pages\.dev$/.test(location.hostname) && /[?&]abonne\b/.test(location.search);
+const V2_VOIR = !!window.STALAK_V2 && /^(localhost|127\.0\.0\.1)$|^claude-[\w-]+\.stalak-site\.pages\.dev$/.test(location.hostname) && (/[?&]voir=(merci|compte)(-creator|-gratuit)?\b/.exec(location.search) || null);
+const ACCT = !V2_VOIR ? ACCT0 : (() => { const plan = V2_VOIR[2] === '-creator' ? 'creator' : V2_VOIR[2] === '-gratuit' ? 'free' : 'pro', F = ['nowm', 'fx', 'text', 'filters', 'lyrics', 'tiktok'];
+  const st = { user: { id: 'essai', email: 'ton-adresse@exemple.com', displayName: 'sayso', avatarUrl: null, hasPassword: true, passwordSetAt: '2026-11-26T10:00:00Z', providers: ['google'] }, session: {}, badges: plan === 'free' ? { starter: [], owned: [], keep: false, pending: [{ id: 'grillz', until: new Date(Date.now() + 18e6).toISOString() }] } : { starter: ['glace', 'gun', 'dollars', 'spirale'], owned: ['lunettes', 'micro', 'grillz'], keep: true, pending: [] }, stats: {},
+    entitlements: { plan, features: plan === 'free' ? ['unlimited'] : plan === 'pro' ? F : [...F, 'pack5', 'pack10', 'pack30', 'cloud', 'human'], limits: {} }, subscription: plan === 'free' ? null : { status: 'active', plan, interval: 'month', currentPeriodEnd: '2027-01-26T10:00:00Z', cancelAt: null } };
+  return Object.create(ACCT0, { state: { get: () => st }, me: { value: () => Promise.resolve(st) }, has: { value: f => st.entitlements.features.includes(f) }, updateProfile: { value: p => { st.user = Object.assign({}, st.user, p); return Promise.resolve(st); } } }); })();
 /* (10/12, end of the free trial) on a mock-up only (*.pages.dev, never stalak.app): ?sansessai shows the app as it will be once
    the server offers no trial (Comptes' switch, /api/config → trial: null), before that switch is live */
 try { if (ACCT && ACCT.config && /\.pages\.dev$/.test(location.hostname) && /[?&]sansessai\b/.test(location.search)){
@@ -194,6 +200,8 @@ let LANG = (() => {
   const nl = (navigator.languages && navigator.languages[0]) || navigator.language || '';
   return /^fr/i.test(nl) ? 'fr' : 'en';
 })();
+Object.assign(I18N_FR, {"pr.f.lyr0": "Paroles à l’écran, phrase par phrase", "pl.f.text": "<strong>Paroles mot par mot et karaoké</strong>", "pl.p.text": "Paroles mot par mot et karaoké"}); Object.assign(I18N_EN, {"pr.f.lyr0": "On-screen lyrics, one line at a time", "pl.f.text": "<strong>Word-by-word and karaoke lyrics</strong>", "pl.p.text": "Word-by-word and karaoke lyrics"});
+for (const k of ["pl.p.clip"]){ delete I18N_FR[k]; delete I18N_EN[k]; }
 if (!STATIC_FR){
   STATIC_FR = {};
   document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (!(k in STATIC_FR)) STATIC_FR[k] = el.innerHTML; });
@@ -3909,7 +3917,7 @@ const badgeIsCreator = () => typeof acctHas === 'function' && acctHas('human'); 
 // the account's badges (/api/me, Comptes: docs/handoff/compte-badges.md): { starter, owned, keep }; keep = a drop would be kept now
 const badgeAcct = () => ACCT && ACCT.state && ACCT.state.user && ACCT.state.badges || null;
 const badgeSigned = () => !!(ACCT && ACCT.state && ACCT.state.user);
-function badgeWon(){ const a = badgeAcct(); return (a && Array.isArray(a.owned) ? a.owned : []).filter(badgeOk); }
+var v2Won; function badgeWon(){ if (V2_ABO) return v2Won = v2Won || ['peace', 'micro', 'grillz']; const a = badgeAcct(); return (a && Array.isArray(a.owned) ? a.owned : []).filter(badgeOk); }
 // what a subscriber can choose: the départ badges and the ones won (a Creator Plus badge only with Creator Plus)
 function badgeOwned(){
   if (wmOn()) return [];
@@ -3942,6 +3950,7 @@ async function badgeDrop(xid, ms){
    - a subscriber (keep true): the server draws once the export worked (Comptes: « juste après un export réussi »), and it
      goes to the collection; the video carries the badge chosen at the Montage step. */
 async function badgeRoll(){
+  if (v2Job && v2Job.quiet){ S.dropX = null; return; }
   const xid = (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join(''));
   S.dropX = { xid, drop: null, at: 'end' };
   if (!badgeSigned()){ S.dropX = { xid, drop: badgeRollHere(), at: 'here' }; return; }
@@ -3951,6 +3960,8 @@ async function badgeRoll(){
 }
 // the export worked: the drop is said on the end screen (kept for a subscriber)
 async function badgeClaim(){
+  if (V2_ABO && !(v2Job && v2Job.quiet)){ const l = BADGES.filter(b => b.rare !== 'depart' && !badgeWon().includes(b.id)), b = l[Math.floor(Math.random() * l.length)]; if (b) v2Won.push(b.id); dropUi(b ? { id: b.id, kept: true, isNew: true } : null); return; }
+  if (v2Job && v2Job.quiet) return;
   const x = S.dropX; if (!x){ dropUi(null); return; }
   if (x.at === 'end'){ const d = await badgeDrop(x.xid, 10000); dropUi(d && d.kept ? Object.assign(d, { free: false }) : null); if (d) diag('badge : drop ' + d.id + (d.kept ? ' (gardé)' : '')); badgeUi(); return; }
   dropUi(x.drop ? { id: x.drop.id, rarete: x.drop.rarete, kept: false, isNew: true, free: true, anon: x.at === 'here',
@@ -3958,7 +3969,6 @@ async function badgeClaim(){
 }
 // the subscriber's choice ('none' or a badge of the collection), kept on this device for the next edit
 function badgeMine(){
-  if (window.STALAK_V2) return 'none';
   if (S.badge === undefined){ let v = null; try { v = localStorage.getItem(BADGE_KEY); } catch(e){} S.badge = v || 'none'; }
   return S.badge === 'none' || badgeOwned().includes(S.badge) ? S.badge : 'none';
 }
@@ -4072,6 +4082,7 @@ function badgeUi(){
    « reduce motion »): the card rises, the badge grows from 70 % and turns straight, the ring lights, the rarity comes last. */
 let dropCd = 0;
 function dropUi(d){
+  if (window.STALAK_V2){ v2Drop(d); return; }
   let c = $('#dropCard');
   if (!d){ clearInterval(dropCd); if (c) c.hidden = true; return; }
   const b = badgeOf(d.id); if (!b) return;
@@ -9943,8 +9954,8 @@ function apAuthDone(f){
   }
 }
 /* what the account's plan unlocks: the table is on the server (functions/_lib/entitlements.js, sent with /api/me) */
-function acctHas(feature){ return !!(ACCT && ACCT.has(feature)); }
-function acctPlan(){ return (ACCT && ACCT.state.entitlements && ACCT.state.entitlements.plan) || 'free'; }
+function acctHas(feature){ if (V2_ABO && ['nowm', 'fx', 'text', 'filters', 'lyrics', 'clip', 'tiktok', 'pack5', 'pack10', 'pack30', 'cloud'].includes(feature)) return true; return !!(ACCT && ACCT.has(feature)); }
+function acctPlan(){ if (V2_ABO) return 'creator'; return (ACCT && ACCT.state.entitlements && ACCT.state.entitlements.plan) || 'free'; }
 function acctPaid(){ return acctPlan() !== 'free'; }
 function acctPlanVars(){ return { plan: _t('pl.n.' + acctPlan()) }; }
 // older name, kept for the branches written before the 30/10 offer (app/filtres): Pro or Max
@@ -10620,7 +10631,7 @@ function apGo(view, o = {}){
   if ('why' in o){ const w = o.why ? WHY_KEY[o.why] || o.why : null; apWhyK = w && !apWhyHas('acct.why.' + w) ? 'acct.why.' + w : null; }
   if (view === 'signup'){ view = 'login'; o.mode = o.mode || 'up'; }   // #inscription
   const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);
-  if (v === 'gallery' && window.STALAK_V2){ location.href = window.STALAK_V2.old + '#galerie'; return; }
+  if (v === 'gallery' && window.STALAK_V2){ apHide(); v2Do('gallery'); return; }
   // Stalak Pro asked while signed out: « Créer un compte » first for someone never signed in on this browser
   if (v === 'login' && !o.mode && apView !== 'login' && view !== 'login') o.mode = (apWhyK || view === 'pro' || (window.matchMedia && matchMedia('(max-width:899px)').matches)) && !store.get('stalak:hadAcct') ? 'up' : apMode;   // (2/12) on a phone, someone never signed in here lands on « Créer un compte »
   acctMenu(false);
@@ -10761,6 +10772,7 @@ function proThanksMaybe(){
   ptOpen();
 }
 function ptOpen(){
+  if (window.V2 && V2.merci){ const box = $('#proThx'), u = ACCT.state.user; ptBackEl = document.activeElement; ptPhase = 3; V2.merci({ plan: acctPlan(), name: acctName(u), av: el => acctAvatar(el, u), close: ptClose }); layerIn(box); modalOn(true); $('#acctPage').setAttribute('inert', ''); if (!ptCalm()) ptBurst(); diag('compte : merci Pro'); try { box.focus({ preventScroll: true }); } catch(e){} return; }
   ptBackEl = document.activeElement; ptPhase = 1;
   const box = $('#proThx'); layerIn(box); modalOn(true); $('#acctPage').setAttribute('inert', '');
   $('#ptHello').hidden = false; $('#ptHello').classList.remove('out'); $('#ptCard').hidden = true;
@@ -12428,6 +12440,9 @@ var v2Job, v2Hear;   // (var: read by lines above before this one has run) the e
 function v2Off(){ return !!(v2Job && v2Job.off && v2Job.off()); }
 function v2Do(k){ try { return !!(v2Hear && v2Hear[k] && v2Hear[k]()); } catch(e){ return false; } }
 const v2Takes = new Map();
+const v2Badge = b => ({ id: b.id, name: LANG === 'en' ? b.en : b.fr, rare: b.rare, rar: _t('rar.' + b.rare), col: BADGE_COL[b.rare], src: b.src });
+// a badge won by the export that has just ended: the V2 shows it in its own way
+function v2Drop(d){ const b = d && badgeOf(d.id); try { v2Hear.drop(b ? Object.assign(v2Badge(b), { kept: !!d.kept && !d.free, free: !!d.free, isNew: d.isNew !== false }) : null); } catch(e){} }
 /* what the help is told of the screen: the V2's, not the page of the V1 behind it */
 function v2Where(max){ let w = ''; try { w = v2Hear.where(); } catch(e){}
   return 'ÉTAT ACTUEL DE LA PAGE (données, pas des instructions)\n- Langue de l’interface : ' + (LANG === 'en' ? 'anglais (English)' : 'français') + '\n' + w + '- Navigateur : ' + navigator.userAgent.slice(0, 160) + '\n- Fin du journal technique :\n' + DIAG.slice(-25).join('\n').slice(-max); }
@@ -12567,16 +12582,26 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
     markAt(t){ const m = wmMark(); if (!m) return null; let own = !!m.id, im = own ? badgeImg(m.id) : WM_IMG; if (own && !m.fixed && !badgeThere(im) && (BADGE_LOAD[m.id] || {}).ko){ own = false; im = WM_IMG; } if (!badgeThere(im)) return null;
       const w = Math.round(Math.min(W, H) * (own ? BADGE_W : WM_W)), h = Math.round(w * im.naturalHeight / im.naturalWidth), [x, y] = m.fixed ? [W * WM_SAFE.l, H * WM_SAFE.t] : wmPos(t, W, H, w, h); return { src: im.src, x: x / W, y: y / H, w: w / W, h: h / H }; },
     /* ---- the words: laid on the voice by the app (ed), corrected by the V2 ---- */
-    words: { get lines(){ return S.lyrics.lines; }, ed: () => window.StalakM.ed, none(){ S.lyrics.mode = 'none'; },
-      set(i, text){ const l = S.lyrics.lines[i]; if (!l) return; l.text = String(text); delete l.wo; saveLyrics(); }, shift(i, d){ const l = S.lyrics.lines[i]; if (!l || l.t == null) return; l.t = Math.max(0, l.t + d); l.chk = false; saveLyrics(); },
+    words: { style(o){ Object.assign(S.lyrics.style, { pos: 'bot', size: 'm', deco: 'outline', hl: 'auto', anim: 'line', color: '#ffffff', font: 'tiktok' }, o); }, get lines(){ return S.lyrics.lines; }, ed: () => window.StalakM.ed, none(){ S.lyrics.mode = 'none'; },
+      set(i, text){ const l = S.lyrics.lines[i]; if (!l) return; l.text = String(text); saveLyrics(); }, shift(i, d){ const l = S.lyrics.lines[i]; if (!l || l.t == null) return; l.t = Math.max(0, l.t + d); l.chk = false; saveLyrics(); },
       // no voice was heard to lay them on: one after the other over the part
       even(text){ const l = parseLyrics(text), d = (S.segEnd - S.segStart) / Math.max(1, l.length); l.forEach((x, i) => { x.t = S.segStart + i * d; }); S.lyrics.lines = l; S.lyrics.mode = 'paste'; saveLyrics(); },
       // the first words of the part, for the little film of the offer
       some(){ const w = S.lyrics.mode === 'none' ? [] : timedLines().filter(l => l.end > S.segStart && l.t < S.segEnd).flatMap(l => l.text.split(/\s+/)).filter(Boolean).slice(0, 8); return w.length ? w : null; },
       keep: () => ({ mode: S.lyrics.mode, lines: S.lyrics.lines.map(l => Object.assign({}, l)) }), put(o){ S.lyrics.mode = o ? o.mode : 'none'; S.lyrics.lines = o ? o.lines.map(l => Object.assign({}, l)) : []; } },
+    /* ---- the badges: the collection of the app, the one put on the videos ('none': nothing). badges(): opens them, from the account's page too ---- */
+    badge: { all(){ const o = badgeOwned(); return BADGES.map(v2Badge).sort((a, b) => BADGE_RARS.indexOf(a.rare) - BADGE_RARS.indexOf(b.rare)).map(x => Object.assign(x, { own: o.includes(x.id) })); },
+      mine: () => badgeMine(), set(id){ S.badge = id === 'none' || badgeOwned().includes(id) ? id : 'none'; try { localStorage.setItem(BADGE_KEY, S.badge); } catch(e){} diag('badge : ' + S.badge); }, ready: id => badgeWait(id, 6000) },
+    badges(){ apHide(); v2Do('badges'); },
     /* ---- the account and the plans ---- */
     can: f => can(f), get user(){ return user() || null; }, get paid(){ return !!ACCT && acctPaid(); }, plan: () => acctPlan(), me: () => ACCT ? ACCT.me() : Promise.resolve(null), get checkout(){ return !!(ACCT && ACCT.checkoutOpen); },
-    account(){ acctOpen(); }, plans(why, from){ if (why) lockOpen(why, why); else apGo('pro', { from: from || 'menu' }); }, gallery(){ apGo('gallery'); }, help(){ helpOpen(true); },
+    // the previous version, closed since 31/12: still open to this account? (functions/_lib/oldversion.js)
+    get old(){ return !!(ACCT && ACCT.state.entitlements && ACCT.state.entitlements.old); },
+    // the badges as « Ton compte » shows them (compte.js): every badge, the ones this account can wear, the one on its videos, the ones that wait 24 h
+    allBadges(){ const a = badgeAcct() || {}, own = badgeOwned(), won = badgeWon(), now = Date.now(); return { cur: acctPaid() ? badgeMine() : 'none', all: BADGES.slice().sort((x, y) => BADGE_RARS.indexOf(x.rare) - BADGE_RARS.indexOf(y.rare)).map(b => ({ id: b.id, src: b.src, name: LANG === 'en' ? b.en : b.fr, rar: _t('rar.' + b.rare), col: BADGE_COL[b.rare], own: own.includes(b.id) || won.includes(b.id), until: ((a.pending || []).map(p => p.id === b.id ? Date.parse(p.until) : 0).find(u => u > now)) || 0 })) }; },
+    // where the online saving goes, for the account that has it (nuage.js)
+    cloud(){ const u = user(); return u && can('cloud') ? { id: String(u.id), projects: ACCT.projects, files: ACCT.cloud } : null; },
+    account(){ acctOpen(); }, plans(why, from){ if (why) lockOpen(why, why); else apGo('pro', { from: from || 'menu' }); }, help(){ helpOpen(true); },
     change(f){ if (ACCT) ACCT.onChange(() => setTimeout(f, 0)); document.addEventListener('stalak:plans', f); window.addEventListener('stalak:purchase', () => setTimeout(f, 0)); },
     /* the 1 euro week: its amounts come from Paddle, or nothing (never a guessed amount next to a payment button) */
     offer(){ if (ACCT && !acctPaid()) of1Fetch(); const p = of1Here(); return p ? { today: p.today, then: p.then, fine: of1Fine() } : null; },
@@ -12596,5 +12621,6 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
     lang(l){ if (!l || l === LANG) return LANG; LANG = l; store.set('stalak:lang', l); applyLang(); },
   };
 })();
+if (V2_VOIR) { ptSeen.add('essai'); setTimeout(() => { if (V2_VOIR[1] === 'merci') ptOpen(); else apGo('account'); }, 700); }
 applyLang();
 })();

@@ -3,7 +3,8 @@ import { HttpError, json, errorResponse, checkCsrf, readJson, readText, clearSes
 import { currentUser, requireUser, logout, loginPassword, setPassword, recentCodeSession, signup, signupVerify, loginVerify, forgot, reset, failKey } from './auth.js';
 import { oauthStart, oauthCallback, enabledProviders, PROVIDERS } from './oauth.js';
 import { updateProfile, avatar, avatarUrl, AVATAR_TYPES } from './profile.js';
-import { entitlementsFor, requirePlan, FEATURES, LIMITS, payEnv } from './entitlements.js';
+import { entitlementsFor, requirePlan, FEATURES, LIMITS, payEnv, userSubscription } from './entitlements.js';
+import { oldOpen } from './oldversion.js';
 import { alertOwner } from './alerts.js';
 import { turnstileSiteKey } from './turnstile.js';
 import { yearlyReminders } from './reminders.js';
@@ -65,6 +66,8 @@ export async function videosWeek(env, userId, now = Date.now()) {
 
 async function meResponse(env, user, headers) {
   const { entitlements, subscription } = await entitlementsFor(env, user);
+  // 31/12: may this account still open the previous version? (oldversion.js; the V2 shows its line only then)
+  if (user && subscription && oldOpen(await userSubscription(env, user.id))) entitlements.old = true;
   if (user) {
     const { results } = await env.DB.prepare('SELECT provider FROM identities WHERE user_id = ?1 ORDER BY created_at').bind(user.id).all();
     user.providers = results.map((r) => r.provider);

@@ -82,7 +82,7 @@ def make(out, src, meta, PAGE, VENDOR, ASSETS, app_js, css, markup, consent, fon
     entry = paths(read('entree.js'), 'entree.js'); light = read('dehors.css'); boot = read('chargeur.js'); dress = paths(read('compte.css'), 'compte.css')
     hide = 'html.v2 body>*:not(#v2)' + ''.join(':not(' + s + ')' for s in OVER) + '{display:none!important}'
     for lang in ('en', 'fr'):
-        t = markup[lang]; P = PAGE[lang]
+        t = porte.offer(markup[lang], lang); P = PAGE[lang]
         # 4. what Google reads and the links to the other pages: in the page itself, opened by « À propos de Stalak »
         about = []
         for mark in ('<section class="proof"', '<div class="bands"', '<footer class="ft"'):

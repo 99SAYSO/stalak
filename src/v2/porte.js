@@ -161,6 +161,10 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
     badges(){ apHide(); v2Do('badges'); },
     /* ---- the account and the plans ---- */
     can: f => can(f), get user(){ return user() || null; }, get paid(){ return !!ACCT && acctPaid(); }, plan: () => acctPlan(), me: () => ACCT ? ACCT.me() : Promise.resolve(null), get checkout(){ return !!(ACCT && ACCT.checkoutOpen); },
+    // the previous version, closed since 31/12: still open to this account? (functions/_lib/oldversion.js)
+    get old(){ return !!(ACCT && ACCT.state.entitlements && ACCT.state.entitlements.old); },
+    // the badges as « Ton compte » shows them (compte.js): every badge, the ones this account can wear, the one on its videos, the ones that wait 24 h
+    allBadges(){ const a = badgeAcct() || {}, own = badgeOwned(), won = badgeWon(), now = Date.now(); return { cur: acctPaid() ? badgeMine() : 'none', all: BADGES.slice().sort((x, y) => BADGE_RARS.indexOf(x.rare) - BADGE_RARS.indexOf(y.rare)).map(b => ({ id: b.id, src: b.src, name: LANG === 'en' ? b.en : b.fr, rar: _t('rar.' + b.rare), col: BADGE_COL[b.rare], own: own.includes(b.id) || won.includes(b.id), until: ((a.pending || []).map(p => p.id === b.id ? Date.parse(p.until) : 0).find(u => u > now)) || 0 })) }; },
     // where the online saving goes, for the account that has it (nuage.js)
     cloud(){ const u = user(); return u && can('cloud') ? { id: String(u.id), projects: ACCT.projects, files: ACCT.cloud } : null; },
     account(){ acctOpen(); }, plans(why, from){ if (why) lockOpen(why, why); else apGo('pro', { from: from || 'menu' }); }, help(){ helpOpen(true); },

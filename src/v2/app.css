@@ -1106,7 +1106,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #pSn .lh div{flex:1}
 .rb.del{margin-left:auto;display:flex;align-items:center;justify-content:center;gap:6px}
 .rb.del span:empty{display:none}
-.rb.del.ask{width:auto;padding:0 13px 0 10px;background:var(--red);color:#fff;font-size:15px;font-weight:800;white-space:nowrap}
+.rb.del.ask{width:auto;border-radius:99px;padding:0 13px 0 10px;background:var(--red);color:#fff;font-size:15px;font-weight:800;white-space:nowrap}
 #pSn.old .snb .shr,#pSn.old .snv i{display:none}
 @container (max-height:740px){.fan{height:78px}.fan i{width:42px;height:70px;margin-left:-21px}.pks button{min-height:100px;padding-top:8px}.wsa i{height:44px}}
 @media (prefers-reduced-motion:reduce){.fan i,.wsa u,.wsa u::after{animation:none!important}}

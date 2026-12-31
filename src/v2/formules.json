@@ -1,0 +1,17 @@
+{
+ "_": "31/12: what the V2 sells. These words replace the V1's in the V2 only (porte.py, fabrique.py); `gone`: the lines about functions only the previous version has.",
+ "gone": [
+  "pl.f.tap",
+  "pr.r.size"
+ ],
+ "fr": {
+  "pr.f.lyr0": "Paroles à l’écran, phrase par phrase",
+  "pl.f.text": "<strong>Paroles mot par mot et karaoké</strong>",
+  "pl.p.text": "Paroles mot par mot et karaoké"
+ },
+ "en": {
+  "pr.f.lyr0": "On-screen lyrics, one line at a time",
+  "pl.f.text": "<strong>Word-by-word and karaoke lyrics</strong>",
+  "pl.p.text": "Word-by-word and karaoke lyrics"
+ }
+}
