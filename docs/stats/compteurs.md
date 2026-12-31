@@ -28,6 +28,7 @@ La caméra remplace l'accueil. Mêmes noms d'étapes que la V1 (`home_view`, `ho
 | `home_pick_none` | le choix d'un son ouvert, puis refermé sans rien prendre |
 | `song_ko` | un son choisi que l'app n'a pas pu lire |
 | `song_back` | la flèche (ou « retour ») touchée sur la page de la cassette, sans avoir mis de son (à partir de `v11`) |
+| `song_later` | « Pas maintenant ? Garde le lien », dans l'aide du son (à partir de `v14`) ; les visites qui en reviennent ont la source `ref:later` |
 | `home_out` | Android, dans Instagram, Facebook, Messenger, TikTok… : le bouton jaune a proposé le vrai navigateur (dans ces applis une vidéo ne s'enregistre pas) |
 | `home_in` | la même visite est arrivée dans le vrai navigateur. `home_in` / `home_out` = la part de ceux qui y arrivent |
 | `take_back` | la flèche touchée pendant le tournage (ou « retour ») |

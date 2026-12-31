@@ -25,12 +25,13 @@ fr: {
   res: 'Ton snippet', resN: 'Voir avec {n}',
   tCam: 'La caméra s’est coupée. Appuie pour refaire cette prise.', tSnd: 'Le son s’est coupé. Appuie pour refaire cette prise.', tip2: 'Bien ! Prise 2 : viens plus près.', tip3: 'La dernière : tourne\u2060-\u2060toi, change de décor.', tipR: 'On refait la prise {n}. Prêt ?', tShort: 'C’était trop court. On la refait ?', tipW: 'C’est dans la boîte ! Je monte ton snippet.', tipB: 'Touche une prise pour la refaire.', see: 'Voir mon snippet', all: 'Refaire les 3 prises', aTake: 'Refaire la prise {n}', filmT: 'Filmer la prise {n}',
   hwT: 'Comment ça marche', hw1: 'Choisis ton son', hw1s: 'Un fichier, ou le son d’une vidéo.', hw2: 'Rappe-le 3 fois', hw2s: 'Il passe, tu rappes face à la caméra. Change d’endroit à chaque fois.', hw3: 'On fait le montage', hw3s: 'Les coupes tombent pile sur le beat. Tu n’as plus qu’à poster.', hwGo: 'C’est parti',
-  k7T: 'Mets ton son dedans.', k7C: 'Change de son.', k7D: 'À ton tour.', k7L: 'TON SON', k7G: 'Choisir mon son', k7V: 'Mon son est dans une vidéo', sg4: 'Tu ne trouves pas ton son ?', sfP: 'Ton son doit d’abord aller dans Fichiers.', sfGo: 'Ouvrir Fichiers',
+  k7T: 'Mets ton son dedans.', k7C: 'Change de son.', k7D: 'À ton tour.', k7L: 'TON SON', k7G: 'Choisir mon son', k7V: 'Mon son est dans une vidéo', k7Vs: 'BandLab, galerie, enregistrement d’écran', sg4: 'Tu ne trouves pas ton son ?', sfP: 'Ton son doit d’abord aller dans Fichiers.', sfGo: 'Ouvrir Fichiers',
   sfwa: ['Dans la conversation, appuie longtemps sur ton son.', 'Touche « Partager », puis « Enregistrer dans Fichiers ».', 'Reviens ici et touche « Ouvrir Fichiers » : ton son est dans « Récents ».'],
-  sfbl: ['Dans BandLab, ouvre ton son dans ta bibliothèque.', 'Touche « Télécharger », puis enregistre-le dans Fichiers.', 'Reviens ici et touche « Ouvrir Fichiers » : ton son est dans « Récents ».'],
+  sfwa2: ['Dans la conversation, touche ton son pour le télécharger.', 'Reviens ici et touche « Ouvrir mes fichiers » : cherche-le dans « Audio » ou « Téléchargements ».'],
+  sfbl: ['Dans BandLab, ouvre ton son dans ta bibliothèque.', 'Touche la flèche, « Télécharger », puis choisis la vidéo.', 'Reviens ici et touche « Ouvrir mes vidéos ».'],
+  sfre: ['Lance l’enregistrement d’écran de ton téléphone.', 'Joue ton son dans l’appli, puis arrête l’enregistrement.', 'Reviens ici et touche « Ouvrir mes vidéos ».'], sfPv: 'Une vidéo suffit : on prend juste le son.', sfGv: 'Ouvrir mes vidéos', sfRe: 'Autre appli', ltGo: 'Pas maintenant ? Garde le lien', ltOk: 'Lien copié. Colle-le dans tes notes.',
   sfad: ['Accepte le son reçu par AirDrop : il va dans « Téléchargements », dans Fichiers.', 'Reviens ici et touche « Ouvrir Fichiers ».'],
   sfP2: 'Il doit d’abord être dans ton téléphone.', sfGo2: 'Ouvrir mes fichiers',
-  sf2: ['Sur WhatsApp : touche ton son pour le télécharger.', 'Sur BandLab : ouvre ton son, puis touche « Télécharger ».', 'Reviens ici et touche « Ouvrir mes fichiers » : cherche-le dans « Audio » ou « Téléchargements ».'],
   wBeat: 'Je trouve le beat…', wTakes: 'Je cale tes prises sur le son…', wTake: 'Vidéo {i} sur {n} : je la cale sur ton son…', wTake1: 'Je cale ta vidéo sur ton son…',
   svPl0: 'Ou {y} par an. Annulable à tout moment.',
   wdT: 'Paroles', wd1: 'Paroles automatiques', wd1s: 'Stalak écoute et les écrit pour toi', wd2: 'Je les écris', wd2s: 'Gratuit', wd0: 'Sans paroles', wdH: 'Colle tes paroles', wdP: 'Celles de ce passage, une phrase par ligne.', wdGo: 'Les poser sur la vidéo', wdBusy: 'J’écoute ta voix…', wdE: 'Tes paroles', wdEp: 'Corrige un mot, avance ou retarde une phrase.', wdN: 'En coller d’autres', wdK: 'C’est bon', aEarly: 'Plus tôt', aLate: 'Plus tard',
@@ -71,12 +72,13 @@ en: {
   res: 'Your snippet', resN: 'See with {n}',
   tCam: 'The camera stopped. Tap to film this take again.', tSnd: 'The sound stopped. Tap to film this take again.', tip2: 'Nice! Take 2: come closer.', tip3: 'Last one: turn around, new background.', tipR: 'Let’s redo take {n}. Ready?', tShort: 'That was too short. Film it again?', tipW: 'That’s a wrap! Editing your snippet.', tipB: 'Tap a take to film it again.', see: 'See my snippet', all: 'Film all 3 again', aTake: 'Film take {n} again', filmT: 'Film take {n}',
   hwT: 'How it works', hw1: 'Pick your song', hw1s: 'A file, or the sound of a video.', hw2: 'Rap it 3 times', hw2s: 'It plays, you rap to the camera. Switch spots each time.', hw3: 'We edit the video', hw3s: 'Every cut lands on the beat. All you do is post.', hwGo: 'Let’s go',
-  k7T: 'Drop your song in.', k7C: 'Change your song.', k7D: 'Your turn.', k7L: 'YOUR SONG', k7G: 'Choose my song', k7V: 'My song is in a video', sg4: 'Can’t find your song?', sfP: 'Your song first has to go to Files.', sfGo: 'Open Files',
+  k7T: 'Drop your song in.', k7C: 'Change your song.', k7D: 'Your turn.', k7L: 'YOUR SONG', k7G: 'Choose my song', k7V: 'My song is in a video', k7Vs: 'BandLab, camera roll, screen recording', sg4: 'Can’t find your song?', sfP: 'Your song first has to go to Files.', sfGo: 'Open Files',
   sfwa: ['In the chat, press and hold your song.', 'Tap “Share”, then “Save to Files”.', 'Come back here and tap “Open Files”: your song is in “Recents”.'],
-  sfbl: ['In BandLab, open your song in your library.', 'Tap “Download”, then save it to Files.', 'Come back here and tap “Open Files”: your song is in “Recents”.'],
+  sfwa2: ['In the chat, tap your song to download it.', 'Come back here and tap “Open my files”: look in “Audio” or “Downloads”.'],
+  sfbl: ['In BandLab, open your song in your Library.', 'Tap the arrow, “Download”, then “Download as Video”.', 'Come back here and tap “Open my videos”.'],
+  sfre: ['Start your phone’s screen recording.', 'Play your song in the app, then stop recording.', 'Come back here and tap “Open my videos”.'], sfPv: 'A video is enough: we just take the sound.', sfGv: 'Open my videos', sfRe: 'Other app', ltGo: 'Not now? Keep the link', ltOk: 'Link copied. Paste it in your notes.',
   sfad: ['Accept the song sent by AirDrop: it goes to “Downloads”, in Files.', 'Come back here and tap “Open Files”.'],
   sfP2: 'It first has to be on your phone.', sfGo2: 'Open my files',
-  sf2: ['On WhatsApp: tap your song to download it.', 'On BandLab: open your song, then tap “Download”.', 'Come back here and tap “Open my files”: look in “Audio” or “Downloads”.'],
   wBeat: 'Finding the beat…', wTakes: 'Syncing your takes to the song…', wTake: 'Video {i} of {n}: syncing it to your song…', wTake1: 'Syncing your video to your song…',
   svPl0: 'Or {y} a year. Cancel anytime.',
   wdT: 'Lyrics', wd1: 'Auto lyrics', wd1s: 'Stalak listens and writes them for you', wd2: 'I’ll type them', wd2s: 'Free', wd0: 'No lyrics', wdH: 'Paste your lyrics', wdP: 'The ones of this part, one line at a time.', wdGo: 'Put them on the video', wdBusy: 'Listening to your voice…', wdE: 'Your lyrics', wdEp: 'Fix a word, or move a line earlier or later.', wdN: 'Paste other ones', wdK: 'Done', aEarly: 'Earlier', aLate: 'Later',
@@ -384,8 +386,13 @@ async function useSong(get, name, known, file){ S.k7n = name; openPan('got'); ac
 function afterSong(){ if (S.mode === 'demo' || S.stream){ go('ready'); loopReady(); camOn().catch(() => {}); } else if (S.takes.length >= 2) build(); else askCam(); }
 // « Tu ne trouves pas ton son ? »: on an iPhone the song has to go to Files first (one way per app); on an Android it only has to be in the phone. On a computer the link is not there
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1, DROID = /Android/.test(navigator.userAgent);
-function finder(k){ const l = t(IOS ? 'sf' + k : 'sf2'); $('#sfP').textContent = t(IOS ? 'sfP' : 'sfP2'); $('#sfGo').textContent = t(IOS ? 'sfGo' : 'sfGo2'); $('.tb').hidden = !IOS;
-  $$('[data-find]').forEach(b => { const on = b.dataset.find === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $$('.stp li').forEach((e, i) => { e.hidden = !l[i]; $('span', e).textContent = l[i] || ''; }); }
+/* 30/12, seen on Clarity: most of those who opened Files had their song in BandLab, went there and never came back. BandLab gives a video of the song (« Download as Video »), and any app that
+   plays it can be recorded on the screen: both land with the videos of the phone, no Files needed. So BandLab comes first, and its button opens the videos */
+function finder(k){ const vid = k === 'bl' || k === 're', l = t(k === 'wa' && !IOS ? 'sfwa2' : 'sf' + k); $('#sfP').textContent = t(vid ? 'sfPv' : IOS ? 'sfP' : 'sfP2'); $('#sfGo').textContent = t(vid ? 'sfGv' : IOS ? 'sfGo' : 'sfGo2'); $('#sfGo').dataset.a = vid ? 'song-video' : 'song-file';
+  $$('[data-find]').forEach(b => { const on = b.dataset.find === k; b.hidden = b.dataset.find === 'ad' && !IOS; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $$('[data-p=find] .stp li').forEach((e, i) => { e.hidden = !l[i]; $('span', e).textContent = l[i] || ''; }); }
+/* « Pas maintenant ? »: the page opened inside Instagram is lost as soon as it is closed. The link goes where they want (their messages, their notes) */
+async function keepLink(){ count('song_later'); const url = location.origin + (S.lang === 'fr' ? '/fr/' : '/') + '?ref=later'; if (navigator.share) try { return await navigator.share({ title: 'Stalak', url }); } catch(e){ if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast(t('ltOk'), 3500); } catch(e){ toast(url.split('//')[1], 9000); } }
 /* The browser that an Android app opens inside itself (Instagram, Facebook, TikTok…) has no share sheet and lets no video made in a page be saved: whatever is made there stays there (30/12, the first
    night: someone paid there, touched « Save » and « Share » five times, and had to do it all again in Chrome). So the button of the home opens the phone's own browser, on the same visit, before
    anything is made. An app that keeps the link for itself, or TikTok: a panel shows the two taps to do. On an iPhone these browsers can save: nothing changes there */
@@ -793,7 +800,7 @@ const ACT = {
     if (S.mode !== 'demo' && !S.stream) try { await camOn(); } catch(x){ return camNo(); } session(i, 'redo'); },
   pro(){ plans('', 'menu'); },
   song(){ if (S.s === 'home'){ actx(); go('live'); } openPan('song'); }, 'song-file'(){ actx(); count('home_src_files'); if (S.mode === 'demo') demoSong(); else $('#fSong').click(); }, 'song-video'(){ actx(); count('home_src_gallery'); if (S.mode === 'demo') demoSong(); else $('#fSongV').click(); }, 
-  how(){ openPan('how'); }, start(){ if (S.pan === 'song') return performance.now() - S.k7t > 420 && ACT['song-file'](); actx(); count('home_song'); closePan(true); enter(); }, 'out-go'(){ closePan(true); outside(); }, 'out-no'(){ S.stay = true; closePan(true); begin(); },
+  later: keepLink, how(){ openPan('how'); }, start(){ if (S.pan === 'song') return performance.now() - S.k7t > 420 && ACT['song-file'](); actx(); count('home_song'); closePan(true); enter(); }, 'out-go'(){ closePan(true); outside(); }, 'out-no'(){ S.stay = true; closePan(true); begin(); },
   gallery(){ actx(); if (S.mode === 'demo'){ S.pend = ['demo']; if (S.song) takeFiles(); else { if (S.s === 'home') go('live'); openPan('song'); } } else $('#fTakes').click(); }, retry(){ closePan(true); askCam(); },
   redo(){ session(S.only == null ? S.takes.length - 1 : S.only, 'redo'); }, pause(){ S.paused = true; paint(); }, build(){ if (S.takes.length >= 2) build(); },
   async flip(){ if (S.mode === 'demo') return toast(t('tDemo')); S.facing = S.facing === 'user' ? 'environment' : 'user'; app.classList.remove('cam'); await wait(200); closeStream(); try { await camOn(); } catch(e){ S.facing = 'user'; camOn().catch(() => {}); } }, timer(e){ S.timer = S.timer === 3 ? 10 : 3; $('#tmr').textContent = S.timer + ' s'; e.classList.toggle('act', S.timer === 10); },
@@ -881,7 +888,7 @@ $('.tl').addEventListener('click', () => ACT['pan-cuts']());
   d.addEventListener('keydown', e => { const s = { ArrowLeft: .1, ArrowRight: -.1 }[e.key]; if (!s) return; e.preventDefault(); Two.free = performance.now() + 4000; setX(clamp(Math.round((Two.x + s) * 10) / 10, 0, 1)); sides(); }); }
 // « Mon fichier »: on an iPhone or an iPad the page's own list opens Files at once (never "audio/mp4" in it either, its kind is a video one there). The other devices take any sound
 if (!IOS) $('#fSong').accept = 'audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg';
-for (const i of ['#fSong', '#fSongV']) $(i).addEventListener('cancel', () => { count('home_pick_none'); if (i === '#fSong' && (IOS || DROID) && !S.song && S.pan === 'song'){ finder('wa'); openPan('find'); } });   // back from Files without a song: where it hides
+for (const i of ['#fSong', '#fSongV']) $(i).addEventListener('cancel', () => { count('home_pick_none'); if ((IOS || DROID) && !S.song && S.pan === 'song'){ finder('bl'); openPan('find'); } });   // back from the files or the videos without a song: where it hides
 $$('[data-find]').forEach(b => b.addEventListener('click', () => { count('home_src_msg'); finder(b.dataset.find); fitPan(); }));
 $('#fSong').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => Importer.song(f), songName(f), null, f); });
 $('#fSongV').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => Importer.song(f), t('song'), null, f); });

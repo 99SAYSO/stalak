@@ -1,6 +1,6 @@
 # Un bouton « Compte » bien visible (31/12/2026, 0 h 03 à Paris)
 
-Statut : **PAS EN LIGNE, attend son oui.** Branche `claude/project-thread-mc4mvh`, partie de `main` `000a104a` (`v13`). `v14` (« v2.5 »). Pas de migration.
+Statut : **EN LIGNE le 31/12 vers 1 h 15**, son oui sur la carte à 1 h 04. Branche `claude/project-thread-mc4mvh`, fusionnée avec `main` `2f8df634` (`v14`, la page du son). `v15` (« v2.6 »). Pas de migration.
 Test : https://claude-project-thread-mc4mvh.stalak-site.pages.dev/fr/
 
 Sa demande : « je trouve que y'a pas de bouton clair et net pour voir son compte, genre faut cliquer sur le logo stalak mais les gens savent pas ».
@@ -12,5 +12,5 @@ Sa demande : « je trouve que y'a pas de bouton clair et net pour voir son compt
 - Le petit bouton « Français » (téléphone français sur la page anglaise) passe de droite à gauche ; retiré s'il n'y a plus la place (la langue est dans « Mon compte »).
 - Un appui avant la fin du chargement est gardé (`V2.tapAcc`, `entree.js`).
 
-## Pour publier, après son oui
-Si `main` a bougé : fusionner, refabriquer (`python3 build_site.py --domain stalak.app --email contact@stalak.app`, puis `python3 build.py`). La branche des effets (`f0o8r9`) touche aussi `src/v2/app.js` : la deuxième publiée prend `v15`. Mettre la date du jour (UTC) dans `releases.js`.
+## Ensuite
+Retour en arrière : `main` `2f8df634` (`v14`). La branche des effets (`f0o8r9`) touche aussi `src/v2/app.js` : elle fusionne et prend `v16`.
