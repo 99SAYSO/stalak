@@ -29,11 +29,16 @@ async function quad(img){ const h = (await fingers()).detect(img).landmarks || [
    nobody has asked for a few seconds, so that the video being saved has all the memory */
 let rw = null, rn = 0, rt = 0; const rq = new Map();
 function shut(why){ if (rw) rw.terminate(); rw = null; for (const q of rq.values()) q.no(new Error(why)); rq.clear(); }
-// on phones, in Safari and in Firefox, and where the page was closed in the middle of it the time before (level 1): the light model, less fine, that runs in the engine that is already here
-// (MiDaS v2.1 small, 17 MB). +100 MB for the page. The other one: +240 in Chrome, +800 in Safari's engine (measured 31/12), more than an iPhone gives
-const light = lazy(async () => { await engine(); return ImageSegmenter.createFromOptions(wasm(), { baseOptions: { modelAssetPath: dir + '/relief.tflite', delegate: 'CPU' }, runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false }); }); let c4 = null, x4 = null;
+// on phones, in Safari and in Firefox: the same model as on a computer (Depth Anything V2 Small, written again for the engine that is already here: proche.tflite, 25 MB), smaller pictures.
+// The worker of /vendor/relief-2/ takes +800 MB in Safari's engine (measured 31/12), more than an iPhone gives.
+// level 1: the page was closed in the middle of it the time before. The lightest one, less fine (MiDaS v2.1 small, 17 MB)
+const seg = f => lazy(async () => { await engine(); return ImageSegmenter.createFromOptions(wasm(), { baseOptions: { modelAssetPath: dir + '/' + f, delegate: 'CPU' }, runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false }); });
+const fine = seg('proche.tflite'), light = seg('relief.tflite'); let c4 = null, x4 = null, pace = 0;
 const roomy = !!self.navigator.userAgentData && !navigator.userAgentData.mobile;
-async function near(img, level){ if (level || !roomy){ const eng = await light(); if (!c4){ c4 = new OffscreenCanvas(160, 288); x4 = c4.getContext('2d', { willReadFrequently: true }); } x4.drawImage(img, 0, 0, 160, 288); const r = eng.segment(c4), m = r.confidenceMasks[0], o = { z: new Float32Array(m.getAsFloat32Array()), w: m.width, h: m.height, step: 3 }; r.close(); return o; }
+async function near(img, level){ if (level || !roomy){ const eng = await (level ? light : fine)(), [w, h] = level ? [160, 288] : [196, 350]; if (!c4){ c4 = new OffscreenCanvas(w, h); x4 = c4.getContext('2d', { willReadFrequently: true }); } x4.drawImage(img, 0, 0, w, h);
+    const see = () => { const t = performance.now(), r = eng.segment(c4), m = r.confidenceMasks[0], o = { z: new Float32Array(m.getAsFloat32Array()), w: m.width, h: m.height }; r.close(); return [o, performance.now() - t]; };
+    // (how long one takes, seen on the second one: the first one also gets the engine ready)
+    let [o, ms] = see(); if (!pace){ [o, ms] = see(); pace = ms < 220 ? 2 : ms < 700 ? 3 : 4; } return { ...o, step: pace }; }
   if (!rw){ rw = new Worker('/vendor/relief-2/worker.mjs', { type: 'module' }); rw.onmessage = e => { const q = rq.get(e.data.id); rq.delete(e.data.id); if (q) e.data.ok ? q.ok(e.data) : q.no(new Error(e.data.err)); }; rw.onerror = () => shut('relief'); }
   clearTimeout(rt); const im = await createImageBitmap(img), id = ++rn; try { return await new Promise((ok, no) => { rq.set(id, { ok, no }); rw.postMessage({ id, img: im }, [im]); }); } finally { clearTimeout(rt); rt = setTimeout(() => shut('idle'), 12000); } }
 /* what moved between two pictures: for each square of 8, how far it went (in points of the picture). Then evened out with the squares around */

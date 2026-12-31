@@ -153,7 +153,7 @@ const runs = n => Math.max(1, Math.min(7, Math.round(n * .25)));   // when the p
 // what each look needs besides the rest (visage.mjs), and the pictures of the moment it keeps. « petit »: the small pictures of the buttons
 /* The depth is the only heavy thing here. A page that Safari closes for lack of memory starts again without a word: a mark is left while the depth is worked out, and taken off at the end.
    Still there when the page opens: it was closed in the middle. The next time is lighter (1), then it is refused, and said (2) */
-const Deep = (() => { const K = 'stalak:relief1', get = () => { try { return localStorage.getItem(K) || ''; } catch(e){ return ''; } }, set = v => { try { v ? localStorage.setItem(K, v) : localStorage.removeItem(K); } catch(e){} }; let [lv, on] = get().split('|'); lv = +lv || 0; let n = 0; if (on){ lv = Math.min(2, lv + 1); set(String(lv)); }
+const Deep = (() => { const K = 'stalak:relief2', get = () => { try { return localStorage.getItem(K) || ''; } catch(e){ return ''; } }, set = v => { try { v ? localStorage.setItem(K, v) : localStorage.removeItem(K); } catch(e){} }; let [lv, on] = get().split('|'); lv = +lv || 0; let n = 0; if (on){ lv = Math.min(2, lv + 1); set(String(lv)); }
   const off = () => set(lv ? String(lv) : ''); addEventListener('pagehide', off); return { get level(){ return lv; }, start(){ if (!n++) set(lv + '|on'); }, end(){ if (!--n) off(); } }; })();
 const deep = type => type === 'relief' || type === 'flash';
 const NEED = { relief: () => ({ z: 1 + Deep.level }), flash: () => ({ z: 1 + Deep.level }), bave: () => ({ bave: 1 }), coule: n => ({ coule: runs(n) }), cadre: () => ({ hands: 1 }), panneaux: () => ({ plate: 1 }), petit: n => ({ bave: 1, coule: runs(n), plate: 1 }) };
