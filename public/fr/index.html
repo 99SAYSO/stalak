@@ -46,7 +46,7 @@
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-fr.27db7f2e5d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.8476fb7f26.js">
+<link rel="preload" as="script" href="/assets/v2.30c78fbb3e.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -67,7 +67,7 @@ html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "fr", "v": "v15", "note": "4,7/5", "core": "/assets/core-fr.d0cb6c1f32.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.8476fb7f26.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.9247dd0919.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "fr", "v": "v15", "note": "4,7/5", "core": "/assets/core-fr.d0cb6c1f32.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.30c78fbb3e.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.9247dd0919.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="fr"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -476,7 +476,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .wl.hint::after{content:"\203a";--d:1}
 @keyframes arw{50%{transform:translateX(calc(5px*(var(--d,-1))))}}
 #uTime{bottom:calc(91px + var(--sb));height:32px}
-.tl{position:relative;display:flex;width:100%;height:32px;border:3px solid var(--ink);border-radius:12px;background:#fff}
+/* isolation: its cursor and the ends of its effects stay in it. Without it they were seen through every page that covers the montage (31/12) */
+.tl{position:relative;isolation:isolate;display:flex;width:100%;height:32px;border:3px solid var(--ink);border-radius:12px;background:#fff}
 .tl s:first-child{border-radius:9px 0 0 9px}.tl s:last-of-type{border-radius:0 9px 9px 0}
 .tl s{display:block;height:100%;border-right:2.500px solid var(--ink);text-decoration:none;transform-origin:50% 100%}
 .tl s:last-of-type{border-right:0}
@@ -621,6 +622,13 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 :host(.ck) #pMake .wk{visibility:hidden}   /* the cookie notice takes its place for a moment (cookies.js) */
 #pMake h2{position:relative}
 #pMake .bar{width:100%;position:relative}
+/* while a video is made, nothing of ours is drawn by the program: the snow and the bar are moved by the phone's graphics chip, and stay smooth */
+#pMake .bar i{transition:transform 500ms linear}
+#pMake::before{content:"";position:absolute;left:0;right:0;top:-360px;bottom:0;pointer-events:none;background:radial-gradient(circle at 12% 14%,rgba(255,255,255,.75) 0 2.2px,transparent 3px),radial-gradient(circle at 71% 31%,rgba(255,255,255,.6) 0 1.6px,transparent 2.4px),radial-gradient(circle at 38% 52%,rgba(255,255,255,.85) 0 2.8px,transparent 3.6px),radial-gradient(circle at 88% 69%,rgba(255,255,255,.7) 0 2px,transparent 2.8px),radial-gradient(circle at 24% 88%,rgba(255,255,255,.55) 0 1.4px,transparent 2.2px);background-size:220px 360px;animation:mks 16s linear infinite}
+#pMake:not(.on)::before{animation:none}
+@keyframes mks{to{transform:translateY(360px)}}
+@media (prefers-reduced-motion:reduce){#pMake::before{animation:none}}
+#app.paged :is(#ctl,#card,#rail) *{animation-play-state:paused!important}
 .pct{position:relative;color:#fff;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(10,13,20,.6)}
 
 .lh{display:flex;align-items:center;gap:14px;position:relative}
@@ -940,6 +948,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #pOk .sc>.okv{z-index:0;flex:none}
 .okv{position:relative;height:clamp(150px,calc(100cqh - 520px),300px);aspect-ratio:9/16;margin-bottom:16px}
 .okt{position:absolute;inset:0;animation:okt 620ms cubic-bezier(.2,1.3,.4,1) both}
+.okt video{position:absolute;inset:3.500px;width:calc(100% - 7px);height:calc(100% - 7px);object-fit:cover;border-radius:9px;opacity:0}
+.okt video.on{opacity:1}
 .okt canvas{width:100%;height:100%;border:3.500px solid var(--ink);border-radius:12px;box-shadow:0 0 0 2.500px #fff inset,0 5px 0 var(--ink);background:#0a0d14}
 @keyframes okt{0%{transform:translateY(-46px) scale(1.24) rotate(3deg);opacity:0}100%{transform:rotate(-2.500deg);opacity:1}}
 .okc{position:absolute;right:-27px;bottom:-12px;width:58px;height:58px;border-radius:50%;background:var(--ok);border:3.500px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;color:#fff;animation:okc 520ms cubic-bezier(.2,1.9,.4,1) 420ms both}
@@ -1365,7 +1375,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   </nav>
 
 
-  <section class="page" id="pMake"><canvas class="snowc"></canvas><img class="wk" data-src="/img/v2/m-casque.38fd03d206.webp" alt=""><h2 data-t="mkT"></h2><div class="bar"><i></i></div><p class="pct">0 %</p><p class="pp" data-t="mkP"></p><button type="button" class="lnk" data-a="stop" data-t="mkX"></button></section>
+  <section class="page" id="pMake"><img class="wk" data-src="/img/v2/m-casque.38fd03d206.webp" alt=""><h2 data-t="mkT"></h2><div class="bar"><i></i></div><p class="pct">0 %</p><p class="pp" data-t="mkP"></p><button type="button" class="lnk" data-a="stop" data-t="mkX"></button></section>
   <section class="page" id="pDone">
     <div class="stg" aria-hidden="true"><i class="dec"></i><i class="bm" style="--l:12%;--r:-19deg;--d:0s"></i><i class="bm" style="--l:36%;--r:9deg;--d:-1.9s"></i><i class="bm" style="--l:64%;--r:-9deg;--d:-3.1s"></i><i class="bm" style="--l:88%;--r:19deg;--d:-.8s"></i></div>
     <div class="duo" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"><i class="gl"></i><i class="fr"><canvas width="576" height="1024"></canvas><i class="cv"><canvas width="576" height="1024"></canvas></i></i><i class="bn"><i><svg viewBox="0 0 24 24"><path d="M9 6.500L3.500 12 9 17.500M15 6.500l5.500 5.500-5.500 5.500"/></svg></i></i><b class="wA" data-t="ofA"></b><b class="wB"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg>Pro</b></div>
@@ -1381,7 +1391,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   </section>
   <section class="page" id="pOk"><canvas class="snowc"></canvas>
     <div class="sc">
-      <div class="okv"><i class="ray"></i><span class="okt"><canvas width="270" height="480"></canvas></span><i class="okc"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><img data-src="/img/v2/m-pouce.4aa524d6ee.webp" alt=""></div>
+      <div class="okv"><i class="ray"></i><span class="okt"><canvas width="270" height="480"></canvas><video muted loop playsinline aria-hidden="true"></video></span><i class="okc"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></i><img data-src="/img/v2/m-pouce.4aa524d6ee.webp" alt=""></div>
       <h2 data-t="okT"></h2><p class="okp" data-t="okP"></p>
       <div class="shr"><button type="button" class="tk" data-a="post"><i><svg viewBox="0 0 24 24"><path d="M14.200 3.500v11.300a3.700 3.700 0 11-3.700-3.700"/><path d="M14.200 3.500c.3 2.800 2.100 4.700 5 5"/></svg></i>TikTok</button><button type="button" class="ig" data-a="post"><i><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.700"/><path d="M16.400 7.600h.01"/></svg></i>Instagram</button><button type="button" data-a="post"><i><svg viewBox="0 0 24 24"><use href="#i-share"/></svg></i><span data-t="okS"></span></button></div>
       <div class="nx"><h3 data-t="nxT"></h3><p data-t="nxP"></p>
