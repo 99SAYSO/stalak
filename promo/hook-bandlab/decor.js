@@ -4,9 +4,9 @@ import * as THREE from 'three';
 
 const GX = 36, GY = 64, MW = 135, MH = 240, RW = 540, RH = 960;
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-// sols : couleur contre le mur, 70 px plus bas, tout en bas (px de l'image de 720) ; e : assombrissement des bords ; a : force du reflet ; t : teinte du reflet ; o : ombre portée [couleur, force] ; l : flou de la ligne mur/sol ; m : hauteur du sol, mesurée sur les reflets
-const BLEU = { c: ['#093ac6', '#0840ce', '#0a43d2'], e: .955, a: .35, t: [.42, 1, 1], o: ['#080053', .4] }, NUIT = { c: ['#050f2d', '#060f2a', '#060f27'], e: .97, a: .47, t: [1, 1, 1] };
-export const SOLS = { B: { c: ['#0e0303', '#0d0304', '#0c0205'], e: 1, a: .35, t: [1, 1, 1] }, D: { c: ['#c00409', '#c4050a', '#c90408'], e: .985, a: .36, t: [1, 1, 1], o: ['#500102', .4], l: 45, m: -6.862 }, E: { c: ['#3f0104', '#3a0004', '#320101'], e: 1, a: .47, t: [1, 1, 1], o: ['#1e0001', .4] }, F: BLEU, G: { ...NUIT, m: -6.906 }, G2: { ...BLEU, m: -6.657 }, H1: { ...NUIT, m: -6.326 }, H2: { ...BLEU, m: -7.64 }, I: { ...BLEU, m: -8.4 }, K: { ...BLEU, m: -8.01 } };
+// sols : couleur contre le mur, 70 px plus bas, tout en bas (px de l'image de 720) ; e : assombrissement des bords ; a : force du reflet ; t : teinte du reflet ; o : ombre portée [couleur, force] ; l : flou de la ligne mur/sol ; m : hauteur et pente du sol, mesurées sur les reflets ; mf : la même hauteur image par image ; fl : flou du reflet ; s : d'où vient la lumière qui fait les ombres au sol, mesurée sur elles
+const BLEU = { c: ['#093ac6', '#0840ce', '#0a43d2'], e: .955, a: .35, t: [.42, 1, 1], o: ['#080053', .4] }, NUIT = { c: ['#050f2d', '#060f2a', '#060f27'], e: .97, a: .47, t: [1, 1, 1] }, LOIN = { ...BLEU, a: .25, t: [.5, 1, .6], fl: [1.4, 9] }; // LOIN : objets loin du sol, reflet plus flou et plus discret
+export const SOLS = { B: { c: ['#0e0303', '#0d0304', '#0c0205'], e: 1, a: .35, t: [1, 1, 1] }, D: { c: ['#c00409', '#c4050a', '#c90408'], e: .985, a: .36, t: [1, 1, 1], o: ['#500102', .4], l: 45, m: [-6.862, 0], s: [-1.36, 1, .75] }, E: { c: ['#3f0104', '#3a0004', '#320101'], e: 1, a: .47, t: [1, 1, 1], o: ['#1e0001', .4] }, F: { ...BLEU, a: .55, t: [.25, 1, .3], s: [-.62, 1, .95] }, G: { ...NUIT, m: [-7.01, .093] }, G2: { ...LOIN, m: [-6.9, .093], s: [-.65, 1, .95] }, H1: { ...NUIT, m: [-6.326, 0] }, H2: { ...LOIN, m: [-7.28, .125], mf: [[475, 476, 478, 480, 482, 484, 495], [-7.19, -7.19, -7.478, -7.367, -7.32, -7.291, -7.271]], s: [-.65, 1, .95] }, I: { ...LOIN, m: [-7.843, .059], s: [-.62, 1, .95] }, K: { ...LOIN, m: [-8.01, 0], s: [-.35, 1, 1.15] } };
 
 const VS = 'varying vec2 u; void main() { u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }';
 const CONV = `float enc(float c) { return c <= .0031308 ? c * 12.92 : 1.055 * pow(c, 1. / 2.4) - .055; } vec3 enc3(vec3 c) { return vec3(enc(c.r), enc(c.g), enc(c.b)); }
@@ -51,12 +51,14 @@ void main() { vec2 p = vec2(gl_FragCoord.x, 1920. - gl_FragCoord.y) / 1.5 - cen;
 
   const ligne = f => { const a = J.lignes[Math.floor(f)], b = J.lignes[Math.ceil(f)] ?? a; if (!a) return b; const u = f - Math.floor(f); return Math.abs(b[0] - a[0]) > 60 ? a : a.map((v, i) => v + (b[i] - v) * u); };
   // règle le décor pour l'image f (nombre à virgule) du plan n ; rend la ligne du sol [gauche, droite] en px de l'image de 720
-  const regle = (n, f, o = {}) => { peint(n, f); const S = { ...SOLS[n], ...o }, L = ligne(f); U.li.value.set(L[0] / 1280, L[1] / 1280); S.c.forEach((c, i) => U['c' + i].value.set(...hex(c))); U.te.value.set(...S.t); U.e.value = S.e; U.a.value = S.a; U.l.value = S.l ?? .8; U.oa.value = S.o ? S.o[1] : 0; if (S.o) U.oc.value.set(...hex(S.o[0])); return L; };
+  let fl = [1.4, 5];
+  const regle = (n, f, o = {}) => { peint(n, f); const S = { ...SOLS[n], ...o }, L = ligne(f); U.li.value.set(L[0] / 1280, L[1] / 1280); S.c.forEach((c, i) => U['c' + i].value.set(...hex(c))); U.te.value.set(...S.t); U.e.value = S.e; U.a.value = S.a; U.l.value = S.l ?? .8; U.oa.value = S.o ? S.o[1] : 0; fl = S.fl ?? [1.4, 5]; if (S.o) U.oc.value.set(...hex(S.o[0])); return L; };
   // retourne(true/false) : met le monde à l'envers puis à l'endroit ; sx, sy : flou du reflet en px de l'image de 720
-  const dessine = (scene, cam, retourne, ombre, monde, sx = 1.4, sy = 5, fx = 9, fy = 5) => {
+  const pS = new THREE.Vector3();
+  const dessine = (scene, cam, retourne, ombre, monde, soleil, [sx, sy] = fl, fx = 9, fy = 5) => {
     const pleinE = eclat.visible; if (U.a.value > 0) { eclat.visible = false; retourne(true); r.setRenderTarget(brut); r.setClearColor(0, 0); r.clear(); r.render(scene, cam); retourne(false); eclat.visible = pleinE;
       floute([[brut, t1, 0, 1 / RH, sy * .75], [t1, t2, 1 / RW, 0, sx * .75]]); r.setRenderTarget(null); r.setClearColor(0, 1); }
-    if (U.oa.value > 0) { r.setRenderTarget(petit); r.clear(); r.render(scene, cam); r.shadowMap.autoUpdate = false; monde.visible = false; ombre.visible = true; r.setRenderTarget(bO); r.setClearColor(0, 0); r.clear(); r.render(scene, cam); ombre.visible = false; monde.visible = true; r.shadowMap.autoUpdate = true; floute([[bO, o1, 0, 1 / RH, fy * .75], [o1, o2, 1 / RW, 0, fx * .75]]); r.setRenderTarget(null); r.setClearColor(0, 1); }
+    if (U.oa.value > 0) { pS.copy(soleil.position); if (ombre.userData.s) soleil.position.set(...ombre.userData.s).normalize().multiplyScalar(47); r.setRenderTarget(petit); r.clear(); r.render(scene, cam); r.shadowMap.autoUpdate = false; monde.visible = false; ombre.visible = true; r.setRenderTarget(bO); r.setClearColor(0, 0); r.clear(); r.render(scene, cam); ombre.visible = false; monde.visible = true; soleil.position.copy(pS); r.shadowMap.autoUpdate = true; floute([[bO, o1, 0, 1 / RH, fy * .75], [o1, o2, 1 / RW, 0, fx * .75]]); r.setRenderTarget(null); r.setClearColor(0, 1); }
     r.clear(); r.render(sDecor, cam2); };
   return { regle, dessine, flash, eclat, sDecor, cam2 };
 }
