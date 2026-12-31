@@ -1528,13 +1528,13 @@ const takeUrl = i => EX + 'take' + i + '.mp4';
 const T = {
 fr: {
   home: ['Filme-toi sur ton son.', 'On te fait le montage.', ''], ask: ['Touche « Autoriser »', '', 'Tes vidéos restent sur ton téléphone.'],
-  live: ['Choisis ton son,', 'et filme.', ''], ready: ['Ton son passe 3 fois.', 'Rappe dessus.', ''], ready2: ['Prise {n}.', 'Rappe-la en entier.', ''],
-  foot: '4,7/5 · Gratuit · Sans inscription', footReady: 'Un seul appui : 3 prises à la suite', footLive: 'Tes vidéos restent sur ton téléphone', footBetween: 'Ça repart tout seul', footPause: 'Touche le bouton rouge quand tu es prêt', footRec: 'Ça s’arrête tout seul', footR2: 'Un seul appui : encore 2 prises', footR3: 'Un seul appui : la dernière prise',
-  take: 'Prise {n} sur 3', left: '{s} s', ready0: 'Dans {s} s',
+  live: ['Choisis ton son,', 'et filme.', ''], ready: ['Ton son passe {x} fois.', 'Rappe dessus.', ''], ready2: ['Prise {n}.', 'Rappe-la en entier.', ''],
+  foot: '4,7/5 · Gratuit · Sans inscription', footReady: 'Un seul appui : {x} prises à la suite', footLive: 'Tes vidéos restent sur ton téléphone', footBetween: 'Ça repart tout seul', footPause: 'Touche le bouton rouge quand tu es prêt', footRec: 'Ça s’arrête tout seul', footR2: 'Un seul appui : encore 2 prises', footR3: 'Un seul appui : la dernière prise',
+  take: 'Prise {n} sur {x}', left: '{s} s', ready0: 'Dans {s} s',
   film: 'Filmer', filmN: 'Prise {n}', now: 'Prise {n}', stop: 'Arrêter',
   gallery: 'J’ai déjà\nfilmé', how: 'Comment\nça marche', go: 'Filmer ma 1re prise', have: 'J’ai déjà filmé', howS: 'Comment ça marche', youF: 'Tu filmes', song: 'Mon son', redo: 'Refaire', pause: 'Pause',
   res: 'Ton snippet', resN: 'Voir avec {n}',
-  tCam: 'La caméra s’est coupée. Appuie pour refaire cette prise.', tSnd: 'Le son s’est coupé. Appuie pour refaire cette prise.', tip2: 'Bien ! Prise 2 : viens plus près.', tip3: 'La dernière : tourne\u2060-\u2060toi, change de décor.', tipR: 'On refait la prise {n}. Prêt ?', tShort: 'C’était trop court. On la refait ?', tipW: 'C’est dans la boîte ! Je monte ton snippet.', tipB: 'Touche une prise pour la refaire.', see: 'Voir mon snippet', all: 'Refaire les 3 prises', aTake: 'Refaire la prise {n}', filmT: 'Filmer la prise {n}',
+  tCam: 'La caméra s’est coupée. Appuie pour refaire cette prise.', tSnd: 'Le son s’est coupé. Appuie pour refaire cette prise.', tip2: 'Bien ! Prise 2 : viens plus près.', tip3: 'La dernière : tourne\u2060-\u2060toi, change de décor.', tipR: 'On refait la prise {n}. Prêt ?', tShort: 'C’était trop court. On la refait ?', tPick: 'Prends 2 ou 3 vidéos où tu rappes ce son, ou touche Filmer.', tipW: 'C’est dans la boîte ! Je monte ton snippet.', tipB: 'Touche une prise pour la refaire.', see: 'Voir mon snippet', all: 'Refaire les {x} prises', aTake: 'Refaire la prise {n}', filmT: 'Filmer la prise {n}',
   hwT: 'Comment ça marche', hw1: 'Choisis ton son', hw1s: 'Un fichier, ou le son d’une vidéo.', hw2: 'Rappe-le 3 fois', hw2s: 'Il passe, tu rappes face à la caméra. Change d’endroit à chaque fois.', hw3: 'On fait le montage', hw3s: 'Les coupes tombent pile sur le beat. Tu n’as plus qu’à poster.', hwGo: 'C’est parti',
   k7T: 'Mets ton son dedans.', k7C: 'Change de son.', k7D: 'À ton tour.', k7L: 'TON SON', k7G: 'Choisir mon son', k7V: 'Mon son est dans une vidéo', k7Vs: 'BandLab, galerie, enregistrement d’écran', sg4: 'Tu ne trouves pas ton son ?', sfP: 'Ton son doit d’abord aller dans Fichiers.', sfGo: 'Ouvrir Fichiers',
   sfwa: ['Dans la conversation, appuie longtemps sur ton son.', 'Touche « Partager », puis « Enregistrer dans Fichiers ».', 'Reviens ici et touche « Ouvrir Fichiers » : ton son est dans « Récents ».'],
@@ -1575,13 +1575,13 @@ fr: {
 },
 en: {
   home: ['Rap your song on camera.', 'We do the edit.', ''], ask: ['Tap “Allow”', '', 'Your videos stay on your phone.'],
-  live: ['Pick your song,', 'then film.', ''], ready: ['Song plays 3 times.', 'Rap along.', ''], ready2: ['Take {n}.', 'Rap it all the way.', ''],
-  foot: '4.7/5 · Free · No signup', footReady: 'One tap: 3 takes in a row', footLive: 'Your videos stay on your phone', footBetween: 'It starts again by itself', footPause: 'Tap the red button when you’re ready', footRec: 'It stops by itself', footR2: 'One tap: 2 more takes', footR3: 'One tap: the last take',
-  take: 'Take {n} of 3', left: '{s}s', ready0: 'In {s}s',
+  live: ['Pick your song,', 'then film.', ''], ready: ['Song plays {x} times.', 'Rap along.', ''], ready2: ['Take {n}.', 'Rap it all the way.', ''],
+  foot: '4.7/5 · Free · No signup', footReady: 'One tap: {x} takes in a row', footLive: 'Your videos stay on your phone', footBetween: 'It starts again by itself', footPause: 'Tap the red button when you’re ready', footRec: 'It stops by itself', footR2: 'One tap: 2 more takes', footR3: 'One tap: the last take',
+  take: 'Take {n} of {x}', left: '{s}s', ready0: 'In {s}s',
   film: 'Film', filmN: 'Take {n}', now: 'Take {n}', stop: 'Stop',
   gallery: 'I already\nfilmed', how: 'How it\nworks', go: 'Film my first take', have: 'I already filmed', howS: 'How it works', youF: 'You film', song: 'My song', redo: 'Redo', pause: 'Pause',
   res: 'Your snippet', resN: 'See with {n}',
-  tCam: 'The camera stopped. Tap to film this take again.', tSnd: 'The sound stopped. Tap to film this take again.', tip2: 'Nice! Take 2: come closer.', tip3: 'Last one: turn around, new background.', tipR: 'Let’s redo take {n}. Ready?', tShort: 'That was too short. Film it again?', tipW: 'That’s a wrap! Editing your snippet.', tipB: 'Tap a take to film it again.', see: 'See my snippet', all: 'Film all 3 again', aTake: 'Film take {n} again', filmT: 'Film take {n}',
+  tCam: 'The camera stopped. Tap to film this take again.', tSnd: 'The sound stopped. Tap to film this take again.', tip2: 'Nice! Take 2: come closer.', tip3: 'Last one: turn around, new background.', tipR: 'Let’s redo take {n}. Ready?', tShort: 'That was too short. Film it again?', tPick: 'Pick 2 or 3 videos of you rapping this song, or tap Film.', tipW: 'That’s a wrap! Editing your snippet.', tipB: 'Tap a take to film it again.', see: 'See my snippet', all: 'Film all {x} again', aTake: 'Film take {n} again', filmT: 'Film take {n}',
   hwT: 'How it works', hw1: 'Pick your song', hw1s: 'A file, or the sound of a video.', hw2: 'Rap it 3 times', hw2s: 'It plays, you rap to the camera. Switch spots each time.', hw3: 'We edit the video', hw3s: 'Every cut lands on the beat. All you do is post.', hwGo: 'Let’s go',
   k7T: 'Drop your song in.', k7C: 'Change your song.', k7D: 'Your turn.', k7L: 'YOUR SONG', k7G: 'Choose my song', k7V: 'My song is in a video', k7Vs: 'BandLab, camera roll, screen recording', sg4: 'Can’t find your song?', sfP: 'Your song first has to go to Files.', sfGo: 'Open Files',
   sfwa: ['In the chat, press and hold your song.', 'Tap “Share”, then “Save to Files”.', 'Come back here and tap “Open Files”: your song is in “Recents”.'],
@@ -1652,21 +1652,24 @@ function buildLists(){
 let sayK = '';
 function say(k, o){
   const box = $('#say'), id = k + JSON.stringify(o || 0) + S.lang; if (id === sayK) return; const first = !sayK; sayK = id;
-  const put = () => { const v = T[S.lang][k] || ['', '', '']; ['a', 'b', 'c'].forEach((c, i) => { $('.' + c, box).textContent = (v[i] || '').replace('{n}', o && o.n); }); box.dataset.k = k; box.classList.remove('off'); };
+  const put = () => { const v = T[S.lang][k] || ['', '', '']; ['a', 'b', 'c'].forEach((c, i) => { $('.' + c, box).textContent = (v[i] || '').replace('{n}', o && o.n).replace('{x}', o && o.x); }); box.dataset.k = k; box.classList.remove('off'); };
   if (first) return put(); box.classList.add('off'); setTimeout(() => { if (sayK === id) put(); }, 170);
 }
 function chip(txt){ const c = $('#chip'); if (!txt) return c.classList.add('off'); const s = $('span', c); if (s.textContent !== txt) s.textContent = txt; c.classList.remove('off'); }
 function side(el, icon, color, txt, act, ok){ const i = $('.ic', el), u = $('use', el), h = '#i-' + icon; if (u.getAttribute('href') !== h) u.setAttribute('href', h); i.style.setProperty('--c', color); i.classList.toggle('ok', !!ok); const s = $('span', el); if (s.textContent !== txt) s.textContent = txt; el.dataset.a = act; }
 function slots(cur){ const free = S.s === 'wrap' || S.s === 'between';
   $$('.slot').forEach((e, i) => { const k = S.takes[i]; e.style.setProperty('--th', k ? `url("${abs(k.thumb)}")` : 'none'); e.classList.toggle('on', !!k); e.classList.toggle('cur', i === cur); e.disabled = !free; e.setAttribute('aria-label', t(k ? 'aTake' : 'filmT', { n: i + 1 })); });
+  app.classList.toggle('duo2', need() < 3 && S.takes.length < 3); $('#all').textContent = t('all', { x: need() });
   const r = $('.res'), n = S.takes.length; r.classList.toggle('on', S.s === 'between' && S.paused && n >= 2); $('b', r).textContent = t('resN', { n });
 }
+// 60 seconds, three times over, is three minutes of rap: on the recordings of 30 and 31/12, 6 of the 8 people who touched « 60 s » left without filming. Two takes are enough for the edit
+function need(){ return S.len > 30 ? 2 : 3; }
 // the three takes, along the top of the screen: yellow once filmed, red while it films
 function bars(q){ const on = ['count', 'rec', 'between', 'wrap'].includes(S.s); $('#prog').classList.toggle('on', on && !(S.s === 'wrap' && !S.auto)); if (!on) return; $$('#prog i').forEach((e, i) => { const now = i === S.cur && S.s !== 'wrap', x = now ? (S.s === 'rec' ? q || 0 : 0) : S.takes[i] ? 1 : 0; e.classList.toggle('now', now); e.style.setProperty('--q', x.toFixed(4)); }); }
 function paint(){
   const s = S.s, n = S.takes.length + 1;
-  if (T[S.lang][s]) say(s === 'ready' && n > 1 && n < 4 ? 'ready2' : s, { n });
-  $('#foot span:last-child').textContent = t({ ready: ['footReady', 'footR2', 'footR3'][n - 1] || 'footReady', live: 'footLive', ask: 'footLive', rec: 'footRec', between: S.paused ? 'footPause' : 'footBetween' }[s] || 'foot');
+  if (T[S.lang][s]) say(s === 'ready' && n > 1 && n < 4 ? 'ready2' : s, { n, x: need() });
+  $('#foot span:last-child').textContent = t({ ready: n === 1 ? 'footReady' : n >= need() ? 'footR3' : 'footR2', live: 'footLive', ask: 'footLive', rec: 'footRec', between: S.paused ? 'footPause' : 'footBetween' }[s] || 'foot', { x: need() });
   // hld: it waits, and the red button of the start is back. re: what comes is a take filmed again
   app.classList.toggle('hld', s === 'between' && S.paused); app.classList.toggle('re', s === 'between' && !!S.re);
   if (s === 'between'){ side($('#bL'), 'redo', '#ffb9d6', t('redo'), 'redo'); side($('#bR'), 'pause', '#a9d3ff', t('pause'), 'pause'); }
@@ -1845,7 +1848,7 @@ function paintWave(){ const { c, d, w, h, k, fw, amp } = WV, g = c.getContext('2
 // the wave goes to its place, and the song starts from there at once
 function slideTo(a){ const L = S.b - S.a, from = WV.at, t0 = performance.now(), ms = clamp(180 + Math.abs(a - from) * WV.k * .7, 180, 420); S.a = a; S.b = Math.min(S.song.dur, a + L); cancelAnimationFrame(WV.ani); label();
   if (RM){ WV.at = a; paintWave(); } else { const f = n => { const q = Math.min(1, (n - t0) / ms); WV.at = a + (from - a) * Math.pow(1 - q, 3); if (q < 1) WV.ani = requestAnimationFrame(f); if (!cur) paintWave(); }; WV.ani = requestAnimationFrame(f); } loopReady(); }
-function setLen(l){ const g = S.song; if (l > 15 && g.dur < l * .8) return toast(t('tLen', { s: Math.round(g.dur) })); S.len = l; const L = nBars(l) * g.bar; S.a = onBar(S.a, L); S.b = Math.min(g.dur, S.a + L); drawWave(); loopReady(); }
+function setLen(l){ const g = S.song; if (l > 15 && g.dur < l * .8) return toast(t('tLen', { s: Math.round(g.dur) })); S.len = l; if (l > 15) count('len_' + l); paint(); const L = nBars(l) * g.bar; S.a = onBar(S.a, L); S.b = Math.min(g.dur, S.a + L); drawWave(); loopReady(); }
 { const el = WV.el; let v = 0, lx = 0, lt = 0;
   el.addEventListener('pointerdown', e => { if (!S.song || S.s !== 'ready') return; const r = el.getBoundingClientRect(); cancelAnimationFrame(WV.ani); WV.drag = { x: e.clientX, a: WV.at, z: el.clientWidth / r.width, l: r.left, moved: false }; v = 0; lx = e.clientX; lt = e.timeStamp; try { el.setPointerCapture(e.pointerId); } catch(x){} });
   el.addEventListener('pointermove', e => { const D = WV.drag; if (!D) return; const dx = (e.clientX - D.x) * D.z; if (!D.moved){ if (Math.abs(dx) < 4) return; D.moved = true; el.classList.add('held'); stopSong(.12); }
@@ -1880,7 +1883,7 @@ function begin(){ if (S.song) return askCam(); if (S.s !== 'live') go('live'); o
 /* The song is in: the phone is asked for its camera at once, while the page looks for the beat (S.soon). It has already said yes: no screen to say « Autoriser », the camera is there */
 function early(){ if (S.stream || S.soon || S.pend.length || S.mode === 'demo' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return; audioCam(true); const p = S.soon = openStream(); p.catch(() => {}); }
 function noCam(){ const p = S.soon; S.soon = null; if (p) p.then(s => { if (S.stream !== s) s.getTracks().forEach(k => k.stop()); if (!S.stream) audioCam(false); }, () => {}); }   // the song could not be read, or they left: it is given back
-async function askCam(){ actx(); if (S.s === 'home' && S.song && S.takes.length > 2) return wrap(); if (S.stream){ if (S.mode !== 'demo') app.classList.add('cam'); return camLive(); }
+async function askCam(){ actx(); if (S.s === 'home' && S.song && S.takes.length >= need()) return wrap(); if (S.stream){ if (S.mode !== 'demo') app.classList.add('cam'); return camLive(); }
   if (S.mode === 'demo'){ go('ask'); await wait(320); if (S.s === 'ask'){ camOn(); camLive(); } return; }
   const run = ++S.run, here = S.soon && await Promise.race([S.soon.then(() => 1, () => 0), wait(60)]) === 1; if (run !== S.run) return noCam(); if (!here) go('ask');
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return camNo();
@@ -1927,20 +1930,20 @@ function shot(v, mir){ const c = document.createElement('canvas'); c.width = 180
 /* one tap films the three takes, one after the other, and the edit starts by itself. A tap never loses anything:
    during a take it says « this one is done », between two takes it goes at once, at the end it goes to the edit.
    i: this take is filmed again, and the old one is only let go of once the new one is there. how: 'hold' = it waits for a tap, 'redo' = filmed again, 'short' = it was cut too early */
-async function session(i, how){ const run = ++S.run; S.only = i == null ? null : i; if (S.only == null && S.takes.length > 2) return wrap();
+async function session(i, how){ const run = ++S.run; S.only = i == null ? null : i; if (S.only == null && S.takes.length >= need()) return wrap();
   for (;;){ const n = S.only == null ? S.takes.length : S.only; if (how != null && !await between(run, n, how)) return;
     const r = await oneTake(run, n); if (run !== S.run || !r) return;
     // cut as soon as it had begun: nothing starts again by itself, the red button is waited for (30/12: seen on Clarity, the 3, 2, 1 came back over and over, and the person left)
     if (r === 'again'){ if (!S.takes.length){ outTake(); toast(t('tShort'), 4000); return; } how = 'short'; continue; }
-    if (S.takes.length > 2) break; S.only = null; how = ''; }   // a take filmed again between two others: on with the missing ones
+    if (S.takes.length >= need()) break; S.only = null; how = ''; }   // a take filmed again between two others: on with the missing ones
   wrap(run); }
 // they are all there. After filming, the edit starts by itself; coming back from the edit, nothing starts alone
 async function wrap(run){ S.auto = run != null; app.classList.toggle('auto', S.auto); $('#mas img').src = S.auto ? '/img/v2/m-bravo.24f0284f37.webp' : '/img/v2/m-pointe.67e29aab3f.webp'; $('#mas .bub').textContent = t(S.auto ? 'tipW' : 'tipB'); go('wrap'); if (S.auto){ await wait(2100); if (run === S.run && S.s === 'wrap') build(); } }
 // not ready yet: it waits, the takes already filmed are kept
 function hold(){ $('#cd').innerHTML = ''; if (S.takes.length) return session(S.only, 'hold'); outTake(); }
 // out of the filming, by the arrow or « back »: the takes stay, and the red button goes on with the missing ones
-function outTake(){ S.run++; S.only = null; stopSong(.15); $('#cd').innerHTML = ''; if (S.takes.length > 2) return wrap(); go('ready'); setTimeout(loopReady, 260); if (S.mode === 'demo') camDemo(S.takes.length); }
-async function oneTake(run, n){ const demo = S.mode === 'demo', g = S.song; S.cur = n; S.cut = false; stopSong(); go('count'); ring(0); chip(t('take', { n: n + 1 }));
+function outTake(){ S.run++; S.only = null; stopSong(.15); $('#cd').innerHTML = ''; if (S.takes.length >= need()) return wrap(); go('ready'); setTimeout(loopReady, 260); if (S.mode === 'demo') camDemo(S.takes.length); }
+async function oneTake(run, n){ const demo = S.mode === 'demo', g = S.song; S.cur = n; S.cut = false; stopSong(); go('count'); ring(0); chip(t('take', { n: n + 1, x: Math.max(need(), n + 1) }));
   if (demo) camDemo(n); else if (!S.stream || dead()) try { await camOn(); } catch(e){ camNo(); return false; }
   const cd = $('#cd'), show = (x, ms, go_) => { cd.innerHTML = ''; const b = document.createElement('b'); b.textContent = x; if (go_) b.className = 'go'; b.style.setProperty('--cd', ms + 'ms'); cd.append(b); };
   for (let i = S.timer; i > 3; i--){ show(i, 1000); await wait(1000); if (run !== S.run) return false; }
@@ -1958,7 +1961,7 @@ async function oneTake(run, n){ const demo = S.mode === 'demo', g = S.song; S.cu
   if (demo){ cam.loop = false; cam.currentTime = DEMO[n] === 1 ? 0 : (S.a + LOOP) % LOOP; cam.play().catch(() => {}); }
   // example mode: takes are shortened, so nobody has to wait
   const real = demo ? Math.min(L, n < 2 ? 3.057 : 2.75) : Math.min(L, g.dur - S.a); let thumb = null, q = 0;
-  while (true){ if (run !== S.run || broken()) return abort(); const p = h.pos() - S.a; q = clamp(p / real, 0, 1); ring(q); bars(q); chip(t('take', { n: n + 1 }) + ' · ' + fmtS(L * (1 - q))); if (!thumb && q > .45) thumb = shot(cam, !demo && S.facing === 'user'); if (q >= 1 || S.cut) break; offs.push(h.pos() - (performance.now() - recAt) / 1000); heed(); await new Promise(r => requestAnimationFrame(r)); }
+  while (true){ if (run !== S.run || broken()) return abort(); const p = h.pos() - S.a; q = clamp(p / real, 0, 1); ring(q); bars(q); chip(t('take', { n: n + 1, x: Math.max(need(), n + 1) }) + ' · ' + fmtS(L * (1 - q))); if (!thumb && q > .45) thumb = shot(cam, !demo && S.facing === 'user'); if (q >= 1 || S.cut) break; offs.push(h.pos() - (performance.now() - recAt) / 1000); heed(); await new Promise(r => requestAnimationFrame(r)); }
   // stopped by a tap: long enough, it is kept as it is; too short, the same take starts again
   const lat = (ac.outputLatency || ac.baseLatency || 0); if (S.cut && q < .4 && L * q < 5){ abort(); return 'again'; } stopSong(.35); thumb = thumb || shot(cam, !demo && S.facing === 'user');
   const k = demo ? demoTake(DEMO[n]) : { thumb, mir: S.facing === 'user', off: S.a, dur: L };
@@ -1985,7 +1988,7 @@ async function finish(k, file, c){ k.bad = file.size < 2000; let blob = file, r 
 function fly(url, i){ const r = app.getBoundingClientRect(), z = app.clientWidth / r.width, sl = $$('.slot')[i]; if (RM || !sl) return; const W = app.clientWidth, H = app.clientHeight, w = Math.min(W * .62, H * .42), h = w * 58 / 45, x = (W - w) / 2, y = H * .16; const f = document.createElement('div'); f.className = 'fly'; f.style.cssText = `width:${w}px;height:${h}px;background-image:url("${url}")`; app.append(f);
   requestAnimationFrame(() => { const q = sl.getBoundingClientRect(), dy = parseFloat(getComputedStyle(dock).getPropertyValue('--x') || 0); const X = (q.left - r.left) * z, Y = (q.top - r.top) * z + dy, k = q.width * z / w; const an = f.animate([{ transform: `translate(${x}px,${y}px) scale(.94)`, opacity: 0 }, { transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1, offset: .2 }, { transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1, offset: .42, easing: 'cubic-bezier(.645,.045,.355,1)' }, { transform: `translate(${X}px,${Y}px) scale(${k})`, opacity: 1 }], { duration: 860, easing: 'cubic-bezier(.165,.84,.44,1)', fill: 'forwards' }); const e = $$('.slot')[i]; e.style.visibility = 'hidden'; an.onfinish = () => { e.style.visibility = ''; f.remove(); }; }); }
 // between two takes: one sentence, five seconds, and it goes again. how: 'hold' and 'short' wait for a tap. true: it is still this session's turn
-async function between(run, n, how){ const short = how === 'short', redo = S.only != null; S.cur = n; S.paused = short || how === 'hold'; S.re = short || redo; $('#mas img').src = S.re || n < 2 ? '/img/v2/m-pouce.4aa524d6ee.webp' : '/img/v2/m-bravo.24f0284f37.webp'; $('#mas .bub').textContent = short ? t('tShort') : redo ? t('tipR', { n: n + 1 }) : t(n === 1 ? 'tip2' : 'tip3'); go('between'); if (S.mode === 'demo') setTimeout(() => { if (run === S.run) camDemo(n); }, 700);
+async function between(run, n, how){ const short = how === 'short', redo = S.only != null; S.cur = n; S.paused = short || how === 'hold'; S.re = short || redo; $('#mas img').src = S.re || n < 2 ? '/img/v2/m-pouce.4aa524d6ee.webp' : '/img/v2/m-bravo.24f0284f37.webp'; $('#mas .bub').textContent = short ? t('tShort') : redo ? t('tipR', { n: n + 1 }) : t(n + 1 < need() ? 'tip2' : 'tip3'); go('between'); if (S.mode === 'demo') setTimeout(() => { if (run === S.run) camDemo(n); }, 700);
   S.now = false; let left = 5, l = performance.now(); const num = $('.num');
   while (left > 0 && !S.now){ if (run !== S.run) return false; const p = performance.now(); if (!S.paused) left -= (p - l) / 1000; l = p; ring(1 - left / 5); const x = String(Math.ceil(left) || 1); if (num.textContent !== x) num.textContent = x; await new Promise(r => requestAnimationFrame(r)); } return run === S.run; }
 
@@ -2366,14 +2369,14 @@ $('[data-a=acc-app]').hidden = !APPABLE; V2.onapp = appIn; if (V2.inst) appIn();
 
 const ACT = {
   'bk-yes'(){ const x = S.dr; actx(); closePan(true); S.made = S.made.filter(m => !m.draft); back1(x); }, 'bk-no'(){ S.dr = null; tab(null); closePan(); },
-  menu(){ $('#toast').classList.remove('on'); if (S.s === 'ready') stopSong(.25); lib({ s: S.s, st: snap(), live: !!S.stream }); }, back(){ pausePv(); app.classList.remove('paused'); if (S.takes.length > 2) return wrap(); if (S.mode === 'demo' || S.stream){ go('ready'); camOn().then(loopReady).catch(() => {}); } else askCam(); }, all(){ S.takes = []; if (S.mode === 'demo' || S.stream) session(); else askCam(); }, out(){ if (S.s === 'ask') return goHome(); count('take_back'); outTake(); }, async take(e){ const i = $$('.slot').indexOf(e);
+  menu(){ $('#toast').classList.remove('on'); if (S.s === 'ready') stopSong(.25); lib({ s: S.s, st: snap(), live: !!S.stream }); }, back(){ pausePv(); app.classList.remove('paused'); if (S.takes.length >= need()) return wrap(); if (S.mode === 'demo' || S.stream){ go('ready'); camOn().then(loopReady).catch(() => {}); } else askCam(); }, all(){ S.takes = []; if (S.mode === 'demo' || S.stream) session(); else askCam(); }, out(){ if (S.s === 'ask') return goHome(); count('take_back'); outTake(); }, async take(e){ const i = $$('.slot').indexOf(e);
     // between two takes: a filmed one is filmed again, an empty one is filmed now
     if (S.s === 'between'){ if (S.takes[i] && i !== S.cur) return session(i, 'redo'); if (S.only == null || i === S.cur){ S.now = true; S.paused = false; return; } return session(); }
     if (S.mode !== 'demo' && !S.stream) try { await camOn(); } catch(x){ return camNo(); } session(i, 'redo'); },
   pro(){ plans('', 'menu'); },
   song(){ if (S.s === 'home'){ actx(); go('live'); } openPan('song'); }, 'song-file'(){ actx(); count('home_src_files'); if (S.mode === 'demo') demoSong(); else $('#fSong').click(); }, 'song-video'(){ actx(); count('home_src_gallery'); if (S.mode === 'demo') demoSong(); else $('#fSongV').click(); }, 
   later: keepLink, how(){ openPan('how'); }, start(){ if (S.pan === 'song') return performance.now() - S.k7t > 420 && ACT['song-file'](); actx(); count('home_song'); closePan(true); enter(); }, 'out-go'(){ closePan(true); outside(); }, 'out-no'(){ S.stay = true; closePan(true); begin(); },
-  gallery(){ actx(); if (S.mode === 'demo'){ S.pend = ['demo']; if (S.song) takeFiles(); else { if (S.s === 'home') go('live'); openPan('song'); } } else $('#fTakes').click(); }, retry(){ closePan(true); askCam(); },
+  gallery(){ actx(); if (S.mode === 'demo'){ S.pend = ['demo']; if (S.song) takeFiles(); else { if (S.s === 'home') go('live'); openPan('song'); } } else { count('take_gallery'); $('#fTakes').click(); } }, retry(){ closePan(true); askCam(); },
   redo(){ session(S.only == null ? S.takes.length - 1 : S.only, 'redo'); }, pause(){ S.paused = true; paint(); }, build(){ if (S.takes.length >= 2) build(); },
   async flip(){ if (S.mode === 'demo') return toast(t('tDemo')); S.facing = S.facing === 'user' ? 'environment' : 'user'; app.classList.remove('cam'); await wait(200); closeStream(); try { await camOn(); } catch(e){ S.facing = 'user'; camOn().catch(() => {}); } }, timer(e){ S.timer = S.timer === 3 ? 10 : 3; $('#tmr').textContent = S.timer + ' s'; e.classList.toggle('act', S.timer === 10); },
   remix, unpan: outPan, 'pan-cuts'(){ buildLists(); openPan('cuts'); }, 'pan-words'(){ count('step_lyrics'); if (S.words){ lines(); openPan('lines'); } else openPan('words'); }, 'pan-look'(){ lookRow(); openPan('look'); door().catch(() => toast(t('tNet'))); }, 'pan-fx'(){ openPan('fx'); }, 'pan-format'(){ openPan('format'); },
@@ -2404,7 +2407,7 @@ function upOne(e){
   if (tk) return tk._busy ? null : $('.ttk-x', tk).click(); if (q('#helpPanel')) return $('#helpClose', document).click(); if (V2.about.on()) return V2.about.off();
   if (id) return id === 'pMake' ? null : id === 'pLib' ? outLib() : ACT[{ pDone: 'done-back', pOk: 'ok-end', pSn: 'sn-back', pAcc: 'acc-back', pApp: 'app-back' }[id]]();
   if (S.pan) return /denied|novid|insta/.test(S.pan) ? goHome() : outPan();
-  if (s === 'build') return; if (s === 'pv') return S.takes.length > 2 || S.stream || S.mode === 'demo' ? ACT.back() : goHome();
+  if (s === 'build') return; if (s === 'pv') return S.takes.length >= need() || S.stream || S.mode === 'demo' ? ACT.back() : goHome();
   if (/^(count|rec|between)$/.test(s)) return outTake();   // as the arrow of the filming does
   goHome();
 }
@@ -2462,6 +2465,8 @@ $('#uTime .tl').addEventListener('click', e => { if (!e.target.closest('b') && !
   d.addEventListener('keydown', e => { if (S.sub) return; const s = { ArrowLeft: .1, ArrowRight: -.1 }[e.key]; if (!s) return; e.preventDefault(); Two.free = performance.now() + 4000; setX(clamp(Math.round((Two.x + s) * 10) / 10, 0, 1)); sides(); }); }
 // « Mon fichier »: on an iPhone or an iPad the page's own list opens Files at once (never "audio/mp4" in it either, its kind is a video one there). The other devices take any sound
 if (!IOS) $('#fSong').accept = 'audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg';
+// back from his videos without one: what they are for, and the other way to go on (31/12: people opened them up to three times, then left)
+$('#fTakes').addEventListener('cancel', () => { count('take_pick_none'); if (S.s === 'ready') toast(t('tPick'), 6000); });
 for (const i of ['#fSong', '#fSongV']) $(i).addEventListener('cancel', () => { count('home_pick_none'); if ((IOS || DROID) && !S.song && S.pan === 'song'){ finder('bl'); openPan('find'); } });   // back from the files or the videos without a song: where it hides
 $$('[data-find]').forEach(b => b.addEventListener('click', () => { count('home_src_msg'); finder(b.dataset.find); fitPan(); }));
 $('#fSong').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => Importer.song(f), songName(f), null, f); });

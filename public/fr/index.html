@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Ton son est prêt, pas ton snippet ? Importe ton son et tes prises : Stalak monte ton playback sur le rythme, lèvres synchro. Prêt à poster ce soir. Gratuit.">
 <meta name="theme-color" content="#0b2f73">
-<meta name="stalak-version" content="v17">
+<meta name="stalak-version" content="v18">
 <meta name="google-adsense-account" content="ca-pub-2317718448369640">
 <link rel="canonical" href="https://stalak.app/fr/">
 <link rel="alternate" hreflang="fr" href="https://stalak.app/fr/">
@@ -46,7 +46,7 @@
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-fr.27db7f2e5d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.99198e31e2.js">
+<link rel="preload" as="script" href="/assets/v2.647d9c79c4.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -67,7 +67,7 @@ html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "fr", "v": "v17", "note": "4,7/5", "core": "/assets/core-fr.d0cb6c1f32.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.99198e31e2.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.60aa9a4d18.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "fr", "v": "v18", "note": "4,7/5", "core": "/assets/core-fr.d0cb6c1f32.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.647d9c79c4.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.60aa9a4d18.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="fr"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -443,6 +443,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app:not([data-s=wrap],[data-s=between]) .slot{pointer-events:none}
 .slot:active{scale:.93}
 .slots{display:flex;gap:10px}
+#app.duo2 :is(.slot,#prog i):nth-child(3){display:none}
 .slot{position:relative;width:45px;height:58px;border-radius:13px;border:2.5px dashed #8197b8;background:#fff;display:grid;place-items:center;transition:border-color var(--d2) ease}
 .slot b{font:400 21px/1 'Lilita One',sans-serif;color:#62789a;transition:opacity var(--d2) ease}
 .slot::before{content:"";position:absolute;inset:-2.500px;border-radius:13px;border:3px solid var(--ink);background:#fff var(--th,none) center/cover;opacity:0;transition:opacity var(--d3) ease}
@@ -1017,10 +1018,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .acc .tw>span{display:block}
 .acc .tw small{display:block;margin:0;font-size:13.5px;font-weight:600}
 /* « Version française », for a French phone on the English home */
-/* the account, one tap away from the home and from the camera (the owner, 30/12: « y'a pas de bouton clair et net pour voir son compte »). Not over a panel, not while a take is filmed, not over the edit */
+/* the account, one tap away from the home, and from the camera once there is a snippet: before the first one, it took people away from the red button (Clarity, 31/12) (the owner, 30/12: « y'a pas de bouton clair et net pour voir son compte »). Not over a panel, not while a take is filmed, not over the edit */
 #acB{position:absolute;right:0;top:0;color:var(--ink);opacity:0;visibility:hidden;transition:opacity var(--d2) ease,visibility 0s var(--d2),transform var(--d1) var(--out),box-shadow var(--d1) var(--out)}
 #acB svg{width:27px;height:27px;stroke-width:2.700}
-#app:is([data-s=home],[data-s=live],[data-s=ready]):not(.open):not(.paged) #acB{opacity:1;visibility:visible;transition:opacity var(--d2) ease,transform var(--d1) var(--out),box-shadow var(--d1) var(--out)}
+#app:is([data-s=home],.has:is([data-s=live],[data-s=ready])):not(.open):not(.paged) #acB{opacity:1;visibility:visible;transition:opacity var(--d2) ease,transform var(--d1) var(--out),box-shadow var(--d1) var(--out)}
 #app[data-s=home] #acB{top:max(0px,calc(27px - var(--u)*31))}   /* in line with the logo, never against the top edge */
 @container (max-width:380px){#acB{gap:4px;padding:0 10px 0 5px;font-size:14px}#acB svg{width:25px;height:25px}}
 /* once there are snippets, the logo says « Mes snippets »: too long for the middle, it goes to the left */
