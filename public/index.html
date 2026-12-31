@@ -46,7 +46,7 @@
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-en.0489012d8d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.15f296fc3a.js">
+<link rel="preload" as="script" href="/assets/v2.eb506ac91f.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -67,7 +67,7 @@ html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "en", "v": "v15", "note": "4.7/5", "core": "/assets/core-en.65e06080b6.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.15f296fc3a.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.d272e0dbd3.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "en", "v": "v15", "note": "4.7/5", "core": "/assets/core-en.65e06080b6.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.eb506ac91f.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.acffc30cfc.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="en"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -855,6 +855,26 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .btn.gh{min-height:46px;background:none;color:#fff;border-color:rgba(255,255,255,.62);box-shadow:none;font-size:17px;border-width:2.500px}
 .btn.gh:active{transform:scale(.98);box-shadow:none}
 @container (max-height:740px){.av q,.av cite{display:none}.av{flex-direction:row;justify-content:center}.av::after{content:none}.av{display:none}.pan.ice{padding-bottom:calc(14px + var(--sb))}}
+.ft li:first-child canvas{box-shadow:0 4px 0 var(--ink),0 0 0 3px var(--y),0 0 18px 3px rgba(255,210,63,.55)}
+/* the month or the year, then the button at that price */
+.per{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.per[hidden]{display:none}
+.per button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:8px 6px 5px;border-radius:15px;border:2.500px solid rgba(255,255,255,.45);background:rgba(10,32,92,.78);color:#fff;font:700 13px/1.15 'DM Sans',sans-serif;transition:border-color var(--d2) ease,background var(--d2) ease}
+.per b{font-weight:700;color:#cfe3ff}
+.per span{font:400 18px/1.1 'Lilita One',sans-serif;white-space:nowrap}
+.per [aria-checked=true]{border-color:var(--y);background:#123f92;box-shadow:0 0 0 2px var(--ink)}
+.per [aria-checked=true] b{color:#fff}
+.per i{position:absolute;left:50%;transform:translateX(-50%);top:-14px;padding:2px 8px 3px;border-radius:8px;border:2px solid var(--ink);background:#7be38f;color:var(--ink);font:800 11px/1.1 'DM Sans',sans-serif;white-space:nowrap}
+.per i[hidden]{display:none}
+.pf button{position:relative;color:#fff;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-left:5px}
+.pf button::after{content:"";position:absolute;inset:-12px -10px}
+@container (max-height:740px){.pan.ice .ft canvas{aspect-ratio:1/1;object-fit:cover}.pan.ice .ft{gap:12px}.pan.ice .per button,.bas .per button{min-height:48px}.pan.ice h2{margin-bottom:36px}.pan.ice .btn.gh{min-height:44px}}
+@container (max-width:350px){.pan.ice .ft li{font-size:10.500px}}
+.btn.busy{pointer-events:none}.btn.busy::after{animation-duration:1.100s}
+/* over the saved screen (10 videos at once): the same panel, the page dimmed behind it */
+#app.paged.open[data-p=mark] #dock{z-index:6}
+#pOk::after{content:"";position:absolute;inset:0;z-index:5;background:rgba(6,18,56,.72);opacity:0;pointer-events:none;transition:opacity var(--d3) ease}
+#app.open[data-p=mark] #pOk::after{opacity:1}
 /* above it, the video as a subscriber has it: the watermark is wiped off, it lights up */
 #app[data-p=mark].open #card{box-shadow:0 5px 0 var(--ink),0 0 34px 7px rgba(255,210,63,.62)}
 
@@ -975,7 +995,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app[data-s=pv].trial:not(.open) #dock{--dh:calc(188px + var(--sb))}
 /* ================= what the V2 adds to the mock-up (29/12) ================= */
 /* a subscriber: no watermark, nothing to buy; the video alone on stage, one yellow button */
-#app.sub #try,#app.sub #pro1,#app.sub .bas h3,#app.sub .bas [data-a=buy],#app.sub .bas .fine,#app.sub .bas [data-a=keep] small,#app.sub .duo .bn,#app.sub .duo .wA,#app.sub .duo .wB,#app.sub em.pro,#app.sub #isp{display:none}
+#app.sub #try,#app.sub #pro1,#app.sub .bas h3,#app.sub .bas [data-a=buy],#app.sub .bas .fine,#app.sub .per,#app.sub .bas [data-a=keep] small,#app.sub .duo .bn,#app.sub .duo .wA,#app.sub .duo .wB,#app.sub em.pro,#app.sub #isp{display:none}
 /* the words of the person: pasted, then line by line */
 #wdA{display:block;width:100%;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);padding:11px 13px;font:600 16px/1.45 'DM Sans',sans-serif;resize:none;-webkit-appearance:none}
 #wdA:focus,.lys input:focus{outline:3px solid var(--sky);outline-offset:1px}
@@ -1205,17 +1225,18 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
     </section>
 
     <section class="pan ice" data-p="mark" aria-labelledby="tMark">
-      <h2 id="tMark"><span><span data-t="ofT"></span> <b data-t="ofTb"></b></span></h2>
+      <h2 id="tMark"><span><span></span> <b></b></span></h2>
       <ul class="ft">
-        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-t="ft1"></span></li>
-        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-t="ft2"></span></li>
-        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-t="ft3"></span></li>
-        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-t="ft4"></span></li>
+        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-ft></span></li>
+        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-ft></span></li>
+        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-ft></span></li>
+        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-ft></span></li>
       </ul>
       <p class="av"><i aria-hidden="true">★★★★★</i><q data-t="avT"></q><cite>Mavrik <em class="pro">Pro</em></cite></p>
-      <button type="button" class="btn y big shine" data-a="buy"><span data-t="ofGo"></span><small data-t="ofP"></small></button>
-      <p class="fine" data-t="svPl"></p>
-      <button type="button" class="btn gh" data-a="unpan" data-t="nwK"></button>
+      <div class="per" role="radiogroup"><button type="button" role="radio" data-per="month"><b data-t="peM"></b><span data-m="m"></span></button><button type="button" role="radio" data-per="year"><b data-t="peY"></b><span data-m="ym"></span><i data-m="n"></i></button></div>
+      <button type="button" class="btn y big shine" data-a="buy"><span></span><small></small></button>
+      <p class="fine pf"><span data-t="svPl"></span> <button type="button" data-a="plans" data-t="peAll"></button></p>
+      <button type="button" class="btn gh" data-a="unpan" id="mkNo"></button>
     </section>
 
     <section class="pan" data-p="cuts" aria-labelledby="tCuts"><h2 id="tCuts" data-t="tCuts"></h2><div class="paces"></div></section>
@@ -1299,8 +1320,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
     <button type="button" id="go" data-a="start"><img class="bt" src="/img/v2/bouton.33c914914b.webp" alt=""><em class="lt"></em><img class="hl" src="/img/v2/tas-g.c854ed53ce.webp" alt=""><img class="hr" src="/img/v2/tas-d.da9c4bc6a5.webp" alt=""><i></i><b></b><strong class="gs" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg><u data-t="k7G"></u></strong><span data-t="go">Film my first take</span></button>
     <button type="button" id="see" class="btn y big" data-a="build" data-t="see"></button>
     <button type="button" id="all" class="lnk" data-a="all" data-t="all"></button>
-    <button type="button" id="try" data-a="pan-mark"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg><span data-t="tryT"></span><b data-t="tryG"></b></button>
-    <button type="button" id="pro1" class="btn" data-a="pro"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg><small>Pro</small></button>
+    <button type="button" id="try" data-a="pan-mark" data-w="try"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg><span data-t="tryT"></span><b data-t="tryG"></b></button>
+    <button type="button" id="pro1" class="btn" data-a="pan-mark" data-w="pro"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg><small>Pro</small></button>
     <button type="button" id="save" class="btn y big" data-a="save"><span data-t="save"></span></button>
     <p id="foot"><span class="st" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.800l2.800 5.900 6.400.8-4.700 4.400 1.200 6.400L12 17.200l-5.700 3.100 1.200-6.400L2.800 9.500l6.400-.8z"/></svg></span><span data-t="foot">4.7/5 · Free · No signup</span></p>
   </div>
@@ -1339,8 +1360,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
     <header class="eh"><button type="button" class="rb bkk" data-a="done-back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button><h2><svg viewBox="0 0 24 24"><use href="#i-check"/></svg><span data-t="doT"></span></h2></header>
     <div class="bas">
       <h3><span><span data-t="ofT"></span> <b data-t="ofTb"></b></span> <span data-k="fx"><span data-t="ofE"></span> <b data-t="ofEb"></b></span></h3>
-      <button type="button" class="btn y big shine" data-a="buy"><span data-t="edGo"></span><small data-t="ofP"></small></button>
-      <p class="fine" data-t="svPl"></p>
+      <div class="per" role="radiogroup"><button type="button" role="radio" data-per="month"><b data-t="peM"></b><span data-m="m"></span></button><button type="button" role="radio" data-per="year"><b data-t="peY"></b><span data-m="ym"></span><i data-m="n"></i></button></div>
+      <button type="button" class="btn y big shine" data-a="buy"><span></span><small></small></button>
+      <p class="fine pf"><span data-t="svPl"></span> <button type="button" data-a="plans" data-t="peAll"></button></p>
       <button type="button" class="btn big" data-a="keep"><span data-t="ofS"></span><small data-t="ofSs"></small></button>
     </div>
   </section>

@@ -175,7 +175,8 @@ export async function spotifyWeekly(env, now = Date.now(), { only = null } = {})
     await setSync(env, r.user_id, { artist_id: r.artistId, artist_at: now, artist_try_at: now, artist_error: null, artist_fails: 0 });
   }
   await robotResult(env, anyOk, run.error || (anyOk ? null : 'no_data'), now);
-  if (run.error) out.spotify = run.error;
+  // the robot is down: not asked a second time in the same run, or one bad day would count as two failures and alert the owner (seen on 31/12, the songs being due again at the change of month)
+  if (run.error) return { ...out, spotify: run.error, tracks: 'off' };
   // then the songs of those due (monthly, or a new release), one artist per run
   out.tracks = await spotifyTracks(env, now, { only });
   return out;

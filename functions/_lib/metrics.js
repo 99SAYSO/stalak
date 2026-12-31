@@ -57,6 +57,9 @@ export const EVENTS = ['export_start', 'export_ok', 'export_fail', 'export_retry
   'export_long_offer',
   // 10/12 (App, owner's option C): the phone paywall's Monthly / Yearly switch, the side chosen
   'pw_int_month', 'pw_int_year',
+  // 31/12 (App, the V2's paywall): shown and button touched, once per visit, by what was touched just before
+  // (mark: the watermark, fx, look: a Pro filter, lyrics, pack: 10 videos, done: the end screen)
+  ...['mark', 'fx', 'look', 'lyrics', 'pack', 'done'].flatMap(w => ['pw_shown_' + w, 'pw_go_' + w]),
   // 11/12 (App, « qualité maximale »): the memory screen (full quality too heavy for the device) offered; the size the camera
   // really gave for the takes filmed in the app (cat r2160 / r1080 / r720 / rlow)
   'export_mem_offer', 'take_res',

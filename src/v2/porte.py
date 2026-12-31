@@ -4,6 +4,10 @@ Each change is (the text as it is, the text with the V2, how many times it is th
 longer found, the build stops and says which: it is then to be put right here."""
 
 SWAPS = [
+    # signed in from the V2's paywall: its payment opens over the video (porte.js: v2Back)
+    ("function plResume(){\n", "function plResume(){\n  if (v2Back()) return;\n"),
+    # (the plans page is only gone through on the way, it is not counted)
+    ("    acctEvent('plans_open', { why: apWhyK ?", "    if (!v2Buy) acctEvent('plans_open', { why: apWhyK ?"),
     # the language of the page, never guessed again
     ("let LANG = (() => {\n", "let LANG = (() => {\n  if (window.STALAK_V2) return window.STALAK_V2.lang;\n"),
     # leaving the page: the V2 says if something would be lost

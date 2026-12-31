@@ -174,6 +174,7 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catc
    stays in French: it is for the team. */
 /* the account client, loaded before this script on stalak.app only (not in the claude.ai page) */
 const ACCT = window.StalakAccount || null;
+const V2_ABO = !!window.STALAK_V2 && /^(localhost|127\.0\.0\.1)$|^claude-[\w-]+\.stalak-site\.pages\.dev$/.test(location.hostname) && /[?&]abonne\b/.test(location.search);
 /* (10/12, end of the free trial) on a mock-up only (*.pages.dev, never stalak.app): ?sansessai shows the app as it will be once
    the server offers no trial (Comptes' switch, /api/config → trial: null), before that switch is live */
 try { if (ACCT && ACCT.config && /\.pages\.dev$/.test(location.hostname) && /[?&]sansessai\b/.test(location.search)){
@@ -9943,8 +9944,8 @@ function apAuthDone(f){
   }
 }
 /* what the account's plan unlocks: the table is on the server (functions/_lib/entitlements.js, sent with /api/me) */
-function acctHas(feature){ return !!(ACCT && ACCT.has(feature)); }
-function acctPlan(){ return (ACCT && ACCT.state.entitlements && ACCT.state.entitlements.plan) || 'free'; }
+function acctHas(feature){ if (V2_ABO && ['nowm', 'fx', 'text', 'filters', 'lyrics', 'clip', 'tiktok'].includes(feature)) return true; return !!(ACCT && ACCT.has(feature)); }
+function acctPlan(){ if (V2_ABO) return 'pro'; return (ACCT && ACCT.state.entitlements && ACCT.state.entitlements.plan) || 'free'; }
 function acctPaid(){ return acctPlan() !== 'free'; }
 function acctPlanVars(){ return { plan: _t('pl.n.' + acctPlan()) }; }
 // older name, kept for the branches written before the 30/10 offer (app/filtres): Pro or Max
@@ -10503,6 +10504,7 @@ function plTake(){
 }
 // signed in now: the plan chosen before opens its payment (a subscriber: nothing, the plans page shows his plan)
 function plResume(){
+  if (v2Back()) return;
   if (!ACCT || !ACCT.state.user) return;
   const w = plTake(); if (!w || acctPaid()) return;
   plInt = w.int; store.set('stalak:plInt', w.int); plRender();
@@ -10642,7 +10644,7 @@ function apGo(view, o = {}){
   if (v === 'gallery' && (changed || first)) clLoadList();
   if (v === 'pro' && (changed || first)){
     // funnel (dashboard): the feature that opened it, else where from (audit of 13/11: menu, account page, pricing page, a link)
-    acctEvent('plans_open', { why: apWhyK ? acctWhyCat(apWhyK) : (o.from || 'other') });
+    if (!v2Buy) acctEvent('plans_open', { why: apWhyK ? acctWhyCat(apWhyK) : (o.from || 'other') });
     $$('#apBuy .pl-why').forEach(x => x.remove());
     // a subscriber sees his own billing first (yearly by default for the others, as on the Tarifs page)
     const sub = ACCT.state.subscription; if (acctPaid() && sub && (sub.interval === 'month' || sub.interval === 'year') && plInt !== sub.interval){ plInt = sub.interval; plConfirm = null; plPreview = null; plRender(); }
@@ -12511,6 +12513,25 @@ async function v2Live(e){
         const now = e.need(f)[0]; for (let i = f + 1; now && i < Math.min(n, f + 40); i += 3){ const x = e.need(i)[0]; if (!x || x.k === now.k) continue; let j = i; while (j > f + 1 && (e.need(j - 1)[0] || now).k === x.k) j--; const id = x.k + '|' + j; if (id !== aimed){ aimed = id; const r = rd.get(v2Takes.get(x.k)); if (r) r.aim(e.need(j)[0].t); } break; } }
       await new Promise(r => requestAnimationFrame(r)); } } finally { shut(); } } };
 }
+/* ---- the payment opened straight from the V2's paywall: the plan p, by the month or the year (n), at the price its button shows. Signed out: the sign-in first, then the payment
+   opens over the video and not on the plans page (v2Back, called by plResume). What goes wrong is said by the V2: the V1's messages are on a page that is not there ---- */
+var v2Buy = null;
+const v2Say = (k, m) => { try { v2Hear.paying(k, m); } catch(e){ diag('V2 : ' + (e && e.message || e)); } };
+function v2Pay(p, n, why){
+  v2Buy = null;
+  // a partner's code changes the price, a subscriber changes plan: both are on the plans page
+  if (!ACCT || plCodeOn() || acctPaid()){ v2Say('page'); apGo('pro', { from: 'menu' }); return; }
+  evt('plans_open', why); acctEvent('plans_open', { why });
+  if (!ACCT.state.user){ v2Buy = true; plWant(p, n); v2Say('page'); apAfter = 'pro'; apGo('login', { why: '', mode: store.get('stalak:hadAcct') ? 'in' : 'up' }); return; }
+  v2Open(p, n);
+}
+async function v2Open(p, n){
+  v2Say('wait'); diag('V2 : paiement ' + p + ' ' + n);
+  try { if (!ACCT.state.entitlements) await ACCT.me(); if (!acctPaid()) await ACCT.checkout(p, n); v2Say('open'); }
+  catch(e){ const c = e && e.code, k = !c || c === 'http_0' || e instanceof TypeError ? 'net' : c; diag('V2 : paiement pas ouvert (' + (c || e && e.message) + ')'); if (c === 'not_logged_in') ACCT.me().catch(() => {});
+    v2Say('ko', _t(hasT('acct.e.' + k) ? 'acct.e.' + k : 'acct.e.other', { n: e.data && e.data.retryAfter ? Math.ceil(e.data.retryAfter / 60) : 1 })); }
+}
+function v2Back(){ if (!v2Buy) return false; v2Buy = null; const w = plTake(); if (!w) return false; apHide(); v2Open(w.plan, w.int); return true; }
 if (window.STALAK_V2) window.StalakV2 = (() => {
   S.lyrics.style.pos = 'bot';                               // the words are low on the picture, never over the face
   S.noTiles = true; S.segUser = true;                       // each video is drawn whole, from the edit it is given
@@ -12576,12 +12597,14 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
       keep: () => ({ mode: S.lyrics.mode, lines: S.lyrics.lines.map(l => Object.assign({}, l)) }), put(o){ S.lyrics.mode = o ? o.mode : 'none'; S.lyrics.lines = o ? o.lines.map(l => Object.assign({}, l)) : []; } },
     /* ---- the account and the plans ---- */
     can: f => can(f), get user(){ return user() || null; }, get paid(){ return !!ACCT && acctPaid(); }, plan: () => acctPlan(), me: () => ACCT ? ACCT.me() : Promise.resolve(null), get checkout(){ return !!(ACCT && ACCT.checkoutOpen); },
-    account(){ acctOpen(); }, plans(why, from){ if (why) lockOpen(why, why); else apGo('pro', { from: from || 'menu' }); }, gallery(){ apGo('gallery'); }, help(){ helpOpen(true); },
+    account(){ v2Buy = null; acctOpen(); }, plans(why, from){ v2Buy = null; if (why) lockOpen(why, why); else apGo('pro', { from: from || 'menu' }); }, gallery(){ apGo('gallery'); }, help(){ helpOpen(true); },
     change(f){ if (ACCT) ACCT.onChange(() => setTimeout(f, 0)); document.addEventListener('stalak:plans', f); window.addEventListener('stalak:purchase', () => setTimeout(f, 0)); },
     /* the 1 euro week: its amounts come from Paddle, or nothing (never a guessed amount next to a payment button) */
     offer(){ if (ACCT && !acctPaid()) of1Fetch(); const p = of1Here(); return p ? { today: p.today, then: p.then, fine: of1Fine() } : null; },
     offerEv(kind, where){ of1Ev(kind, where); }, buy(why){ if (of1Here()) offer1Go(); else lockOpen(why || 'nowm'); },
-    price(p, n){ const a = plAmounts(p || 'pro'); return n === 'year' ? plMoney(a.y, a.cur) : plMoney(a.m, a.cur); },
+    pay: v2Pay,
+    // month, year, ym: what a month costs when the year is paid, free: how many months that saves
+    price(p, n){ const a = plAmounts(p || 'pro'); return n === 'free' ? plMonths(a) : n === 'ym' ? plMoney(a.y / 12, a.cur) : n === 'year' ? plMoney(a.y, a.cur) : plMoney(a.m, a.cur); },
     /* ---- after the export ---- */
     video(){ return lastBlob ? { blob: lastBlob, name: lastName, wm: !!S.lastWm } : null; },
     use(blob, name, wm){ lastBlob = blob; lastName = name; S.lastWm = !!wm; S.lastDemo = false; },
