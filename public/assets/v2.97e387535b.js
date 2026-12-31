@@ -916,7 +916,7 @@ const runs = n => Math.max(1, Math.min(7, Math.round(n * .25)));   // when the p
 // what each look needs besides the rest (visage.mjs), and the pictures of the moment it keeps. « petit »: the small pictures of the buttons
 /* The depth is the only heavy thing here. A page that Safari closes for lack of memory starts again without a word: a mark is left while the depth is worked out, and taken off at the end.
    Still there when the page opens: it was closed in the middle. The next time is lighter (1), then it is refused, and said (2) */
-const Deep = (() => { const K = 'stalak:relief1', get = () => { try { return localStorage.getItem(K) || ''; } catch(e){ return ''; } }, set = v => { try { v ? localStorage.setItem(K, v) : localStorage.removeItem(K); } catch(e){} }; let [lv, on] = get().split('|'); lv = +lv || 0; let n = 0; if (on){ lv = Math.min(2, lv + 1); set(String(lv)); }
+const Deep = (() => { const K = 'stalak:relief2', get = () => { try { return localStorage.getItem(K) || ''; } catch(e){ return ''; } }, set = v => { try { v ? localStorage.setItem(K, v) : localStorage.removeItem(K); } catch(e){} }; let [lv, on] = get().split('|'); lv = +lv || 0; let n = 0; if (on){ lv = Math.min(2, lv + 1); set(String(lv)); }
   const off = () => set(lv ? String(lv) : ''); addEventListener('pagehide', off); return { get level(){ return lv; }, start(){ if (!n++) set(lv + '|on'); }, end(){ if (!--n) off(); } }; })();
 const deep = type => type === 'relief' || type === 'flash';
 const NEED = { relief: () => ({ z: 1 + Deep.level }), flash: () => ({ z: 1 + Deep.level }), bave: () => ({ bave: 1 }), coule: n => ({ coule: runs(n) }), cadre: () => ({ hands: 1 }), panneaux: () => ({ plate: 1 }), petit: n => ({ bave: 1, coule: runs(n), plate: 1 }) };
@@ -1516,12 +1516,13 @@ fr: {
   res: 'Ton snippet', resN: 'Voir avec {n}',
   tCam: 'La caméra s’est coupée. Appuie pour refaire cette prise.', tSnd: 'Le son s’est coupé. Appuie pour refaire cette prise.', tip2: 'Bien ! Prise 2 : viens plus près.', tip3: 'La dernière : tourne\u2060-\u2060toi, change de décor.', tipR: 'On refait la prise {n}. Prêt ?', tShort: 'C’était trop court. On la refait ?', tipW: 'C’est dans la boîte ! Je monte ton snippet.', tipB: 'Touche une prise pour la refaire.', see: 'Voir mon snippet', all: 'Refaire les 3 prises', aTake: 'Refaire la prise {n}', filmT: 'Filmer la prise {n}',
   hwT: 'Comment ça marche', hw1: 'Choisis ton son', hw1s: 'Un fichier, ou le son d’une vidéo.', hw2: 'Rappe-le 3 fois', hw2s: 'Il passe, tu rappes face à la caméra. Change d’endroit à chaque fois.', hw3: 'On fait le montage', hw3s: 'Les coupes tombent pile sur le beat. Tu n’as plus qu’à poster.', hwGo: 'C’est parti',
-  k7T: 'Mets ton son dedans.', k7C: 'Change de son.', k7D: 'À ton tour.', k7L: 'TON SON', k7G: 'Choisir mon son', k7V: 'Mon son est dans une vidéo', sg4: 'Tu ne trouves pas ton son ?', sfP: 'Ton son doit d’abord aller dans Fichiers.', sfGo: 'Ouvrir Fichiers',
+  k7T: 'Mets ton son dedans.', k7C: 'Change de son.', k7D: 'À ton tour.', k7L: 'TON SON', k7G: 'Choisir mon son', k7V: 'Mon son est dans une vidéo', k7Vs: 'BandLab, galerie, enregistrement d’écran', sg4: 'Tu ne trouves pas ton son ?', sfP: 'Ton son doit d’abord aller dans Fichiers.', sfGo: 'Ouvrir Fichiers',
   sfwa: ['Dans la conversation, appuie longtemps sur ton son.', 'Touche « Partager », puis « Enregistrer dans Fichiers ».', 'Reviens ici et touche « Ouvrir Fichiers » : ton son est dans « Récents ».'],
-  sfbl: ['Dans BandLab, ouvre ton son dans ta bibliothèque.', 'Touche « Télécharger », puis enregistre-le dans Fichiers.', 'Reviens ici et touche « Ouvrir Fichiers » : ton son est dans « Récents ».'],
+  sfwa2: ['Dans la conversation, touche ton son pour le télécharger.', 'Reviens ici et touche « Ouvrir mes fichiers » : cherche-le dans « Audio » ou « Téléchargements ».'],
+  sfbl: ['Dans BandLab, ouvre ton son dans ta bibliothèque.', 'Touche la flèche, « Télécharger », puis choisis la vidéo.', 'Reviens ici et touche « Ouvrir mes vidéos ».'],
+  sfre: ['Lance l’enregistrement d’écran de ton téléphone.', 'Joue ton son dans l’appli, puis arrête l’enregistrement.', 'Reviens ici et touche « Ouvrir mes vidéos ».'], sfPv: 'Une vidéo suffit : on prend juste le son.', sfGv: 'Ouvrir mes vidéos', sfRe: 'Autre appli', ltGo: 'Pas maintenant ? Garde le lien', ltOk: 'Lien copié. Colle-le dans tes notes.',
   sfad: ['Accepte le son reçu par AirDrop : il va dans « Téléchargements », dans Fichiers.', 'Reviens ici et touche « Ouvrir Fichiers ».'],
   sfP2: 'Il doit d’abord être dans ton téléphone.', sfGo2: 'Ouvrir mes fichiers',
-  sf2: ['Sur WhatsApp : touche ton son pour le télécharger.', 'Sur BandLab : ouvre ton son, puis touche « Télécharger ».', 'Reviens ici et touche « Ouvrir mes fichiers » : cherche-le dans « Audio » ou « Téléchargements ».'],
   wBeat: 'Je trouve le beat…', wTakes: 'Je cale tes prises sur le son…', wTake: 'Vidéo {i} sur {n} : je la cale sur ton son…', wTake1: 'Je cale ta vidéo sur ton son…',
   svPl0: 'Ou {y} par an. Annulable à tout moment.',
   wdT: 'Paroles', wd1: 'Paroles automatiques', wd1s: 'Stalak écoute et les écrit pour toi', wd2: 'Je les écris', wd2s: 'Gratuit', wd0: 'Sans paroles', wdH: 'Colle tes paroles', wdP: 'Celles de ce passage, une phrase par ligne.', wdGo: 'Les poser sur la vidéo', wdBusy: 'J’écoute ta voix…', wdE: 'Tes paroles', wdEp: 'Corrige un mot, avance ou retarde une phrase.', wdN: 'En coller d’autres', wdK: 'C’est bon', aEarly: 'Plus tôt', aLate: 'Plus tard',
@@ -1562,12 +1563,13 @@ en: {
   res: 'Your snippet', resN: 'See with {n}',
   tCam: 'The camera stopped. Tap to film this take again.', tSnd: 'The sound stopped. Tap to film this take again.', tip2: 'Nice! Take 2: come closer.', tip3: 'Last one: turn around, new background.', tipR: 'Let’s redo take {n}. Ready?', tShort: 'That was too short. Film it again?', tipW: 'That’s a wrap! Editing your snippet.', tipB: 'Tap a take to film it again.', see: 'See my snippet', all: 'Film all 3 again', aTake: 'Film take {n} again', filmT: 'Film take {n}',
   hwT: 'How it works', hw1: 'Pick your song', hw1s: 'A file, or the sound of a video.', hw2: 'Rap it 3 times', hw2s: 'It plays, you rap to the camera. Switch spots each time.', hw3: 'We edit the video', hw3s: 'Every cut lands on the beat. All you do is post.', hwGo: 'Let’s go',
-  k7T: 'Drop your song in.', k7C: 'Change your song.', k7D: 'Your turn.', k7L: 'YOUR SONG', k7G: 'Choose my song', k7V: 'My song is in a video', sg4: 'Can’t find your song?', sfP: 'Your song first has to go to Files.', sfGo: 'Open Files',
+  k7T: 'Drop your song in.', k7C: 'Change your song.', k7D: 'Your turn.', k7L: 'YOUR SONG', k7G: 'Choose my song', k7V: 'My song is in a video', k7Vs: 'BandLab, camera roll, screen recording', sg4: 'Can’t find your song?', sfP: 'Your song first has to go to Files.', sfGo: 'Open Files',
   sfwa: ['In the chat, press and hold your song.', 'Tap “Share”, then “Save to Files”.', 'Come back here and tap “Open Files”: your song is in “Recents”.'],
-  sfbl: ['In BandLab, open your song in your library.', 'Tap “Download”, then save it to Files.', 'Come back here and tap “Open Files”: your song is in “Recents”.'],
+  sfwa2: ['In the chat, tap your song to download it.', 'Come back here and tap “Open my files”: look in “Audio” or “Downloads”.'],
+  sfbl: ['In BandLab, open your song in your Library.', 'Tap the arrow, “Download”, then “Download as Video”.', 'Come back here and tap “Open my videos”.'],
+  sfre: ['Start your phone’s screen recording.', 'Play your song in the app, then stop recording.', 'Come back here and tap “Open my videos”.'], sfPv: 'A video is enough: we just take the sound.', sfGv: 'Open my videos', sfRe: 'Other app', ltGo: 'Not now? Keep the link', ltOk: 'Link copied. Paste it in your notes.',
   sfad: ['Accept the song sent by AirDrop: it goes to “Downloads”, in Files.', 'Come back here and tap “Open Files”.'],
   sfP2: 'It first has to be on your phone.', sfGo2: 'Open my files',
-  sf2: ['On WhatsApp: tap your song to download it.', 'On BandLab: open your song, then tap “Download”.', 'Come back here and tap “Open my files”: look in “Audio” or “Downloads”.'],
   wBeat: 'Finding the beat…', wTakes: 'Syncing your takes to the song…', wTake: 'Video {i} of {n}: syncing it to your song…', wTake1: 'Syncing your video to your song…',
   svPl0: 'Or {y} a year. Cancel anytime.',
   wdT: 'Lyrics', wd1: 'Auto lyrics', wd1s: 'Stalak listens and writes them for you', wd2: 'I’ll type them', wd2s: 'Free', wd0: 'No lyrics', wdH: 'Paste your lyrics', wdP: 'The ones of this part, one line at a time.', wdGo: 'Put them on the video', wdBusy: 'Listening to your voice…', wdE: 'Your lyrics', wdEp: 'Fix a word, or move a line earlier or later.', wdN: 'Paste other ones', wdK: 'Done', aEarly: 'Earlier', aLate: 'Later',
@@ -1653,7 +1655,7 @@ function paint(){
     rec.setAttribute('aria-label', s === 'between' ? t('filmT', k) : t(s === 'rec' ? 'aStop' : s === 'count' ? 'aHold' : 'aRec')); }
   slots(s === 'between' ? S.cur : s === 'live' ? S.takes.length : -1); bars();
   if (!['rec', 'count'].includes(s)) chip('');
-  const tl = $('#tL span'); tl.textContent = S.made.length ? t('lbT') : 'Stalak'; { const q = /^(song|find|got)$/.test(S.pan), o = q || /^(ask|count|rec|between)$/.test(s); $('#tL').dataset.a = s === 'pv' ? (S.pan ? 'unpan' : 'back') : q ? 'unpan' : o ? 'out' : 'menu'; $('#tL').setAttribute('aria-label', t(s === 'pv' ? 'aBack' : o ? 'aRet' : 'aMenu')); } $('#nw').setAttribute('aria-label', t('aNw')); $('.bkk').setAttribute('aria-label', t('aEdit'));
+  const tl = $('#tL span'); tl.textContent = S.made.length ? t('lbT') : 'Stalak'; app.classList.toggle('has', !!S.made.length); { const q = /^(song|find|got)$/.test(S.pan), o = q || /^(ask|count|rec|between)$/.test(s); $('#tL').dataset.a = s === 'pv' ? (S.pan ? 'unpan' : 'back') : q ? 'unpan' : o ? 'out' : 'menu'; $('#tL').setAttribute('aria-label', t(s === 'pv' ? 'aBack' : o ? 'aRet' : 'aMenu')); } $('#nw').setAttribute('aria-label', t('aNw')); $('.bkk').setAttribute('aria-label', t('aEdit'));
 }
 function go(s){ const k = app.classList.contains('k7'); if (k && s === 'ready') stow(); S.s = s; app.dataset.s = s; closePan(true); if (k && !/^(ask|ready)$/.test(s)) app.classList.remove('k7', 'got'); paint(); if (s === 'home') startEx(); else homeEnd(); snowRun(); Retour.step(); }
 function openPan(k){
@@ -1875,8 +1877,13 @@ async function useSong(get, name, known, file){ S.k7n = name; openPan('got'); ac
 function afterSong(){ if (S.mode === 'demo' || S.stream){ go('ready'); loopReady(); camOn().catch(() => {}); } else if (S.takes.length >= 2) build(); else askCam(); }
 // « Tu ne trouves pas ton son ? »: on an iPhone the song has to go to Files first (one way per app); on an Android it only has to be in the phone. On a computer the link is not there
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1, DROID = /Android/.test(navigator.userAgent);
-function finder(k){ const l = t(IOS ? 'sf' + k : 'sf2'); $('#sfP').textContent = t(IOS ? 'sfP' : 'sfP2'); $('#sfGo').textContent = t(IOS ? 'sfGo' : 'sfGo2'); $('.tb').hidden = !IOS;
-  $$('[data-find]').forEach(b => { const on = b.dataset.find === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $$('.stp li').forEach((e, i) => { e.hidden = !l[i]; $('span', e).textContent = l[i] || ''; }); }
+/* 30/12, seen on Clarity: most of those who opened Files had their song in BandLab, went there and never came back. BandLab gives a video of the song (« Download as Video »), and any app that
+   plays it can be recorded on the screen: both land with the videos of the phone, no Files needed. So BandLab comes first, and its button opens the videos */
+function finder(k){ const vid = k === 'bl' || k === 're', l = t(k === 'wa' && !IOS ? 'sfwa2' : 'sf' + k); $('#sfP').textContent = t(vid ? 'sfPv' : IOS ? 'sfP' : 'sfP2'); $('#sfGo').textContent = t(vid ? 'sfGv' : IOS ? 'sfGo' : 'sfGo2'); $('#sfGo').dataset.a = vid ? 'song-video' : 'song-file';
+  $$('[data-find]').forEach(b => { const on = b.dataset.find === k; b.hidden = b.dataset.find === 'ad' && !IOS; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $$('[data-p=find] .stp li').forEach((e, i) => { e.hidden = !l[i]; $('span', e).textContent = l[i] || ''; }); }
+/* « Pas maintenant ? »: the page opened inside Instagram is lost as soon as it is closed. The link goes where they want (their messages, their notes) */
+async function keepLink(){ count('song_later'); const url = location.origin + (S.lang === 'fr' ? '/fr/' : '/') + '?ref=later'; if (navigator.share) try { return await navigator.share({ title: 'Stalak', url }); } catch(e){ if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast(t('ltOk'), 3500); } catch(e){ toast(url.split('//')[1], 9000); } }
 /* The browser that an Android app opens inside itself (Instagram, Facebook, TikTok…) has no share sheet and lets no video made in a page be saved: whatever is made there stays there (30/12, the first
    night: someone paid there, touched « Save » and « Share » five times, and had to do it all again in Chrome). So the button of the home opens the phone's own browser, on the same visit, before
    anything is made. An app that keeps the link for itself, or TikTok: a panel shows the two taps to do. On an iPhone these browsers can save: nothing changes there */
@@ -2278,7 +2285,7 @@ function hang(){ const L = $('.cor'), p = $('#pLib'), y = L.scrollTop, l = [...S
 const day = at => { const d = new Date(at || Date.now()), k = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return k < 1 ? t('lbTod') : k < 2 ? t('lbYes') : d.toLocaleDateString(S.lang === 'fr' ? 'fr-FR' : 'en-US', { day: 'numeric', month: S.lang === 'fr' ? 'long' : 'short' }); };
 const told = () => { S.pack = null; S.made.forEach(m => { m.fresh = false; }); };   // « Nouveau » is for the last one, and until the page is left
 const place = m => { const b = $$('.cor .ce').find(b => b.m === m); return b && $('.hg', b); };
-function lib(came, from){ S.came = came; hang(); $('.cor').scrollTop = 0; page('pLib'); if (from) travel(place(S.mine), from, 620); if (S.mine){ freeDraw(S.mine.g); ph ? hush() : playPv(S.at || 0, 0); } }
+function lib(came, from){ S.came = came; S.accD = false; hang(); $('.cor').scrollTop = 0; page('pLib'); if (from) travel(place(S.mine), from, 620); if (S.mine){ freeDraw(S.mine.g); ph ? hush() : playPv(S.at || 0, 0); } }
 // a tap on a video: it comes forward, with its song
 async function snip(m, e){ if (m.draft) return reopen(m); const from = spot(e); S.see = m; m.fresh = false; sized(snG.canvas, m); snG.drawImage(m.g.canvas, 0, 0, snG.canvas.width, snG.canvas.height); const [w, h] = m.fmt.split(':'); $('.snv').style.setProperty('--ar', (w / h).toFixed(4)); $('#pSn h2').textContent = m.song.name; $('#pSn .lh p').textContent = day(m.at) + ' · ' + t('lbS', { s: Math.round(m.b - m.a) }); actx(); page('pSn'); travel($('.snv>span'), from, 440);
   $('#pSn [data-a=sn-edit]').hidden = !!m.old && !m.src; if (m.old) return watch(m); if (S.mine === m) return ph ? fade(1) : playPv(S.at || 0); if (await load(m)) playPv(0, isOn('pLib') ? 0 : 1); }
@@ -2293,7 +2300,7 @@ async function undo(m){ const w = await Garde.source(m.id).catch(e => console.wa
 async function reopen(m){ unwatch(); toast(t('tOpen'), 6000); const k = await undo(m); if (k === false) return toast(t('tGone')); if (!k) return; park(); if (m.draft){ dr = m.id; S.made = S.made.filter(q => q !== m); } page(''); $('#toast').classList.remove('on'); build(true); }
 function unsee(){ const m = S.see, from = spot($('.snv>span')); unwatch(); app.classList.remove('paused'); if (S.mine === m) freeDraw(m.g); hang(); page('pLib'); travel(place(m), from, 480); if (S.mine) ph ? hush() : playPv(S.at || 0, 0); }
 // out of the page, by its arrow: the screen it was opened from is still there, or comes back as it was if a snippet has been played
-async function leave(){ const c = S.came; told(); page(''); if (!c || S.s === c.s) return loopReady(); put(c.st); if (c.s === 'wrap') return wrap(); if (c.s === 'home' || !S.song || S.mode !== 'demo' && !c.live) return go('home'); go('ready'); await camOn().catch(() => {}); loopReady(); }
+async function leave(){ const c = S.came; if (!S.accD) told(); page(''); if (!c || S.s === c.s) return loopReady(); put(c.st); if (c.s === 'wrap') return wrap(); if (c.s === 'home' || !S.song || S.mode !== 'demo' && !c.live) return go('home'); go('ready'); await camOn().catch(() => {}); loopReady(); }
 function clean(){ park(); pausePv(); app.classList.remove('paused', 'trial'); Lecteur.close(); S.mine = null; $('#toast').classList.remove('on'); S.takes = []; S.edit = S.plan2 = Two.s = null; S.put = []; S.fx.clear(); S.look = 'none'; words1(false); S.fxUser = false; made = null; $('#wdA').value = ''; fxBtns(); page(''); }
 async function again(){ clean(); if (S.song){ if (S.mode === 'demo' || S.stream){ go('ready'); await camOn().catch(() => {}); loopReady(); } else askCam(); } else go('home'); }
 // « Filmer un nouveau snippet »: from the very start, the cassette with no song in it (30/12, the owner: the song of the snippet before was still there). « Un autre passage » keeps the song (again)
@@ -2335,7 +2342,7 @@ const ACT = {
     if (S.mode !== 'demo' && !S.stream) try { await camOn(); } catch(x){ return camNo(); } session(i, 'redo'); },
   pro(){ plans('', 'menu'); },
   song(){ if (S.s === 'home'){ actx(); go('live'); } openPan('song'); }, 'song-file'(){ actx(); count('home_src_files'); if (S.mode === 'demo') demoSong(); else $('#fSong').click(); }, 'song-video'(){ actx(); count('home_src_gallery'); if (S.mode === 'demo') demoSong(); else $('#fSongV').click(); }, 
-  how(){ openPan('how'); }, start(){ if (S.pan === 'song') return performance.now() - S.k7t > 420 && ACT['song-file'](); actx(); count('home_song'); closePan(true); enter(); }, 'out-go'(){ closePan(true); outside(); }, 'out-no'(){ S.stay = true; closePan(true); begin(); },
+  later: keepLink, how(){ openPan('how'); }, start(){ if (S.pan === 'song') return performance.now() - S.k7t > 420 && ACT['song-file'](); actx(); count('home_song'); closePan(true); enter(); }, 'out-go'(){ closePan(true); outside(); }, 'out-no'(){ S.stay = true; closePan(true); begin(); },
   gallery(){ actx(); if (S.mode === 'demo'){ S.pend = ['demo']; if (S.song) takeFiles(); else { if (S.s === 'home') go('live'); openPan('song'); } } else $('#fTakes').click(); }, retry(){ closePan(true); askCam(); },
   redo(){ session(S.only == null ? S.takes.length - 1 : S.only, 'redo'); }, pause(){ S.paused = true; paint(); }, build(){ if (S.takes.length >= 2) build(); },
   async flip(){ if (S.mode === 'demo') return toast(t('tDemo')); S.facing = S.facing === 'user' ? 'environment' : 'user'; app.classList.remove('cam'); await wait(200); closeStream(); try { await camOn(); } catch(e){ S.facing = 'user'; camOn().catch(() => {}); } }, timer(e){ S.timer = S.timer === 3 ? 10 : 3; $('#tmr').textContent = S.timer + ' s'; e.classList.toggle('act', S.timer === 10); },
@@ -2347,14 +2354,15 @@ const ACT = {
   'acc-app'(){ appShow('acc'); }, 'app-back': appOut, async 'app-go'(){ const e = V2.bip; if ($('#pApp').dataset.w === 'ok' || !e) return appOut(); count('app_go'); V2.bip = null; try { e.prompt(); const c = await e.userChoice; if (c && c.outcome === 'accepted') return appIn(); } catch(x){} if (isOn('pApp')) appDraw(appSeen() === 'ok'); },
   'lib-back': leave, 'lib-film'(e){ if (S.pack && e.classList.contains('gob')) return savePack(); const c = S.came; told(); if (!c || c.s === 'pv' || c.s === 'home' || !c.st.takes.length) return anew(); leave(); }, snip(e){ snip(e.m, $('.hg', e)); }, 'sn-back': unsee, 'sn-play'(){ if (S.see.old) return old1.paused ? (app.classList.remove('paused'), old1.play().catch(() => {})) : (old1.pause(), app.classList.add('paused')); if (S.mine === S.see) ph ? pausePv() : playPv(S.at || 0); },
   'sn-edit'(){ if (S.see.old) return reopen(S.see); page(''); const go_ = S.mine === S.see; S.mine = null; drS = drSig(); if (go_){ showPv(true); ph ? fade(1) : playPv(S.at || 0); } },
-  acc(){ me(); page('pAcc'); }, 'acc-log'(){ door().then(() => D.account(), () => toast(t('tNet'))); }, 'acc-help'(){ door().then(() => D.help(), () => toast(t('tNet'))); }, 'acc-about'(){ V2.about(); Retour.step(); }, 'acc-back'(){ hang(); page('pLib'); }, 'acc-how'(e){ e.setAttribute('aria-expanded', e.getAttribute('aria-expanded') !== 'true'); },
+  // accD: the account opened by its own button, from the home or the camera. Its arrow goes back there, and not to « Mes snippets »
+  acc0(){ $('#toast').classList.remove('on'); if (S.s === 'ready') stopSong(.25); S.came = { s: S.s, st: snap(), live: !!S.stream }; S.accD = true; me(); page('pAcc'); }, acc(){ S.accD = false; me(); page('pAcc'); }, 'acc-log'(){ door().then(() => D.account(), () => toast(t('tNet'))); }, 'acc-help'(){ door().then(() => D.help(), () => toast(t('tNet'))); }, 'acc-about'(){ V2.about(); Retour.step(); }, 'acc-back'(){ if (S.accD) return leave(); hang(); page('pLib'); }, 'acc-how'(e){ e.setAttribute('aria-expanded', e.getAttribute('aria-expanded') !== 'true'); },
   lang(){ speak(S.lang === 'fr' ? 'en' : 'fr'); }
 };
 /* ================= « back » (retour.js) =================
    how many screens there are under this one, and what « back » does on it: what its arrow or its cross does, and nothing is ever lost on the way */
 const LEVEL = { home: 0, live: 1, ask: 1, ready: 1, build: 3, pv: 3 }, level = s => s in LEVEL ? LEVEL[s] : 2;   // the others are the takes: 2
 const pageOn = () => { const p = app.classList.contains('paged') && $('.page.on'); return p ? p.id : ''; };
-const deep = () => { const id = pageOn(), n = { pLib: 1, pAcc: 2, pSn: 2, pApp: S.apF === 'acc' ? 3 : 0 }[id]; return (n ? (S.came ? level(S.came.s) : 0) + n : level(S.s) + (id ? 1 : 0)) + (S.pan ? 1 : 0) + (V2.about.on() ? 1 : 0); };
+const deep = () => { const id = pageOn(), n = { pLib: 1, pAcc: 2, pSn: 2, pApp: S.apF === 'acc' ? 3 : 0 }[id]; return (n ? (S.came ? level(S.came.s) : 0) + n - (S.accD && id !== 'pLib' && id !== 'pSn' ? 1 : 0) : level(S.s) + (id ? 1 : 0)) + (S.pan ? 1 : 0) + (V2.about.on() ? 1 : 0); };
 // the home again. The edit under way hangs on the line, « À finir »; the takes that have no edit yet wait for the button
 function goHome(){ S.run++; stopSong(.2); $('#cd').innerHTML = ''; const e = !!dr; if (e || S.mine || pageOn()){ clean(); S.song = null; } if (S.stream || app.classList.contains('cam')) camOff(); go('home'); if (e || S.takes.length) toast(t(e ? 'tKeepE' : S.takes.length > 1 ? 'tKeepN' : 'tKeep1'), 4000); }
 const outLib = () => { S.came ? leave() : goHome(); };
@@ -2422,7 +2430,7 @@ $('#uTime .tl').addEventListener('click', e => { if (!e.target.closest('b') && !
   d.addEventListener('keydown', e => { const s = { ArrowLeft: .1, ArrowRight: -.1 }[e.key]; if (!s) return; e.preventDefault(); Two.free = performance.now() + 4000; setX(clamp(Math.round((Two.x + s) * 10) / 10, 0, 1)); sides(); }); }
 // « Mon fichier »: on an iPhone or an iPad the page's own list opens Files at once (never "audio/mp4" in it either, its kind is a video one there). The other devices take any sound
 if (!IOS) $('#fSong').accept = 'audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg';
-for (const i of ['#fSong', '#fSongV']) $(i).addEventListener('cancel', () => { count('home_pick_none'); if (i === '#fSong' && (IOS || DROID) && !S.song && S.pan === 'song'){ finder('wa'); openPan('find'); } });   // back from Files without a song: where it hides
+for (const i of ['#fSong', '#fSongV']) $(i).addEventListener('cancel', () => { count('home_pick_none'); if ((IOS || DROID) && !S.song && S.pan === 'song'){ finder('bl'); openPan('find'); } });   // back from the files or the videos without a song: where it hides
 $$('[data-find]').forEach(b => b.addEventListener('click', () => { count('home_src_msg'); finder(b.dataset.find); fitPan(); }));
 $('#fSong').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => Importer.song(f), songName(f), null, f); });
 $('#fSongV').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) useSong(() => Importer.song(f), t('song'), null, f); });
@@ -2452,6 +2460,7 @@ addEventListener('pagehide', () => { if (D || TEST || !later.length) return; for
 $('#go').removeEventListener('click', V2.early);
 if (TEST && QS.get('s')) jump(QS.get('s'));
 else if ((V2.tapped || V2.on) && V2.back !== 1){ if (V2.on) count('home_in'); ACT.start(); }   // touched before the script was there, or in the browser of an app (« outside »)
+else if (V2.tapAcc && V2.back !== 1) ACT.acc0();
 // a camera already allowed on a past visit: straight to it, no question asked
 else if (S.mode === 'real' && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'camera' }).then(p => { if (p.state === 'granted' && S.s === 'home') S.granted = true; }).catch(() => {});
 })();

@@ -90,16 +90,17 @@
       <button type="button" class="btn y big" data-a="start" data-t="hwGo"></button>
     </section>
 
-    <!-- the song: the question and the cassette are above the snow (#k7), the yellow button is the one of the home (#go). Here, the snow and the other way -->
-    <section class="pan" data-p="song" aria-labelledby="tSong"><button type="button" class="lnk" data-a="song-video" data-t="k7V"></button></section>
+    <!-- the song: the question and the cassette are above the snow (#k7), the yellow button is the one of the home (#go). Here, the snow and the other way: a button too since 30/12 (as a small link it was chosen by 4 people in 100, against 29 in the V1 where it had its own button) -->
+    <section class="pan" data-p="song" aria-labelledby="tSong"><button type="button" class="btn sv" data-a="song-video"><span data-t="k7V"></span><small data-t="k7Vs"></small></button></section>
     <section class="pan" data-p="got" aria-labelledby="tSong"></section>
 
     <!-- where a song hides in a phone. The idea and the words are those of the V1 (« Add your song », owner's « ok » of 7/12), with BandLab, where many record -->
     <section class="pan" data-p="find" aria-labelledby="tFind">
       <h2 id="tFind" data-t="sg4"></h2><p class="pp" id="sfP"></p>
-      <div class="lens tb" role="group" aria-labelledby="tFind"><button type="button" data-find="wa">WhatsApp</button><button type="button" data-find="bl">BandLab</button><button type="button" data-find="ad">AirDrop</button></div>
+      <div class="lens tb" role="group" aria-labelledby="tFind"><button type="button" data-find="bl">BandLab</button><button type="button" data-find="wa">WhatsApp</button><button type="button" data-find="re" data-t="sfRe"></button><button type="button" data-find="ad">AirDrop</button></div>
       <ol class="how stp"><li><i class="ic">1</i><span></span></li><li><i class="ic">2</i><span></span></li><li><i class="ic">3</i><span></span></li></ol>
       <button type="button" class="btn y big" data-a="song-file" id="sfGo"></button>
+      <button type="button" class="lnk" data-a="later" data-t="ltGo"></button>
     </section>
 
     <!-- the page has been loaded again with an edit on it (the phone, or a finger): it asks once -->
@@ -250,6 +251,7 @@
     <button type="button" id="tL" data-a="menu"><img src="a/logo.webp" alt="" width="44" height="44"><i class="bk"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></i><span>Stalak</span></button>
     <div id="prog" aria-hidden="true"><i></i><i></i><i></i></div>
     <p id="chip" class="off" aria-live="polite"><i></i><span></span></p>
+    <button type="button" id="acB" class="me" data-a="acc0"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg><span data-t="lbC">Compte</span></button>
     <button type="button" id="frl" data-a="lang" lang="fr" data-t="frGo" hidden></button>
   </header>
 

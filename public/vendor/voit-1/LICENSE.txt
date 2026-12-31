@@ -229,3 +229,6 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTH
 DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 mains.task: hand landmarker of MediaPipe (Google), Apache License 2.0.
+
+proche.tflite: Depth Anything V2 Small (Lihe Yang and others), Apache License 2.0, https://github.com/DepthAnything/Depth-Anything-V2
+Changed: weights in 8 bits, written again as a TensorFlow Lite model for pictures of 196 x 350.
