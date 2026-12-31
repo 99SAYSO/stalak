@@ -1,6 +1,6 @@
 # L'écran de fin sans bug (31/12/2026, 7 h 38 à Paris)
 
-Statut : **PAS EN LIGNE, attend son oui.** Branche `claude/project-thread-wg3sta`, partie de `main` `9af95f3` (`v15`). `v16` (« v2.7 »), pas de migration.
+Statut : **EN LIGNE le 31/12 vers 9 h 45**, son oui sur la carte à 9 h 40 (sans essai sur un vrai iPhone, dit clairement). Branche `claude/project-thread-wg3sta`, partie de `main` `9af95f3` (`v15`). `v16` (« v2.7 »), pas de migration.
 Test : https://claude-project-thread-wg3sta.stalak-site.pages.dev/fr/?abonne&v=1
 
 Sa demande : « ça bug toujours quand on est sur la page de l'image 3 » (« Your video is ready », Creator Pro, iPhone) et « aucun bug, freeze, crash ».
@@ -20,5 +20,5 @@ Sa demande : « ça bug toujours quand on est sur la page de l'image 3 » (« Yo
 ## Vérifié (Chromium, téléphone simulé)
 Abonné avec effets, sans effets, format 4:5, page rechargée, fichier volontairement illisible, et gratuit : export, doigt, retour, 2e export, enregistré, « Mes snippets », modifier. Aucune erreur. **Jamais essayé sur un vrai iPhone ni sur Safari.** Mesuré sur la page de fin : 1 009 Mo contre 1 333.
 
-## Avant de publier
-Le site de la branche est fabriqué avec `STALAK_ABONNE=1`. Refabriquer SANS, refusionner `main`. Retour en arrière : `main` `9af95f3`.
+## Ensuite
+Retour en arrière : `main` `9af95f3`.
