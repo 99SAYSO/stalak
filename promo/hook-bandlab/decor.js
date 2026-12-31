@@ -4,9 +4,9 @@ import * as THREE from 'three';
 
 const GX = 36, GY = 64, MW = 135, MH = 240, RW = 540, RH = 960;
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-// sols : couleur contre le mur, 70 px plus bas, tout en bas (px de l'image de 720) ; e : assombrissement des bords ; a : force du reflet ; t : teinte du reflet ; o : ombre portée [couleur, force] ; l : flou de la ligne mur/sol
+// sols : couleur contre le mur, 70 px plus bas, tout en bas (px de l'image de 720) ; e : assombrissement des bords ; a : force du reflet ; t : teinte du reflet ; o : ombre portée [couleur, force] ; l : flou de la ligne mur/sol ; m : hauteur du sol, mesurée sur les reflets
 const BLEU = { c: ['#093ac6', '#0840ce', '#0a43d2'], e: .955, a: .35, t: [.42, 1, 1], o: ['#080053', .4] }, NUIT = { c: ['#050f2d', '#060f2a', '#060f27'], e: .97, a: .47, t: [1, 1, 1] };
-export const SOLS = { B: { c: ['#0e0303', '#0d0304', '#0c0205'], e: 1, a: .35, t: [1, 1, 1] }, D: { c: ['#c00409', '#c4050a', '#c90408'], e: .985, a: .36, t: [1, 1, 1], o: ['#500102', .4], l: 45 }, E: { c: ['#3f0104', '#3a0004', '#320101'], e: 1, a: .47, t: [1, 1, 1], o: ['#1e0001', .4] }, F: BLEU, G: NUIT, G2: BLEU, H1: NUIT, H2: BLEU, I: BLEU, K: BLEU };
+export const SOLS = { B: { c: ['#0e0303', '#0d0304', '#0c0205'], e: 1, a: .35, t: [1, 1, 1] }, D: { c: ['#c00409', '#c4050a', '#c90408'], e: .985, a: .36, t: [1, 1, 1], o: ['#500102', .4], l: 45, m: -6.862 }, E: { c: ['#3f0104', '#3a0004', '#320101'], e: 1, a: .47, t: [1, 1, 1], o: ['#1e0001', .4] }, F: BLEU, G: { ...NUIT, m: -6.906 }, G2: { ...BLEU, m: -6.657 }, H1: { ...NUIT, m: -6.326 }, H2: { ...BLEU, m: -7.64 }, I: { ...BLEU, m: -8.4 }, K: { ...BLEU, m: -8.01 } };
 
 const VS = 'varying vec2 u; void main() { u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }';
 const CONV = `float enc(float c) { return c <= .0031308 ? c * 12.92 : 1.055 * pow(c, 1. / 2.4) - .055; } vec3 enc3(vec3 c) { return vec3(enc(c.r), enc(c.g), enc(c.b)); }
@@ -29,13 +29,17 @@ export async function creerDecor(r, base, D) {
   const opt = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }, brut = new THREE.WebGLRenderTarget(RW, RH, { ...opt, samples: 4 }), t1 = new THREE.WebGLRenderTarget(RW, RH, { ...opt, depthBuffer: false }), t2 = new THREE.WebGLRenderTarget(RW, RH, { ...opt, depthBuffer: false });
   const matFlou = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, d: { value: new THREE.Vector2() }, s: { value: 1 } }, vertexShader: VS, fragmentShader: 'varying vec2 u; uniform sampler2D t; uniform vec2 d; uniform float s; void main() { vec4 c = vec4(0.); float p = 0.; for (int i = -9; i <= 9; i++) { float k = float(i) * s / 3.6, w = exp(-.5 * k * k / (s * s)); c += texture2D(t, u + d * k) * w; p += w; } gl_FragColor = c / p; }', depthTest: false, depthWrite: false }), sFlou = ecran(matFlou);
 
+  /* les ombres au sol : dessinées seules, puis floutées */
+  const petit = new THREE.WebGLRenderTarget(8, 8), bO = new THREE.WebGLRenderTarget(RW, RH, opt), o1 = new THREE.WebGLRenderTarget(RW, RH, { ...opt, depthBuffer: false }), o2 = new THREE.WebGLRenderTarget(RW, RH, { ...opt, depthBuffer: false });
+  const floute = L => { for (const [src, dst, x, y, s] of L) { matFlou.uniforms.t.value = src.texture; matFlou.uniforms.d.value.set(x, y); matFlou.uniforms.s.value = s; r.setRenderTarget(dst); r.render(sFlou, cam2); } };
+
   /* mur + sol + reflet */
-  const v3 = () => ({ value: new THREE.Vector3() }), U = { mur: { value: murT }, refl: { value: t2.texture }, li: { value: new THREE.Vector2() }, c0: v3(), c1: v3(), c2: v3(), te: v3(), e: { value: 1 }, a: { value: 0 }, l: { value: .8 } };
-  const sDecor = ecran(new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, depthTest: false, depthWrite: false, fragmentShader: `varying vec2 u; uniform sampler2D mur, refl; uniform vec2 li; uniform vec3 c0, c1, c2, te; uniform float e, a, l; ${CONV}
+  const v3 = () => ({ value: new THREE.Vector3() }), U = { mur: { value: murT }, refl: { value: t2.texture }, omb: { value: o2.texture }, oc: v3(), oa: { value: 0 }, li: { value: new THREE.Vector2() }, c0: v3(), c1: v3(), c2: v3(), te: v3(), e: { value: 1 }, a: { value: 0 }, l: { value: .8 } };
+  const sDecor = ecran(new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, depthTest: false, depthWrite: false, fragmentShader: `varying vec2 u; uniform sampler2D mur, refl, omb; uniform vec2 li; uniform vec3 c0, c1, c2, te, oc; uniform float e, a, l, oa; ${CONV}
 void main() { vec2 p = vec2(u.x, 1. - u.y); float y = (p.y - mix(li.x, li.y, p.x)) * 1280., d = abs(2. * p.x - 1.);
   vec3 m = texture2D(mur, p).rgb, s = mix(mix(c0, c1, smoothstep(0., 70., y)), c2, smoothstep(70., 240., y)) * mix(1., e, d * d); vec4 q = texture2D(refl, u);
   if (y > -1. && q.a > .002) s = enc3(1. - (1. - dec3(s)) * (1. - min(vec3(1.), q.rgb * te * a))); // le sol ajoute la lumière de ce qu'il reflète, il n'assombrit pas
-  vec3 o = mix(m, s, smoothstep(-l, l, y)); float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); gl_FragColor = vec4(o + (n - .5) / 255., 1.); }` }));
+  s = mix(s, oc, texture2D(omb, u).a * oa); vec3 o = mix(m, s, smoothstep(-l, l, y)); float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); gl_FragColor = vec4(o + (n - .5) / 255., 1.); }` }));
 
   /* l'éclat de lumière : un grand plan debout, à la profondeur de l'icône, coupé par le sol ; force selon la distance au centre et dessin des rayons mesurés */
   const E = { P: { value: new Float32Array(22) }, cen: { value: new THREE.Vector2() }, ph: { value: new THREE.Vector4() } }, eclat = new THREE.Mesh(new THREE.PlaneGeometry(60, 1).translate(0, .5, 0), new THREE.ShaderMaterial({ uniforms: E, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `uniform float P[22]; uniform vec2 cen; uniform vec4 ph;
@@ -47,11 +51,12 @@ void main() { vec2 p = vec2(gl_FragCoord.x, 1920. - gl_FragCoord.y) / 1.5 - cen;
 
   const ligne = f => { const a = J.lignes[Math.floor(f)], b = J.lignes[Math.ceil(f)] ?? a; if (!a) return b; const u = f - Math.floor(f); return Math.abs(b[0] - a[0]) > 60 ? a : a.map((v, i) => v + (b[i] - v) * u); };
   // règle le décor pour l'image f (nombre à virgule) du plan n ; rend la ligne du sol [gauche, droite] en px de l'image de 720
-  const regle = (n, f, o = {}) => { peint(n, f); const S = { ...SOLS[n], ...o }, L = ligne(f); U.li.value.set(L[0] / 1280, L[1] / 1280); S.c.forEach((c, i) => U['c' + i].value.set(...hex(c))); U.te.value.set(...S.t); U.e.value = S.e; U.a.value = S.a; U.l.value = S.l ?? .8; return L; };
+  const regle = (n, f, o = {}) => { peint(n, f); const S = { ...SOLS[n], ...o }, L = ligne(f); U.li.value.set(L[0] / 1280, L[1] / 1280); S.c.forEach((c, i) => U['c' + i].value.set(...hex(c))); U.te.value.set(...S.t); U.e.value = S.e; U.a.value = S.a; U.l.value = S.l ?? .8; U.oa.value = S.o ? S.o[1] : 0; if (S.o) U.oc.value.set(...hex(S.o[0])); return L; };
   // retourne(true/false) : met le monde à l'envers puis à l'endroit ; sx, sy : flou du reflet en px de l'image de 720
-  const dessine = (scene, cam, retourne, sx = 1.4, sy = 5) => {
+  const dessine = (scene, cam, retourne, ombre, monde, sx = 1.4, sy = 5, fx = 9, fy = 5) => {
     const pleinE = eclat.visible; if (U.a.value > 0) { eclat.visible = false; retourne(true); r.setRenderTarget(brut); r.setClearColor(0, 0); r.clear(); r.render(scene, cam); retourne(false); eclat.visible = pleinE;
-      for (const [src, dst, x, y, s] of [[brut, t1, 0, 1 / RH, sy * .75], [t1, t2, 1 / RW, 0, sx * .75]]) { matFlou.uniforms.t.value = src.texture; matFlou.uniforms.d.value.set(x, y); matFlou.uniforms.s.value = s; r.setRenderTarget(dst); r.render(sFlou, cam2); } r.setRenderTarget(null); r.setClearColor(0, 1); }
+      floute([[brut, t1, 0, 1 / RH, sy * .75], [t1, t2, 1 / RW, 0, sx * .75]]); r.setRenderTarget(null); r.setClearColor(0, 1); }
+    if (U.oa.value > 0) { r.setRenderTarget(petit); r.clear(); r.render(scene, cam); r.shadowMap.autoUpdate = false; monde.visible = false; ombre.visible = true; r.setRenderTarget(bO); r.setClearColor(0, 0); r.clear(); r.render(scene, cam); ombre.visible = false; monde.visible = true; r.shadowMap.autoUpdate = true; floute([[bO, o1, 0, 1 / RH, fy * .75], [o1, o2, 1 / RW, 0, fx * .75]]); r.setRenderTarget(null); r.setClearColor(0, 1); }
     r.clear(); r.render(sDecor, cam2); };
   return { regle, dessine, flash, eclat, sDecor, cam2 };
 }
