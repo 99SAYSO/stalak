@@ -10,3 +10,17 @@
 - `vols.py`, `main_mur.py`, `eclats.py` (dossier au-dessus) : étiquettes qui volent, main et mur, morceaux de la croix.
 - `lig.py` : `deux(images, boîte, échelle)` met l'original au-dessus du nôtre, image par image.
 - Résultat : `assets/mouv.json` (une piste par objet : `a` = première image, `v` = x, y, z, rx, ry, rz), `vol.json`, `eclats.json`. Relancer un ancien `fin*.py` peut effacer des corrections faites après.
+
+## Vérifier un mouvement (méthode du 31/12, à utiliser en premier)
+
+Regarder deux images côte à côte ne suffit pas : le logo du plan B et son téléphone semblaient bons et avaient jusqu'à 16 % d'écart. Trois contrôles, du plus rapide au plus précis :
+
+1. `aretes.py images sortie boîte largeur colonnes dossier` : les contours de l'original en rose par-dessus le nôtre en gris. À passer sur tous les plans.
+2. `ecc*.py` : recaler notre image sur la leur (`cv2.findTransformECC`, affine) donne l'écart de taille, de rotation et de place, image par image. Un écart constant = même mouvement, objet à redimensionner ; un écart qui varie = mouvement faux.
+3. `bord3.py` puis `cotes3.py` à `cotes5.py` : retrouver en 3D la pose d'un téléphone dont on ne voit que le bord (téléphones de côté du plan H).
+
+À garder dans les pistes : les petits à-coups de taille du logo à chaque son qui sort et son balancement régulier (période 8,95 images). Un lissage de la profondeur les efface.
+
+`duo.py images sortie boîte largeur dossier` met l'original au-dessus du nôtre, en couleur, avec une règle en pixels. `barreG.py` relève la barre lumineuse du plan G.
+
+`croixJ2.py` : place de la croix devant le logo. `eventail.py` et `eventail2.py` : les cinq cartes du plan C et leur avance image par image. `sortieC4.py` : le téléphone du plan C qui sort par la gauche.
