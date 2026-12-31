@@ -98,11 +98,15 @@ function program(P, takes){ const L = P.L, N = Math.max(1, Math.ceil(L * FPS - .
   // the next picture (turns included) where reader v is needed, from m on
   const next = (v, m) => { const i = m % N, u = use[v]; return u[i] >= 0 ? m - i + u[i] : u[0] >= 0 ? m - i + N + u[0] : Infinity; };
   return { P, L, N, K, X, V, n, slow, ways: ways(P, takes), next, back, time }; }
+/* a video that has been made, played back as it is (one file, one decoder): what was saved is what is seen, and nothing of the edit is made again.
+   sp: the file, opened (once). L: seconds. shape: [w, h] */
+const whole = (sp, L, [w, h]) => ({ takes: [{ id: 'made', sp, mir: false, at: p => p - .5 / FPS }], P: { L, cuts: [{ a: 0, b: L, k: 0 }], fx: [], made: true, h: Math.round(W * h / w / 2) * 2 } });
 // the slow motions: which take, between which seconds of it
 const ways = (P, takes) => P.fx.filter(e => Montage.SPEED[e.type]).map(e => { const T = takes[e.k], a = T.at(e.w0 + 1e-4), len = e.t - e.w0; return { e, T, a, b: a + Montage.slowT(e.type, len, len), key: [T.id, +!!T.mir, e.type, a.toFixed(3), len.toFixed(3)].join('|') }; });
 
-const pool = []; function canvas(){ const c = pool.pop() || document.createElement('canvas'); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } c.g = c.g || c.getContext('2d', { alpha: false }); return c; }
-const free = s => { for (const c of [s.a, s.b]) if (c && pool.length < 48) pool.push(c); s.a = s.b = s.o = null; };
+const pool = []; let away = false;   // away: the player is put away, its pictures are given back to the phone
+function canvas(h = H){ away = false; const c = pool.pop() || document.createElement('canvas'); if (c.width !== W || c.height !== h){ c.width = W; c.height = h; } c.g = c.g || c.getContext('2d', { alpha: false }); return c; }
+const gone = c => { c.width = c.height = 1; }, free = s => { for (const c of [s.a, s.b]) if (c) if (away || pool.length >= 48) gone(c); else pool.push(c); s.a = s.b = s.o = null; };
 
 const hands = new Map();   // the readers, shared by a film and the next one: `take|v`
 class Film {
@@ -113,7 +117,7 @@ class Film {
   nap(){ return new Promise(r => { this.w.push(r); setTimeout(r, 120); }); }
   stop(){ this.alive = false; this.wake(); this.go(false); return this.over; }
   // the edit changes under way (an effect turned off, another format): the pictures already made are shown, the next ones follow the new one
-  change(P){ this.pr = program(P, this.takes); this.aimed = []; this.firstSlow.clear(); this.slows(); }
+  change(P){ if (this.pr.P.made) return; this.pr = program(P, this.takes); this.aimed = []; this.firstSlow.clear(); this.slows(); }
   // the movements of the slow motions, measured ahead of time
   slows(){ const on = () => this.alive && !this.closed, [w, h] = [W, H]; return Promise.all(this.pr.ways.map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w, h, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go: on }))); }
   async run(last){ if (last) await last.stop(); let t0 = performance.now();
@@ -122,9 +126,9 @@ class Film {
         if (this.head >= this.m0 && m <= this.head){ stat.skip += this.head + 2 - m; m = this.head + 2; } await this.make(m); if (!this.alive) break; if (this.made - this.m0 >= FIRST - 1) this.go(true);
         if (performance.now() - t0 > 7){ await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); } } }
     catch(e){ if (!this.alive) return this.go(false);   // (put away while it was waiting for a picture: nothing has failed)
-      stat.fail++; console.warn('film', e && e.message); this.err = e; this.alive = false; this.go(false); if (Lecteur.onfail) Lecteur.onfail(e); } }
-  async make(m){ const pr = this.pr, i = m % pr.N, p = pr.time(i), k = pr.K[i], x = pr.X[i], T = this.takes[k], f = await this.hand(k).frameAt(clamp(T.at(p), 0, T.sp.end)); if (!this.alive) return;
-    const s = { m, p, k, a: canvas(), b: null, o: null, n: 0, fy: 0, w: pr.V[i], fx: x, us: f ? f.timestamp : -1 }; if (s.w > 0 && !this.slowOn(m, i, x)) s.w = 0; if (f) paint(s.a.g, f, W, H, T.sp, T.mir);
+      stat.fail++; console.warn('film', e && e.message); this.err = e; this.alive = false; this.go(false); if (Lecteur.onfail) Lecteur.onfail(e, !!this.pr.P.made); } }
+  async make(m){ const pr = this.pr, h = pr.P.h || H, i = m % pr.N, p = pr.time(i), k = pr.K[i], x = pr.X[i], T = this.takes[k], f = await this.hand(k).frameAt(clamp(T.at(p), 0, T.sp.end)); if (!this.alive) return;
+    const s = { m, p, k, a: canvas(h), b: null, o: null, n: 0, fy: 0, w: pr.V[i], made: !!pr.P.made, fx: x, us: f ? f.timestamp : -1 }; if (s.w > 0 && !this.slowOn(m, i, x)) s.w = 0; if (f) paint(s.a.g, f, W, h, T.sp, T.mir);
     if (x){ if (x.k != null){ const C = this.takes[x.k], c = await this.hand(x.k).frameAt(clamp(C.at(p), 0, C.sp.end)); if (c && this.alive){ s.b = canvas(); paint(s.b.g, c, W, H, C.sp, C.mir); s.ub = c.timestamp; } }
       else if (x.back) s.o = this.slots.get(m - Math.round(x.back * FPS)) || null;
       else if (x.bands){ s.n = x.bands; s.fy = x.fy; }
@@ -144,7 +148,7 @@ class Film {
     const keep = Math.min(m, s ? s.m : m) - pr.back - 1; for (const [j, o] of this.slots){ if (j >= keep) break; this.slots.delete(j); free(o); } return s || null; }
   // the song stops here, and will start again from the same place
   hold(x){ this.turn += Math.max(0, Math.floor(x / this.pr.L + 1e-9)); }
-  close(){ this.closed = true; this.stop().then(() => { for (const s of this.slots.values()) free(s); this.slots.clear(); }); }
+  close(){ this.closed = true; return this.stop().then(() => { for (const s of this.slots.values()) free(s); this.slots.clear(); }); }
 }
 
 /* puts a moment on a canvas, filled and never stretched. pro: with its effects */
@@ -155,25 +159,30 @@ function draw(g, w, h, s, pro){ if (!s || !s.a) return; const im = pro && (s.b |
 
 /* ---------------- where the faces are (the repeated shot never cuts one) ---------------- */
 // rows: one line every 0.2 s of the take, [x, y, w, h, score] in parts of the picture, null when nobody is seen, undefined when it was not looked at yet
-const Faces = (() => { let wk = null, id = 0; const asks = new Map(), rows = new Map();
+const Faces = (() => { let wk = null, id = 0, idle = 0; const asks = new Map(), rows = new Map();
   const ask = (m, tr) => new Promise((ok, no) => { const i = ++id; asks.set(i, { ok, no }); wk.postMessage(Object.assign({ id: i }, m), tr || []); });
-  function start(){ if (wk) return wk.up; wk = new Worker('visage.mjs', { type: 'module' }); wk.onmessage = e => { const a = asks.get(e.data.id); asks.delete(e.data.id); if (a) e.data.ok ? a.ok(e.data.r || null) : a.no(new Error(e.data.err)); }; wk.onerror = () => { for (const a of asks.values()) a.no(new Error('worker')); asks.clear(); }; return wk.up = ask({ base: location.origin + '/vendor/voit-1' }); }
+  /* the worker and its models weigh more than all the pictures of the page: put away when nobody needs them, before an export above all. It opens again by itself */
+  function end(){ clearTimeout(idle); if (!wk || asks.size) return !wk; wk.terminate(); wk = null; return true; }
+  const rest = () => { clearTimeout(idle); if (SMALL) idle = setTimeout(end, 30000); };
+  function start(){ if (wk) return wk.up; wk = new Worker('visage.mjs', { type: 'module' }); wk.onmessage = e => { const a = asks.get(e.data.id); asks.delete(e.data.id); if (!asks.size) rest(); if (a) e.data.ok ? a.ok(e.data.r || null) : a.no(new Error(e.data.err)); }; wk.onerror = () => { for (const a of asks.values()) a.no(new Error('worker')); asks.clear(); }; return wk.up = ask({ base: location.origin + '/vendor/voit-1' }); }
   async function find(T, a, b){ if (!rows.has(T.id)) rows.set(T.id, []); const l = rows.get(T.id), rd = new Reader(T.sp), c = document.createElement('canvas'); c.width = 288; c.height = 512; const g = c.getContext('2d');
-    try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(Math.min(b, T.sp.end) / .2); i++){ if (l[i] !== undefined) continue; const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c), r = await ask({ img: im }, [im]); l[i] = r ? [r.x, r.y, r.w, r.h, r.sc] : null; } }
+    try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(Math.min(b, T.sp.end) / .2); i++){ if (l[i] !== undefined) continue; const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c); await start(); const r = await ask({ img: im }, [im]); l[i] = r ? [r.x, r.y, r.w, r.h, r.sc] : null; } }
     catch(e){ console.warn('faces', e && e.message); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(b / .2); i++) if (l[i] === undefined) l[i] = null; } finally { rd.close(); } return l; }
-  return { rows, find }; })();
+  return { rows, find, end }; })();
 
 /* ---------------- what the page uses ---------------- */
 let film = null, next = null;
 const Lecteur = {
-  FPS, W, H, stat, open, forget, start, Reader, Faces, draw, paint, canvas, onfail: null, get film(){ return film; },
+  FPS, W, H, stat, whole, once: file => look(null, file), open, forget, start, Reader, Faces, draw, paint, canvas, onfail: null, get film(){ return film; },
   // gets a film ready from a place of the part, while the one on screen goes on with the pictures it has. true when it can start
   async cue(takes, P, from){ const last = next || film, f = next = new Film(takes, P, from, last); const ok = await f.ready; return next === f && ok ? f : null; },
   // the film got ready becomes the one on screen
   show(f){ if (f !== next && f !== film) return; const o = film; film = f; if (next === f) next = null; if (o && o !== f) o.close(); f.slows(); },
   // the slow motions of an edit, measured before it is shown
   slows(takes, P){ return Promise.all(ways(P, takes).map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w: W, h: H, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go: () => true }))); },
-  close(){ for (const f of [film, next]) if (f) f.close(); film = next = null; for (const r of hands.values()) r.rest(); }
+  close(){ for (const f of [film, next]) if (f) f.close(); film = next = null; for (const r of hands.values()) r.rest(); },
+  /* before an export: all that the player keeps for later is let go of. An iPhone closes a page that takes too much, without a word */
+  async away(){ const l = [film, next].filter(Boolean).map(f => f.close()); film = next = null; await Promise.race([Promise.all(l), new Promise(r => setTimeout(r, 1500))]); for (const r of hands.values()) r.close(); hands.clear(); away = true; pool.splice(0).forEach(gone); for (const p of [...kept]) drop(p); Ralenti.rest(); for (let i = 0; i < 40 && !Faces.end(); i++) await new Promise(r => setTimeout(r, 50)); }
 };
 return Lecteur;
 })();

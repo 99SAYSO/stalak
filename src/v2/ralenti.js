@@ -116,5 +116,8 @@ function at(key, us, two, paint){ const o = G && !G.lost && sets.get(key); if (!
   const T = f => { let t = o.t.get(f.timestamp); if (!t){ big = big || document.createElement('canvas'); if (big.width !== w || big.height !== h){ big.width = w; big.height = h; } paint(big.getContext('2d'), f, w, h); t = tex(g, big); o.t.set(f.timestamp, t); while (o.t.size > 3){ const [k, x] = o.t.entries().next().value; o.t.delete(k); gl.deleteTexture(x); } } return t; }, A = T(two.a), B = T(two.b);
   if (g.cv.width !== w || g.cv.height !== h){ g.cv.width = w; g.cv.height = h; } gl.viewport(0, 0, w, h); [A, B, F].forEach((t, j) => { gl.activeTexture(gl.TEXTURE0 + j); gl.bindTexture(gl.TEXTURE_2D, t); });
   gl.uniform1f(g.s, Math.max(0, Math.min(1, (us - two.a.timestamp) / (two.b.timestamp - two.a.timestamp)))); gl.drawArrays(gl.TRIANGLES, 0, 3); return g.cv; }
-return Object.assign(me, { ready, at, warm, has: k => !!(G && sets.has(k)) });
+// the pictures of a slow motion that has passed (key), or of all of them, are given back. What was measured stays, except for an export's (all), never used twice
+const calm = o => { if (G && !G.lost) for (const t of o.t.values()) G.gl.deleteTexture(t); o.t.clear(); };
+function rest(key){ if (key){ const o = sets.get(key); if (o) calm(o); return; } for (const [k, o] of sets) if (k.startsWith('export')){ sets.delete(k); drop(o); } else calm(o); for (const c of [big, sm, G && G.cv]) if (c) c.width = c.height = 1; }
+return Object.assign(me, { ready, rest, at, warm, has: k => !!(G && sets.has(k)) });
 })();
