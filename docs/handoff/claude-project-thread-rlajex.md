@@ -1,7 +1,7 @@
 # Un seul paywall pour les gratuits, à partir de « Salle » (31/12)
 
 Branche `claude/project-thread-rlajex`. Contient `main` v17 (`ab4edd4c`), `claude/project-thread-m1zpiu` (`95542302` : packs, mot par mot, sauvegarde en ligne, badges) et donc `claude/project-thread-iv2p50` (`a181998f` : « Ton compte », page de bienvenue, formules). **Publier cette branche publie les trois.** Aucune migration.
-Test : https://claude-project-thread-rlajex.stalak-site.pages.dev/fr/?v=4 (vue abonné : `?abonne&v=4`). **PAS EN LIGNE : attend l'essai et le oui du propriétaire.**
+Test : https://claude-project-thread-rlajex.stalak-site.pages.dev/fr/?v=4 (vue abonné : `?abonne&v=4`). **v19 (« v3.0 »), mise en ligne le 31/12 sur son message de 14 h 38 : « mets tous les truc qu'on peut mettre en ligne sur stalak en ligne ».** Si cette ligne est dans `main`, c'est publié. Retour en arrière : `main` `65525458` (v18).
 
 ## Demandes
 - 7 h 38 : « les meilleures propositions d'abonnement […] au meilleur moment qui ramène sur un beau paywall ».

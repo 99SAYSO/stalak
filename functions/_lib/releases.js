@@ -21,6 +21,8 @@ export const RELEASES = [
   { v: 'v15', name: 'v2.6', d: '2026-12-31', title: 'Un bouton « Compte » bien visible', notes: 'En haut à droite de l’accueil et de la caméra : le compte en un appui, au lieu de passer par le logo puis « Mes snippets »' },
   { v: 'v16', name: 'v2.7', d: '2026-12-31', title: 'L’écran de fin sans bug', notes: 'Abonnés : la page « Ta vidéo est prête » lit la vidéo exportée elle-même et ne réagit plus au doigt en montrant la version gratuite ; l’export demande moins de mémoire au téléphone' },
   { v: 'v17', name: 'v2.8', d: '2026-12-31', title: '28 effets', notes: 'Abonnés : 26 nouveaux effets calés sur le beat (Depth map, Panneaux, Miroir, Saccade, Coule…) en plus de Rejoue et Ralenti, à glisser et à étirer sur la frise ; Clignote et 1, 2, 3 retirés ; export et écrans d’après plus légers pour le téléphone' },
+  { v: 'v18', name: 'v2.9', d: '2026-12-31', title: 'Juste avant de filmer', notes: 'Caméra : 2 prises au lieu de 3 quand on choisit 60 s, une aide quand on referme sa galerie sans vidéo, « Compte » absent de la caméra tant qu’on n’a pas de snippet' },
+  { v: 'v19', name: 'v3.0', d: '2026-12-31', title: 'Le grand paywall, les packs et les badges', notes: 'Gratuits : un seul paywall (la salle de concert, 4 films de sa vidéo), ouvert là où l’abonnement sert ; abonnés : packs de 5, 10 et 30 vidéos, paroles mot par mot et karaoké, sauvegarde en ligne, badges au choix, page de bienvenue et « Ton compte » refaites ; ancienne version réservée aux abonnés' },
 ];
 
 // the version live on a day ('YYYY-MM-DD')

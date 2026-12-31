@@ -173,13 +173,7 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catc
    The texts written from here go through _t(key, vars) (tn: with a number, singular / plural). The technical log (diag)
    stays in French: it is for the team. */
 /* the account client, loaded before this script on stalak.app only (not in the claude.ai page) */
-const ACCT0 = window.StalakAccount || null;
-const V2_ABO = !!window.STALAK_V2 && /^(localhost|127\.0\.0\.1)$|^claude-[\w-]+\.stalak-site\.pages\.dev$/.test(location.hostname) && /[?&]abonne\b/.test(location.search);
-const V2_VOIR = !!window.STALAK_V2 && /^(localhost|127\.0\.0\.1)$|^claude-[\w-]+\.stalak-site\.pages\.dev$/.test(location.hostname) && (/[?&]voir=(merci|compte)(-creator|-gratuit)?\b/.exec(location.search) || null);
-const ACCT = !V2_VOIR ? ACCT0 : (() => { const plan = V2_VOIR[2] === '-creator' ? 'creator' : V2_VOIR[2] === '-gratuit' ? 'free' : 'pro', F = ['nowm', 'fx', 'text', 'filters', 'lyrics', 'tiktok'];
-  const st = { user: { id: 'essai', email: 'ton-adresse@exemple.com', displayName: 'sayso', avatarUrl: null, hasPassword: true, passwordSetAt: '2026-11-26T10:00:00Z', providers: ['google'] }, session: {}, badges: plan === 'free' ? { starter: [], owned: [], keep: false, pending: [{ id: 'grillz', until: new Date(Date.now() + 18e6).toISOString() }] } : { starter: ['glace', 'gun', 'dollars', 'spirale'], owned: ['lunettes', 'micro', 'grillz'], keep: true, pending: [] }, stats: {},
-    entitlements: { plan, features: plan === 'free' ? ['unlimited'] : plan === 'pro' ? F : [...F, 'pack5', 'pack10', 'pack30', 'cloud', 'human'], limits: {} }, subscription: plan === 'free' ? null : { status: 'active', plan, interval: 'month', currentPeriodEnd: '2027-01-26T10:00:00Z', cancelAt: null } };
-  return Object.create(ACCT0, { state: { get: () => st }, me: { value: () => Promise.resolve(st) }, has: { value: f => st.entitlements.features.includes(f) }, updateProfile: { value: p => { st.user = Object.assign({}, st.user, p); return Promise.resolve(st); } } }); })();
+const ACCT = window.StalakAccount || null;
 /* (10/12, end of the free trial) on a mock-up only (*.pages.dev, never stalak.app): ?sansessai shows the app as it will be once
    the server offers no trial (Comptes' switch, /api/config → trial: null), before that switch is live */
 try { if (ACCT && ACCT.config && /\.pages\.dev$/.test(location.hostname) && /[?&]sansessai\b/.test(location.search)){
@@ -3917,7 +3911,7 @@ const badgeIsCreator = () => typeof acctHas === 'function' && acctHas('human'); 
 // the account's badges (/api/me, Comptes: docs/handoff/compte-badges.md): { starter, owned, keep }; keep = a drop would be kept now
 const badgeAcct = () => ACCT && ACCT.state && ACCT.state.user && ACCT.state.badges || null;
 const badgeSigned = () => !!(ACCT && ACCT.state && ACCT.state.user);
-var v2Won; function badgeWon(){ if (V2_ABO) return v2Won = v2Won || ['peace', 'micro', 'grillz']; const a = badgeAcct(); return (a && Array.isArray(a.owned) ? a.owned : []).filter(badgeOk); }
+function badgeWon(){ const a = badgeAcct(); return (a && Array.isArray(a.owned) ? a.owned : []).filter(badgeOk); }
 // what a subscriber can choose: the départ badges and the ones won (a Creator Plus badge only with Creator Plus)
 function badgeOwned(){
   if (wmOn()) return [];
@@ -3960,7 +3954,6 @@ async function badgeRoll(){
 }
 // the export worked: the drop is said on the end screen (kept for a subscriber)
 async function badgeClaim(){
-  if (V2_ABO && !(v2Job && v2Job.quiet)){ const l = BADGES.filter(b => b.rare !== 'depart' && !badgeWon().includes(b.id)), b = l[Math.floor(Math.random() * l.length)]; if (b) v2Won.push(b.id); dropUi(b ? { id: b.id, kept: true, isNew: true } : null); return; }
   if (v2Job && v2Job.quiet) return;
   const x = S.dropX; if (!x){ dropUi(null); return; }
   if (x.at === 'end'){ const d = await badgeDrop(x.xid, 10000); dropUi(d && d.kept ? Object.assign(d, { free: false }) : null); if (d) diag('badge : drop ' + d.id + (d.kept ? ' (gardé)' : '')); badgeUi(); return; }
@@ -9954,8 +9947,8 @@ function apAuthDone(f){
   }
 }
 /* what the account's plan unlocks: the table is on the server (functions/_lib/entitlements.js, sent with /api/me) */
-function acctHas(feature){ if (V2_ABO && ['nowm', 'fx', 'text', 'filters', 'lyrics', 'clip', 'tiktok', 'pack5', 'pack10', 'pack30', 'cloud'].includes(feature)) return true; return !!(ACCT && ACCT.has(feature)); }
-function acctPlan(){ if (V2_ABO) return 'creator'; return (ACCT && ACCT.state.entitlements && ACCT.state.entitlements.plan) || 'free'; }
+function acctHas(feature){ return !!(ACCT && ACCT.has(feature)); }
+function acctPlan(){ return (ACCT && ACCT.state.entitlements && ACCT.state.entitlements.plan) || 'free'; }
 function acctPaid(){ return acctPlan() !== 'free'; }
 function acctPlanVars(){ return { plan: _t('pl.n.' + acctPlan()) }; }
 // older name, kept for the branches written before the 30/10 offer (app/filtres): Pro or Max
@@ -12645,6 +12638,5 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
     lang(l){ if (!l || l === LANG) return LANG; LANG = l; store.set('stalak:lang', l); applyLang(); },
   };
 })();
-if (V2_VOIR) { ptSeen.add('essai'); setTimeout(() => { if (V2_VOIR[1] === 'merci') ptOpen(); else apGo('account'); }, 700); }
 applyLang();
 })();

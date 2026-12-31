@@ -370,6 +370,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app:not([data-s=wrap],[data-s=between]) .slot{pointer-events:none}
 .slot:active{scale:.93}
 .slots{display:flex;gap:10px}
+#app.duo2 :is(.slot,#prog i):nth-child(3){display:none}
 .slot{position:relative;width:45px;height:58px;border-radius:13px;border:2.5px dashed #8197b8;background:#fff;display:grid;place-items:center;transition:border-color var(--d2) ease}
 .slot b{font:400 21px/1 'Lilita One',sans-serif;color:#62789a;transition:opacity var(--d2) ease}
 .slot::before{content:"";position:absolute;inset:-2.500px;border-radius:13px;border:3px solid var(--ink);background:#fff var(--th,none) center/cover;opacity:0;transition:opacity var(--d3) ease}
@@ -902,10 +903,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .acc .tw>span{display:block}
 .acc .tw small{display:block;margin:0;font-size:13.5px;font-weight:600}
 /* « Version française », for a French phone on the English home */
-/* the account, one tap away from the home and from the camera (the owner, 30/12: « y'a pas de bouton clair et net pour voir son compte »). Not over a panel, not while a take is filmed, not over the edit */
+/* the account, one tap away from the home, and from the camera once there is a snippet: before the first one, it took people away from the red button (Clarity, 31/12) (the owner, 30/12: « y'a pas de bouton clair et net pour voir son compte »). Not over a panel, not while a take is filmed, not over the edit */
 #acB{position:absolute;right:0;top:0;color:var(--ink);opacity:0;visibility:hidden;transition:opacity var(--d2) ease,visibility 0s var(--d2),transform var(--d1) var(--out),box-shadow var(--d1) var(--out)}
 #acB svg{width:27px;height:27px;stroke-width:2.700}
-#app:is([data-s=home],[data-s=live],[data-s=ready]):not(.open):not(.paged) #acB{opacity:1;visibility:visible;transition:opacity var(--d2) ease,transform var(--d1) var(--out),box-shadow var(--d1) var(--out)}
+#app:is([data-s=home],.has:is([data-s=live],[data-s=ready])):not(.open):not(.paged) #acB{opacity:1;visibility:visible;transition:opacity var(--d2) ease,transform var(--d1) var(--out),box-shadow var(--d1) var(--out)}
 #app[data-s=home] #acB{top:max(0px,calc(27px - var(--u)*31))}   /* in line with the logo, never against the top edge */
 @container (max-width:380px){#acB{gap:4px;padding:0 10px 0 5px;font-size:14px}#acB svg{width:25px;height:25px}}
 /* once there are snippets, the logo says « Mes snippets »: too long for the middle, it goes to the left */

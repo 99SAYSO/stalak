@@ -29,6 +29,8 @@ La caméra remplace l'accueil. Mêmes noms d'étapes que la V1 (`home_view`, `ho
 | `song_ko` | un son choisi que l'app n'a pas pu lire |
 | `song_back` | la flèche (ou « retour ») touchée sur la page de la cassette, sans avoir mis de son (à partir de `v11`) |
 | `song_later` | « Pas maintenant ? Garde le lien », dans l'aide du son (à partir de `v14`) ; les visites qui en reviennent ont la source `ref:later` |
+| `take_gallery` / `take_pick_none` | « J'ai déjà filmé » touché / sa galerie refermée sans vidéo (à partir de `v18`) |
+| `len_30` / `len_60` | 30 ou 60 secondes choisies avant de filmer (à partir de `v18`). À 60 s, l'app filme 2 prises au lieu de 3 : `step_take3` ne monte pas pour ces visites |
 | `home_out` | Android, dans Instagram, Facebook, Messenger, TikTok… : le bouton jaune a proposé le vrai navigateur (dans ces applis une vidéo ne s'enregistre pas) |
 | `home_in` | la même visite est arrivée dans le vrai navigateur. `home_in` / `home_out` = la part de ceux qui y arrivent |
 | `take_back` | la flèche touchée pendant le tournage (ou « retour ») |
