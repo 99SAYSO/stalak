@@ -1147,20 +1147,17 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
             <div class="pl-res">
               <p class="pl-res-t" data-i18n="pl.res.t">Ce que ça change pour toi</p>
               <ul>
-                <li data-i18n="pl.res.c1">Un mois de vidéos en une séance : 5 à 30 vidéos différentes du même son</li>
-                <li data-i18n="pl.res.c2">Tes projets sur tous tes appareils</li>
+                <li data-i18n="pl.res.c1">10 vidéos d’un coup, toutes différentes, avec le même son</li>
                 <li data-i18n="pl.res.c3">Un humain te répond, en direct ou sous 24 h</li>
               </ul>
             </div>
             <details class="pl-all"><summary data-i18n="pl.all">Tout ce qui est inclus</summary>
             <ul class="pr-feats">
               <li class="pr-plus" data-i18n="pl.f.plusPro">Tout Pro, plus :</li>
-              <li data-i18n="pl.f.packs"><strong>Le générateur de packs</strong> : 5 à 30 vidéos aux coupes différentes, dès 2 playbacks</li>
+              <li data-i18n="pl.f.packs"><strong>10 vidéos d’un coup</strong> : 10 montages différents du même son</li>
               <li data-i18n="pl.f.lyr60"><strong>Paroles écrites pour toi</strong>, 60 fois par jour</li>
-              <li data-i18n="pl.f.cloud"><strong>Sauvegarde en ligne</strong> : 100 Go, sur tous tes appareils</li>
               <li data-i18n="pl.f.human"><strong>Parler à un humain</strong> : en direct, ou réponse par e-mail sous 24 h</li>
-              <li data-i18n="pl.f.excl"><strong>Badges exclusifs</strong> + collabs d’artistes en premier</li>
-            </ul>
+              </ul>
             </details>
           </article>
           <article class="pr-plan pl-card pl-pro" data-plan="pro" aria-labelledby="plProN">
@@ -1176,17 +1173,15 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
             <div class="pl-res">
               <p class="pl-res-t" data-i18n="pl.res.t">Ce que ça change pour toi</p>
               <ul>
-                <li data-i18n="pl.res.p1">Tes vidéos finissent sur toi : sans filigrane, ou avec ton badge</li>
+                <li data-i18n="pl.res.p1">Tes vidéos sortent sans filigrane</li>
                 <li data-i18n="pl.res.p2">Tous les filtres et les effets, pile sur le beat</li>
-                <li data-i18n="pl.res.p3">Des paroles mot par mot qui font chanter ton refrain</li>
+                <li data-i18n="pl.res.p3">Tes paroles écrites toutes seules à partir de ta voix</li>
               </ul>
             </div>
             <details class="pl-all"><summary data-i18n="pl.all">Tout ce qui est inclus</summary>
             <ul class="pr-feats">
-              <li data-i18n="pl.f.nowm"><strong>Choisis ton filigrane, ou aucun</strong></li>
-              <li data-i18n="pl.f.keep"><strong>Garde chaque badge que tu drop</strong> : ta collection grandit à chaque export</li>
+              <li data-i18n="pl.f.nowm"><strong>Aucun filigrane</strong></li>
               <li data-i18n="pl.f.fx"><strong>Les effets premium</strong></li>
-              <li data-i18n="pl.f.text"><strong>Paroles mot par mot et karaoké</strong>, toutes les tailles</li>
               <li data-i18n="pl.f.filters"><strong>Tous les filtres</strong> vidéo</li>
               <li data-i18n="pl.f.lyr20"><strong>Paroles écrites pour toi</strong>, 20 fois par jour</li>
             </ul>
@@ -1203,18 +1198,16 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
               <p class="pl-res-t" data-i18n="pl.res.t">Ce que ça change pour toi</p>
               <ul>
                 <li data-i18n="pl.res.f1">Monte autant de vidéos que tu veux, coupées sur le rythme</li>
-                <li class="is-minus" data-i18n="pl.res.f2">Un badge filigrane au hasard sur chaque vidéo</li>
+                <li class="is-minus" data-i18n="pl.res.f2">Un petit filigrane sur chaque vidéo</li>
               </ul>
             </div>
             <details class="pl-all"><summary data-i18n="pl.all">Tout ce qui est inclus</summary>
             <ul class="pr-feats">
               <li data-i18n="pl.f.free"><strong>Montage illimité</strong>, coupé sur le rythme</li>
-              <li data-i18n="pr.f.lyr0">Paroles à l’écran (taille M, phrase entière)</li>
-              <li data-i18n="pl.f.tap">Import des paroles et calage au tap</li>
+              <li data-i18n="pr.f.lyr0">Paroles à l’écran, phrase par phrase</li>
               <li data-i18n="pl.f.filters3">3 filtres</li>
-              <li class="is-minus" data-i18n="pl.f.wm">Un badge filigrane au hasard sur chaque vidéo</li>
-              <li data-i18n="pl.f.drop">1 export sur 3 fait tomber un badge : passe Pro dans les 24 h pour le garder</li>
-            </ul>
+              <li class="is-minus" data-i18n="pl.f.wm">Un petit filigrane sur chaque vidéo</li>
+              </ul>
             </details>
           </article>
         </div>
@@ -1225,7 +1218,7 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
           <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2.5"/></svg><span data-i18n="pr.t.secure">Paiement sécurisé par Paddle</span></li>
         </ul>
         <p class="pr-pay" data-i18n="pr.pay">Carte bancaire, Apple Pay, Google Pay ou PayPal. Prix en dollars ; les taxes de ton pays sont ajoutées au paiement.</p>
-        <section class="pr-why" aria-labelledby="apWhyT"><h3 id="apWhyT" data-i18n="pr.w.t">Ce que Pro fait pour toi</h3><ul><li class="pr-why-i"><img data-emo="gg" alt="" width="72" height="72"><div><h4 data-i18n="pr.w1t">Ton snippet, prêt à poster</h4><p data-i18n="pr.w1p">Fini les heures sur un logiciel de montage. Tu importes ton son et tes prises, Stalak fait le montage : coupes sur le rythme, lèvres parfaitement synchro, effets, sans filigrane. Tu n’as plus qu’à poster.</p></div></li><li class="pr-why-i"><img data-emo="hype" alt="" width="72" height="72"><div><h4 data-i18n="pr.w2t">Poste tous les jours, sans effort</h4><p data-i18n="pr.w2p">Un pack, c’est 5, 10 ou 30 vidéos toutes différentes du même son, créées d’un coup. De quoi nourrir ton TikTok et tes Reels pendant un mois, en une seule séance.</p></div></li><li class="pr-why-i"><img data-emo="cool" alt="" width="72" height="72"><div><h4 data-i18n="pr.w3t">Ta vidéo, ta signature</h4><p data-i18n="pr.w3p">Sans le logo Stalak, tes vidéos se terminent sur toi. Le rendu fait pro, et c’est ton nom qu’on retient.</p></div></li><li class="pr-why-i"><img data-emo="love" alt="" width="72" height="72"><div><h4 data-i18n="pr.w4t">Des paroles qui font chanter</h4><p data-i18n="pr.w4p">Le karaoké s’allume au rythme de ta voix, mot après mot, en grand ou en discret. Ceux qui regardent lisent, chantent avec toi et retiennent ton refrain.</p></div></li></ul></section>
+        <section class="pr-why" aria-labelledby="apWhyT"><h3 id="apWhyT" data-i18n="pr.w.t">Ce que Pro fait pour toi</h3><ul><li class="pr-why-i"><img data-emo="gg" alt="" width="72" height="72"><div><h4 data-i18n="pr.w1t">Ton snippet, prêt à poster</h4><p data-i18n="pr.w1p">Fini les heures sur un logiciel de montage. Tu importes ton son et tes prises, Stalak fait le montage : coupes sur le rythme, lèvres parfaitement synchro, effets, sans filigrane. Tu n’as plus qu’à poster.</p></div></li><li class="pr-why-i"><img data-emo="hype" alt="" width="72" height="72"><div><h4 data-i18n="pr.w2t">Poste tous les jours, sans effort</h4><p data-i18n="pr.w2p">Creator Plus te fait 10 vidéos toutes différentes du même son, d’un coup. De quoi nourrir ton TikTok et tes Reels pendant plusieurs jours, avec les mêmes prises.</p></div></li><li class="pr-why-i"><img data-emo="cool" alt="" width="72" height="72"><div><h4 data-i18n="pr.w3t">Ta vidéo, ta signature</h4><p data-i18n="pr.w3p">Sans le logo Stalak, tes vidéos se terminent sur toi. Le rendu fait pro, et c’est ton nom qu’on retient.</p></div></li><li class="pr-why-i"><img data-emo="love" alt="" width="72" height="72"><div><h4 data-i18n="pr.w4t">Des paroles qui font chanter</h4><p data-i18n="pr.w4p">Stalak écoute ta voix, écrit tes paroles et les pose phrase par phrase. Ceux qui regardent lisent, chantent avec toi et retiennent ton refrain.</p></div></li></ul></section>
 
 
         <section class="pr-compare pl-compare" aria-labelledby="apCmpT">
@@ -1237,13 +1230,10 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
               <tr><th scope="row" data-i18n="pr.r.auto">Montage automatique sur les temps, les mots ou par mesure</th><td><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td><td><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td><td class="pr-colpro"><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td></tr>
               <tr><th scope="row" data-i18n="pr.r.916">Vidéos 9:16 pour TikTok, Reels et Shorts</th><td><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td><td><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td><td class="pr-colpro"><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td></tr>
               <tr><th scope="row" data-i18n="pl.r.nowm">Sans filigrane</th><td class="pr-v"><span data-i18n="pl.v.ad">Avec filigrane</span></td><td><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td><td class="pr-colpro"><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td></tr>
-              <tr><th scope="row" data-i18n="pr.r.size">Taille du texte</th><td class="pr-v"><span data-i18n="pr.v.m">M</span></td><td class="pr-v"><span data-i18n="pr.v.sml">S, M, L</span></td><td class="pr-colpro pr-v"><span data-i18n="pr.v.sml">S, M, L</span></td></tr>
-              <tr><th scope="row" data-i18n="pr.r.anim">Apparition du texte</th><td class="pr-v"><span data-i18n="pr.v.line">Phrase entière</span></td><td class="pr-v"><span data-i18n="pr.v.all">+ mot par mot, karaoké</span></td><td class="pr-colpro pr-v"><span data-i18n="pr.v.all">+ mot par mot, karaoké</span></td></tr>
               <tr><th scope="row" data-i18n="pl.r.filters">Filtres vidéo</th><td class="pr-v">3</td><td class="pr-v"><span data-i18n="pl.v.all">Tous</span></td><td class="pr-colpro pr-v"><span data-i18n="pl.v.all">Tous</span></td></tr>
               <tr><th scope="row" data-i18n="pl.r.clip">Effets premium</th><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td><td class="pr-colpro"><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td></tr>
               <tr><th scope="row" data-i18n="pl.r.autoly">Paroles écrites et calées automatiquement</th><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td class="pr-v"><span data-i18n="pl.v.20d">20 par jour</span></td><td class="pr-colpro pr-v"><span data-i18n="pl.v.60d">60 par jour</span></td></tr>
-              <tr><th scope="row" data-i18n="pl.r.pack">Packs de vidéos aux coupes différentes</th><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td class="pr-colpro pr-v"><span data-i18n="pl.v.5to30">5 à 30</span></td></tr>
-              <tr><th scope="row" data-i18n="pl.r.cloud">Sauvegarde en ligne</th><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td class="pr-colpro pr-v"><span data-i18n="pl.v.100">100 Go</span></td></tr>
+              <tr><th scope="row" data-i18n="pl.r.pack">10 vidéos d’un coup</th><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td class="pr-colpro pr-v"><span data-i18n="pl.v.5to30">Oui</span></td></tr>
               <tr><th scope="row" data-i18n="pl.r.human">Parler à un humain</th><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td><i class="pr-no" role="img" aria-label="Non" data-i18n-attr="aria-label:pr.no"></i></td><td class="pr-colpro"><i class="pr-yes" role="img" aria-label="Oui" data-i18n-attr="aria-label:pr.yes"></i></td></tr>
             </tbody>
             <tfoot><tr><th scope="row" data-i18n="pl.r.price">Prix par mois</th><td class="pr-v" data-i18n="pr.free.amt">0 $</td><td class="pr-v" data-pl-cmp="pro">7,99 $</td><td class="pr-colpro pr-v" data-pl-cmp="creator">14,99 $</td></tr></tfoot>
@@ -1254,10 +1244,10 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
         <section class="pr-faq" aria-labelledby="apFaqT">
           <h3 id="apFaqT" data-i18n="pr.faq.t">Questions fréquentes</h3>
           <details><summary data-i18n="pr.q.diff">Mensuel ou annuel, quelle différence ?</summary><p data-i18n="pr.a.diff">Aucune dans l’app : tu as toute ta formule dans les deux cas. L’annuel coûte moins cher : 49,99 $ au lieu de 95,88 $ pour Pro, 99,99 $ au lieu de 179,88 $ pour Creator Plus.</p></details>
-          <details><summary data-i18n="pr.q.stop">Je peux arrêter quand je veux ?</summary><p data-i18n="pr.a.stop">Oui. Tu arrêtes en deux clics depuis ton compte : tu gardes ta formule jusqu’à la fin de la période payée, puis tu repasses en gratuit. Tes projets sauvegardés en ligne ne sont plus accessibles, mais on les garde 6 mois : ils reviennent si tu reprends Creator Plus.</p></details>
+          <details><summary data-i18n="pr.q.stop">Je peux arrêter quand je veux ?</summary><p data-i18n="pr.a.stop">Oui. Tu arrêtes en deux clics depuis ton compte : tu gardes ta formule jusqu’à la fin de la période payée, puis tu repasses en gratuit.</p></details>
           <details><summary data-i18n="pr.q.refund">Et si ça ne me plaît pas ?</summary><p data-i18n="pr.a.refund">Tu es remboursé intégralement si tu le demandes dans les 14 jours après un paiement. Voir la <a href="/fr/remboursement">politique de remboursement</a>.</p></details>
           <details><summary data-i18n="pr.q.pay">Comment je paie ?</summary><p data-i18n="pr.a.pay">Par carte bancaire, Apple Pay, Google Pay ou PayPal. Le paiement est géré par Paddle.com, notre revendeur officiel, qui envoie aussi les factures. Les prix sont en dollars ; Paddle ajoute les taxes de ton pays au moment du paiement.</p></details>
-          <details><summary data-i18n="pr.q.videos">Mes vidéos sont-elles envoyées sur vos serveurs ?</summary><p data-i18n="pr.a.videos">Non : le montage et l’export se font sur ton appareil. Seuls les projets que tu choisis de sauvegarder en ligne (Creator Plus) sont gardés dans ton compte, en privé.</p></details>
+          <details><summary data-i18n="pr.q.videos">Mes vidéos sont-elles envoyées sur vos serveurs ?</summary><p data-i18n="pr.a.videos">Non : le montage et l’export se font sur ton appareil. Seul le son envoyé pour écrire tes paroles automatiquement (Pro et Creator Plus) part chez nous, et il n’est pas gardé.</p></details>
         </section>
         <p class="ap-legal pr-legal"><a href="/fr/conditions" data-i18n="ap.terms" data-i18n-attr="href:ap.termsHref">Conditions</a> · <a href="/fr/remboursement" data-i18n="ap.refunds" data-i18n-attr="href:ap.refundsHref">Remboursement</a> · <a href="/fr/tarifs" data-i18n="ap.pricing" data-i18n-attr="href:ap.pricingHref">Tarifs</a></p>
       </div>

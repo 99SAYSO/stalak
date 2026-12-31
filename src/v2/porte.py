@@ -2,7 +2,9 @@
 
 Each change is (the text as it is, the text with the V2, how many times it is there). If src/app.js moves on and a text is no
 longer found, the build stops and says which: it is then to be put right here."""
-
+import json
+import pathlib
+import re
 SWAPS = [
     # the language of the page, never guessed again
     ("let LANG = (() => {\n", "let LANG = (() => {\n  if (window.STALAK_V2) return window.STALAK_V2.lang;\n"),
@@ -73,11 +75,25 @@ ABONNE = [
 ]
 
 
+def formules(): return json.loads((pathlib.Path(__file__).parent / 'formules.json').read_text(encoding='utf-8'))
+
+def offer(t, lang):
+    """the page of the plans says what the V2 does: other words, and the lines about the previous version's functions taken out (formules.json)"""
+    f = formules()
+    for k in f['gone']:
+        t, n = re.subn(r'<li(?: class="[^"]*")? data-i18n="' + re.escape(k) + r'">.*?</li>\s*|<tr><th scope="row" data-i18n="' + re.escape(k) + r'">.*?</tr>\s*', '', t, flags=re.S)
+        assert n == 1, 'formules.json: ' + k + ' found ' + str(n) + ' times'
+    for k, v in f[lang].items():
+        t = re.sub(r'(<(\w+)[^>]*\bdata-i18n="' + re.escape(k) + r'"[^>]*>).*?(</\2>)', lambda m: m.group(1) + v + m.group(3), t, flags=re.S)
+    return t
+
 def patch(js, door, abonne=False):
     for old, new in SWAPS + (ABONNE if abonne else []):
         n = js.count(old)
         assert n == 1, 'src/v2/porte.py: found ' + str(n) + ' times in src/app.js instead of once: ' + repr(old[:110])
         js = js.replace(old, new)
     end = js.rindex('applyLang();\n})();')
+    f = formules(); words = 'Object.assign(I18N_FR, ' + json.dumps(f['fr'], ensure_ascii=False) + '); Object.assign(I18N_EN, ' + json.dumps(f['en'], ensure_ascii=False) + ');\nfor (const k of ["pl.p.text", "pl.p.cloud", "pl.p.clip"]){ delete I18N_FR[k]; delete I18N_EN[k]; }\n'
+    at = 'if (!STATIC_FR){\n'; assert js.count(at) == 1; js = js.replace(at, words + at); end += len(words)   # with the dictionaries, before anything is drawn
     show = "if (V2_VOIR) { ptSeen.add('essai'); setTimeout(() => { if (V2_VOIR[1] === 'merci') ptOpen(); else apGo('account'); }, 700); }\n" if abonne else ''
     return js[:end] + door.rstrip() + '\n' + show + js[end:]

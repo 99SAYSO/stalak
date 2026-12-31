@@ -1147,20 +1147,17 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
             <div class="pl-res">
               <p class="pl-res-t" data-i18n="pl.res.t">What it changes for you</p>
               <ul>
-                <li data-i18n="pl.res.c1">A month of videos in one sitting: 5 to 30 different videos of the same song</li>
-                <li data-i18n="pl.res.c2">Your projects on all your devices</li>
+                <li data-i18n="pl.res.c1">10 videos at once, all different, from the same song</li>
                 <li data-i18n="pl.res.c3">A human answers you, live or within 24 h</li>
               </ul>
             </div>
             <details class="pl-all"><summary data-i18n="pl.all">Everything included</summary>
             <ul class="pr-feats">
               <li class="pr-plus" data-i18n="pl.f.plusPro">Everything in Pro, plus:</li>
-              <li data-i18n="pl.f.packs"><strong>The pack generator</strong>: 5 to 30 videos, each cut differently, from just 2 takes</li>
+              <li data-i18n="pl.f.packs"><strong>10 videos at once</strong>: 10 different edits of the same song</li>
               <li data-i18n="pl.f.lyr60"><strong>Lyrics written for you</strong>, 60 times a day</li>
-              <li data-i18n="pl.f.cloud"><strong>Online saving</strong>: 100 GB, on all your devices</li>
               <li data-i18n="pl.f.human"><strong>Talk to a human</strong>: live, or an answer by email within 24 hours</li>
-              <li data-i18n="pl.f.excl"><strong>Exclusive badges</strong> + artist collabs first</li>
-            </ul>
+              </ul>
             </details>
           </article>
           <article class="pr-plan pl-card pl-pro" data-plan="pro" aria-labelledby="plProN">
@@ -1176,17 +1173,15 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
             <div class="pl-res">
               <p class="pl-res-t" data-i18n="pl.res.t">What it changes for you</p>
               <ul>
-                <li data-i18n="pl.res.p1">Your videos end on you: no watermark, or your badge</li>
+                <li data-i18n="pl.res.p1">Your videos come out with no watermark</li>
                 <li data-i18n="pl.res.p2">Every filter and the effects, right on the beat</li>
-                <li data-i18n="pl.res.p3">Word-by-word lyrics that get people singing your hook</li>
+                <li data-i18n="pl.res.p3">Your lyrics, written for you from your vocals</li>
               </ul>
             </div>
             <details class="pl-all"><summary data-i18n="pl.all">Everything included</summary>
             <ul class="pr-feats">
-              <li data-i18n="pl.f.nowm"><strong>Choose your watermark, or none</strong></li>
-              <li data-i18n="pl.f.keep"><strong>Keep every badge you drop</strong>: your collection grows with every export</li>
+              <li data-i18n="pl.f.nowm"><strong>No watermark</strong></li>
               <li data-i18n="pl.f.fx"><strong>Premium effects</strong></li>
-              <li data-i18n="pl.f.text"><strong>Word-by-word and karaoke lyrics</strong>, every size</li>
               <li data-i18n="pl.f.filters"><strong>Every video filter</strong></li>
               <li data-i18n="pl.f.lyr20"><strong>Lyrics written for you</strong>, 20 times a day</li>
             </ul>
@@ -1203,18 +1198,16 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
               <p class="pl-res-t" data-i18n="pl.res.t">What it changes for you</p>
               <ul>
                 <li data-i18n="pl.res.f1">Make as many videos as you want, cut on the beat</li>
-                <li class="is-minus" data-i18n="pl.res.f2">A random watermark badge on every video</li>
+                <li class="is-minus" data-i18n="pl.res.f2">A small watermark on every video</li>
               </ul>
             </div>
             <details class="pl-all"><summary data-i18n="pl.all">Everything included</summary>
             <ul class="pr-feats">
               <li data-i18n="pl.f.free"><strong>Unlimited editing</strong>, cut on the beat</li>
-              <li data-i18n="pr.f.lyr0">On-screen lyrics (size M, whole sentence)</li>
-              <li data-i18n="pl.f.tap">Lyrics import and tap sync</li>
+              <li data-i18n="pr.f.lyr0">On-screen lyrics, one line at a time</li>
               <li data-i18n="pl.f.filters3">3 filters</li>
-              <li class="is-minus" data-i18n="pl.f.wm">A random watermark badge on every video</li>
-              <li data-i18n="pl.f.drop">1 export in 3 drops a badge: go Pro within 24 hours to keep it</li>
-            </ul>
+              <li class="is-minus" data-i18n="pl.f.wm">A small watermark on every video</li>
+              </ul>
             </details>
           </article>
         </div>
@@ -1225,7 +1218,7 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
           <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2.5"/></svg><span data-i18n="pr.t.secure">Secure payment by Paddle</span></li>
         </ul>
         <p class="pr-pay" data-i18n="pr.pay">Card, Apple Pay, Google Pay or PayPal. Prices in dollars; your country’s taxes are added at checkout.</p>
-        <section class="pr-why" aria-labelledby="apWhyT"><h3 id="apWhyT" data-i18n="pr.w.t">What Pro does for you</h3><ul><li class="pr-why-i"><img data-emo="gg" alt="" width="72" height="72"><div><h4 data-i18n="pr.w1t">Your snippet, ready to post</h4><p data-i18n="pr.w1p">No more hours in editing software. Import your song and your takes, and Stalak does the edit: cuts on the beat, lips perfectly in sync, effects, no watermark. All that’s left is to post.</p></div></li><li class="pr-why-i"><img data-emo="hype" alt="" width="72" height="72"><div><h4 data-i18n="pr.w2t">Post every day, effortlessly</h4><p data-i18n="pr.w2p">A pack is 5, 10 or 30 all-different videos from the same song, made in one go. Enough to feed your TikTok and Reels for a month, from a single session.</p></div></li><li class="pr-why-i"><img data-emo="cool" alt="" width="72" height="72"><div><h4 data-i18n="pr.w3t">Your video, your signature</h4><p data-i18n="pr.w3p">Without the Stalak logo, your videos end on you. It looks pro, and your name is the one people remember.</p></div></li><li class="pr-why-i"><img data-emo="love" alt="" width="72" height="72"><div><h4 data-i18n="pr.w4t">Lyrics people sing along to</h4><p data-i18n="pr.w4p">Karaoke lights up with your voice, word after word, big or subtle. Viewers read along, sing with you and remember your hook.</p></div></li></ul></section>
+        <section class="pr-why" aria-labelledby="apWhyT"><h3 id="apWhyT" data-i18n="pr.w.t">What Pro does for you</h3><ul><li class="pr-why-i"><img data-emo="gg" alt="" width="72" height="72"><div><h4 data-i18n="pr.w1t">Your snippet, ready to post</h4><p data-i18n="pr.w1p">No more hours in editing software. Import your song and your takes, and Stalak does the edit: cuts on the beat, lips perfectly in sync, effects, no watermark. All that’s left is to post.</p></div></li><li class="pr-why-i"><img data-emo="hype" alt="" width="72" height="72"><div><h4 data-i18n="pr.w2t">Post every day, effortlessly</h4><p data-i18n="pr.w2p">Creator Plus makes 10 all-different videos from the same song, in one go. Enough to feed your TikTok and Reels for several days, from the same takes.</p></div></li><li class="pr-why-i"><img data-emo="cool" alt="" width="72" height="72"><div><h4 data-i18n="pr.w3t">Your video, your signature</h4><p data-i18n="pr.w3p">Without the Stalak logo, your videos end on you. It looks pro, and your name is the one people remember.</p></div></li><li class="pr-why-i"><img data-emo="love" alt="" width="72" height="72"><div><h4 data-i18n="pr.w4t">Lyrics people sing along to</h4><p data-i18n="pr.w4p">Stalak listens to your voice, writes your lyrics and puts them on line by line. Viewers read along, sing with you and remember your hook.</p></div></li></ul></section>
 
 
         <section class="pr-compare pl-compare" aria-labelledby="apCmpT">
@@ -1237,13 +1230,10 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
               <tr><th scope="row" data-i18n="pr.r.auto">Automatic cuts on the beats, the words or every bar</th><td><i class="pr-yes" role="img" aria-label="Yes" data-i18n-attr="aria-label:pr.yes"></i></td><td><i class="pr-yes" role="img" aria-label="Yes" data-i18n-attr="aria-label:pr.yes"></i></td><td class="pr-colpro"><i class="pr-yes" role="img" aria-label="Yes" data-i18n-attr="aria-label:pr.yes"></i></td></tr>
               <tr><th scope="row" data-i18n="pr.r.916">9:16 videos for TikTok, Reels and Shorts</th><td><i class="pr-yes" role="img" aria-label="Yes" data-i18n-attr="aria-label:pr.yes"></i></td><td><i class="pr-yes" role="img" aria-label="Yes" data-i18n-attr="aria-label:pr.yes"></i></td><td class="pr-colpro"><i class="pr-yes" role="img" aria-label="Yes" data-i18n-attr="aria-label:pr.yes"></i></td></tr>
               <tr><th scope="row" data-i18n="pl.r.nowm">No watermark</th><td class="pr-v"><span data-i18n="pl.v.ad">With watermark</span></td><td><i class="pr-yes" role="img" aria-label="Yes" data-i18n-attr="aria-label:pr.yes"></i></td><td class="pr-colpro"><i class="pr-yes" role="img" aria-label="Yes" data-i18n-attr="aria-label:pr.yes"></i></td></tr>
-              <tr><th scope="row" data-i18n="pr.r.size">Text size</th><td class="pr-v"><span data-i18n="pr.v.m">M</span></td><td class="pr-v"><span data-i18n="pr.v.sml">S, M, L</span></td><td class="pr-colpro pr-v"><span data-i18n="pr.v.sml">S, M, L</span></td></tr>
-              <tr><th scope="row" data-i18n="pr.r.anim">Text style</th><td class="pr-v"><span data-i18n="pr.v.line">Whole sentence</span></td><td class="pr-v"><span data-i18n="pr.v.all">+ word by word, karaoke</span></td><td class="pr-colpro pr-v"><span data-i18n="pr.v.all">+ word by word, karaoke</span></td></tr>
               <tr><th scope="row" data-i18n="pl.r.filters">Video filters</th><td class="pr-v">3</td><td class="pr-v"><span data-i18n="pl.v.all">All</span></td><td class="pr-colpro pr-v"><span data-i18n="pl.v.all">All</span></td></tr>
               <tr><th scope="row" data-i18n="pl.r.clip">Premium effects</th><td><i class="pr-no" role="img" aria-label="No" data-i18n-attr="aria-label:pr.no"></i></td><td><i class="pr-yes" role="img" aria-label="Yes" data-i18n-attr="aria-label:pr.yes"></i></td><td class="pr-colpro"><i class="pr-yes" role="img" aria-label="Yes" data-i18n-attr="aria-label:pr.yes"></i></td></tr>
               <tr><th scope="row" data-i18n="pl.r.autoly">Lyrics written and synced for you</th><td><i class="pr-no" role="img" aria-label="No" data-i18n-attr="aria-label:pr.no"></i></td><td class="pr-v"><span data-i18n="pl.v.20d">20 a day</span></td><td class="pr-colpro pr-v"><span data-i18n="pl.v.60d">60 a day</span></td></tr>
-              <tr><th scope="row" data-i18n="pl.r.pack">Packs of videos with different cuts</th><td><i class="pr-no" role="img" aria-label="No" data-i18n-attr="aria-label:pr.no"></i></td><td><i class="pr-no" role="img" aria-label="No" data-i18n-attr="aria-label:pr.no"></i></td><td class="pr-colpro pr-v"><span data-i18n="pl.v.5to30">5 to 30</span></td></tr>
-              <tr><th scope="row" data-i18n="pl.r.cloud">Online saving</th><td><i class="pr-no" role="img" aria-label="No" data-i18n-attr="aria-label:pr.no"></i></td><td><i class="pr-no" role="img" aria-label="No" data-i18n-attr="aria-label:pr.no"></i></td><td class="pr-colpro pr-v"><span data-i18n="pl.v.100">100 GB</span></td></tr>
+              <tr><th scope="row" data-i18n="pl.r.pack">10 videos at once</th><td><i class="pr-no" role="img" aria-label="No" data-i18n-attr="aria-label:pr.no"></i></td><td><i class="pr-no" role="img" aria-label="No" data-i18n-attr="aria-label:pr.no"></i></td><td class="pr-colpro pr-v"><span data-i18n="pl.v.5to30">Yes</span></td></tr>
               <tr><th scope="row" data-i18n="pl.r.human">Talk to a human</th><td><i class="pr-no" role="img" aria-label="No" data-i18n-attr="aria-label:pr.no"></i></td><td><i class="pr-no" role="img" aria-label="No" data-i18n-attr="aria-label:pr.no"></i></td><td class="pr-colpro"><i class="pr-yes" role="img" aria-label="Yes" data-i18n-attr="aria-label:pr.yes"></i></td></tr>
             </tbody>
             <tfoot><tr><th scope="row" data-i18n="pl.r.price">Price per month</th><td class="pr-v" data-i18n="pr.free.amt">$0</td><td class="pr-v" data-pl-cmp="pro">7,99 $</td><td class="pr-colpro pr-v" data-pl-cmp="creator">14,99 $</td></tr></tfoot>
@@ -1254,10 +1244,10 @@ html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;fo
         <section class="pr-faq" aria-labelledby="apFaqT">
           <h3 id="apFaqT" data-i18n="pr.faq.t">Questions</h3>
           <details><summary data-i18n="pr.q.diff">Monthly or yearly, what’s the difference?</summary><p data-i18n="pr.a.diff">None in the app: you get your whole plan either way. Yearly costs less: $49.99 instead of $95.88 for Pro, $99.99 instead of $179.88 for Creator Plus.</p></details>
-          <details><summary data-i18n="pr.q.stop">Can I stop anytime?</summary><p data-i18n="pr.a.stop">Yes. Cancel in two clicks from your account: you keep your plan until the end of the paid period, then go back to Free. Your projects saved online are no longer accessible, but we keep them for 6 months: they come back if you get Creator Plus again.</p></details>
+          <details><summary data-i18n="pr.q.stop">Can I stop anytime?</summary><p data-i18n="pr.a.stop">Yes. Cancel in two clicks from your account: you keep your plan until the end of the paid period, then go back to Free.</p></details>
           <details><summary data-i18n="pr.q.refund">What if I don’t like it?</summary><p data-i18n="pr.a.refund">You get a full refund if you ask within 14 days of a payment. See the <a href="/refunds">refund policy</a>.</p></details>
           <details><summary data-i18n="pr.q.pay">How do I pay?</summary><p data-i18n="pr.a.pay">By card, Apple Pay, Google Pay or PayPal. Payments are handled by Paddle.com, our authorized reseller, which also sends the invoices. Prices are in dollars; Paddle adds your country’s taxes at checkout.</p></details>
-          <details><summary data-i18n="pr.q.videos">Are my videos sent to your servers?</summary><p data-i18n="pr.a.videos">No: editing and export happen on your device. Only the projects you choose to save online (Creator Plus) are kept in your account, privately.</p></details>
+          <details><summary data-i18n="pr.q.videos">Are my videos sent to your servers?</summary><p data-i18n="pr.a.videos">No: editing and export happen on your device. Only the audio used to write your lyrics automatically (Pro and Creator Plus) is sent to us, and it isn’t kept.</p></details>
         </section>
         <p class="ap-legal pr-legal"><a href="/terms" data-i18n="ap.terms" data-i18n-attr="href:ap.termsHref">Terms</a> · <a href="/refunds" data-i18n="ap.refunds" data-i18n-attr="href:ap.refundsHref">Refunds</a> · <a href="/pricing" data-i18n="ap.pricing" data-i18n-attr="href:ap.pricingHref">Pricing</a></p>
       </div>

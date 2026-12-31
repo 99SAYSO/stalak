@@ -4681,7 +4681,7 @@ test('audit 6/11 n°15 and 16: an older Paddle message never overwrites a newer 
 
 test('audit 6/11 n°14: the help guide says packs from 2 playbacks (as everywhere else)', async () => {
   const g = readFileSync(join(root, 'functions/_lib/help-guide.js'), 'utf8');
-  assert.ok(!/3 playbacks/.test(g)); assert.equal((g.match(/2 playbacks/g) || []).length, 4);
+  assert.ok(!/3 playbacks/.test(g)); assert.equal((g.match(/2 playbacks/g) || []).length, 2);   // 31/12: 4 before; the two lines on the plans no longer sell packs (previous version only)
 });
 
 // ---- report of 7/11: sources of the visits, funnel per source, payment window closed, e-mails of free users ----
