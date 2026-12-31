@@ -12,7 +12,7 @@
 `/fr/?voir=merci`, `merci-creator`, `compte`, `compte-creator`, `compte-gratuit` : faux compte.
 
 ## Publier
-1. Fusionner `main`, choisir le numéro (f0o8r9 et les fils de l'écran de fin et du paywall touchent aussi src/v2) : `VERSION` est resté à v15, ajouter la ligne dans `functions/_lib/releases.js`.
+1. Fusionner `main`, choisir le numéro (f0o8r9 et les fils de l'écran de fin et du paywall touchent aussi src/v2) : `main` v16 (85d777bb) est fusionnée ; `VERSION` est à v16, prendre le suivant, ajouter la ligne dans `functions/_lib/releases.js`.
 2. Refabriquer SANS `STALAK_ABONNE` : `grep -c V2_ABO public/assets/app2.*.js` = 0.
 3. Pousser `main` avant la branche.
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Song done, no snippet yet? Drop in your song and a few takes: Stalak cuts them on the beat, lips in sync. Ready to post tonight. Free, no sign-up.">
 <meta name="theme-color" content="#0b2f73">
-<meta name="stalak-version" content="v15">
+<meta name="stalak-version" content="v16">
 <meta name="google-adsense-account" content="ca-pub-2317718448369640">
 <link rel="canonical" href="https://stalak.app/">
 <link rel="alternate" hreflang="fr" href="https://stalak.app/fr/">
@@ -44,7 +44,7 @@
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-en.0489012d8d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.4e4e889aa0.js">
+<link rel="preload" as="script" href="/assets/v2.55280fea85.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -65,7 +65,7 @@ html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "en", "v": "v15", "note": "4.7/5", "core": "/assets/core-en.0a9363c66a.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.4e4e889aa0.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.f022eada73.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "en", "v": "v16", "note": "4.7/5", "core": "/assets/core-en.0a9363c66a.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.55280fea85.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.939cd84c8a.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="en"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -473,7 +473,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .wl.hint::after{content:"\203a";--d:1}
 @keyframes arw{50%{transform:translateX(calc(5px*(var(--d,-1))))}}
 #uTime{bottom:calc(91px + var(--sb));height:32px}
-.tl{position:relative;display:flex;width:100%;height:32px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.tl{position:relative;display:flex;width:100%;height:32px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;isolation:isolate;background:#fff}
 .tl s{display:block;height:100%;border-right:2.500px solid var(--ink);text-decoration:none;transform-origin:50% 100%}
 .tl s:last-of-type{border-right:0}
 .tl s.t0{background:var(--t1)}.tl s.t1{background:var(--t2)}.tl s.t2{background:var(--t3)}.tl s.t3{background:#a8efc4}.tl s.t4{background:#d9c2ff}
@@ -876,10 +876,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 /* 2. the end */
 #pDone{background:#081a4c;--bh:266px;--sh:calc(100cqh - var(--bh) - var(--sb));--vt:calc(60px + var(--st));--vh:min(calc(var(--sh) - var(--vt) - 34px),calc(76cqw/var(--ar,.5625)))}
 #pDone>*{position:absolute}
-.stg{left:0;right:0;top:0;height:calc(var(--sh) + 40px);overflow:hidden;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+.stg{left:0;right:0;top:0;height:calc(var(--sh) + 40px);overflow:hidden}
 .stg>*{position:absolute}
 .stg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,18,56,.86),rgba(6,18,56,.35) 60px,transparent 130px)}
-.dec{left:50%;top:-14px;width:max(640px,150cqw);aspect-ratio:943/560;transform:translateX(-50%);background:url(/img/v2/scene.73e9f6eacc.webp) 0 0/100% 100%;opacity:.62;transition:opacity 300ms ease}
+.dec{left:50%;top:-14px;width:max(640px,150cqw);aspect-ratio:943/560;transform:translateX(-50%);background:url(/img/v2/scene.73e9f6eacc.webp) 0 0/100% 100%;-webkit-mask:linear-gradient(#000 62%,transparent 98%);mask:linear-gradient(#000 62%,transparent 98%);opacity:.62;transition:opacity 300ms ease}
 .bm{left:var(--l);top:4%;width:46cqw;height:88%;margin-left:-23cqw;transform-origin:50% 0;background:linear-gradient(rgba(200,230,255,.95),rgba(120,185,255,.3) 58%,transparent 92%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);opacity:.1;transition:opacity 300ms ease;will-change:transform,opacity;rotate:var(--r);animation:bm 5.200s ease-in-out var(--d) infinite alternate}
 .lit .dec{opacity:1}.lit .bm{opacity:.46}#app.calm :is(.bm,.dec){animation:none;transition:none}
 @keyframes bm{0%{transform:rotate(-9deg)}100%{transform:rotate(9deg)}}
@@ -973,7 +973,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app[data-s=pv].trial:not(.open) #dock{--dh:calc(188px + var(--sb))}
 /* ================= what the V2 adds to the mock-up (29/12) ================= */
 /* a subscriber: no watermark, nothing to buy; the video alone on stage, one yellow button */
-#app.sub #try,#app.sub #pro1,#app.sub .bas h3,#app.sub .bas [data-a=buy],#app.sub .bas .fine,#app.sub .bas [data-a=keep] small,#app.sub .duo .bn,#app.sub .duo .wA,#app.sub .duo .wB,#app.sub em.pro,#app.sub #isp{display:none}
+#app.sub #try,#app.sub #pro1,#app.sub .bas h3,#app.sub .bas [data-a=buy],#app.sub .bas .fine,#app.sub .bas [data-a=keep] small,#app.sub .duo .cv,#app.sub .duo .bn,#app.sub .duo .wA,#app.sub .duo .wB,#app.sub em.pro,#app.sub #isp{display:none}
 /* the words of the person: pasted, then line by line */
 #wdA{display:block;width:100%;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);padding:11px 13px;font:600 16px/1.45 'DM Sans',sans-serif;resize:none;-webkit-appearance:none}
 #wdA:focus,.lys input:focus{outline:3px solid var(--sky);outline-offset:1px}
