@@ -1,6 +1,6 @@
 # Export, depth map et effets à déplacer (30/12/2026, nuit)
 
-Branche `claude/project-thread-f0o8r9`, partie de `main` `2868f453` (v12). Test : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne&v=35 . Aucune migration. **PAS EN LIGNE : attend son essai et son oui.** Remplace la section suivante (v=31). À jour avec main v16 (`85d777bb`, 31/12) : publier en **v17**, entrée à ajouter dans `functions/_lib/releases.js`.
+Branche `claude/project-thread-f0o8r9`, partie de `main` `2868f453` (v12). Test : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne&v=35 . Aucune migration. **EN LIGNE depuis le 31/12 vers 10 h 10 (`v17`, « v2.8 »)**, son essai « nickel » à 9 h 52, son oui à 9 h 57. Retour en arrière : `main` `85d777bb` (`v16`). Remplace la section suivante (v=31). À jour avec main v16 (`85d777bb`, 31/12).
 
 **31/12, 7 h 47, son essai de la v=34 sur iPhone : l'export va au bout (« le site a pas crash »)**, mais micro-coupures, iPhone qui chauffe, et les poignées des effets et le curseur de lecture restent visibles par-dessus l'export et les écrans d'après. Fait dans la v=35 :
 - Bâtons : `.tl` sans contexte d'empilement, ses `z-index` passaient par-dessus les `.page`. Corrigé par `isolation:isolate` (sans `overflow:hidden`, les blocs dépassent exprès).
