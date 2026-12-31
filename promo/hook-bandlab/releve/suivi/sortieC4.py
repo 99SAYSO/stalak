@@ -1,22 +1,20 @@
 import sys; sys.path.insert(0,'/tmp'); from bord3 import *
-from scipy.optimize import least_squares
-H=9.9; W=H*.525; R0=H*.082
-def bord(p):
-    # contour projeté : renvoie des fonctions bord gauche(y), bord droit(y), haut(x)
-    P,N=contour(W,H,R0,400); q=proj(P@rot(*p[3:]).T+p[:3]); return q
-def lig(q,axe,val,sens):
-    a,b=(q[:,1],q[:,0]) if axe=='y' else (q[:,0],q[:,1]); cx=q.mean(0)[0 if axe=='y' else 1]; m=(b<cx) if sens<0 else (b>cx); i=np.argsort(np.abs(a[m]-val))[:2]; return float(b[m][i].mean())
-M={209:(183.3,149.9,554,249,377.4,309,380.5),210:(176.5,145.2,549,242,377,302,379.9),211:(155.5,127.7,525,222,378.8,None,None),212:(112.2,90.7,469,183,384.6,243,386.9),213:(47.8,29.0,378,112,393.1,172,395.3),214:(None,None,260,60,404.4,120,405.6),215:(None,None,98,60,413.5,None,None)}
-base=np.array([-.087,-1.394,3.051,-.174,-.048,-.065])
-def pred(p,m):
-    q=bord(p); return np.array([lig(q,'y',430,-1),lig(q,'y',940,-1),lig(q,'y',427,1),lig(q,'x',m[3],-1),lig(q,'x',m[5] if m[5] else m[3]+60,-1)])
-ref=pred(base,M[209]); m9=np.array([M[209][0],M[209][1],M[209][2],M[209][4],M[209][6]]); off=m9-ref; print('décalage constant du modèle',np.round(off,1))
-prev=np.array([0,0,0,0.]); out={209:base.tolist()}
-for n in(210,211,212,213,214,215):
-    m=M[n]; obs=[m[0],m[1],m[2],m[4],m[6]]
-    g={214:(.4,.012),215:(.46,.05)}.get(n)
-    def f(v):
-        p=base.copy(); p[0]+=v[0]; p[2]+=v[1]; p[4]+=v[2]; p[5]+=v[3]; e=pred(p,m)+off; r=[(a-b)*(1 if b<600 else 1) for a,b in zip(e,obs) if b is not None]; r=np.array(r); t=(v-prev)/np.array([40,40,1.5,.5]); 
-        if g: t=np.concatenate([t,[(v[2]-g[0])/.05*3,(v[3]-.065-g[1]*1)/.01*3]])
-        return np.concatenate([r,t*.6])
-    best=min((least_squares(f,prev+np.array([-.5*(n-209)**1.2*.5,-.3,s,.01]),diff_step=1e-3) for s in(.05,.2)),key=lambda q:q.cost); v=best.x; prev=v; p=base.copy(); p[0]+=v[0]; p[2]+=v[1]; p[4]+=v[2]; p[5]+=v[3]; out[n]=p.tolist(); print(n,'dx,dz,dry,drz',np.round(v,3).tolist(),'reste px',np.round(f(v)[:5],1).tolist())
+from multiprocessing import Pool
+H=9.9; P0,N0=contour(5.148,H,.78); T=MV['telC']
+CARTES={209:[(345,430),(719,430),(719,1279),(262,1279)],210:[(345,430),(719,430),(719,1279),(262,1279)],211:[(335,430),(719,430),(719,1279),(255,1279)],212:[(325,430),(719,430),(719,1279),(250,1279)],213:[(195,428),(719,428),(719,1279),(225,1279)],214:[(148,425),(719,425),(719,1279),(185,1279)],215:[(105,425),(719,425),(719,1279),(145,1279)]}
+def sc(I,p,n):
+    c=np.array(CARTES[n],np.float32); R=rot(*p[3:]); X=P0@R.T+p[:3]; q=proj(X); nq=proj(X+N0@R.T*.02)-q; nq/=np.linalg.norm(nq,axis=1)[:,None]+1e-9
+    ok=(q[:,0]>3)&(q[:,0]<716)&(q[:,1]>3)&(q[:,1]<1276)&~((q[:,1]>1012)&(q[:,1]<1066)&(q[:,0]>42)&(q[:,0]<582)); ok&=np.array([cv2.pointPolygonTest(c,(float(a),float(b)),False)<0 for a,b in q])
+    if ok.sum()<20: return 0
+    # le téléphone est sombre, le fond clair : on ne compte que les bords dans ce sens (vers l'extérieur = plus clair)
+    z=[q[ok][:,1],q[ok][:,0]]; g=np.mean([map_coordinates(I.gx[k],z,order=1)*nq[ok][:,0]+map_coordinates(I.gy[k],z,order=1)*nq[ok][:,1] for k in range(3)],0); return float(np.clip(g,-60,220).mean())*min(1,ok.sum()/60)
+def un(a):
+    n,p0,ten,i=a; I=Im(n,2.2,False); p0=np.array(p0,float); L=[0,1,2,4,5]; ten=np.array(ten)
+    def f(v): p=p0.copy(); p[L]=v; return -sc(I,p,n)+float((((v-p0[L])/ten)**2).sum())
+    v0=p0[L]+(0 if i==0 else (np.random.RandomState(i).rand(5)*2-1)*np.array([.5,.15,.8,.15,.03])); r=minimize(f,v0,method='Nelder-Mead',options=dict(initial_simplex=v0+np.vstack([np.zeros(5),np.diag([.2,.08,.4,.08,.02])]),maxiter=500,xatol=1e-3,fatol=.02)); p=p0.copy(); p[L]=r.x; return r.fun,p.tolist()
+if __name__=='__main__':
+    m=np.array(T['v'][209-T['a']]); guess={210:-.07,211:-.42,212:-1.1,213:-2.35,214:-3.9,215:-6.2}
+    with Pool(4) as P:
+        z=m[2]; prev=m.copy()
+        for n in(210,211,212,213,214,215):
+            p0=prev.copy(); p0[0]=m[0]+guess[n]*1.0; r=min(P.map(un,[(n,p0,[.8,.3,2.5,.2,.05],i) for i in range(8)])); prev=np.array(r[1]); print(n,np.round(r[1],3).tolist(),'force',round(-r[0],1),flush=True)

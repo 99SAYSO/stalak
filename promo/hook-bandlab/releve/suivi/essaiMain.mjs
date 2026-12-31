@@ -1,0 +1,5 @@
+import { chromium } from 'playwright'; import { readFileSync, writeFileSync } from 'fs';
+const src = readFileSync('/home/user/stalak/promo/hook-bandlab/main2d.js', 'utf8').replace(/export /g, ''), im = readFileSync('/tmp/rh/0030.png').toString('base64');
+const b = await chromium.launch(), p = await b.newPage(); await p.setContent('<canvas></canvas>');
+const d = await p.evaluate(async ([src, im]) => { const f = new Function(src + ';return {CADRE,dessineMain}')(), i = new Image(); i.src = 'data:image/png;base64,' + im; await i.decode(); const t = document.createElement('canvas'); t.width = f.CADRE.w * 3; t.height = f.CADRE.h * 3; f.dessineMain(t.getContext('2d'), 3); const c = document.createElement('canvas'); c.width = 720; c.height = 1280; const x = c.getContext('2d'); x.drawImage(i, 0, 0); x.fillStyle = '#d7d8dd'; x.imageSmoothingQuality = 'high'; x.drawImage(t, f.CADRE.x, f.CADRE.y, f.CADRE.w, f.CADRE.h); return c.toDataURL('image/png').split(',')[1]; }, [src, im]);
+writeFileSync('/tmp/n1/main30.png', Buffer.from(d, 'base64')); await b.close();

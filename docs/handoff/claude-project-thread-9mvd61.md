@@ -11,3 +11,15 @@
 - Polices Archivo (licence OFL). Logo BandLab : simple-icons.
 - Son : `voix.py` pose la prise entière sur le minutage de l'original, phrase par phrase ; `son.py` ajoute le beat « Emotions » (il entre sur « Not yet », se tait sur « By January 21st », retombe sur l'éclatement) et les bruitages. Prêts et essayés le 31/12, sans la voix.
 - Reste à faire après son oui sur les images : voix D en une seule prise, puis `voix.py` et `son.py` ; couverture ChatGPT ; légende. Il poste lui-même.
+
+## Pause du 31/12, 14 h 40 (heure de Paris)
+
+Mis en pause à sa demande (abonnement Claude à 99 %, priorité à la mise en ligne de Stalak). Reprendre quand il écrit dans le fil.
+
+**Fait :** titres identiques aux siens (taille, place, police), tous les plans recalés sur l'original, plan du rideau terminé. Premier plan et plan J : le sol (ombre et reflets) est maintenant relevé sur l'original (`assets/sol-aj.png`, `assets/sol-aj.json`, fabriqués par `releve/suivi/solD3.py`, `solF.py`, `solG4.py`), et les tuiles du mur sont posées en perspective (`murA.py` mesure, `fitA.py` corrige la table « tuiles »).
+
+**Reste, dans l'ordre :**
+1. Petits écarts du premier plan, images 55 à 66 : lueur rouge du clic trop nette et trop forte chez nous (`rouge.py`), main encore trop visible à l'image 55, croix qui tombe trop blanche, bande foncée de la tuile en bas à droite qui monte d'environ 14 px chez lui, tuile en bas à gauche 3 à 5 px trop basse dès l'image 16.
+2. Son oui sur la version 4 sans voix (`/mnt/project-files/reel-dont-delete/essai/`, fichiers `-v4`), puis voix D en une seule prise, `voix.py`, `son.py`, contrôle, couverture ChatGPT, légende.
+
+**Attention :** les images de travail étaient dans `/tmp` (perdues si la machine est recyclée). L'original et la version muette de travail sont copiés dans `/mnt/project-files/reel-dont-delete/travail/`. `ffmpeg -i ref.mp4 /tmp/rh/%04d.png` (numéros à partir de 0) refait les images de référence.
