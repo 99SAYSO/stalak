@@ -57,7 +57,7 @@
   <div id="sky" aria-hidden="true"><i class="nt"></i><canvas id="snow"></canvas></div>
 
   <!-- The snippet: always whole, planted above the snow -->
-  <button type="button" id="card" aria-label=""><span id="pv" aria-hidden="true"></span><canvas id="scr" width="576" height="1024" aria-hidden="true"></canvas><img id="wm" alt="" aria-hidden="true"><i id="wipe" aria-hidden="true"></i><em id="isp" class="pro" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg>Pro</em><span id="playi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></span></button>
+  <button type="button" id="card" aria-label=""><span id="pv" aria-hidden="true"></span><canvas id="scr" width="576" height="1024" aria-hidden="true"></canvas><img id="wm" alt="" aria-hidden="true"><span id="playi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></span></button>
   <button type="button" id="nw" data-a="pan-mark"><i><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></i></button>
 
   <!-- Arrival: a floe on the night sea. The film of that same video lies on it, the mascot leans on the film. One drawing, cut in pieces that move (--u: one unit of the drawing) -->
@@ -76,7 +76,6 @@
     <div id="say" data-k="home"><p class="a"></p><p class="b"></p><p class="c"></p></div>
     <div id="mas"><p class="bub"></p><img alt="" data-src="a/m-selfie.webp"></div>
     <div id="jug" aria-hidden="true"><img class="j1" data-src="a/j1.webp" alt=""><img class="j2" data-src="a/j2.webp" alt=""><i style="left:13.6%;top:24.4%;--r:28.700deg"></i><i style="left:50.1%;top:10%;--r:-12.500deg"></i><i style="left:86.6%;top:26%;--r:18.600deg"></i></div>
-    <img id="mp" data-src="a/m-pointe.webp" alt="" aria-hidden="true">
     <img class="crest" src="a/neige.webp" alt="" width="1170" height="204">
     <div class="fill"></div>
 
@@ -112,21 +111,6 @@
     <section class="pan" data-p="wait" aria-live="polite">
       <h2 id="tWait"></h2>
       <div class="eq" aria-hidden="true"></div>
-    </section>
-
-    <section class="pan ice" data-p="mark" aria-labelledby="tMark">
-      <h2 id="tMark"><span><span></span> <b></b></span></h2>
-      <ul class="ft">
-        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-ft></span></li>
-        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-ft></span></li>
-        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-ft></span></li>
-        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-ft></span></li>
-      </ul>
-      <p class="av"><i aria-hidden="true">★★★★★</i><q data-t="avT"></q><cite>Mavrik <em class="pro">Pro</em></cite></p>
-      <div class="per" role="radiogroup"><button type="button" role="radio" data-per="month"><b data-t="peM"></b><span data-m="m"></span></button><button type="button" role="radio" data-per="year"><b data-t="peY"></b><span data-m="ym"></span><i data-m="n"></i></button></div>
-      <button type="button" class="btn y big shine" data-a="buy"><span></span><small></small></button>
-      <p class="fine pf"><span data-t="svPl"></span> <button type="button" data-a="plans" data-t="peAll"></button></p>
-      <button type="button" class="btn gh" data-a="unpan" id="mkNo"></button>
     </section>
 
     <section class="pan" data-p="cuts" aria-labelledby="tCuts"><h2 id="tCuts" data-t="tCuts"></h2><div class="paces"></div></section>
@@ -253,16 +237,17 @@
   <!-- The end: the person's video is on stage, the crowd films it. The bar goes from the free video to the Pro one by itself, or under the finger -->
   <section class="page" id="pDone">
     <div class="stg" aria-hidden="true"><i class="dec"></i><i class="bm" style="--l:12%;--r:-19deg;--d:0s"></i><i class="bm" style="--l:36%;--r:9deg;--d:-1.9s"></i><i class="bm" style="--l:64%;--r:-9deg;--d:-3.1s"></i><i class="bm" style="--l:88%;--r:19deg;--d:-.8s"></i></div>
-    <div class="duo" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"><i class="gl"></i><i class="fr"><canvas width="576" height="1024"></canvas><i class="cv"><canvas width="576" height="1024"></canvas></i></i><i class="bn"><i><svg viewBox="0 0 24 24"><path d="M9 6.500L3.500 12 9 17.500M15 6.500l5.500 5.500-5.500 5.500"/></svg></i></i><b class="wA" data-t="ofA"></b><b class="wB"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg>Pro</b></div>
+    <div class="duo" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"><i class="gl"></i><i class="fr"><canvas width="576" height="1024"></canvas><i class="cv"><canvas width="576" height="1024"></canvas></i></i><i class="bn"><i><svg viewBox="0 0 24 24"><path d="M9 6.500L3.500 12 9 17.500M15 6.500l5.500 5.500-5.500 5.500"/></svg></i></i><b class="wA" data-t="ofA"></b><b class="wB"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg><span>Pro</span></b></div>
     <img class="ms" data-src="a/m-bravo.webp" alt=""><span class="stk" aria-hidden="true"></span>
     <div class="crd" aria-hidden="true"><img data-src="a/foule.webp" alt=""><canvas width="60" height="100"></canvas><canvas width="54" height="70"></canvas></div>
-    <header class="eh"><button type="button" class="rb bkk" data-a="done-back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button><h2><svg viewBox="0 0 24 24"><use href="#i-check"/></svg><span data-t="doT"></span></h2></header>
+    <ul class="ft" aria-hidden="true"><li><canvas width="168" height="210"></canvas><span data-ft></span></li><li><canvas width="168" height="210"></canvas><span data-ft></span></li><li><canvas width="168" height="210"></canvas><span data-ft></span></li><li><canvas width="168" height="210"></canvas><span data-ft></span></li></ul>
+    <header class="eh"><button type="button" class="rb bkk" data-a="done-back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button><h2><svg viewBox="0 0 24 24"><use href="#i-check"/></svg><span data-t="doT"></span></h2><div class="tbs" role="radiogroup"><button type="button" role="radio" data-tier="pro">Pro</button><button type="button" role="radio" data-tier="creator">Creator Plus</button></div></header>
     <div class="bas">
-      <h3><span><span data-t="ofT"></span> <b data-t="ofTb"></b></span> <span data-k="fx"><span data-t="ofE"></span> <b data-t="ofEb"></b></span></h3>
+      <h3 aria-live="polite"><span><span></span> <b></b></span> <span data-k="fx"><span data-t="ofE"></span> <b data-t="ofEb"></b></span></h3>
       <div class="per" role="radiogroup"><button type="button" role="radio" data-per="month"><b data-t="peM"></b><span data-m="m"></span></button><button type="button" role="radio" data-per="year"><b data-t="peY"></b><span data-m="ym"></span><i data-m="n"></i></button></div>
       <button type="button" class="btn y big shine" data-a="buy"><span></span><small></small></button>
-      <p class="fine pf"><span data-t="svPl"></span> <button type="button" data-a="plans" data-t="peAll"></button></p>
-      <button type="button" class="btn big" data-a="keep"><span data-t="ofS"></span><small data-t="ofSs"></small></button>
+      <p class="fine pf"><span data-t="svPl"></span> <button type="button" data-a="more"></button></p>
+      <button type="button" class="btn big" data-a="keep"><span></span><small data-t="ofSs"></small></button>
     </div>
   </section>
 

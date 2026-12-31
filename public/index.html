@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Song done, no snippet yet? Drop in your song and a few takes: Stalak cuts them on the beat, lips in sync. Ready to post tonight. Free, no sign-up.">
 <meta name="theme-color" content="#0b2f73">
-<meta name="stalak-version" content="v15">
+<meta name="stalak-version" content="v16">
 <meta name="google-adsense-account" content="ca-pub-2317718448369640">
 <link rel="canonical" href="https://stalak.app/">
 <link rel="alternate" hreflang="fr" href="https://stalak.app/fr/">
@@ -46,7 +46,7 @@
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-en.0489012d8d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.eb506ac91f.js">
+<link rel="preload" as="script" href="/assets/v2.8677131888.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -67,7 +67,7 @@ html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "en", "v": "v15", "note": "4.7/5", "core": "/assets/core-en.65e06080b6.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.eb506ac91f.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.acffc30cfc.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "en", "v": "v16", "note": "4.7/5", "core": "/assets/core-en.65e06080b6.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.8677131888.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.2fa47af39d.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="en"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -217,7 +217,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 /* the watermark: where it is in the video that is saved, at that moment (app.js, mark). Its cross holds on to its corner */
 #wm{position:absolute;pointer-events:none;left:calc(var(--mx,0)*100%);top:calc(var(--my,0)*100%);width:calc(var(--mw,.13)*100%);height:auto;opacity:0;transition:opacity var(--d3) ease}
 #app.mk #wm{opacity:.85}
-#app.nowm #wm,#app.sub #wm{opacity:0}
+#app.sub #wm{opacity:0}
 /* the watermark's own little cross: the offer is there for those who touch it, and only for them */
 #nw{--nx:calc((var(--cw,280px) - 7px)*(var(--mx,0) + var(--mw,0)));--ny:calc((var(--ch,498px) - 7px)*var(--my,0));position:absolute;left:0;top:0;width:44px;height:44px;display:grid;place-items:center;opacity:0;visibility:hidden;transform:translate(calc(var(--cx,14px) + var(--nx) - 17px),calc(var(--cy,12px) + var(--ny) - 22px));transition:opacity var(--d1) ease,visibility 0s var(--d1)}
 #app.mt #nw{--ny:calc((var(--ch,498px) - 7px)*(var(--my,0) + var(--mh,0)))}
@@ -475,7 +475,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .wl.hint::after{content:"\203a";--d:1}
 @keyframes arw{50%{transform:translateX(calc(5px*(var(--d,-1))))}}
 #uTime{bottom:calc(91px + var(--sb));height:32px}
-.tl{position:relative;display:flex;width:100%;height:32px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.tl{position:relative;display:flex;width:100%;height:32px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;isolation:isolate;background:#fff}
 .tl s{display:block;height:100%;border-right:2.500px solid var(--ink);text-decoration:none;transform-origin:50% 100%}
 .tl s:last-of-type{border-right:0}
 .tl s.t0{background:var(--t1)}.tl s.t1{background:var(--t2)}.tl s.t2{background:var(--t3)}.tl s.t3{background:#a8efc4}.tl s.t4{background:#d9c2ff}
@@ -833,29 +833,6 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 @keyframes brt{0%,40%,100%{scale:1}14%{scale:1.026}}
 .btn.y small{color:#4a3200}
 
-/* 1. the little cross of the watermark: under the snow, the ice */
-#app[data-p=mark].open .fill{background:radial-gradient(110cqw 210px at 50% 66px,rgba(96,170,255,.5),transparent 72%),linear-gradient(180deg,#2273dc 40px,#134a9f 220px,#0a2a68 430px)}
-#app[data-p=mark].open .fill::before{content:"";position:absolute;left:0;right:0;top:-2px;height:39px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 39' preserveAspectRatio='none'%3E%3Cpath d='M-5-4h400v14c-9 1-13 7-19 7s-9-8-17-7c-9 1-10 19-18 19s-8-17-17-18c-10-1-13 10-22 10s-12-11-22-10c-9 1-11 6-18 6s-10-8-18-7c-10 1-11 21-20 21s-9-19-19-20c-9-1-14 8-23 8s-13-9-22-8c-8 1-10 13-18 13s-10-13-19-13c-10 0-13 9-23 9s-13-9-22-9c-9 0-10 17-19 17s-10-15-20-15c-9 0-10 7-19 7-8 0-8-6-13-6z' fill='%23fafcff' stroke='%230a0d14' stroke-width='3.4' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/100% 100%}
-.pan.ice{gap:9px;color:#fff;padding-top:16px}
-.pan.ice h2{color:var(--ink);margin:0 0 41px;font-size:min(27px,7cqw);white-space:nowrap}   /* one line, always: the snow under it is one line high */
-:host([lang=en]) .pan.ice h2{font-size:min(25px,6.1cqw)}
-.pan.ice h2 b{font-weight:400;color:var(--sky2)}
-.ft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.ft li{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.500px;letter-spacing:-.01em;line-height:1.1;font-weight:800;text-align:center;white-space:nowrap}
-.ft canvas{width:100%;height:auto;aspect-ratio:4/5;border:3px solid var(--ink);border-radius:9px;background:#0a0d14;box-shadow:0 4px 0 var(--ink),0 0 0 1.500px rgba(255,255,255,.9) inset}
-.pan.ice.on .ft li{animation:ftp 460ms cubic-bezier(.2,1.4,.4,1) both}
-.pan.ice.on .ft li:nth-child(1){animation-delay:160ms}.pan.ice.on .ft li:nth-child(2){animation-delay:230ms}.pan.ice.on .ft li:nth-child(3){animation-delay:300ms}.pan.ice.on .ft li:nth-child(4){animation-delay:370ms}
-@keyframes ftp{0%{opacity:0;transform:translateY(26px) scale(.86) rotate(-3deg)}100%{opacity:1;transform:none}}
-.av{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13.5px;line-height:1.35;font-weight:600;text-align:center;color:#e3f0ff;text-wrap:balance;padding:3px 4px 2px}
-.av i{font-style:normal;color:transparent;letter-spacing:2px;font-size:14px;background:linear-gradient(90deg,var(--y) 88.500%,rgba(255,255,255,.32) 88.500%);-webkit-background-clip:text;background-clip:text}   /* 4.5 out of 5: his real mark */
-.av q{quotes:'« ' ' »'}:host([lang=en]) .av q{quotes:'“' '”'}
-.av cite{font-style:normal;font-weight:800;font-size:12.500px;color:#fff;margin-top:1px}
-.av .pro{font-size:10px;padding:1px 5px;border-radius:6px;color:var(--ink);vertical-align:1px}
-.pan.ice .fine{color:#cfe3ff}
-.btn.gh{min-height:46px;background:none;color:#fff;border-color:rgba(255,255,255,.62);box-shadow:none;font-size:17px;border-width:2.500px}
-.btn.gh:active{transform:scale(.98);box-shadow:none}
-@container (max-height:740px){.av q,.av cite{display:none}.av{flex-direction:row;justify-content:center}.av::after{content:none}.av{display:none}.pan.ice{padding-bottom:calc(14px + var(--sb))}}
-.ft li:first-child canvas{box-shadow:0 4px 0 var(--ink),0 0 0 3px var(--y),0 0 18px 3px rgba(255,210,63,.55)}
 /* the month or the year, then the button at that price */
 .per{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
 .per[hidden]{display:none}
@@ -868,40 +845,16 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .per i[hidden]{display:none}
 .pf button{position:relative;color:#fff;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-left:5px}
 .pf button::after{content:"";position:absolute;inset:-12px -10px}
-@container (max-height:740px){.pan.ice .ft canvas{aspect-ratio:1/1;object-fit:cover}.pan.ice .ft{gap:12px}.pan.ice .per button,.bas .per button{min-height:48px}.pan.ice h2{margin-bottom:36px}.pan.ice .btn.gh{min-height:44px}}
-@container (max-width:350px){.pan.ice .ft li{font-size:10.500px}}
+@container (max-height:740px){#pDone{--ftr:172px}#pDone.one{--bh:262px}.bas .per button{min-height:46px}}
 .btn.busy{pointer-events:none}.btn.busy::after{animation-duration:1.100s}
-/* over the saved screen (10 videos at once): the same panel, the page dimmed behind it */
-#app.paged.open[data-p=mark] #dock{z-index:6}
-#pOk::after{content:"";position:absolute;inset:0;z-index:5;background:rgba(6,18,56,.72);opacity:0;pointer-events:none;transition:opacity var(--d3) ease}
-#app.open[data-p=mark] #pOk::after{opacity:1}
-/* above it, the video as a subscriber has it: the watermark is wiped off, it lights up */
-#app[data-p=mark].open #card{box-shadow:0 5px 0 var(--ink),0 0 34px 7px rgba(255,210,63,.62)}
-
-#wipe{position:absolute;top:0;bottom:0;left:0;width:100%;pointer-events:none;opacity:0;transform:translateX(-3%)}
-#wipe::before{content:"";position:absolute;left:-4px;top:0;bottom:0;width:8px;background:var(--y);border:2px solid var(--ink);border-width:0 2px}
-#wipe::after{content:"";position:absolute;right:100%;top:0;bottom:0;width:70px;background:linear-gradient(90deg,transparent,rgba(255,236,160,.6))}
-#app[data-p=mark].open #wipe{animation:wip 900ms cubic-bezier(.5,.05,.35,1) 340ms both}
-@keyframes wip{0%{opacity:0;transform:translateX(-3%)}6%,92%{opacity:1}100%{opacity:0;transform:translateX(103%)}}
-#app[data-p=mark].open.mk:not(.sub) #wm{opacity:.85;animation:wmo 900ms cubic-bezier(.5,.05,.35,1) 340ms both}
-@keyframes wmo{0%{clip-path:inset(0 0 0 0)}26%,100%{clip-path:inset(0 0 0 100%)}}
-#isp{position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:6px;font:400 24px/1 'Lilita One',sans-serif;padding:7px 12px 8px;border-width:3px;border-radius:12px;opacity:0;scale:.5}
-#isp svg{width:25px;height:25px;fill:#fff;stroke-width:2.400}
-#app[data-p=mark].open #isp{animation:isp 420ms cubic-bezier(.2,1.8,.4,1) 1150ms both}
-@keyframes isp{0%{opacity:0;scale:.5}100%{opacity:1;scale:1}}
-
-/* and the one who presents it comes up from behind the snow */
-#mp{position:absolute;right:calc(50% - 187px);top:-101px;height:116px;width:auto;opacity:0;transform:translateY(120px) rotate(9deg);pointer-events:none}
-#app[data-p=mark].open #mp{opacity:1;transform:none;transition:transform 560ms cubic-bezier(.2,1.450,.4,1) 1050ms,opacity 1ms 1050ms;animation:mp calc(var(--beat,1.500s)*2) ease-in-out 1650ms infinite;transform-origin:50% 100%}
-@keyframes mp{0%,100%{rotate:0deg}30%{rotate:-5deg}65%{rotate:2.500deg}}
-
-/* 2. the end */
-#pDone{background:#081a4c;--bh:266px;--sh:calc(100cqh - var(--bh) - var(--sb));--vt:calc(60px + var(--st));--vh:min(calc(var(--sh) - var(--vt) - 34px),calc(76cqw/var(--ar,.5625)))}
+/* the end, and since 31/12 the one paywall (the owner: « tu gardes celui qu'on avait avant, animé, avec la foule »): the same stage, opened by what was touched (app.js, wall) */
+#pDone{background:#081a4c;--bh:324px;--sh:calc(100cqh - var(--bh) - var(--sb));--vt:calc(60px + var(--st));--vh:min(calc(var(--sh) - var(--vt) - 34px),calc(var(--mw)/var(--ar,.5625)));--mw:calc(100cqw - 146px);--vw:calc(var(--vh)*var(--ar,.5625))}
+#app.sub #pDone{--bh:104px;--mw:76cqw}#pDone.one{--bh:294px}
 #pDone>*{position:absolute}
-.stg{left:0;right:0;top:0;height:calc(var(--sh) + 40px);overflow:hidden;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+.stg{left:0;right:0;top:0;height:calc(var(--sh) + 40px);overflow:hidden}
 .stg>*{position:absolute}
 .stg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,18,56,.86),rgba(6,18,56,.35) 60px,transparent 130px)}
-.dec{left:50%;top:-14px;width:max(640px,150cqw);aspect-ratio:943/560;transform:translateX(-50%);background:url(/img/v2/scene.73e9f6eacc.webp) 0 0/100% 100%;opacity:.62;transition:opacity 300ms ease}
+.dec{left:50%;top:-14px;width:max(640px,150cqw);aspect-ratio:943/560;transform:translateX(-50%);background:url(/img/v2/scene.73e9f6eacc.webp) 0 0/100% 100%;-webkit-mask:linear-gradient(#000 62%,transparent 98%);mask:linear-gradient(#000 62%,transparent 98%);opacity:.62;transition:opacity 300ms ease}
 .bm{left:var(--l);top:4%;width:46cqw;height:88%;margin-left:-23cqw;transform-origin:50% 0;background:linear-gradient(rgba(200,230,255,.95),rgba(120,185,255,.3) 58%,transparent 92%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);opacity:.1;transition:opacity 300ms ease;will-change:transform,opacity;rotate:var(--r);animation:bm 5.200s ease-in-out var(--d) infinite alternate}
 .lit .dec{opacity:1}.lit .bm{opacity:.46}#app.calm :is(.bm,.dec){animation:none;transition:none}
 @keyframes bm{0%{transform:rotate(-9deg)}100%{transform:rotate(9deg)}}
@@ -920,9 +873,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .duo .wA{left:13px;background:#fff;will-change:opacity}
 .duo .wB{right:13px;background:var(--y);opacity:0;will-change:opacity}
 .wB svg{width:16px;height:16px;fill:#fff;stroke-width:2.600}
-.ms{right:calc(50% - var(--vh)*var(--ar,.5625)/2 - 58px);top:calc(var(--vt) + var(--vh) - 74px);height:104px;width:auto;transform-origin:50% 100%;animation:jmp calc(var(--beat,1.500s)) cubic-bezier(.3,0,.4,1) infinite}
+.ms{right:calc(50% - var(--vh)*var(--ar,.5625)/2 - 58px);top:calc(var(--sh) - 108px);height:104px;width:auto;transform-origin:50% 100%;animation:jmp calc(var(--beat,1.500s)) cubic-bezier(.3,0,.4,1) infinite}
 @keyframes jmp{0%,100%{translate:0 0;scale:1.04 .95}12%{scale:.98 1.04}45%{translate:0 -11px;scale:1 1}88%{translate:0 0;scale:1 1}}
-.stk{left:calc(50% + var(--vh)*var(--ar,.5625)/2);top:calc(var(--vt) + var(--vh)*.3);transform:translate(-62%,-50%) rotate(7deg);font:400 20px/1 'Lilita One',sans-serif;color:var(--ink);background:#ff9cc4;border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);padding:7px 12px 8px;white-space:nowrap;opacity:0;scale:.5}
+.stk{left:calc(50% + var(--vh)*var(--ar,.5625)/2);top:calc(var(--vt) + var(--vh)*.68);transform:translate(-62%,-50%) rotate(7deg);font:400 20px/1 'Lilita One',sans-serif;color:var(--ink);background:#ff9cc4;border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);padding:7px 12px 8px;white-space:nowrap;opacity:0;scale:.5}
 .stk.l{left:calc(50% - var(--vh)*var(--ar,.5625)/2);transform:translate(-38%,-50%) rotate(-7deg)}
 .stk.on{opacity:1;scale:1;transition:scale 300ms cubic-bezier(.2,1.7,.4,1),opacity 90ms ease}
 .stk:not(.on){transition:scale 160ms ease,opacity 140ms ease}
@@ -941,8 +894,26 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 .bas h3>span{display:block}
 .bas h3 b{font-weight:400;color:var(--y)}
 .bas .fine{color:#cfe3ff}
-@container (max-height:740px){#pDone{--bh:240px;--vt:calc(52px + var(--st))}.bas{gap:7px;bottom:calc(11px + var(--sb))}.bas h3{font-size:23px}.eh h2{font-size:19px!important}.eh .rb{width:40px;height:40px}.eh{top:calc(5px + var(--st))}.bas .btn.big{min-height:54px;font-size:20px}.ms{height:86px;top:calc(var(--vt) + var(--vh) - 62px)}.stk{font-size:17px}}
+@container (max-height:740px){#pDone{--bh:288px;--vt:calc(52px + var(--st))}.bas{gap:6px;bottom:calc(11px + var(--sb))}.bas h3{font-size:23px}.eh h2{font-size:19px!important}.eh .rb{width:40px;height:40px}.eh{top:calc(5px + var(--st))}.bas .btn.big{min-height:54px;font-size:20px}.ms{height:86px;top:calc(var(--sh) - 96px)}.stk{font-size:17px}}
 
+/* what the plan gives, in four little films of the person's own video, two on each side of it. The first one is what was touched */
+#pDone .ft{inset:0;pointer-events:none;--fw:max(44px,min(82px,calc((100cqw - var(--vw))/2 - 15px),calc((var(--sh) - var(--vt) - var(--ftr,128px))/2.5)));--fx:calc((100cqw - var(--vw))/4 - var(--fw)/2 - 1px)}
+.ft li{position:absolute;left:var(--fx);top:calc(var(--vt) + 3px);width:var(--fw);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.500px;line-height:1.08;font-weight:800;color:#fff;text-align:center;text-shadow:0 1px 3px #061238,0 0 6px #061238}
+.ft li:nth-child(2n){left:auto;right:var(--fx)}
+.ft li:nth-child(n+3){top:calc(var(--vt) + var(--fw)*1.25 + 42px)}
+.ft canvas{width:100%;height:auto;aspect-ratio:4/5;border:2.500px solid var(--ink);border-radius:10px;background:#0a0d14;box-shadow:0 0 0 2px #fff,0 5px 0 1px var(--ink)}
+.ft li:first-child canvas{box-shadow:0 0 0 3px var(--y),0 5px 0 2px var(--ink),0 0 18px 5px rgba(255,210,63,.6)}
+.ft span{max-width:calc(var(--fw) + 16px)}
+@container (max-height:600px){#pDone{--ftr:150px}.ft li{font-size:10px;gap:5px}.ft li:nth-child(n+3){top:calc(var(--vt) + var(--fw)*1.25 + 34px)}#app:not(.sub) .ms{display:none}}
+#pDone.on .ft li{animation:ftp 460ms cubic-bezier(.2,1.4,.4,1) both}
+#pDone.on .ft li:nth-child(1){animation-delay:180ms}#pDone.on .ft li:nth-child(2){animation-delay:260ms}#pDone.on .ft li:nth-child(3){animation-delay:340ms}#pDone.on .ft li:nth-child(4){animation-delay:420ms}
+@keyframes ftp{0%{opacity:0;transform:translateY(26px) scale(.86) rotate(-3deg)}100%{opacity:1;transform:none}}
+/* Pro or Creator Plus */
+.tbs{position:absolute;left:50%;transform:translateX(-50%);display:flex;padding:3px;gap:2px;border-radius:15px;border:3px solid var(--ink);background:#0b2a6b;box-shadow:0 0 0 1.500px rgba(255,255,255,.5)}
+.tbs button{min-height:38px;padding:0 13px;border-radius:10px;font:400 16px/1 'Lilita One',sans-serif;color:#d6e6ff;white-space:nowrap}
+.tbs [aria-checked=true]{background:var(--y);color:var(--ink)}
+#pDone:not(.pwl) .tbs,#pDone.pwl .eh h2{display:none}
+@container (max-height:740px){.tbs button{min-height:34px}}
 /* 3. saved */
 #pOk .sc{align-items:center;gap:0;justify-content:safe center;padding-top:calc(18px + var(--st))}
 #pOk .sc{isolation:isolate}
@@ -995,7 +966,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
 #app[data-s=pv].trial:not(.open) #dock{--dh:calc(188px + var(--sb))}
 /* ================= what the V2 adds to the mock-up (29/12) ================= */
 /* a subscriber: no watermark, nothing to buy; the video alone on stage, one yellow button */
-#app.sub #try,#app.sub #pro1,#app.sub .bas h3,#app.sub .bas [data-a=buy],#app.sub .bas .fine,#app.sub .per,#app.sub .bas [data-a=keep] small,#app.sub .duo .bn,#app.sub .duo .wA,#app.sub .duo .wB,#app.sub em.pro,#app.sub #isp{display:none}
+#app.sub #try,#app.sub #pro1,#app.sub .bas h3,#app.sub .bas [data-a=buy],#app.sub .bas .fine,#app.sub .per,#app.sub .ft,#app.sub .bas [data-a=keep] small,#app.sub .duo .cv,#app.sub .duo .bn,#app.sub .duo .wA,#app.sub .duo .wB,#app.sub em.pro{display:none}
 /* the words of the person: pasted, then line by line */
 #wdA{display:block;width:100%;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);padding:11px 13px;font:600 16px/1.45 'DM Sans',sans-serif;resize:none;-webkit-appearance:none}
 #wdA:focus,.lys input:focus{outline:3px solid var(--sky);outline-offset:1px}
@@ -1177,7 +1148,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   </div>
 
   <div id="sky" aria-hidden="true"><i class="nt"></i><canvas id="snow"></canvas></div>
-  <button type="button" id="card" aria-label=""><span id="pv" aria-hidden="true"></span><canvas id="scr" width="576" height="1024" aria-hidden="true"></canvas><img id="wm" alt="" aria-hidden="true"><i id="wipe" aria-hidden="true"></i><em id="isp" class="pro" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg>Pro</em><span id="playi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></span></button>
+  <button type="button" id="card" aria-label=""><span id="pv" aria-hidden="true"></span><canvas id="scr" width="576" height="1024" aria-hidden="true"></canvas><img id="wm" alt="" aria-hidden="true"><span id="playi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></span></button>
   <button type="button" id="nw" data-a="pan-mark"><i><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></i></button>
   <div id="raft" class="hz" aria-hidden="true">
     <i class="sea"></i>
@@ -1192,7 +1163,6 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
     <div id="say" data-k="home"><p class="a"></p><p class="b"></p><p class="c"></p></div>
     <div id="mas"><p class="bub"></p><img alt="" data-src="/img/v2/m-selfie.96909fdd0a.webp"></div>
     <div id="jug" aria-hidden="true"><img class="j1" data-src="/img/v2/j1.6c2940619f.webp" alt=""><img class="j2" data-src="/img/v2/j2.9e6264da61.webp" alt=""><i style="left:13.6%;top:24.4%;--r:28.700deg"></i><i style="left:50.1%;top:10%;--r:-12.500deg"></i><i style="left:86.6%;top:26%;--r:18.600deg"></i></div>
-    <img id="mp" data-src="/img/v2/m-pointe.67e29aab3f.webp" alt="" aria-hidden="true">
     <img class="crest" src="/img/v2/neige.6d129b4f1f.webp" alt="" width="1170" height="204">
     <div class="fill"></div>
 
@@ -1222,21 +1192,6 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
     <section class="pan" data-p="wait" aria-live="polite">
       <h2 id="tWait"></h2>
       <div class="eq" aria-hidden="true"></div>
-    </section>
-
-    <section class="pan ice" data-p="mark" aria-labelledby="tMark">
-      <h2 id="tMark"><span><span></span> <b></b></span></h2>
-      <ul class="ft">
-        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-ft></span></li>
-        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-ft></span></li>
-        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-ft></span></li>
-        <li><canvas width="168" height="210" aria-hidden="true"></canvas><span data-ft></span></li>
-      </ul>
-      <p class="av"><i aria-hidden="true">★★★★★</i><q data-t="avT"></q><cite>Mavrik <em class="pro">Pro</em></cite></p>
-      <div class="per" role="radiogroup"><button type="button" role="radio" data-per="month"><b data-t="peM"></b><span data-m="m"></span></button><button type="button" role="radio" data-per="year"><b data-t="peY"></b><span data-m="ym"></span><i data-m="n"></i></button></div>
-      <button type="button" class="btn y big shine" data-a="buy"><span></span><small></small></button>
-      <p class="fine pf"><span data-t="svPl"></span> <button type="button" data-a="plans" data-t="peAll"></button></p>
-      <button type="button" class="btn gh" data-a="unpan" id="mkNo"></button>
     </section>
 
     <section class="pan" data-p="cuts" aria-labelledby="tCuts"><h2 id="tCuts" data-t="tCuts"></h2><div class="paces"></div></section>
@@ -1354,16 +1309,17 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
   <section class="page" id="pMake"><canvas class="snowc"></canvas><img class="wk" data-src="/img/v2/m-casque.38fd03d206.webp" alt=""><h2 data-t="mkT"></h2><div class="bar"><i></i></div><p class="pct">0 %</p><p class="pp" data-t="mkP"></p><button type="button" class="lnk" data-a="stop" data-t="mkX"></button></section>
   <section class="page" id="pDone">
     <div class="stg" aria-hidden="true"><i class="dec"></i><i class="bm" style="--l:12%;--r:-19deg;--d:0s"></i><i class="bm" style="--l:36%;--r:9deg;--d:-1.9s"></i><i class="bm" style="--l:64%;--r:-9deg;--d:-3.1s"></i><i class="bm" style="--l:88%;--r:19deg;--d:-.8s"></i></div>
-    <div class="duo" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"><i class="gl"></i><i class="fr"><canvas width="576" height="1024"></canvas><i class="cv"><canvas width="576" height="1024"></canvas></i></i><i class="bn"><i><svg viewBox="0 0 24 24"><path d="M9 6.500L3.500 12 9 17.500M15 6.500l5.500 5.500-5.500 5.500"/></svg></i></i><b class="wA" data-t="ofA"></b><b class="wB"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg>Pro</b></div>
+    <div class="duo" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"><i class="gl"></i><i class="fr"><canvas width="576" height="1024"></canvas><i class="cv"><canvas width="576" height="1024"></canvas></i></i><i class="bn"><i><svg viewBox="0 0 24 24"><path d="M9 6.500L3.500 12 9 17.500M15 6.500l5.500 5.500-5.500 5.500"/></svg></i></i><b class="wA" data-t="ofA"></b><b class="wB"><svg viewBox="0 0 24 24"><use href="#i-crown"/></svg><span>Pro</span></b></div>
     <img class="ms" data-src="/img/v2/m-bravo.24f0284f37.webp" alt=""><span class="stk" aria-hidden="true"></span>
     <div class="crd" aria-hidden="true"><img data-src="/img/v2/foule.622f012aa3.webp" alt=""><canvas width="60" height="100"></canvas><canvas width="54" height="70"></canvas></div>
-    <header class="eh"><button type="button" class="rb bkk" data-a="done-back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button><h2><svg viewBox="0 0 24 24"><use href="#i-check"/></svg><span data-t="doT"></span></h2></header>
+    <ul class="ft" aria-hidden="true"><li><canvas width="168" height="210"></canvas><span data-ft></span></li><li><canvas width="168" height="210"></canvas><span data-ft></span></li><li><canvas width="168" height="210"></canvas><span data-ft></span></li><li><canvas width="168" height="210"></canvas><span data-ft></span></li></ul>
+    <header class="eh"><button type="button" class="rb bkk" data-a="done-back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button><h2><svg viewBox="0 0 24 24"><use href="#i-check"/></svg><span data-t="doT"></span></h2><div class="tbs" role="radiogroup"><button type="button" role="radio" data-tier="pro">Pro</button><button type="button" role="radio" data-tier="creator">Creator Plus</button></div></header>
     <div class="bas">
-      <h3><span><span data-t="ofT"></span> <b data-t="ofTb"></b></span> <span data-k="fx"><span data-t="ofE"></span> <b data-t="ofEb"></b></span></h3>
+      <h3 aria-live="polite"><span><span></span> <b></b></span> <span data-k="fx"><span data-t="ofE"></span> <b data-t="ofEb"></b></span></h3>
       <div class="per" role="radiogroup"><button type="button" role="radio" data-per="month"><b data-t="peM"></b><span data-m="m"></span></button><button type="button" role="radio" data-per="year"><b data-t="peY"></b><span data-m="ym"></span><i data-m="n"></i></button></div>
       <button type="button" class="btn y big shine" data-a="buy"><span></span><small></small></button>
-      <p class="fine pf"><span data-t="svPl"></span> <button type="button" data-a="plans" data-t="peAll"></button></p>
-      <button type="button" class="btn big" data-a="keep"><span data-t="ofS"></span><small data-t="ofSs"></small></button>
+      <p class="fine pf"><span data-t="svPl"></span> <button type="button" data-a="more"></button></p>
+      <button type="button" class="btn big" data-a="keep"><span></span><small data-t="ofSs"></small></button>
     </div>
   </section>
   <section class="page" id="pOk"><canvas class="snowc"></canvas>
