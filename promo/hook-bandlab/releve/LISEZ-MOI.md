@@ -1,0 +1,12 @@
+# Comment les mouvements ont été relevés sur l'original
+
+- Images de l'original (720 x 1280, 30 par seconde) à extraire dans `/tmp/rh/%04d.png`. Elles ne sont pas dans le dépôt : c'est la vidéo de quelqu'un d'autre.
+- Les scripts de `suivi/` travaillent dans `/tmp` et se lisent comme un carnet de mesures, pas comme un outil fini.
+- Caméra de l'original : 38 degrés, posée en (0, 0, 27.88), 1 unité = 100 px de large sur 1080 quand z = 0.
+- `icD.py` (avec `phD.py`) suit une face plane d'une image à l'autre (position et rotation) en comparant les gris. Écart habituel : moins de 1 niveau sur 255.
+- `ligI.py` retrouve la pose d'un objet à partir de quelques bords mesurés, quand ses coins sont cachés. `bords.py` mesure les bords droits.
+- `barI.py`, `telI7.py`, `finI.py`, `finI2.py` : calendrier du 21 janvier, ses pages, l'icône et les deux téléphones.
+- `finD.py` : calendrier du 22 janvier. `rideauE.py`, `pancE.py`, `planE4.py` : rideau de fer. `telG.py` : téléphone qui se retourne.
+- `vols.py`, `main_mur.py`, `eclats.py` (dossier au-dessus) : étiquettes qui volent, main et mur, morceaux de la croix.
+- `lig.py` : `deux(images, boîte, échelle)` met l'original au-dessus du nôtre, image par image.
+- Résultat : `assets/mouv.json` (une piste par objet : `a` = première image, `v` = x, y, z, rx, ry, rz), `vol.json`, `eclats.json`. Relancer un ancien `fin*.py` peut effacer des corrections faites après.
