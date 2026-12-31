@@ -1,6 +1,6 @@
 # Pertes entre les étapes : la page du son (31/12/2026)
 
-Statut : PRÊT, **PAS EN LIGNE, attend le oui du propriétaire**. Branche `claude/project-thread-vyth9j`, partie de `main` `000a104` (v13). `VERSION` `v14` (« v2.5 »), pas de migration. La branche des effets (`f0o8r9`) vise aussi `v14` et touche `src/v2/app.js`, `app.css`, `page.html` : la deuxième publiée fusionne, refabrique le site et prend `v15`.
+Statut : **EN LIGNE le 31/12 vers 1 h 10**, son oui sur la carte à 1 h 03 (« Mettre en ligne maintenant »). Branche `claude/project-thread-vyth9j`, partie de `main` `000a104` (v13). `VERSION` `v14` (« v2.5 »), pas de migration. La branche des effets (`f0o8r9`) vise aussi `v14` et touche `src/v2/app.js`, `app.css`, `page.html` : la deuxième publiée fusionne, refabrique le site et prend `v15`.
 Test : https://claude-project-thread-vyth9j.stalak-site.pages.dev/fr/
 
 ## Demande (31/12, 0 h 04, Paris)
