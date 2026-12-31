@@ -24,3 +24,5 @@ Regarder deux images côte à côte ne suffit pas : le logo du plan B et son té
 `duo.py images sortie boîte largeur dossier` met l'original au-dessus du nôtre, en couleur, avec une règle en pixels. `barreG.py` relève la barre lumineuse du plan G.
 
 `croixJ2.py` : place de la croix devant le logo. `eventail.py` et `eventail2.py` : les cinq cartes du plan C et leur avance image par image. `sortieC4.py` : le téléphone du plan C qui sort par la gauche.
+
+`sautes.py` et `sautes2.py` : cherchent les objets qui partent une image trop tôt ou trop tard, sur toute la vidéo. `finK.py` et `hautK.py` : taille, place et rotation du logo Stalak à la fin (la piste relevée sert à partir de l'image 593, des clés mesurées avant).
