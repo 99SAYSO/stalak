@@ -4,6 +4,7 @@
 > Dernière mise à jour : 30/10/2026 à 21 h (offre hybride fusionnée et en ligne : App, Comptes, Juridique, Marketing ; migration 0008 appliquée).
 
 ## Décisions récentes du propriétaire
+- 31/12 9 h 46 et 10 h 01 (`claude/project-thread-m1zpiu`, https://claude-project-thread-m1zpiu.stalak-site.pages.dev/fr/?abonne&v=1, pas de migration, **PAS EN LIGNE, attend son oui**) : **packs de 5 à 30 vidéos, paroles mot par mot, sauvegarde en ligne et badges dans la V2** (sa demande). Contient `main` v17 et `claude/project-thread-iv2p50`. Détail : `docs/handoff/claude-project-thread-m1zpiu.md`.
 <<<<<<< HEAD
 - 31/12 6 h 38 (`claude/project-thread-iv2p50`, https://claude-project-thread-iv2p50.stalak-site.pages.dev/fr/, pas de migration, **PAS EN LIGNE, attend son oui**) : **l'ancienne version est fermée**, sauf aux abonnés, tant que la V2 n'a pas les packs, le mot par mot et la sauvegarde en ligne (son message de 9 h 46) ; page après abonnement et « Ton compte » refaites. Détail : `docs/handoff/claude-project-thread-iv2p50.md`.
 =======
