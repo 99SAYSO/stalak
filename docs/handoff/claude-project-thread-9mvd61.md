@@ -9,4 +9,5 @@
 - Écarts voulus avec l'original : titres un peu plus petits et lettres « DONE » un peu plus hautes, pour rester dans la zone lisible d'Instagram.
 - Passages de sa vidéo à ne pas utiliser ici : images 319 à 460 (gestes ambigus vus en petit).
 - Polices Archivo (licence OFL). Logo BandLab : simple-icons.
-- Reste à faire après son oui : voix D en une seule prise, calée sur le minutage ; beat « Emotions » ; bruitages ; couverture ChatGPT ; légende. Il poste lui-même.
+- Son : `voix.py` pose la prise entière sur le minutage de l'original, phrase par phrase ; `son.py` ajoute le beat « Emotions » (il entre sur « Not yet », se tait sur « By January 21st », retombe sur l'éclatement) et les bruitages. Prêts et essayés le 31/12, sans la voix.
+- Reste à faire après son oui sur les images : voix D en une seule prise, puis `voix.py` et `son.py` ; couverture ChatGPT ; légende. Il poste lui-même.
