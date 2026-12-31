@@ -757,7 +757,10 @@ function at(key, us, two, paint){ const o = G && !G.lost && sets.get(key); if (!
   const T = f => { let t = o.t.get(f.timestamp); if (!t){ big = big || document.createElement('canvas'); if (big.width !== w || big.height !== h){ big.width = w; big.height = h; } paint(big.getContext('2d'), f, w, h); t = tex(g, big); o.t.set(f.timestamp, t); while (o.t.size > 3){ const [k, x] = o.t.entries().next().value; o.t.delete(k); gl.deleteTexture(x); } } return t; }, A = T(two.a), B = T(two.b);
   if (g.cv.width !== w || g.cv.height !== h){ g.cv.width = w; g.cv.height = h; } gl.viewport(0, 0, w, h); [A, B, F].forEach((t, j) => { gl.activeTexture(gl.TEXTURE0 + j); gl.bindTexture(gl.TEXTURE_2D, t); });
   gl.uniform1f(g.s, Math.max(0, Math.min(1, (us - two.a.timestamp) / (two.b.timestamp - two.a.timestamp)))); gl.drawArrays(gl.TRIANGLES, 0, 3); return g.cv; }
-return Object.assign(me, { ready, at, warm, has: k => !!(G && sets.has(k)) });
+// the pictures of a slow motion that has passed (key), or of all of them, are given back. What was measured stays, except for an export's (all), never used twice
+const calm = o => { if (G && !G.lost) for (const t of o.t.values()) G.gl.deleteTexture(t); o.t.clear(); };
+function rest(key){ if (key){ const o = sets.get(key); if (o) calm(o); return; } for (const [k, o] of sets) if (k.startsWith('export')){ sets.delete(k); drop(o); } else calm(o); for (const c of [big, sm, G && G.cv]) if (c) c.width = c.height = 1; }
+return Object.assign(me, { ready, rest, at, warm, has: k => !!(G && sets.has(k)) });
 })();
 
 /* styles.js */
@@ -996,19 +999,23 @@ function ready(key, { type, reader, a, b, paint: put, w, h, go: mine, ask }){ if
       await Promise.all(wait); wait = [];
       // a cut inside the take itself (a video that was already edited): the copies never come from before it
       for (let i = 1, c = 0; i < n; i++){ const p = o.f[i - 1].d, q = o.f[i].d; let s = 0, m = 0; for (let j = 0; j < q.length; j += 52, m++) s += Math.abs(p[j] - q[j]); if (s / m > 42) c = i; o.f[i].from = c; } o.faces.sort((p, q) => p[0] - q[0]); o.seen = o.faces.some(q => q[1]); if (zs.size) spread(o, zs, n); else if (o.small) for (const f of o.f) for (let k = 0; k < f.d.length; k += 4){ const y = (k >> 2) / (dw * dh); f.d[k + 3] = Math.max(255 * (.1 + .45 * y), f.d[k + 2] * (.72 + .2 * y)); }
-      if (type === 'cadre') quads(o, n); hold(o, n); o.size = 0; for (const f of o.f) for (const q of [f.d, f.lut, f.bave, f.coule]) if (q) o.size += q.length; if (o.z) o.size += o.z.length * o.zw * o.zh; if (o.plate) o.size += o.plate.length; sets.set(key, o); let all = 0; for (const s of sets.values()) all += s.size; for (const [k, s] of sets){ if (sets.size < 7 || all < 11e7) break; sets.delete(k); all -= s.size; } return true; }
+      if (type === 'cadre') quads(o, n); hold(o, n); o.size = 0; for (const f of o.f) for (const q of [f.d, f.lut, f.bave, f.coule]) if (q) o.size += q.length; if (o.z) o.size += o.z.length * o.zw * o.zh; if (o.plate) o.size += o.plate.length; if (SMALL) for (const c of o.keep.values()) o.size += c.width * c.height * 4; sets.set(key, o); let all = 0; for (const s of sets.values()) all += s.size; for (const [k, s] of sets){ if (sets.size < 7 || all < (SMALL ? 7e7 : 11e7)) break; sets.delete(k); empty(s.keep); all -= s.size; } return true; }
     catch(e){ console.warn('styles', e && e.message); return false; } finally { await Promise.allSettled(wait); if (rd) rd.close(); } } }
 /* for the video that is saved: the pictures of a moment that a look shows again, at its size. Everything else is already known from the preview, and is not worked out a second time */
-async function sharp(key, { type, reader, a, paint: put, w, h, go }){ const o = sets.get(key); if (!o || !KEEP[type]) return !!o; const m = Math.min(1, (type === 'saccade' ? 720 : 1080) / w), W = Math.round(w * m / 2) * 2, H = Math.round(h * m / 2) * 2, big = new Map(), rd = reader();
+const SMALL = matchMedia('(pointer:coarse)').matches, empty = m => { if (m) for (const c of m.values()) c.width = c.height = 1; };
+async function sharp(key, { type, reader, a, paint: put, w, h, go }){ const o = sets.get(key); if (!o || !KEEP[type] || o.big) return !!o; const m = Math.min(1, (type === 'saccade' ? 720 : 1080) / w), W = Math.round(w * m / 2) * 2, H = Math.round(h * m / 2) * 2, big = new Map(), rd = reader();
   try { for (const i of KEEP[type](o.f.length)){ if (i >= o.f.length) continue; if (!go()) return false; const f = await rd.frameAt(clamp(a + (i + .5) / FPS, 0, rd.sp.end)); if (!f) throw new Error('no picture'); const c = document.createElement('canvas'); c.width = W; c.height = H; put(c.getContext('2d', { alpha: false }), f, W, H); big.set(i, c); } o.big = big; return true; } finally { rd.close(); } }
-const blunt = () => { for (const o of sets.values()) if (o.big){ for (const c of o.big.values()) c.width = c.height = 1; o.big = null; } };
+// key: this moment only, once it has passed; none: all of them
+const blunt = key => { for (const [k, o] of sets) if (o.big && (!key || k === key)){ empty(o.big); o.big = null; } };
+/* the chip's pictures and the working canvases are given back: they come again by themselves with the next drawing. keep: the moments still needed, the others are forgotten */
+function rest(keep){ blunt(); if (keep) for (const [k, o] of sets) if (!keep.has(k)){ sets.delete(k); empty(o.keep); } const g = G; if (g && !g.lost){ for (const n in g.tx) g.gl.deleteTexture(g.tx[n].t); g.tx = {}; g.at = {}; g.ring.clear(); g.ringOf = ''; g.cv.width = g.cv.height = 1; } for (const c of [out, low]) if (c) c.width = c.height = 1; }
 /* q: seconds since the start of the moment, len: how long it lasts */
 function at(key, type, img, q, len, w, h, whole, zoom){ const o = sets.get(key), g = o && chip(); if (!g || g.lost) return null; sets.delete(key); sets.set(key, o);
   try { const k = whole ? 1 : pace || 1; return paint(g, type, whole && o.big ? Object.assign({}, o, { keep: o.big }) : o, img, Math.floor(q * FPS + 1e-3), Math.round(len * FPS), Math.round(w * k / 2) * 2, Math.round(h * k / 2) * 2, whole ? key + '|whole' : key, zoom); } catch(e){ console.warn('styles', type, e.message); no = true; G = null; return null; } }
 const OWN = { relief: ['relief'], flash: ['relief', 'gris'], bave: ['coule'], coule: ['coule'], papier: ['plis', 'papier'], panneaux: ['panneaux'], cadre: ['nuit', 'flou', 'fin'], billets: ['copie', 'billet', 'perso'], entrees: ['detoure', 'entrees'], miroir: ['miroir'], cale: ['cale'], saccade: [] };
 // the graphics chip gets the drawing ready ahead of time: the first picture of a look never waits
 function tune(type){ const g = chip(); if (g) try { const d = DOTS[type]; for (const n of d ? ['lit', 'dots', 'flou', 'fin'] : type === 'feu' || type === 'code' ? ['lit', type, 'flou', 'fin'] : type === 'clones' ? ['tenue', 'clones'] : type === 'eclat' ? ['gros'] : type === 'reperage' ? [] : OWN[type] || [type, 'flou', 'fin']) prog(g, n); } catch(e){ console.warn('styles', e.message); no = true; } }
-return Object.assign(me, { tooBig: type => deep(type) && Deep.level > 1, busy: k => doing.get(k), needs: t => t in NEED || t in KEEP || t === 'cale' ? t : '', ready, sharp, blunt, at, warm, tune, has: k => sets.has(k), seen: k => !!(sets.get(k) || {}).seen, size: () => pace, ok: () => !no });
+return Object.assign(me, { tooBig: type => deep(type) && Deep.level > 1, busy: k => doing.get(k), needs: t => t in NEED || t in KEEP || t === 'cale' ? t : '', ready, sharp, blunt, rest, at, warm, tune, has: k => sets.has(k), seen: k => !!(sets.get(k) || {}).seen, size: () => pace, ok: () => !no });
 })();
 
 /* lecteur.js */
@@ -1121,8 +1128,9 @@ const keyOf = (e, T, a, len) => [T.id, +!!T.mir, 'style' + Styles.needs(e.type),
 const readyLook = (s, go, w = W, h = H, key = s.key) => Styles.ready(key, { type: s.e ? s.e.type : 'petit', reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w, h, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go, ask: Faces.ask });
 const readyLooks = (l, go) => Promise.all(l.map(s => { Styles.tune(s.e.type); return readyLook(s, go); }));
 
-const pool = []; function canvas(){ const c = pool.pop() || document.createElement('canvas'); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } c.g = c.g || c.getContext('2d', { alpha: false }); return c; }
-const free = s => { for (const c of [s.a, s.b]) if (c && pool.length < 48) pool.push(c); s.a = s.b = s.o = null; };
+const pool = []; let away = false;   // away: the player is put away, its pictures are given back to the phone
+function canvas(){ away = false; const c = pool.pop() || document.createElement('canvas'); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } c.g = c.g || c.getContext('2d', { alpha: false }); return c; }
+const gone = c => { c.width = c.height = 1; }, free = s => { for (const c of [s.a, s.b]) if (c) if (away || pool.length >= 48) gone(c); else pool.push(c); s.a = s.b = s.o = null; };
 
 const hands = new Map();   // the readers, shared by a film and the next one: `take|v`
 class Film {
@@ -1167,7 +1175,7 @@ class Film {
     const keep = Math.min(m, s ? s.m : m) - pr.back - 1; for (const [j, o] of this.slots){ if (j >= keep) break; this.slots.delete(j); free(o); } return s || null; }
   // the song stops here, and will start again from the same place
   hold(x){ this.turn += Math.max(0, Math.floor(x / this.pr.L + 1e-9)); }
-  close(){ this.closed = true; this.stop().then(() => { for (const s of this.slots.values()) free(s); this.slots.clear(); }); }
+  close(){ this.closed = true; return this.stop().then(() => { for (const s of this.slots.values()) free(s); this.slots.clear(); }); }
 }
 
 /* puts a moment on a canvas, filled and never stretched. pro: with its effects */
@@ -1178,9 +1186,13 @@ function draw(g, w, h, s, pro){ if (!s || !s.a) return; const im = pro && (s.b |
 
 /* ---------------- where the faces are (the repeated shot never cuts one) ---------------- */
 // rows: one line every 0.2 s of the take, [x, y, w, h, score] in parts of the picture, null when nobody is seen, undefined when it was not looked at yet
-const Faces = (() => { let wk = null, id = 0; const asks = new Map(), rows = new Map();
-  const ask = (m, tr) => new Promise((ok, no) => { const i = ++id; asks.set(i, { ok, no }); wk.postMessage(Object.assign({ id: i }, m), tr || []); });
-  function start(){ if (wk) return wk.up; wk = new Worker("/assets/visage.0150d81bde.mjs", { type: 'module' }); wk.onmessage = e => { const a = asks.get(e.data.id); asks.delete(e.data.id); if (a) e.data.ok ? a.ok(e.data.r || null) : a.no(new Error(e.data.err)); }; wk.onerror = () => { for (const a of asks.values()) a.no(new Error('worker')); asks.clear(); }; return wk.up = ask({ base: location.origin + '/vendor/voit-1' }); }
+const Faces = (() => { let wk = null, id = 0, idle = 0; const asks = new Map(), rows = new Map();
+  const send = (m, tr) => new Promise((ok, no) => { const i = ++id; asks.set(i, { ok, no }); wk.postMessage(Object.assign({ id: i }, m), tr || []); }), ask = async (m, tr) => { await start(); return send(m, tr); };
+  /* the worker and its models weigh more than all the pictures of the page: put away when nobody needs them, before an export above all (31/12: an iPhone closed the page
+     during an export with five effects and a filter). It opens again by itself the next time it is asked something */
+  function end(){ clearTimeout(idle); if (!wk || asks.size) return !wk; wk.terminate(); wk = null; return true; }
+  const rest = () => { clearTimeout(idle); if (SMALL) idle = setTimeout(end, 30000); };
+  function start(){ if (wk) return wk.up; wk = new Worker("/assets/visage.0150d81bde.mjs", { type: 'module' }); wk.onmessage = e => { const a = asks.get(e.data.id); asks.delete(e.data.id); if (!asks.size) rest(); if (a) e.data.ok ? a.ok(e.data.r || null) : a.no(new Error(e.data.err)); }; wk.onerror = () => { for (const a of asks.values()) a.no(new Error('worker')); asks.clear(); }; return wk.up = send({ base: location.origin + '/vendor/voit-1' }); }
   async function find(T, a, b){ if (!rows.has(T.id)) rows.set(T.id, []); const l = rows.get(T.id), rd = new Reader(T.sp), c = document.createElement('canvas'); c.width = 288; c.height = 512; const g = c.getContext('2d');
     try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(Math.min(b, T.sp.end) / .2); i++){ if (l[i] !== undefined) continue; const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c), r = await ask({ img: im }, [im]); l[i] = r ? [r.x, r.y, r.w, r.h, r.sc] : null; } }
     catch(e){ console.warn('faces', e && e.message); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(b / .2); i++) if (l[i] === undefined) l[i] = null; } finally { rd.close(); } return l; }
@@ -1191,7 +1203,7 @@ const Faces = (() => { let wk = null, id = 0; const asks = new Map(), rows = new
     try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= i1; i++){ if (l[i] !== undefined){ was = null; continue; } let cut = false; for (const x of [i * .2 - .2, i * .2 - 2 / 15, i * .2 - 1 / 15]) if (x >= 0 && (x > i * .2 - .19 || !was)){ const f = await rd.frameAt(Math.min(x, T.sp.end)); if (f && jump(f)) cut = true; }
       const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; if (jump(f) || cut){ l[i] = 0; continue; } paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c); l[i] = !!await ask({ img: im, [what]: true }, [im]); } }
     catch(e){ console.warn(what, e && e.message); } finally { rd.close(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(b / .2); i++) if (l[i] === undefined) l[i] = false; } }
-  return { rows, find, saw, check, ask: async (m, tr) => { await start(); return ask(m, tr); } }; })();
+  return { rows, find, saw, check, end, ask }; })();
 
 /* ---------------- what the page uses ---------------- */
 let film = null, next = null;
@@ -1208,7 +1220,9 @@ const Lecteur = {
   shown: (takes, P, type) => looks(P, takes).some(s => s.e.type === type && Styles.has(s.key)),
   // (go: as long as somebody still wants them)
   slows(takes, P, go = () => true){ return Promise.all([readyLooks(looks(P, takes), go), ...ways(P, takes).map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w: W, h: H, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go }))]); },
-  close(){ for (const f of [film, next]) if (f) f.close(); film = next = null; for (const r of hands.values()) r.rest(); }
+  close(){ for (const f of [film, next]) if (f) f.close(); film = next = null; for (const r of hands.values()) r.rest(); },
+  /* before an export: all that the player and the looks keep for later is let go of. An iPhone closes a page that takes too much, without a word */
+  async away(keep){ const l = [film, next].filter(Boolean).map(f => f.close()); film = next = null; await Promise.race([Promise.all(l), new Promise(r => setTimeout(r, 1500))]); for (const r of hands.values()) r.close(); hands.clear(); away = true; pool.splice(0).forEach(gone); for (const p of [...kept]) drop(p); Styles.rest(keep); Ralenti.rest(); for (let i = 0; i < 40 && !Faces.end(); i++) await new Promise(r => setTimeout(r, 50)); }
 };
 return Lecteur;
 })();
@@ -1407,18 +1421,21 @@ function film({ P, F, L, a, fx, frame }){
      prepare(): all of them before the first picture is made, one after the other: the encoder then never waits for them */
   const sty = new Map(); function look(e, w, h){ let s = sty.get(e); if (s) return s; const T = F[e.k], len = e.t - e.w0, a = T.at(Montage.onFrame(e.w0)); s = { ok: false, len, key: Lecteur.keyOf(e, T, a, len) }; sty.set(e, s);
     const how = { type: e.type, reader: () => new Lecteur.Reader(T.sp), a, b: a + len, w, h, paint: (g, f, w, h) => Lecteur.paint(g, f, w, h, T.sp, T.mir), go: () => !stopped, ask: Lecteur.Faces.ask };
-    s.up = T.sp ? (async () => { if (Styles.busy(s.key)) await Styles.busy(s.key); Styles.tune(e.type); s.ok = await Styles.ready(s.key, how) && await Styles.sharp(s.key, how); })().catch(x => { console.warn('styles', x && x.message); }) : Promise.resolve(); return s; }
-  async function prepare(on){ const l = fx ? P.fx.filter(e => e.style && !e.wait) : []; for (let i = 0; i < l.length && !stopped; i++){ on(i / l.length); await look(l[i], 1080, Math.round(1080 * frame[1] / frame[0])).up; } on(1); }
+    s.up = T.sp ? (async () => { if (Styles.busy(s.key)) await Styles.busy(s.key); Styles.tune(e.type); s.ok = await Styles.ready(s.key, how); })().catch(x => { console.warn('styles', x && x.message); }) : Promise.resolve(); s.sharp = () => Styles.sharp(s.key, how).catch(x => { console.warn('styles', x && x.message); return false; }); return s; }
+  async function prepare(on){ const l = fx ? P.fx.filter(e => e.style && !e.wait) : []; for (let i = 0; i < l.length && !stopped; i++){ on(i / l.length); await look(l[i], 1080, Math.round(1080 * frame[1] / frame[0])).up; } on(1); Lecteur.Faces.end(); }
+  // what a moment needed at full size is let go of as soon as it has passed: never two of them at once
+  function past(p){ for (const [e, s] of ways) if (s.rd && (p > e.t + .1 || p < e.w0)){ s.rd.close(); s.rd = null; Ralenti.rest(s.key); } for (const [e, s] of sty) if (s.big && (p > e.t + .1 || p < e.w0)){ s.big = false; Styles.blunt(s.key); } }
   const full = document.createElement('canvas'), fg = full.getContext('2d', { alpha: false }); let stopped = false;
-  async function draw(f, { g, w, h, pic }){ const { p, o, x, b } = what(f), vh = Math.round(w * frame[1] / frame[0]); let on = b, done = false;
+  async function draw(f, { g, w, h, pic }){ const { p, o, x, b } = what(f); past(p); const vh = Math.round(w * frame[1] / frame[0]); let on = b, done = false;
     if (x && x.slow){ const s = way(x.slow, w, vh); await s.up; if (s.ok){ const t = end(s.T, s.from + x.at - x.slow.w0); on = { T: s.T, k: s.T.id, t }; s.rd = s.rd || new Lecteur.Reader(s.T.sp); const c = Ralenti.at(s.key, t * 1e6, await s.rd.pair(t), s.paint); if (c){ Lecteur.draw(g, w, h, { a: c }, false); done = true; } } }
-    if (!done){ const y = x && x.style ? look(x.style, w, vh) : null; if (y) await y.up; const im = await pic(on.k, on.t);
+    if (!done){ const y = x && x.style ? look(x.style, w, vh) : null; if (y) await y.up; if (y && y.ok && !y.big){ y.big = true; if (!await y.sharp()) y.ok = false; } const im = await pic(on.k, on.t);
       if (x && (x.bands || y && y.ok)){ if (full.width !== w || full.height !== vh){ full.width = w; full.height = vh; } Lecteur.paint(fg, im.img, w, vh, im, on.T.mir); Lecteur.draw(g, w, h, x.bands ? { a: full, n: x.bands, fy: x.fy } : { a: Styles.at(y.key, x.style.type, full, x.at, y.len, w, vh, true) || full }, true); }
       else { g.save(); g.translate(0, (h - vh) * .22); Lecteur.paint(g, im.img, w, vh, im, on.T.mir); g.restore(); } }
     // the white flash belongs to the slow motion: without it here, no flash either
     if (fx && o.white > 0){ const e = P.fx.find(e => Montage.SPEED[e.type] && !e.wait && p > e.w0 && p < e.t + .6), s = e && ways.get(e); if (!s || s.ok){ g.fillStyle = `rgba(255,255,255,${o.white.toFixed(3)})`; g.fillRect(0, 0, w, h); } } }
   return { cuts: P.cuts.map(c => ({ a: a + c.a, b: a + c.b, k: F[c.k].id })), prepare, need: f => { const { x, b } = what(f); return x && x.slow && b.T.sp ? [] : [{ k: b.k, t: b.t }]; }, draw,
-    stop(){ stopped = true; Styles.blunt(); for (const s of ways.values()) if (s.rd) s.rd.close(); ways.clear(); full.width = full.height = 1; } };
+    keys: () => new Set(P.fx.filter(e => e.style && !e.wait).map(e => Lecteur.keyOf(e, F[e.k], F[e.k].at(Montage.onFrame(e.w0)), e.t - e.w0))),
+    stop(){ stopped = true; for (const s of ways.values()) if (s.rd) s.rd.close(); ways.clear(); Styles.rest(); Ralenti.rest(); full.width = full.height = 1; } };
 }
 return { FPS, film };
 })();
@@ -2190,7 +2207,7 @@ const film1 = () => Sortie.film({ P: S.plan2, F: S.takes.map(forFilm), L: S.b - 
 const off = () => !!S.off, stopping = on => { S.off = on; $('#pMake .lnk').style.visibility = on ? 'hidden' : ''; };
 let made = null; const pct = q => { $('#pMake .bar i').style.transform = `scaleX(${q})`; $('#pMake .pct').textContent = Math.round(q * 100) + (S.lang === 'fr' ? '\u00a0%' : '%'); };
 async function exportIt(again){ const run = ++S.run; pausePv(); app.classList.remove('paused'); $('#pDone').classList.add('pre'); stopping(false); making(t('mkT')); pct(0); page('pMake'); made = null; let r, f = null;
-  try { await door(); if (run !== S.run) return; feed(); Lecteur.close(); asked = null; S.held = null; f = film1(); const p0 = S.plan2.fx.some(e => e.style) && S.sub ? .12 : 0; if (p0){ const see = setInterval(() => { if (S.off || run !== S.run) f.stop(); }, 150); try { await f.prepare(q => { if (run === S.run && !S.off) pct(q * p0); }); } finally { clearInterval(see); } if (run !== S.run) return; } r = S.off ? { ok: false, cat: 'cancel' } : await D.run({ list: [f], on: q => { if (run === S.run && !S.off) pct(p0 + q * (1 - p0)); }, off }); }
+  try { await door(); if (run !== S.run) return; feed(); asked = null; S.held = null; f = film1(); await Lecteur.away(f.keys()); if (run !== S.run) return; const p0 = S.plan2.fx.some(e => e.style) && S.sub ? .12 : 0; if (p0){ const see = setInterval(() => { if (S.off || run !== S.run) f.stop(); }, 150); try { await f.prepare(q => { if (run === S.run && !S.off) pct(q * p0); }); } finally { clearInterval(see); } if (run !== S.run) return; } r = S.off ? { ok: false, cat: 'cancel' } : await D.run({ list: [f], on: q => { if (run === S.run && !S.off) pct(p0 + q * (1 - p0)); }, off }); }
   catch(e){ console.warn('export', e); r = { ok: false, cat: D ? 'other' : 'net' }; } finally { if (f) f.stop(); }
   if (run !== S.run) return; if (!r.ok){ page(''); preview(); if (r.cat !== 'cancel') toast(t({ memory: 'xMem', refused: 'xMem', hidden: 'xHid', net: 'tNet' }[r.cat] || 'xOff'), 7000); return; }
   pct(1); made = { blob: r.blob, name: r.name, wm: r.wm }; if (r.wm && S.sub && again !== true) return exportIt(true); if (S.bought === 1 && !r.wm){ S.bought = 2; D.ev('paid_proj_clean'); } done(); draft(true); }
@@ -2401,7 +2418,7 @@ function variety(n){ const s0 = S.seed, p0 = S.pace, all = [p0, ...Object.keys(E
   const seen = [], out = []; if (S.edit) seen.push(sig()); let seed = s0; for (let i = 0; i < n; i++){ S.pace = all[(i + 1) % all.length]; let best = null; for (let q = 0; q < 25; q++){ S.seed = seed += 13; makePlan(); const g = sig(), d = seen.length ? Math.min(...seen.map(o => far(g, o))) : 1; if (!best || d > best.d) best = { d, g, seed: S.seed, pace: S.pace }; if (d >= .3) break; } seen.push(best.g); out.push(best); } S.seed = s0; S.pace = p0; return out; }
 async function packIt(){ const n = 10; try { await door(); } catch(e){ return toast(t('tNet')); } if (!can('pack10')) return plans('pack10', 'menu'); if (S.takes.length < 2) return toast(t('pkMin'), 6000);
   const run = ++S.run, s0 = S.seed, p0 = S.pace; pausePv(); S.mine = null; app.classList.remove('paused'); stopping(false); making(t('pkT', { n })); pct(0); page('pMake'); const l = [], plan = variety(n); let r = null;
-  for (let i = 0; i < n; i++){ if (S.off){ r = { ok: false, cat: 'cancel' }; break; } S.seed = plan[i].seed; S.pace = plan[i].pace; makePlan(); if (!S.fxUser) allFx(); await settle(run); if (run !== S.run) return; feed(); Lecteur.close(); if (!S.off) making(t('pkT', { n }), t('pkP', { i: i + 1, n }));
+  for (let i = 0; i < n; i++){ if (S.off){ r = { ok: false, cat: 'cancel' }; break; } S.seed = plan[i].seed; S.pace = plan[i].pace; makePlan(); if (!S.fxUser) allFx(); await settle(run); if (run !== S.run) return; feed(); await Lecteur.away(); if (run !== S.run) return; if (!S.off) making(t('pkT', { n }), t('pkP', { i: i + 1, n }));
     const m = snap(), c = document.createElement('canvas'), f = film1(), draw = f.draw, cu = f.cuts[(i * 5 + 2) % f.cuts.length], pic = Math.max(1, Math.round(((cu.a + cu.b) / 2 - S.a) * 30)); c.width = 432; m.g = sized(c, m).getContext('2d');
     f.draw = async (q, o) => { await draw(q, o); if (q === pic){ m.g.drawImage(o.g.canvas, 0, 0, c.width, c.height); D.over(m.g, S.a + q / 30, false); } };   // its picture on the line: the middle of one of its shots, never the same one
     try { r = await D.run({ list: [f], quiet: i > 0, on: q => { if (run === S.run && !S.off) pct((i + q) / n); }, off }); } catch(e){ r = { ok: false, cat: 'other' }; } finally { f.stop(); } if (run !== S.run) return; if (!r.ok) break;
@@ -2438,7 +2455,7 @@ $('#fTakes').addEventListener('change', e => { const f = [...e.target.files]; e.
 document.addEventListener('visibilitychange', () => { if (document.hidden){ if (S.s === 'pv' && ph) pausePv(); if (S.s === 'rec' || S.s === 'count') hold(); else if (S.s === 'between' && !S.paused) ACT.pause(); if (cur) stopSong(); if (S.s === 'home') homeEnd(); } else { if (S.s === 'home') startEx(); if (S.s === 'ready' && !app.classList.contains('paged')) loopReady(); if (onEnd()) playPv(0, 0); else if (isOn('pOk') || isOn('pLib') && S.mine) playPv(S.at || 0, 0); if (S.stream) dead() ? lost() : cam.play().catch(() => {}); } });
 const zoom = () => host.style.setProperty('--z', Math.min(1, (innerHeight - 40) / 836).toFixed(4)); zoom();
 addEventListener('resize', () => { zoom(); filmSize(); filmDraw(); if (S.song) drawWave(); fitPan(); if (S.s === 'pv') setFmt(); });
-if (TEST) window.MQ = { variety, get D(){ return D; }, get made(){ return made; }, exportIt, film1, ACT, S, HF, jump, go, page, done, saved, T, Two, PC, offers, setX, setFx, setFmt, openPan, pausePv, playPv, pos: () => ck, old: () => OLD };
+if (TEST) window.MQ = { variety, packIt, get D(){ return D; }, get made(){ return made; }, exportIt, film1, ACT, S, HF, jump, go, page, done, saved, T, Two, PC, offers, setX, setFx, setFmt, openPan, pausePv, playPv, pos: () => ck, old: () => OLD };
 addEventListener('pageshow', e => { if (e.persisted && S.s === 'home') startEx(); });
 // an iPhone saving its battery lets a <video> play only once a tap has touched that very player: the first tap does it for all of them, the montage's too
 addEventListener('click', () => { $$('video').forEach(v => { if (!v.src && !v.srcObject) v.load(); }); if ((HF.vid || !HF.seen) && ex.paused) homePlay(); }, { capture: true, once: true });

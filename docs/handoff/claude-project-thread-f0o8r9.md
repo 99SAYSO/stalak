@@ -2,6 +2,12 @@
 
 Branche `claude/project-thread-f0o8r9`, code `021a2fde`, partie de `main` `2868f453` (v12). Test : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne&v=34 . Aucune migration. **PAS EN LIGNE : attend son essai et son oui.** Remplace la section suivante (v=31). À jour avec main v15 : publier en **v16**.
 
+**31/12, 7 h 07, son essai de la v=33 sur iPhone : la page s'est fermée pendant l'export**, avec Rejoue, Ralenti, Saccade, Coule, Bave et un filtre (sans Depth map). Cause très probable, pas prouvée sur un vrai iPhone : la mémoire. Corrigé dans la v=34 :
+- Avant l'export, l'aperçu rend tout ce qu'il gardait (`Lecteur.away`) : lecteurs, réserve d'images, morceaux de fichiers, et le worker MediaPipe (`Faces.end`), le plus lourd. Sur téléphone il se ferme aussi après 30 s sans servir, et se rouvre seul.
+- Pendant l'export, les grandes images d'un effet sont faites à son tour et rendues après (`past` dans `sortie.js`), et une seule prise est décodée à la fois sur téléphone (`porte.py`, `gentle`).
+- Mesuré dans Chromium, téléphone simulé, mêmes effets et filtre : pointe de la page pendant l'export 1 012 Mo au lieu de 1 363. Durée inchangée. Vidéo comparée à celle d'avant : mêmes images aux mêmes moments. Annuler puis reprendre, ajouter Depth map, réexporter : sans erreur.
+- `functions/_lib/spotify.js` : un test du serveur échouait au changement de mois et bloquait toute mise en place. Corrigé, 186/186.
+
 **31/12, 6 h 59, son essai de la v=33 sur iPhone : « ça a l'air de bien marcher », mais il veut les mains détachées sur iPhone.** Fait dans la v=34 :
 - Le calcul détaillé (Depth Anything V2 Small) réécrit pour le moteur déjà chargé (MediaPipe) : `site_src/vendor/voit-1/proche.tflite`, 25,5 Mo (limite Cloudflare : 26,2 Mo par fichier), images de 196 x 350. Résultat identique à 99,98 % à l'original. Fabriqué par `tools/profondeur/vers-tflite.py`.
 - Mémoire de la page dans Chromium : 438 Mo, contre 430 avec le calcul léger de la v=33 et 570 avec le moteur de la v=32.

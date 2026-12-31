@@ -17,18 +17,21 @@ function film({ P, F, L, a, fx, frame }){
      prepare(): all of them before the first picture is made, one after the other: the encoder then never waits for them */
   const sty = new Map(); function look(e, w, h){ let s = sty.get(e); if (s) return s; const T = F[e.k], len = e.t - e.w0, a = T.at(Montage.onFrame(e.w0)); s = { ok: false, len, key: Lecteur.keyOf(e, T, a, len) }; sty.set(e, s);
     const how = { type: e.type, reader: () => new Lecteur.Reader(T.sp), a, b: a + len, w, h, paint: (g, f, w, h) => Lecteur.paint(g, f, w, h, T.sp, T.mir), go: () => !stopped, ask: Lecteur.Faces.ask };
-    s.up = T.sp ? (async () => { if (Styles.busy(s.key)) await Styles.busy(s.key); Styles.tune(e.type); s.ok = await Styles.ready(s.key, how) && await Styles.sharp(s.key, how); })().catch(x => { console.warn('styles', x && x.message); }) : Promise.resolve(); return s; }
-  async function prepare(on){ const l = fx ? P.fx.filter(e => e.style && !e.wait) : []; for (let i = 0; i < l.length && !stopped; i++){ on(i / l.length); await look(l[i], 1080, Math.round(1080 * frame[1] / frame[0])).up; } on(1); }
+    s.up = T.sp ? (async () => { if (Styles.busy(s.key)) await Styles.busy(s.key); Styles.tune(e.type); s.ok = await Styles.ready(s.key, how); })().catch(x => { console.warn('styles', x && x.message); }) : Promise.resolve(); s.sharp = () => Styles.sharp(s.key, how).catch(x => { console.warn('styles', x && x.message); return false; }); return s; }
+  async function prepare(on){ const l = fx ? P.fx.filter(e => e.style && !e.wait) : []; for (let i = 0; i < l.length && !stopped; i++){ on(i / l.length); await look(l[i], 1080, Math.round(1080 * frame[1] / frame[0])).up; } on(1); Lecteur.Faces.end(); }
+  // what a moment needed at full size is let go of as soon as it has passed: never two of them at once
+  function past(p){ for (const [e, s] of ways) if (s.rd && (p > e.t + .1 || p < e.w0)){ s.rd.close(); s.rd = null; Ralenti.rest(s.key); } for (const [e, s] of sty) if (s.big && (p > e.t + .1 || p < e.w0)){ s.big = false; Styles.blunt(s.key); } }
   const full = document.createElement('canvas'), fg = full.getContext('2d', { alpha: false }); let stopped = false;
-  async function draw(f, { g, w, h, pic }){ const { p, o, x, b } = what(f), vh = Math.round(w * frame[1] / frame[0]); let on = b, done = false;
+  async function draw(f, { g, w, h, pic }){ const { p, o, x, b } = what(f); past(p); const vh = Math.round(w * frame[1] / frame[0]); let on = b, done = false;
     if (x && x.slow){ const s = way(x.slow, w, vh); await s.up; if (s.ok){ const t = end(s.T, s.from + x.at - x.slow.w0); on = { T: s.T, k: s.T.id, t }; s.rd = s.rd || new Lecteur.Reader(s.T.sp); const c = Ralenti.at(s.key, t * 1e6, await s.rd.pair(t), s.paint); if (c){ Lecteur.draw(g, w, h, { a: c }, false); done = true; } } }
-    if (!done){ const y = x && x.style ? look(x.style, w, vh) : null; if (y) await y.up; const im = await pic(on.k, on.t);
+    if (!done){ const y = x && x.style ? look(x.style, w, vh) : null; if (y) await y.up; if (y && y.ok && !y.big){ y.big = true; if (!await y.sharp()) y.ok = false; } const im = await pic(on.k, on.t);
       if (x && (x.bands || y && y.ok)){ if (full.width !== w || full.height !== vh){ full.width = w; full.height = vh; } Lecteur.paint(fg, im.img, w, vh, im, on.T.mir); Lecteur.draw(g, w, h, x.bands ? { a: full, n: x.bands, fy: x.fy } : { a: Styles.at(y.key, x.style.type, full, x.at, y.len, w, vh, true) || full }, true); }
       else { g.save(); g.translate(0, (h - vh) * .22); Lecteur.paint(g, im.img, w, vh, im, on.T.mir); g.restore(); } }
     // the white flash belongs to the slow motion: without it here, no flash either
     if (fx && o.white > 0){ const e = P.fx.find(e => Montage.SPEED[e.type] && !e.wait && p > e.w0 && p < e.t + .6), s = e && ways.get(e); if (!s || s.ok){ g.fillStyle = `rgba(255,255,255,${o.white.toFixed(3)})`; g.fillRect(0, 0, w, h); } } }
   return { cuts: P.cuts.map(c => ({ a: a + c.a, b: a + c.b, k: F[c.k].id })), prepare, need: f => { const { x, b } = what(f); return x && x.slow && b.T.sp ? [] : [{ k: b.k, t: b.t }]; }, draw,
-    stop(){ stopped = true; Styles.blunt(); for (const s of ways.values()) if (s.rd) s.rd.close(); ways.clear(); full.width = full.height = 1; } };
+    keys: () => new Set(P.fx.filter(e => e.style && !e.wait).map(e => Lecteur.keyOf(e, F[e.k], F[e.k].at(Montage.onFrame(e.w0)), e.t - e.w0))),
+    stop(){ stopped = true; for (const s of ways.values()) if (s.rd) s.rd.close(); ways.clear(); Styles.rest(); Ralenti.rest(); full.width = full.height = 1; } };
 }
 return { FPS, film };
 })();

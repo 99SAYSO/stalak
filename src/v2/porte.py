@@ -20,6 +20,8 @@ SWAPS = [
     ("  const P = (cutsIn && cutsIn.fxp) || null;\n", "  const P = (cutsIn && cutsIn.fxp) || null, v2 = (cutsIn && cutsIn.v2) || null;\n"),
     ("  const need = Array.from({ length: totalV }, (_, f) => {\n    if (f >= total) return [];\n", "  const need = Array.from({ length: totalV }, (_, f) => {\n    if (f >= total) return []; if (v2) return v2.need(f);\n"),
     ("        if (f >= total) drawOutro(g, (f - total) / OUT_FPS);\n        else {\n          const fd = fxOf(f);", "        if (f >= total) drawOutro(g, (f - total) / OUT_FPS);\n        else if (v2) await v2.draw(f, t, src);\n        else {\n          const fd = fxOf(f);"),
+    # on a phone, one take decoded at a time from the start: with effects, all of them open at once closed the page of an iPhone (31/12)
+    ("gentle = PHONE_DEV && S.lightNextWas;", "gentle = PHONE_DEV && (S.lightNextWas || !!v2Job);"),
     # what is kept in the phone and sent to the cloud by itself: the V1's own work only
     ("function lpWorth(){ return !!S.song", "function lpWorth(){ return !window.STALAK_V2 && !!S.song"),
     ("function asOn(){ return !!CL", "function asOn(){ return !window.STALAK_V2 && !!CL"),

@@ -6631,7 +6631,7 @@ async function exportQuiet(){
    A single video on a phone, and the safe way elsewhere (renderVideos() is used first on a computer) */
 async function renderMp4(vcfg, acfg, onProg, cutsIn){
   if (outroOn()) await iceReady(S.song.buffer.sampleRate);
-  const T0 = performance.now(), gentle = PHONE_DEV && S.lightNextWas;   // gentle: after an export the browser closed in the middle
+  const T0 = performance.now(), gentle = PHONE_DEV && (S.lightNextWas || !!v2Job);   // gentle: after an export the browser closed in the middle
   const quiet = PHONE_DEV ? await exportQuiet() : 0;
   // a clip with effects: the shots really drawn (P.R), and the frames with effects drawn by drawComposite
   const P = (cutsIn && cutsIn.fxp) || null, v2 = (cutsIn && cutsIn.v2) || null;

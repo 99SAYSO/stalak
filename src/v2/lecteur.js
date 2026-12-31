@@ -107,8 +107,9 @@ const keyOf = (e, T, a, len) => [T.id, +!!T.mir, 'style' + Styles.needs(e.type),
 const readyLook = (s, go, w = W, h = H, key = s.key) => Styles.ready(key, { type: s.e ? s.e.type : 'petit', reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w, h, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go, ask: Faces.ask });
 const readyLooks = (l, go) => Promise.all(l.map(s => { Styles.tune(s.e.type); return readyLook(s, go); }));
 
-const pool = []; function canvas(){ const c = pool.pop() || document.createElement('canvas'); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } c.g = c.g || c.getContext('2d', { alpha: false }); return c; }
-const free = s => { for (const c of [s.a, s.b]) if (c && pool.length < 48) pool.push(c); s.a = s.b = s.o = null; };
+const pool = []; let away = false;   // away: the player is put away, its pictures are given back to the phone
+function canvas(){ away = false; const c = pool.pop() || document.createElement('canvas'); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } c.g = c.g || c.getContext('2d', { alpha: false }); return c; }
+const gone = c => { c.width = c.height = 1; }, free = s => { for (const c of [s.a, s.b]) if (c) if (away || pool.length >= 48) gone(c); else pool.push(c); s.a = s.b = s.o = null; };
 
 const hands = new Map();   // the readers, shared by a film and the next one: `take|v`
 class Film {
@@ -153,7 +154,7 @@ class Film {
     const keep = Math.min(m, s ? s.m : m) - pr.back - 1; for (const [j, o] of this.slots){ if (j >= keep) break; this.slots.delete(j); free(o); } return s || null; }
   // the song stops here, and will start again from the same place
   hold(x){ this.turn += Math.max(0, Math.floor(x / this.pr.L + 1e-9)); }
-  close(){ this.closed = true; this.stop().then(() => { for (const s of this.slots.values()) free(s); this.slots.clear(); }); }
+  close(){ this.closed = true; return this.stop().then(() => { for (const s of this.slots.values()) free(s); this.slots.clear(); }); }
 }
 
 /* puts a moment on a canvas, filled and never stretched. pro: with its effects */
@@ -164,9 +165,13 @@ function draw(g, w, h, s, pro){ if (!s || !s.a) return; const im = pro && (s.b |
 
 /* ---------------- where the faces are (the repeated shot never cuts one) ---------------- */
 // rows: one line every 0.2 s of the take, [x, y, w, h, score] in parts of the picture, null when nobody is seen, undefined when it was not looked at yet
-const Faces = (() => { let wk = null, id = 0; const asks = new Map(), rows = new Map();
-  const ask = (m, tr) => new Promise((ok, no) => { const i = ++id; asks.set(i, { ok, no }); wk.postMessage(Object.assign({ id: i }, m), tr || []); });
-  function start(){ if (wk) return wk.up; wk = new Worker('visage.mjs', { type: 'module' }); wk.onmessage = e => { const a = asks.get(e.data.id); asks.delete(e.data.id); if (a) e.data.ok ? a.ok(e.data.r || null) : a.no(new Error(e.data.err)); }; wk.onerror = () => { for (const a of asks.values()) a.no(new Error('worker')); asks.clear(); }; return wk.up = ask({ base: location.origin + '/vendor/voit-1' }); }
+const Faces = (() => { let wk = null, id = 0, idle = 0; const asks = new Map(), rows = new Map();
+  const send = (m, tr) => new Promise((ok, no) => { const i = ++id; asks.set(i, { ok, no }); wk.postMessage(Object.assign({ id: i }, m), tr || []); }), ask = async (m, tr) => { await start(); return send(m, tr); };
+  /* the worker and its models weigh more than all the pictures of the page: put away when nobody needs them, before an export above all (31/12: an iPhone closed the page
+     during an export with five effects and a filter). It opens again by itself the next time it is asked something */
+  function end(){ clearTimeout(idle); if (!wk || asks.size) return !wk; wk.terminate(); wk = null; return true; }
+  const rest = () => { clearTimeout(idle); if (SMALL) idle = setTimeout(end, 30000); };
+  function start(){ if (wk) return wk.up; wk = new Worker('visage.mjs', { type: 'module' }); wk.onmessage = e => { const a = asks.get(e.data.id); asks.delete(e.data.id); if (!asks.size) rest(); if (a) e.data.ok ? a.ok(e.data.r || null) : a.no(new Error(e.data.err)); }; wk.onerror = () => { for (const a of asks.values()) a.no(new Error('worker')); asks.clear(); }; return wk.up = send({ base: location.origin + '/vendor/voit-1' }); }
   async function find(T, a, b){ if (!rows.has(T.id)) rows.set(T.id, []); const l = rows.get(T.id), rd = new Reader(T.sp), c = document.createElement('canvas'); c.width = 288; c.height = 512; const g = c.getContext('2d');
     try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(Math.min(b, T.sp.end) / .2); i++){ if (l[i] !== undefined) continue; const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c), r = await ask({ img: im }, [im]); l[i] = r ? [r.x, r.y, r.w, r.h, r.sc] : null; } }
     catch(e){ console.warn('faces', e && e.message); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(b / .2); i++) if (l[i] === undefined) l[i] = null; } finally { rd.close(); } return l; }
@@ -177,7 +182,7 @@ const Faces = (() => { let wk = null, id = 0; const asks = new Map(), rows = new
     try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= i1; i++){ if (l[i] !== undefined){ was = null; continue; } let cut = false; for (const x of [i * .2 - .2, i * .2 - 2 / 15, i * .2 - 1 / 15]) if (x >= 0 && (x > i * .2 - .19 || !was)){ const f = await rd.frameAt(Math.min(x, T.sp.end)); if (f && jump(f)) cut = true; }
       const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; if (jump(f) || cut){ l[i] = 0; continue; } paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c); l[i] = !!await ask({ img: im, [what]: true }, [im]); } }
     catch(e){ console.warn(what, e && e.message); } finally { rd.close(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(b / .2); i++) if (l[i] === undefined) l[i] = false; } }
-  return { rows, find, saw, check, ask: async (m, tr) => { await start(); return ask(m, tr); } }; })();
+  return { rows, find, saw, check, end, ask }; })();
 
 /* ---------------- what the page uses ---------------- */
 let film = null, next = null;
@@ -194,7 +199,9 @@ const Lecteur = {
   shown: (takes, P, type) => looks(P, takes).some(s => s.e.type === type && Styles.has(s.key)),
   // (go: as long as somebody still wants them)
   slows(takes, P, go = () => true){ return Promise.all([readyLooks(looks(P, takes), go), ...ways(P, takes).map(s => Ralenti.ready(s.key, { reader: () => new Reader(s.T.sp), a: s.a, b: s.b, w: W, h: H, paint: (g, f, w, h) => paint(g, f, w, h, s.T.sp, s.T.mir), go }))]); },
-  close(){ for (const f of [film, next]) if (f) f.close(); film = next = null; for (const r of hands.values()) r.rest(); }
+  close(){ for (const f of [film, next]) if (f) f.close(); film = next = null; for (const r of hands.values()) r.rest(); },
+  /* before an export: all that the player and the looks keep for later is let go of. An iPhone closes a page that takes too much, without a word */
+  async away(keep){ const l = [film, next].filter(Boolean).map(f => f.close()); film = next = null; await Promise.race([Promise.all(l), new Promise(r => setTimeout(r, 1500))]); for (const r of hands.values()) r.close(); hands.clear(); away = true; pool.splice(0).forEach(gone); for (const p of [...kept]) drop(p); Styles.rest(keep); Ralenti.rest(); for (let i = 0; i < 40 && !Faces.end(); i++) await new Promise(r => setTimeout(r, 50)); }
 };
 return Lecteur;
 })();
