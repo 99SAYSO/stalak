@@ -283,6 +283,33 @@ def film13(p, w):
     for i, t in enumerate(suite_t(A.FIN - .66, A.FIN - .16, 9)): p.pose(t, choc(300 + 34 * (i % 5), 120, .06, .8), -25, -.6 + 1.2 * i / 8)
 
 
+def banque(p, n, t, db, cote=0.):
+    """Un bruitage de sa banque du 30/12 (/mnt/project-files/banque-sons) : son moment le plus fort tombe sur t."""
+    d = Path('/mnt/project-files/banque-sons'); c = json.loads((d / 'catalogue.json').read_text()); q = next(s for s in (c if isinstance(c, list) else c['sons']) if s['fichier'].startswith(f'{n:02d}-'))
+    p.pose(t - q['pic_s'], A.lire(d / 'wav' / q['fichier']) * [np.sqrt(1 - cote), np.sqrt(1 + cote)], db)
+
+
+def film14(p, w):
+    duel(p, w, w('song', 1) - .03, [w('three') - .06, w('three') + .12, w('takes') + .02], w('drops'), w('remix'), w('posts', 2) - .06)
+    # la même pochette qui retombe, et le compteur qui reste à 41
+    a, sort = w('again', 1), w('and', 1) - .07; p.pose(w('Rapper', 1) + .58, plop(440, .12), -18)
+    banque(p, 14, a - .06, -17); p.pose(a, choc(150, 46, .26, .4), -13); p.pose(a + .01, papier(.12), -21); p.compte(a + .06, a + .38, 1300, 1900, 9, -29); p.pose(a + .4, plop(220, .2), -16); p.pose(a + .5, plop(165, .25), -17)
+    # la caméra ressort, le grand chiffre bascule de 97 à 41
+    p.S(sort + .16, -20, d=.42, de=2400, vers=420, sommet=.4); [p.pose(sort + t, choc(620, 240, .06, .8), -17, c) for t, c in ((.3, -.4), (.42, -.2))]; p.lourd(sort + .42, -17, -.3)
+    # les bougies : deux, puis toutes les autres, chacune un peu plus haut ; à « harder » les flammes grandissent d'un coup
+    allume = [w('prays') + .02, w('prays') + .13] + [w('harder') + .02 + .052 * i for i in range(10)]
+    for i, t in enumerate(allume): c = .6 * (-1) ** i; p.S(t + .2, -25, d=.15, de=900, vers=4200, sommet=.35); p.pose(t + .1, plop(392 * 1.06 ** i, .08), -21, c)
+    banque(p, 17, w('harder') + .34, -19); p.air(w('harder') + .3, w('films'), -33, 300, 900)
+    # il fond : quelques gouttes, la tête qui coule, les deux yeux qui ressortent
+    for i, t in enumerate((6.62, 7.52, 8.38, 9.32, 10.42)): p.pose(t, plop(1180 + 140 * (i % 3), .06), -25, [.3, -.3][i % 2])
+    for i in range(5): p.pose(13.34 + .13 * i, plop(330 - 38 * i, .13), -21 - i, .2)
+    p.pose(13.98, plop(494, .12), -17, -.2); p.pose(14.12, plop(622, .12), -17, .2)
+    p.pose(w('same', 2) - .08, ting(1568, .4), -25)
+    for i, t in enumerate([w('posts', 2) + .12, w('tomorrow') + .02] + [w('tomorrow') + .2 + .075 * k for k in range(5)]): p.pose(t, plop(440 * 1.122 ** i, .12), -17, -.5 + i / 6)
+    # tout revient au début, pour la boucle
+    r = A.FIN - .5; p.S(r + .3, -15, d=.42, de=260, vers=4000, sommet=.85); [p.pose(r + t, choc(620, 240, .06, .8), -18, c) for t, c in ((.16, -.2), (.28, -.4))]
+
+
 # « Le beat tombe à minuit » (film-12) : la musique joue ce que dit la voix. Elle part quand la mascotte tape sur le bouton, monte sans basse, tombe pile sur « midnight »,
 # s'arrête net (« But you're a rapper »), repart avec « yours », se tait une seconde, et tombe à minuit, au temps 37 du film.
 MINUIT, STOP12, REPRISE12, SILENCE12 = 37 * BPM, 5.50, 22 * BPM, 15.47
@@ -379,7 +406,7 @@ def film12(p, w):
 
 # film : (temps du film, durée de la voix, temps où part le refrain)
 DUELS = {'4': (42, 17.97, 12, film4), '5': (40, 17.10, 12, film5), '6': (41, 17.68, 12, film6), '7': (42, 17.97, 8, film7), '8': (40, 17.26, 12, film8), '9': (43, 18.55, 12, film9),
-         '10': (42, 17.97, 10, film10), '11': (41, 17.80, 19, film11), '13': (41, 17.68, 16, film13)}
+         '10': (42, 17.97, 10, film10), '11': (41, 17.80, 19, film11), '13': (41, 17.68, 16, film13), '14': (41, 17.77, 13, film14)}
 
 
 def main(n, voix, morceau, sortie):

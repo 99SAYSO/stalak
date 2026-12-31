@@ -13,9 +13,9 @@ const DM = { police: 'DM Sans', gras: 700, trait: 0 };
 export const COTES = c => Math.abs(c) > .5;                                // un éclat qui ne part que sur les côtés
 
 // fete : les chapeaux et les confettis du nouvel an. Une histoire sans « remix » (T.clic absent) montre directement le montage qui joue, avec READY à la place du bouton.
-// regie : le mur de A sait se retourner et montrer une régie géante (salles.js).
-export async function creerDuel({ base, MOTS, TEMPSFILM, SOUS, histoire, fete = false, regie = false }) {
-  const o = await creerCommun({ base, mots: MOTS }), { w, texte, cadre, etiquette, coche, jour, prise } = o, ch = await creerSalles({ base, fete, regie }), nuit = creerNuit(o.image, o.neige), FIN = TEMPSFILM * TEMPS;
+// regie : le mur de A sait se retourner et montrer une régie géante (salles.js). veillee : le chiffre géant, les bougies, et A qui fond (veillee.js).
+export async function creerDuel({ base, MOTS, TEMPSFILM, SOUS, histoire, fete = false, regie = false, veillee = false }) {
+  const o = await creerCommun({ base, mots: MOTS }), { w, texte, cadre, etiquette, coche, jour, prise } = o, ch = await creerSalles({ base, fete, regie, veillee }), nuit = creerNuit(o.image, o.neige), FIN = TEMPSFILM * TEMPS;
   const fin = demi(H), X0 = fin.getContext('2d'), cA = demi(HA), cB = demi(HB), a = cA.getContext('2d'), b = cB.getContext('2d'), ligne = o.sousTitres(SOUS);
   const nv = f => o.image(`w/nv/${String(clamp(Math.round(f), 0, 449)).padStart(4, '0')}.jpg`), BATTE = .3626 * 30, coupBeat = t => Math.exp(-(t % TEMPS) * 9);
 
@@ -50,12 +50,12 @@ export async function creerDuel({ base, MOTS, TEMPSFILM, SOUS, histoire, fete = 
   const goutte = (x, X, Y, c) => { x.beginPath(); x.moveTo(X, Y - c * .34); x.bezierCurveTo(X + c * .06, Y - c * .18, X + c * .24, Y - c * .1, X + c * .24, Y + c * .06); x.arc(X, Y + c * .06, c * .24, 0, Math.PI); x.bezierCurveTo(X - c * .24, Y - c * .1, X - c * .06, Y - c * .18, X, Y - c * .34); };
   k.pochette = (x, X, Y, c, { ech = 1, rot = 0, gris = 0, coin = .06, contour = 7 } = {}) => { if (ech <= 0) return; x.save(); x.translate(X, Y); x.rotate(rot); x.scale(ech, ech); if (gris) x.filter = `grayscale(${gris}) brightness(${1 - .4 * gris})`; x.fillStyle = C.encre; x.beginPath(); x.roundRect(-c / 2 - contour, -c / 2 - contour + 8, c + 2 * contour, c + 2 * contour, c * coin + contour); x.fill(); x.beginPath(); x.roundRect(-c / 2 - contour, -c / 2 - contour, c + 2 * contour, c + 2 * contour, c * coin + contour); x.fill(); x.save(); x.beginPath(); x.roundRect(-c / 2, -c / 2, c, c, c * coin); x.clip(); let g = x.createLinearGradient(0, -c / 2, 0, c / 2); g.addColorStop(0, '#7d43e6'); g.addColorStop(1, '#1d0d49'); x.fillStyle = g; x.fillRect(-c / 2, -c / 2, c, c); g = x.createRadialGradient(0, -c * .05, 0, 0, -c * .05, c * .5); g.addColorStop(0, 'rgba(190,150,255,.65)'); g.addColorStop(1, 'rgba(190,150,255,0)'); x.fillStyle = g; x.fillRect(-c / 2, -c / 2, c, c); x.fillStyle = 'rgba(10,6,34,.45)'; x.beginPath(); x.ellipse(0, c * .27, c * .3, c * .045, 0, 0, TAU); x.fill(); x.lineJoin = 'round'; goutte(x, 0, 0, c); x.strokeStyle = C.encre; x.lineWidth = c * .035; x.stroke(); g = x.createLinearGradient(0, -c * .34, 0, c * .3); g.addColorStop(0, '#d3efff'); g.addColorStop(.5, '#7cc6ff'); g.addColorStop(1, '#3f97f0'); x.fillStyle = g; x.fill(); x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = c * .028; x.lineCap = 'round'; x.beginPath(); x.arc(0, c * .06, c * .165, 2.5, 3.5); x.stroke(); texte(x, 'PUDDLE SZN', 0, c * .405, c * .135, { trait: .08, ombre: 0 }); x.restore(); x.restore(); };
   // le post de A : pochette, légende, vues
-  k.post = (x, t, t0, { vues = '97 views', sous = '1 day ago    0 comments', gris = 0, cadreVues = 0, leg = 'new song out now, link in bio' } = {}) => {
+  k.post = (x, t, t0, { vues = '97 views', sous = '1 day ago    0 comments', gris = 0, cadreVues = 0, leg = 'new song out now, link in bio', aime = '4' } = {}) => {
     const s = surgit(t, t0, .3), v = inv(t, t0 + .1, t0 + .3), e = Math.max(.01, clamp(sortie(inv(t, t0 - .06, t0 + .2)))); x.save(); x.translate(540, 532); x.scale(lerp(.9, 1, e), lerp(.9, 1, e)); x.translate(-540, -532); x.globalAlpha = e; k.carteA(x, 132, 206, 816, 652);
     x.save(); x.beginPath(); x.roundRect(134, 208, 812, 330, [42, 42, 0, 0]); x.clip(); if (gris) x.filter = `grayscale(${gris}) brightness(${1 - .4 * gris})`; const g = x.createLinearGradient(0, 208, 0, 538); g.addColorStop(0, '#4a2596'); g.addColorStop(1, '#1b0f3d'); x.fillStyle = g; x.fillRect(132, 206, 816, 332); x.filter = 'none'; k.halo(x, 540, 372, 330, '170,120,255', .4 * (1 - gris)); x.restore(); x.restore();
     k.pochette(x, 540, 372, 262, { ech: Math.max(.01, s), rot: (1 - clamp(s)) * -.3, gris });
     texte(x, leg, 182, 586, 48, { ...DM, aligne: 'left', alpha: v }); if (cadreVues > 0) { x.save(); x.translate(382, 686); x.scale(cadreVues, cadreVues); x.shadowColor = '#3b8bff'; x.shadowBlur = 30; x.strokeStyle = '#3b8bff'; x.lineWidth = 9; x.beginPath(); x.roundRect(-222, -60, 444, 120, 26); x.stroke(); x.restore(); }
-    texte(x, vues, 182, 688, 90, { ...DM, gras: 800, aligne: 'left', alpha: v }); texte(x, sous, 182, 796, 43, { ...DM, gras: 500, aligne: 'left', coul: '#a5adbb', alpha: v }); x.save(); x.globalAlpha = v; k.coeur(x, 868, 680, 42, '#fff'); x.restore(); texte(x, '4', 868, 768, 42, { ...DM, alpha: v });
+    texte(x, vues, 182, 688, 90, { ...DM, gras: 800, aligne: 'left', alpha: v }); texte(x, sous, 182, 796, 43, { ...DM, gras: 500, aligne: 'left', coul: '#a5adbb', alpha: v }); x.save(); x.globalAlpha = v; k.coeur(x, 868, 680, 42, '#fff'); x.restore(); texte(x, aime, 868, 768, 42, { ...DM, alpha: v });
   };
 
   /* ---------- l'écran de B : « La nuit qui danse » ---------- */
@@ -65,7 +65,7 @@ export async function creerDuel({ base, MOTS, TEMPSFILM, SOUS, histoire, fete = 
   const [EB, DB] = h.entreB || [T.B + .02, .62];                           // h.entreB : quand la caméra entre dans l'écran de B, et en combien de temps ; avant, on reste dans sa chambre
   const D1 = Math.round(T.beat / TEMPS) * TEMPS, SANS = T.clic > 1e8, NEUF = SANS ? D1 : T.clic + .3;
   // Le nouveau montage : son passage qui clignote (temps 32,5 à 34 de sa vidéo) finit pile quand une mesure du beat repart. Avant et après, des coupes normales.
-  const M4 = 4 * Math.ceil((NEUF / TEMPS + 1.9) / 4);
+  const PH = h.mesure || 0, M4 = PH + 4 * Math.ceil((NEUF / TEMPS + 1.9 - PH) / 4);          // h.mesure : le temps où commence une mesure du beat (0 à 3), quand la musique ne démarre pas sur un premier temps
   k.neuf = t => { let s = 34 + t / TEMPS - M4; if (s > 40) s = 2 + (s - 40) % 14; return nv(s * BATTE); };
   const LOGO = 'marque/photo-de-profil-reseaux-1080.png';
   const logo = (x, X, Y, d, ech = 1) => { const q = o.image(LOGO); if (!q.pret || ech <= 0) return; x.save(); x.translate(X, Y); x.scale(ech, ech); x.beginPath(); x.arc(0, 0, d / 2, 0, TAU); x.fillStyle = C.encre; x.fill(); x.beginPath(); x.arc(0, 0, d / 2 - 7, 0, TAU); x.clip(); x.drawImage(q, -d / 2, -d / 2, d, d); x.restore(); };
