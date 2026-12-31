@@ -1,11 +1,11 @@
 # Export, depth map et effets à déplacer (30/12/2026, nuit)
 
-Branche `claude/project-thread-f0o8r9`, partie de `main` `2868f453` (v12). Test : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne&v=35 . Aucune migration. **PAS EN LIGNE : attend son essai et son oui.** Remplace la section suivante (v=31). À jour avec main v15 : publier en **v16**.
+Branche `claude/project-thread-f0o8r9`, partie de `main` `2868f453` (v12). Test : https://claude-project-thread-f0o8r9.stalak-site.pages.dev/fr/?abonne&v=35 . Aucune migration. **PAS EN LIGNE : attend son essai et son oui.** Remplace la section suivante (v=31). À jour avec main v16 (`85d777bb`, 31/12) : publier en **v17**, entrée à ajouter dans `functions/_lib/releases.js`.
 
 **31/12, 7 h 47, son essai de la v=34 sur iPhone : l'export va au bout (« le site a pas crash »)**, mais micro-coupures, iPhone qui chauffe, et les poignées des effets et le curseur de lecture restent visibles par-dessus l'export et les écrans d'après. Fait dans la v=35 :
 - Bâtons : `.tl` sans contexte d'empilement, ses `z-index` passaient par-dessus les `.page`. Corrigé par `isolation:isolate` (sans `overflow:hidden`, les blocs dépassent exprès).
 - Rien ne tourne plus pour rien : neige `#snow` arrêtée sous une page, neige de `#pMake` en CSS, « C'est enregistré ! » lit la vidéo enregistrée (`okPlay`) au lieu de refabriquer le montage, « Mes snippets » ne le rejoue plus derrière sur téléphone (`behind`).
-- La branche `claude/project-thread-wg3sta` (écran de fin, `3826525`) est fusionnée ici : l'écran de fin lit le fichier exporté. **Si celle-ci est publiée, l'autre l'est aussi** (même entrée `v16` dans `releases.js` ; compléter son texte avec les effets, ou prendre v17 si l'autre est partie avant).
+- La branche `claude/project-thread-wg3sta` (écran de fin, `3826525`) est fusionnée ici : l'écran de fin lit le fichier exporté. Elle est en ligne depuis (v16).
 - Contrôlé (Chromium, téléphone simulé) : export, fin, doigt sur la vidéo, retour, 2e export, enregistré, autres coupes, Mes snippets, sans erreur ; 0 image de montage par seconde pendant l'export et après l'enregistrement ; écran de fin sans image en retard. 186/186. La chauffe elle-même n'est pas mesurable ici : à confirmer sur son iPhone. L'encodage en chauffe toujours une partie.
 
 **31/12, 7 h 07, son essai de la v=33 sur iPhone : la page s'est fermée pendant l'export**, avec Rejoue, Ralenti, Saccade, Coule, Bave et un filtre (sans Depth map). Cause très probable, pas prouvée sur un vrai iPhone : la mémoire. Corrigé dans la v=34 :
