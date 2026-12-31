@@ -1,6 +1,6 @@
 # Pertes entre les étapes : juste avant de filmer (31/12/2026)
 
-Statut : PRÊT, **PAS EN LIGNE, attend le oui du propriétaire**. Branche `claude/project-thread-vyth9j`, partie de `main` `ab4edd4` (`v17`). `VERSION` `v18` (« v2.9 »), pas de migration. Une autre branche publiée avant : fusionner, refabriquer, prendre le numéro suivant.
+Statut : **EN LIGNE le 31/12 vers 14 h 45**, sur son oui de 14 h 36 (« Mettre en ligne maintenant »). Retour en arrière : `main` `ab4edd4` (`v17`). Branche `claude/project-thread-vyth9j`, partie de `main` `ab4edd4` (`v17`). `VERSION` `v18` (« v2.9 »), pas de migration. Une autre branche publiée avant : fusionner, refabriquer, prendre le numéro suivant.
 Test : https://claude-project-thread-vyth9j.stalak-site.pages.dev/fr/
 
 Suite de sa demande du 31/12, 0 h 04 (les pertes entre les 3 premières étapes, « c'est primordial »). La page du son : `claude-project-thread-vyth9j.md`.
