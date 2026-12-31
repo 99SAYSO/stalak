@@ -98,6 +98,9 @@ function program(P, takes){ const L = P.L, N = Math.max(1, Math.ceil(L * FPS - .
   // the next picture (turns included) where reader v is needed, from m on
   const next = (v, m) => { const i = m % N, u = use[v]; return u[i] >= 0 ? m - i + u[i] : u[0] >= 0 ? m - i + N + u[0] : Infinity; };
   return { P, L, N, K, X, V, n, slow, ways: ways(P, takes), sty: looks(P, takes), next, back, time }; }
+/* a video that has been made, played back as it is (one file, one decoder): what was saved is what is seen, and nothing of the edit is made again.
+   sp: the file, opened (once). L: seconds. shape: [w, h] */
+const whole = (sp, L, [w, h]) => ({ takes: [{ id: 'made', sp, mir: false, at: p => p - .5 / FPS }], P: { L, cuts: [{ a: 0, b: L, k: 0 }], fx: [], made: true, h: Math.round(W * h / w / 2) * 2 } });
 // the slow motions: which take, between which seconds of it
 const ways = (P, takes) => P.fx.filter(e => Montage.SPEED[e.type]).map(e => { const T = takes[e.k], a = T.at(e.w0 + 1e-4), len = e.t - e.w0; return { e, T, a, b: a + Montage.slowT(e.type, len, len), key: [T.id, +!!T.mir, e.type, a.toFixed(3), len.toFixed(3)].join('|') }; });
 
@@ -108,7 +111,7 @@ const readyLook = (s, go, w = W, h = H, key = s.key) => Styles.ready(key, { type
 const readyLooks = (l, go) => Promise.all(l.map(s => { Styles.tune(s.e.type); return readyLook(s, go); }));
 
 const pool = []; let away = false;   // away: the player is put away, its pictures are given back to the phone
-function canvas(){ away = false; const c = pool.pop() || document.createElement('canvas'); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } c.g = c.g || c.getContext('2d', { alpha: false }); return c; }
+function canvas(h = H){ away = false; const c = pool.pop() || document.createElement('canvas'); if (c.width !== W || c.height !== h){ c.width = W; c.height = h; } c.g = c.g || c.getContext('2d', { alpha: false }); return c; }
 const gone = c => { c.width = c.height = 1; }, free = s => { for (const c of [s.a, s.b]) if (c) if (away || pool.length >= 48) gone(c); else pool.push(c); s.a = s.b = s.o = null; };
 
 const hands = new Map();   // the readers, shared by a film and the next one: `take|v`
@@ -120,7 +123,7 @@ class Film {
   nap(){ return new Promise(r => { this.w.push(r); setTimeout(r, 120); }); }
   stop(){ this.alive = false; this.wake(); this.go(false); return this.over; }
   // the edit changes under way (an effect turned off, another format): the pictures already made are shown, the next ones follow the new one
-  change(P){ this.pr = program(P, this.takes); this.aimed = []; this.firstSlow.clear(); this.slows(); }
+  change(P){ if (this.pr.P.made) return; this.pr = program(P, this.takes); this.aimed = []; this.firstSlow.clear(); this.slows(); }
   // is this style shown this time? From its first picture, or not at all
   styleOn(m, i, x){ const pr = this.pr, j = pr.sty.findIndex(s => s.e === x.style), id = 's' + j + '|' + Math.floor(m / pr.N); if (j < 0) return null; if (!this.firstSlow.has(id)) this.firstSlow.set(id, (i === 0 || !pr.X[i - 1] || pr.X[i - 1].style !== x.style) && Styles.has(pr.sty[j].key)); return this.firstSlow.get(id) ? pr.sty[j] : null; }
   // the movements of the slow motions, measured ahead of time
@@ -131,9 +134,9 @@ class Film {
         if (this.head >= this.m0 && m <= this.head){ stat.skip += this.head + 2 - m; m = this.head + 2; } await this.make(m); if (!this.alive) break; if (this.made - this.m0 >= FIRST - 1) this.go(true);
         if (performance.now() - t0 > 7){ await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); } } }
     catch(e){ if (!this.alive) return this.go(false);   // (put away while it was waiting for a picture: nothing has failed)
-      stat.fail++; console.warn('film', e && e.message); this.err = e; this.alive = false; this.go(false); if (Lecteur.onfail) Lecteur.onfail(e); } }
-  async make(m){ const pr = this.pr, i = m % pr.N, p = pr.time(i), k = pr.K[i], x = pr.X[i], T = this.takes[k], f = await this.hand(k).frameAt(clamp(T.at(p), 0, T.sp.end)); if (!this.alive) return;
-    const s = { m, p, k, a: canvas(), b: null, o: null, n: 0, fy: 0, w: pr.V[i], fx: x, us: f ? f.timestamp : -1 }; if (s.w > 0 && !this.slowOn(m, i, x)) s.w = 0; if (f) paint(s.a.g, f, W, H, T.sp, T.mir);
+      stat.fail++; console.warn('film', e && e.message); this.err = e; this.alive = false; this.go(false); if (Lecteur.onfail) Lecteur.onfail(e, !!this.pr.P.made); } }
+  async make(m){ const pr = this.pr, h = pr.P.h || H, i = m % pr.N, p = pr.time(i), k = pr.K[i], x = pr.X[i], T = this.takes[k], f = await this.hand(k).frameAt(clamp(T.at(p), 0, T.sp.end)); if (!this.alive) return;
+    const s = { m, p, k, a: canvas(h), b: null, o: null, n: 0, fy: 0, w: pr.V[i], made: !!pr.P.made, fx: x, us: f ? f.timestamp : -1 }; if (s.w > 0 && !this.slowOn(m, i, x)) s.w = 0; if (f) paint(s.a.g, f, W, h, T.sp, T.mir);
     if (x){ if (x.k != null){ const C = this.takes[x.k], c = await this.hand(x.k).frameAt(clamp(C.at(p), 0, C.sp.end)); if (c && this.alive){ s.b = canvas(); paint(s.b.g, c, W, H, C.sp, C.mir); s.ub = c.timestamp; } }
       else if (x.back) s.o = this.slots.get(m - Math.round(x.back * FPS)) || null;
       else if (x.bands){ s.n = x.bands; s.fy = x.fy; }
@@ -173,7 +176,7 @@ const Faces = (() => { let wk = null, id = 0, idle = 0; const asks = new Map(), 
   const rest = () => { clearTimeout(idle); if (SMALL) idle = setTimeout(end, 30000); };
   function start(){ if (wk) return wk.up; wk = new Worker('visage.mjs', { type: 'module' }); wk.onmessage = e => { const a = asks.get(e.data.id); asks.delete(e.data.id); if (!asks.size) rest(); if (a) e.data.ok ? a.ok(e.data.r || null) : a.no(new Error(e.data.err)); }; wk.onerror = () => { for (const a of asks.values()) a.no(new Error('worker')); asks.clear(); }; return wk.up = send({ base: location.origin + '/vendor/voit-1' }); }
   async function find(T, a, b){ if (!rows.has(T.id)) rows.set(T.id, []); const l = rows.get(T.id), rd = new Reader(T.sp), c = document.createElement('canvas'); c.width = 288; c.height = 512; const g = c.getContext('2d');
-    try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(Math.min(b, T.sp.end) / .2); i++){ if (l[i] !== undefined) continue; const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c), r = await ask({ img: im }, [im]); l[i] = r ? [r.x, r.y, r.w, r.h, r.sc] : null; } }
+    try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(Math.min(b, T.sp.end) / .2); i++){ if (l[i] !== undefined) continue; const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c); const r = await ask({ img: im }, [im]); l[i] = r ? [r.x, r.y, r.w, r.h, r.sc] : null; } }
     catch(e){ console.warn('faces', e && e.message); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(b / .2); i++) if (l[i] === undefined) l[i] = null; } finally { rd.close(); } return l; }
   // for the styles: the same worker, a picture after the other
   // are two hands making a frame (what: hands), is the person well cut out (clean), between two moments of a take? One line every 0.2 s, as for the faces: true, false, undefined when nobody has looked; 0 when the film itself cuts to another shot just before (an already edited video): the cut-out of one would land on the other
@@ -187,7 +190,7 @@ const Faces = (() => { let wk = null, id = 0, idle = 0; const asks = new Map(), 
 /* ---------------- what the page uses ---------------- */
 let film = null, next = null;
 const Lecteur = {
-  FPS, W, H, keyOf, stat, open, forget, start, Reader, Faces, draw, paint, canvas, onfail: null, get film(){ return film; },
+  FPS, W, H, keyOf, stat, whole, once: file => look(null, file), open, forget, start, Reader, Faces, draw, paint, canvas, onfail: null, get film(){ return film; },
   // gets a film ready from a place of the part, while the one on screen goes on with the pictures it has. true when it can start
   async cue(takes, P, from){ const last = next || film, f = next = new Film(takes, P, from, last); const ok = await f.ready; return next === f && ok ? f : null; },
   // the film got ready becomes the one on screen

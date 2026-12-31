@@ -1119,6 +1119,9 @@ function program(P, takes){ const L = P.L, N = Math.max(1, Math.ceil(L * FPS - .
   // the next picture (turns included) where reader v is needed, from m on
   const next = (v, m) => { const i = m % N, u = use[v]; return u[i] >= 0 ? m - i + u[i] : u[0] >= 0 ? m - i + N + u[0] : Infinity; };
   return { P, L, N, K, X, V, n, slow, ways: ways(P, takes), sty: looks(P, takes), next, back, time }; }
+/* a video that has been made, played back as it is (one file, one decoder): what was saved is what is seen, and nothing of the edit is made again.
+   sp: the file, opened (once). L: seconds. shape: [w, h] */
+const whole = (sp, L, [w, h]) => ({ takes: [{ id: 'made', sp, mir: false, at: p => p - .5 / FPS }], P: { L, cuts: [{ a: 0, b: L, k: 0 }], fx: [], made: true, h: Math.round(W * h / w / 2) * 2 } });
 // the slow motions: which take, between which seconds of it
 const ways = (P, takes) => P.fx.filter(e => Montage.SPEED[e.type]).map(e => { const T = takes[e.k], a = T.at(e.w0 + 1e-4), len = e.t - e.w0; return { e, T, a, b: a + Montage.slowT(e.type, len, len), key: [T.id, +!!T.mir, e.type, a.toFixed(3), len.toFixed(3)].join('|') }; });
 
@@ -1129,7 +1132,7 @@ const readyLook = (s, go, w = W, h = H, key = s.key) => Styles.ready(key, { type
 const readyLooks = (l, go) => Promise.all(l.map(s => { Styles.tune(s.e.type); return readyLook(s, go); }));
 
 const pool = []; let away = false;   // away: the player is put away, its pictures are given back to the phone
-function canvas(){ away = false; const c = pool.pop() || document.createElement('canvas'); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } c.g = c.g || c.getContext('2d', { alpha: false }); return c; }
+function canvas(h = H){ away = false; const c = pool.pop() || document.createElement('canvas'); if (c.width !== W || c.height !== h){ c.width = W; c.height = h; } c.g = c.g || c.getContext('2d', { alpha: false }); return c; }
 const gone = c => { c.width = c.height = 1; }, free = s => { for (const c of [s.a, s.b]) if (c) if (away || pool.length >= 48) gone(c); else pool.push(c); s.a = s.b = s.o = null; };
 
 const hands = new Map();   // the readers, shared by a film and the next one: `take|v`
@@ -1141,7 +1144,7 @@ class Film {
   nap(){ return new Promise(r => { this.w.push(r); setTimeout(r, 120); }); }
   stop(){ this.alive = false; this.wake(); this.go(false); return this.over; }
   // the edit changes under way (an effect turned off, another format): the pictures already made are shown, the next ones follow the new one
-  change(P){ this.pr = program(P, this.takes); this.aimed = []; this.firstSlow.clear(); this.slows(); }
+  change(P){ if (this.pr.P.made) return; this.pr = program(P, this.takes); this.aimed = []; this.firstSlow.clear(); this.slows(); }
   // is this style shown this time? From its first picture, or not at all
   styleOn(m, i, x){ const pr = this.pr, j = pr.sty.findIndex(s => s.e === x.style), id = 's' + j + '|' + Math.floor(m / pr.N); if (j < 0) return null; if (!this.firstSlow.has(id)) this.firstSlow.set(id, (i === 0 || !pr.X[i - 1] || pr.X[i - 1].style !== x.style) && Styles.has(pr.sty[j].key)); return this.firstSlow.get(id) ? pr.sty[j] : null; }
   // the movements of the slow motions, measured ahead of time
@@ -1152,9 +1155,9 @@ class Film {
         if (this.head >= this.m0 && m <= this.head){ stat.skip += this.head + 2 - m; m = this.head + 2; } await this.make(m); if (!this.alive) break; if (this.made - this.m0 >= FIRST - 1) this.go(true);
         if (performance.now() - t0 > 7){ await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); } } }
     catch(e){ if (!this.alive) return this.go(false);   // (put away while it was waiting for a picture: nothing has failed)
-      stat.fail++; console.warn('film', e && e.message); this.err = e; this.alive = false; this.go(false); if (Lecteur.onfail) Lecteur.onfail(e); } }
-  async make(m){ const pr = this.pr, i = m % pr.N, p = pr.time(i), k = pr.K[i], x = pr.X[i], T = this.takes[k], f = await this.hand(k).frameAt(clamp(T.at(p), 0, T.sp.end)); if (!this.alive) return;
-    const s = { m, p, k, a: canvas(), b: null, o: null, n: 0, fy: 0, w: pr.V[i], fx: x, us: f ? f.timestamp : -1 }; if (s.w > 0 && !this.slowOn(m, i, x)) s.w = 0; if (f) paint(s.a.g, f, W, H, T.sp, T.mir);
+      stat.fail++; console.warn('film', e && e.message); this.err = e; this.alive = false; this.go(false); if (Lecteur.onfail) Lecteur.onfail(e, !!this.pr.P.made); } }
+  async make(m){ const pr = this.pr, h = pr.P.h || H, i = m % pr.N, p = pr.time(i), k = pr.K[i], x = pr.X[i], T = this.takes[k], f = await this.hand(k).frameAt(clamp(T.at(p), 0, T.sp.end)); if (!this.alive) return;
+    const s = { m, p, k, a: canvas(h), b: null, o: null, n: 0, fy: 0, w: pr.V[i], made: !!pr.P.made, fx: x, us: f ? f.timestamp : -1 }; if (s.w > 0 && !this.slowOn(m, i, x)) s.w = 0; if (f) paint(s.a.g, f, W, h, T.sp, T.mir);
     if (x){ if (x.k != null){ const C = this.takes[x.k], c = await this.hand(x.k).frameAt(clamp(C.at(p), 0, C.sp.end)); if (c && this.alive){ s.b = canvas(); paint(s.b.g, c, W, H, C.sp, C.mir); s.ub = c.timestamp; } }
       else if (x.back) s.o = this.slots.get(m - Math.round(x.back * FPS)) || null;
       else if (x.bands){ s.n = x.bands; s.fy = x.fy; }
@@ -1194,7 +1197,7 @@ const Faces = (() => { let wk = null, id = 0, idle = 0; const asks = new Map(), 
   const rest = () => { clearTimeout(idle); if (SMALL) idle = setTimeout(end, 30000); };
   function start(){ if (wk) return wk.up; wk = new Worker("/assets/visage.0150d81bde.mjs", { type: 'module' }); wk.onmessage = e => { const a = asks.get(e.data.id); asks.delete(e.data.id); if (!asks.size) rest(); if (a) e.data.ok ? a.ok(e.data.r || null) : a.no(new Error(e.data.err)); }; wk.onerror = () => { for (const a of asks.values()) a.no(new Error('worker')); asks.clear(); }; return wk.up = send({ base: location.origin + '/vendor/voit-1' }); }
   async function find(T, a, b){ if (!rows.has(T.id)) rows.set(T.id, []); const l = rows.get(T.id), rd = new Reader(T.sp), c = document.createElement('canvas'); c.width = 288; c.height = 512; const g = c.getContext('2d');
-    try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(Math.min(b, T.sp.end) / .2); i++){ if (l[i] !== undefined) continue; const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c), r = await ask({ img: im }, [im]); l[i] = r ? [r.x, r.y, r.w, r.h, r.sc] : null; } }
+    try { await start(); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(Math.min(b, T.sp.end) / .2); i++){ if (l[i] !== undefined) continue; const f = await rd.frameAt(Math.min(i * .2, T.sp.end)); if (!f) break; paint(g, f, 288, 512, T.sp, T.mir); const im = await createImageBitmap(c); const r = await ask({ img: im }, [im]); l[i] = r ? [r.x, r.y, r.w, r.h, r.sc] : null; } }
     catch(e){ console.warn('faces', e && e.message); for (let i = Math.max(0, Math.floor(a / .2)); i <= Math.ceil(b / .2); i++) if (l[i] === undefined) l[i] = null; } finally { rd.close(); } return l; }
   // for the styles: the same worker, a picture after the other
   // are two hands making a frame (what: hands), is the person well cut out (clean), between two moments of a take? One line every 0.2 s, as for the faces: true, false, undefined when nobody has looked; 0 when the film itself cuts to another shot just before (an already edited video): the cut-out of one would land on the other
@@ -1208,7 +1211,7 @@ const Faces = (() => { let wk = null, id = 0, idle = 0; const asks = new Map(), 
 /* ---------------- what the page uses ---------------- */
 let film = null, next = null;
 const Lecteur = {
-  FPS, W, H, keyOf, stat, open, forget, start, Reader, Faces, draw, paint, canvas, onfail: null, get film(){ return film; },
+  FPS, W, H, keyOf, stat, whole, once: file => look(null, file), open, forget, start, Reader, Faces, draw, paint, canvas, onfail: null, get film(){ return film; },
   // gets a film ready from a place of the part, while the one on screen goes on with the pictures it has. true when it can start
   async cue(takes, P, from){ const last = next || film, f = next = new Film(takes, P, from, last); const ok = await f.ready; return next === f && ok ? f : null; },
   // the film got ready becomes the one on screen
@@ -2088,17 +2091,19 @@ async function build(same){ const run = ++S.run; stopSong(.2); go('build'); $$('
 let pvRaf = 0, ph = null, ck = 0, ckT = 0, pvId = 0, asked = null, seen = null; const [endB, endA] = $$('.duo canvas').map(c => c.getContext('2d', { alpha: false })), onEnd = () => $('#pDone').classList.contains('on');
 const pro = () => S.fx.size > 0 || S.pan === 'mark';
 // gets the pictures of a place of the part ready; the ones on screen go on meanwhile
-function cue(at){ if (asked && asked.at === at && asked.P === S.plan2) return asked.film; asked = { at, P: S.plan2, film: Lecteur.cue(S.takes.map(forFilm), S.plan2, at) }; return asked.film; }
+// a subscriber's end screen plays the very video that was made: the edit is not made again picture by picture beside it (31/12: on an iPhone it missed pictures there)
+const madeFilm = () => S.sub && made && made.film && (onEnd() || isOn('pOk')) ? made.film : null, right = f => !!f.pr.P.made === !!madeFilm();
+function cue(at){ const w = madeFilm(), P = w ? w.P : S.plan2; if (asked && asked.at === at && asked.P === P) return asked.film; asked = { at, P, film: Lecteur.cue(w ? w.takes : S.takes.map(forFilm), P, at) }; return asked.film; }
 function preview(){ go('pv'); count('step_preview'); app.classList.remove('paused'); setLook(); setFmt(); app.classList.toggle('words', S.words); trial(); playPv(0, undefined, true, S.quiet); }
 // opening: the screen has just come. Its first drawing can take a moment: the first picture is shown, and the song starts once it is really on screen
 const painted = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 async function playPv(at = 0, gain, opening, still){ const id = ++pvId; audioCam(false); actx(); let from = at;
   if (OLD) vids.forEach(v => { v.dr = null; v.play().catch(() => {}); });
-  else { const f = Lecteur.film, held = !ph && f && f.alive && S.held === at; if (!held){ const n = await cue(at); asked = null; if (id !== pvId || !n) return; Lecteur.show(n); } S.held = null; if (opening){ const s = Lecteur.film.see(from); if (s){ Two.s = s; Two.p = from; showPv(true); offers(performance.now(), true); } await painted(); if (id !== pvId) return; } }
+  else { const f = Lecteur.film, held = !ph && f && f.alive && S.held === at && right(f); if (!held){ const n = await cue(at); asked = null; if (id !== pvId || !n) return; Lecteur.show(n); } S.held = null; if (opening){ const s = Lecteur.film.see(from); if (s){ Two.s = s; Two.p = from; showPv(true); offers(performance.now(), true); } await painted(); if (id !== pvId) return; } }
   if (still){ if (OLD){ Two.s = oldSee(from); Two.p = from; showPv(true); vids.forEach(v => v.pause()); } S.at = S.held = from; app.classList.add('paused'); return; }
   ph = playSong(S.a + from, { loop: true, gain }); ph.x0 = from; ck = from; ckT = 0; app.classList.remove('paused'); cancelAnimationFrame(pvRaf); pvRaf = requestAnimationFrame(tickPv); }
 function pausePv(){ pvId++; if (!ph) return; const L = S.b - S.a; S.at = ((ck % L) + L) % L; if (!OLD && Lecteur.film){ Lecteur.film.hold(ck); S.held = S.at; } ph = null; stopSong(); if (OLD) vids.forEach(v => v.pause()); cancelAnimationFrame(pvRaf); app.classList.add('paused'); }
-if (window.Lecteur) Lecteur.onfail = async () => { if (OLD || !S.edit) return; OLD = true; const run = S.run, on = !!ph; Lecteur.close(); await loadVideos(); if (run !== S.run) return; makePlan(); fxBtns(); if (on) playPv(clamp(ck % (S.b - S.a), 0, S.b - S.a)); };
+if (window.Lecteur) Lecteur.onfail = async (e, was) => { if (was){ if (made) made.film = null; asked = null; if (S.edit && !document.hidden) playPv(ph ? clamp(ck % (S.b - S.a), 0, S.b - S.a) : S.at || 0); return; } if (OLD || !S.edit) return; OLD = true; const run = S.run, on = !!ph; Lecteur.close(); await loadVideos(); if (run !== S.run) return; makePlan(); fxBtns(); if (on) playPv(clamp(ck % (S.b - S.a), 0, S.b - S.a)); };
 /* the place in the part, the turns of the song included. The song's own clock goes forward by small steps on some phones: the pictures follow it smoothly */
 function clock(ts){ const raw = Math.max(ph.x0, ph.raw()), dt = ckT ? Math.min(.25, (ts - ckT) / 1000) : 0; ckT = ts; const d = raw - ck - dt; ck = !dt || Math.abs(d) > .12 ? raw : Math.max(ck, ck + dt + d * .08); return ck; }
 /* the movement before the detail: on a device that does not keep up (pictures missed, or a hole of more than 45 ms, several times in a second and a half), the video on the screen is
@@ -2109,7 +2114,7 @@ function pace(ts){ const d = ts - PC.at, L = Lecteur.stat, m = L.late + L.skip, 
 function tickPv(ts){ if (!ph || S.s !== 'pv') return; pvRaf = requestAnimationFrame(tickPv); pace(ts); const L = S.b - S.a, x = clock(ts), p = x % L, s = OLD ? oldSee(p) : Lecteur.film.see(x); if (!s) return; Two.p = p; const fresh = OLD || Two.s !== s; Two.s = s; showPv(); offers(ts, fresh); if (onEnd()) return;
   for (const l of TL) if (l.u && (l.dataset.in !== 'fx' || S.pan === 'fx')) l.u.style.transform = `translateX(${p / L * l.wide}px)`; }
 // the picture of the montage's screen: drawn when it changes, not at every refresh
-function showPv(force){ const s = Two.s, q = pro(); if (!s || onEnd() || !force && !OLD && seen && seen.s === s && seen.q === q) return; seen = { s, q }; Lecteur.draw(sg, scr.width, scr.height, s, q); if (D){ D.look(S.look); D.over(sg, S.a + Two.p, false); } mark(); }
+function showPv(force){ const s = Two.s, q = pro(); if (!s || s.made || onEnd() || !force && !OLD && seen && seen.s === s && seen.q === q) return; seen = { s, q }; Lecteur.draw(sg, scr.width, scr.height, s, q); if (D){ D.look(S.look); D.over(sg, S.a + Two.p, false); } mark(); }
 // the watermark over the preview: the same, at the same place and at the same moments as in the video that is saved. Its cross goes with it
 let mk0 = ''; function mark(){ const m = !S.sub && D ? D.markAt(S.a + Two.p) : null, k = m ? [m.src.slice(-40), m.x, m.y, m.w].join() : ''; if (k === mk0) return; mk0 = k; app.classList.toggle('mk', !!m); if (!m) return; const e = $('#wm'); if (e.src !== m.src) e.src = m.src; Offer.badge(m.src);
   for (const [k, v] of [['--mx', m.x], ['--my', m.y], ['--mw', m.w], ['--mh', m.h]]) app.style.setProperty(k, v.toFixed(5)); app.classList.toggle('mt', m.y < .5); }
@@ -2210,7 +2215,9 @@ async function exportIt(again){ const run = ++S.run; pausePv(); app.classList.re
   try { await door(); if (run !== S.run) return; feed(); asked = null; S.held = null; f = film1(); await Lecteur.away(f.keys()); if (run !== S.run) return; const p0 = S.plan2.fx.some(e => e.style) && S.sub ? .12 : 0; if (p0){ const see = setInterval(() => { if (S.off || run !== S.run) f.stop(); }, 150); try { await f.prepare(q => { if (run === S.run && !S.off) pct(q * p0); }); } finally { clearInterval(see); } if (run !== S.run) return; } r = S.off ? { ok: false, cat: 'cancel' } : await D.run({ list: [f], on: q => { if (run === S.run && !S.off) pct(p0 + q * (1 - p0)); }, off }); }
   catch(e){ console.warn('export', e); r = { ok: false, cat: D ? 'other' : 'net' }; } finally { if (f) f.stop(); }
   if (run !== S.run) return; if (!r.ok){ page(''); preview(); if (r.cat !== 'cancel') toast(t({ memory: 'xMem', refused: 'xMem', hidden: 'xHid', net: 'tNet' }[r.cat] || 'xOff'), 7000); return; }
-  pct(1); made = { blob: r.blob, name: r.name, wm: r.wm }; if (r.wm && S.sub && again !== true) return exportIt(true); if (S.bought === 1 && !r.wm){ S.bought = 2; D.ev('paid_proj_clean'); } done(); draft(true); }
+  pct(1); made = { blob: r.blob, name: r.name, wm: r.wm }; if (r.wm && S.sub && again !== true) return exportIt(true); if (S.bought === 1 && !r.wm){ S.bought = 2; D.ev('paid_proj_clean'); } await openMade(); if (run !== S.run) return; done(); draft(true); }
+// the video that was made, ready to be played on the end screen. Not readable here: the edit is played, as in the montage
+async function openMade(){ const m = made; if (!m || !S.sub || m.wm || OLD) return; const sp = await Promise.race([Lecteur.once(m.blob).catch(() => null), wait(4000)]); if (sp && Math.abs(sp.end - (S.b - S.a)) < .5) m.film = Lecteur.whole(sp, S.b - S.a, S.fmt.split(':').map(Number)); }
 // the two versions of the snippet at this moment, as the player has them: a, the free one, b, the Pro one
 const Two = { s: null, p: 0, x: 0, bar: null, free: 0, t0: 0 }, okG = $('.okt canvas').getContext('2d'), phG = $$('.crd canvas').map(c => c.getContext('2d')), tiles = $$('.ft canvas'), fxT = {}; $$('[data-fx]').forEach(b => { fxT[b.dataset.fx] = $('canvas', b); });
 const DUO = { e: $('#pDone'), d: $('.duo'), cv: $('.cv'), in: $('.cv canvas'), bn: $('.duo>.bn'), gl: $('.gl'), a: $('.wA'), b: $('.wB'), of: [null, null], lit: false, n: 0, now: -1 };
@@ -2225,7 +2232,7 @@ function offers(now, fresh){ const { s, p } = Two; if (!s) return; if (S.pan ===
   const e = S.plan2 && S.plan2.fx.find(e => !e.wait && p >= e.w0 - .02 && p < e.t + (e.type === 'clin' || e.type === 'replay' ? .55 : .3)), k = $('.stk'), on = !!e && Two.x > .9; if (on !== k.classList.contains('on')){ if (on){ k.textContent = t('n_' + e.type); k.classList.toggle('l', !!(Two.k = !Two.k)); } k.classList.toggle('on', on); } }
 /* the snippet at this moment as it is saved for free (its cuts, its watermark, no Pro filter), or as a subscriber saves it (the effects, the filter that is on, no watermark) */
 const lay = [0, 1].map(() => document.createElement('canvas'));
-function face(g, w, h, s, p, p1){ Lecteur.draw(g, w, h, s, p1); if (D){ D.look(p1 || !proLook(S.look) ? S.look : 'none'); D.over(g, S.a + p, !p1); } else if (!p1) Offer.mark(g, w, h); }
+function face(g, w, h, s, p, p1){ if (s.made) return Lecteur.draw(g, w, h, s, false); Lecteur.draw(g, w, h, s, p1); if (D){ D.look(p1 || !proLook(S.look) ? S.look : 'none'); D.over(g, S.a + p, !p1); } else if (!p1) Offer.mark(g, w, h); }
 function version(p1, w, h, s, p){ const c = lay[+p1]; if (c.width !== w || c.height !== h){ c.width = w; c.height = h; } face(c.getContext('2d', { alpha: false }), w, h, s, p, p1); return c; }
 // the end screen: each version on its own canvas, once for each picture, and only when it can be seen
 function sides(){ const { s, p, x } = Two, one = (g, k) => { if (DUO.of[k] === s) return; DUO.of[k] = s; face(g, g.canvas.width, g.canvas.height, s, p, !!k); }; if (!s) return; if (x > 0) one(endB, 1); if (x < 1) one(endA, 0); }
@@ -2250,7 +2257,7 @@ async function post(e){ const m = isOn('pSn') ? S.see : S.made[0], tk = e.classL
 const okV = $('.okt video'); okV.onplaying = () => okV.classList.add('on');
 function okStop(){ if (!okV.src) return; okV.classList.remove('on'); okV.pause(); okV.removeAttribute('src'); okV.load(); }
 function okPlay(m){ if (!m.blob || RM) return; okV.muted = true; okV.src = m.at0 = m.at0 || URL.createObjectURL(m.blob); okV.play().catch(() => {}); }
-function saved(){ if (isOn('pOk')) return; count('nx_shown'); told(); S.kept = S.takes; const m = S.mine = snap(), c = document.createElement('canvas'); c.width = 432; Object.assign(m, made || {}, { fresh: true, at: Date.now() }); m.g = sized(c, m).getContext('2d'); S.made.unshift(m); sized(okG.canvas, m); page('pOk'); freeDraw(okG); freeDraw(m.g); pausePv(); app.classList.remove('paused'); okPlay(m); hold1(m); }
+function saved(){ if (isOn('pOk')) return; count('nx_shown'); told(); S.kept = S.takes; const m = S.mine = snap(), c = document.createElement('canvas'); c.width = 432; Object.assign(m, made || {}, { film: null, fresh: true, at: Date.now() }); m.g = sized(c, m).getContext('2d'); S.made.unshift(m); sized(okG.canvas, m); page('pOk'); freeDraw(okG); freeDraw(m.g); pausePv(); app.classList.remove('paused'); okPlay(m); hold1(m); }
 /* it stays in this browser for the next visit, with what it is made of when there is room (garde.js) */
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6), editOf = m => { const e = { fx: m.fx, lyr: m.lyr, used: m.used, fxUser: !!S.fxUser }; for (const q of KEEP) if (q !== 'song') e[q] = m[q]; return e; };
 const srcOf = m => S.mode === 'demo' || !m.song.demo && !m.song.file ? null : { song: { name: m.song.name, demo: m.song.demo, blob: m.song.demo ? null : m.song.file }, takes: m.takes.map(k => ({ name: k.name, thumb: k.thumb, dur: k.dur, off: k.off, mir: k.mir, own: !!k.own, free: !!k.free, odd: k.odd || '', blob: k.file })) };
@@ -2262,7 +2269,7 @@ async function hold1(m){ if (!m.blob) return; m.id = dr || uid(); dr = null; tab
 const TAB = 'stalak:v2', tab = v => { try { if (v === undefined) return (sessionStorage.getItem(TAB) || '').split('|'); v ? sessionStorage.setItem(TAB, v) : sessionStorage.removeItem(TAB); } catch(e){} return ['']; };
 let dr = null, drS = '', drW = '', drOn = false; const drSig = () => JSON.stringify([editOf(snap()), S.takes.map(k => [k.url, k.off]), onEnd() && made ? made.name : 0]);
 async function draft(now){ if (drOn || S.mode === 'demo' || S.s !== 'pv' || !S.edit || !Two.s || S.mine || isOn('pMake') || isOn('pOk') || !S.takes.every(k => k.file)) return; const k = drSig(); if (k === drS) return; if (k !== drW && !now){ drW = k; return; }
-  drOn = true; drS = k; const m = snap(), end = onEnd() && !!made, id = m.id = dr = dr || uid(); if (end) Object.assign(m, made); m.at = Date.now();
+  drOn = true; drS = k; const m = snap(), end = onEnd() && !!made, id = m.id = dr = dr || uid(); if (end) Object.assign(m, made, { film: null }); m.at = Date.now();
   try { const x = await kept1(m, { draft: true, end, poster: card(m) }); if (dr !== id) return; if (x){ tab(id + '|0' + (end ? '|e' : '')); S.made = S.made.filter(q => !q.draft); S.dr = x; } } finally { drOn = false; } }
 setInterval(draft, 2500); for (const [w, k] of [[document, 'visibilitychange'], [window, 'pagehide']]) w.addEventListener(k, () => { if (k === 'pagehide' || document.hidden) draft(true); });
 // left for another one: it is on the line at once
@@ -2274,7 +2281,7 @@ const past = x => { const c = document.createElement('canvas'), m = { id: x.id, 
 async function resume(x){ $('#pMake h2').textContent = t('bkT'); app.classList.add('bk'); page('pMake'); const n = +tab()[1] || 0, e = x.end ? '|e' : ''; tab(x.id + '|' + (n + 1) + e);
   // the plan first: a subscriber does not see the offer go by
   const plan = x.end && Promise.race([door().then(d => d.me()).catch(() => {}), wait(5000)]); if (!await undo(x)) return false; const run = S.run; go('pv'); setLook(); setFmt(); await prepare(run); await plan; if (run !== S.run) return true; dr = x.id; S.dr = x; const v = x.end && await Garde.video(x.id).catch(() => null);
-  actx(); if (ac.state !== 'running') await wait(200); if (run !== S.run) return true; app.classList.remove('bk'); if (v) made = { blob: v, name: x.file, wm: x.wm }; if (v && S.sub && x.wm){ toast(t('tSub'), 5000); exportIt(); return true; }
+  actx(); if (ac.state !== 'running') await wait(200); if (run !== S.run) return true; app.classList.remove('bk'); if (v) made = { blob: v, name: x.file, wm: x.wm }; if (v) await openMade(); if (run !== S.run) return true; if (v && S.sub && x.wm){ toast(t('tSub'), 5000); exportIt(); return true; }
   // no sound without a touch: the first picture waits for it
   S.quiet = true; if (v) done(); else { page(''); preview(); } S.quiet = false; if (ac.state === 'running') playPv(0); else addEventListener('click', () => { if (run === S.run && !ph && S.s === 'pv' && !S.pan && (onEnd() || !app.classList.contains('paged'))) playPv(0); }, { capture: true, once: true });
   drS = drSig(); setTimeout(() => { if (dr === x.id) tab(x.id + '|0' + (onEnd() ? '|e' : '')); }, 8000); return true; }
@@ -2376,7 +2383,7 @@ const ACT = {
   post, 'nx-cuts'(){ count('nx_cut'); S.mine = null; page(''); remix(); }, 'nx-part'(){ count('nx_part'); again(); }, 'ok-end'(){ appOffer() || lib(null, spot(okG.canvas)); },
   'acc-app'(){ appShow('acc'); }, 'app-back': appOut, async 'app-go'(){ const e = V2.bip; if ($('#pApp').dataset.w === 'ok' || !e) return appOut(); count('app_go'); V2.bip = null; try { e.prompt(); const c = await e.userChoice; if (c && c.outcome === 'accepted') return appIn(); } catch(x){} if (isOn('pApp')) appDraw(appSeen() === 'ok'); },
   'lib-back': leave, 'lib-film'(e){ if (S.pack && e.classList.contains('gob')) return savePack(); const c = S.came; told(); if (!c || c.s === 'pv' || c.s === 'home' || !c.st.takes.length) return anew(); leave(); }, snip(e){ snip(e.m, $('.hg', e)); }, 'sn-back': unsee, 'sn-play'(){ if (S.see.old) return old1.paused ? (app.classList.remove('paused'), old1.play().catch(() => {})) : (old1.pause(), app.classList.add('paused')); if (S.mine === S.see) ph ? pausePv() : playPv(S.at || 0); },
-  'sn-edit'(){ if (S.see.old) return reopen(S.see); page(''); const go_ = S.mine === S.see; S.mine = null; drS = drSig(); if (go_){ showPv(true); ph ? fade(1) : playPv(S.at || 0); } },
+  'sn-edit'(){ if (S.see.old) return reopen(S.see); page(''); const go_ = S.mine === S.see; S.mine = null; drS = drSig(); if (go_){ showPv(true); ph && right(Lecteur.film || { pr: { P: {} } }) ? fade(1) : playPv(S.at || 0); } },
   // accD: the account opened by its own button, from the home or the camera. Its arrow goes back there, and not to « Mes snippets »
   acc0(){ $('#toast').classList.remove('on'); if (S.s === 'ready') stopSong(.25); S.came = { s: S.s, st: snap(), live: !!S.stream }; S.accD = true; me(); page('pAcc'); }, acc(){ S.accD = false; me(); page('pAcc'); }, 'acc-log'(){ door().then(() => D.account(), () => toast(t('tNet'))); }, 'acc-help'(){ door().then(() => D.help(), () => toast(t('tNet'))); }, 'acc-about'(){ V2.about(); Retour.step(); }, 'acc-back'(){ if (S.accD) return leave(); hang(); page('pLib'); }, 'acc-how'(e){ e.setAttribute('aria-expanded', e.getAttribute('aria-expanded') !== 'true'); },
   lang(){ speak(S.lang === 'fr' ? 'en' : 'fr'); }
@@ -2449,8 +2456,10 @@ $('#tapv').addEventListener('click', () => { if (S.pan) return /^(song|got)$/.te
 $('#card').addEventListener('click', () => { if (S.pan) return outPan(); ph && ac && ac.state === 'running' ? pausePv() : playPv(S.at || 0); });   // the sound held by the phone (a call, a page that came back by itself): the tap starts it, it does not pause
 $('#uTime .tl').addEventListener('click', e => { if (!e.target.closest('b') && !(performance.now() - e.currentTarget.done < 400)) ACT['pan-cuts'](); }); for (const l of TL) slideFx(l);
 { const d = $('.duo'); let on = false, r; const at = e => { Two.free = Infinity; setX(clamp(1 - (e.clientX - r.left) / r.width, 0, 1)); sides(); }, off = () => { if (on){ on = false; Two.free = performance.now() + 2200; } };
-  d.addEventListener('pointerdown', e => { on = true; r = d.getBoundingClientRect(); try { d.setPointerCapture(e.pointerId); } catch(x){} at(e); }); d.addEventListener('pointermove', e => { if (on) at(e); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(k, off);
-  d.addEventListener('keydown', e => { const s = { ArrowLeft: .1, ArrowRight: -.1 }[e.key]; if (!s) return; e.preventDefault(); Two.free = performance.now() + 4000; setX(clamp(Math.round((Two.x + s) * 10) / 10, 0, 1)); sides(); }); }
+  // a subscriber has one video there and no bar: a finger on it used to bring the free one back over it, out of step (31/12). It only starts a sound that the phone had stopped
+  d.addEventListener('pointerdown', e => { if (S.sub) return; on = true; r = d.getBoundingClientRect(); try { d.setPointerCapture(e.pointerId); } catch(x){} at(e); }); d.addEventListener('pointermove', e => { if (on) at(e); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(k, off);
+  d.addEventListener('pointerup', () => { if (S.sub && !(ph && ac && ac.state === 'running')) playPv(S.at || 0); });
+  d.addEventListener('keydown', e => { if (S.sub) return; const s = { ArrowLeft: .1, ArrowRight: -.1 }[e.key]; if (!s) return; e.preventDefault(); Two.free = performance.now() + 4000; setX(clamp(Math.round((Two.x + s) * 10) / 10, 0, 1)); sides(); }); }
 // « Mon fichier »: on an iPhone or an iPad the page's own list opens Files at once (never "audio/mp4" in it either, its kind is a video one there). The other devices take any sound
 if (!IOS) $('#fSong').accept = 'audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg';
 for (const i of ['#fSong', '#fSongV']) $(i).addEventListener('cancel', () => { count('home_pick_none'); if ((IOS || DROID) && !S.song && S.pan === 'song'){ finder('bl'); openPan('find'); } });   // back from the files or the videos without a song: where it hides
