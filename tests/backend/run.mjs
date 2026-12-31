@@ -4681,7 +4681,7 @@ test('audit 6/11 n°15 and 16: an older Paddle message never overwrites a newer 
 
 test('audit 6/11 n°14: the help guide says packs from 2 playbacks (as everywhere else)', async () => {
   const g = readFileSync(join(root, 'functions/_lib/help-guide.js'), 'utf8');
-  assert.ok(!/3 playbacks/.test(g)); assert.equal((g.match(/2 playbacks/g) || []).length, 2);   // 31/12: 4 before; the two lines on the plans no longer sell packs (previous version only)
+  assert.ok(!/3 playbacks/.test(g)); assert.equal((g.match(/2 playbacks/g) || []).length, 4);
 });
 
 // ---- report of 7/11: sources of the visits, funnel per source, payment window closed, e-mails of free users ----
@@ -6749,11 +6749,11 @@ test('versements 5/12: month by month what customers paid and what comes back (P
   assert.deepEqual(csvRows('a,b\n"x, ""y""",2\r\n'), [['a', 'b'], ['x, "y"', '2']]);
 });
 
-test('31/12: the previous version is closed; only who subscribed before 1/01 still opens it, until 31/01', async () => {
+test('31/12: the previous version is closed; only a subscriber still opens it', async () => {
   const { oldOpen, oldPage } = await import('../../functions/_lib/oldversion.js');
   const DAY = 864e5, at = Date.UTC(2027, 0, 5), real = Date.now, sub = { status: 'active', started_at: at - 20 * DAY, current_period_end: at + 10 * DAY };
-  assert.equal(oldOpen(sub, at), true); assert.equal(oldOpen(sub, Date.UTC(2027, 1, 1)), false, 'over on 1/02'); assert.equal(oldOpen(sub, at, false), false, 'closed for all');
-  assert.equal(oldOpen({ ...sub, started_at: Date.UTC(2027, 0, 2) }, at), false, 'a new subscriber'); assert.equal(oldOpen({ ...sub, status: 'canceled' }, at), false); assert.equal(oldOpen(null, at), false);
+  assert.equal(oldOpen(sub, at), true); assert.equal(oldOpen(sub, at, false), false, 'closed for all');
+  assert.equal(oldOpen({ ...sub, started_at: Date.UTC(2027, 0, 2) }, at), true, 'a new subscriber too'); assert.equal(oldOpen({ ...sub, status: 'canceled' }, at), false); assert.equal(oldOpen(null, at), false);
   const env = makeEnv(), page = (path, cookie) => oldPage({ env, request: new Request('https://stalak.app' + path, { headers: cookie ? { Cookie: cookie } : {} }), next: async () => new Response('v1') });
   Date.now = () => at;
   try {

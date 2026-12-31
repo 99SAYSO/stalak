@@ -3,7 +3,7 @@
 **PAS EN LIGNE, attend le oui du propriétaire.** Pas de migration. Partie de `main` 9af95f38 (v15).
 
 ## Fait
-- `/v1/` et `/fr/v1/` ramènent à l'accueil (`functions/_lib/oldversion.js`). Exception, sa décision du 31/12 (6 h 45) : abonnés d'avant le 1/01/2027, jusqu'au 31/01 inclus, comme promis dans le mail du mode Clip. `OLD_FOR_SUBSCRIBERS = false` ferme pour tous. Le moteur de la V1 chargé derrière la V2 n'est pas touché.
+- `/v1/` et `/fr/v1/` ramènent à l'accueil pour les visiteurs et les gratuits (`functions/_lib/oldversion.js`). Tous les abonnés la gardent : le propriétaire veut garder packs de 5 à 30, mot par mot et sauvegarde en ligne (31/12, 9 h 46), et la V2 ne les a pas encore (fil « Remettre packs, paroles et sauvegarde »). Quand elle les aura : `OLD_FOR_SUBSCRIBERS = false`, pas avant le 31/01/2027 (mode Clip).
 - `/api/me` : `entitlements.old`, seul cas où la ligne « L'ancienne version » se montre dans « Mon compte ».
 - Page après abonnement (`V2.merci`) et « Ton compte » (`account()`), dans `src/v2/compte.js` et `compte.css`.
 - `functions/_lib/spotify.js` : même correctif que f0o8r9, sans lui Cloudflare refuse les mises en place.
@@ -17,10 +17,9 @@
 3. Pousser `main` avant la branche.
 
 ## Textes corrigés (31/12, version de test)
-- Page des formules de la V2 : `src/v2/formules.json` (textes remplacés et lignes enlevées), appliqué par `porte.py` et `fabrique.py`. `src/markup.html` et `src/app.js` ne changent pas, l'ancienne version garde ses textes.
-- `site_src/fr/tarifs.html`, `pricing.html`, `fr/conditions.html`, `terms.html`, `functions/_lib/help-guide.js` (lignes des formules).
+- Seuls sont retirés : choix et collection de badges, tailles de texte, calage au tap. Packs, mot par mot, karaoké et sauvegarde en ligne restent vendus.
+- Page des formules de la V2 : `src/v2/formules.json`, appliqué par `porte.py` et `fabrique.py` (`src/markup.html` et `src/app.js` ne changent pas). Et `site_src/fr/tarifs.html`, `pricing.html`, `fr/conditions.html`, `terms.html`.
 
 ## Reste
-- Une cinquantaine de guides (`site_src/*.html`, `site_src/fr/*.html`), `llms.txt`, deux avis de clients et la confidentialité citent encore packs, karaoké, 100 Go ou badges.
-- Conditions, section des changements : e-mail 30 jours avant un changement important. Le mail du mode Clip disait « Le reste de ton abonnement ne change pas » : prévenir les abonnés actuels de la fin des packs, du mot par mot, des badges et de la sauvegarde en ligne. Décision du propriétaire.
+- E-mail aux abonnés : aucun pour l'instant. Il en faudra un 30 jours avant la fermeture complète.
 - Jamais essayé : vrai iPhone, vrai paiement.

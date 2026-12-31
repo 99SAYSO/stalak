@@ -42,8 +42,8 @@ COMPTE ET STALAK PRO
 - Sur un nouvel appareil, un code est envoyé par e-mail après le mot de passe ; l'appareil est ensuite reconnu 90 jours.
 - Mot de passe perdu : « Mot de passe oublié ? » sur la page de connexion. Compte créé avec un code seul : « Crée ton mot de passe ». Trop d'erreurs : attendre 15 minutes ou choisir un nouveau mot de passe.
 - Gratuit, sans compte : montage illimité sur le rythme, paroles en phrases entières taille M, import des paroles et calage au tap (pas de paroles automatiques), 3 filtres (Givre, Film 35 mm, Noir & blanc), avec le filigrane Stalak sur chaque vidéo.
-- Stalak Pro : 7,99 $ par mois ou 49,99 $ par an. Sans filigrane, effets premium, tous les filtres, paroles automatiques (20 par jour).
-- Stalak Creator Plus : 14,99 $ par mois ou 99,99 $ par an. Tout Pro, plus 10 vidéos d’un coup, les paroles automatiques 60 par jour et « Parler à un humain ».
+- Stalak Pro : 7,99 $ par mois ou 49,99 $ par an. Sans filigrane, effets premium, paroles mot par mot et karaoké (toutes les tailles), tous les filtres, paroles automatiques (20 par jour).
+- Stalak Creator Plus : 14,99 $ par mois ou 99,99 $ par an. Tout Pro, plus le générateur de packs (5 à 30 vidéos aux coupes différentes, à partir de 2 playbacks), les paroles automatiques 60 par jour, la sauvegarde en ligne (100 Go) et « Parler à un humain ».
 - Prix en dollars : Paddle les convertit dans la monnaie du pays et ajoute la TVA. Un abonné garde son prix.
 - Changer de formule : page des formules. Passer à Creator Plus (ou à l'annuel) : tout de suite, la différence au prorata, montant affiché avant. Revenir à Pro : au prochain renouvellement, rien n'est remboursé. Pendant la première semaine d'un abonnement qui vient de commencer par une offre, passer à Creator Plus est possible tout de suite aussi, mais sans prorata : on paie le prix normal de Creator Plus, affiché avant ; dès que c'est payé, la première semaine s'arrête et Pro n'est pas prélevé (l'e-mail « abonnement annulé » de Paddle parle de cette première semaine, pas de Creator Plus). Carte refusée : rien ne change. Les autres changements attendent la fin de cette semaine, la page des formules donne le jour.
 - Paiement sécurisé par Paddle (revendeur officiel, qui envoie le reçu). Après le paiement, le compte passe à la formule choisie en quelques secondes.
@@ -111,8 +111,8 @@ ACCOUNT AND STALAK PRO
 - On a new device, a code is emailed after the password; the device is then remembered for 90 days.
 - Lost password: "Forgot your password?" on the sign-in page. Account made with an email code only: "Create your password". Too many tries: wait 15 minutes or choose a new password.
 - Free, no account: unlimited editing on the beat, lyrics as whole lines in size M, lyrics import and tap sync (no auto lyrics), 3 filters (Frost, 35 mm film, Black & white), with the Stalak watermark on every video.
-- Stalak Pro: $7.99 a month or $49.99 a year. No watermark, premium effects, every filter, auto lyrics (20 a day).
-- Stalak Creator Plus: $14.99 a month or $99.99 a year. Everything in Pro, plus 10 videos at once, auto lyrics 60 a day and "Talk to a human".
+- Stalak Pro: $7.99 a month or $49.99 a year. No watermark, premium effects, word-by-word and karaoke lyrics (all sizes), every filter, auto lyrics (20 a day).
+- Stalak Creator Plus: $14.99 a month or $99.99 a year. Everything in Pro, plus the pack generator (5 to 30 videos with different cuts, from 2 playbacks), auto lyrics 60 a day, online saving (100 GB) and "Talk to a human".
 - Prices in dollars: Paddle converts them to the local currency and adds the VAT. Subscribers keep their price.
 - Changing plan: the plans page. Up to Creator Plus (or to yearly): right away, the difference prorated, amount shown first. Back to Pro: at the next renewal, nothing refunded. During the first week of a subscription that has just started with an offer, going up to Creator Plus works right away too, but it isn't prorated: the normal price of Creator Plus, shown first; once it's paid, the first week stops and Pro isn't charged (Paddle's "subscription canceled" e-mail is about that first week, not about Creator Plus). Card declined: nothing changes. Other changes wait for the end of that week, the plans page gives the day.
 - Secure payment by Paddle (the official reseller, which sends the receipt). After paying, the account switches to the chosen plan in a few seconds.
@@ -159,9 +159,9 @@ const SITE_V2_FR = `LE SITE (nouvelle version : la caméra est l'accueil)
 5. « Enregistrer ma vidéo » prépare la vidéo (rester sur la page), puis « Enregistrer gratuitement » la garde avec le filigrane Stalak. Sur téléphone, la liste de partage s'ouvre : sur iPhone, y toucher « Enregistrer la vidéo » la met dans Photos ; TikTok ou Instagram s'ouvrent avec la vidéo dedans. Sur ordinateur, elle va dans les téléchargements.
 - Le montage est illimité et sans pub. Pour une vidéo sans filigrane : la petite croix à côté du filigrane, ou l'écran « Ta vidéo est prête ».
 - Après : un deuxième snippet avec le même son (« D'autres coupes », « Un autre passage », ou « 10 vidéos d'un coup » avec Stalak Creator Plus).
-6. Le logo Stalak en haut à gauche ouvre « Mes snippets » : les 12 dernières vidéos, gardées sur cet appareil seulement ; « Modifier le montage » marche pour les 3 dernières. De là, « Compte » ouvre « Mon compte » : la formule, « Me connecter », « Comment ça marche », « Nous écrire » (cette aide), la langue.
-- L'ancienne version de Stalak est fermée : les coupes à la main, le rythme réglé au TAP, les paroles mot par mot ou karaoké et les packs de 5 ou 30 n'existent plus. Ne jamais les proposer. Seule exception : les personnes abonnées avant le 1er janvier 2027 voient encore « L'ancienne version » dans « Mon compte », jusqu'au 31 janvier 2027, pour le mode Clip et leurs projets en ligne.
-- Le mode Clip (vidéo 16:9 du morceau entier) n'est plus proposé. Les personnes abonnées avant le 1er janvier 2027 le trouvent encore dans « L'ancienne version », jusqu'au 31 janvier 2027.
+6. Le logo Stalak en haut à gauche ouvre « Mes snippets » : les 12 dernières vidéos, gardées sur cet appareil seulement ; « Modifier le montage » marche pour les 3 dernières. De là, « Compte » ouvre « Mon compte » : la formule, « Me connecter », « Comment ça marche », « Nous écrire » (cette aide), la langue, « L'ancienne version ».
+- « L'ancienne version » (dans « Mon compte », pour les abonnés seulement ; fermée aux autres) garde ce que la nouvelle n'a pas : les coupes à la main, le rythme réglé au TAP, les styles de paroles, les packs de 5 ou 30, la Galerie des projets en ligne. L'abonnement y marche pareil.
+- Le mode Clip (vidéo 16:9 du morceau entier) n'est plus proposé. Les personnes déjà abonnées le trouvent encore dans l'ancienne version, jusqu'au 31 janvier 2027.
 - En cas de problème : dans cette fenêtre d'aide, « Copier les infos pour l'équipe » (sous la zone de texte) copie le journal technique, à envoyer à l'équipe Stalak.
 
 `;
@@ -181,9 +181,9 @@ const SITE_V2_EN = `THE SITE (new version: the camera is the home)
 5. "Save my video" gets the video ready (stay on the page), then "Save for free" keeps it with the Stalak watermark. On a phone, the share sheet opens: on an iPhone, "Save Video" there puts it in Photos; TikTok or Instagram open with the video in. On a computer, it goes to the downloads.
 - Editing is unlimited, with no ads. For a video without the watermark: the small cross next to the watermark, or the "Your video is ready" screen.
 - After that: a second snippet with the same song ("Other cuts", "Another part", or "10 videos at once" with Stalak Creator Plus).
-6. The Stalak logo at the top left opens "My snippets": the last 12 videos, kept on this device only; "Change the edit" works for the last 3. From there, "Account" opens "My account": the plan, "Log in", "How it works", "Contact us" (this help), the language.
-- The previous version of Stalak is closed: cutting by hand, setting the tempo by tapping, word-by-word or karaoke lyrics and packs of 5 or 30 are gone. Never suggest them. One exception: people who subscribed before January 1, 2027 still see "The previous version" in "My account", until January 31, 2027, for music video mode and their online projects.
-- Music video mode (a 16:9 video of the whole song) is no longer offered. People who subscribed before January 1, 2027 still find it in "The previous version", until January 31, 2027.
+6. The Stalak logo at the top left opens "My snippets": the last 12 videos, kept on this device only; "Change the edit" works for the last 3. From there, "Account" opens "My account": the plan, "Log in", "How it works", "Contact us" (this help), the language, "The previous version".
+- "The previous version" (in "My account", for subscribers only; closed to everyone else) keeps what the new one does not have: cutting by hand, setting the tempo by tapping, the lyrics styles, packs of 5 or 30, the Gallery of online projects. The subscription works there too.
+- Music video mode (a 16:9 video of the whole song) is no longer offered. People who already subscribe still find it in the previous version, until January 31, 2027.
 - If something goes wrong: in this help window, "Copy info for the team" (under the text box) copies the technical log, to send to the Stalak team.
 
 `;
@@ -191,24 +191,24 @@ const SITE_V2_EN = `THE SITE (new version: the camera is the home)
 const LINES_V2_FR = [
   ['- Bouton « Connexion » en haut', '- Se connecter : logo Stalak en haut à gauche, « Compte », puis « Me connecter ». « Créer un compte » : e-mail + mot de passe (8 caractères au moins), puis un code à 6 chiffres reçu par e-mail (regarder aussi les spams ; le code marche 10 minutes). Aussi « Continuer avec Google ».'],
   ['- Gratuit, sans compte :', '- Gratuit, sans compte : montage illimité sur le rythme, paroles à coller, 3 filtres (Givre, Film 35 mm, Noir & blanc), avec le filigrane Stalak sur chaque vidéo.'],
-  ['- Stalak Pro :', '- Stalak Pro : 7,99 $ par mois ou 49,99 $ par an. Sans filigrane, tous les effets, tous les filtres, paroles automatiques (20 par jour).'],
-  ['- Stalak Creator Plus :', '- Stalak Creator Plus : 14,99 $ par mois ou 99,99 $ par an. Tout Pro, plus « 10 vidéos d’un coup » (coupes toutes différentes, à partir de 2 vidéos de toi), les paroles automatiques 60 par jour, « Parler à un humain ».'],
+  ['- Stalak Pro :', '- Stalak Pro : 7,99 $ par mois ou 49,99 $ par an. Sans filigrane, tous les effets, tous les filtres, paroles automatiques (20 par jour) ; et dans l’ancienne version, les paroles mot par mot ou karaoké.'],
+  ['- Stalak Creator Plus :', '- Stalak Creator Plus : 14,99 $ par mois ou 99,99 $ par an. Tout Pro, plus « 10 vidéos d’un coup » (coupes toutes différentes, à partir de 2 vidéos de toi), les paroles automatiques 60 par jour, « Parler à un humain », et dans l’ancienne version les packs de 5 à 30 et la sauvegarde en ligne (100 Go).'],
   ['- Résilier, changer de carte, factures :', '- Résilier, changer de carte, factures : logo Stalak, « Compte », « Mon compte Stalak », puis Abonnement → « Gérer ». Après une résiliation, la formule reste active jusqu’à la fin de la période payée.'],
-  ['- Sans Creator Plus (gratuit, Pro, ou après', '- Les projets en ligne (Creator Plus) s’ouvrent dans « L’ancienne version », pour les personnes abonnées avant le 1er janvier 2027, jusqu’au 31 janvier 2027. Sans Creator Plus ils ne sont plus accessibles ; ils restent gardés (jusqu’à la règle des 6 mois) et reviennent si on reprend Creator Plus.'],
+  ['- Sans Creator Plus (gratuit, Pro, ou après', '- Les projets en ligne (Creator Plus) sont dans la Galerie de l’ancienne version. Sans Creator Plus ils ne sont plus accessibles ; ils restent gardés (jusqu’à la règle des 6 mois) et reviennent si on reprend Creator Plus.'],
   ['- « Son de la vidéo illisible »', '- « Je n’arrive pas à lire cette vidéo » : si elle est dans iCloud, la télécharger d’abord sur le téléphone ; sinon la convertir en MP4 classique.\n- « La caméra est bloquée » : dans les réglages du site (navigateur), mettre Caméra et Micro sur « Autoriser », puis « Réessayer la caméra ». Dans l’appli Instagram ou TikTok : toucher ••• puis « Ouvrir dans le navigateur ». Ou « Choisir mes vidéos », sans caméra.'],
   ['- La synchro d\'une prise est fausse', '- Les lèvres ne sont pas calées : la vidéo doit avoir été filmée avec ce son bien audible (haut-parleur), sur le même morceau.'],
-  ['- Les coupes ne tombent pas en rythme :', '- Le montage ne plaît pas, ou les coupes tombent mal : « Remixer », ou « Coupes ».'],
+  ['- Les coupes ne tombent pas en rythme :', '- Le montage ne plaît pas, ou les coupes tombent mal : « Remixer », ou « Coupes » ; le réglage du rythme au TAP est dans l’ancienne version.'],
 ];
 const LINES_V2_EN = [
   ['- "Sign in" button at the top', '- Signing in: Stalak logo at the top left, "Account", then "Log in". "Create account": email + password (at least 8 characters), then a 6-digit code sent by email (check the spam folder too; the code works for 10 minutes). Also "Continue with Google".'],
   ['- Free, no account:', '- Free, no account: unlimited editing on the beat, lyrics to paste, 3 filters (Frost, 35 mm film, Black & white), with the Stalak watermark on every video.'],
-  ['- Stalak Pro:', '- Stalak Pro: $7.99 a month or $49.99 a year. No watermark, every effect, every filter, auto lyrics (20 a day).'],
-  ['- Stalak Creator Plus:', '- Stalak Creator Plus: $14.99 a month or $99.99 a year. Everything in Pro, plus "10 videos at once" (all with different cuts, from 2 videos of you), auto lyrics 60 a day, "Talk to a human".'],
+  ['- Stalak Pro:', '- Stalak Pro: $7.99 a month or $49.99 a year. No watermark, every effect, every filter, auto lyrics (20 a day); and in the previous version, word-by-word or karaoke lyrics.'],
+  ['- Stalak Creator Plus:', '- Stalak Creator Plus: $14.99 a month or $99.99 a year. Everything in Pro, plus "10 videos at once" (all with different cuts, from 2 videos of you), auto lyrics 60 a day, "Talk to a human", and in the previous version packs of 5 to 30 and online saving (100 GB).'],
   ['- Cancel, change card, invoices:', '- Cancel, change card, invoices: Stalak logo, "Account", "My Stalak account", then Subscription → "Manage". After cancelling, the plan stays on until the end of the paid period.'],
-  ['- Without Creator Plus (free, Pro, or', '- The online projects (Creator Plus) open in "The previous version", for people who subscribed before January 1, 2027, until January 31, 2027. Without Creator Plus they can’t be opened; they’re kept (until the 6-month rule) and come back if you take Creator Plus again.'],
+  ['- Without Creator Plus (free, Pro, or', '- The online projects (Creator Plus) are in the Gallery of the previous version. Without Creator Plus they can’t be opened; they’re kept (until the 6-month rule) and come back if you take Creator Plus again.'],
   ['- "Can\'t read the video\'s sound"', '- "I can’t read this video": if it’s in iCloud, download it to the phone first; otherwise convert it to a regular MP4.\n- "Your camera is blocked": in the site settings (browser), set Camera and Microphone to "Allow", then "Try the camera again". Inside the Instagram or TikTok app: tap ••• then "Open in browser". Or "Pick my videos", no camera needed.'],
   ['- A take\'s sync is off:', '- Lips out of sync: the video must have been filmed with that song clearly heard (out loud), on the same song.'],
-  ['- Cuts not on the beat:', '- The edit doesn’t feel right, or the cuts fall badly: "Remix", or "Cuts".'],
+  ['- Cuts not on the beat:', '- The edit doesn’t feel right, or the cuts fall badly: "Remix", or "Cuts"; setting the tempo by tapping is in the previous version.'],
 ];
 function v2Guide(g, from, to, site, own) {
   const i = g.indexOf('\n' + from), j = g.indexOf('\n' + to);

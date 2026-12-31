@@ -95,7 +95,7 @@ def patch(js, door, abonne=False):
         assert n == 1, 'src/v2/porte.py: found ' + str(n) + ' times in src/app.js instead of once: ' + repr(old[:110])
         js = js.replace(old, new)
     end = js.rindex('applyLang();\n})();')
-    f = formules(); words = 'Object.assign(I18N_FR, ' + json.dumps(f['fr'], ensure_ascii=False) + '); Object.assign(I18N_EN, ' + json.dumps(f['en'], ensure_ascii=False) + ');\nfor (const k of ["pl.p.text", "pl.p.cloud", "pl.p.clip"]){ delete I18N_FR[k]; delete I18N_EN[k]; }\n'
+    f = formules(); words = 'Object.assign(I18N_FR, ' + json.dumps(f['fr'], ensure_ascii=False) + '); Object.assign(I18N_EN, ' + json.dumps(f['en'], ensure_ascii=False) + ');\nfor (const k of ["pl.p.clip"]){ delete I18N_FR[k]; delete I18N_EN[k]; }\n'
     at = 'if (!STATIC_FR){\n'; assert js.count(at) == 1; js = js.replace(at, words + at); end += len(words)   # with the dictionaries, before anything is drawn
     show = "if (V2_VOIR) { ptSeen.add('essai'); setTimeout(() => { if (V2_VOIR[1] === 'merci') ptOpen(); else apGo('account'); }, 700); }\n" if abonne else ''
     return js[:end] + door.rstrip() + '\n' + show + js[end:]
