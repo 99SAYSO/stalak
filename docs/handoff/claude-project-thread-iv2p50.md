@@ -25,3 +25,6 @@
 ## Reste
 - E-mail aux abonnés : aucun pour l'instant. Il en faudra un 30 jours avant la fermeture complète.
 - Jamais essayé : vrai iPhone, vrai paiement.
+
+## 31/12, 10 h 25
+La branche m1zpiu (packs, mot par mot, sauvegarde en ligne, choix du badge) est fusionnée ici. Page de bienvenue et conditions mises à jour : ces fonctions sont dans la nouvelle version. À publier ensemble, en v18.
