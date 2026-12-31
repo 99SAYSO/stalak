@@ -46,10 +46,12 @@ SWAPS = [
     # after a payment: the V2 thanks and makes the video again by itself
     ("function proThanksMaybe(){\n", "function proThanksMaybe(){\n  if (v2Do('thanks')) return;\n"),
     ("const projOpen = () => !!(S.song", "const projOpen = () => !window.STALAK_V2 && !!(S.song"),
-    # the projects saved online are opened by the V1 (with its cuts by hand…): its gallery is on its own page
-    ("  const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);\n", "  const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);\n  if (v === 'gallery' && window.STALAK_V2){ location.href = window.STALAK_V2.old + '#galerie'; return; }\n"),
+    # the projects saved online are opened by the V1, for those who may still go there (functions/_lib/oldversion.js); the others see their account
+    ("  const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);\n", "  const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);\n  if (v === 'gallery' && window.STALAK_V2){ if (ACCT.state.entitlements.old) location.href = window.STALAK_V2.old + '#galerie'; else apGo('account', o); return; }\n"),
     # a subscriber's own badge is chosen in the V1: the V2 does not show it nor can it take it off, so its videos never carry it (no watermark, as promised)
     ("function badgeMine(){\n", "function badgeMine(){\n  if (window.STALAK_V2) return 'none';\n"),
+    # the thanks of a new subscriber: the page of the V2 (compte.js), in the same window
+    ("function ptOpen(){\n", "function ptOpen(){\n  if (window.V2 && V2.merci){ const box = $('#proThx'), u = ACCT.state.user; ptBackEl = document.activeElement; ptPhase = 3; V2.merci({ plan: acctPlan(), name: acctName(u), av: el => acctAvatar(el, u), close: ptClose }); layerIn(box); modalOn(true); $('#acctPage').setAttribute('inert', ''); if (!ptCalm()) ptBurst(); diag('compte : merci Pro'); try { box.focus({ preventScroll: true }); } catch(e){} return; }\n"),
     # the language changed from the account page: the V2 behind it follows
     ("  diag('langue : ' + LANG);\n  applyLang();\n};\n", "  diag('langue : ' + LANG);\n  applyLang(); v2Do('lang');\n};\n"),
     # the help: what the person sees is the V2, and the guide of the server is the V2's (functions/_lib/help-guide.js)
@@ -57,8 +59,15 @@ SWAPS = [
     ("body: JSON.stringify({ lang: LANG === 'en' ? 'en' : 'fr', messages: help.turns.slice(-10), context: helpContext(1500, 1500) }) });", "body: JSON.stringify({ lang: LANG === 'en' ? 'en' : 'fr', ui: window.STALAK_V2 ? 'v2' : undefined, messages: help.turns.slice(-10), context: helpContext(1500, 1500) }) });"),
 ]
 # only for the test address of a branch (STALAK_ABONNE=1 python3 build_site.py …), where signing in does not work: ?abonne shows the app as a Pro subscriber sees it
+# ?voir=merci | merci-creator | compte | compte-creator | compte-gratuit: these pages with a made-up account, on the same test addresses only
+VOIR = '''const V2_VOIR = !!window.STALAK_V2 && /^(localhost|127\\.0\\.0\\.1)$|^claude-[\\w-]+\\.stalak-site\\.pages\\.dev$/.test(location.hostname) && (/[?&]voir=(merci|compte)(-creator|-gratuit)?\\b/.exec(location.search) || null);
+const ACCT = !V2_VOIR ? ACCT0 : (() => { const plan = V2_VOIR[2] === '-creator' ? 'creator' : V2_VOIR[2] === '-gratuit' ? 'free' : 'pro', F = ['nowm', 'fx', 'text', 'filters', 'lyrics', 'tiktok'];
+  const st = { user: { id: 'essai', email: 'ton-adresse@exemple.com', displayName: 'sayso', avatarUrl: null, hasPassword: true, passwordSetAt: '2026-11-26T10:00:00Z', providers: ['google'] }, session: {}, badges: { starter: [], owned: [], keep: false, pending: [] }, stats: {},
+    entitlements: { plan, features: plan === 'free' ? ['unlimited'] : plan === 'pro' ? F : [...F, 'pack5', 'pack10', 'pack30', 'cloud', 'human'], limits: {} }, subscription: plan === 'free' ? null : { status: 'active', plan, interval: 'month', currentPeriodEnd: '2027-01-26T10:00:00Z', cancelAt: null } };
+  return Object.create(ACCT0, { state: { get: () => st }, me: { value: () => Promise.resolve(st) }, has: { value: f => st.entitlements.features.includes(f) }, updateProfile: { value: p => { st.user = Object.assign({}, st.user, p); return Promise.resolve(st); } } }); })();
+'''
 ABONNE = [
-    ("const ACCT = window.StalakAccount || null;\n", "const ACCT = window.StalakAccount || null;\nconst V2_ABO = !!window.STALAK_V2 && /^(localhost|127\\.0\\.0\\.1)$|^claude-[\\w-]+\\.stalak-site\\.pages\\.dev$/.test(location.hostname) && /[?&]abonne\\b/.test(location.search);\n"),
+    ("const ACCT = window.StalakAccount || null;\n", "const ACCT0 = window.StalakAccount || null;\nconst V2_ABO = !!window.STALAK_V2 && /^(localhost|127\\.0\\.0\\.1)$|^claude-[\\w-]+\\.stalak-site\\.pages\\.dev$/.test(location.hostname) && /[?&]abonne\\b/.test(location.search);\n" + VOIR),
     ("function acctHas(feature){ return ", "function acctHas(feature){ if (V2_ABO && ['nowm', 'fx', 'text', 'filters', 'lyrics', 'clip', 'tiktok'].includes(feature)) return true; return "),
     ("function acctPlan(){ return ", "function acctPlan(){ if (V2_ABO) return 'pro'; return "),
 ]
@@ -70,4 +79,5 @@ def patch(js, door, abonne=False):
         assert n == 1, 'src/v2/porte.py: found ' + str(n) + ' times in src/app.js instead of once: ' + repr(old[:110])
         js = js.replace(old, new)
     end = js.rindex('applyLang();\n})();')
-    return js[:end] + door.rstrip() + '\n' + js[end:]
+    show = "if (V2_VOIR) { ptSeen.add('essai'); setTimeout(() => { if (V2_VOIR[1] === 'merci') ptOpen(); else apGo('account'); }, 700); }\n" if abonne else ''
+    return js[:end] + door.rstrip() + '\n' + show + js[end:]

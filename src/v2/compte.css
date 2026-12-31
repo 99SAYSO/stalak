@@ -76,22 +76,49 @@ html.v2 #acctPage #apCode{min-height:64px;text-align:center;font:400 32px/1 "Lil
 html.v2 #acctPage #apCodeF label{text-align:center}
 html.v2 #acctPage #apCodeF .hint{text-align:center;padding-bottom:8px}
 
+/* ---------- the pass: the person's own, on « Bienvenue » and at the head of « Ton compte » (compte.js) ---------- */
+html.v2 .v2bd{position:relative;box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:34px 16px 18px;border:3px solid var(--ink);border-radius:24px;box-shadow:0 0 0 3px #fff,0 7px 0 3px var(--ink);color:#fff;background:radial-gradient(90% 80% at 50% 0,#5aa6f5 0,rgba(90,166,245,0) 100%),linear-gradient(180deg,#1f6fd6,#0e3f8f)}
+html.v2 .v2bd .sl{position:absolute;left:50%;top:10px;width:56px;height:12px;margin-left:-28px;box-sizing:border-box;border:3px solid var(--ink);border-radius:9px;background:#081e5a}
+html.v2 .v2bd .st{display:block;font:400 14px/1 "Lilita One",system-ui,sans-serif;letter-spacing:.14em;color:#fff}
+html.v2 .v2bd .nm{display:block;font:400 28px/1.1 "Lilita One",system-ui,sans-serif;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;overflow-wrap:anywhere}
+html.v2 .v2bd .nm.long{font-size:21px}
+html.v2 .v2bd .pl{display:inline-block;box-sizing:border-box;padding:5px 12px 6px;border:3px solid var(--ink);border-radius:12px;font:400 17px/1 "Lilita One",system-ui,sans-serif;color:var(--ink);background:#d6ecff}
+html.v2 .v2bd .pl:is(.pro,.creator){background:#ffd025}
+html.v2 .v2bd .ap-av{box-shadow:none;border-width:3px;background:#d6ecff}
+html.v2 .v2i{--c:#d6ecff;flex:none;box-sizing:border-box;width:42px;height:42px;display:grid;place-items:center;border:2.500px solid var(--ink);border-radius:13px;background:var(--c);color:var(--ink)}
+html.v2 .v2i svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round}
+
 /* ---------- « Ton compte » ---------- */
 html.v2 #acctPage #apAccount{gap:14px;margin-top:-8px}
-html.v2 #acctPage #apAccount>.ap-card:has(.ap-prof){margin-top:48px;padding-top:0}
-html.v2 #acctPage #apAccount>.ap-card:has(.ap-prof)>h3{display:none}
-html.v2 #acctPage .ap-prof{flex-direction:column;flex-wrap:nowrap;gap:14px;margin-top:-52px}
-html.v2 #acctPage .ap-av{width:112px;height:112px;background:#d6ecff;font-size:46px}
-html.v2 #acctPage .ap-name{flex:none;width:100%;display:flex;flex-direction:column;gap:8px}
-html.v2 #acctPage .ap-name label{text-align:center}
+html.v2 #acctPage #apAccount .v2off,html.v2 #acctPage #apAccount [hidden]{display:none}
+html.v2 #acctPage .v2bd .ap-av{width:92px;height:92px;font-size:38px}
+html.v2 #acctPage .v2bd .ap-avbtn{width:44px;height:44px;right:-10px;bottom:-8px;border:3px solid #fff}
+html.v2 #acctPage .v2bd .tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+html.v2 #acctPage .v2bd .ed{align-self:flex-start;flex:none;width:44px;height:44px;margin:0 -4px 0 -8px;padding:0;border:0;background:none;cursor:pointer}
+html.v2 #acctPage .v2bd .ed .v2i{width:40px;height:40px;margin:auto;border-radius:50%;background:#fff}
+html.v2 #acctPage .v2bd .ed:focus-visible{outline:3px solid #fff;border-radius:50%}
+html.v2 #acctPage .v2name{padding:16px;animation:v2in .24s cubic-bezier(.165,.84,.44,1) both}
+html.v2 #acctPage .v2name h3{display:none}
+html.v2 #acctPage .ap-name{flex:1;display:flex;flex-direction:column;gap:8px}
 html.v2 #acctPage .ap-namerow .btn{min-height:54px;border-radius:16px;font-size:17px;box-shadow:none}
 html.v2 #acctPage .ap-namerow .btn:active{transform:none;background:#d6ecff}
-html.v2 #acctPage .ap-line .btn{min-height:44px;border-radius:14px;font-size:16px;box-shadow:0 3px 0 var(--ink)}
-html.v2 #acctPage .ap-line+.ap-line{border-top-color:#d6ecff}
+html.v2 #acctPage .ap-avdel{align-self:center}
+html.v2 #acctPage .v2rows{padding:4px 16px;gap:0}
+html.v2 #acctPage .v2rows h3:not(.ap-k){display:none}
+html.v2 #acctPage .ap-line{grid-template-columns:42px minmax(0,1fr) auto;gap:1px 13px;padding:13px 0;min-height:70px;box-sizing:border-box;align-content:center}
+html.v2 #acctPage .ap-line+.ap-line{border-top:2.500px solid #d6ecff;padding-top:13px}
+html.v2 #acctPage .ap-line .v2i{grid-column:1;grid-row:1/3}
+html.v2 #acctPage .ap-line .ap-k{grid-column:2;grid-row:1;margin:0;font:400 17px/1.2 "Lilita One",system-ui,sans-serif;color:var(--ink)}
+html.v2 #acctPage .ap-line .ap-v{grid-column:2;grid-row:2;font-size:14.500px;line-height:1.35;color:#3d4a63}
+html.v2 #acctPage .ap-line .btn{grid-column:3;grid-row:1/3;min-height:44px;padding:0 14px;border-radius:14px;font-size:16px;box-shadow:0 3px 0 var(--ink)}
+html.v2 #acctPage .free .v2sub .btn{grid-column:1/-1;grid-row:3;justify-content:center;min-height:54px;margin:12px 0 4px;font-size:19px;border-radius:18px;background:#ffd025;box-shadow:inset 0 3px 0 #fff08a,inset 0 -4px 0 #ff9a0a,0 4px 0 var(--ink)}
+html.v2 #acctPage .nopw #apPwEdit{grid-column:2/-1;grid-row:3;justify-self:start;margin-top:9px}
+html.v2 #acctPage .ap-pwf{padding:14px 0;border-top-color:#d6ecff}
 html.v2 #acctPage .ap-card h3{font:400 21px/1.15 "Lilita One",system-ui,sans-serif}
-html.v2 #acctPage .ap-foot{justify-content:center;flex-direction:column;gap:6px;margin-top:8px}
+html.v2 #acctPage .ap-foot{margin-top:2px}
 html.v2 #acctPage .ap-foot .btn{width:100%;justify-content:center;min-height:54px}
-html.v2 #acctPage .ap-danger{margin-top:0}
+html.v2 #acctPage .ap-foot .ap-small{display:none}
+html.v2 #acctPage .ap-danger{margin-top:-4px;text-align:center}
 html.v2 #acctPage .ap-danger .linkbtn{color:#fff}
 
 /* ---------- the plans ---------- */
@@ -127,11 +154,30 @@ html.v2 #helpPanel{inset:0;width:auto;height:auto;max-width:none;border:0;border
 html.v2 #helpPanel .hp-head{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 }
 
-/* ---------- « Merci ! » ---------- */
-html.v2 #proThx .pt-merci{-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:none}
-html.v2 #proThx .pt-card{padding-top:26px}
-html.v2 #proThx .pt-dots button[aria-current="true"]::before{background:#ffd025}
+/* ---------- « Bienvenue » : the pass comes down on its strap, then what it opens, line after line ---------- */
+html.v2 #proThx{padding:0;overflow:hidden;place-items:stretch;background:linear-gradient(180deg,rgba(8,30,90,0) 0,#0a2766 min(62vw,300px)),url(a/scene.webp) 50% 0/max(100%,560px) auto no-repeat #0a2766}
+html.v2 #proThx .pt-burst{top:24%;z-index:3}
+html.v2 .v2pro{box-sizing:border-box;width:100%;height:100%;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;margin:0;padding:0 max(18px,calc(50% - 202px));display:flex;flex-direction:column;align-items:center;color:#fff}
+html.v2 .v2pro .pz{--in:calc(clamp(26px,5.500vh,84px) + env(safe-area-inset-top,0px));position:relative;flex:none;margin-top:auto;padding-top:var(--in);transform-origin:50% -120px;animation:v2drop 1.15s cubic-bezier(.215,.61,.355,1) both}
+html.v2 .v2pro .ln{position:absolute;left:50%;top:-60vh;width:22px;height:calc(60vh + var(--in) + 17px);margin-left:-11px;box-sizing:border-box;border:3px solid var(--ink);border-radius:0 0 6px 6px;background:linear-gradient(90deg,#1f6fd6 60%,#1558b4 0);z-index:1}
+html.v2 .v2bd.up{width:210px;flex-direction:column;gap:0;padding:32px 12px 14px;text-align:center}
+html.v2 .v2bd.up .ap-av{width:clamp(60px,10.500vh,104px);height:clamp(60px,10.500vh,104px);margin:9px 0 7px;font-size:38px}
+html.v2 .v2bd.up .pl{margin-top:8px;padding:7px 16px 8px;font-size:24px}
+@keyframes v2drop{0%{transform:translateY(-105%) rotate(-7deg)}45%{transform:translateY(0) rotate(5deg)}66%{transform:rotate(-3deg)}84%{transform:rotate(1.4deg)}100%{transform:none}}
+html.v2 .v2pro h2{margin:clamp(16px,2.700vh,28px) 0 clamp(10px,1.600vh,18px);font:400 clamp(25px,7.200vw,33px)/1.1 "Lilita One",system-ui,sans-serif;letter-spacing:.2px;color:#fff;text-align:center;text-wrap:balance;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;animation:v2in .3s cubic-bezier(.165,.84,.44,1) .5s both}
+html.v2 .v2pro ul{list-style:none;box-sizing:border-box;width:100%;margin:0 0 auto;padding:3px 14px;border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);background:#fff;color:var(--ink);animation:v2in .3s cubic-bezier(.165,.84,.44,1) .6s both}
+html.v2 .v2pro li{display:flex;align-items:center;gap:13px;padding:clamp(5px,1.050vh,11px) 0;animation:v2in .3s cubic-bezier(.165,.84,.44,1) calc(.7s + var(--i)*80ms) both}
+html.v2 .v2pro li+li{border-top:2.500px solid #d6ecff}
+html.v2 .v2pro li b{display:block;font:400 17.500px/1.2 "Lilita One",system-ui,sans-serif}
+html.v2 .v2pro li small{display:block;font:500 14px/1.3 "DM Sans",system-ui,sans-serif;color:#3d4a63}
+html.v2 .v2pro .v2go{position:sticky;bottom:0;box-sizing:border-box;width:100%;padding:14px 0 calc(16px + env(safe-area-inset-bottom,0px));animation:v2in .3s cubic-bezier(.165,.84,.44,1) .95s both}
+html.v2 #proThx .v2pro .btn{width:100%;justify-content:center;min-height:60px;font-size:22px;border-radius:20px;animation:v2go 2.600s cubic-bezier(.645,.045,.355,1) 2.200s infinite}
+@media (max-height:760px){html.v2 .v2bd.up{padding-top:29px;padding-bottom:12px}html.v2 .v2bd.up .nm{font-size:24px}html.v2 .v2bd.up .pl{margin-top:6px;padding:5px 14px 6px;font-size:21px}html.v2 .v2pro li .v2i{width:38px;height:38px}}
+/* a short screen: the pass lies on its side and each thing takes one line, so that the button and the whole list are seen together (on the shortest, without its small line) */
+@media (max-height:700px){html.v2 .v2bd.up{display:grid;grid-template-columns:auto 1fr;column-gap:13px;width:264px;padding:27px 14px 13px;text-align:left}html.v2 .v2bd.up .st{display:none}html.v2 .v2bd.up .ap-av{grid-row:1/3;width:62px;height:62px;margin:0;font-size:28px}html.v2 .v2bd.up .nm{align-self:end}html.v2 .v2bd.up .nm.long{font-size:18px}html.v2 .v2bd.up .pl{justify-self:start;align-self:start;margin-top:4px;padding:4px 11px 5px;font-size:17px}}
+@media (max-height:610px){html.v2 .v2pro li small{display:none}html.v2 .v2pro li .v2i{width:34px;height:34px;border-radius:11px}html.v2 .v2pro li{padding:5px 0}}
+@keyframes v2go{0%,60%,100%{transform:none}72%{transform:translateY(-4px) scale(1.012)}84%{transform:translateY(1px)}}
 
-@media (prefers-reduced-motion:reduce){html.v2 #acctPage #apLogin .v2m,html.v2 #acctPage #apStepForm.v2open form{animation:none}}
+@media (prefers-reduced-motion:reduce){html.v2 #acctPage #apLogin .v2m,html.v2 #acctPage #apStepForm.v2open form,html.v2 .v2pro :is(.pz,h2,ul,li,.v2go,.btn),html.v2 .v2pro .pz,html.v2 #acctPage .v2name{animation:none!important}}
 /* the smallest phones */
 @media (max-width:350px){html.v2 #acctPage .pl-int button{padding-left:12px;padding-right:9px;font-size:14px}html.v2 #acctPage .pl-int-save{font-size:10.5px;padding-left:6px;padding-right:6px}html.v2 #acctPage .ap-sso{font-size:15px;padding-left:10px;padding-right:10px;white-space:nowrap}}

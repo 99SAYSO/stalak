@@ -154,6 +154,8 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
       keep: () => ({ mode: S.lyrics.mode, lines: S.lyrics.lines.map(l => Object.assign({}, l)) }), put(o){ S.lyrics.mode = o ? o.mode : 'none'; S.lyrics.lines = o ? o.lines.map(l => Object.assign({}, l)) : []; } },
     /* ---- the account and the plans ---- */
     can: f => can(f), get user(){ return user() || null; }, get paid(){ return !!ACCT && acctPaid(); }, plan: () => acctPlan(), me: () => ACCT ? ACCT.me() : Promise.resolve(null), get checkout(){ return !!(ACCT && ACCT.checkoutOpen); },
+    // the previous version, closed since 31/12: still open to this account? (functions/_lib/oldversion.js)
+    get old(){ return !!(ACCT && ACCT.state.entitlements && ACCT.state.entitlements.old); },
     account(){ acctOpen(); }, plans(why, from){ if (why) lockOpen(why, why); else apGo('pro', { from: from || 'menu' }); }, gallery(){ apGo('gallery'); }, help(){ helpOpen(true); },
     change(f){ if (ACCT) ACCT.onChange(() => setTimeout(f, 0)); document.addEventListener('stalak:plans', f); window.addEventListener('stalak:purchase', () => setTimeout(f, 0)); },
     /* the 1 euro week: its amounts come from Paddle, or nothing (never a guessed amount next to a payment button) */

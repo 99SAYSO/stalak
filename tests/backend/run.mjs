@@ -1400,6 +1400,7 @@ test('subscription → Pro; duplicate and out-of-order events; portal link', asy
   assert.equal((await webhook(env, created)).status, 200);
   await webhook(env, subEvent('transaction.completed', { id: 'txn_1', customer_id: 'ctm_01', subscription_id: 'sub_01', custom_data: { user_id: user.id } }));
   let r = await call(env, 'GET', '/api/me', { cookie });
+  delete r.data.entitlements.old;   // 31/12: depends on the day, has its own test
   assert.deepEqual(r.data.entitlements, PRO_ENT);
   assert.equal(r.data.subscription.status, 'active');
   assert.equal(r.data.subscription.interval, 'month');
@@ -6746,6 +6747,28 @@ test('versements 5/12: month by month what customers paid and what comes back (P
   } finally { extraFetch = null; }
   const { csvRows } = await import('../../functions/_lib/payouts.js');
   assert.deepEqual(csvRows('a,b\n"x, ""y""",2\r\n'), [['a', 'b'], ['x, "y"', '2']]);
+});
+
+test('31/12: the previous version is closed; only who subscribed before 1/01 still opens it, until 31/01', async () => {
+  const { oldOpen, oldPage } = await import('../../functions/_lib/oldversion.js');
+  const DAY = 864e5, at = Date.UTC(2027, 0, 5), real = Date.now, sub = { status: 'active', started_at: at - 20 * DAY, current_period_end: at + 10 * DAY };
+  assert.equal(oldOpen(sub, at), true); assert.equal(oldOpen(sub, Date.UTC(2027, 1, 1)), false, 'over on 1/02'); assert.equal(oldOpen(sub, at, false), false, 'closed for all');
+  assert.equal(oldOpen({ ...sub, started_at: Date.UTC(2027, 0, 2) }, at), false, 'a new subscriber'); assert.equal(oldOpen({ ...sub, status: 'canceled' }, at), false); assert.equal(oldOpen(null, at), false);
+  const env = makeEnv(), page = (path, cookie) => oldPage({ env, request: new Request('https://stalak.app' + path, { headers: cookie ? { Cookie: cookie } : {} }), next: async () => new Response('v1') });
+  Date.now = () => at;
+  try {
+    let r = await page('/v1/'); assert.equal(r.status, 302); assert.equal(r.headers.get('location'), '/');
+    r = await page('/fr/v1/?ref=x'); assert.equal(r.headers.get('location'), '/fr/?ref=x');
+    const { sha256Hex } = await import('../../functions/_lib/crypto.js'), tk = 'x'.repeat(43), db = env.DB.raw;
+    db.prepare('INSERT INTO users (id, email, lang, created_at, last_login_at, email_verified_at) VALUES (?, ?, ?, ?, ?, ?)').run('u_old', 'old@example.com', 'fr', at, at, at);
+    db.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at, method) VALUES (?, ?, ?, ?, ?)').run(await sha256Hex(tk), 'u_old', at, at + 9 * DAY, 'password');
+    const c = 'stalak_s=' + tk; assert.equal((await page('/v1/', c)).status, 302, 'signed in, no plan');
+    assert.equal((await call(env, 'GET', '/api/me', { cookie: c })).data.entitlements.old, undefined);
+    db.prepare("INSERT INTO subscriptions (id, user_id, customer_id, status, price_id, current_period_end, last_event_at, updated_at, plan, env, started_at) VALUES ('sub_old', 'u_old', 'ctm_old', 'active', 'pri_pro_m', ?, ?, ?, 'pro', 'sandbox', ?)").run(at + 10 * DAY, at, at, at - 20 * DAY);
+    r = await page('/v1/', c); assert.equal(r.status, 200); assert.equal(await r.text(), 'v1'); assert.match(r.headers.get('cache-control'), /no-store/);
+    assert.equal((await call(env, 'GET', '/api/me', { cookie: c })).data.entitlements.old, true);
+    env.DB = null; assert.equal((await page('/v1/', c)).status, 302, 'no database: the home');
+  } finally { Date.now = real; }
 });
 
 // ---- runner --------------------------------------------------------------------------

@@ -39,14 +39,12 @@
   var L = document.documentElement.lang, q = new URLSearchParams(location.search), ok = function (x) { return x === 'fr' || x === 'en' ? x : null; }, want = ok(q.get('lang')), kept = null;
   try { kept = ok(JSON.parse(localStorage.getItem('stalak:lang'))); if (want) localStorage.setItem('stalak:lang', JSON.stringify(want)); } catch (e) {}
   if (!want) want = kept; if (!want && L === 'en' && (q.get('app') === '1' || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) && /^fr\b/i.test((navigator.languages || [])[0] || navigator.language || '')) want = 'fr';
-  /* the projects saved online (the link of an e-mail): they are opened by the V1, on its own page */
-  if (/^#(galerie|gallery)$/i.test(location.hash)) { location.replace((want || L) === 'fr' ? '/fr/v1/#galerie' : '/v1/#gallery'); return; }
   if (want && want !== L) { q.delete('lang'); var s = q.toString(); location.replace((want === 'fr' ? '/fr/' : '/') + (s ? '?' + s : '') + location.hash); }
 } catch (e) {} })();</script>
 <link rel="preload" href="/fonts/lilitaone.1e51d2fe.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dmsans.355d0a35.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=c5ec35d2">
 <link rel="preload" as="image" href="/img/v2/home.a3d20b8291.jpg" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bouton.33c914914b.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/go-fr.27db7f2e5d.webp" fetchpriority="high"><link rel="preload" as="image" href="/img/v2/bande.1004d2de56.webp">
-<link rel="preload" as="script" href="/assets/v2.15f296fc3a.js">
+<link rel="preload" as="script" href="/assets/v2.4e4e889aa0.js">
 <style>/* the page around the V2: nothing of it is seen, it does not scroll. « À propos de Stalak » (what Google reads) opens over it */
 html.v2,html.v2 body{margin:0!important;padding:0!important;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none;background:#0b2f73!important;-webkit-text-size-adjust:100%}
 /* the players of the takes that the export falls back on: laid out, or some phones give no picture */
@@ -67,7 +65,7 @@ html.v2.v2cc:not(.v2ck) .st-cc{visibility:visible!important;opacity:1;transform:
 html.v2.v2ck .st-cc{left:0;right:0;bottom:0;width:auto;visibility:visible!important}
 }
 html.v2 body>*:not(#v2):not(#acctPage):not(#homeAsk):not(#proThx):not(#helpPanel):not(#v2about):not(#vpool):not(.rot-ask):not(.st-cc):not(.st-ts):not(.ttk-layer):not(.ttk-toast):not(iframe):not([class*=paddle]):not([style*=fixed]):not([data-over]){display:none!important}</style>
-<script>window.STALAK_V2={"lang": "fr", "v": "v15", "note": "4,7/5", "core": "/assets/core-fr.d0cb6c1f32.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.15f296fc3a.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.d272e0dbd3.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
+<script>window.STALAK_V2={"lang": "fr", "v": "v15", "note": "4,7/5", "core": "/assets/core-fr.d9d522740e.txt", "prog": ["/vendor/mp4-muxer.min.js", "/vendor/mp4box.all.min.js", "/assets/v2.4e4e889aa0.js"], "app": ["/assets/consent.24fab07172.js", "/assets/account.007b39fee0.js", "/assets/app2.c313d39fe2.js", "/assets/tiktok.b10727631d.js"], "m2": "/assets/mobile2.e0edf94cac.js", "m4": "/assets/mobile4.b29607a25b.js", "old": "/fr/v1/"};window.V2={homeV:fetch("/img/v2/accueil.9544c5401a.mp4",{priority:"low"})};V2.homeV.catch(function(){});</script>
 </head>
 <body>
 <div id="v2" lang="fr"><template shadowrootmode="open"><style>/* Stalak, mock-up of 28/12/2026: the camera is the home screen.
@@ -1377,7 +1375,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-l
         <button type="button" data-a="acc-help"><svg viewBox="0 0 24 24"><use href="#i-words"/></svg><span data-t="acW"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
         <button type="button" data-a="lang"><svg viewBox="0 0 24 24"><use href="#i-globe"/></svg><span data-t="acG"></span><small data-t="acGn"></small></button>
         <button type="button" data-a="acc-about"><svg viewBox="0 0 24 24"><use href="#i-flake"/></svg><span data-t="acA"></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
-        <button type="button" data-a="clip"><svg viewBox="0 0 24 24"><use href="#i-redo"/></svg><span class="tw"><span data-t="acO"></span><small data-t="acOs"></small></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
+        <button type="button" data-a="clip" hidden><svg viewBox="0 0 24 24"><use href="#i-redo"/></svg><span class="tw"><span data-t="acO"></span><small data-t="acOs"></small></span><svg class="ch" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
       </div>
     </div>
   </section>

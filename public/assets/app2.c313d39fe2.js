@@ -173,7 +173,13 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catc
    The texts written from here go through _t(key, vars) (tn: with a number, singular / plural). The technical log (diag)
    stays in French: it is for the team. */
 /* the account client, loaded before this script on stalak.app only (not in the claude.ai page) */
-const ACCT = window.StalakAccount || null;
+const ACCT0 = window.StalakAccount || null;
+const V2_ABO = !!window.STALAK_V2 && /^(localhost|127\.0\.0\.1)$|^claude-[\w-]+\.stalak-site\.pages\.dev$/.test(location.hostname) && /[?&]abonne\b/.test(location.search);
+const V2_VOIR = !!window.STALAK_V2 && /^(localhost|127\.0\.0\.1)$|^claude-[\w-]+\.stalak-site\.pages\.dev$/.test(location.hostname) && (/[?&]voir=(merci|compte)(-creator|-gratuit)?\b/.exec(location.search) || null);
+const ACCT = !V2_VOIR ? ACCT0 : (() => { const plan = V2_VOIR[2] === '-creator' ? 'creator' : V2_VOIR[2] === '-gratuit' ? 'free' : 'pro', F = ['nowm', 'fx', 'text', 'filters', 'lyrics', 'tiktok'];
+  const st = { user: { id: 'essai', email: 'ton-adresse@exemple.com', displayName: 'sayso', avatarUrl: null, hasPassword: true, passwordSetAt: '2026-11-26T10:00:00Z', providers: ['google'] }, session: {}, badges: { starter: [], owned: [], keep: false, pending: [] }, stats: {},
+    entitlements: { plan, features: plan === 'free' ? ['unlimited'] : plan === 'pro' ? F : [...F, 'pack5', 'pack10', 'pack30', 'cloud', 'human'], limits: {} }, subscription: plan === 'free' ? null : { status: 'active', plan, interval: 'month', currentPeriodEnd: '2027-01-26T10:00:00Z', cancelAt: null } };
+  return Object.create(ACCT0, { state: { get: () => st }, me: { value: () => Promise.resolve(st) }, has: { value: f => st.entitlements.features.includes(f) }, updateProfile: { value: p => { st.user = Object.assign({}, st.user, p); return Promise.resolve(st); } } }); })();
 /* (10/12, end of the free trial) on a mock-up only (*.pages.dev, never stalak.app): ?sansessai shows the app as it will be once
    the server offers no trial (Comptes' switch, /api/config → trial: null), before that switch is live */
 try { if (ACCT && ACCT.config && /\.pages\.dev$/.test(location.hostname) && /[?&]sansessai\b/.test(location.search)){
@@ -9943,8 +9949,8 @@ function apAuthDone(f){
   }
 }
 /* what the account's plan unlocks: the table is on the server (functions/_lib/entitlements.js, sent with /api/me) */
-function acctHas(feature){ return !!(ACCT && ACCT.has(feature)); }
-function acctPlan(){ return (ACCT && ACCT.state.entitlements && ACCT.state.entitlements.plan) || 'free'; }
+function acctHas(feature){ if (V2_ABO && ['nowm', 'fx', 'text', 'filters', 'lyrics', 'clip', 'tiktok'].includes(feature)) return true; return !!(ACCT && ACCT.has(feature)); }
+function acctPlan(){ if (V2_ABO) return 'pro'; return (ACCT && ACCT.state.entitlements && ACCT.state.entitlements.plan) || 'free'; }
 function acctPaid(){ return acctPlan() !== 'free'; }
 function acctPlanVars(){ return { plan: _t('pl.n.' + acctPlan()) }; }
 // older name, kept for the branches written before the 30/10 offer (app/filtres): Pro or Max
@@ -10620,7 +10626,7 @@ function apGo(view, o = {}){
   if ('why' in o){ const w = o.why ? WHY_KEY[o.why] || o.why : null; apWhyK = w && !apWhyHas('acct.why.' + w) ? 'acct.why.' + w : null; }
   if (view === 'signup'){ view = 'login'; o.mode = o.mode || 'up'; }   // #inscription
   const v = apResolve(view), page = $('#acctPage'), first = !isShown(page);
-  if (v === 'gallery' && window.STALAK_V2){ location.href = window.STALAK_V2.old + '#galerie'; return; }
+  if (v === 'gallery' && window.STALAK_V2){ if (ACCT.state.entitlements.old) location.href = window.STALAK_V2.old + '#galerie'; else apGo('account', o); return; }
   // Stalak Pro asked while signed out: « Créer un compte » first for someone never signed in on this browser
   if (v === 'login' && !o.mode && apView !== 'login' && view !== 'login') o.mode = (apWhyK || view === 'pro' || (window.matchMedia && matchMedia('(max-width:899px)').matches)) && !store.get('stalak:hadAcct') ? 'up' : apMode;   // (2/12) on a phone, someone never signed in here lands on « Créer un compte »
   acctMenu(false);
@@ -10761,6 +10767,7 @@ function proThanksMaybe(){
   ptOpen();
 }
 function ptOpen(){
+  if (window.V2 && V2.merci){ const box = $('#proThx'), u = ACCT.state.user; ptBackEl = document.activeElement; ptPhase = 3; V2.merci({ plan: acctPlan(), name: acctName(u), av: el => acctAvatar(el, u), close: ptClose }); layerIn(box); modalOn(true); $('#acctPage').setAttribute('inert', ''); if (!ptCalm()) ptBurst(); diag('compte : merci Pro'); try { box.focus({ preventScroll: true }); } catch(e){} return; }
   ptBackEl = document.activeElement; ptPhase = 1;
   const box = $('#proThx'); layerIn(box); modalOn(true); $('#acctPage').setAttribute('inert', '');
   $('#ptHello').hidden = false; $('#ptHello').classList.remove('out'); $('#ptCard').hidden = true;
@@ -12576,6 +12583,8 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
       keep: () => ({ mode: S.lyrics.mode, lines: S.lyrics.lines.map(l => Object.assign({}, l)) }), put(o){ S.lyrics.mode = o ? o.mode : 'none'; S.lyrics.lines = o ? o.lines.map(l => Object.assign({}, l)) : []; } },
     /* ---- the account and the plans ---- */
     can: f => can(f), get user(){ return user() || null; }, get paid(){ return !!ACCT && acctPaid(); }, plan: () => acctPlan(), me: () => ACCT ? ACCT.me() : Promise.resolve(null), get checkout(){ return !!(ACCT && ACCT.checkoutOpen); },
+    // the previous version, closed since 31/12: still open to this account? (functions/_lib/oldversion.js)
+    get old(){ return !!(ACCT && ACCT.state.entitlements && ACCT.state.entitlements.old); },
     account(){ acctOpen(); }, plans(why, from){ if (why) lockOpen(why, why); else apGo('pro', { from: from || 'menu' }); }, gallery(){ apGo('gallery'); }, help(){ helpOpen(true); },
     change(f){ if (ACCT) ACCT.onChange(() => setTimeout(f, 0)); document.addEventListener('stalak:plans', f); window.addEventListener('stalak:purchase', () => setTimeout(f, 0)); },
     /* the 1 euro week: its amounts come from Paddle, or nothing (never a guessed amount next to a payment button) */
@@ -12596,5 +12605,6 @@ if (window.STALAK_V2) window.StalakV2 = (() => {
     lang(l){ if (!l || l === LANG) return LANG; LANG = l; store.set('stalak:lang', l); applyLang(); },
   };
 })();
+if (V2_VOIR) { ptSeen.add('essai'); setTimeout(() => { if (V2_VOIR[1] === 'merci') ptOpen(); else apGo('account'); }, 700); }
 applyLang();
 })();

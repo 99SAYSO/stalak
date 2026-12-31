@@ -9,7 +9,7 @@ import { once } from './notify.js';
 
 export const CLIP_MAIL_BEFORE = Date.UTC(2026, 11, 31, 23, 0);   // subscribed before 1/01, 0 h in Paris
 export const CLIP_MAIL_END = Date.UTC(2027, 0, 4, 23, 0);        // no late notice after 4/01
-const CLIP_END = Date.UTC(2027, 0, 31, 23, 0);                   // the same day as CLIP_UNTIL (src/app.js)
+export const CLIP_END = Date.UTC(2027, 0, 31, 23, 0);                   // the same day as CLIP_UNTIL (src/app.js)
 const EVERY_MS = 10 * 60e3, PER_RUN = 25, GAP_MS = 250;         // Resend: 10 requests a second at most, shared with the sign-in codes
 // Cloudflare cuts what still runs 30 s after the answer: a run stops by itself before that, the others leave ten minutes later
 const RUN_MS = 18e3, WAIT_MS = 8e3;
